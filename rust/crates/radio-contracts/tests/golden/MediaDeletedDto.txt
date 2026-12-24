@@ -1,0 +1,9 @@
+vide	web	{"id":0,"label":"","filePath":"","file":0}
+plein	web	{"id":9007199254741019,"label":"","filePath":"simple","file":5}
+plein	http	{"id":9007199254741019,"label":"","filePath":"simple","file":5}
+plein	noms	{"id":9007199254741019,"label":"","filePath":"simple","file":"SetAside"}
+plein	defaut	{"Id":9007199254741019,"Label":"","FilePath":"simple","File":5}
+nuls	web	{"id":9007199254741019,"label":"","filePath":"simple","file":5}
+mixte1	web	{"id":384278,"label":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E","filePath":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022","file":4}
+mixte2	web	{"id":999730,"label":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022","filePath":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E","file":5}
+mixte3	web	{"id":2392398,"label":"","filePath":"\u2116 7 \u2014 \u0153uvre","file":0}

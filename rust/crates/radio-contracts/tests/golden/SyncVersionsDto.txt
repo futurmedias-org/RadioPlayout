@@ -1,0 +1,9 @@
+vide	web	{"stationId":0,"stationCode":"","versions":{},"full":false,"atUtc":"0001-01-01T00:00:00"}
+plein	web	{"stationId":1706664,"stationCode":"","versions":{"media":9007199254741048,"Cl\u00E9 \u00E9":886554,"Brush.Bg":9007199254741071},"full":true,"atUtc":"2026-05-28T23:46:35"}
+plein	http	{"stationId":1706664,"stationCode":"","versions":{"media":9007199254741048,"Clé é":886554,"Brush.Bg":9007199254741071},"full":true,"atUtc":"2026-05-28T23:46:35"}
+plein	noms	{"stationId":1706664,"stationCode":"","versions":{"media":9007199254741048,"Cl\u00E9 \u00E9":886554,"Brush.Bg":9007199254741071},"full":true,"atUtc":"2026-05-28T23:46:35"}
+plein	defaut	{"StationId":1706664,"StationCode":"","Versions":{"media":9007199254741048,"Cl\u00E9 \u00E9":886554,"Brush.Bg":9007199254741071},"Full":true,"AtUtc":"2026-05-28T23:46:35"}
+nuls	web	{"stationId":1706664,"stationCode":"","versions":{"media":9007199254741048,"Cl\u00E9 \u00E9":886554,"Brush.Bg":9007199254741071},"full":true,"atUtc":"2026-02-19T05:37:27.71Z"}
+mixte1	web	{"stationId":3099332,"stationCode":"\u0001\u007F\u00A0","versions":{"media":1996007,"Cl\u00E9 \u00E9":1708817,"Brush.Bg":3676590},"full":false,"atUtc":"2026-05-13T02:33:55.273"}
+mixte2	web	{"stationId":3714784,"stationCode":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022","versions":{"media":77458,"Cl\u00E9 \u00E9":2531080,"Brush.Bg":693687},"full":true,"atUtc":"2026-01-21T19:10:07Z"}
+mixte3	web	{"stationId":-236,"stationCode":"simple","versions":{"media":9007199254741018,"Cl\u00E9 \u00E9":130559,"Brush.Bg":2488000},"full":false,"atUtc":"2026-04-14T16:06:35Z"}

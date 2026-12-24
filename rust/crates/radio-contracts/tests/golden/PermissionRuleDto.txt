@@ -1,0 +1,9 @@
+vide	web	{"pattern":"","station":null,"deny":false}
+plein	web	{"pattern":"\u2116 7 \u2014 \u0153uvre","station":"C:\\sons\\a\u002Bb.wav","deny":true}
+plein	http	{"pattern":"№ 7 — œuvre","station":"C:\\sons\\a+b.wav","deny":true}
+plein	noms	{"pattern":"\u2116 7 \u2014 \u0153uvre","station":"C:\\sons\\a\u002Bb.wav","deny":true}
+plein	defaut	{"Pattern":"\u2116 7 \u2014 \u0153uvre","Station":"C:\\sons\\a\u002Bb.wav","Deny":true}
+nuls	web	{"pattern":"\u2116 7 \u2014 \u0153uvre","station":null,"deny":false}
+mixte1	web	{"pattern":"C:\\sons\\a\u002Bb.wav","station":null,"deny":true}
+mixte2	web	{"pattern":"simple","station":"emoji \uD83D\uDE00 et \u0060 fin","deny":true}
+mixte3	web	{"pattern":"\u0001\u007F\u00A0","station":"","deny":true}

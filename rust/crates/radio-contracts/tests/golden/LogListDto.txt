@@ -1,0 +1,9 @@
+vide	web	{"id":0,"stationId":0,"code":"","name":"","insertOffsetMin":null,"sortOrder":0,"targetMs":null,"isMain":true}
+plein	web	{"id":2992886,"stationId":3966319,"code":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022","name":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022","insertOffsetMin":3655372,"sortOrder":1136429,"targetMs":3372730,"isMain":false}
+plein	http	{"id":2992886,"stationId":3966319,"code":"ligne 1\nligne 2\t\"cité\"","name":"ligne 1\nligne 2\t\"cité\"","insertOffsetMin":3655372,"sortOrder":1136429,"targetMs":3372730,"isMain":false}
+plein	noms	{"id":2992886,"stationId":3966319,"code":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022","name":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022","insertOffsetMin":3655372,"sortOrder":1136429,"targetMs":3372730,"isMain":false}
+plein	defaut	{"Id":2992886,"StationId":3966319,"Code":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022","Name":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022","InsertOffsetMin":3655372,"SortOrder":1136429,"TargetMs":3372730,"IsMain":false}
+nuls	web	{"id":2992886,"stationId":3966319,"code":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022","name":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022","insertOffsetMin":null,"sortOrder":3655372,"targetMs":null,"isMain":false}
+mixte1	web	{"id":-3338,"stationId":1097517,"code":"\u2116 7 \u2014 \u0153uvre","name":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022","insertOffsetMin":-3744,"sortOrder":1442946,"targetMs":-2702,"isMain":false}
+mixte2	web	{"id":223790,"stationId":3005931,"code":"C:\\sons\\a\u002Bb.wav","name":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022","insertOffsetMin":null,"sortOrder":1718057,"targetMs":-890,"isMain":false}
+mixte3	web	{"id":1616458,"stationId":137129,"code":"simple","name":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022","insertOffsetMin":3512369,"sortOrder":-61,"targetMs":null,"isMain":false}

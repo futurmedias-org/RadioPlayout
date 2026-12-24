@@ -17,12 +17,50 @@ Réécriture du serveur et du poste en Rust, sur la branche `rust`. La version C
 
 | Crate | Projet C# | État |
 |---|---|---|
-| `radio-contracts` | `Radio.Contracts` | en cours |
+| `radio-contracts` | `Radio.Contracts` | fait |
 | `radio-audio` | `Radio.Audio` | en cours |
 | `radio-ui` | Avalonia (la partie utilisée par le poste) | en cours : [architecture](crates/radio-ui/ARCHITECTURE.md) |
 | `radio-automation` | `Radio.Automation` | à faire |
-| `radio-server-*` | `Radio.Server.Data`, `Encoders`, `Core`, `Api`, `Host` | à faire |
+| `radio-server-data` | `Radio.Server.Data` | en cours |
+| `radio-server-*` | `Radio.Server.Encoders`, `Core`, `Api`, `Host` | à faire |
 | `radio-client-*` | `Radio.Client.Core`, `NativeAudio`, `Audio`, `Presentation`, `Desktop` | à faire |
+
+## Références produites par le C#
+
+| Outil | Ce qu'il écrit |
+|---|---|
+| `tools/reference-contracts` | le JSON et les résultats de fonctions de `Radio.Contracts` (`crates/radio-contracts/tests/golden`), comparés octet par octet |
+| `tools/reference-ui` | la capture et la mise en page d'un écran rendu par le vrai poste |
+
+## Règles entre crates
+
+- **JSON** : toujours par `radio_contracts::json`, jamais `serde_json::to_string` seul, dont les octets diffèrent (`1.0`, accents). Options : `WEB` (WebSocket, requêtes du poste), `HTTP` (réponses REST), `FILE` (fichiers de réglages), `STORED` (colonnes JSON de la base), `DEFAULT` (détails d'audit).
+- **Types échangés** : déclarés avec `record!` et `wire_enum!`.
+- **Dates** : `radio_contracts::DateTime`, qui garde la distinction UTC / non précisé du C# (elle décide du `Z` final).
+
+## Tests C# pas encore portés
+
+À reprendre avec la crate dont ils dépendent.
+
+| Test | Attend |
+|---|---|
+| `CueNoneRulesTests.Without_segue_the_engine_plays_to_the_cue_out_with_no_overlap` | `radio-automation` |
+| `Anchor_offset_is_zero_without_anchor_and_measured_from_cue_in` (lignes `PlaylistEntry`) | `radio-automation` |
+| `GridRotationTests.Resolver_prefers_month_then_week_cycle_then_default_and_exceptions_still_win` | `radio-server-core` |
+| `Codec_drives_extension_content_type_and_download_name` (lignes `AircheckCatalog`) | `radio-server-core` |
+| `Settings_without_the_quality_field_read_as_the_default…` (ligne `ServerSettingsStore`) | `radio-server-core` |
+| `SessionRulesTests` : délai de revérification, désactivation, valeurs hors limites, « rester connecté » | `radio-server-api` |
+| `Screen_header_text_is_the_name_in_capitals…` (lignes du modèle de vue) | `radio-client-presentation` |
+| `The_generated_json_context_alone_handles_the_second_factor_messages` (contexte JSON du poste) | `radio-client-core` |
+| `ThemeManifestTests.Every_manifest_brush_is_a_mutable_resource_of_the_application_with_its_origin_value`, `ThemeApplyTests`, `ThemeDesignerTests` | `radio-client-desktop` |
+
+## Écarts admis avec le C#
+
+- Un texte, une liste ou un objet obligatoire absent ou nul se lit vide, et non nul.
+- Une date avec décalage (`+02:00`) est convertie en UTC, et non à l'heure de la machine.
+- `1e999` est refusé au lieu d'être lu comme l'infini.
+- Les fuseaux sont des noms IANA, pas des identifiants Windows.
+- Un texte coupé au milieu d'un emoji perd l'emoji entier.
 
 ## Vérifier
 

@@ -1,0 +1,9 @@
+vide	web	{"id":0,"code":"","name":"","timeZone":""}
+plein	web	{"id":-3499,"code":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E","name":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E","timeZone":"C:\\sons\\a\u002Bb.wav"}
+plein	http	{"id":-3499,"code":"Titre d'été « où » & <b>","name":"Titre d'été « où » & <b>","timeZone":"C:\\sons\\a+b.wav"}
+plein	noms	{"id":-3499,"code":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E","name":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E","timeZone":"C:\\sons\\a\u002Bb.wav"}
+plein	defaut	{"Id":-3499,"Code":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E","Name":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E","TimeZone":"C:\\sons\\a\u002Bb.wav"}
+nuls	web	{"id":-3499,"code":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E","name":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E","timeZone":"C:\\sons\\a\u002Bb.wav"}
+mixte1	web	{"id":3621167,"code":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022","name":"\u2116 7 \u2014 \u0153uvre","timeZone":"simple"}
+mixte2	web	{"id":236619,"code":"","name":"simple","timeZone":"\u0001\u007F\u00A0"}
+mixte3	web	{"id":-2071,"code":"\u0001\u007F\u00A0","name":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022","timeZone":"emoji \uD83D\uDE00 et \u0060 fin"}

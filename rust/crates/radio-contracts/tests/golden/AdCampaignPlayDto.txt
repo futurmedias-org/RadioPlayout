@@ -1,0 +1,9 @@
+vide	web	{"startedAtUtc":"0001-01-01T00:00:00","playedMs":0,"source":"","note":null}
+plein	web	{"startedAtUtc":"2026-04-21T23:27:42.160318Z","playedMs":468728,"source":"\u2116 7 \u2014 \u0153uvre","note":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E"}
+plein	http	{"startedAtUtc":"2026-04-21T23:27:42.160318Z","playedMs":468728,"source":"№ 7 — œuvre","note":"Titre d'été « où » & <b>"}
+plein	noms	{"startedAtUtc":"2026-04-21T23:27:42.160318Z","playedMs":468728,"source":"\u2116 7 \u2014 \u0153uvre","note":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E"}
+plein	defaut	{"StartedAtUtc":"2026-04-21T23:27:42.160318Z","PlayedMs":468728,"Source":"\u2116 7 \u2014 \u0153uvre","Note":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E"}
+nuls	web	{"startedAtUtc":"2026-04-21T23:27:42.160318Z","playedMs":468728,"source":"\u2116 7 \u2014 \u0153uvre","note":null}
+mixte1	web	{"startedAtUtc":"2026-03-13T19:18:34.594Z","playedMs":1326328,"source":"","note":null}
+mixte2	web	{"startedAtUtc":"2026-02-02T15:09:26Z","playedMs":-1741,"source":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E","note":"C:\\sons\\a\u002Bb.wav"}
+mixte3	web	{"startedAtUtc":"2026-07-07T15:20:34.4551206","playedMs":-4312,"source":"simple","note":"simple"}

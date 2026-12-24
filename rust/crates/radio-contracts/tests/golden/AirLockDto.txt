@@ -1,0 +1,9 @@
+vide	web	{"stationId":0,"holderKind":0,"holderId":null,"holderName":null,"leaseUntilUtc":null,"forced":false}
+plein	web	{"stationId":1933746,"holderKind":2,"holderId":"","holderName":"","leaseUntilUtc":"2026-03-31T10:40:48.681Z","forced":true}
+plein	http	{"stationId":1933746,"holderKind":2,"holderId":"","holderName":"","leaseUntilUtc":"2026-03-31T10:40:48.681Z","forced":true}
+plein	noms	{"stationId":1933746,"holderKind":"Client","holderId":"","holderName":"","leaseUntilUtc":"2026-03-31T10:40:48.681Z","forced":true}
+plein	defaut	{"StationId":1933746,"HolderKind":2,"HolderId":"","HolderName":"","LeaseUntilUtc":"2026-03-31T10:40:48.681Z","Forced":true}
+nuls	web	{"stationId":1933746,"holderKind":2,"holderId":null,"holderName":null,"leaseUntilUtc":null,"forced":false}
+mixte1	web	{"stationId":3326414,"holderKind":1,"holderId":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E","holderName":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E","leaseUntilUtc":"2026-02-19T03:01:28.1512615Z","forced":false}
+mixte2	web	{"stationId":3941866,"holderKind":0,"holderId":null,"holderName":null,"leaseUntilUtc":"2026-01-25T17:22:26Z","forced":true}
+mixte3	web	{"stationId":557318,"holderKind":2,"holderId":"\u2116 7 \u2014 \u0153uvre","holderName":null,"leaseUntilUtc":"2026-07-05T22:03:22.8939634Z","forced":false}

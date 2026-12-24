@@ -1,0 +1,9 @@
+vide	web	{"category":"","where":"","labels":[]}
+plein	web	{"category":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022","where":"C:\\sons\\a\u002Bb.wav","labels":["simple","\u2116 7 \u2014 \u0153uvre"]}
+plein	http	{"category":"ligne 1\nligne 2\t\"cité\"","where":"C:\\sons\\a+b.wav","labels":["simple","№ 7 — œuvre"]}
+plein	noms	{"category":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022","where":"C:\\sons\\a\u002Bb.wav","labels":["simple","\u2116 7 \u2014 \u0153uvre"]}
+plein	defaut	{"Category":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022","Where":"C:\\sons\\a\u002Bb.wav","Labels":["simple","\u2116 7 \u2014 \u0153uvre"]}
+nuls	web	{"category":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022","where":"C:\\sons\\a\u002Bb.wav","labels":["simple","\u2116 7 \u2014 \u0153uvre"]}
+mixte1	web	{"category":"simple","where":"","labels":["\u2116 7 \u2014 \u0153uvre","simple"]}
+mixte2	web	{"category":"\u0001\u007F\u00A0","where":"C:\\sons\\a\u002Bb.wav","labels":["C:\\sons\\a\u002Bb.wav","C:\\sons\\a\u002Bb.wav"]}
+mixte3	web	{"category":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022","where":"","labels":["emoji \uD83D\uDE00 et \u0060 fin","\u0001\u007F\u00A0"]}

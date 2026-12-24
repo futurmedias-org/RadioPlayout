@@ -1,0 +1,9 @@
+vide	web	{"kind":0,"severity":0,"label":"","explanation":"","advice":""}
+plein	web	{"kind":5,"severity":0,"label":"emoji \uD83D\uDE00 et \u0060 fin","explanation":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E","advice":"simple"}
+plein	http	{"kind":5,"severity":0,"label":"emoji \uD83D\uDE00 et ` fin","explanation":"Titre d'été « où » & <b>","advice":"simple"}
+plein	noms	{"kind":"HourUnderrun","severity":"Info","label":"emoji \uD83D\uDE00 et \u0060 fin","explanation":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E","advice":"simple"}
+plein	defaut	{"Kind":5,"Severity":0,"Label":"emoji \uD83D\uDE00 et \u0060 fin","Explanation":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E","Advice":"simple"}
+nuls	web	{"kind":5,"severity":0,"label":"emoji \uD83D\uDE00 et \u0060 fin","explanation":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E","advice":"simple"}
+mixte1	web	{"kind":14,"severity":1,"label":"\u2116 7 \u2014 \u0153uvre","explanation":"\u2116 7 \u2014 \u0153uvre","advice":"\u0001\u007F\u00A0"}
+mixte2	web	{"kind":8,"severity":2,"label":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E","explanation":"simple","advice":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022"}
+mixte3	web	{"kind":2,"severity":1,"label":"emoji \uD83D\uDE00 et \u0060 fin","explanation":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022","advice":""}

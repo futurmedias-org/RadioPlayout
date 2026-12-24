@@ -1,0 +1,9 @@
+vide	web	{"text":null,"kind":null,"categoryId":null,"folderId":null,"filter":null,"orderBy":null,"descending":false,"skip":0,"take":200,"includeSecondary":false}
+plein	web	{"text":"","kind":10,"categoryId":-311,"folderId":306463,"filter":"emoji \uD83D\uDE00 et \u0060 fin","orderBy":"C:\\sons\\a\u002Bb.wav","descending":true,"skip":885350,"take":218532,"includeSecondary":true}
+plein	http	{"text":"","kind":10,"categoryId":-311,"folderId":306463,"filter":"emoji \uD83D\uDE00 et ` fin","orderBy":"C:\\sons\\a+b.wav","descending":true,"skip":885350,"take":218532,"includeSecondary":true}
+plein	noms	{"text":"","kind":"Command","categoryId":-311,"folderId":306463,"filter":"emoji \uD83D\uDE00 et \u0060 fin","orderBy":"C:\\sons\\a\u002Bb.wav","descending":true,"skip":885350,"take":218532,"includeSecondary":true}
+plein	defaut	{"Text":"","Kind":10,"CategoryId":-311,"FolderId":306463,"Filter":"emoji \uD83D\uDE00 et \u0060 fin","OrderBy":"C:\\sons\\a\u002Bb.wav","Descending":true,"Skip":885350,"Take":218532,"IncludeSecondary":true}
+nuls	web	{"text":null,"kind":null,"categoryId":null,"folderId":null,"filter":null,"orderBy":null,"descending":false,"skip":2905372,"take":2576622,"includeSecondary":false}
+mixte1	web	{"text":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022","kind":5,"categoryId":null,"folderId":null,"filter":null,"orderBy":"","descending":true,"skip":3378720,"take":3988837,"includeSecondary":false}
+mixte2	web	{"text":"\u2116 7 \u2014 \u0153uvre","kind":7,"categoryId":67026,"folderId":null,"filter":null,"orderBy":"emoji \uD83D\uDE00 et \u0060 fin","descending":true,"skip":686184,"take":302029,"includeSecondary":true}
+mixte3	web	{"text":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022","kind":null,"categoryId":-4831,"folderId":null,"filter":null,"orderBy":"\u2116 7 \u2014 \u0153uvre","descending":true,"skip":-1076,"take":1527129,"includeSecondary":true}

@@ -1,0 +1,9 @@
+vide	web	{"code":"","label":"","help":"","scope":0,"sensitive":false}
+plein	web	{"code":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022","label":"\u2116 7 \u2014 \u0153uvre","help":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E","scope":0,"sensitive":true}
+plein	http	{"code":"ligne 1\nligne 2\t\"cité\"","label":"№ 7 — œuvre","help":"Titre d'été « où » & <b>","scope":0,"sensitive":true}
+plein	noms	{"code":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022","label":"\u2116 7 \u2014 \u0153uvre","help":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E","scope":"Station","sensitive":true}
+plein	defaut	{"Code":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022","Label":"\u2116 7 \u2014 \u0153uvre","Help":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E","Scope":0,"Sensitive":true}
+nuls	web	{"code":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022","label":"\u2116 7 \u2014 \u0153uvre","help":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E","scope":0,"sensitive":false}
+mixte1	web	{"code":"","label":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022","help":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022","scope":0,"sensitive":true}
+mixte2	web	{"code":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E","label":"\u2116 7 \u2014 \u0153uvre","help":"","scope":0,"sensitive":false}
+mixte3	web	{"code":"emoji \uD83D\uDE00 et \u0060 fin","label":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022","help":"\u0001\u007F\u00A0","scope":0,"sensitive":false}

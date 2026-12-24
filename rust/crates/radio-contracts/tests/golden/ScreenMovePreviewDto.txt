@@ -1,0 +1,9 @@
+vide	web	{"position":0,"fixedTimeUtc":null,"heir":null,"cutTitle":null,"cutMs":0}
+plein	web	{"position":1367162,"fixedTimeUtc":"2026-03-23T20:18:09.7735967Z","heir":"\u2116 7 \u2014 \u0153uvre","cutTitle":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E","cutMs":-3051}
+plein	http	{"position":1367162,"fixedTimeUtc":"2026-03-23T20:18:09.7735967Z","heir":"№ 7 — œuvre","cutTitle":"Titre d'été « où » & <b>","cutMs":-3051}
+plein	noms	{"position":1367162,"fixedTimeUtc":"2026-03-23T20:18:09.7735967Z","heir":"\u2116 7 \u2014 \u0153uvre","cutTitle":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E","cutMs":-3051}
+plein	defaut	{"Position":1367162,"FixedTimeUtc":"2026-03-23T20:18:09.7735967Z","Heir":"\u2116 7 \u2014 \u0153uvre","CutTitle":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E","CutMs":-3051}
+nuls	web	{"position":1367162,"fixedTimeUtc":null,"heir":null,"cutTitle":null,"cutMs":3071489}
+mixte1	web	{"position":-2614,"fixedTimeUtc":"2026-04-13T00:33:12Z","heir":"","cutTitle":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E","cutMs":3840260}
+mixte2	web	{"position":2598066,"fixedTimeUtc":null,"heir":null,"cutTitle":"\u0001\u007F\u00A0","cutMs":880377}
+mixte3	web	{"position":3213518,"fixedTimeUtc":"2026-06-09T04:48:31.564Z","heir":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022","cutTitle":"simple","cutMs":-1712}

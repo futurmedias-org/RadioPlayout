@@ -14,6 +14,12 @@ radio-contracts = { path = "crates/radio-contracts" }
 radio-audio = { path = "crates/radio-audio" }
 radio-automation = { path = "crates/radio-automation" }
 radio-ui = { path = "crates/radio-ui" }
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+chrono-tz = "0.10"
+indexmap = { version = "2", features = ["serde"] }
+serde = "1"
+serde_json = { version = "1", features = ["float_roundtrip", "preserve_order", "raw_value"] }
+uuid = "1"
 
 [workspace.lints.rust]
 unused_must_use = "deny"

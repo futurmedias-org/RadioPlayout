@@ -1,0 +1,9 @@
+vide	web	{"name":"","parentId":null}
+plein	web	{"name":"emoji \uD83D\uDE00 et \u0060 fin","parentId":2971991}
+plein	http	{"name":"emoji \uD83D\uDE00 et ` fin","parentId":2971991}
+plein	noms	{"name":"emoji \uD83D\uDE00 et \u0060 fin","parentId":2971991}
+plein	defaut	{"Name":"emoji \uD83D\uDE00 et \u0060 fin","ParentId":2971991}
+nuls	web	{"name":"emoji \uD83D\uDE00 et \u0060 fin","parentId":null}
+mixte1	web	{"name":"\u2116 7 \u2014 \u0153uvre","parentId":97117}
+mixte2	web	{"name":"C:\\sons\\a\u002Bb.wav","parentId":-531}
+mixte3	web	{"name":"simple","parentId":null}

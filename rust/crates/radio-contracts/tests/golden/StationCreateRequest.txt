@@ -1,0 +1,9 @@
+vide	web	{"code":"","name":null,"timeZone":null}
+plein	web	{"code":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E","name":"\u2116 7 \u2014 \u0153uvre","timeZone":""}
+plein	http	{"code":"Titre d'été « où » & <b>","name":"№ 7 — œuvre","timeZone":""}
+plein	noms	{"code":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E","name":"\u2116 7 \u2014 \u0153uvre","timeZone":""}
+plein	defaut	{"Code":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E","Name":"\u2116 7 \u2014 \u0153uvre","TimeZone":""}
+nuls	web	{"code":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E","name":null,"timeZone":null}
+mixte1	web	{"code":"emoji \uD83D\uDE00 et \u0060 fin","name":null,"timeZone":"\u2116 7 \u2014 \u0153uvre"}
+mixte2	web	{"code":"\u2116 7 \u2014 \u0153uvre","name":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022","timeZone":null}
+mixte3	web	{"code":"C:\\sons\\a\u002Bb.wav","name":"simple","timeZone":""}

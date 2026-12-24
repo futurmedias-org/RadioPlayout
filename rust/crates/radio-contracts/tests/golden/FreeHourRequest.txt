@@ -1,0 +1,9 @@
+vide	web	{"isFree":false}
+plein	web	{"isFree":true}
+plein	http	{"isFree":true}
+plein	noms	{"isFree":true}
+plein	defaut	{"IsFree":true}
+nuls	web	{"isFree":false}
+mixte1	web	{"isFree":true}
+mixte2	web	{"isFree":false}
+mixte3	web	{"isFree":true}

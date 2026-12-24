@@ -1,0 +1,9 @@
+vide	web	{"bypass":false}
+plein	web	{"bypass":true}
+plein	http	{"bypass":true}
+plein	noms	{"bypass":true}
+plein	defaut	{"Bypass":true}
+nuls	web	{"bypass":true}
+mixte1	web	{"bypass":false}
+mixte2	web	{"bypass":true}
+mixte3	web	{"bypass":false}

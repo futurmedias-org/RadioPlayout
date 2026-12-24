@@ -1,0 +1,9 @@
+vide	web	{"dayOfWeek":0,"hour":0,"clockId":0,"rotation":"default","logListId":0,"musicTemplateId":null}
+plein	web	{"dayOfWeek":3702520,"hour":1190979,"clockId":-2506,"rotation":"\u0001\u007F\u00A0","logListId":2704728,"musicTemplateId":619792}
+plein	http	{"dayOfWeek":3702520,"hour":1190979,"clockId":-2506,"rotation":"\u0001\u007F\u00A0","logListId":2704728,"musicTemplateId":619792}
+plein	noms	{"dayOfWeek":3702520,"hour":1190979,"clockId":-2506,"rotation":"\u0001\u007F\u00A0","logListId":2704728,"musicTemplateId":619792}
+plein	defaut	{"DayOfWeek":3702520,"Hour":1190979,"ClockId":-2506,"Rotation":"\u0001\u007F\u00A0","LogListId":2704728,"MusicTemplateId":619792}
+nuls	web	{"dayOfWeek":3702520,"hour":1190979,"clockId":-2506,"rotation":"\u0001\u007F\u00A0","logListId":2704728,"musicTemplateId":null}
+mixte1	web	{"dayOfWeek":317972,"hour":-4393,"clockId":392890,"rotation":"\u2116 7 \u2014 \u0153uvre","logListId":3721825,"musicTemplateId":null}
+mixte2	web	{"dayOfWeek":1710640,"hour":230591,"clockId":473274,"rotation":"\u2116 7 \u2014 \u0153uvre","logListId":1516137,"musicTemplateId":2605592}
+mixte3	web	{"dayOfWeek":2326092,"hour":2139005,"clockId":1330874,"rotation":"","logListId":3310450,"musicTemplateId":null}

@@ -1,0 +1,9 @@
+vide	web	{"applied":false,"folder":null,"confirmQuestion":null,"confirmDetail":null}
+plein	web	{"applied":true,"folder":{"id":3410912,"stationId":3197385,"parentId":1419780,"name":"\u2116 7 \u2014 \u0153uvre","path":"C:\\sons\\a\u002Bb.wav"},"confirmQuestion":"simple","confirmDetail":"C:\\sons\\a\u002Bb.wav"}
+plein	http	{"applied":true,"folder":{"id":3410912,"stationId":3197385,"parentId":1419780,"name":"№ 7 — œuvre","path":"C:\\sons\\a+b.wav"},"confirmQuestion":"simple","confirmDetail":"C:\\sons\\a+b.wav"}
+plein	noms	{"applied":true,"folder":{"id":3410912,"stationId":3197385,"parentId":1419780,"name":"\u2116 7 \u2014 \u0153uvre","path":"C:\\sons\\a\u002Bb.wav"},"confirmQuestion":"simple","confirmDetail":"C:\\sons\\a\u002Bb.wav"}
+plein	defaut	{"Applied":true,"Folder":{"Id":3410912,"StationId":3197385,"ParentId":1419780,"Name":"\u2116 7 \u2014 \u0153uvre","Path":"C:\\sons\\a\u002Bb.wav"},"ConfirmQuestion":"simple","ConfirmDetail":"C:\\sons\\a\u002Bb.wav"}
+nuls	web	{"applied":true,"folder":null,"confirmQuestion":null,"confirmDetail":null}
+mixte1	web	{"applied":false,"folder":{"id":1105799,"stationId":1500164,"parentId":3506909,"name":"\u2116 7 \u2014 \u0153uvre","path":"\u2116 7 \u2014 \u0153uvre"},"confirmQuestion":"","confirmDetail":"\u2116 7 \u2014 \u0153uvre"}
+mixte2	web	{"applied":true,"folder":null,"confirmQuestion":"","confirmDetail":null}
+mixte3	web	{"applied":false,"folder":{"id":145411,"stationId":2438148,"parentId":null,"name":"\u0001\u007F\u00A0","path":"\u2116 7 \u2014 \u0153uvre"},"confirmQuestion":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E","confirmDetail":null}

@@ -1,0 +1,9 @@
+vide	web	{"id":0,"date":"0001-01-01","hour":null,"clockId":0,"note":null,"logListId":0,"musicTemplateId":null}
+plein	web	{"id":-1263,"date":"2028-05-13","hour":493501,"clockId":-4886,"note":"\u2116 7 \u2014 \u0153uvre","logListId":784114,"musicTemplateId":-4805}
+plein	http	{"id":-1263,"date":"2028-05-13","hour":493501,"clockId":-4886,"note":"№ 7 — œuvre","logListId":784114,"musicTemplateId":-4805}
+plein	noms	{"id":-1263,"date":"2028-05-13","hour":493501,"clockId":-4886,"note":"\u2116 7 \u2014 \u0153uvre","logListId":784114,"musicTemplateId":-4805}
+plein	defaut	{"Id":-1263,"Date":"2028-05-13","Hour":493501,"ClockId":-4886,"Note":"\u2116 7 \u2014 \u0153uvre","LogListId":784114,"MusicTemplateId":-4805}
+nuls	web	{"id":-1263,"date":"2028-05-13","hour":null,"clockId":493501,"note":null,"logListId":-4886,"musicTemplateId":null}
+mixte1	web	{"id":2218931,"date":"2027-03-30","hour":-1493,"clockId":3932035,"note":"\u0001\u007F\u00A0","logListId":3169993,"musicTemplateId":null}
+mixte2	web	{"id":2834383,"date":"2026-12-27","hour":null,"clockId":1899093,"note":"\u0001\u007F\u00A0","logListId":-1940,"musicTemplateId":706787}
+mixte3	web	{"id":3449835,"date":"2026-09-24","hour":1979477,"clockId":241052,"note":null,"logListId":3765775,"musicTemplateId":null}

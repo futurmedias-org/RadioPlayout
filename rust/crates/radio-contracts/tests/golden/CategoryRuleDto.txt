@@ -1,0 +1,9 @@
+vide	web	{"categoryId":0,"titleSeparationMin":null,"artistSeparationMin":null,"maxPerHour":null,"trackSeparationMin":null,"albumSeparationMin":null,"maxPenalty":null,"isEmpty":true}
+plein	web	{"categoryId":158454,"titleSeparationMin":-1273,"artistSeparationMin":541837,"maxPerHour":438074,"trackSeparationMin":2048797,"albumSeparationMin":-1767,"maxPenalty":1106843,"isEmpty":false}
+plein	http	{"categoryId":158454,"titleSeparationMin":-1273,"artistSeparationMin":541837,"maxPerHour":438074,"trackSeparationMin":2048797,"albumSeparationMin":-1767,"maxPenalty":1106843,"isEmpty":false}
+plein	noms	{"categoryId":158454,"titleSeparationMin":-1273,"artistSeparationMin":541837,"maxPerHour":438074,"trackSeparationMin":2048797,"albumSeparationMin":-1767,"maxPenalty":1106843,"isEmpty":false}
+plein	defaut	{"CategoryId":158454,"TitleSeparationMin":-1273,"ArtistSeparationMin":541837,"MaxPerHour":438074,"TrackSeparationMin":2048797,"AlbumSeparationMin":-1767,"MaxPenalty":1106843,"IsEmpty":false}
+nuls	web	{"categoryId":158454,"titleSeparationMin":null,"artistSeparationMin":null,"maxPerHour":null,"trackSeparationMin":null,"albumSeparationMin":null,"maxPenalty":null,"isEmpty":true}
+mixte1	web	{"categoryId":773906,"titleSeparationMin":null,"artistSeparationMin":1399437,"maxPerHour":2749659,"trackSeparationMin":null,"albumSeparationMin":2380417,"maxPenalty":303759,"isEmpty":false}
+mixte2	web	{"categoryId":-4358,"titleSeparationMin":982048,"artistSeparationMin":null,"maxPerHour":543972,"trackSeparationMin":2382143,"albumSeparationMin":75970,"maxPenalty":852671,"isEmpty":false}
+mixte3	web	{"categoryId":2004810,"titleSeparationMin":null,"artistSeparationMin":2337421,"maxPerHour":-3285,"trackSeparationMin":null,"albumSeparationMin":null,"maxPenalty":753317,"isEmpty":false}

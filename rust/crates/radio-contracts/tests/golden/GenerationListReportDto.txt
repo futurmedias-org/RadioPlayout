@@ -1,0 +1,9 @@
+vide	web	{"logListId":0,"code":"","name":"","hoursGenerated":0,"hoursSkipped":0,"entries":0}
+plein	web	{"logListId":2264467,"code":"simple","name":"emoji \uD83D\uDE00 et \u0060 fin","hoursGenerated":1371137,"hoursSkipped":86788,"entries":1719128}
+plein	http	{"logListId":2264467,"code":"simple","name":"emoji \uD83D\uDE00 et ` fin","hoursGenerated":1371137,"hoursSkipped":86788,"entries":1719128}
+plein	noms	{"logListId":2264467,"code":"simple","name":"emoji \uD83D\uDE00 et \u0060 fin","hoursGenerated":1371137,"hoursSkipped":86788,"entries":1719128}
+plein	defaut	{"LogListId":2264467,"Code":"simple","Name":"emoji \uD83D\uDE00 et \u0060 fin","HoursGenerated":1371137,"HoursSkipped":86788,"Entries":1719128}
+nuls	web	{"logListId":2264467,"code":"simple","name":"emoji \uD83D\uDE00 et \u0060 fin","hoursGenerated":1371137,"hoursSkipped":86788,"entries":1719128}
+mixte1	web	{"logListId":2879919,"code":"\u0001\u007F\u00A0","name":"C:\\sons\\a\u002Bb.wav","hoursGenerated":2228737,"hoursSkipped":-2688,"entries":3324150}
+mixte2	web	{"logListId":3495371,"code":"C:\\sons\\a\u002Bb.wav","name":"\u0001\u007F\u00A0","hoursGenerated":-4121,"hoursSkipped":3618589,"entries":151955}
+mixte3	web	{"logListId":-823,"code":"simple","name":"","hoursGenerated":3166721,"hoursSkipped":1384489,"entries":979760}

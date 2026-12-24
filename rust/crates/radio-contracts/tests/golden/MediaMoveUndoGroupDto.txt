@@ -1,0 +1,9 @@
+vide	web	{"categoryId":null,"kind":0,"ids":[]}
+plein	web	{"categoryId":3299937,"kind":3,"ids":[727434,9007199254741088]}
+plein	http	{"categoryId":3299937,"kind":3,"ids":[727434,9007199254741088]}
+plein	noms	{"categoryId":3299937,"kind":"Sweeper","ids":[727434,9007199254741088]}
+plein	defaut	{"CategoryId":3299937,"Kind":3,"Ids":[727434,9007199254741088]}
+nuls	web	{"categoryId":null,"kind":2,"ids":[2535647,727434]}
+mixte1	web	{"categoryId":1526754,"kind":1,"ids":[3247140,581854]}
+mixte2	web	{"categoryId":3740644,"kind":99,"ids":[3327524,2347755]}
+mixte3	web	{"categoryId":2731751,"kind":1,"ids":[185124,9007199254741048]}

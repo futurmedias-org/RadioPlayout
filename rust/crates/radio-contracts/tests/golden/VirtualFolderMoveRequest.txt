@@ -1,0 +1,9 @@
+vide	web	{"parentId":null,"confirmed":false}
+plein	web	{"parentId":2894960,"confirmed":true}
+plein	http	{"parentId":2894960,"confirmed":true}
+plein	noms	{"parentId":2894960,"confirmed":true}
+plein	defaut	{"ParentId":2894960,"Confirmed":true}
+nuls	web	{"parentId":null,"confirmed":false}
+mixte1	web	{"parentId":-2225,"confirmed":false}
+mixte2	web	{"parentId":-3332,"confirmed":false}
+mixte3	web	{"parentId":-2222,"confirmed":false}

@@ -1,0 +1,9 @@
+vide	web	{"id":0,"stationId":0,"name":"","xml":""}
+plein	web	{"id":113860,"stationId":3748269,"name":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E","xml":"C:\\sons\\a\u002Bb.wav"}
+plein	http	{"id":113860,"stationId":3748269,"name":"Titre d'été « où » & <b>","xml":"C:\\sons\\a+b.wav"}
+plein	noms	{"id":113860,"stationId":3748269,"name":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E","xml":"C:\\sons\\a\u002Bb.wav"}
+plein	defaut	{"Id":113860,"StationId":3748269,"Name":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E","Xml":"C:\\sons\\a\u002Bb.wav"}
+nuls	web	{"id":113860,"stationId":3748269,"name":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E","xml":"C:\\sons\\a\u002Bb.wav"}
+mixte1	web	{"id":1506528,"stationId":879467,"name":"simple","xml":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022"}
+mixte2	web	{"id":2121980,"stationId":-665,"name":"\u0001\u007F\u00A0","xml":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022"}
+mixte3	web	{"id":2737432,"stationId":3919079,"name":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022","xml":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022"}

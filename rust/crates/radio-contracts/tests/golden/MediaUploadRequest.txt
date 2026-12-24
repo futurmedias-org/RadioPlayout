@@ -1,0 +1,9 @@
+vide	web	{"categoryId":0,"fileName":"","length":0,"keepFileTags":true,"title":null,"artist":null}
+plein	web	{"categoryId":2751881,"fileName":"C:\\sons\\a\u002Bb.wav","length":2774898,"keepFileTags":true,"title":"\u0001\u007F\u00A0","artist":"simple"}
+plein	http	{"categoryId":2751881,"fileName":"C:\\sons\\a+b.wav","length":2774898,"keepFileTags":true,"title":"\u0001\u007F\u00A0","artist":"simple"}
+plein	noms	{"categoryId":2751881,"fileName":"C:\\sons\\a\u002Bb.wav","length":2774898,"keepFileTags":true,"title":"\u0001\u007F\u00A0","artist":"simple"}
+plein	defaut	{"CategoryId":2751881,"FileName":"C:\\sons\\a\u002Bb.wav","Length":2774898,"KeepFileTags":true,"Title":"\u0001\u007F\u00A0","Artist":"simple"}
+nuls	web	{"categoryId":2751881,"fileName":"C:\\sons\\a\u002Bb.wav","length":2774898,"keepFileTags":false,"title":null,"artist":null}
+mixte1	web	{"categoryId":144549,"fileName":"emoji \uD83D\uDE00 et \u0060 fin","length":9007199254741043,"keepFileTags":true,"title":"\u2116 7 \u2014 \u0153uvre","artist":"\u0001\u007F\u00A0"}
+mixte2	web	{"categoryId":760001,"fileName":"\u2116 7 \u2014 \u0153uvre","length":3715017,"keepFileTags":true,"title":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022","artist":null}
+mixte3	web	{"categoryId":-453,"fileName":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E","length":1796468,"keepFileTags":true,"title":"\u0001\u007F\u00A0","artist":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022"}

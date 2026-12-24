@@ -1,0 +1,9 @@
+vide	web	{"challenge":"","code":"","clientName":null}
+plein	web	{"challenge":"\u2116 7 \u2014 \u0153uvre","code":"\u2116 7 \u2014 \u0153uvre","clientName":"\u0001\u007F\u00A0","remember":true}
+plein	http	{"challenge":"№ 7 — œuvre","code":"№ 7 — œuvre","clientName":"\u0001\u007F\u00A0","remember":true}
+plein	noms	{"challenge":"\u2116 7 \u2014 \u0153uvre","code":"\u2116 7 \u2014 \u0153uvre","clientName":"\u0001\u007F\u00A0","remember":true}
+plein	defaut	{"Challenge":"\u2116 7 \u2014 \u0153uvre","Code":"\u2116 7 \u2014 \u0153uvre","ClientName":"\u0001\u007F\u00A0","Remember":true}
+nuls	web	{"challenge":"\u2116 7 \u2014 \u0153uvre","code":"\u2116 7 \u2014 \u0153uvre","clientName":null}
+mixte1	web	{"challenge":"C:\\sons\\a\u002Bb.wav","code":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022","clientName":null}
+mixte2	web	{"challenge":"simple","code":"\u2116 7 \u2014 \u0153uvre","clientName":"\u2116 7 \u2014 \u0153uvre","remember":false}
+mixte3	web	{"challenge":"\u0001\u007F\u00A0","code":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022","clientName":"simple","remember":false}

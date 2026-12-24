@@ -1,0 +1,9 @@
+vide	web	{"ids":[],"categoryId":0,"remove":false}
+plein	web	{"ids":[27317,3341092],"categoryId":1061252,"remove":true}
+plein	http	{"ids":[27317,3341092],"categoryId":1061252,"remove":true}
+plein	noms	{"ids":[27317,3341092],"categoryId":1061252,"remove":true}
+plein	defaut	{"Ids":[27317,3341092],"CategoryId":1061252,"Remove":true}
+nuls	web	{"ids":[27317,3341092],"categoryId":1061252,"remove":false}
+mixte1	web	{"ids":[9007199254741062,472290],"categoryId":1141637,"remove":false}
+mixte2	web	{"ids":[2035437,9007199254740997],"categoryId":1999237,"remove":true}
+mixte3	web	{"ids":[2650889,3511902],"categoryId":2079621,"remove":false}

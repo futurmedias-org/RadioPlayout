@@ -1,0 +1,9 @@
+vide	web	{"challenge":"","code":"","clientName":null}
+plein	web	{"challenge":"simple","code":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022","clientName":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E","remember":true}
+plein	http	{"challenge":"simple","code":"ligne 1\nligne 2\t\"cité\"","clientName":"Titre d'été « où » & <b>","remember":true}
+plein	noms	{"challenge":"simple","code":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022","clientName":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E","remember":true}
+plein	defaut	{"Challenge":"simple","Code":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022","ClientName":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E","Remember":true}
+nuls	web	{"challenge":"simple","code":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022","clientName":null}
+mixte1	web	{"challenge":"\u0001\u007F\u00A0","code":"\u2116 7 \u2014 \u0153uvre","clientName":"simple"}
+mixte2	web	{"challenge":"C:\\sons\\a\u002Bb.wav","code":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022","clientName":null,"remember":false}
+mixte3	web	{"challenge":"simple","code":"\u2116 7 \u2014 \u0153uvre","clientName":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E"}

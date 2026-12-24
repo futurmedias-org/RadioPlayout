@@ -1,0 +1,9 @@
+vide	web	{"playlistEntryId":null,"kind":0,"title":"","artist":"","startUtc":null,"airLengthMs":0,"reason":null}
+plein	web	{"playlistEntryId":3821096,"kind":7,"title":"","artist":"\u2116 7 \u2014 \u0153uvre","startUtc":"2026-01-27T23:02:58Z","airLengthMs":1062028,"reason":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022"}
+plein	http	{"playlistEntryId":3821096,"kind":7,"title":"","artist":"№ 7 — œuvre","startUtc":"2026-01-27T23:02:58Z","airLengthMs":1062028,"reason":"ligne 1\nligne 2\t\"cité\""}
+plein	noms	{"playlistEntryId":3821096,"kind":"Bed","title":"","artist":"\u2116 7 \u2014 \u0153uvre","startUtc":"2026-01-27T23:02:58Z","airLengthMs":1062028,"reason":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022"}
+plein	defaut	{"PlaylistEntryId":3821096,"Kind":7,"Title":"","Artist":"\u2116 7 \u2014 \u0153uvre","StartUtc":"2026-01-27T23:02:58Z","AirLengthMs":1062028,"Reason":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022"}
+nuls	web	{"playlistEntryId":null,"kind":8,"title":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E","artist":"emoji \uD83D\uDE00 et \u0060 fin","startUtc":null,"airLengthMs":2957254,"reason":null}
+mixte1	web	{"playlistEntryId":259005,"kind":99,"title":"C:\\sons\\a\u002Bb.wav","artist":"emoji \uD83D\uDE00 et \u0060 fin","startUtc":null,"airLengthMs":808352,"reason":null}
+mixte2	web	{"playlistEntryId":9007199254741089,"kind":1,"title":"simple","artist":"emoji \uD83D\uDE00 et \u0060 fin","startUtc":"2026-03-18T10:04:24.829","airLengthMs":2212122,"reason":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E"}
+mixte3	web	{"playlistEntryId":1464002,"kind":99,"title":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E","artist":"emoji \uD83D\uDE00 et \u0060 fin","startUtc":null,"airLengthMs":-1977,"reason":null}

@@ -1,0 +1,261 @@
+AccessSummary.SuperAdminText	"Super administrateur : tous les droits, sur toutes les stations, sans restriction possible."
+AccessSummary.NothingText	"Ce compte peut se connecter, mais n'a encore aucun droit."
+AccessSummary.DisabledText	"Compte désactivé : il ne peut rien faire."
+AircheckConventions.BitrateChoices	[64,96,128,160,192,256,320]
+AircheckConventions.MinRetentionDays	1
+AircheckConventions.MaxRetentionDays	365
+AircheckConventions.DefaultBitrateKbps	128
+ApiErrorCodes.StationNotHosted	"station_not_hosted"
+ApiErrorCodes.PermissionDenied	"permission_denied"
+ApiErrorCodes.TotpRequired	"totp_required"
+ApiErrorCodes.TotpEnrollmentRequired	"totp_enrollment_required"
+ApiErrorCodes.TotpInvalid	"totp_invalid"
+ApiErrorCodes.TotpReplayed	"totp_replayed"
+ApiErrorCodes.TotpChallengeExpired	"totp_challenge_expired"
+ApiErrorCodes.TotpUnreadable	"totp_unreadable"
+ApiErrorCodes.TotpKeyUnavailable	"totp_key_unavailable"
+ApiErrorCodes.TotpSessionRequired	"totp_session_required"
+ApiErrorCodes.SessionEnded	"session_ended"
+ApiErrorCodes.GenerationBusy	"generation_busy"
+ApiErrorCodes.ScreenMoveCut	"screen_move_cut"
+ClockConditions.FirstContractMinor	30
+ClockConditions.MaxBranches	12
+ClockConditions.AllDays	127
+ClockConditions.DayMinutes	1440
+ClockConditions.MaxLabelLength	64
+ClockConditions.TooOldServer	"Ce serveur est trop ancien pour les créneaux « Condition » (contrat 1.30 requis) : mettez-le à jour."
+ClockConditions.TooOldPoste	"Cette horloge contient un créneau « Condition » que ce poste ne sait pas enregistrer (contrat 1.30 requis) : rien n'a été enregistré. Mettez ce poste à jour, ou modifiez l'horloge depuis un poste à jour."
+ClockConditions.MainListOnly	"Une condition se pose dans l'horloge de la liste principale, pas dans celle d'un écran : l'écran passe à sa minute d'insertion, et la condition y serait jugée au début de l'heure."
+ContractVersion.Major	1
+ContractVersion.Minor	39
+CueNoneRules.FirstContractMinor	37
+CueNoneRules.TooOld	"Ce serveur est trop ancien pour supprimer un marqueur (contrat 1.37 requis) : « Revenir à l'automatique » reste possible. Mettez le serveur à jour."
+CueRules.MinFadeMs	0
+CueRules.MaxFadeMs	30000
+FreeHourOnAirRules.FirstContractMinor	31
+FreeHourOnAirRules.TooOld	"ce serveur est trop ancien pour passer en heure libre une heure déjà chargée dans la playlist d'antenne (contrat 1.31 requis) : mettez-le à jour."
+FreeHourRules.FirstContractMinor	29
+FreeHourRules.Label	"Heure libre"
+FreeHourRules.TooOld	"ce serveur est trop ancien pour les heures libres et le retrait d'un écran d'une heure (contrat 1.29 requis) : mettez-le à jour."
+FreeHourRules.OverrunAdvice	"Rien à faire : l'heure suivante reprendra à la fin réelle de l'heure libre, même si elle change (titre ajouté ou retiré, pause), sur ce qu'elle prévoit à cet instant ; ce qu'elle prévoyait avant, top compris, ne passera pas. Un événement à heure fixe ne la coupe pas non plus : un écran pub inséré à heure fixe passe après la ligne à l'antenne (retirez-le de l'heure s'il ne doit pas passer)."
+GridRotation.Default	"default"
+GridRotation.MonthFirst	"month-first"
+GridRotation.MonthLast	"month-last"
+LegacyRoles.UnrestrictedAdminOnly	["stations.creer","stations.supprimer","serveur.alertes","serveur.postes","serveur.stockage"]
+LegacyRoles.NoStation	"-"
+LevelsDto.Floor	-200
+LoadedHourRegeneration.Permissions	["programmation.generer","antenne.heures"]
+LoadedHourRegeneration.FirstContractMinor	26
+LoadedHourRegeneration.TooOld	"ce serveur est trop ancien pour régénérer une heure chargée (contrat 1.26 requis) : mettez-le à jour."
+LoadedHourRegeneration.PreviewChanged	"la playlist a changé depuis l'aperçu (une ligne est partie, a été retouchée ou ajoutée) : rien n'a été remplacé, relisez l'aperçu"
+LoadedHourRegeneration.KeptManual	"ajouté à la main"
+LoadedHourRegeneration.KeptMoved	"déplacé à la main"
+LoadedHourRegeneration.KeptCues	"marqueurs retouchés à la main"
+LoadedHourRegeneration.KeptVoice	"voix enregistrée"
+LoadedHourRegeneration.KeptNextToVoice	"enchaîné avec une voix enregistrée"
+LoadedHourRegeneration.KeptImminent	"part dans quelques secondes"
+LoadedHourRegeneration.KeptPreloaded	"déjà préchargé à l'antenne"
+LoadedHourRegeneration.KeptScreenStarted	"écran pub déjà commencé"
+LoadedHourRegeneration.KeptScreenSplit	"écran pub à cheval sur une ligne gardée"
+LoadedHourRegeneration.KeptScreenInserted	"écran pub inséré par son événement"
+LoadedHourRegeneration.KeptUnknown	"inconnu du log de l'heure"
+LoadedHourRegeneration.KeptFiller	"bouche-trou de l'automation"
+LoadedHourRegeneration.KeptAfterStop	"après une ligne gardée"
+LoadedHourRegeneration.KeptAnnounced	"annoncé par les extraits à venir"
+LoadedHourRegeneration.KeptAfterPassed	"après une ligne déjà passée au milieu de l'heure"
+LoadedHourRegeneration.KeptOther	"hors de cette heure"
+LoadedHourReload.Permissions	["antenne.heures"]
+LoadedHourReload.FirstContractMinor	35
+LoadedHourReload.Label	"Recharger l'heure"
+LoadedHourReload.ChangedChip	"LOG MODIFIÉ"
+LoadedHourReload.TooOld	"ce serveur est trop ancien pour modifier le log d'une heure déjà chargée et la recharger (contrat 1.35 requis) : mettez-le à jour."
+LoadedHourReload.PreviewChanged	"la playlist ou le log ont changé depuis l'aperçu (une ligne est partie, a été retouchée, ajoutée ou retirée) : rien n'a été rechargé, relisez l'aperçu"
+LoadedHourReload.RegenerateAfterEdit	"le LOG de cette heure a été modifié depuis son chargement : rechargez d'abord l'heure (« Recharger l'heure »), ou annulez vos retouches. Rien n'a été régénéré"
+LoadedHourReload.TooLateNote	"non diffusé : ajouté au LOG après son passage"
+LoadedHourReload.MissingNote	"non diffusé : élément absent de la médiathèque"
+LoadedHourReload.MissingReason	"élément absent de la médiathèque"
+LoadedHourReload.EditedWhileLoaded	"Heure déjà chargée : la playlist d'antenne passe telle qu'elle était chargée. « Recharger l'heure » y applique les modifications du LOG."
+LoadedHourReload.KeptManual	"ajouté à la main dans la playlist"
+LoadedHourReload.KeptFiller	"bouche-trou de l'automation"
+LoadedHourReload.KeptUnknown	"inconnu du LOG de l'heure"
+LoadedHourReload.KeptOther	"hors de cette heure"
+LogBulkRemoval.FirstContractMinor	32
+LogBulkRemoval.MaxLines	2000
+LogBulkRemoval.TooOld	"ce serveur est trop ancien pour retirer plusieurs lignes d'un coup (contrat 1.32 requis) : retirez-les une à une, ou mettez-le à jour."
+LogBulkRemoval.KeptLoaded	"heure déjà chargée dans la playlist d'antenne"
+LogBulkRemoval.KeptScreen	"ligne d'un écran pub (elle se retire avec l'écran ou dans sa liste)"
+LogBulkRemoval.KeptVoice	"voix enregistrée (elle se retire seule)"
+LogBulkRemoval.KeptPast	"déjà passée"
+LogBulkRemoval.KeptUnknown	"introuvable (déjà retirée, ou heure régénérée)"
+LogBulkRemoval.KeptServerError	"erreur du serveur pendant l'écriture (réessayez)"
+LogBulkRemoval.KeptUncertain	"erreur du serveur, état incertain (relisez l'heure avant de réessayer)"
+LogBulkRemoval.Shown	4
+LogListDto.MainId	0
+MediaCategoryRules.FirstContractMinor	33
+MediaCategoryRules.MaxItems	10000
+MediaCategoryRules.RefusedPrimary	"y est rangé en catégorie principale : déplacez-le pour l'en sortir."
+MediaCategoryRules.RefusedAlreadyPrimary	"y est déjà rangé en catégorie principale."
+MediaCategoryRules.RefusedNoPrimary	"n'a pas de catégorie principale : rangez-le d'abord."
+MediaCategoryRules.RefusedKind	"n'est pas de la même nature que cette catégorie."
+MediaDeleteRules.FirstContractMinor	24
+MediaDeleteRules.MaxItems	10000
+MediaMoveRules.ConfirmThreshold	50
+MediaMoveRules.MaxItems	10000
+Perm.AirCommands	["PlayNext","Fade","Stop","StopEntry","FadeEntry","Pause","Unpause","SkipNext","Resume","SetMode","PlayNow","MakeNext","Recycle","Remove","Move","Insert","SetCues","ClearPlayed","SetOverlay","ClearOverlay","LoadNextHour","ClearPending","LoadHour","RemoveHour"]
+Perm.KeptWhileOnAir	["antenne.voir","antenne.studio","mediatheque.voir","mediatheque.ecouter","programmation.voir","cartwall.voir","voix.voir"]
+Perm.KeptWhileCodeDue	["antenne.voir","mediatheque.voir","mediatheque.ecouter","programmation.voir","voix.voir","cartwall.voir","diffusion.voir","traitement.voir"]
+Perm.AntenneVoir	"antenne.voir"
+Perm.AntennePiloter	"antenne.piloter"
+Perm.AntennePlaylist	"antenne.playlist"
+Perm.AntenneHeures	"antenne.heures"
+Perm.AntenneStudio	"antenne.studio"
+Perm.AntenneForcer	"antenne.forcer"
+Perm.AntenneDeclencher	"antenne.declencher"
+Perm.MediathequeVoir	"mediatheque.voir"
+Perm.MediathequeEcouter	"mediatheque.ecouter"
+Perm.MediathequeMarqueurs	"mediatheque.marqueurs"
+Perm.MediathequeAjouter	"mediatheque.ajouter"
+Perm.MediathequeModifier	"mediatheque.modifier"
+Perm.MediathequeClasser	"mediatheque.classer"
+Perm.MediathequeSupprimer	"mediatheque.supprimer"
+Perm.MediathequeSources	"mediatheque.sources"
+Perm.ProgrammationVoir	"programmation.voir"
+Perm.ProgrammationLog	"programmation.log"
+Perm.ProgrammationGenerer	"programmation.generer"
+Perm.ProgrammationHorloges	"programmation.horloges"
+Perm.ProgrammationGrille	"programmation.grille"
+Perm.ProgrammationRegles	"programmation.regles"
+Perm.ProgrammationCampagnes	"programmation.campagnes"
+Perm.ProgrammationEvenements	"programmation.evenements"
+Perm.VoixVoir	"voix.voir"
+Perm.VoixEnregistrer	"voix.enregistrer"
+Perm.CartwallVoir	"cartwall.voir"
+Perm.CartwallModifier	"cartwall.modifier"
+Perm.PigesVoir	"piges.voir"
+Perm.PigesEcouter	"piges.ecouter"
+Perm.PigesTelecharger	"piges.telecharger"
+Perm.PigesRegler	"piges.regler"
+Perm.RapportsVoir	"rapports.voir"
+Perm.RapportsExporter	"rapports.exporter"
+Perm.DiffusionVoir	"diffusion.voir"
+Perm.DiffusionEncodeurs	"diffusion.encodeurs"
+Perm.DiffusionSorties	"diffusion.sorties"
+Perm.TraitementVoir	"traitement.voir"
+Perm.TraitementBypass	"traitement.bypass"
+Perm.TraitementRegler	"traitement.regler"
+Perm.TraitementLicence	"traitement.licence"
+Perm.StationsVoir	"stations.voir"
+Perm.StationsModifier	"stations.modifier"
+Perm.StationsActiver	"stations.activer"
+Perm.StationsCreer	"stations.creer"
+Perm.StationsSupprimer	"stations.supprimer"
+Perm.ComptesVoir	"comptes.voir"
+Perm.ComptesCreer	"comptes.creer"
+Perm.ComptesModifier	"comptes.modifier"
+Perm.ComptesDroits	"comptes.droits"
+Perm.ComptesSecurite	"comptes.securite"
+Perm.ComptesSupprimer	"comptes.supprimer"
+Perm.ServeurJournal	"serveur.journal"
+Perm.ServeurAlertes	"serveur.alertes"
+Perm.ServeurPostes	"serveur.postes"
+Perm.ServeurStockage	"serveur.stockage"
+Perm.Everything	"*"
+PermissionCatalog.StationCodes	["antenne.voir","antenne.piloter","antenne.playlist","antenne.heures","antenne.studio","antenne.forcer","antenne.declencher","mediatheque.voir","mediatheque.ecouter","mediatheque.marqueurs","mediatheque.ajouter","mediatheque.modifier","mediatheque.classer","mediatheque.supprimer","mediatheque.sources","programmation.voir","programmation.log","programmation.generer","programmation.horloges","programmation.grille","programmation.regles","programmation.campagnes","programmation.evenements","voix.voir","voix.enregistrer","cartwall.voir","cartwall.modifier","piges.voir","piges.ecouter","piges.telecharger","piges.regler","rapports.voir","rapports.exporter","diffusion.voir","diffusion.encodeurs","diffusion.sorties","traitement.voir","traitement.bypass","traitement.regler","traitement.licence","stations.voir","stations.modifier","stations.activer"]
+PermissionCatalog.ApplicationsPrefix	"applications."
+PermissionCatalog.ApplicationsCategory	"applications"
+ScreenInHourRules.FirstContractMinor	34
+ScreenInHourRules.TooOld	"Ce serveur ne sait pas retirer un spot d'un écran ni déplacer un écran entier depuis l'heure (contrat 1.34 requis) : mettez-le à jour."
+ScreenInHourRules.NotCut	"un écran ne se coupe pas"
+SequenceDeletion.FirstContractMinor	28
+SequenceDeletion.TooOld	"Ce serveur est trop ancien pour supprimer une séquence (contrat 1.28 requis) : mettez-le à jour."
+SessionContract.FirstContractMinor	23
+StationHostingStates.All	["onAir","starting","stopping","stopped","pending","error"]
+StationHostingStates.OnAir	"onAir"
+StationHostingStates.Starting	"starting"
+StationHostingStates.Stopping	"stopping"
+StationHostingStates.Stopped	"stopped"
+StationHostingStates.Pending	"pending"
+StationHostingStates.Error	"error"
+SyncDomains.All	["categories","media","clocks","grid","sequences","rules","lists","campaigns","log","voice","settings"]
+SyncDomains.Categories	"categories"
+SyncDomains.Media	"media"
+SyncDomains.Clocks	"clocks"
+SyncDomains.Grid	"grid"
+SyncDomains.Sequences	"sequences"
+SyncDomains.Rules	"rules"
+SyncDomains.Lists	"lists"
+SyncDomains.Campaigns	"campaigns"
+SyncDomains.Log	"log"
+SyncDomains.Voice	"voice"
+SyncDomains.Settings	"settings"
+ThemeGuard.MaxDescriptionLength	300
+ThemeGuard.MaxNameLength	40
+ThemeGuard.MaxMissingShare	0.25
+ThemeManifest.TextSurfaces	["Brush.Bg","Brush.Layer1","Brush.Layer2","Brush.Layer3"]
+ThemeManifest.AccentTokens	["Brush.Cue","Brush.Cue.Fill","Brush.Info","Brush.Focus","Brush.Selection","Brush.Selection.Border"]
+ThemeManifest.GroupSurfaces	"surfaces"
+ThemeManifest.GroupText	"texte"
+ThemeManifest.GroupAccent	"accent"
+ThemeManifest.GroupAir	"antenne"
+ThemeManifest.GroupModes	"modes"
+ThemeManifest.GroupTypes	"natures"
+ThemeManifest.GroupMeters	"vumetres et formes d'onde"
+ThemeManifest.GroupControls	"controles standard"
+TotpGuide.FirstContractMinor	20
+TotpGuide.Issuer	"Radio Playout"
+TotpGuide.EnrollTitle	"Protégez votre compte"
+TotpGuide.EnrollIntro	"Votre mot de passe est bon. Reste une étape, une seule fois : relier votre téléphone à ce compte. Ensuite, à chaque connexion, le téléphone vous donnera un code à 6 chiffres."
+TotpGuide.Step1Title	"Installez une appli sur votre téléphone"
+TotpGuide.Step1Text	"Au choix : Google Authenticator, Microsoft Authenticator, 2FAS ou Authy. Elles sont gratuites. Le trousseau de votre téléphone convient aussi, s'il propose les codes de validation. Vous en avez déjà une ? Passez à la suite."
+TotpGuide.Step2Title	"Scannez ce QR code"
+TotpGuide.Step2Text	"Dans l'appli, touchez « + » ou « Ajouter un compte », puis visez ce QR code avec le téléphone."
+TotpGuide.Step2ManualLabel	"Le scan ne marche pas ? Choisissez « Saisir une clé » dans l'appli et recopiez ceci :"
+TotpGuide.Step2ManualHint	"Laissez le type « basé sur le temps »."
+TotpGuide.Step2Duplicate	"Une ligne « Radio Playout » existe déjà pour ce compte dans l'appli ? Supprimez-la : seul ce QR code compte."
+TotpGuide.Step3Title	"Saisissez le code à 6 chiffres"
+TotpGuide.Step3Text	"L'appli affiche maintenant « Radio Playout » et un code. Il change toutes les 30 secondes. Recopiez celui que vous voyez."
+TotpGuide.RecoveryTitle	"Gardez vos codes de secours"
+TotpGuide.RecoveryIntro	"Votre téléphone est relié. Si vous le perdez, ces codes vous laissent entrer à sa place."
+TotpGuide.RecoveryOnce	"Chaque code ne sert qu'une fois."
+TotpGuide.RecoveryKeep	"Notez-les sur papier, ou dans un gestionnaire de mots de passe. Pas sur ce poste. Ils ne s'afficheront plus jamais."
+TotpGuide.RecoveryContinue	"J'ai noté mes codes, continuer"
+TotpGuide.CodeTitle	"Code de connexion"
+TotpGuide.CodeIntro	"Ouvrez l'appli de votre téléphone et recopiez le code à 6 chiffres affiché à côté de « Radio Playout »."
+TotpGuide.CodeRecoveryHint	"Plus de téléphone ? Saisissez ici un de vos codes de secours. Sans code de secours, demandez à un administrateur de réinitialiser votre compte."
+TotpGuide.EnrollInvalid	"Ce code n'est pas le bon. Recopiez celui affiché en ce moment. Si le refus continue, mettez l'heure de votre téléphone en automatique."
+TotpGuide.CodeInvalid	"Ce code n'est pas le bon. Recopiez celui affiché en ce moment, ou un code de secours. Si le refus continue, mettez l'heure de votre téléphone en automatique."
+TotpGuide.CodeReplayed	"Ce code vient déjà de servir. Attendez le suivant, 30 secondes au plus, puis saisissez-le."
+TotpGuide.ChallengeExpired	"Cette étape a expiré. Reconnectez-vous avec votre mot de passe."
+TotpGuide.Unreadable	"Le serveur ne peut plus lire le lien avec votre téléphone. Saisissez un code de secours, ou demandez à un administrateur de réinitialiser votre compte."
+TotpGuide.KeyUnavailable	"Le serveur ne peut pas relier de téléphone pour l'instant. Prévenez l'administrateur."
+TotpGuide.ReverifyTitle	"Code de votre téléphone"
+TotpGuide.ReverifyWaiting	"En attendant, ce poste montre l'antenne sans rien y changer. Elle continue de jouer."
+TotpGuide.ReverifyRefused	"Le serveur attend le code de votre téléphone : saisissez-le pour continuer."
+TotpGuide.ReverifyNoPhone	"Ce compte n'a plus de téléphone relié. Reconnectez-vous avec votre mot de passe : le poste vous fera relier votre téléphone."
+TrackedGeneration.FirstContractMinor	27
+TrackedGeneration.MaxDays	62
+TrackedGeneration.TooLong	"62 jours au plus par génération : découpez la période."
+TrackedGeneration.Unknown	"Le serveur n'a pas répondu à temps : il continue peut-être la génération de son côté. Les heures sont relues ; vérifiez-les dans un instant avant de relancer."
+TrackedGeneration.Lost	"Le serveur ne connaît plus cette génération (il a sans doute redémarré) : une partie a pu être écrite. Les heures sont relues ; vérifiez-les avant de relancer."
+TrackedGeneration.SessionLost	"Session expirée pendant le suivi : la génération continue sur le serveur. Reconnectez-vous, puis rouvrez Générer pour la retrouver."
+TrackedGeneration.Reconnecting	"Liaison perdue avec le serveur : la génération continue de son côté, nouvel essai…"
+VirtualFolderMoveRules.FirstContractMinor	36
+VoiceOverlayRules.DefaultDuckDb	-12
+VoiceOverlayRules.MinDuckDb	-30
+VoiceOverlayRules.MaxDuckDb	0
+VoiceOverlayRules.DefaultDownMs	400
+VoiceOverlayRules.DefaultUpMs	800
+VoiceOverlayRules.MaxFadeMs	5000
+VoiceOverlayRules.MinGainDb	-12
+VoiceOverlayRules.MaxGainDb	12
+VoiceSlotRules.DefaultNominalMs	20000
+VoiceSlotRules.MinNominalMs	1000
+VoiceSlotRules.MaxNominalMs	600000
+VoiceSlotRules.PendingTitle	"Voice track à enregistrer"
+VoiceSlotRules.PendingNote	"à enregistrer"
+VoiceSlotRules.MaxDays	14
+VoiceTrackConventions.Artist	"Voice track"
+VoiceTrackConventions.CommentPrefix	"VT par "
+VoiceTrackConventions.CategoryCode	"VT"
+VoiceTrackConventions.FileExtension	".wav"
+WeekMasks.Length	168

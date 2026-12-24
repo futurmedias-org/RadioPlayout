@@ -1,0 +1,9 @@
+vide	web	{"url":"","expiresUtc":"0001-01-01T00:00:00"}
+plein	web	{"url":"","expiresUtc":"2026-05-07T21:26:40.695Z"}
+plein	http	{"url":"","expiresUtc":"2026-05-07T21:26:40.695Z"}
+plein	noms	{"url":"","expiresUtc":"2026-05-07T21:26:40.695Z"}
+plein	defaut	{"Url":"","ExpiresUtc":"2026-05-07T21:26:40.695Z"}
+nuls	web	{"url":"","expiresUtc":"2026-05-07T21:26:40.695Z"}
+mixte1	web	{"url":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E","expiresUtc":"2026-01-14T15:04:50.5260363Z"}
+mixte2	web	{"url":"emoji \uD83D\uDE00 et \u0060 fin","expiresUtc":"2026-04-05T13:03:17Z"}
+mixte3	web	{"url":"\u2116 7 \u2014 \u0153uvre","expiresUtc":"2026-06-25T11:01:43.265Z"}

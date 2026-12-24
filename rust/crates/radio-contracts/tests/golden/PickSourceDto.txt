@@ -1,0 +1,9 @@
+vide	web	{"categoryId":null,"virtualFolderId":null,"yearFrom":null,"yearTo":null,"energyMin":null,"energyMax":null,"genre":null,"mood":null}
+plein	web	{"categoryId":3472405,"virtualFolderId":20694,"yearFrom":3629240,"yearTo":2676399,"energyMin":1487138,"energyMax":-2680,"genre":"C:\\sons\\a\u002Bb.wav","mood":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E"}
+plein	http	{"categoryId":3472405,"virtualFolderId":20694,"yearFrom":3629240,"yearTo":2676399,"energyMin":1487138,"energyMax":-2680,"genre":"C:\\sons\\a+b.wav","mood":"Titre d'été « où » & <b>"}
+plein	noms	{"categoryId":3472405,"virtualFolderId":20694,"yearFrom":3629240,"yearTo":2676399,"energyMin":1487138,"energyMax":-2680,"genre":"C:\\sons\\a\u002Bb.wav","mood":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E"}
+plein	defaut	{"CategoryId":3472405,"VirtualFolderId":20694,"YearFrom":3629240,"YearTo":2676399,"EnergyMin":1487138,"EnergyMax":-2680,"Genre":"C:\\sons\\a\u002Bb.wav","Mood":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E"}
+nuls	web	{"categoryId":null,"virtualFolderId":null,"yearFrom":null,"yearTo":null,"energyMin":null,"energyMax":null,"genre":null,"mood":null}
+mixte1	web	{"categoryId":null,"virtualFolderId":-4108,"yearFrom":-1189,"yearTo":3092159,"energyMin":-2492,"energyMax":-2027,"genre":null,"mood":"\u0001\u007F\u00A0"}
+mixte2	web	{"categoryId":null,"virtualFolderId":null,"yearFrom":null,"yearTo":null,"energyMin":-3452,"energyMax":null,"genre":"","mood":null}
+mixte3	web	{"categoryId":null,"virtualFolderId":968720,"yearFrom":-715,"yearTo":null,"energyMin":null,"energyMax":743812,"genre":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022","mood":""}

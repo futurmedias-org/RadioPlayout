@@ -1,0 +1,9 @@
+vide	web	{"code":"","name":null,"kind":0,"color":null}
+plein	web	{"code":"simple","name":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E","kind":1,"color":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E"}
+plein	http	{"code":"simple","name":"Titre d'été « où » & <b>","kind":1,"color":"Titre d'été « où » & <b>"}
+plein	noms	{"code":"simple","name":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E","kind":"Jingle","color":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E"}
+plein	defaut	{"Code":"simple","Name":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E","Kind":1,"Color":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E"}
+nuls	web	{"code":"simple","name":null,"kind":0,"color":null}
+mixte1	web	{"code":"\u0001\u007F\u00A0","name":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E","kind":2,"color":"\u2116 7 \u2014 \u0153uvre"}
+mixte2	web	{"code":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022","name":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022","kind":4,"color":null}
+mixte3	web	{"code":"","name":null,"kind":5,"color":"simple"}

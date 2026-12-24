@@ -1,0 +1,9 @@
+vide	web	{"entryIds":[]}
+plein	web	{"entryIds":[3939214,903659]}
+plein	http	{"entryIds":[3939214,903659]}
+plein	noms	{"entryIds":[3939214,903659]}
+plein	defaut	{"EntryIds":[3939214,903659]}
+nuls	web	{"entryIds":[3939214,903659]}
+mixte1	web	{"entryIds":[554666,2812073]}
+mixte2	web	{"entryIds":[1170118,3943271]}
+mixte3	web	{"entryIds":[9007199254741063,1074469]}

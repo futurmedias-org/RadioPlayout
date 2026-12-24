@@ -1,0 +1,9 @@
+vide	web	{"duckDb":-12,"downMs":400,"upMs":800,"isActive":true}
+plein	web	{"duckDb":-0.05,"downMs":-3358,"upMs":2961355,"isActive":false}
+plein	http	{"duckDb":-0.05,"downMs":-3358,"upMs":2961355,"isActive":false}
+plein	noms	{"duckDb":-0.05,"downMs":-3358,"upMs":2961355,"isActive":false}
+plein	defaut	{"DuckDb":-0.05,"DownMs":-3358,"UpMs":2961355,"IsActive":false}
+nuls	web	{"duckDb":-0.05,"downMs":-3358,"upMs":2961355,"isActive":false}
+mixte1	web	{"duckDb":123456.789,"downMs":-4464,"upMs":1042806,"isActive":false}
+mixte2	web	{"duckDb":-200,"downMs":-571,"upMs":3901474,"isActive":true}
+mixte3	web	{"duckDb":-12,"downMs":-4461,"upMs":1982925,"isActive":true}

@@ -1,0 +1,9 @@
+vide	web	{"key":""}
+plein	web	{"key":"simple"}
+plein	http	{"key":"simple"}
+plein	noms	{"key":"simple"}
+plein	defaut	{"Key":"simple"}
+nuls	web	{"key":"simple"}
+mixte1	web	{"key":"\u0001\u007F\u00A0"}
+mixte2	web	{"key":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022"}
+mixte3	web	{"key":""}

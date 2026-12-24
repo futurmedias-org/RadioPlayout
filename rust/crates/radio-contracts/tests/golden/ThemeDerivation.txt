@@ -1,0 +1,9 @@
+vide	web	{"source":"","towards":null,"amount":0,"alpha":null}
+plein	web	{"source":"C:\\sons\\a\u002Bb.wav","towards":"emoji \uD83D\uDE00 et \u0060 fin","amount":1234.5678901234,"alpha":32}
+plein	http	{"source":"C:\\sons\\a+b.wav","towards":"emoji \uD83D\uDE00 et ` fin","amount":1234.5678901234,"alpha":32}
+plein	noms	{"source":"C:\\sons\\a\u002Bb.wav","towards":"emoji \uD83D\uDE00 et \u0060 fin","amount":1234.5678901234,"alpha":32}
+plein	defaut	{"Source":"C:\\sons\\a\u002Bb.wav","Towards":"emoji \uD83D\uDE00 et \u0060 fin","Amount":1234.5678901234,"Alpha":32}
+nuls	web	{"source":"C:\\sons\\a\u002Bb.wav","towards":null,"amount":3.5,"alpha":null}
+mixte1	web	{"source":"simple","towards":null,"amount":-12,"alpha":212}
+mixte2	web	{"source":"\u0001\u007F\u00A0","towards":null,"amount":1.5E+20,"alpha":127}
+mixte3	web	{"source":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022","towards":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E","amount":1234.5678901234,"alpha":29}

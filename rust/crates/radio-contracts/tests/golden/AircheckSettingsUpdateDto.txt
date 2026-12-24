@@ -1,0 +1,9 @@
+vide	web	{"retentionDays":0,"bitrateKbps":null}
+plein	web	{"retentionDays":1720559,"bitrateKbps":-2263}
+plein	http	{"retentionDays":1720559,"bitrateKbps":-2263}
+plein	noms	{"retentionDays":1720559,"bitrateKbps":-2263}
+plein	defaut	{"RetentionDays":1720559,"BitrateKbps":-2263}
+nuls	web	{"retentionDays":1720559,"bitrateKbps":null}
+mixte1	web	{"retentionDays":2336011,"bitrateKbps":null}
+mixte2	web	{"retentionDays":2951463,"bitrateKbps":1680996}
+mixte3	web	{"retentionDays":-1915,"bitrateKbps":3762447}
