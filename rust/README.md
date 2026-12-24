@@ -18,11 +18,12 @@ Réécriture du serveur et du poste en Rust, sur la branche `rust`. La version C
 | Crate | Projet C# | État |
 |---|---|---|
 | `radio-contracts` | `Radio.Contracts` | fait |
-| `radio-audio` | `Radio.Audio` | en cours |
+| `radio-audio` | `Radio.Audio` | fait |
 | `radio-ui` | Avalonia (la partie utilisée par le poste) | en cours : [architecture](crates/radio-ui/ARCHITECTURE.md) |
-| `radio-automation` | `Radio.Automation` | à faire |
+| `radio-automation` | `Radio.Automation` | en cours |
 | `radio-server-data` | `Radio.Server.Data` | en cours |
-| `radio-server-*` | `Radio.Server.Encoders`, `Core`, `Api`, `Host` | à faire |
+| `radio-server-encoders` | `Radio.Server.Encoders` | en cours |
+| `radio-server-*` | `Radio.Server.Core`, `Api`, `Host` | à faire |
 | `radio-client-*` | `Radio.Client.Core`, `NativeAudio`, `Audio`, `Presentation`, `Desktop` | à faire |
 
 ## Références produites par le C#
@@ -30,6 +31,7 @@ Réécriture du serveur et du poste en Rust, sur la branche `rust`. La version C
 | Outil | Ce qu'il écrit |
 |---|---|
 | `tools/reference-contracts` | le JSON et les résultats de fonctions de `Radio.Contracts` (`crates/radio-contracts/tests/golden`), comparés octet par octet |
+| `tools/reference-audio` | le mixage, les fondus et les mesures de `Radio.Audio` (`crates/radio-audio/tests/golden`), comparés échantillon par échantillon |
 | `tools/reference-ui` | la capture et la mise en page d'un écran rendu par le vrai poste |
 
 ## Règles entre crates
@@ -37,6 +39,7 @@ Réécriture du serveur et du poste en Rust, sur la branche `rust`. La version C
 - **JSON** : toujours par `radio_contracts::json`, jamais `serde_json::to_string` seul, dont les octets diffèrent (`1.0`, accents). Options : `WEB` (WebSocket, requêtes du poste), `HTTP` (réponses REST), `FILE` (fichiers de réglages), `STORED` (colonnes JSON de la base), `DEFAULT` (détails d'audit).
 - **Types échangés** : déclarés avec `record!` et `wire_enum!`.
 - **Dates** : `radio_contracts::DateTime`, qui garde la distinction UTC / non précisé du C# (elle décide du `Z` final).
+- **Audio** : un `Arc<AudioEngine>` partagé ; chaque consommateur appelle `subscribe_events()` pour lui-même. Rendre un player par `release_player`. Durées en `radio_audio::TimeSpan` (troncature de .NET). Pas de `panic = "abort"` : le moteur isole un player fautif avec `catch_unwind`.
 
 ## Tests C# pas encore portés
 

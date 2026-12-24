@@ -10,4 +10,12 @@ publish.workspace = true
 [lints]
 workspace = true
 
+[features]
+# Decodeur synthetique en memoire (`radio_audio::testing`), pour les tests de ce crate et de ceux qui s'appuient dessus.
+testing = []
+
 [dependencies]
+
+[dev-dependencies]
+radio-audio = { path = ".", features = ["testing"] }
+tokio = { version = "1", default-features = false, features = ["rt", "time", "macros"] }

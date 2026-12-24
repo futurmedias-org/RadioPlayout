@@ -31,6 +31,9 @@ undocumented_unsafe_blocks = "warn"
 [profile.dev.package."*"]
 opt-level = 2
 
+[profile.dev.package.radio-audio]
+opt-level = 2
+
 [profile.release]
 lto = "thin"
 codegen-units = 1

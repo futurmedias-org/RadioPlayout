@@ -1,0 +1,2 @@
+15 60000 3
+PlayerStarted 1 0 0

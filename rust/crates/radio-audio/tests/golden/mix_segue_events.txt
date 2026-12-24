@@ -1,0 +1,7 @@
+PlayerStarted 2 0 0
+SegueReached 2 9000 1
+PlayerStarted 1 0 0
+PlayerStarted 3 0 0
+PlayerEnded 3 5000 0
+PlayerEnded 2 19000 0
+FadeCompleted 1 23161 0
