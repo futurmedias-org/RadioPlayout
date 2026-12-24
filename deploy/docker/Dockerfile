@@ -55,7 +55,7 @@ RUN --mount=type=secret,id=stereotool_netrc,required=false \
 
 # Étage 3 : exécution. ASP.NET Core (API) + ffmpeg de Debian (décodage, encodeurs, logger d'antenne) + tzdata (fuseau des stations) ;
 # prlimit (util-linux) et nice (coreutils), présents dans l'image de base, servent au lancement de Stereo Tool (ADR-0041).
-FROM mcr.microsoft.com/dotnet/aspnet:8.0-bookworm-slim
+FROM mcr.microsoft.com/dotnet/aspnet:9.0-bookworm-slim
 # Utilisateur « radio » à UID / GID fixes 999 : le fsGroup du chart Helm et un chown sur l'hôte visent toujours le même compte.
 RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg tzdata && rm -rf /var/lib/apt/lists/* \
     && groupadd --system --gid 999 radio \
