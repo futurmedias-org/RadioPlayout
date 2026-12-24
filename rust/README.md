@@ -19,7 +19,7 @@ Réécriture du serveur et du poste en Rust, sur la branche `rust`. La version C
 |---|---|---|
 | `radio-contracts` | `Radio.Contracts` | en cours |
 | `radio-audio` | `Radio.Audio` | en cours |
-| `radio-ui` | Avalonia (la partie utilisée par le poste) | en cours |
+| `radio-ui` | Avalonia (la partie utilisée par le poste) | en cours : [architecture](crates/radio-ui/ARCHITECTURE.md) |
 | `radio-automation` | `Radio.Automation` | à faire |
 | `radio-server-*` | `Radio.Server.Data`, `Encoders`, `Core`, `Api`, `Host` | à faire |
 | `radio-client-*` | `Radio.Client.Core`, `NativeAudio`, `Audio`, `Presentation`, `Desktop` | à faire |

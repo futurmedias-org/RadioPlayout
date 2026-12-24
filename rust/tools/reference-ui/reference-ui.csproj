@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Dessine un fichier AXAML avec le vrai Avalonia, sans fenetre, et decrit sa mise en page : la reference des tests de radio-ui. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Radio.ReferenceUi</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Headless" Version="11.3.22" />
+    <PackageReference Include="Avalonia.Markup.Xaml.Loader" Version="11.3.22" />
+    <ProjectReference Include="../../../src/Client/Radio.Client.Desktop/Radio.Client.Desktop.csproj" />
+  </ItemGroup>
+</Project>

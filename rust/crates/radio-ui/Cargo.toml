@@ -11,3 +11,7 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+harfrust = "0.16.2"
+roxmltree = "0.21.3"
+skia-safe = { version = "0.159.0", features = ["textlayout"] }
+thiserror = "2"
