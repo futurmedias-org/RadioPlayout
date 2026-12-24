@@ -13,6 +13,9 @@ updates:
       # AWSSDK 4.1 demande System.IO.Hashing 11, sans .NET 8.
       - dependency-name: "AWSSDK.S3"
         versions: [">=4.1.0"]
+      # NAudio 2.4 ne fournit plus WASAPI ni ASIO a une cible sans Windows, alors que Radio.Client.Audio se construit partout.
+      - dependency-name: "NAudio"
+        versions: [">=2.3.0"]
   - package-ecosystem: github-actions
     directories: ["/", "/.github/actions/*"]
     schedule: { interval: weekly, day: monday }
