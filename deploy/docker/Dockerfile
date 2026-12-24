@@ -15,7 +15,7 @@
 # Une image qui contient stereo_tool_cmd ne se publie que dans un registre privé (licence de Thimeo).
 
 # Étage 1 : compilation et publication (dépendante du framework : l'image d'exécution fournit .NET 8).
-FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:8.0-bookworm-slim AS build
+FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:9.0-bookworm-slim AS build
 ARG TARGETARCH
 ARG RADIO_VERSION=""
 WORKDIR /src
