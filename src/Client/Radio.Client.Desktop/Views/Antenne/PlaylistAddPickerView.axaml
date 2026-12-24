@@ -1,0 +1,101 @@
+<!--
+  « Ajouter un élément… » de l'ecran Antenne (Inser) : recherche dans la mediatheque (le serveur cherche, une page arrive), par nature. Clavier dans
+  AntenneScreenViewModel.HandleKey : la frappe reste au champ, ↑ ↓ choisissent, Entrée insere, Échap ferme. Le resultat actif porte un filet a gauche (comme les
+  recherches d'element des horloges) ; un clic sur une ligne l'insere. Un refus reste ecrit sous la liste.
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ant="using:Radio.Client.Presentation.Antenne"
+             xmlns:vm="using:Radio.Client.Presentation.ViewModels"
+             xmlns:c="using:Radio.Client.Desktop.Controls"
+             x:Class="Radio.Client.Desktop.Views.Antenne.PlaylistAddPickerView"
+             x:DataType="ant:PlaylistAddPickerViewModel">
+  <Border Classes="panel" Width="600" MaxHeight="620" Name="Card" BoxShadow="{StaticResource Shadow.Popup}">
+    <Grid RowDefinitions="Auto,Auto,Auto,Auto,*,Auto,Auto">
+      <TextBlock Classes="title" Text="{Binding Title}" Margin="18,16,18,2" />
+      <TextBlock Grid.Row="1" Classes="small" Name="WhereText" Text="{Binding WhereText}" Margin="18,0,18,10" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding WhereText}" />
+
+      <Border Grid.Row="2" Classes="pickerfilter" Margin="16,0,16,8">
+        <Grid ColumnDefinitions="Auto,*">
+          <c:Icon Key="Icon.search" Width="14" Height="14" Foreground="{StaticResource Brush.Text.Secondary}" VerticalAlignment="Center" Margin="10,0,8,0" />
+          <TextBox Grid.Column="1" Classes="search" Name="AddSearchBox" AutomationProperties.Name="Rechercher dans la médiathèque" Text="{Binding Query}" Watermark="Rechercher dans la médiathèque : titre, artiste" FontSize="{StaticResource FontSize.Body}" />
+        </Grid>
+      </Border>
+
+      <ItemsControl Grid.Row="3" ItemsSource="{Binding KindChips}" Margin="16,0,16,8">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="4" /></ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:KindChip">
+            <Button Classes="pickerchip" Classes.selected="{Binding IsSelected}" Content="{Binding Label}" Focusable="False"
+                    Command="{Binding $parent[ItemsControl].((ant:PlaylistAddPickerViewModel)DataContext).SetKindCommand, FallbackValue={x:Null}}" CommandParameter="{Binding}" />
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <!-- la liste a pour contexte la recherche elle-meme : la commande d'une ligne se lit sur ce contexte -->
+      <ListBox Grid.Row="4" Classes="dense picker addresults" Name="AddResults" MinHeight="180" ItemsSource="{Binding Results}" SelectedItem="{Binding Selected}"
+               ScrollViewer.HorizontalScrollBarVisibility="Disabled" Margin="8,0">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="ant:CartPickRow">
+            <Grid ColumnDefinitions="*,Auto,Auto" Height="28" Background="Transparent" ToolTip.Tip="{Binding Headline}">
+              <TextBlock Text="{Binding Headline}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="6,0,0,0" />
+              <TextBlock Grid.Column="1" Classes="caption" Text="{Binding KindLabel}" VerticalAlignment="Center" Margin="10,0,0,0" />
+              <TextBlock Grid.Column="2" Classes="time muted" Text="{Binding DurationText}" FontSize="12" VerticalAlignment="Center" Margin="10,0,8,0" />
+            </Grid>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+
+      <TextBlock Grid.Row="5" Classes="small" Classes.refused="{Binding IsRefused}" Name="AddStatusText" Text="{Binding Status}" TextWrapping="Wrap" TextTrimming="None" Margin="18,10,18,10" />
+
+      <Grid Grid.Row="6" ColumnDefinitions="*,Auto,Auto" Margin="16,0,16,14">
+        <Button Grid.Column="1" Command="{Binding CancelCommand}" Margin="0,0,8,0" ToolTip.Tip="{c:Key 'Fermer sans rien ajouter (Échap)'}" Content="Annuler" />
+        <Button Grid.Column="2" Classes="primary" Name="AddConfirmButton" Command="{Binding ConfirmCommand}" ToolTip.Tip="{c:Key 'Insérer la ligne choisie dans la playlist (Entrée)'}" ToolTip.ShowOnDisabled="True">
+          <StackPanel Orientation="Horizontal" Spacing="7">
+            <TextBlock Text="{Binding ConfirmLabel}" VerticalAlignment="Center" />
+            <TextBlock Classes="kbd" Text="{c:Key Entrée}" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+      </Grid>
+    </Grid>
+  </Border>
+
+  <UserControl.Styles>
+    <Style Selector="Border.pickerfilter">
+      <Setter Property="Background" Value="{StaticResource Brush.Layer2}" />
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Hairline.Strong}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="{StaticResource Radius.Sm}" />
+      <Setter Property="Height" Value="36" />
+    </Style>
+    <Style Selector="Border.pickerfilter:focus-within">
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Cue}" />
+    </Style>
+    <!-- resultat actif, celui qu'Entrée insere : filet a gauche de la couleur de selection (au moins 3:1 sur le fond) -->
+    <Style Selector="ListBox.addresults > ListBoxItem">
+      <Setter Property="CornerRadius" Value="{StaticResource Radius.Sm}" />
+      <Setter Property="Padding" Value="4,0" />
+      <Setter Property="BorderThickness" Value="3,0,0,0" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+    <Style Selector="ListBox.addresults > ListBoxItem:selected">
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Cue}" />
+    </Style>
+    <Style Selector="Button.pickerchip">
+      <Setter Property="MinHeight" Value="24" />
+      <Setter Property="Padding" Value="10,2" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Hairline.Strong}" />
+    </Style>
+    <Style Selector="Button.pickerchip.selected /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource Brush.Layer4}" />
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Hairline.Strong}" />
+    </Style>
+    <Style Selector="TextBlock.refused">
+      <Setter Property="Foreground" Value="{StaticResource Brush.Warning}" />
+    </Style>
+  </UserControl.Styles>
+</UserControl>

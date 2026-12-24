@@ -1,0 +1,178 @@
+<!--
+  Ecran Aide (lot 4) : a gauche les ecrans du poste (et le sens commun des touches, « À propos »), a droite les touches de l'ecran choisi
+  tirees du catalogue (le volet F1 des editeurs en est le modele), une recherche dans tous les ecrans, et « À propos » (version du poste,
+  contrat d'API, serveur relie, licences tierces). Toute decision est dans HelpScreenViewModel.
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:help="using:Radio.Client.Presentation.Help"
+             xmlns:c="using:Radio.Client.Desktop.Controls"
+             xmlns:local="using:Radio.Client.Desktop.Views.Help"
+             x:Class="Radio.Client.Desktop.Views.Help.HelpScreenView"
+             x:DataType="help:HelpScreenViewModel">
+  <UserControl.Resources>
+    <!-- une ligne de touches : geste dans une touche dessinee, action, precision ; ou un intertitre -->
+    <DataTemplate x:Key="KeyRowTemplate" x:DataType="help:HelpKeyRow">
+      <Panel>
+        <TextBlock Classes="overline" Text="{Binding Header}" IsVisible="{Binding IsHeader}" Margin="0,14,0,4" />
+        <Grid ColumnDefinitions="200,*" IsVisible="{Binding IsKey}" Margin="0,3">
+          <Border Classes="kbd" HorizontalAlignment="Left" VerticalAlignment="Top" MaxWidth="190">
+            <TextBlock Classes="kbd" Text="{Binding Gesture}" Foreground="{StaticResource Brush.Text.Secondary}" TextWrapping="Wrap" TextTrimming="None" />
+          </Border>
+          <StackPanel Grid.Column="1" Spacing="1">
+            <TextBlock Classes="small" Text="{Binding Action}" TextWrapping="Wrap" TextTrimming="None" Foreground="{StaticResource Brush.Text.Primary}" />
+            <TextBlock Classes="caption" Text="{Binding Note}" IsVisible="{Binding HasNote}" TextWrapping="Wrap" TextTrimming="None" />
+          </StackPanel>
+        </Grid>
+      </Panel>
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <Grid RowDefinitions="Auto,*" Margin="14,10,14,12">
+    <!-- ============================================================ en-tete -->
+    <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,10">
+      <StackPanel VerticalAlignment="Center" Margin="2,0,16,0">
+        <TextBlock Classes="heading" Text="Aide" />
+        <TextBlock Classes="caption" Text="Les touches de chaque écran, tirées du catalogue unique du poste" Name="HelpCaption" />
+      </StackPanel>
+      <Border Grid.Column="2" Classes="searchbox" Width="440" Name="SearchBox">
+        <Grid ColumnDefinitions="Auto,*,Auto" Margin="10,0">
+          <c:Icon Key="Icon.search" Width="15" Height="15" Foreground="{StaticResource Brush.Text.Secondary}" VerticalAlignment="Center" Margin="0,0,8,0" />
+          <TextBox Grid.Column="1" Classes="search" Name="Search" Text="{Binding Query}" Watermark="Rechercher une touche ou une action" VerticalAlignment="Center" />
+          <Border Grid.Column="2" Classes="kbd" VerticalAlignment="Center"><TextBlock Classes="kbd" Text="{c:Key Ctrl+F}" /></Border>
+        </Grid>
+      </Border>
+    </Grid>
+
+    <!-- ============================================================ corps -->
+    <Grid Grid.Row="1" ColumnDefinitions="250,*" Name="Body">
+      <Border Classes="panel" Margin="0,0,10,0" ClipToBounds="True">
+        <Grid RowDefinitions="Auto,*">
+          <TextBlock Classes="overline" Text="ÉCRANS" Margin="14,12,14,6" />
+          <ListBox Grid.Row="1" Classes="dense" Name="SectionList" ItemsSource="{Binding Sections}" SelectedItem="{Binding Selected}" ScrollViewer.HorizontalScrollBarVisibility="Disabled" Margin="6,0,6,6">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="help:HelpSection">
+                <Grid ColumnDefinitions="Auto,*,Auto" Margin="8,8" ToolTip.Tip="{Binding Subtitle}">
+                  <c:Icon Key="{Binding IconKey}" Width="15" Height="15" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="{StaticResource Brush.Text.Secondary}" />
+                  <TextBlock Grid.Column="1" Text="{Binding Title}" FontWeight="Medium" VerticalAlignment="Center" TextWrapping="Wrap" TextTrimming="None" />
+                  <TextBlock Grid.Column="2" Classes="caption time" Text="{Binding CountText}" VerticalAlignment="Center" Margin="8,0,0,0" />
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </Grid>
+      </Border>
+
+      <Border Grid.Column="1" Classes="panel" ClipToBounds="True">
+        <Panel>
+          <!-- touches de l'ecran choisi -->
+          <Grid RowDefinitions="Auto,*" IsVisible="{Binding IsKeysShown}" Name="KeysView">
+            <StackPanel Margin="20,16,20,8" Spacing="3">
+              <TextBlock Classes="title" Text="{Binding Selected.Title}" />
+              <TextBlock Classes="caption" Text="{Binding Selected.Subtitle}" TextWrapping="Wrap" TextTrimming="None" />
+            </StackPanel>
+            <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+              <StackPanel Margin="20,0,20,16">
+                <!-- ce que fait l'ecran, avant ses touches -->
+                <StackPanel IsVisible="{Binding Selected.HasDescription}" Spacing="8" Margin="0,0,0,6" MaxWidth="900" HorizontalAlignment="Left" Name="SectionDescription">
+                  <TextBlock Classes="overline" Text="CE QUE FAIT L'ÉCRAN" Margin="0,6,0,0" />
+                  <ItemsControl ItemsSource="{Binding Selected.Description}">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="x:String">
+                        <TextBlock Classes="small" Text="{Binding}" TextWrapping="Wrap" TextTrimming="None" Foreground="{StaticResource Brush.Text.Primary}" />
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <TextBlock Classes="overline" Text="TOUCHES" Margin="0,8,0,0" />
+                </StackPanel>
+                <ItemsControl ItemsSource="{Binding Selected.Rows}" ItemTemplate="{StaticResource KeyRowTemplate}" Name="KeyRows" />
+              </StackPanel>
+            </ScrollViewer>
+          </Grid>
+
+          <!-- recherche dans tous les ecrans -->
+          <Grid RowDefinitions="Auto,*" IsVisible="{Binding IsSearching}" Name="ResultsView">
+            <TextBlock Classes="caption" Text="{Binding ResultText}" Margin="20,14,20,6" Name="ResultText" />
+            <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+              <ItemsControl ItemsSource="{Binding Results}" Margin="20,0,20,16" Name="ResultGroups">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="help:HelpResultGroup">
+                    <StackPanel Margin="0,8,0,4">
+                      <TextBlock Classes="title" Text="{Binding Title}" FontSize="14" Margin="0,0,0,4" />
+                      <ItemsControl ItemsSource="{Binding Rows}" ItemTemplate="{StaticResource KeyRowTemplate}" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+            <c:EmptyState Grid.Row="1" IconKey="Icon.search" Title="Aucune touche trouvée" IsVisible="{Binding HasNoResult}" VerticalAlignment="Center" HorizontalAlignment="Center"
+                          Message="{c:Key 'Essayez un autre mot (« télécharger », « fondu »), ou une touche (« Ctrl+S », « F5 »). Échap efface la recherche.'}" />
+          </Grid>
+
+          <!-- a propos -->
+          <ScrollViewer IsVisible="{Binding IsAboutShown}" HorizontalScrollBarVisibility="Disabled" Name="AboutView">
+            <StackPanel Margin="24,20" Spacing="14" MaxWidth="900" HorizontalAlignment="Left">
+              <StackPanel Orientation="Horizontal" Spacing="14">
+                <Border Width="44" Height="44" CornerRadius="12" Background="{StaticResource Brush.OnAir.Fill}" VerticalAlignment="Center">
+                  <c:Icon Key="Icon.radio-tower" Width="24" Height="24" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <StackPanel VerticalAlignment="Center" Spacing="2">
+                  <TextBlock Classes="heading" Text="{Binding ProductName}" />
+                  <TextBlock Classes="secondary" Text="{Binding VersionText}" Name="AboutVersion" />
+                </StackPanel>
+              </StackPanel>
+              <Border Classes="sunken" Padding="14,12">
+                <StackPanel Spacing="6">
+                  <Grid ColumnDefinitions="Auto,*"><c:Icon Key="Icon.cable" Width="14" Height="14" Margin="0,0,10,0" VerticalAlignment="Center" /><TextBlock Grid.Column="1" Text="{Binding ContractText}" Name="AboutContract" /></Grid>
+                  <Grid ColumnDefinitions="Auto,*"><c:Icon Key="Icon.server" Width="14" Height="14" Margin="0,0,10,0" VerticalAlignment="Center" /><TextBlock Grid.Column="1" Text="{Binding ServerText}" TextWrapping="Wrap" TextTrimming="None" Name="AboutServer" /></Grid>
+                  <Grid ColumnDefinitions="Auto,*"><c:Icon Key="Icon.monitor" Width="14" Height="14" Margin="0,0,10,0" VerticalAlignment="Center" /><TextBlock Grid.Column="1" Classes="small" Text="{Binding PlatformText}" TextWrapping="Wrap" TextTrimming="None" /></Grid>
+                  <Grid ColumnDefinitions="Auto,*"><c:Icon Key="Icon.hard-drive" Width="14" Height="14" Margin="0,0,10,0" VerticalAlignment="Center" /><TextBlock Grid.Column="1" Classes="small" Text="{Binding SettingsDirText}" TextWrapping="Wrap" TextTrimming="None" /></Grid>
+                </StackPanel>
+              </Border>
+              <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="2">
+                  <TextBlock Classes="overline" Text="LICENCES TIERCES" />
+                  <TextBlock Classes="caption" Text="Bibliothèques et ressources embarquées par le poste ; les textes des licences sont à côté de l'exécutable." TextWrapping="Wrap" TextTrimming="None" />
+                </StackPanel>
+                <Button Grid.Column="1" Classes="small" Command="{Binding OpenLicensesFolderCommand}" VerticalAlignment="Bottom" Margin="12,0,0,0">
+                  <StackPanel Orientation="Horizontal" Spacing="5"><c:Icon Key="Icon.hard-drive" Width="12" Height="12" VerticalAlignment="Center" /><TextBlock Text="Ouvrir le dossier des licences" VerticalAlignment="Center" /></StackPanel>
+                </Button>
+              </Grid>
+              <ItemsControl ItemsSource="{x:Static help:HelpScreenViewModel.Licenses}" Name="LicenseList">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="help:ThirdPartyLicense">
+                    <Border BorderBrush="{StaticResource Brush.Hairline}" BorderThickness="0,0,0,1" Padding="0,7">
+                      <Grid ColumnDefinitions="320,140,*">
+                        <StackPanel Spacing="0">
+                          <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" TextTrimming="None" />
+                          <TextBlock Classes="caption" Text="{Binding Version}" />
+                        </StackPanel>
+                        <TextBlock Grid.Column="1" Classes="small" Text="{Binding License}" TextWrapping="Wrap" TextTrimming="None" Margin="0,0,10,0" />
+                        <TextBlock Grid.Column="2" Classes="small secondary" Text="{Binding Use}" TextWrapping="Wrap" TextTrimming="None" />
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <TextBlock Classes="caption error" Text="{Binding AboutStatus}" IsVisible="{Binding AboutStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            </StackPanel>
+          </ScrollViewer>
+        </Panel>
+      </Border>
+    </Grid>
+  </Grid>
+
+  <UserControl.Styles>
+    <Style Selector="Border.searchbox">
+      <Setter Property="Background" Value="{StaticResource Brush.Layer2}" />
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Hairline.Strong}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="{StaticResource Radius.Md}" />
+      <Setter Property="Height" Value="36" />
+    </Style>
+    <Style Selector="Border.searchbox:focus-within"><Setter Property="BorderBrush" Value="{StaticResource Brush.Cue}" /></Style>
+    <Style Selector="local|HelpScreenView.compact Border#SearchBox"><Setter Property="Width" Value="320" /></Style>
+    <Style Selector="local|HelpScreenView.compact TextBlock#HelpCaption"><Setter Property="IsVisible" Value="False" /></Style>
+  </UserControl.Styles>
+</UserControl>

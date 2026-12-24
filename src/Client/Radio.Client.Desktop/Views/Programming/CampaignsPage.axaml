@@ -1,0 +1,210 @@
+<!--
+  Programmation › CAMPAGNES : la liste rangee par etat (EN COURS, À VENIR, SUSPENDUES, TERMINÉES a la demande), la fiche de la campagne
+  (annonceur, spot, periode, priorite, active, notes) et la grille hebdomadaire des passages : jour × heure, une colonne par ecran pub,
+  passages de cette campagne ecrits (● ou ×2), spots des autres campagnes (+2), ecran trop plein marque « ! ». Rapport de diffusion dans
+  un volet. Toute decision est dans CampaignPageViewModel et CampaignEditorViewModel.
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Radio.Client.Presentation.ViewModels"
+             xmlns:prog="using:Radio.Client.Presentation.Programming"
+             xmlns:contracts="using:Radio.Contracts"
+             xmlns:c="using:Radio.Client.Desktop.Controls"
+             xmlns:local="using:Radio.Client.Desktop.Views.Programming"
+             x:Class="Radio.Client.Desktop.Views.Programming.CampaignsPage"
+             x:DataType="prog:CampaignPageViewModel">
+  <Grid>
+    <Grid RowDefinitions="Auto,*,Auto">
+      <!-- ============================================================ en-tete -->
+      <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+        <StackPanel Spacing="2" VerticalAlignment="Center">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <TextBlock Classes="title" Text="{Binding Campaign.Title}" VerticalAlignment="Center" Name="CampaignTitle" />
+            <c:Pill Tone="warning" Text="NON ENREGISTRÉE" IconKey="Icon.circle-dot" IsVisible="{Binding Campaign.IsDirty}" />
+          </StackPanel>
+          <TextBlock Classes="small" Text="{Binding Campaign.SummaryText}" Name="Summary" />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+          <Button Command="{Binding Campaign.NewCommand}" ToolTip.Tip="Nouvelle campagne (confirmation si la campagne affichée n'est pas enregistrée)">
+            <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Key="Icon.plus" Width="13" Height="13" /><TextBlock Text="Nouvelle" /></StackPanel>
+          </Button>
+          <Button Command="{Binding Campaign.ReportCommand}" ToolTip.Tip="Rapport de diffusion : passages réservés et réellement diffusés sur la période">
+            <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Key="Icon.activity" Width="13" Height="13" /><TextBlock Text="Rapport" /></StackPanel>
+          </Button>
+          <Button Classes="icon" ToolTip.Tip="Dupliquer, supprimer">
+            <c:Icon Key="Icon.ellipsis" Width="16" Height="16" />
+            <Button.Flyout>
+              <MenuFlyout Placement="BottomEdgeAlignedRight">
+                <MenuItem Header="Dupliquer la campagne" Command="{Binding Campaign.DuplicateCommand}" />
+                <Separator />
+                <MenuItem Header="Supprimer la campagne…" Command="{Binding Campaign.DeleteCommand}" />
+              </MenuFlyout>
+            </Button.Flyout>
+          </Button>
+          <Button Command="{Binding Campaign.RevertCommand}" ToolTip.Tip="Abandonner les modifications">
+            <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Key="Icon.undo-2" Width="13" Height="13" /><TextBlock Text="Annuler" /></StackPanel>
+          </Button>
+          <Button Classes="primary" Command="{Binding Campaign.SaveCommand}" Name="SaveButton" ToolTip.Tip="{c:Key 'Enregistrer la campagne (Ctrl+S)'}">
+            <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Key="Icon.save" Width="14" Height="14" /><TextBlock Text="Enregistrer la campagne" /><TextBlock Classes="kbd" Text="{c:Key Ctrl+S}" Foreground="#CCFFFFFF" /></StackPanel>
+          </Button>
+        </StackPanel>
+      </Grid>
+
+      <!-- ============================================================ corps -->
+      <Grid Grid.Row="1" ColumnDefinitions="290,*" Name="Body">
+        <!-- liste par etat -->
+        <Border Classes="panel" Margin="0,0,10,0" ClipToBounds="True">
+          <Grid RowDefinitions="Auto,Auto,*">
+            <Grid ColumnDefinitions="*,Auto" Margin="14,12,10,2">
+              <TextBlock Classes="overline" Text="CAMPAGNES" VerticalAlignment="Center" />
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                <TextBlock Classes="caption" Text="terminées" VerticalAlignment="Center" />
+                <ToggleSwitch IsChecked="{Binding Campaign.ShowEnded}" OnContent="" OffContent="" MinWidth="0" ToolTip.Tip="Montrer aussi les campagnes terminées" />
+              </StackPanel>
+            </Grid>
+            <TextBlock Grid.Row="1" Classes="caption" Text="{Binding CountText}" Margin="14,0,14,6" />
+            <ListBox Grid.Row="2" Classes="dense cards" Name="CampaignList" ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem}" ScrollViewer.HorizontalScrollBarVisibility="Disabled" Margin="6,0,6,6">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="prog:CampaignListItem">
+                  <StackPanel>
+                    <TextBlock Classes="overline grouphead" Text="{Binding GroupTitle}" IsVisible="{Binding IsGroupStart}" />
+                    <StackPanel Margin="8,7" Spacing="2" Opacity="{Binding Status, Converter={x:Static local:CampaignsPage.EndedOpacity}}">
+                      <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                        <c:Pill Grid.Column="1" Text="{Binding StatusLabel}" Tone="{Binding StatusTone}" Classes="xs" Margin="6,0,0,0" />
+                      </Grid>
+                      <TextBlock Classes="caption" Text="{Binding Advertiser}" IsVisible="{Binding HasAdvertiser}" />
+                      <TextBlock Classes="caption"><Run Text="{Binding PeriodText}" /><Run Text=" · " /><Run Text="{Binding WhenText}" /></TextBlock>
+                      <TextBlock Classes="caption" Text="{Binding BookingsText}" />
+                    </StackPanel>
+                  </StackPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+            <c:EmptyState Grid.Row="2" IconKey="Icon.megaphone" Title="Aucune campagne" IsVisible="{Binding !HasCampaigns}" Message="« Nouvelle » : annonceur, spot, période, puis les passages dans la grille." />
+          </Grid>
+        </Border>
+
+        <!-- fiche et grille des passages -->
+        <Grid Grid.Column="1" RowDefinitions="Auto,Auto,Auto,*">
+          <Border Classes="panel" Padding="12,10" Margin="0,0,0,8" DataContext="{Binding Campaign}" x:DataType="vm:CampaignEditorViewModel">
+            <Grid ColumnDefinitions="*,*,*" RowDefinitions="Auto,Auto">
+              <TextBox Text="{Binding Name}" Watermark="Nom de la campagne" Margin="0,0,6,6" Name="NameBox" />
+              <TextBox Grid.Column="1" Text="{Binding Advertiser}" Watermark="Annonceur" Margin="0,0,6,6" />
+              <ComboBox Grid.Column="2" ItemsSource="{Binding Spots}" SelectedItem="{Binding SelectedSpot}" PlaceholderText="Spot (élément de type Pub)" HorizontalAlignment="Stretch" Margin="0,0,0,6">
+                <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:SpotChoice"><TextBlock Text="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate>
+              </ComboBox>
+              <WrapPanel Grid.Row="1" Grid.ColumnSpan="3" Orientation="Horizontal" ItemSpacing="6" LineSpacing="6">
+                <TextBlock Classes="caption" Text="du" VerticalAlignment="Center" />
+                <CalendarDatePicker SelectedDate="{Binding StartDate, Converter={x:Static local:ProgrammingConverters.Date}}" Width="132" />
+                <TextBlock Classes="caption" Text="au" VerticalAlignment="Center" />
+                <CalendarDatePicker SelectedDate="{Binding EndDate, Converter={x:Static local:ProgrammingConverters.Date}}" Width="132" />
+                <TextBlock Classes="caption" Text="{Binding PeriodText}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                <TextBlock Classes="caption" Text="priorité" VerticalAlignment="Center" />
+                <NumericUpDown Value="{Binding Priority, Converter={x:Static local:ProgrammingConverters.Integer}}" Minimum="0" Maximum="10" FormatString="0" Width="64" ToolTip.Tip="Les spots de priorité haute passent d'abord dans l'écran" />
+                <ToggleSwitch IsChecked="{Binding IsActive}" OnContent="active" OffContent="suspendue" ToolTip.Tip="Une campagne suspendue garde ses passages mais n'est plus diffusée" />
+                <TextBox Text="{Binding Notes}" Watermark="Notes (contrat…)" Width="230" />
+              </WrapPanel>
+            </Grid>
+          </Border>
+
+          <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="2,0,0,6" DataContext="{Binding Campaign}" x:DataType="vm:CampaignEditorViewModel">
+            <Grid ColumnDefinitions="Auto,*" VerticalAlignment="Center">
+              <TextBlock Classes="overline" Text="PASSAGES PAR SEMAINE" VerticalAlignment="Center" Margin="0,0,10,0" />
+              <TextBlock Grid.Column="1" Classes="small" Text="{Binding BookingsText}" VerticalAlignment="Center" Name="Bookings" ToolTip.Tip="{Binding BookingsText}" Margin="0,0,10,0" />
+            </Grid>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+              <TextBlock Classes="caption" Text="écran courant" VerticalAlignment="Center" />
+              <ComboBox ItemsSource="{Binding Lists}" SelectedItem="{Binding SelectedList}" MinWidth="150" ToolTip.Tip="Les en-têtes de jour et d'heure agissent sur cet écran">
+                <ComboBox.ItemTemplate><DataTemplate x:DataType="contracts:LogListDto"><TextBlock Text="{Binding Name}" /></DataTemplate></ComboBox.ItemTemplate>
+              </ComboBox>
+              <TextBlock Classes="caption" Text="{Binding ListCoverageText}" VerticalAlignment="Center" />
+              <Button Classes="small" Content="Effacer ses passages" Command="{Binding ClearListCommand}" ToolTip.Tip="Efface les passages de cette campagne dans l'écran courant (« Annuler » les rend tant que rien n'est enregistré)" />
+            </StackPanel>
+          </Grid>
+
+          <TextBlock Grid.Row="2" Classes="caption bookinghint" Margin="2,0,0,6" Text="{c:Key &quot;Clic : réserver ou libérer · Maj+clic : un passage de plus · en-têtes : toute la colonne, toute l'heure · « +2 » : spots d'autres campagnes · « ! » : écran trop plein&quot;}" />
+
+          <!-- grille hebdomadaire -->
+          <Border Grid.Row="3" Classes="panel" Padding="10,8" DataContext="{Binding Campaign}" x:DataType="vm:CampaignEditorViewModel" Name="BookingPanel">
+            <Grid RowDefinitions="Auto,Auto,*">
+              <Grid ColumnDefinitions="48,*" Height="22">
+                <ItemsControl Grid.Column="1" ItemsSource="{Binding DayHeaders}">
+                  <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="x:String">
+                      <Border Classes="dayband"><TextBlock Text="{Binding}" FontWeight="Bold" FontSize="11" LetterSpacing="0.8" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </Grid>
+              <Grid Grid.Row="1" ColumnDefinitions="48,*" Height="24" Margin="0,2,0,2">
+                <ItemsControl Grid.Column="1" ItemsSource="{Binding Columns}">
+                  <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:CampaignColumnViewModel">
+                      <Button Classes="colhead" Content="{Binding Label}" ToolTip.Tip="{Binding Tooltip}"
+                              Command="{Binding $parent[local:CampaignsPage].((prog:CampaignPageViewModel)DataContext).Campaign.ToggleColumnCommand, FallbackValue={x:Null}}" CommandParameter="{Binding}" />
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </Grid>
+              <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled" Name="BookingScroll">
+              <ItemsControl ItemsSource="{Binding Rows}" Name="BookingRows" UseLayoutRounding="False" MinHeight="432">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="1" Rows="24" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:CampaignRowViewModel">
+                    <Grid ColumnDefinitions="48,*">
+                      <Button Classes="hourhead" Content="{Binding Label}" ToolTip.Tip="Toute l'heure, les sept jours, dans l'écran courant"
+                              Command="{Binding $parent[local:CampaignsPage].((prog:CampaignPageViewModel)DataContext).Campaign.SelectHourCommand, FallbackValue={x:Null}}" CommandParameter="{Binding Hour}" />
+                      <ItemsControl Grid.Column="1" ItemsSource="{Binding Cells}">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="vm:CampaignCellViewModel">
+                            <Border Classes="bcell" Classes.booked="{Binding IsBooked}" Classes.overfull="{Binding IsOverfull}" ToolTip.Tip="{Binding Tooltip}" PointerPressed="OnCellPressed">
+                              <Grid>
+                                <TextBlock Classes="bcount" Text="{Binding Text}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <TextBlock Classes="bothers" Text="{Binding OthersText}" HorizontalAlignment="Right" VerticalAlignment="Bottom" />
+                                <TextBlock Classes="bfull" Text="!" IsVisible="{Binding IsOverfull}" HorizontalAlignment="Left" VerticalAlignment="Top" />
+                              </Grid>
+                            </Border>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              </ScrollViewer>
+            </Grid>
+          </Border>
+        </Grid>
+      </Grid>
+
+      <TextBlock Grid.Row="2" Classes="caption" Text="{Binding Campaign.Status}" Classes.error="{Binding Campaign.HasError}" Margin="2,8,0,0" Name="StatusLine" />
+    </Grid>
+
+    <!-- ============================================================ rapport de diffusion -->
+    <Grid IsVisible="{Binding ShowReport}" Name="ReportLayer">
+      <Border Background="{StaticResource Brush.Scrim}" PointerPressed="OnReportScrimPressed" />
+      <Border Classes="drawer" HorizontalAlignment="Right" Width="520">
+        <DockPanel>
+          <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*,Auto" Margin="18,14,10,8">
+            <c:Icon Key="Icon.activity" Width="16" Height="16" VerticalAlignment="Center" Margin="0,0,10,0" />
+            <StackPanel Grid.Column="1" Spacing="1">
+              <TextBlock Classes="title" Text="Rapport de diffusion" />
+              <TextBlock Classes="small" Text="{Binding Campaign.ReportText}" TextWrapping="Wrap" TextTrimming="None" Name="ReportText" />
+            </StackPanel>
+            <Button Grid.Column="2" Classes="ghost icon" Command="{Binding CloseReportCommand}" ToolTip.Tip="{c:Key 'Fermer (Échap)'}"><c:Icon Key="Icon.x" Width="15" Height="15" /></Button>
+          </Grid>
+          <Border DockPanel.Dock="Top" Classes="divider" />
+          <ListBox Classes="dense" ItemsSource="{Binding Campaign.ReportLines}" Margin="8">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="x:String"><TextBlock Classes="mono" Text="{Binding}" FontSize="12" Margin="8,4" /></DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </DockPanel>
+      </Border>
+    </Grid>
+  </Grid>
+</UserControl>

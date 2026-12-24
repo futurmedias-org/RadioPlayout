@@ -1,0 +1,225 @@
+@page "/admin/diffusion/sortie"
+@model SortieModel
+@{
+    var st = Model.Station!;
+    var i = Model.Input;
+    var existing = Model.Existing;
+}
+@if (Model.TestResult is { } t)
+{
+    <div class="flash flash-@(t.Success ? "ok" : SortieModel.TestTone(t) == "warning" ? "warning" : "error")" role="status">
+        @Ui.Icon(t.Success ? "circle-check" : "triangle-alert", 18)
+        <div>
+            <strong>@(t.Success ? "Test réussi" : "Test en échec")</strong> : @t.Message
+            @if (t.Detail is { Length: > 0 } detail) { <div class="small secondary mono">@detail</div> }
+            @if (t.ElapsedMs > 0) { <div class="small muted">@t.ElapsedMs ms</div> }
+        </div>
+    </div>
+}
+
+@if (Model.Secours is { Problem: { } secoursProblem })
+{
+    <div class="flash flash-warning" role="status">@Ui.Icon("triangle-alert", 18)<div><strong>Flux de secours sans source.</strong> @secoursProblem Si le serveur s'arrête, les auditeurs n'entendront rien.</div></div>
+}
+@if (Model.FeedsSecours)
+{
+    <div class="flash flash-info" role="status">@Ui.Icon("info", 18)<div><strong>Cette sortie alimente le flux de secours.</strong> C'est son montage que le secours remplace quand le serveur s'arrête. La désactiver, la supprimer ou la déplacer laisse la station sans secours.</div></div>
+}
+
+<section class="card">
+    @if (existing?.Status is { } status)
+    {
+        <div class="card-head"><h2>État du flux</h2>@Ui.Encoder(status)</div>
+    }
+    <form method="post" asp-route-station="@st.Code" asp-route-id="@Model.Id" autocomplete="off">
+        <div class="form-section">
+            <div class="form-section-head"><h2>Serveur de flux</h2><p>Où la station envoie ce flux : votre Icecast ou celui d'un hébergeur.</p></div>
+            <div class="form">
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="name">Nom de la sortie</label>
+                        <input id="name" name="Input.Name" type="text" value="@i.Name" maxlength="64" placeholder="Flux principal" required>
+                    </div>
+                    <div class="field">
+                        <label for="kind">Type de serveur</label>
+                        <select id="kind" name="Input.ServerKind">
+                            <option value="Icecast2" selected="@(i.ServerKind == StreamServerKind.Icecast2)">Icecast 2</option>
+                            <option value="Shoutcast" selected="@(i.ServerKind == StreamServerKind.Shoutcast)">SHOUTcast (v1, v2 compatible)</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <span class="label">État</span>
+                        <label class="check"><input type="checkbox" name="Input.IsEnabled" value="true" checked="@i.IsEnabled"> <span>Sortie active (diffuse dès l'enregistrement)</span></label>
+                    </div>
+                </div>
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="host">Hôte</label>
+                        <input id="host" name="Input.Host" type="text" value="@i.Host" maxlength="255" spellcheck="false" placeholder="stream.example.com" required>
+                    </div>
+                    <div class="field">
+                        <label for="port">Port</label>
+                        <input id="port" name="Input.Port" type="number" value="@i.Port" min="1" max="65535" required>
+                    </div>
+                    <div class="field">
+                        <label for="mount">Point de montage</label>
+                        <input id="mount" name="Input.Mount" type="text" value="@i.Mount" maxlength="128" spellcheck="false" placeholder="/live">
+                        <span class="hint">Icecast seulement (« /live »). SHOUTcast v2 : identifiant de flux éventuel.</span>
+                    </div>
+                </div>
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="user">Identifiant source</label>
+                        <input id="user" name="Input.User" type="text" value="@i.User" maxlength="128" spellcheck="false" autocomplete="off">
+                    </div>
+                    <div class="field">
+                        <label for="pwd">Mot de passe source</label>
+                        <input id="pwd" name="Input.Password" type="password" value="" maxlength="256" autocomplete="new-password"
+                               placeholder="@(existing?.PasswordSet == true ? "inchangé" : "")" required="@(existing is null || !existing.PasswordSet)">
+                        <span class="hint">@(existing?.PasswordSet == true ? "Enregistré, jamais réaffiché. Laissez vide pour le garder." : "Aucun mot de passe enregistré.")</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <div class="form-section-head"><h2>Format et signal</h2><p>Ce que les auditeurs reçoivent.</p></div>
+            <div class="form-grid">
+                <div class="field">
+                    <label for="codec">Codec</label>
+                    <select id="codec" name="Input.Codec">
+                        <option value="Mp3" selected="@(i.Codec == StreamCodec.Mp3)">MP3</option>
+                        <option value="Aac" selected="@(i.Codec == StreamCodec.Aac)">AAC</option>
+                        <option value="Opus" selected="@(i.Codec == StreamCodec.Opus)">Opus (Icecast)</option>
+                        <option value="Flac" selected="@(i.Codec == StreamCodec.Flac)">FLAC sans perte (Icecast, débit ignoré)</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="bitrate">Débit</label>
+                    <select id="bitrate" name="Input.BitrateKbps">
+                        @foreach (var b in SortieModel.Bitrates.Union(new[] { i.BitrateKbps }).OrderBy(x => x))
+                        {
+                            <option value="@b" selected="@(b == i.BitrateKbps)">@b kb/s</option>
+                        }
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="rate">Échantillonnage</label>
+                    <select id="rate" name="Input.SampleRate">
+                        <option value="48000" selected="@(i.SampleRate == 48000)">48 000 Hz</option>
+                        <option value="44100" selected="@(i.SampleRate == 44100)">44 100 Hz</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="ch">Canaux</label>
+                    <select id="ch" name="Input.Channels">
+                        <option value="2" selected="@(i.Channels == 2)">Stéréo</option>
+                        <option value="1" selected="@(i.Channels == 1)">Mono</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="signal">Signal</label>
+                    <select id="signal" name="Input.SignalSource">
+                        <option value="Processed" selected="@(i.SignalSource == EncoderSignalSource.Processed)">Traité (Stereo Tool, s'il est actif)</option>
+                        <option value="Dry" selected="@(i.SignalSource == EncoderSignalSource.Dry)">Brut (sans traitement)</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <div class="form-section-head"><h2>Relais</h2><p>Flux de secours : la sortie survit au redémarrage du serveur.</p></div>
+            <div class="field">
+                <label for="relay">Relayée depuis le montage local</label>
+                <input id="relay" name="Input.RelayFromMount" type="text" value="@i.RelayFromMount" maxlength="128" spellcheck="false" placeholder="(aucun : le serveur encode cette sortie)">
+                <span class="hint">« /radio » : le flux de secours recopie ce montage vers cette sortie, sans réencoder, et le serveur ne l'encode plus. Sa seule connexion source ne tombe plus quand le serveur redémarre. Le format doit être le même que celui du montage ; sans flux de secours en marche, cette sortie ne diffuse rien.</span>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <div class="form-section-head"><h2>Titres et annuaire</h2><p>Ce que les lecteurs affichent et ce que voient les annuaires publics.</p></div>
+            <div class="form">
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="mmode">Envoi des titres</label>
+                        <select id="mmode" name="Input.MetadataMode">
+                            <option value="Delayed" selected="@(i.MetadataMode == MetadataMode.Delayed)">Après le délai du tampon</option>
+                            <option value="Immediate" selected="@(i.MetadataMode == MetadataMode.Immediate)">Tout de suite</option>
+                            <option value="Off" selected="@(i.MetadataMode == MetadataMode.Off)">Jamais</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="mdelay">Délai (s)</label>
+                        <input id="mdelay" name="Input.MetadataDelaySeconds" type="number" value="@i.MetadataDelaySeconds" min="0" max="120">
+                    </div>
+                    <div class="field">
+                        <label for="mmount">Mount des titres</label>
+                        <input id="mmount" name="Input.MetadataMount" type="text" value="@i.MetadataMount" maxlength="128" spellcheck="false" placeholder="(le même)">
+                        <span class="hint">Icecast : mount public qui reçoit les titres s'il diffère (obligatoire en FLAC).</span>
+                    </div>
+                </div>
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="sname">Nom du flux</label>
+                        <input id="sname" name="Input.StreamName" type="text" value="@i.StreamName" maxlength="128">
+                    </div>
+                    <div class="field">
+                        <label for="genre">Genre</label>
+                        <input id="genre" name="Input.Genre" type="text" value="@i.Genre" maxlength="128">
+                    </div>
+                    <div class="field">
+                        <label for="url">Site</label>
+                        <input id="url" name="Input.Url" type="text" value="@i.Url" maxlength="255" spellcheck="false" placeholder="https://radio.example.com">
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="desc">Description</label>
+                    <input id="desc" name="Input.Description" type="text" value="@i.Description" maxlength="255">
+                </div>
+                <label class="check"><input type="checkbox" name="Input.IsPublic" value="true" checked="@i.IsPublic"> <span>Annoncer le flux dans les annuaires publics</span></label>
+            </div>
+        </div>
+        @if (Model.NeedsSecoursConfirm)
+        {
+            <div class="card-foot secours-confirm">
+                <label class="check"><input type="checkbox" name="ConfirmSecours" value="true"> <span>Je comprends : sans cette sortie, @SortieModel.SecoursConsequence.</span></label>
+            </div>
+        }
+        <div class="card-foot sticky-actions">
+            <button type="submit" asp-page-handler="Save" asp-route-station="@st.Code" asp-route-id="@Model.Id" class="btn btn-primary">Enregistrer</button>
+            <button type="submit" asp-page-handler="Test" asp-route-station="@st.Code" asp-route-id="@Model.Id" class="btn">@Ui.Icon("refresh-cw", 16) Tester la connexion</button>
+            <span class="hint">Le test se connecte 8 s au plus avec ces réglages, sans les enregistrer (mot de passe vide : celui enregistré).</span>
+        </div>
+    </form>
+</section>
+
+@if (existing is not null && Model.DisablingLosesSecours)
+{
+    <section class="card card-danger" id="desactiver">
+        <div class="card-head"><h2>Désactiver la sortie</h2></div>
+        <div class="card-body">
+            <form method="post" asp-page-handler="Disable" asp-route-station="@st.Code" asp-route-id="@existing.Id" class="form">
+                <p>Cette sortie alimente le flux de secours. Sans elle, @SortieModel.SecoursConsequence, jusqu'à ce qu'elle soit réactivée.@Model.RelayConsequence</p>
+                <label class="check"><input type="checkbox" name="ConfirmSecours" value="true"> <span>Je comprends et je désactive « @existing.Name »</span></label>
+                <div class="form-actions"><button type="submit" class="btn btn-danger">Désactiver la sortie</button></div>
+            </form>
+        </div>
+    </section>
+}
+
+@if (existing is not null)
+{
+    <section class="card card-danger">
+        <div class="card-head"><h2>Supprimer la sortie</h2></div>
+        <div class="card-body">
+            <form method="post" asp-page-handler="Delete" asp-route-station="@st.Code" asp-route-id="@existing.Id" class="form">
+                @if (Model.DeletingLosesSecours)
+                {
+                    <p>Cette sortie alimente le flux de secours. Sans elle, @SortieModel.SecoursConsequence.@Model.RelayConsequence</p>
+                }
+                <label class="check"><input type="checkbox" name="ConfirmDelete" value="true"> <span>Je confirme la suppression de « @existing.Name »@(Model.DeletingLosesSecours ? ", et la perte du flux de secours" : "")</span></label>
+                <div class="form-actions"><button type="submit" class="btn btn-danger">@Ui.Icon("trash", 16) Supprimer</button></div>
+            </form>
+        </div>
+    </section>
+}

@@ -1,0 +1,3 @@
+# Valeurs par défaut du chart : base intégrée, pas de médiathèque, pas d'ingress (essai par kubectl port-forward).
+station:
+  code: RADIO

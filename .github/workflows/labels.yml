@@ -1,0 +1,19 @@
+# Etiquettes posees d'apres les fichiers touches (.github/labeler.yml). pull_request_target : le code de la pull request n'est ni lu ni execute.
+name: Étiquettes
+
+on:
+  pull_request_target:
+
+permissions: {}
+
+jobs:
+  etiquettes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13 # v7.0.0
+        with:
+          sync-labels: true

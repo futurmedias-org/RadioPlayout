@@ -1,0 +1,138 @@
+<!--
+  Theme sur mesure (Parametres > Apparence, ADR-0050) : la description, l'attente annulable, l'apercu (Garder ou Annuler), les themes enregistres et le theme
+  d'origine. Le bouton « Thème d'origine » garde des couleurs ecrites en dur, volontairement : il reste lisible quel que soit le theme en place.
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:st="using:Radio.Client.Presentation.Settings"
+             xmlns:c="using:Radio.Client.Desktop.Controls"
+             x:Class="Radio.Client.Desktop.Views.Settings.ThemeDesignerPanel"
+             x:DataType="st:ThemeDesignerViewModel">
+  <UserControl.Styles>
+    <Style Selector="Border.swatch">
+      <Setter Property="Width" Value="18" />
+      <Setter Property="Height" Value="18" />
+      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Hairline.Strong}" />
+    </Style>
+    <Style Selector="Border.themerow">
+      <Setter Property="Padding" Value="10,8" />
+      <Setter Property="CornerRadius" Value="{StaticResource Radius.Sm}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+    <Style Selector="Border.themerow.active">
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Cue}" />
+      <Setter Property="Background" Value="{StaticResource Brush.Selection}" />
+    </Style>
+    <Style Selector="Border.notice">
+      <Setter Property="Padding" Value="12,9" />
+      <Setter Property="CornerRadius" Value="{StaticResource Radius.Sm}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Background" Value="{StaticResource Brush.Error.Soft}" />
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Error}" />
+    </Style>
+    <Style Selector="Border.preview">
+      <Setter Property="Padding" Value="14,12" />
+      <Setter Property="CornerRadius" Value="{StaticResource Radius.Sm}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Background" Value="{StaticResource Brush.Cue.Soft}" />
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Cue.Line}" />
+    </Style>
+  </UserControl.Styles>
+
+  <StackPanel Spacing="14">
+    <Border Classes="sunken" Padding="14,12">
+      <StackPanel Spacing="10">
+        <StackPanel Spacing="3">
+          <TextBlock Text="Thème sur mesure" FontWeight="SemiBold" />
+          <TextBlock Classes="small" TextWrapping="Wrap" TextTrimming="None"
+                     Text="Décrivez le thème voulu en nommant une ou deux couleurs : le poste compose la palette et la montre tout de suite. Rien n'est gardé sans votre accord. Le poste reste sombre, et ON AIR, PRÊT, les avertissements et les erreurs gardent leurs couleurs." />
+        </StackPanel>
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBox Text="{Binding Description}" MaxLength="{Binding MaxDescriptionLength}" Watermark="Bleu nuit avec des accents orange" Margin="0,0,8,0" Name="ThemeDescription">
+            <TextBox.KeyBindings>
+              <KeyBinding Gesture="Enter" Command="{Binding CreateCommand}" />
+            </TextBox.KeyBindings>
+          </TextBox>
+          <Button Grid.Column="1" Classes="primary" Command="{Binding CreateCommand}" Name="ThemeCreate" ToolTip.Tip="{c:Key 'Composer le thème et le montrer (Entrée)'}">
+            <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Key="Icon.sparkles" Width="14" Height="14" VerticalAlignment="Center" /><TextBlock Text="Créer le thème" VerticalAlignment="Center" /></StackPanel>
+          </Button>
+        </Grid>
+
+        <!-- echec : ecrit, rien n'a change -->
+        <Border Classes="notice" IsVisible="{Binding HasError}" Name="ThemeError">
+          <Grid ColumnDefinitions="Auto,*">
+            <c:Icon Key="Icon.triangle-alert" Width="14" Height="14" Foreground="{StaticResource Brush.Error}" Margin="0,1,10,0" VerticalAlignment="Top" />
+            <TextBlock Grid.Column="1" Classes="small" Text="{Binding ErrorText}" Foreground="{StaticResource Brush.Text.Primary}" TextWrapping="Wrap" TextTrimming="None" />
+          </Grid>
+        </Border>
+
+        <!-- apercu : garder sous un nom, ou annuler -->
+        <Border Classes="preview" IsVisible="{Binding HasPreview}" Name="ThemePreview">
+          <StackPanel Spacing="8">
+            <Grid ColumnDefinitions="Auto,*">
+              <TextBlock Classes="overline" Text="APERÇU · APPLIQUÉ À TOUT LE POSTE" VerticalAlignment="Center" Foreground="{StaticResource Brush.Text.Primary}" />
+              <ItemsControl Grid.Column="1" ItemsSource="{Binding PreviewSwatches}" HorizontalAlignment="Right">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="x:String"><Border Classes="swatch" Background="{Binding Converter={x:Static c:DesignConverters.HexBrush}}" /></DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </Grid>
+            <TextBlock Classes="caption" Text="{Binding PreviewCorrections}" IsVisible="{Binding HasPreviewCorrections}" TextWrapping="Wrap" TextTrimming="None" Name="ThemeCorrections" />
+            <Grid ColumnDefinitions="*,Auto,Auto">
+              <TextBox Text="{Binding PreviewName}" MaxLength="{Binding MaxNameLength}" Watermark="Nom du thème" Margin="0,0,8,0" ToolTip.Tip="Le nom sous lequel ce thème reste dans la liste" Name="ThemeName" />
+              <Button Grid.Column="1" Classes="primary" Command="{Binding KeepCommand}" Content="Garder" Margin="0,0,8,0" Name="ThemeKeep" ToolTip.Tip="Enregistrer ce thème sous ce nom et le laisser en place" />
+              <Button Grid.Column="2" Command="{Binding DiscardPreviewCommand}" Content="Annuler" Name="ThemeDiscard" ToolTip.Tip="Revenir au thème d'avant" />
+            </Grid>
+          </StackPanel>
+        </Border>
+
+        <TextBlock Classes="caption" Text="{Binding StatusText}" IsVisible="{Binding HasStatus}" TextWrapping="Wrap" TextTrimming="None" Name="ThemeStatus" />
+      </StackPanel>
+    </Border>
+
+    <Border Classes="sunken" Padding="14,12">
+      <StackPanel Spacing="6">
+        <TextBlock Text="Thème de ce poste" FontWeight="SemiBold" />
+        <Border Classes="themerow" Classes.active="{Binding IsOriginActive}" Name="ThemeOriginRow">
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel VerticalAlignment="Center" Spacing="1">
+              <TextBlock Text="Thème d'origine" FontWeight="Medium" />
+              <TextBlock Classes="caption" Text="{c:Key 'Studio sombre : le retour reste toujours possible, aussi par la palette (Ctrl+K).'}" TextWrapping="Wrap" TextTrimming="None" />
+            </StackPanel>
+            <!-- couleurs en dur : ce bouton se lit quel que soit le theme -->
+            <Button Grid.Column="1" Command="{Binding UseOriginCommand}" Content="Revenir au thème d'origine" Background="#FF1E232B" Foreground="#FFEDF0F5" BorderBrush="#FFA7B0BE" VerticalAlignment="Center" Margin="10,0,0,0" Name="ThemeOrigin" />
+          </Grid>
+        </Border>
+        <ItemsControl ItemsSource="{Binding Presets}" IsEnabled="{Binding CanChoose}" Name="ThemePresets">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="st:ThemePresetItem">
+              <Border Classes="themerow" Classes.active="{Binding IsActive}">
+                <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                  <ItemsControl ItemsSource="{Binding Swatches}" VerticalAlignment="Center" Margin="0,0,12,0">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="3" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="x:String"><Border Classes="swatch" Background="{Binding Converter={x:Static c:DesignConverters.HexBrush}}" /></DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+                    <TextBlock Text="{Binding Name}" FontWeight="Medium" />
+                    <TextBlock Classes="caption" Text="{Binding Description}" IsVisible="{Binding HasDescription}" />
+                  </StackPanel>
+                  <Button Grid.Column="2" Classes="small" Content="Appliquer" Command="{Binding UseCommand}" CommandParameter="{Binding}" IsVisible="{Binding !IsActive}" VerticalAlignment="Center" Margin="10,0,6,0" />
+                  <Button Grid.Column="3" Classes="small ghost" Command="{Binding DeleteCommand}" CommandParameter="{Binding}" ToolTip.Tip="Supprimer ce thème" VerticalAlignment="Center">
+                    <c:Icon Key="Icon.trash-2" Width="13" Height="13" />
+                  </Button>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</UserControl>

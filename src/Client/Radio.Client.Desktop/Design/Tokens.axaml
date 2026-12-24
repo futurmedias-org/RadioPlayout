@@ -1,0 +1,233 @@
+<!--
+  Jetons du systeme de design « Studio sombre pro » (docs/ux/design-system.md). Toute couleur, taille, rayon ou duree d'une vue vient
+  d'ici : aucune valeur en dur dans les ecrans. Contrastes verifies WCAG AA (texte >= 4,5:1 sur Layer.0 a Layer.3 ; libelles sur aplat
+  >= 4,5:1). La couleur ne porte jamais seule une information : chaque etat a aussi un libelle ou une icone.
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!-- ================================================================ surfaces : noir profond en couches -->
+  <Color x:Key="Color.Bg">#FF0A0C0F</Color>
+  <Color x:Key="Color.Layer1">#FF11141A</Color>
+  <Color x:Key="Color.Layer2">#FF171B22</Color>
+  <Color x:Key="Color.Layer3">#FF1E232B</Color>
+  <Color x:Key="Color.Layer4">#FF272D37</Color>
+  <Color x:Key="Color.Layer5">#FF313845</Color>
+  <!-- filets : un pixel, a peine visibles ; Strong pour les separations qui comptent -->
+  <Color x:Key="Color.Hairline">#FF20252E</Color>
+  <Color x:Key="Color.Hairline.Strong">#FF2D3440</Color>
+  <!-- reflet du bord haut d'une carte : l'elevation se lit sans ombre portee -->
+  <Color x:Key="Color.Highlight">#0FFFFFFF</Color>
+  <Color x:Key="Color.Scrim">#B3050608</Color>
+
+  <!-- ================================================================ texte -->
+  <Color x:Key="Color.Text.Primary">#FFEDF0F5</Color>
+  <Color x:Key="Color.Text.Secondary">#FFA7B0BE</Color>
+  <Color x:Key="Color.Text.Muted">#FF808A99</Color>
+  <Color x:Key="Color.Text.Disabled">#FF4E5664</Color>
+  <Color x:Key="Color.Text.Inverse">#FF0A0C0F</Color>
+
+  <!-- ================================================================ etats d'antenne (semantiques, les memes partout)
+       X : trait et texte sur fond sombre ; X.Fill : aplat (badge, bouton) ; X.OnFill : texte sur l'aplat ; X.Soft : fond teinte. -->
+  <Color x:Key="Color.OnAir">#FFFF4A4A</Color>
+  <Color x:Key="Color.OnAir.Fill">#FFD41F2B</Color>
+  <Color x:Key="Color.OnAir.OnFill">#FFFFFFFF</Color>
+  <Color x:Key="Color.OnAir.Soft">#29FF3E3E</Color>
+
+  <Color x:Key="Color.Ready">#FF34D27B</Color>
+  <Color x:Key="Color.Ready.Fill">#FF1FA65E</Color>
+  <Color x:Key="Color.Ready.OnFill">#FF03140A</Color>
+  <Color x:Key="Color.Ready.Soft">#2434D27B</Color>
+
+  <Color x:Key="Color.Cue">#FF4D9BFF</Color>
+  <Color x:Key="Color.Cue.Fill">#FF2468D1</Color>
+  <Color x:Key="Color.Cue.OnFill">#FFFFFFFF</Color>
+  <Color x:Key="Color.Cue.Soft">#244D9BFF</Color>
+  <Color x:Key="Color.Cue.Line">#594D9BFF</Color>
+  <Color x:Key="Color.Cue.Fill.Border">#FF3A7BE0</Color>
+  <Color x:Key="Color.Cue.Fill.Hover">#FF2E76E0</Color>
+  <Color x:Key="Color.Cue.Fill.HoverBorder">#FF5A9BFF</Color>
+  <Color x:Key="Color.Cue.Fill.Pressed">#FF1F5CBA</Color>
+
+  <Color x:Key="Color.Warning">#FFFFB224</Color>
+  <Color x:Key="Color.Warning.Fill">#FFFFB224</Color>
+  <Color x:Key="Color.Warning.OnFill">#FF1A1100</Color>
+  <Color x:Key="Color.Warning.Soft">#24FFB224</Color>
+
+  <Color x:Key="Color.Error">#FFFF5C8A</Color>
+  <Color x:Key="Color.Error.Fill">#FFD6295E</Color>
+  <Color x:Key="Color.Error.OnFill">#FFFFFFFF</Color>
+  <Color x:Key="Color.Error.Soft">#26FF5C8A</Color>
+
+  <Color x:Key="Color.Info">#FF8FB8FF</Color>
+  <Color x:Key="Color.Info.Soft">#1F8FB8FF</Color>
+  <Color x:Key="Color.Info.Line">#3D8FB8FF</Color>
+
+  <!-- modes d'antenne : aplat lumineux, texte sombre -->
+  <Color x:Key="Color.Mode.Auto">#FF22C7E8</Color>
+  <Color x:Key="Color.Mode.Auto.OnFill">#FF03161B</Color>
+  <Color x:Key="Color.Mode.Auto.Soft">#2422C7E8</Color>
+  <Color x:Key="Color.Mode.Assist">#FFA98BFF</Color>
+  <Color x:Key="Color.Mode.Assist.OnFill">#FF120A26</Color>
+  <Color x:Key="Color.Mode.Assist.Soft">#24A98BFF</Color>
+  <Color x:Key="Color.Mode.Live">#FFFF8A3D</Color>
+  <Color x:Key="Color.Mode.Live.OnFill">#FF1F0E02</Color>
+  <Color x:Key="Color.Mode.Live.Soft">#24FF8A3D</Color>
+
+  <!-- interaction -->
+  <Color x:Key="Color.Focus">#FF9CC2FF</Color>
+  <Color x:Key="Color.Selection">#FF1C2838</Color>
+  <Color x:Key="Color.Selection.Border">#FF3D5F8F</Color>
+  <Color x:Key="Color.Hover">#FF1A1F27</Color>
+
+  <!-- natures d'elements (pastille libellee + filet, jamais seules) -->
+  <Color x:Key="Color.Type.Music">#FF6C9CFF</Color>
+  <Color x:Key="Color.Type.Jingle">#FFE8B54A</Color>
+  <Color x:Key="Color.Type.Ad">#FFF06A9B</Color>
+  <Color x:Key="Color.Type.News">#FF39B8B0</Color>
+  <Color x:Key="Color.Type.Voicetrack">#FFB48CFF</Color>
+  <Color x:Key="Color.Type.Bed">#FF8E9AAF</Color>
+  <Color x:Key="Color.Type.Hook">#FFD98E5A</Color>
+  <Color x:Key="Color.Type.Stream">#FF7FA7C9</Color>
+  <Color x:Key="Color.Type.Command">#FF9AA3B2</Color>
+
+  <!-- vumetres et formes d'onde -->
+  <Color x:Key="Color.Meter.Low">#FF2FC872</Color>
+  <Color x:Key="Color.Meter.Mid">#FFFFB224</Color>
+  <Color x:Key="Color.Meter.High">#FFFF4A4A</Color>
+  <Color x:Key="Color.Meter.Track">#FF161A21</Color>
+  <Color x:Key="Color.Meter.Hold">#FFEDF0F5</Color>
+  <Color x:Key="Color.Wave.Remaining">#FFD3DBE7</Color>
+  <Color x:Key="Color.Wave.Played">#FF3A4250</Color>
+  <Color x:Key="Color.Wave.Ready">#FF7FDDA8</Color>
+  <Color x:Key="Color.Wave.Idle">#FF5D6878</Color>
+  <Color x:Key="Color.Marker.Intro">#FF34D27B</Color>
+  <Color x:Key="Color.Marker.Outro">#FFA98BFF</Color>
+  <Color x:Key="Color.Marker.Segue">#FFFFB224</Color>
+  <Color x:Key="Color.Playhead">#FFFFFFFF</Color>
+
+  <!-- ================================================================ pinceaux -->
+  <SolidColorBrush x:Key="Brush.Bg" Color="{StaticResource Color.Bg}" />
+  <SolidColorBrush x:Key="Brush.Layer1" Color="{StaticResource Color.Layer1}" />
+  <SolidColorBrush x:Key="Brush.Layer2" Color="{StaticResource Color.Layer2}" />
+  <SolidColorBrush x:Key="Brush.Layer3" Color="{StaticResource Color.Layer3}" />
+  <SolidColorBrush x:Key="Brush.Layer4" Color="{StaticResource Color.Layer4}" />
+  <SolidColorBrush x:Key="Brush.Layer5" Color="{StaticResource Color.Layer5}" />
+  <SolidColorBrush x:Key="Brush.Hairline" Color="{StaticResource Color.Hairline}" />
+  <SolidColorBrush x:Key="Brush.Hairline.Strong" Color="{StaticResource Color.Hairline.Strong}" />
+  <SolidColorBrush x:Key="Brush.Highlight" Color="{StaticResource Color.Highlight}" />
+  <SolidColorBrush x:Key="Brush.Scrim" Color="{StaticResource Color.Scrim}" />
+  <SolidColorBrush x:Key="Brush.Text.Primary" Color="{StaticResource Color.Text.Primary}" />
+  <SolidColorBrush x:Key="Brush.Text.Secondary" Color="{StaticResource Color.Text.Secondary}" />
+  <SolidColorBrush x:Key="Brush.Text.Muted" Color="{StaticResource Color.Text.Muted}" />
+  <SolidColorBrush x:Key="Brush.Text.Disabled" Color="{StaticResource Color.Text.Disabled}" />
+  <SolidColorBrush x:Key="Brush.Text.Inverse" Color="{StaticResource Color.Text.Inverse}" />
+
+  <SolidColorBrush x:Key="Brush.OnAir" Color="{StaticResource Color.OnAir}" />
+  <SolidColorBrush x:Key="Brush.OnAir.Fill" Color="{StaticResource Color.OnAir.Fill}" />
+  <SolidColorBrush x:Key="Brush.OnAir.OnFill" Color="{StaticResource Color.OnAir.OnFill}" />
+  <SolidColorBrush x:Key="Brush.OnAir.Soft" Color="{StaticResource Color.OnAir.Soft}" />
+  <SolidColorBrush x:Key="Brush.Ready" Color="{StaticResource Color.Ready}" />
+  <SolidColorBrush x:Key="Brush.Ready.Fill" Color="{StaticResource Color.Ready.Fill}" />
+  <SolidColorBrush x:Key="Brush.Ready.OnFill" Color="{StaticResource Color.Ready.OnFill}" />
+  <SolidColorBrush x:Key="Brush.Ready.Soft" Color="{StaticResource Color.Ready.Soft}" />
+  <SolidColorBrush x:Key="Brush.Cue" Color="{StaticResource Color.Cue}" />
+  <SolidColorBrush x:Key="Brush.Cue.Fill" Color="{StaticResource Color.Cue.Fill}" />
+  <SolidColorBrush x:Key="Brush.Cue.OnFill" Color="{StaticResource Color.Cue.OnFill}" />
+  <SolidColorBrush x:Key="Brush.Cue.Soft" Color="{StaticResource Color.Cue.Soft}" />
+  <SolidColorBrush x:Key="Brush.Cue.Line" Color="{StaticResource Color.Cue.Line}" />
+  <SolidColorBrush x:Key="Brush.Cue.Fill.Border" Color="{StaticResource Color.Cue.Fill.Border}" />
+  <SolidColorBrush x:Key="Brush.Cue.Fill.Hover" Color="{StaticResource Color.Cue.Fill.Hover}" />
+  <SolidColorBrush x:Key="Brush.Cue.Fill.HoverBorder" Color="{StaticResource Color.Cue.Fill.HoverBorder}" />
+  <SolidColorBrush x:Key="Brush.Cue.Fill.Pressed" Color="{StaticResource Color.Cue.Fill.Pressed}" />
+  <SolidColorBrush x:Key="Brush.Warning" Color="{StaticResource Color.Warning}" />
+  <SolidColorBrush x:Key="Brush.Warning.Fill" Color="{StaticResource Color.Warning.Fill}" />
+  <SolidColorBrush x:Key="Brush.Warning.OnFill" Color="{StaticResource Color.Warning.OnFill}" />
+  <SolidColorBrush x:Key="Brush.Warning.Soft" Color="{StaticResource Color.Warning.Soft}" />
+  <SolidColorBrush x:Key="Brush.Error" Color="{StaticResource Color.Error}" />
+  <SolidColorBrush x:Key="Brush.Error.Fill" Color="{StaticResource Color.Error.Fill}" />
+  <SolidColorBrush x:Key="Brush.Error.OnFill" Color="{StaticResource Color.Error.OnFill}" />
+  <SolidColorBrush x:Key="Brush.Error.Soft" Color="{StaticResource Color.Error.Soft}" />
+  <SolidColorBrush x:Key="Brush.Info" Color="{StaticResource Color.Info}" />
+  <SolidColorBrush x:Key="Brush.Info.Soft" Color="{StaticResource Color.Info.Soft}" />
+  <SolidColorBrush x:Key="Brush.Info.Line" Color="{StaticResource Color.Info.Line}" />
+  <SolidColorBrush x:Key="Brush.Mode.Auto" Color="{StaticResource Color.Mode.Auto}" />
+  <SolidColorBrush x:Key="Brush.Mode.Auto.OnFill" Color="{StaticResource Color.Mode.Auto.OnFill}" />
+  <SolidColorBrush x:Key="Brush.Mode.Auto.Soft" Color="{StaticResource Color.Mode.Auto.Soft}" />
+  <SolidColorBrush x:Key="Brush.Mode.Assist" Color="{StaticResource Color.Mode.Assist}" />
+  <SolidColorBrush x:Key="Brush.Mode.Assist.OnFill" Color="{StaticResource Color.Mode.Assist.OnFill}" />
+  <SolidColorBrush x:Key="Brush.Mode.Assist.Soft" Color="{StaticResource Color.Mode.Assist.Soft}" />
+  <SolidColorBrush x:Key="Brush.Mode.Live" Color="{StaticResource Color.Mode.Live}" />
+  <SolidColorBrush x:Key="Brush.Mode.Live.OnFill" Color="{StaticResource Color.Mode.Live.OnFill}" />
+  <SolidColorBrush x:Key="Brush.Mode.Live.Soft" Color="{StaticResource Color.Mode.Live.Soft}" />
+  <SolidColorBrush x:Key="Brush.Focus" Color="{StaticResource Color.Focus}" />
+  <SolidColorBrush x:Key="Brush.Selection" Color="{StaticResource Color.Selection}" />
+  <SolidColorBrush x:Key="Brush.Selection.Border" Color="{StaticResource Color.Selection.Border}" />
+  <SolidColorBrush x:Key="Brush.Hover" Color="{StaticResource Color.Hover}" />
+  <SolidColorBrush x:Key="Brush.Type.Music" Color="{StaticResource Color.Type.Music}" />
+  <SolidColorBrush x:Key="Brush.Type.Jingle" Color="{StaticResource Color.Type.Jingle}" />
+  <SolidColorBrush x:Key="Brush.Type.Ad" Color="{StaticResource Color.Type.Ad}" />
+  <SolidColorBrush x:Key="Brush.Type.News" Color="{StaticResource Color.Type.News}" />
+  <SolidColorBrush x:Key="Brush.Type.Voicetrack" Color="{StaticResource Color.Type.Voicetrack}" />
+  <SolidColorBrush x:Key="Brush.Type.Bed" Color="{StaticResource Color.Type.Bed}" />
+  <SolidColorBrush x:Key="Brush.Type.Hook" Color="{StaticResource Color.Type.Hook}" />
+  <SolidColorBrush x:Key="Brush.Type.Stream" Color="{StaticResource Color.Type.Stream}" />
+  <SolidColorBrush x:Key="Brush.Type.Command" Color="{StaticResource Color.Type.Command}" />
+  <SolidColorBrush x:Key="Brush.Meter.Low" Color="{StaticResource Color.Meter.Low}" />
+  <SolidColorBrush x:Key="Brush.Meter.Mid" Color="{StaticResource Color.Meter.Mid}" />
+  <SolidColorBrush x:Key="Brush.Meter.High" Color="{StaticResource Color.Meter.High}" />
+  <SolidColorBrush x:Key="Brush.Meter.Track" Color="{StaticResource Color.Meter.Track}" />
+  <SolidColorBrush x:Key="Brush.Meter.Hold" Color="{StaticResource Color.Meter.Hold}" />
+  <SolidColorBrush x:Key="Brush.Wave.Remaining" Color="{StaticResource Color.Wave.Remaining}" />
+  <SolidColorBrush x:Key="Brush.Wave.Played" Color="{StaticResource Color.Wave.Played}" />
+  <SolidColorBrush x:Key="Brush.Wave.Ready" Color="{StaticResource Color.Wave.Ready}" />
+  <SolidColorBrush x:Key="Brush.Wave.Idle" Color="{StaticResource Color.Wave.Idle}" />
+  <SolidColorBrush x:Key="Brush.Marker.Intro" Color="{StaticResource Color.Marker.Intro}" />
+  <SolidColorBrush x:Key="Brush.Marker.Outro" Color="{StaticResource Color.Marker.Outro}" />
+  <SolidColorBrush x:Key="Brush.Marker.Segue" Color="{StaticResource Color.Marker.Segue}" />
+  <SolidColorBrush x:Key="Brush.Playhead" Color="{StaticResource Color.Playhead}" />
+
+  <!-- ================================================================ typographie -->
+  <FontFamily x:Key="Font.UI">avares://Radio.Client.Desktop/Design/Fonts#Inter</FontFamily>
+  <FontFamily x:Key="Font.Mono">avares://Radio.Client.Desktop/Design/Fonts#JetBrains Mono</FontFamily>
+  <!-- echelle dense de regie : une seule tres grande heure par ecran (Hero) -->
+  <x:Double x:Key="FontSize.Micro">10</x:Double>
+  <x:Double x:Key="FontSize.Caption">11</x:Double>
+  <x:Double x:Key="FontSize.Small">12</x:Double>
+  <x:Double x:Key="FontSize.Body">13</x:Double>
+  <x:Double x:Key="FontSize.Title">15</x:Double>
+  <x:Double x:Key="FontSize.Heading">20</x:Double>
+  <x:Double x:Key="FontSize.Display">30</x:Double>
+  <x:Double x:Key="FontSize.Hero">84</x:Double>
+
+  <!-- ================================================================ grille de 4 px, rayons, tailles -->
+  <x:Double x:Key="Space.1">4</x:Double>
+  <x:Double x:Key="Space.2">8</x:Double>
+  <x:Double x:Key="Space.3">12</x:Double>
+  <x:Double x:Key="Space.4">16</x:Double>
+  <x:Double x:Key="Space.5">20</x:Double>
+  <x:Double x:Key="Space.6">24</x:Double>
+  <x:Double x:Key="Space.8">32</x:Double>
+  <Thickness x:Key="Pad.Card">16</Thickness>
+  <Thickness x:Key="Pad.Panel">12</Thickness>
+  <CornerRadius x:Key="Radius.Sm">6</CornerRadius>
+  <CornerRadius x:Key="Radius.Md">10</CornerRadius>
+  <CornerRadius x:Key="Radius.Lg">14</CornerRadius>
+  <CornerRadius x:Key="Radius.Pill">999</CornerRadius>
+  <x:Double x:Key="Size.Control">32</x:Double>
+  <x:Double x:Key="Size.Control.Small">26</x:Double>
+  <x:Double x:Key="Size.Control.Air">56</x:Double>
+  <x:Double x:Key="Size.Row">32</x:Double>
+  <x:Double x:Key="Size.Icon">16</x:Double>
+  <x:Double x:Key="Size.TitleBar">44</x:Double>
+  <x:Double x:Key="Size.Rail">84</x:Double>
+  <x:Double x:Key="Size.StatusBand">30</x:Double>
+
+  <!-- ================================================================ mouvement (120–180 ms ; coupe quand « animations » est desactive) -->
+  <x:TimeSpan x:Key="Motion.Fast">0:0:0.12</x:TimeSpan>
+  <x:TimeSpan x:Key="Motion.Base">0:0:0.15</x:TimeSpan>
+  <x:TimeSpan x:Key="Motion.Slow">0:0:0.18</x:TimeSpan>
+
+  <!-- ================================================================ elevation (tres discrete : popups et dialogues seulement) -->
+  <BoxShadows x:Key="Shadow.Popup">0 18 48 0 #8C000000</BoxShadows>
+  <BoxShadows x:Key="Shadow.Raised">0 2 6 0 #59000000</BoxShadows>
+</ResourceDictionary>

@@ -1,0 +1,240 @@
+<!--
+  Paramètres › Console de studio (lot 4) : la liaison avec la table de mixage DHD (etat ecrit, Connecter / Déconnecter, reglages et
+  diagnostic repliables : pilote, adresse, port, decoupage, recherche sur le reseau, capture, moniteur en clair), le bandeau d'ecoute ou
+  d'apprentissage, puis les regles : a gauche la liste (declencheur → action), a droite la regle choisie (fader ou touche, « Écouter »,
+  action, mode, relachement, Tester). Toute decision est dans ConsoleSettingsViewModel.
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Radio.Client.Presentation.ViewModels"
+             xmlns:st="using:Radio.Client.Presentation.Settings"
+             xmlns:remote="using:Radio.Automation.Remote"
+             xmlns:c="using:Radio.Client.Desktop.Controls"
+             xmlns:local="using:Radio.Client.Desktop.Views.Settings"
+             x:Class="Radio.Client.Desktop.Views.Settings.ConsolePage"
+             x:DataType="vm:ConsoleSettingsViewModel">
+  <StackPanel Spacing="12">
+    <TextBlock Classes="caption warning" Text="{Binding ReadOnlyHint}" IsVisible="{Binding !CanEdit}" TextWrapping="Wrap" TextTrimming="None" />
+
+    <!-- ===================== liaison -->
+    <Border Classes="sunken" Padding="14,10" Name="LinkCard">
+      <StackPanel Spacing="8">
+        <Grid ColumnDefinitions="Auto,*,Auto">
+          <c:Pill Tone="ready" Text="CONNECTÉE" IconKey="Icon.plug-zap" IsVisible="{Binding IsConnected}" VerticalAlignment="Center" Margin="0,0,10,0" />
+          <c:Pill Tone="neutral" Text="NON CONNECTÉE" IconKey="Icon.cable" IsVisible="{Binding !IsConnected}" VerticalAlignment="Center" Margin="0,0,10,0" />
+          <TextBlock Grid.Column="1" Classes="small" Text="{Binding ConnectionText}" TextWrapping="Wrap" TextTrimming="None" VerticalAlignment="Center" Name="ConnectionText" />
+          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" Margin="10,0,0,0">
+            <Button Classes="small" Content="Connecter" Command="{Binding ConnectCommand}" ToolTip.Tip="Tout de suite, avec l'adresse saisie (sans attendre Enregistrer)" />
+            <Button Classes="small" Content="Déconnecter" Command="{Binding DisconnectCommand}" />
+          </StackPanel>
+        </Grid>
+        <TextBlock Classes="caption mono" Text="{Binding LastFrameText}" IsVisible="{Binding LastFrameText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" TextWrapping="Wrap" TextTrimming="None" />
+        <Expander Classes="group" IsExpanded="{Binding ShowLinkDetails}" Name="LinkDetails">
+          <Expander.Header>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <c:Icon Key="Icon.sliders-horizontal" Width="13" Height="13" VerticalAlignment="Center" />
+              <TextBlock Text="Réglages et diagnostic de la liaison" FontWeight="SemiBold" VerticalAlignment="Center" />
+              <TextBlock Classes="caption" Text="pilote, adresse, port, recherche, capture, moniteur" VerticalAlignment="Center" />
+            </StackPanel>
+          </Expander.Header>
+          <StackPanel Spacing="10" Margin="0,6,0,0">
+            <Grid ColumnDefinitions="200,*,110,170">
+              <StackPanel Classes="field" Margin="0,0,8,0">
+                <TextBlock Classes="fieldlabel" Text="Console" />
+                <ComboBox ItemsSource="{x:Static vm:ConsoleSettingsViewModel.Drivers}" SelectedItem="{Binding SelectedDriver}" IsEnabled="{Binding CanEdit}" HorizontalAlignment="Stretch">
+                  <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:ConsoleDriverOption"><TextBlock Text="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate>
+                </ComboBox>
+              </StackPanel>
+              <StackPanel Grid.Column="1" Classes="field" Margin="0,0,8,0">
+                <TextBlock Classes="fieldlabel" Text="Adresse sur le réseau" />
+                <TextBox Text="{Binding Host}" Watermark="192.168.1.50" IsEnabled="{Binding CanEdit}" Name="ConsoleHost" />
+              </StackPanel>
+              <StackPanel Grid.Column="2" Classes="field" Margin="0,0,8,0">
+                <TextBlock Classes="fieldlabel" Text="Port" />
+                <TextBox Text="{Binding PortText}" Classes="mono" IsEnabled="{Binding CanEdit}" />
+              </StackPanel>
+              <StackPanel Grid.Column="3" Classes="field">
+                <TextBlock Classes="fieldlabel" Text="Découpage des trames" />
+                <ComboBox ItemsSource="{x:Static vm:ConsoleSettingsViewModel.Framings}" SelectedItem="{Binding SelectedFraming}" IsEnabled="{Binding CanEdit}" HorizontalAlignment="Stretch">
+                  <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:ConsoleFramingOption"><TextBlock Text="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate>
+                </ComboBox>
+              </StackPanel>
+            </Grid>
+            <Grid ColumnDefinitions="Auto,*">
+              <Button Classes="small" Command="{Binding DiscoverCommand}" ToolTip.Tip="Écoute les annonces de la console sur le réseau (UDP 2201)">
+                <StackPanel Orientation="Horizontal" Spacing="5"><c:Icon Key="Icon.search" Width="12" Height="12" VerticalAlignment="Center" /><TextBlock Text="Chercher sur le réseau" VerticalAlignment="Center" /></StackPanel>
+              </Button>
+              <TextBlock Grid.Column="1" Classes="caption" Text="{Binding DiscoveryText}" TextWrapping="Wrap" TextTrimming="None" VerticalAlignment="Center" Margin="10,0,0,0" />
+            </Grid>
+            <ItemsControl ItemsSource="{Binding Discovered}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:ConsoleDiscoveryRow">
+                  <Button Classes="ghost small" Content="{Binding Text}" HorizontalAlignment="Left"
+                          Command="{Binding $parent[local:ConsolePage].((vm:ConsoleSettingsViewModel)DataContext).UseDiscoveredCommand, FallbackValue={x:Null}}" CommandParameter="{Binding}" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Grid ColumnDefinitions="Auto,*,Auto">
+              <CheckBox IsChecked="{Binding CaptureEnabled}" Content="Capturer les trames" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="1" Classes="caption" Text="{Binding CaptureText}" TextWrapping="Wrap" TextTrimming="None" VerticalAlignment="Center" Margin="10,0" />
+              <Button Grid.Column="2" Classes="small" Content="Ouvrir le dossier"
+                      Command="{Binding $parent[local:SettingsScreenView].((st:PosteSettingsScreenViewModel)DataContext).OpenCaptureFolderCommand, FallbackValue={x:Null}}" />
+            </Grid>
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Spacing="2">
+                <TextBlock Classes="overline" Text="MONITEUR (DERNIERS ÉVÉNEMENTS)" />
+                <TextBlock Classes="caption mono" Text="{Binding ConsoleMetersText}" IsVisible="{Binding ConsoleMetersText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+              </StackPanel>
+              <Button Grid.Column="1" Classes="small ghost" Content="Copier les trames" Command="{Binding CopyRecentFramesCommand}" VerticalAlignment="Bottom" />
+            </Grid>
+            <Border Classes="monitor" IsVisible="{Binding HasMonitor}">
+              <TextBlock Classes="caption mono" Text="{Binding ConsoleMonitorText}" TextWrapping="Wrap" TextTrimming="None" />
+            </Border>
+            <TextBlock Classes="caption" Text="Aucun événement reçu : connectez la console et faites un geste (fader, touche)." IsVisible="{Binding !HasMonitor}" />
+          </StackPanel>
+        </Expander>
+      </StackPanel>
+    </Border>
+
+    <!-- ===================== ecoute / apprentissage en cours -->
+    <Border Classes="capture" IsVisible="{Binding IsLearning}" Name="LearnBanner">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <c:Icon Key="Icon.loader-circle" Width="16" Height="16" Foreground="{StaticResource Brush.Cue}" VerticalAlignment="Top" Margin="0,2,10,0" />
+        <StackPanel Grid.Column="1" Spacing="2">
+          <TextBlock Text="{Binding LearnTitle}" FontWeight="SemiBold" Foreground="{StaticResource Brush.Cue}" />
+          <TextBlock Classes="small" Text="{Binding LearnInstruction}" TextWrapping="Wrap" TextTrimming="None" />
+          <TextBlock Classes="caption" Text="{Binding LearnDetail}" TextWrapping="Wrap" TextTrimming="None" />
+        </StackPanel>
+        <Button Grid.Column="2" Classes="small" Content="{c:Key 'Annuler (Échap)'}" Command="{Binding CancelLearnCommand}" VerticalAlignment="Top" />
+      </Grid>
+    </Border>
+
+    <!-- ===================== regles -->
+    <Grid ColumnDefinitions="*,Auto">
+      <StackPanel Spacing="1">
+        <TextBlock Classes="overline" Text="AFFECTATION DES FADERS ET DES TOUCHES" />
+        <TextBlock Classes="caption" Text="Une règle par geste de la console : son déclencheur (fader ouvert, voie ON, touche) et l'action de l'antenne qu'il lance." TextWrapping="Wrap" TextTrimming="None" />
+      </StackPanel>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Bottom" Margin="10,0,0,0">
+        <Button Classes="small" Command="{Binding ImportCommand}" Content="Importer…" />
+        <Button Classes="small" Command="{Binding ExportCommand}" Content="Exporter…" />
+      </StackPanel>
+    </Grid>
+    <Grid ColumnDefinitions="300,*" MinHeight="300" Name="RulesArea">
+      <Border Classes="sunken" Margin="0,0,10,0" ClipToBounds="True">
+        <Grid RowDefinitions="*,Auto">
+          <ListBox Classes="dense" ItemsSource="{Binding Rules}" SelectedItem="{Binding SelectedRule}" ScrollViewer.HorizontalScrollBarVisibility="Disabled" Margin="4" Name="RuleList">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:ConsoleRuleViewModel">
+                <StackPanel Margin="8,6" Spacing="1">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{Binding Label}" FontWeight="SemiBold" />
+                    <c:Pill Grid.Column="1" Classes="xs" Tone="neutral" Text="DÉSACTIVÉE" IsVisible="{Binding !IsEnabled}" />
+                  </Grid>
+                  <TextBlock Classes="caption" Text="{Binding TriggerText}" TextWrapping="Wrap" TextTrimming="None" />
+                  <TextBlock Classes="caption" Text="{Binding ActionText}" Foreground="{StaticResource Brush.Text.Secondary}" TextWrapping="Wrap" TextTrimming="None" />
+                </StackPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <c:EmptyState IconKey="Icon.sliders-horizontal" Title="Aucune règle" IsVisible="{Binding !HasRules}" Message="Ajoutez une règle : un fader ouvert lance un player, une touche déclenche un cart." />
+          <WrapPanel Grid.Row="1" Orientation="Horizontal" Margin="6,0,6,6">
+            <Button Classes="small" Command="{Binding AddRuleCommand}" Margin="0,0,6,4">
+              <StackPanel Orientation="Horizontal" Spacing="5"><c:Icon Key="Icon.plus" Width="12" Height="12" VerticalAlignment="Center" /><TextBlock Text="Ajouter" VerticalAlignment="Center" /></StackPanel>
+            </Button>
+            <Button Classes="small" Command="{Binding RemoveRuleCommand}" Content="Supprimer…" Margin="0,0,6,4" />
+            <Button Classes="small" Command="{Binding DuplicateForFadersCommand}" Content="Faders 3 à 16" Margin="0,0,6,4" ToolTip.Tip="Une règle (désactivée) pour chaque fader 3 à 16 qui n'en a pas" />
+          </WrapPanel>
+        </Grid>
+      </Border>
+
+      <Border Grid.Column="1" Classes="sunken" Padding="14,12">
+        <Panel>
+          <TextBlock Classes="caption" Text="Choisissez une règle, ou ajoutez-en une." IsVisible="{Binding !HasSelection}" />
+          <Panel IsVisible="{Binding HasSelection}">
+          <StackPanel Spacing="10" DataContext="{Binding SelectedRule}" x:DataType="vm:ConsoleRuleViewModel" Name="RuleEditor">
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Classes="field" Margin="0,0,10,0">
+                <TextBlock Classes="fieldlabel" Text="Libellé" />
+                <TextBox Text="{Binding Label}" IsEnabled="{Binding $parent[local:ConsolePage].((vm:ConsoleSettingsViewModel)DataContext).CanEdit, FallbackValue=False}" />
+              </StackPanel>
+              <ToggleSwitch Grid.Column="1" IsChecked="{Binding IsEnabled}" OnContent="Activée" OffContent="Désactivée" VerticalAlignment="Bottom"
+                            IsEnabled="{Binding $parent[local:ConsolePage].((vm:ConsoleSettingsViewModel)DataContext).CanEdit, FallbackValue=False}" />
+            </Grid>
+            <Grid ColumnDefinitions="*,*">
+              <StackPanel Classes="field" Margin="0,0,8,0">
+                <TextBlock Classes="fieldlabel" Text="Déclencheur" />
+                <ComboBox ItemsSource="{x:Static vm:ConsoleSettingsViewModel.Triggers}" SelectedItem="{Binding Trigger}" HorizontalAlignment="Stretch">
+                  <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:ConsoleTriggerOption"><TextBlock Text="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate>
+                </ComboBox>
+              </StackPanel>
+              <StackPanel Grid.Column="1" Classes="field">
+                <TextBlock Classes="fieldlabel" Text="Fader (1 à 16)" />
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBox Text="{Binding ChannelText}" Classes="mono" Watermark="n°" />
+                  <Button Grid.Column="1" Classes="small" Content="Écouter" Margin="6,0,0,0" ToolTip.Tip="Ouvrez ou fermez le fader voulu sur la console : son numéro s'écrit ici"
+                          Command="{Binding $parent[local:ConsolePage].((vm:ConsoleSettingsViewModel)DataContext).ListenFaderCommand, FallbackValue={x:Null}}" CommandParameter="{Binding}" />
+                </Grid>
+              </StackPanel>
+            </Grid>
+            <StackPanel Classes="field" IsVisible="{Binding ShowKey}">
+              <TextBlock Classes="fieldlabel" Text="Touche (identifiant)" />
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBox Text="{Binding KeyIdText}" Classes="mono" Watermark="0x000F" />
+                <Button Grid.Column="1" Classes="small" Content="Écouter la touche" Margin="6,0,0,0"
+                        Command="{Binding $parent[local:ConsolePage].((vm:ConsoleSettingsViewModel)DataContext).ListenKeyCommand, FallbackValue={x:Null}}" CommandParameter="{Binding}" />
+              </Grid>
+            </StackPanel>
+            <StackPanel Classes="field" IsVisible="{Binding ShowLearned}">
+              <TextBlock Classes="fieldlabel" Text="Trame apprise" />
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Classes="caption mono" Text="{Binding OnHexText}" VerticalAlignment="Center" TextWrapping="Wrap" TextTrimming="None" />
+                <Button Grid.Column="1" Classes="small" Content="Apprendre…" Margin="6,0,0,0"
+                        Command="{Binding $parent[local:ConsolePage].((vm:ConsoleSettingsViewModel)DataContext).LearnCommand, FallbackValue={x:Null}}" CommandParameter="{Binding}" />
+              </Grid>
+            </StackPanel>
+            <StackPanel Classes="field">
+              <TextBlock Classes="fieldlabel" Text="Action de l'antenne" />
+              <ComboBox ItemsSource="{x:Static vm:ConsoleSettingsViewModel.Actions}" SelectedItem="{Binding Action}" HorizontalAlignment="Stretch">
+                <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:ConsoleActionOption"><TextBlock Text="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate>
+              </ComboBox>
+            </StackPanel>
+            <Grid ColumnDefinitions="*,*">
+              <StackPanel Classes="field" IsVisible="{Binding ShowMode}" Margin="0,0,8,0">
+                <TextBlock Classes="fieldlabel" Text="Mode" />
+                <ComboBox ItemsSource="{x:Static vm:ConsoleSettingsViewModel.Modes}" SelectedItem="{Binding Mode}" HorizontalAlignment="Stretch">
+                  <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:ConsoleModeOption"><TextBlock Text="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate>
+                </ComboBox>
+              </StackPanel>
+              <StackPanel Grid.Column="1" Classes="field" IsVisible="{Binding ShowRelease}">
+                <TextBlock Classes="fieldlabel" Text="À la fermeture" />
+                <ComboBox ItemsSource="{x:Static vm:ConsoleSettingsViewModel.Releases}" SelectedItem="{Binding Release}" HorizontalAlignment="Stretch">
+                  <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:ConsoleReleaseOption"><TextBlock Text="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate>
+                </ComboBox>
+              </StackPanel>
+            </Grid>
+            <StackPanel Classes="field" IsVisible="{Binding ShowCart}">
+              <TextBlock Classes="fieldlabel" Text="Cart (1 à 24)" />
+              <TextBox Text="{Binding CartIndexText}" Classes="mono" Width="100" HorizontalAlignment="Left" />
+            </StackPanel>
+            <StackPanel Classes="field" IsVisible="{Binding ShowServerKey}">
+              <TextBlock Classes="fieldlabel" Text="Déclencheur du serveur" />
+              <TextBox Text="{Binding ServerKey}" Classes="mono" Watermark="fader-3" />
+            </StackPanel>
+            <TextBlock Classes="small" Text="{Binding ActionText}" TextWrapping="Wrap" TextTrimming="None" Foreground="{StaticResource Brush.Text.Secondary}" Name="RuleSummary" />
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Button Command="{Binding $parent[local:ConsolePage].((vm:ConsoleSettingsViewModel)DataContext).TestCommand, FallbackValue={x:Null}}" CommandParameter="{Binding}"
+                      ToolTip.Tip="La règle s'exécute comme si la console avait envoyé le geste (mêmes gardes qu'à l'antenne : rien en AUTO)" Name="TestRuleButton">
+                <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Key="Icon.play" Width="12" Height="12" VerticalAlignment="Center" /><TextBlock Text="Tester" VerticalAlignment="Center" /></StackPanel>
+              </Button>
+              <Button Content="Tester le relâchement" IsVisible="{Binding ShowReleaseTest}"
+                      Command="{Binding $parent[local:ConsolePage].((vm:ConsoleSettingsViewModel)DataContext).TestReleaseCommand, FallbackValue={x:Null}}" CommandParameter="{Binding}" />
+            </StackPanel>
+          </StackPanel>
+          </Panel>
+        </Panel>
+      </Border>
+    </Grid>
+    <TextBlock Classes="small" Text="{Binding Status}" Classes.error="{Binding HasError}" TextWrapping="Wrap" TextTrimming="None" IsVisible="{Binding Status, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" Name="ConsoleStatus" />
+  </StackPanel>
+</UserControl>

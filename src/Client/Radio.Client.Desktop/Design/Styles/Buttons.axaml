@@ -1,0 +1,214 @@
+<!--
+  Boutons « Studio sombre pro » : primary, secondary (defaut), ghost, destructive, et les grands boutons d'antenne PLAY NEXT / FADE / STOP
+  (classe air + playnext | fade | stop). Un bouton desactive le reste visiblement (opacite, pas de survol) ; son infobulle dit pourquoi.
+-->
+<Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!-- ================================================================ base commune -->
+  <Style Selector="Button, ToggleButton, RepeatButton">
+    <Setter Property="MinHeight" Value="{StaticResource Size.Control}" />
+    <Setter Property="Padding" Value="12,0" />
+    <Setter Property="CornerRadius" Value="{StaticResource Radius.Sm}" />
+    <Setter Property="FontSize" Value="{StaticResource FontSize.Body}" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="Background" Value="{StaticResource Brush.Layer3}" />
+    <Setter Property="Foreground" Value="{StaticResource Brush.Text.Primary}" />
+    <Setter Property="BorderBrush" Value="{StaticResource Brush.Hairline.Strong}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource Brush.Layer4}" />
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Layer5}" />
+      <Setter Property="Foreground" Value="{StaticResource Brush.Text.Primary}" />
+    </Style>
+    <Style Selector="^:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource Brush.Layer5}" />
+      <Setter Property="Foreground" Value="{StaticResource Brush.Text.Primary}" />
+    </Style>
+    <Style Selector="^:disabled">
+      <Setter Property="Opacity" Value="0.42" />
+    </Style>
+    <Style Selector="^:disabled /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource Brush.Layer3}" />
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Hairline.Strong}" />
+      <Setter Property="Foreground" Value="{StaticResource Brush.Text.Secondary}" />
+    </Style>
+    <Style Selector="^:focus-visible /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Focus}" />
+    </Style>
+  </Style>
+
+  <!-- ================================================================ variantes -->
+  <Style Selector="Button.primary">
+    <Setter Property="Background" Value="{StaticResource Brush.Cue.Fill}" />
+    <Setter Property="Foreground" Value="{StaticResource Brush.Cue.OnFill}" />
+    <Setter Property="BorderBrush" Value="{StaticResource Brush.Cue.Fill.Border}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource Brush.Cue.Fill.Hover}" />
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Cue.Fill.HoverBorder}" />
+      <Setter Property="Foreground" Value="{StaticResource Brush.Cue.OnFill}" />
+    </Style>
+    <Style Selector="^:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource Brush.Cue.Fill.Pressed}" />
+      <Setter Property="Foreground" Value="{StaticResource Brush.Cue.OnFill}" />
+    </Style>
+  </Style>
+
+  <Style Selector="Button.ghost, ToggleButton.ghost">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Foreground" Value="{StaticResource Brush.Text.Secondary}" />
+    <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource Brush.Layer3}" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="Foreground" Value="{StaticResource Brush.Text.Primary}" />
+    </Style>
+  </Style>
+
+  <Style Selector="Button.destructive">
+    <Setter Property="Background" Value="{StaticResource Brush.Error.Fill}" />
+    <Setter Property="Foreground" Value="{StaticResource Brush.Error.OnFill}" />
+    <Setter Property="BorderBrush" Value="#FFE5487A" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#FFE0346A" />
+      <Setter Property="BorderBrush" Value="#FFFF6F99" />
+      <Setter Property="Foreground" Value="{StaticResource Brush.Error.OnFill}" />
+    </Style>
+    <Style Selector="^:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#FFB81F4E" />
+      <Setter Property="Foreground" Value="{StaticResource Brush.Error.OnFill}" />
+    </Style>
+  </Style>
+
+  <Style Selector="Button.small, ToggleButton.small">
+    <Setter Property="MinHeight" Value="{StaticResource Size.Control.Small}" />
+    <Setter Property="Padding" Value="8,0" />
+    <Setter Property="FontSize" Value="{StaticResource FontSize.Small}" />
+  </Style>
+
+  <Style Selector="Button.icon">
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Width" Value="{StaticResource Size.Control}" />
+    <Setter Property="Height" Value="{StaticResource Size.Control}" />
+  </Style>
+
+  <!-- ================================================================ boutons d'antenne : grands, nets, sans ambiguite -->
+  <Style Selector="Button.air">
+    <Setter Property="MinHeight" Value="{StaticResource Size.Control.Air}" />
+    <Setter Property="CornerRadius" Value="{StaticResource Radius.Md}" />
+    <Setter Property="FontSize" Value="{StaticResource FontSize.Title}" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="Padding" Value="20,0" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Style Selector="^:disabled">
+      <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="^:disabled /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource Brush.Layer2}" />
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Hairline.Strong}" />
+      <Setter Property="Foreground" Value="{StaticResource Brush.Text.Disabled}" />
+    </Style>
+  </Style>
+  <Style Selector="Button.air.playnext">
+    <Setter Property="Background" Value="{StaticResource Brush.Ready.Fill}" />
+    <Setter Property="Foreground" Value="{StaticResource Brush.Ready.OnFill}" />
+    <Setter Property="BorderBrush" Value="#FF3FD488" />
+    <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#FF25B969" />
+      <Setter Property="BorderBrush" Value="#FF5BE29B" />
+      <Setter Property="Foreground" Value="{StaticResource Brush.Ready.OnFill}" />
+    </Style>
+    <Style Selector="^:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#FF178A4D" />
+      <Setter Property="Foreground" Value="{StaticResource Brush.Ready.OnFill}" />
+    </Style>
+  </Style>
+  <Style Selector="Button.air.fade">
+    <Setter Property="Background" Value="#FF2A2416" />
+    <Setter Property="Foreground" Value="{StaticResource Brush.Warning}" />
+    <Setter Property="BorderBrush" Value="#FF8A6516" />
+    <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#FF3A3018" />
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Warning}" />
+      <Setter Property="Foreground" Value="{StaticResource Brush.Warning}" />
+    </Style>
+    <Style Selector="^:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource Brush.Warning.Fill}" />
+      <Setter Property="Foreground" Value="{StaticResource Brush.Warning.OnFill}" />
+    </Style>
+  </Style>
+  <Style Selector="Button.air.stop">
+    <Setter Property="Background" Value="#FF2B1517" />
+    <Setter Property="Foreground" Value="{StaticResource Brush.OnAir}" />
+    <Setter Property="BorderBrush" Value="#FF8C2A2E" />
+    <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#FF3A191C" />
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.OnAir}" />
+      <Setter Property="Foreground" Value="{StaticResource Brush.OnAir}" />
+    </Style>
+    <Style Selector="^:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource Brush.OnAir.Fill}" />
+      <Setter Property="Foreground" Value="{StaticResource Brush.OnAir.OnFill}" />
+    </Style>
+  </Style>
+
+  <!-- ================================================================ controle segmente (modes, SOLO / MIX) -->
+  <Style Selector="Border.segmented">
+    <Setter Property="Background" Value="{StaticResource Brush.Layer1}" />
+    <Setter Property="BorderBrush" Value="{StaticResource Brush.Hairline.Strong}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{StaticResource Radius.Md}" />
+    <Setter Property="Padding" Value="3" />
+  </Style>
+  <Style Selector="Button.segment">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Foreground" Value="{StaticResource Brush.Text.Secondary}" />
+    <Setter Property="CornerRadius" Value="7" />
+    <Setter Property="MinHeight" Value="28" />
+    <Setter Property="Padding" Value="12,0" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="FontSize" Value="{StaticResource FontSize.Small}" />
+    <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource Brush.Layer3}" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="Foreground" Value="{StaticResource Brush.Text.Primary}" />
+    </Style>
+    <Style Selector="^.selected">
+      <Setter Property="Background" Value="{StaticResource Brush.Layer4}" />
+      <Setter Property="Foreground" Value="{StaticResource Brush.Text.Primary}" />
+    </Style>
+    <Style Selector="^.selected.auto">
+      <Setter Property="Background" Value="{StaticResource Brush.Mode.Auto}" />
+      <Setter Property="Foreground" Value="{StaticResource Brush.Mode.Auto.OnFill}" />
+    </Style>
+    <Style Selector="^.selected.assist">
+      <Setter Property="Background" Value="{StaticResource Brush.Mode.Assist}" />
+      <Setter Property="Foreground" Value="{StaticResource Brush.Mode.Assist.OnFill}" />
+    </Style>
+    <Style Selector="^.selected.live">
+      <Setter Property="Background" Value="{StaticResource Brush.Mode.Live}" />
+      <Setter Property="Foreground" Value="{StaticResource Brush.Mode.Live.OnFill}" />
+    </Style>
+    <Style Selector="^.selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource Brush.Layer5}" />
+      <Setter Property="Foreground" Value="{StaticResource Brush.Text.Primary}" />
+    </Style>
+    <Style Selector="^.selected.auto:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource Brush.Mode.Auto}" />
+      <Setter Property="Foreground" Value="{StaticResource Brush.Mode.Auto.OnFill}" />
+    </Style>
+    <Style Selector="^.selected.assist:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource Brush.Mode.Assist}" />
+      <Setter Property="Foreground" Value="{StaticResource Brush.Mode.Assist.OnFill}" />
+    </Style>
+    <Style Selector="^.selected.live:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource Brush.Mode.Live}" />
+      <Setter Property="Foreground" Value="{StaticResource Brush.Mode.Live.OnFill}" />
+    </Style>
+  </Style>
+</Styles>

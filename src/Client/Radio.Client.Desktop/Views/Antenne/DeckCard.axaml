@@ -1,0 +1,174 @@
+<!--
+  Carte d'un deck (player A / B) : lettre et etat ecrits (ON AIR, PRÊT, PAUSE, FONDU, VIDE, ERREUR), puces vivantes (intro en decompte,
+  outro, enchainement), boutons du deck (verrouilles en AUTO, raison en infobulle), forme d'onde avec marqueurs et tete de lecture, vumetre.
+  Deux variantes posees par l'ecran Antenne (classes) :
+  - « primary » (en haut, le deck a l'antenne, repere principal de l'ecran) : la seule tres grande heure (reste, ambre sous 10 s, rouge
+    sous 3 s), titre, artiste, heure de fin et duree, barre de progression ; « RIEN À L'ANTENNE » quand rien ne joue ;
+  - « secondary » (dessous, l'autre deck : le suivant pret, ou le deck en fondu pendant un enchainement) : titre et artiste, duree (ou reste),
+    depart prevu (backtiming), intro, note d'exclusivite.
+  Tout vient de DeckViewModel.
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Radio.Client.Presentation.ViewModels"
+             xmlns:c="using:Radio.Client.Desktop.Controls"
+             xmlns:local="using:Radio.Client.Desktop.Views.Antenne"
+             x:Class="Radio.Client.Desktop.Views.Antenne.DeckCard"
+             x:DataType="vm:DeckViewModel">
+  <Border Classes="card deck" Classes.live="{Binding IsOnAir}" Name="Card">
+    <Grid ColumnDefinitions="*,Auto">
+      <!-- filet d'etat a gauche : la couleur double le badge ecrit -->
+      <Border Width="3" HorizontalAlignment="Left" CornerRadius="10,0,0,10" Background="{Binding StateTone, Converter={x:Static c:DesignConverters.DeckAccent}}" />
+      <Grid Classes="deckbody" RowDefinitions="Auto,Auto,*,Auto">
+        <!-- en-tete : lettre, etat, puces ; a droite les boutons du deck -->
+        <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+          <Border Width="28" Height="28" CornerRadius="8" Background="{StaticResource Brush.Layer3}" BorderBrush="{Binding StateTone, Converter={x:Static c:DesignConverters.DeckAccent}}" BorderThickness="1">
+            <TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"
+                       Foreground="{Binding StateTone, Converter={x:Static c:DesignConverters.DeckAccent}}" />
+          </Border>
+          <c:Pill Grid.Column="1" Solid="True" Text="{Binding StateBadgeText}" Tone="{Binding StateTone, Converter={x:Static c:DesignConverters.DeckTone}}" Margin="10,0,0,0" />
+          <Grid Grid.Column="2" ColumnDefinitions="Auto,*" Margin="8,0,8,0" VerticalAlignment="Center" ClipToBounds="True">
+            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+              <c:Pill Tone="ready" Text="{Binding IntroCountdownText}" IconKey="Icon.mic" IsVisible="{Binding ShowIntroChip}" ToolTip.Tip="Parole possible jusqu'à la fin de l'intro" />
+              <c:Pill Tone="assist" Text="OUTRO" IsVisible="{Binding ShowOutroChip}" ToolTip.Tip="Dans l'outro : on peut parler sur la fin" />
+              <c:Pill Tone="warning" Text="ENCHAÎNEMENT" IsVisible="{Binding ShowSegueChip}" ToolTip.Tip="Le point d'enchaînement est passé : le suivant peut partir" />
+            </StackPanel>
+            <!-- deck secondaire sur un ecran bas : le titre monte dans l'en-tete (une ligne de moins) -->
+            <TextBlock Grid.Column="1" Classes="headtitle" VerticalAlignment="Center" Margin="4,0,0,0" ToolTip.Tip="{Binding ItemLabel}">
+              <Run Text="{Binding Title}" FontWeight="SemiBold" />
+              <Run Text="  " />
+              <Run Text="{Binding Artist}" Foreground="{StaticResource Brush.Text.Secondary}" FontWeight="Normal" />
+            </TextBlock>
+          </Grid>
+          <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+            <Button Classes="small pfl" Classes.active="{Binding IsPflPlaying}" Command="{Binding PflCommand}" IsVisible="{Binding !IsOnAir}" ToolTip.Tip="PFL : pré-écoute au casque de l'élément chargé">
+              <StackPanel Orientation="Horizontal" Spacing="5">
+                <c:Icon Key="Icon.headphones" Width="13" Height="13" VerticalAlignment="Center" />
+                <TextBlock Text="PFL" FontWeight="Bold" FontSize="11" VerticalAlignment="Center" LetterSpacing="0.6" />
+              </StackPanel>
+            </Button>
+            <Button Classes="small deckplay" Command="{Binding PlayCommand}" ToolTip.Tip="{Binding TransportToolTip}" ToolTip.ShowOnDisabled="True" IsVisible="{Binding !IsOnAir}">
+              <StackPanel Orientation="Horizontal" Spacing="5">
+                <c:Icon Key="Icon.play" Width="12" Height="12" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding PlayLabel}" FontWeight="Bold" FontSize="11" VerticalAlignment="Center" LetterSpacing="0.6" />
+              </StackPanel>
+            </Button>
+            <Button Classes="small" Command="{Binding PauseCommand}" IsVisible="{Binding ShowPause}" ToolTip.Tip="{Binding TransportToolTip}" ToolTip.ShowOnDisabled="True">
+              <TextBlock Text="{Binding PauseLabel}" FontWeight="Bold" FontSize="11" LetterSpacing="0.6" />
+            </Button>
+            <Button Classes="small deckfade" Command="{Binding FadeCommand}" IsVisible="{Binding IsOnAir}" ToolTip.Tip="{Binding TransportToolTip}" ToolTip.ShowOnDisabled="True">
+              <TextBlock Text="FADE" FontWeight="Bold" FontSize="11" LetterSpacing="0.6" />
+            </Button>
+            <Button Classes="small deckstop" Command="{Binding StopCommand}" IsVisible="{Binding IsOnAir}" ToolTip.Tip="{Binding TransportToolTip}" ToolTip.ShowOnDisabled="True">
+              <TextBlock Text="STOP" FontWeight="Bold" FontSize="11" LetterSpacing="0.6" />
+            </Button>
+          </StackPanel>
+        </Grid>
+
+        <!-- principal : le grand reste, le titre, l'heure de fin ; rien a l'antenne : ecrit -->
+        <Grid Grid.Row="1" Classes="hero" ColumnDefinitions="Auto,*">
+          <Panel VerticalAlignment="Center">
+            <c:BigTime Name="DeckHeroTime" Caption="{Binding TimeCaption}" Text="{Binding TimeText}" Tone="{Binding RemainingTone}" IsVisible="{Binding IsOnAir}" />
+            <StackPanel Spacing="2" IsVisible="{Binding !IsOnAir}" VerticalAlignment="Center">
+              <TextBlock Classes="overline" Text="À L'ANTENNE" />
+              <TextBlock Classes="heading secondary" Text="RIEN À L'ANTENNE" />
+            </StackPanel>
+          </Panel>
+          <StackPanel Grid.Column="1" Classes="herotext" VerticalAlignment="Center" Spacing="3">
+            <TextBlock Name="DeckHeroTitle" Classes="herotitle" Text="{Binding Title}" FontWeight="SemiBold" LetterSpacing="-0.3" ToolTip.Tip="{Binding ItemLabel}" />
+            <TextBlock Classes="heroartist" Text="{Binding Artist}" Foreground="{StaticResource Brush.Text.Secondary}" />
+            <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,2,0,0" IsVisible="{Binding HasItem}">
+              <TextBlock Classes="time heroinfo" Text="{Binding InfoText}" IsVisible="{Binding InfoText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+              <TextBlock Classes="time heroinfo muted" Text="{Binding DurationText, StringFormat='durée {0}'}" />
+            </StackPanel>
+          </StackPanel>
+        </Grid>
+
+        <!-- secondaire : titre et artiste, duree (ou reste), depart prevu, intro -->
+        <StackPanel Grid.Row="1" Classes="next" Spacing="6">
+          <TextBlock Classes="nexttitle" ToolTip.Tip="{Binding ItemLabel}">
+            <Run Text="{Binding Title}" FontWeight="SemiBold" />
+            <Run Text="  " />
+            <Run Text="{Binding Artist}" Foreground="{StaticResource Brush.Text.Secondary}" FontWeight="Normal" />
+          </TextBlock>
+          <Grid ColumnDefinitions="Auto,Auto,Auto,*" IsVisible="{Binding HasItem}">
+            <StackPanel Classes="fact" VerticalAlignment="Bottom">
+              <TextBlock Classes="overline" Text="{Binding TimeCaption}" />
+              <TextBlock Classes="time-lg decktimetext" Text="{Binding TimeText}" Foreground="{Binding RemainingTone, Converter={x:Static c:DesignConverters.RemainingBrush}}" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Classes="fact" Margin="20,0,0,0" VerticalAlignment="Bottom" IsVisible="{Binding HasStartText}">
+              <TextBlock Classes="overline" Text="DÉPART" />
+              <TextBlock Classes="time nextfact" Text="{Binding StartText}" Foreground="{StaticResource Brush.Ready}" ToolTip.Tip="Heure de départ prévue (backtiming de la playlist)" />
+            </StackPanel>
+            <StackPanel Grid.Column="2" Classes="fact" Margin="20,0,0,0" VerticalAlignment="Bottom" IsVisible="{Binding HasIntroLength}">
+              <TextBlock Classes="overline" Text="INTRO" />
+              <TextBlock Classes="time nextfact" Text="{Binding IntroLengthText}" ToolTip.Tip="Durée de l'intro : le temps de parole au départ" />
+            </StackPanel>
+            <TextBlock Grid.Column="3" Classes="caption" Text="{Binding InfoText}" Margin="16,0,0,3" VerticalAlignment="Bottom" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" MaxLines="2" ToolTip.Tip="{Binding InfoText}" />
+          </Grid>
+        </StackPanel>
+
+        <!-- forme d'onde -->
+        <Border Grid.Row="2" Classes="sunken wave" ClipToBounds="True">
+          <Grid>
+            <c:Waveform Peaks="{Binding WaveformPeaks}" MsPerColumn="{Binding WaveformMsPerColumn}" CueInMs="{Binding CueInMs}" CueOutMs="{Binding CueOutMs}"
+                        PlayheadMs="{Binding PlayheadMs}" IntroEndMs="{Binding IntroEndMs}" OutroStartMs="{Binding OutroStartMs}" SegueMs="{Binding SegueMs}"
+                        Tone="{Binding StateTone}" Margin="0,4" />
+            <TextBlock Classes="caption" Text="{Binding WaveformPlaceholder}" IsVisible="{Binding !HasWaveform}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Grid>
+        </Border>
+
+        <!-- progression de l'element a l'antenne (deck principal) -->
+        <Panel Grid.Row="3" Classes="progress">
+          <ProgressBar Classes="air" Value="{Binding Progress}" Maximum="1" IsVisible="{Binding IsOnAir}" />
+        </Panel>
+      </Grid>
+
+      <!-- vumetre -->
+      <c:LevelMeter Grid.Column="1" Classes="deckmeter"
+                    PeakLeftDb="{Binding PeakLeftDb}" PeakRightDb="{Binding PeakRightDb}" RmsLeftDb="{Binding RmsLeftDb}" RmsRightDb="{Binding RmsRightDb}" />
+    </Grid>
+  </Border>
+
+  <UserControl.Styles>
+    <Style Selector="Button.pfl.active">
+      <Setter Property="Background" Value="{StaticResource Brush.Cue.Fill}" />
+      <Setter Property="Foreground" Value="{StaticResource Brush.Cue.OnFill}" />
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Cue}" />
+    </Style>
+    <Style Selector="Button.deckplay">
+      <Setter Property="Foreground" Value="{StaticResource Brush.Ready}" />
+      <Setter Property="BorderBrush" Value="#5934D27B" />
+    </Style>
+    <Style Selector="Button.deckfade">
+      <Setter Property="Foreground" Value="{StaticResource Brush.Warning}" />
+      <Setter Property="BorderBrush" Value="#59FFB224" />
+    </Style>
+    <Style Selector="Button.deckstop">
+      <Setter Property="Foreground" Value="{StaticResource Brush.OnAir}" />
+      <Setter Property="BorderBrush" Value="#59FF4A4A" />
+    </Style>
+
+    <!-- variantes : le principal a la grande heure et la progression, le secondaire ses repères de depart -->
+    <Style Selector="local|DeckCard Grid.hero"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector="local|DeckCard.primary Grid.hero"><Setter Property="IsVisible" Value="True" /></Style>
+    <Style Selector="local|DeckCard.primary StackPanel.next"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector="local|DeckCard.secondary Panel.progress"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector="TextBlock.headtitle"><Setter Property="IsVisible" Value="False" /></Style>
+    <!-- sous 1000 px de haut : le deck secondaire tient en deux lignes (titre dans l'en-tete, sans onde) pour laisser la place au deck a
+         l'antenne -->
+    <Style Selector="local|AntenneScreenView.medium local|DeckCard.secondary TextBlock.headtitle"><Setter Property="IsVisible" Value="True" /></Style>
+    <Style Selector="local|AntenneScreenView.medium local|DeckCard.secondary TextBlock.nexttitle"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector="local|AntenneScreenView.medium local|DeckCard.secondary Border.wave"><Setter Property="IsVisible" Value="False" /></Style>
+    <!-- reperes du deck secondaire : libelle au-dessus de la valeur ; sous 760 px de haut, sur une seule ligne (« DÉPART 13:50:21 ») -->
+    <Style Selector="StackPanel.fact"><Setter Property="Spacing" Value="0" /></Style>
+    <Style Selector="local|AntenneScreenView.short StackPanel.fact"><Setter Property="Orientation" Value="Horizontal" /><Setter Property="Spacing" Value="6" /></Style>
+    <Style Selector="local|AntenneScreenView.short StackPanel.fact > TextBlock.overline"><Setter Property="VerticalAlignment" Value="Center" /></Style>
+    <Style Selector="local|AntenneScreenView.short StackPanel.fact > TextBlock"><Setter Property="VerticalAlignment" Value="Center" /></Style>
+    <!-- le deck a l'antenne en haut : fond et filet ON AIR (comme l'ancien bandeau « reste a l'antenne ») -->
+    <Style Selector="local|DeckCard.primary Border.card.deck.live">
+      <Setter Property="BorderBrush" Value="#73FF4A4A" />
+      <Setter Property="Background" Value="#FF1A1416" />
+    </Style>
+  </UserControl.Styles>
+</UserControl>

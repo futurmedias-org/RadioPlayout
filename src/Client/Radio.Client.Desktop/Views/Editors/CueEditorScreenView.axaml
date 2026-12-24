@@ -1,0 +1,361 @@
+<!--
+  Ecran Éditeur de cue (lot 2). De haut en bas :
+  1. en-tete : retour a l'ecran d'origine, element, durees, etat (● NON ENREGISTRÉ, erreurs ecrites), Annuler / Enregistrer / Fermer ;
+  2. l'onde pleine largeur (vue d'ensemble, drapeaux nommes, regle, zoom) ;
+  3. transport (position mono, reste, ecouter / pause, ecoutes de l'intro, de l'enchainement, de la fin), vumetre de pre-ecoute, zoom ;
+  4. les cinq marqueurs principaux (touche, valeur, origine, poser au curseur), la ligne « curseur puis touche » ;
+  5. gain et fondu de sortie, puis le tableau avance (tous les marqueurs, saisie au centieme).
+  Toute decision est dans CueEditorViewModel et CueEditorScreenViewModel.
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Radio.Client.Presentation.ViewModels"
+             xmlns:ed="using:Radio.Client.Presentation.Editors"
+             xmlns:sc="using:Radio.Client.Presentation.Shortcuts"
+             xmlns:c="using:Radio.Client.Desktop.Controls"
+             xmlns:local="using:Radio.Client.Desktop.Views.Editors"
+             x:Class="Radio.Client.Desktop.Views.Editors.CueEditorScreenView"
+             x:DataType="ed:CueEditorScreenViewModel">
+  <Grid>
+    <!-- etat vide : comment ouvrir l'editeur -->
+    <c:EmptyState IconKey="Icon.audio-waveform" Title="Aucun élément dans l'éditeur de cue" IsVisible="{Binding IsEmpty}"
+                  Message="{c:Key &quot;Choisissez une ligne dans la playlist (Antenne) ou dans la médiathèque, puis Ctrl+E (ou clic droit › Éditeur de cue). L'antenne continue pendant l'édition.&quot;}">
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Button Content="Aller à l'antenne" Command="{Binding GoBackCommand}" />
+      </StackPanel>
+    </c:EmptyState>
+
+    <Grid RowDefinitions="Auto,*,Auto,Auto,Auto,Auto" Margin="14,12,14,12" IsVisible="{Binding $self.DataContext, Converter={x:Static ObjectConverters.IsNotNull}}" DataContext="{Binding Editor}" x:DataType="vm:CueEditorViewModel" Name="EditorRoot">
+
+      <!-- 1. en-tete -->
+      <StackPanel>
+      <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,10">
+        <Button Classes="ghost" VerticalAlignment="Center" Margin="0,0,10,0" ToolTip.Tip="{c:Key &quot;Fermer l'éditeur (Échap) et revenir&quot;}"
+                Command="{Binding $parent[local:CueEditorScreenView].((ed:CueEditorScreenViewModel)DataContext).CloseCommand, FallbackValue={x:Null}}">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <c:Icon Key="Icon.arrow-left" Width="15" Height="15" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding $parent[local:CueEditorScreenView].((ed:CueEditorScreenViewModel)DataContext).ReturnTitle, FallbackValue=''}" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <TextBlock Classes="overline" Text="ÉDITEUR DE CUE" VerticalAlignment="Center" />
+            <c:Pill Tone="warning" Text="● NON ENREGISTRÉ" IsVisible="{Binding IsDirty}" ToolTip.Tip="{c:Key 'Des marqueurs ont changé depuis le dernier enregistrement (Ctrl+S)'}" />
+            <c:Pill Tone="error" Text="INCOHÉRENT" IconKey="Icon.triangle-alert" IsVisible="{Binding HasErrors}" ToolTip.Tip="{Binding ErrorsText}" />
+            <c:Pill Tone="info" Text="{Binding TransportText}" IconKey="Icon.headphones" IsVisible="{Binding TransportText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          </StackPanel>
+          <TextBlock Text="{Binding HeaderText}" FontSize="20" FontWeight="SemiBold" />
+          <StackPanel Orientation="Horizontal" Spacing="16">
+            <TextBlock Classes="small"><Run Text="fichier " /><Run Classes="mono" Text="{Binding DurationText}" FontFamily="{StaticResource Font.Mono}" /></TextBlock>
+            <TextBlock Classes="small"><Run Text="joué " /><Run Text="{Binding EffectiveLengthText}" FontFamily="{StaticResource Font.Mono}" /></TextBlock>
+            <TextBlock Classes="small"><Run Text="à l'antenne " /><Run Text="{Binding AirLengthText}" FontFamily="{StaticResource Font.Mono}" /></TextBlock>
+            <TextBlock Classes="small" Text="{Binding LoudnessText}" />
+          </StackPanel>
+        </StackPanel>
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+          <Button Command="{Binding UndoCommand}" ToolTip.Tip="{c:Key 'Annuler la dernière modification (Ctrl+Z)'}">
+            <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Key="Icon.undo-2" Width="14" Height="14" /><TextBlock Text="Annuler" /><TextBlock Classes="kbd" Text="{c:Key Ctrl+Z}" /></StackPanel>
+          </Button>
+          <Button Command="{Binding RevertAllCommand}" ToolTip.Tip="Revenir aux marqueurs enregistrés : toutes les modifications de la session sont perdues">
+            <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Key="Icon.rotate-ccw" Width="14" Height="14" /><TextBlock Text="Tout rétablir" /></StackPanel>
+          </Button>
+          <Button Command="{Binding SaveCommand}" ToolTip.Tip="{c:Key 'Enregistrer les marqueurs (Ctrl+S)'}" ToolTip.ShowOnDisabled="True">
+            <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Key="Icon.save" Width="14" Height="14" /><TextBlock Text="Enregistrer" /><TextBlock Classes="kbd" Text="{c:Key Ctrl+S}" /></StackPanel>
+          </Button>
+          <Button Classes="primary" Name="SaveCloseButton" Command="{Binding SaveAndCloseCommand}" ToolTip.Tip="{c:Key &quot;Enregistrer s'il y a lieu, puis revenir (Entrée)&quot;}">
+            <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Key="Icon.check" Width="14" Height="14" /><TextBlock Text="Enregistrer et fermer" /><TextBlock Classes="kbd" Text="{c:Key Entrée}" Foreground="#CCFFFFFF" /></StackPanel>
+          </Button>
+          <Button Classes="ghost icon" Command="{Binding $parent[local:CueEditorScreenView].((ed:CueEditorScreenViewModel)DataContext).ToggleKeysCommand, FallbackValue={x:Null}}" ToolTip.Tip="Touches de l'éditeur (F1)">
+            <c:Icon Key="Icon.keyboard" Width="16" Height="16" />
+          </Button>
+        </StackPanel>
+      </Grid>
+      <!-- marqueurs modifies ailleurs (contrat 1.14) : ceux modifies ici sont gardes -->
+      <Border IsVisible="{Binding HasExternalChange}" Background="{DynamicResource Brush.Warning.Soft}" CornerRadius="{DynamicResource Radius.Sm}" Padding="10,7" Margin="0,0,0,10" Name="ExternalChangeBanner">
+        <Grid ColumnDefinitions="Auto,*,Auto">
+          <c:Icon Key="Icon.refresh-cw" Width="14" Height="14" Foreground="{DynamicResource Brush.Warning}" VerticalAlignment="Center" Margin="0,0,10,0" />
+          <TextBlock Grid.Column="1" Text="{Binding ExternalChangeText}" Foreground="{DynamicResource Brush.Warning}" TextWrapping="Wrap" TextTrimming="None" VerticalAlignment="Center" />
+          <Button Grid.Column="2" Classes="small" Content="Recharger" ToolTip.Tip="Relit les marqueurs du serveur ; ceux modifiés ici seront remplacés (confirmation)"
+                  Command="{Binding $parent[local:CueEditorScreenView].((ed:CueEditorScreenViewModel)DataContext).ReloadExternalCommand, FallbackValue={x:Null}}" Margin="10,0,0,0" Name="ExternalReloadButton" />
+        </Grid>
+      </Border>
+      <!-- ouvert depuis l'Antenne (Ctrl+E) : les reperes de la ligne de la playlist ; la mediatheque seulement si la case est cochee -->
+      <Border Name="PlaylistLineBanner" Classes="lineband" DataContext="{Binding $parent[local:CueEditorScreenView].DataContext}" x:DataType="ed:CueEditorScreenViewModel"
+              IsVisible="{Binding IsPlaylistLine, FallbackValue=False}" Padding="10,7" Margin="0,0,0,10">
+        <Grid ColumnDefinitions="Auto,*,Auto">
+          <c:Icon Key="Icon.list-music" Width="14" Height="14" Foreground="{DynamicResource Brush.Text.Secondary}" VerticalAlignment="Center" Margin="0,0,10,0" />
+          <TextBlock Grid.Column="1" Name="PlaylistLineText" Text="{Binding PlaylistLineText}" TextWrapping="Wrap" TextTrimming="None" VerticalAlignment="Center" />
+          <CheckBox Grid.Column="2" Name="AlsoLibraryCheck" IsChecked="{Binding AlsoSaveToLibrary}" IsVisible="{Binding CanSaveToLibrary}" Margin="12,0,0,0" VerticalAlignment="Center"
+                    Content="Enregistrer aussi dans la médiathèque"
+                    AutomationProperties.Name="Enregistrer aussi dans la médiathèque"
+                    ToolTip.Tip="Cochée, tous les réglages de cette ligne (début, fin, intro, outro, enchaînement, fondus, gain, marqueurs avancés) partent dans la fiche de l'élément : ses prochains passages, partout, les prendront. Décochée, seule cette ligne change." />
+        </Grid>
+      </Border>
+      </StackPanel>
+
+      <!-- 2. onde -->
+      <Border Grid.Row="1" Classes="panel" ClipToBounds="True" Padding="0" MinHeight="200">
+        <c:WaveformEditor Name="Wave" Peaks="{Binding Peaks}" MsPerColumn="{Binding MsPerColumn}" DurationMs="{Binding DurationMs}" ViewStartMs="{Binding ViewStartMs}" ViewLengthMs="{Binding ViewLengthMs}"
+                          CueInMs="{Binding CueInMs}" CueOutMs="{Binding CueOutMs}" IntroEndMs="{Binding IntroEndMs}" Intro2Ms="{Binding Intro2Ms}" Intro3Ms="{Binding Intro3Ms}"
+                          OutroStartMs="{Binding OutroStartMs}" SegueMs="{Binding SegueMs}" FadeOutMs="{Binding FadeOutMs}" HookInMs="{Binding HookInMs}" HookOutMs="{Binding HookOutMs}"
+                          LoopInMs="{Binding LoopInMs}" LoopOutMs="{Binding LoopOutMs}" AnchorMs="{Binding AnchorMs}" PlayheadMs="{Binding PlayheadMs}" SelectedMarker="{Binding SelectedMarker}"
+                          Normalize="{Binding WaveNormalized}" MarkerMovedCommand="{Binding MoveMarkerToCommand}" DragEndedCommand="{Binding EndDragCommand}" SeekCommand="{Binding SeekToCommand}"
+                          ScrubCommand="{Binding ScrubToCommand}" SelectMarkerCommand="{Binding SelectMarkerCommand}" ZoomCommand="{Binding ZoomAtCommand}" ScrollCommand="{Binding ScrollByCommand}"
+                          CenterViewCommand="{Binding CenterViewAtCommand}" ToolTip.Tip="{Binding WaveToolTip}" />
+      </Border>
+
+      <!-- 3. transport, vumetre, zoom -->
+      <Border Grid.Row="2" Classes="card" Margin="0,10,0,0">
+        <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto" Margin="14,10">
+          <StackPanel VerticalAlignment="Center" Margin="0,0,18,0" Spacing="0">
+            <TextBlock Classes="overline" Text="CURSEUR" />
+            <TextBlock Classes="time-lg" Name="Position" Text="{Binding TransportPositionText}" />
+            <TextBlock Classes="time muted" FontSize="12"><Run Text="reste " /><Run Text="{Binding RemainingText}" /></TextBlock>
+          </StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+            <Button Classes="playbtn" Classes.playing="{Binding IsPlaying}" Command="{Binding TogglePlayCommand}" IsEnabled="{Binding IsTransportEnabled}" ToolTip.Tip="Écouter depuis le curseur, ou pause (Espace)" ToolTip.ShowOnDisabled="True">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Panel>
+                  <c:Icon Key="Icon.play" Width="16" Height="16" IsVisible="{Binding !IsPlaying}" />
+                  <c:Icon Key="Icon.pause" Width="16" Height="16" IsVisible="{Binding IsPlaying}" />
+                </Panel>
+                <TextBlock Text="Écouter" FontWeight="SemiBold" />
+                <TextBlock Classes="kbd" Text="Espace" />
+              </StackPanel>
+            </Button>
+            <Button Classes="icon" Command="{Binding ReturnToStartCommand}" ToolTip.Tip="Arrêter et revenir là où l'écoute a commencé">
+              <c:Icon Key="Icon.skip-back" Width="15" Height="15" />
+            </Button>
+            <Border Classes="vdivider" Height="24" Margin="4,0" />
+            <Button Classes="small" Command="{Binding PlayIntroCommand}" ToolTip.Tip="{c:Key &quot;Écouter l'intro : du début à la fin d'intro (Maj+N)&quot;}">
+              <StackPanel Orientation="Horizontal" Spacing="5"><TextBlock Text="▶ Intro" /><TextBlock Classes="kbd" Text="{c:Key Maj+N}" /></StackPanel>
+            </Button>
+            <Button Classes="small" Command="{Binding PlaySegueCommand}" ToolTip.Tip="{c:Key &quot;Écouter la sortie comme à l'antenne : 3 s avant l'enchaînement jusqu'à la fin (Maj+S)&quot;}">
+              <StackPanel Orientation="Horizontal" Spacing="5"><TextBlock Text="▶ Enchaînement" /><TextBlock Classes="kbd" Text="{c:Key Maj+S}" /></StackPanel>
+            </Button>
+            <Button Classes="small" Command="{Binding PlayEndCommand}" ToolTip.Tip="{c:Key 'Écouter les 5 dernières secondes (Maj+O)'}">
+              <StackPanel Orientation="Horizontal" Spacing="5"><TextBlock Text="▶ Fin" /><TextBlock Classes="kbd" Text="{c:Key Maj+O}" /></StackPanel>
+            </Button>
+            <Button Classes="small" Command="{Binding PlaySelectedCommand}" ToolTip.Tip="Écouter autour du marqueur choisi, quelques secondes avant (P)">
+              <StackPanel Orientation="Horizontal" Spacing="5"><TextBlock Text="{Binding SelectedMarkerLabel, StringFormat='▶ {0}'}" /><TextBlock Classes="kbd" Text="P" /></StackPanel>
+            </Button>
+            <Button Classes="small" Name="PlayFromSelected" Command="{Binding PlayFromSelectedCommand}" ToolTip.Tip="{c:Key 'Écouter exactement depuis le marqueur choisi, sans avance (Maj+P)'}">
+              <StackPanel Orientation="Horizontal" Spacing="5"><TextBlock Text="▶ Depuis le marqueur" /><TextBlock Classes="kbd" Text="{c:Key Maj+P}" /></StackPanel>
+            </Button>
+          </StackPanel>
+          <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="18,0" Spacing="3">
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                <TextBlock Classes="overline" Text="PRÉ-ÉCOUTE" />
+                <TextBlock Classes="overline listenWhere" Text="(CASQUE)" />
+              </StackPanel>
+              <c:ListenVolumeSlider Grid.Column="1" Name="ListenVolume" Classes="tight" Margin="10,0,0,0"
+                                    DataContext="{Binding $parent[local:CueEditorScreenView].((ed:CueEditorScreenViewModel)DataContext).ListenVolume, FallbackValue={x:Null}}" />
+            </Grid>
+            <Border Classes="sunken meterbox"><c:LevelMeter Orientation="Horizontal" ShowScale="True" Height="30" PeakLeftDb="{Binding Meter.BarLeftDb}" PeakRightDb="{Binding Meter.BarRightDb}"
+                          RmsLeftDb="{Binding Meter.BarLeftDb}" RmsRightDb="{Binding Meter.BarRightDb}" /></Border>
+          </StackPanel>
+          <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+            <Button Classes="icon" Command="{Binding ZoomOutCommand}" ToolTip.Tip="Zoom arrière (−)"><c:Icon Key="Icon.zoom-out" Width="15" Height="15" /></Button>
+            <Button Classes="icon" Command="{Binding ZoomInCommand}" ToolTip.Tip="Zoom avant autour du curseur (+)"><c:Icon Key="Icon.zoom-in" Width="15" Height="15" /></Button>
+            <Button Classes="small" Command="{Binding ZoomSelectedCommand}" ToolTip.Tip="Zoom sur le marqueur choisi, 20 s (Z)"><StackPanel Orientation="Horizontal" Spacing="5"><TextBlock Text="Marqueur" /><TextBlock Classes="kbd" Text="Z" /></StackPanel></Button>
+            <Button Classes="small" Command="{Binding ZoomAllCommand}" ToolTip.Tip="Tout le fichier (0)"><StackPanel Orientation="Horizontal" Spacing="5"><TextBlock Text="Tout" /><TextBlock Classes="kbd" Text="0" /></StackPanel></Button>
+          </StackPanel>
+          <TextBlock Grid.Column="4" Classes="caption" Name="ZoomText" Text="{Binding ZoomText}" VerticalAlignment="Center" Margin="10,0,0,0" MinWidth="120" />
+        </Grid>
+      </Border>
+
+      <!-- 4. les cinq marqueurs principaux -->
+      <ItemsControl Grid.Row="3" ItemsSource="{Binding MainMarkers}" Margin="0,10,0,0" Name="MainMarkers">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:MarkerRowViewModel">
+            <Border Classes="marker" Classes.selected="{Binding IsSelected}" Classes.error="{Binding HasError}" Margin="0,0,8,0">
+              <Grid ColumnDefinitions="4,*" Background="Transparent" Tapped="OnMarkerTapped" DoubleTapped="OnMarkerDoubleTapped" ToolTip.Tip="{Binding Hint}">
+                <Border Background="{Binding ColorKey, Converter={x:Static c:DesignConverters.MarkerBrush}}" CornerRadius="2" Margin="0,8" />
+                <Grid Grid.Column="1" RowDefinitions="Auto,Auto,Auto" Margin="10,8,8,8">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{Binding Label}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    <Border Grid.Column="1" Classes="kbd"><TextBlock Classes="kbd" Text="{Binding Key}" /></Border>
+                  </Grid>
+                  <TextBlock Grid.Row="1" Classes="time" Text="{Binding ValueText}" FontSize="19" FontWeight="SemiBold" Margin="0,3,0,2" />
+                  <Grid Grid.Row="2" ColumnDefinitions="*,Auto,Auto,Auto">
+                    <TextBlock Classes="caption" Text="{Binding OriginText}" VerticalAlignment="Center" Classes.warning="{Binding IsManual}" />
+                    <Button Grid.Column="1" Classes="ghost small" Command="{Binding SetHereCommand}" ToolTip.Tip="{Binding SetHereHint}" Padding="6,0">
+                      <c:Icon Key="Icon.circle-dot" Width="13" Height="13" />
+                    </Button>
+                    <Button Grid.Column="2" Classes="ghost small" Command="{Binding ResetCommand}" IsEnabled="{Binding CanReset}" Content="{Binding ResetLabel}" ToolTip.Tip="{Binding ResetHint}" Padding="6,0" />
+                    <!-- « Supprimer » (contrat 1.37) : intro, outro, enchainement ; grise avec la raison face a un serveur trop ancien -->
+                    <Button Grid.Column="3" Classes="ghost small" Name="RemoveMarker" Command="{Binding RemoveCommand}" IsVisible="{Binding CanBeNone}" IsEnabled="{Binding CanRemove}"
+                            ToolTip.Tip="{Binding RemoveHint}" ToolTip.ShowOnDisabled="True" AutomationProperties.Name="{Binding RemoveName}" Padding="6,0">
+                      <c:Icon Key="Icon.trash-2" Width="13" Height="13" />
+                    </Button>
+                  </Grid>
+                </Grid>
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <!-- curseur puis touche -->
+      <Border Grid.Row="4" Classes="keyline" Margin="0,8,0,0">
+        <WrapPanel Orientation="Horizontal">
+          <TextBlock Classes="small" Text="{Binding $parent[local:CueEditorScreenView].((ed:CueEditorScreenViewModel)DataContext).CursorThenKeyText, FallbackValue=''}" VerticalAlignment="Center" Margin="0,0,10,0" />
+          <StackPanel Orientation="Horizontal" Spacing="4" Classes="keys">
+            <Border Classes="kbd"><TextBlock Classes="kbd" Text="I" /></Border><TextBlock Classes="caption" Text="début" Margin="0,0,6,0" />
+            <Border Classes="kbd"><TextBlock Classes="kbd" Text="N" /></Border><TextBlock Classes="caption" Text="intro" Margin="0,0,6,0" />
+            <Border Classes="kbd"><TextBlock Classes="kbd" Text="R" /></Border><TextBlock Classes="caption" Text="outro" Margin="0,0,6,0" />
+            <Border Classes="kbd"><TextBlock Classes="kbd" Text="S" /></Border><TextBlock Classes="caption" Text="enchaînement" Margin="0,0,6,0" />
+            <Border Classes="kbd"><TextBlock Classes="kbd" Text="O" /></Border><TextBlock Classes="caption" Text="fin" Margin="0,0,6,0" />
+            <Border Classes="kbd"><TextBlock Classes="kbd" Text="H J" /></Border><TextBlock Classes="caption" Text="extrait" Margin="0,0,6,0" />
+            <Border Classes="kbd"><TextBlock Classes="kbd" Text="L" /></Border><TextBlock Classes="caption" Text="boucle" Margin="0,0,6,0" />
+            <Border Classes="kbd"><TextBlock Classes="kbd" Text="A" /></Border><TextBlock Classes="caption" Text="ancre" Margin="0,0,6,0" />
+            <Border Classes="kbd"><TextBlock Classes="kbd" Text="F" /></Border><TextBlock Classes="caption" Text="fin du fondu" Margin="0,0,6,0" />
+            <Border Classes="kbd"><TextBlock Classes="kbd" Text="{c:Key Suppr}" /></Border><TextBlock Classes="caption" Text="automatique" />
+          </StackPanel>
+        </WrapPanel>
+      </Border>
+
+      <!-- 5. gain, fondu, avance ; pied d'etat -->
+      <Grid Grid.Row="5" RowDefinitions="Auto,Auto,Auto" Margin="0,8,0,0">
+        <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+          <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+            <TextBlock Classes="overline" Text="GAIN" VerticalAlignment="Center" />
+            <Button Classes="small" Content="−0,5" Command="{Binding NudgeGainCommand}" CommandParameter="{x:Static local:CueSteps.GainDown}" ToolTip.Tip="Gain −0,5 dB" />
+            <TextBlock Classes="time" Text="{Binding GainText}" VerticalAlignment="Center" MinWidth="110" TextAlignment="Center" />
+            <Button Classes="small" Content="+0,5" Command="{Binding NudgeGainCommand}" CommandParameter="{x:Static local:CueSteps.GainUp}" ToolTip.Tip="Gain +0,5 dB" />
+            <Button Classes="small ghost" Content="Auto" Command="{Binding ResetGainCommand}" IsEnabled="{Binding GainIsManual}" ToolTip.Tip="Revenir au gain de l'analyse" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Margin="24,0,0,0">
+            <TextBlock Classes="overline" Text="FONDU DE SORTIE" VerticalAlignment="Center" />
+            <Border Classes="segmented" Padding="2">
+              <ItemsControl ItemsSource="{x:Static local:CueSteps.FadeChoices}" Name="FadeChoices">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="2" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="local:FadeChoice">
+                    <Button Classes="segment small" Content="{Binding Label}" Tag="{Binding Ms}" MinHeight="24"
+                            Command="{Binding $parent[ItemsControl].((vm:CueEditorViewModel)DataContext).SetFadeOutCommand, FallbackValue={x:Null}}" CommandParameter="{Binding Ms}" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </Border>
+            <TextBlock Classes="small" Text="{Binding FadeOutText}" VerticalAlignment="Center" />
+          </StackPanel>
+          <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+            <StackPanel Orientation="Horizontal" Spacing="6" ToolTip.Tip="{Binding WaveScaleText}">
+              <ToggleSwitch IsChecked="{Binding WaveNormalized}" OnContent="" OffContent="" MinWidth="0" />
+              <TextBlock Classes="caption" Text="Onde normalisée" VerticalAlignment="Center" />
+            </StackPanel>
+            <ToggleButton Classes="small" IsChecked="{Binding ShowAdvanced}" ToolTip.Tip="Tous les marqueurs, extrait, boucle, ancre : saisie au centième">
+              <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Key="Icon.sliders-horizontal" Width="13" Height="13" /><TextBlock Text="Avancé" /></StackPanel>
+            </ToggleButton>
+          </StackPanel>
+        </Grid>
+
+        <!-- tableau avance -->
+        <Border Grid.Row="1" Classes="panel" Margin="0,8,0,0" IsVisible="{Binding ShowAdvanced}" MaxHeight="230">
+          <Grid RowDefinitions="Auto,*,Auto">
+            <Grid ColumnDefinitions="20,140,50,120,90,*,Auto" Margin="12,8,12,4">
+              <TextBlock Grid.Column="1" Classes="overline" Text="MARQUEUR" />
+              <TextBlock Grid.Column="2" Classes="overline" Text="TOUCHE" />
+              <TextBlock Grid.Column="3" Classes="overline" Text="VALEUR" />
+              <TextBlock Grid.Column="4" Classes="overline" Text="ORIGINE" />
+              <TextBlock Grid.Column="5" Classes="overline" Text="COHÉRENCE" />
+            </Grid>
+            <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+              <ItemsControl ItemsSource="{Binding MarkerRows}" Margin="12,0,12,6">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:MarkerRowViewModel">
+                    <Grid ColumnDefinitions="20,140,50,120,90,*,Auto" Height="32" Classes="advrow" Classes.selected="{Binding IsSelected}">
+                      <Border Width="8" Height="8" CornerRadius="4" Background="{Binding ColorKey, Converter={x:Static c:DesignConverters.MarkerBrush}}" HorizontalAlignment="Left" VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="1" Text="{Binding Label}" VerticalAlignment="Center" FontWeight="Medium" />
+                      <Border Grid.Column="2" Classes="kbd" HorizontalAlignment="Left" VerticalAlignment="Center"><TextBlock Classes="kbd" Text="{Binding Key}" /></Border>
+                      <TextBox Grid.Column="3" Classes="timebox" Text="{Binding EditText}" Watermark="—" Height="28" MinHeight="0" Padding="8,3" Margin="0,0,8,0" VerticalAlignment="Center"
+                               GotFocus="OnTimeBoxGotFocus" LostFocus="OnTimeBoxLostFocus" KeyDown="OnTimeBoxKeyDown" />
+                      <TextBlock Grid.Column="4" Classes="caption" Text="{Binding OriginText}" VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="5" Classes="small warning" Text="{Binding ErrorText}" VerticalAlignment="Center" />
+                      <StackPanel Grid.Column="6" Orientation="Horizontal" Spacing="2">
+                        <Button Classes="ghost small" Command="{Binding TestCommand}" ToolTip.Tip="Écouter autour de ce marqueur" Padding="6,0"><c:Icon Key="Icon.headphones" Width="13" Height="13" /></Button>
+                        <Button Classes="ghost small" Command="{Binding SetHereCommand}" ToolTip.Tip="{Binding SetHereHint}" Padding="6,0"><c:Icon Key="Icon.circle-dot" Width="13" Height="13" /></Button>
+                        <Button Classes="ghost small" Command="{Binding ResetCommand}" IsEnabled="{Binding CanReset}" Content="{Binding ResetLabel}" ToolTip.Tip="{Binding ResetHint}" Padding="6,0" />
+                        <Button Classes="ghost small" Command="{Binding RemoveCommand}" IsVisible="{Binding CanBeNone}" IsEnabled="{Binding CanRemove}" Content="Supprimer"
+                                ToolTip.Tip="{Binding RemoveHint}" ToolTip.ShowOnDisabled="True" AutomationProperties.Name="{Binding RemoveName}" Padding="6,0" />
+                      </StackPanel>
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+            <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="16" Margin="12,4,12,8">
+              <TextBlock Classes="small"><Run Text="Extrait : " /><Run Text="{Binding HookText}" /></TextBlock>
+              <TextBlock Classes="small"><Run Text="Boucle : " /><Run Text="{Binding LoopText}" /></TextBlock>
+            </StackPanel>
+          </Grid>
+        </Border>
+
+        <!-- pied : erreurs ecrites, sinon la derniere information -->
+        <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="8" Margin="2,8,0,0">
+          <c:Icon Key="Icon.triangle-alert" Width="13" Height="13" Foreground="{StaticResource Brush.Warning}" IsVisible="{Binding HasErrors}" VerticalAlignment="Center" />
+          <TextBlock Classes="small" Text="{Binding FooterText}" Classes.warning="{Binding HasErrors}" VerticalAlignment="Center" TextWrapping="Wrap" TextTrimming="None" />
+        </StackPanel>
+      </Grid>
+    </Grid>
+
+    <!-- touches de l'ecran (F1) -->
+    <local:EditorKeysPanel IsVisible="{Binding ShowKeys}" Keys="{Binding Keys}" Title="Touches de l'éditeur de cue" CloseCommand="{Binding ToggleKeysCommand}" />
+  </Grid>
+
+  <UserControl.Styles>
+    <Style Selector="Border.lineband">
+      <Setter Property="Background" Value="{DynamicResource Brush.Layer2}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Hairline.Strong}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="{DynamicResource Radius.Sm}" />
+    </Style>
+    <Style Selector="Border.marker">
+      <Setter Property="Background" Value="{StaticResource Brush.Layer2}" />
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Hairline}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="{StaticResource Radius.Md}" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Border.marker.selected">
+      <Setter Property="Background" Value="{StaticResource Brush.Layer3}" />
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Text.Secondary}" />
+      <Setter Property="BorderThickness" Value="1.5" />
+    </Style>
+    <Style Selector="Border.marker.error">
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Warning}" />
+    </Style>
+    <Style Selector="Border.keyline">
+      <Setter Property="Background" Value="{StaticResource Brush.Layer1}" />
+      <Setter Property="CornerRadius" Value="{StaticResource Radius.Sm}" />
+      <Setter Property="Padding" Value="12,7" />
+    </Style>
+    <Style Selector="Button.playbtn">
+      <Setter Property="MinHeight" Value="40" />
+      <Setter Property="Padding" Value="16,0" />
+      <Setter Property="Background" Value="{StaticResource Brush.Cue.Fill}" />
+      <Setter Property="Foreground" Value="{StaticResource Brush.Cue.OnFill}" />
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Cue}" />
+    </Style>
+    <Style Selector="Button.playbtn.playing">
+      <Setter Property="Background" Value="{StaticResource Brush.Layer4}" />
+      <Setter Property="Foreground" Value="{StaticResource Brush.Text.Primary}" />
+    </Style>
+    <Style Selector="Grid.advrow.selected">
+      <Setter Property="Background" Value="{StaticResource Brush.Selection}" />
+    </Style>
+    <!-- 1280 : les touches ecrites des petits boutons et le texte du zoom cedent la place au vumetre -->
+    <Style Selector="local|CueEditorScreenView.compact Button.small TextBlock.kbd"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector="local|CueEditorScreenView.compact TextBlock#ZoomText"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector="local|CueEditorScreenView.compact TextBlock.listenWhere"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector="TextBox.timebox">
+      <Setter Property="FontFamily" Value="{StaticResource Font.Mono}" />
+      <Setter Property="FontSize" Value="{StaticResource FontSize.Small}" />
+    </Style>
+  </UserControl.Styles>
+</UserControl>

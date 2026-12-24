@@ -1,0 +1,625 @@
+<!--
+  Ecran Antenne (reference du nouveau poste). La playlist d'abord (complement 2026-11 : le cartoucheur devient un ecran a part, sa place revient a la playlist et aux actions) :
+  a gauche, sur toute la hauteur, la playlist de l'heure (virtualisee, heures fixes et ecrans pub groupes, lignes compactes, un en-tete par heure) ; sa barre garde ce qui vaut pour la
+  ligne choisie, avec le volume de la pre-ecoute. A droite, de haut en bas :
+  1. alertes ecrites (rien quand il n'y en a pas), prochaine heure fixe et l'ecart ;
+  2. les actions de la playlist en grands boutons ecrits, loin du transport (les decks les en separent) ;
+  3. les decks : en haut celui a l'antenne (la seule tres grande heure : reste, fin, progression), dessous l'autre (depart prevu, duree, intro), puis la barre d'antenne.
+  Les commandes sont celles de MainViewModel (verrou AUTO compris) ; aucun calcul ici.
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Radio.Client.Presentation.ViewModels"
+             xmlns:ant="using:Radio.Client.Presentation.Antenne"
+             xmlns:c="using:Radio.Client.Desktop.Controls"
+             xmlns:local="using:Radio.Client.Desktop.Views.Antenne"
+             x:Class="Radio.Client.Desktop.Views.Antenne.AntenneScreenView"
+             x:DataType="ant:AntenneScreenViewModel"
+             Name="Root">
+  <Grid Margin="14,14,14,12">
+
+    <!-- ============================================================ playlist · alertes, heure fixe, actions, decks et antenne -->
+    <Grid Name="Body" ColumnDefinitions="1.45*,1*" IsVisible="{Binding !ShowAirNotHosted}">
+
+      <!-- playlist de l'heure -->
+      <Border Classes="panel" Name="PlaylistPane" Margin="0,0,10,0">
+        <Grid RowDefinitions="Auto,Auto,*">
+          <!-- la barre passe avant le resume : sans place, le resume s'abrege, aucun bouton n'est coupe -->
+          <Grid ColumnDefinitions="*,Auto" Margin="12,7,10,5">
+            <Grid ColumnDefinitions="Auto,*" VerticalAlignment="Center" Margin="0,0,10,0">
+              <TextBlock Classes="overline barTitle" Text="PLAYLIST" VerticalAlignment="Center" Margin="0,0,10,0" />
+              <TextBlock Grid.Column="1" Classes="small" Name="PlaylistSummaryText" Text="{Binding PlaylistSummary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding PlaylistSummary}" />
+            </Grid>
+            <StackPanel Grid.Column="1" Name="PlaylistBar" Orientation="Horizontal" Spacing="4">
+              <c:ListenVolumeSlider Name="PflVolume" Classes="tight" DataContext="{Binding PflVolume}" Margin="0,0,4,0" />
+              <Button Classes="small pflbtn" Classes.active="{Binding Air.IsPflPlaying}" Command="{Binding Air.PflSelectedCommand}" ToolTip.Tip="{c:Key 'PFL : pré-écoute de la ligne choisie (Ctrl+P)'}">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <c:Icon Key="Icon.headphones" Width="13" Height="13" VerticalAlignment="Center" />
+                  <TextBlock Text="{Binding Air.PflLabel}" FontWeight="Bold" FontSize="11" LetterSpacing="0.5" MaxWidth="180" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+              <Button Classes="ghost icon small" Name="PlayNextSelectedButton" Command="{Binding Air.PlaySelectedNextCommand}" ToolTip.Tip="{Binding Air.PlaySelectedNextToolTip}" ToolTip.ShowOnDisabled="True">
+                <c:Icon Key="Icon.corner-down-right" Width="14" Height="14" />
+              </Button>
+              <Button Classes="ghost small" Command="{Binding Air.PlaySelectedNowCommand}" ToolTip.Tip="{Binding Air.PlayNowToolTip}" ToolTip.ShowOnDisabled="True">
+                <TextBlock Text="ON" FontWeight="Bold" FontSize="11" LetterSpacing="0.6" />
+              </Button>
+              <Button Classes="ghost icon small" Name="RemoveSelectedButton" Command="{Binding Air.RemoveSelectedCommand}" ToolTip.Tip="{Binding Air.RemoveToolTip}" ToolTip.ShowOnDisabled="True">
+                <c:Icon Key="Icon.trash-2" Width="14" Height="14" />
+              </Button>
+              <Button Classes="ghost icon small" Name="AddItemButton" Command="{Binding Air.OpenAddItemCommand}" ToolTip.ShowOnDisabled="True" AutomationProperties.Name="Ajouter un élément"
+                      ToolTip.Tip="{c:Key 'Ajouter un élément de la médiathèque après la ligne choisie, en fin sans ligne choisie (Inser)'}">
+                <c:Icon Key="Icon.plus" Width="14" Height="14" />
+              </Button>
+            </StackPanel>
+          </Grid>
+          <!-- en-tetes de colonnes : memes largeurs que les lignes (colonnes Auto, largeurs posees par les styles c-*) ; FIN se replie en 1280 -->
+          <Grid Grid.Row="1" Classes="cols" ColumnDefinitions="Auto,Auto,*,Auto,Auto,Auto,Auto" Margin="0,0,14,3">
+            <TextBlock Classes="overline c-time" Text="HEURE" />
+            <TextBlock Grid.Column="1" Classes="overline c-type" Text="TYPE" />
+            <TextBlock Grid.Column="2" Classes="overline" Text="TITRE · ARTISTE" Margin="8,0" />
+            <TextBlock Grid.Column="3" Classes="overline c-intro" Text="INTRO" TextAlignment="Right" />
+            <TextBlock Grid.Column="4" Classes="overline c-dur" Text="DURÉE" TextAlignment="Right" />
+            <TextBlock Grid.Column="5" Classes="overline c-end" Text="FIN" TextAlignment="Right" />
+            <TextBlock Grid.Column="6" Classes="overline c-state" Text="ÉTAT" TextAlignment="Right" />
+          </Grid>
+          <!-- ordre : une ligne en attente se glisse a la souris (ListRowDrag), ou Ctrl+↑ / ↓, ou Monter / Descendre dans le menu de la ligne -->
+          <ListBox Grid.Row="2" Classes="dense playlist" Name="PlaylistList" ItemsSource="{Binding Air.Playlist}" SelectedItem="{Binding Air.SelectedItem}"
+                   ScrollViewer.HorizontalScrollBarVisibility="Disabled" Padding="0,0,0,6" DragDrop.AllowDrop="True">
+            <!-- menu de la ligne : ecoute, ordre, et les editeurs (cue, mix, voice track) ouverts sur cette ligne -->
+            <ListBox.ContextMenu>
+              <ContextMenu Name="PlaylistMenu">
+                <MenuItem Header="Pré-écoute (PFL)" InputGesture="{c:Gesture Ctrl+P}" Command="{Binding Air.PflSelectedCommand}" />
+                <MenuItem Header="Jouer ensuite" InputGesture="{c:Gesture Ctrl+N}" Command="{Binding Air.PlaySelectedNextCommand}" ToolTip.Tip="{Binding Air.PlaySelectedNextToolTip}" ToolTip.ShowOnDisabled="True" />
+                <MenuItem Header="Recycler" InputGesture="{c:Gesture Ctrl+R}" Command="{Binding Air.RecycleSelectedCommand}" />
+                <MenuItem Header="Ajouter un élément après…" InputGesture="{c:Gesture Insert}" Command="{Binding Air.OpenAddItemCommand}" />
+                <Separator />
+                <!-- reperes de cette ligne et son enchainement avec la suivante : ce que la playlist joue, pas la fiche de la mediatheque -->
+                <MenuItem Header="Enchaînement avec la suivante (éditeur de mix)…" InputGesture="{c:Gesture Ctrl+Shift+X}" Command="{Binding Air.OpenMixEditorCommand}" />
+                <MenuItem Header="Repères de cette ligne (éditeur de cue)…" InputGesture="{c:Gesture Ctrl+E}" Command="{Binding Air.OpenCueEditorCommand}" />
+                <MenuItem Header="Voice track">
+                  <MenuItem Header="Entre cette ligne et la suivante…" InputGesture="{c:Gesture Ctrl+T}" Command="{Binding Air.OpenVoiceTrackBetweenCommand}" />
+                  <MenuItem Header="Avant cette ligne…" Command="{Binding Air.OpenVoiceTrackBeforeCommand}" />
+                  <MenuItem Header="Après cette ligne…" Command="{Binding Air.OpenVoiceTrackAfterCommand}" />
+                  <MenuItem Header="Pendant cette ligne (voix posée)…" Command="{Binding Air.OpenVoiceOverCommand}" />
+                </MenuItem>
+                <Separator />
+                <!-- gestes proteges : grises, ils disent pourquoi (ligne qui part, heure fixe) -->
+                <MenuItem Header="Monter" InputGesture="{c:Gesture Ctrl+Up}" Command="{Binding Air.MoveSelectedUpCommand}" ToolTip.Tip="{Binding Air.MoveToolTip}" ToolTip.ShowOnDisabled="True" />
+                <MenuItem Header="Descendre" InputGesture="{c:Gesture Ctrl+Down}" Command="{Binding Air.MoveSelectedDownCommand}" ToolTip.Tip="{Binding Air.MoveToolTip}" ToolTip.ShowOnDisabled="True" />
+                <MenuItem Header="Retirer…" InputGesture="Delete" Command="{Binding Air.RemoveSelectedCommand}" ToolTip.Tip="{Binding Air.RemoveToolTip}" ToolTip.ShowOnDisabled="True" />
+                <MenuItem Header="Retirer toute l'heure…" Command="{Binding Air.RemoveHourCommand}" CommandParameter="{Binding Air.SelectedItem}" />
+                <MenuItem Header="Recharger l'heure (LOG modifié)…" Command="{Binding Air.ReloadHourCommand}" CommandParameter="{Binding Air.SelectedItem}" IsVisible="{Binding $self.IsEnabled}" />
+              </ContextMenu>
+            </ListBox.ContextMenu>
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:PlaylistItemViewModel">
+                <StackPanel>
+                <!-- heure de log : en-tete sur sa premiere ligne (hors de l'attenuation des lignes jouees : la suite de l'heure reste a venir), d'ou l'on retire l'heure entiere -->
+                <Grid Classes="hourhead" IsVisible="{Binding HasHourHeader}" ColumnDefinitions="Auto,*,Auto,Auto,Auto">
+                  <TextBlock Classes="hourlabel" Text="{Binding HourHeaderText}" VerticalAlignment="Center" />
+                  <Border Grid.Column="1" Height="1" Background="{StaticResource Brush.Hairline.Strong}" Margin="10,0" VerticalAlignment="Center" />
+                  <!-- LOG modifie depuis le chargement (contrat 1.34) : la playlist passe telle qu'elle etait chargee jusqu'a « RECHARGER… » -->
+                  <c:Pill Grid.Column="2" Tone="warning" Text="LOG MODIFIÉ" IconKey="Icon.refresh-cw" Classes="xs" IsVisible="{Binding HourLogChanged}" Margin="0,0,6,0" VerticalAlignment="Center"
+                          ToolTip.Tip="Le LOG de cette heure a été modifié depuis son chargement : la playlist d'antenne passe telle qu'elle était chargée, rien ne change sans « RECHARGER… »" />
+                  <Button Grid.Column="3" Classes="ghost small hourreload" IsVisible="{Binding HourLogChanged}" Margin="0,0,4,0"
+                          Command="{Binding $parent[ListBox].((ant:AntenneScreenViewModel)DataContext).Air.ReloadHourCommand, FallbackValue={x:Null}}" CommandParameter="{Binding}"
+                          ToolTip.Tip="Appliquer le LOG modifié à la playlist d'antenne de cette heure : ce qui joue, ce qui est préchargé et ce qui part bientôt ne bougent pas, les ajouts à la main restent (aperçu puis confirmation)">
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                      <c:Icon Key="Icon.refresh-cw" Width="11" Height="11" VerticalAlignment="Center" />
+                      <TextBlock Text="RECHARGER…" FontWeight="Bold" FontSize="10" LetterSpacing="0.5" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </Button>
+                  <Button Grid.Column="4" Classes="ghost small hourremove" IsVisible="{Binding CanRemoveHour}"
+                          Command="{Binding $parent[ListBox].((ant:AntenneScreenViewModel)DataContext).Air.RemoveHourCommand, FallbackValue={x:Null}}" CommandParameter="{Binding}"
+                          ToolTip.Tip="Retirer cette heure de la playlist : ses éléments à venir partent (confirmation), l'élément à l'antenne va au bout. Elle ne revient pas d'elle-même : menu HEURES pour la remettre">
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                      <c:Icon Key="Icon.trash-2" Width="11" Height="11" VerticalAlignment="Center" />
+                      <TextBlock Text="RETIRER L'HEURE" FontWeight="Bold" FontSize="10" LetterSpacing="0.5" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </Button>
+                </Grid>
+                <StackPanel Opacity="{Binding IsPlayed, Converter={x:Static c:DesignConverters.PlayedOpacity}}">
+                  <!-- ecran pub : en-tete du groupe -->
+                  <Border Classes="screenhead" IsVisible="{Binding HasScreenHeader}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <c:Icon Key="Icon.megaphone" Width="12" Height="12" Foreground="{StaticResource Brush.Type.Ad}" VerticalAlignment="Center" />
+                      <TextBlock Text="{Binding ScreenHeaderText}" FontSize="11" FontWeight="Bold" LetterSpacing="0.8" Foreground="{StaticResource Brush.Type.Ad}" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </Border>
+                  <!-- heure fixe : repere ecrit au-dessus de la ligne -->
+                  <Grid Classes="hardmark" IsVisible="{Binding IsHardTime}" ColumnDefinitions="Auto,*">
+                    <Border Classes="hardtag">
+                      <StackPanel Orientation="Horizontal" Spacing="5">
+                        <c:Icon Key="Icon.flag" Width="10" Height="10" Foreground="{StaticResource Brush.Warning.OnFill}" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding TimeText, StringFormat='HEURE FIXE {0}'}" FontSize="10" FontWeight="Bold" LetterSpacing="0.7" Foreground="{StaticResource Brush.Warning.OnFill}" />
+                      </StackPanel>
+                    </Border>
+                    <Border Grid.Column="1" Height="1" Background="{StaticResource Brush.Warning}" Opacity="0.55" VerticalAlignment="Center" />
+                  </Grid>
+                  <!-- la ligne -->
+                  <Grid Classes="row" Classes.playing="{Binding IsPlaying}" Classes.next="{Binding IsNextUp}" Classes.screen="{Binding IsInScreen}" Classes.missing="{Binding IsMissing}"
+                        ColumnDefinitions="Auto,Auto,*,Auto,Auto,Auto,Auto">
+                    <Border Classes="rowbar" />
+                    <TextBlock Classes="time rowtime c-time" Text="{Binding TimeText}" VerticalAlignment="Center" Foreground="{StaticResource Brush.Text.Secondary}" />
+                    <Border Grid.Column="1" Classes="c-type">
+                      <Border Classes="typechip" BorderBrush="{Binding Type, Converter={x:Static c:DesignConverters.TypeBrush}}">
+                        <TextBlock Text="{Binding TypeLabel}" Foreground="{Binding Type, Converter={x:Static c:DesignConverters.TypeBrush}}" FontSize="9" FontWeight="Bold" LetterSpacing="0.5"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                      </Border>
+                    </Border>
+                    <TextBlock Grid.Column="2" Classes="rowtitle" VerticalAlignment="Center" Margin="8,0" ToolTip.Tip="{Binding ItemLabel}">
+                      <Run Text="{Binding Title}" FontWeight="SemiBold" />
+                      <Run Text="  " />
+                      <Run Text="{Binding Artist}" Foreground="{StaticResource Brush.Text.Muted}" />
+                    </TextBlock>
+                    <TextBlock Grid.Column="3" Classes="time muted rowtime c-intro" Text="{Binding IntroText}" TextAlignment="Right" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="4" Classes="time rowtime c-dur" Text="{Binding DurationText}" TextAlignment="Right" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="5" Classes="time muted rowtime c-end" Text="{Binding EndText}" TextAlignment="Right" VerticalAlignment="Center" />
+                    <Panel Grid.Column="6" Classes="c-state" VerticalAlignment="Center">
+                      <Panel HorizontalAlignment="Right">
+                        <c:Pill Solid="True" Tone="onair" Text="ON AIR" IsVisible="{Binding ShowOnAirBadge}" />
+                        <c:Pill Tone="ready" Text="{Binding IntroCountdownText}" IsVisible="{Binding HasIntroCountdown}" />
+                        <c:Pill Tone="error" Text="MANQUANT" IsVisible="{Binding IsMissing}" ToolTip.Tip="Fichier introuvable : la ligne sera sautée" />
+                        <!-- etat d'antenne de la ligne a venir : PART (plus de retrait ni de deplacement), PRÊT (chargee), SUIVANT ; toujours ecrit -->
+                        <c:Pill Tone="ready" Name="AirStatePill" AutomationProperties.Name="{Binding AirStateLabel}" Text="{Binding AirStateLabel}" IsVisible="{Binding IsReadyState}" ToolTip.Tip="{Binding AirStateTip}" />
+                        <c:Pill Tone="warning" Text="PART" AutomationProperties.Name="PART : la ligne part, elle ne se retire ni ne se déplace plus" IsVisible="{Binding IsLeaving}" ToolTip.Tip="{Binding AirStateTip}" />
+                        <c:Pill Tone="neutral" Text="S" IsVisible="{Binding IsSoftTime}" ToolTip.Tip="Heure souple : attend son heure, jamais avant" />
+                      </Panel>
+                    </Panel>
+                  </Grid>
+                  <!-- voix posee -->
+                  <TextBlock Classes="caption overlay" Text="{Binding OverlayText}" IsVisible="{Binding HasOverlay}" ToolTip.Tip="{Binding OverlayDetail}" />
+                  <!-- synthese de fin d'heure -->
+                  <Border Classes="hourend" Classes.alert="{Binding IsHourEndAlert}" IsVisible="{Binding HasHourEnd}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <c:Icon Key="Icon.clock" Width="11" Height="11" VerticalAlignment="Center" />
+                      <TextBlock Text="{Binding HourEndText}" FontSize="11" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </Border>
+                </StackPanel>
+                </StackPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </Grid>
+      </Border>
+
+      <!-- alertes, heure fixe, actions ; decks (a l'antenne en haut, l'autre dessous), ecoute et barre d'antenne -->
+      <DockPanel Grid.Column="1" Name="DeckColumn">
+        <StackPanel DockPanel.Dock="Top" Name="Top" Spacing="8" Margin="0,0,0,10">
+          <!-- alertes (rien quand il n'y en a pas) : ici, elles ne prennent aucune ligne a la playlist ; sous 1000 px de haut, trois visibles, le reste defile -->
+          <ScrollViewer Name="AlertsScroll" Classes="alerts" IsVisible="{Binding HasAlerts}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <ItemsControl Name="AlertsList" ItemsSource="{Binding Alerts}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><StackPanel Spacing="4" /></ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="ant:AntenneAlert">
+                  <Border CornerRadius="{StaticResource Radius.Sm}" Padding="10,6" Background="{Binding Severity, Converter={x:Static c:DesignConverters.SeveritySoft}}"
+                          BorderBrush="{Binding Severity, Converter={x:Static c:DesignConverters.SeverityBrush}}" BorderThickness="1">
+                    <Grid ColumnDefinitions="Auto,*">
+                      <c:Icon Key="{Binding IconKey}" Width="14" Height="14" Foreground="{Binding Severity, Converter={x:Static c:DesignConverters.SeverityBrush}}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                      <TextBlock Grid.Column="1" Text="{Binding Text}" FontWeight="Medium" Foreground="{Binding Severity, Converter={x:Static c:DesignConverters.SeverityBrush}}" VerticalAlignment="Center"
+                                 TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Text}" />
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+
+          <!-- prochaine heure fixe : le temps qui reste, son heure, ce qu'elle est, l'ecart -->
+          <Border Classes="card hardtime">
+            <Grid Margin="14,8">
+              <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding HasHardTime}">
+                <StackPanel Spacing="1" VerticalAlignment="Center">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <c:Icon Key="Icon.flag" Width="12" Height="12" Foreground="{StaticResource Brush.Warning}" VerticalAlignment="Center" />
+                    <TextBlock Classes="overline" Text="PROCHAINE HEURE FIXE" VerticalAlignment="Center" />
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <TextBlock Classes="time-lg hardcount" Text="{Binding HardTimeCountdown}" />
+                    <TextBlock Classes="time secondary hardat" Text="{Binding HardTimeAt, StringFormat='à {0}'}" VerticalAlignment="Bottom" Margin="0,0,0,3" />
+                  </StackPanel>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Spacing="4" Margin="16,0,0,0" VerticalAlignment="Center">
+                  <TextBlock Classes="secondary" Name="HardTimeTitle" Text="{Binding HardTimeTitle}" ToolTip.Tip="{Binding HardTimeTitle}" />
+                  <c:Pill HorizontalAlignment="Left" Severity="{Binding HardTimeBalanceSeverity}" IconKey="Icon.timer"
+                          Text="{Binding HardTimeBalanceWords}" ToolTip.Tip="{Binding HardTimeBalanceText, StringFormat='Écart projeté au départ de l’heure fixe : {0}'}" />
+                </StackPanel>
+              </Grid>
+              <StackPanel Spacing="1" VerticalAlignment="Center" IsVisible="{Binding !HasHardTime}">
+                <TextBlock Classes="overline" Text="PROCHAINE HEURE FIXE" />
+                <TextBlock Classes="secondary" Text="Aucune heure fixe à venir dans la playlist" TextWrapping="Wrap" />
+              </StackPanel>
+            </Grid>
+          </Border>
+
+          <!-- actions de la playlist, ecrites en toutes lettres : la pile des decks les separe du transport -->
+          <Grid Name="AntenneActions" ColumnDefinitions="*,*,*,*">
+            <!-- Playlist entiere (retour d'antenne) : l'heure suivante tout de suite, sans attendre son chargement automatique (LogLoader.DefaultHorizon : vers H:45) ; l'historique joue retire (l'as-run garde tout). -->
+            <Button Classes="action" Name="NextHourButton" Command="{Binding Air.LoadNextHourCommand}"
+                    ToolTip.Tip="Charger l'heure suivante : la prochaine heure de la programmation arrive dans la playlist tout de suite, sans attendre son chargement automatique (vers H:45)">
+              <StackPanel Classes="actionbody">
+                <c:Icon Key="Icon.calendar-clock" />
+                <TextBlock Text="Heure suivante" />
+              </StackPanel>
+            </Button>
+            <!-- Vider puis charger l'heure voulue (contrat 1.16), dans un seul menu : le clic relit les heures du jour ; l'heure en cours se cale
+                 sur l'heure ou part en entier, les autres partent en entier. -->
+            <Button Grid.Column="1" Classes="action" Name="HoursButton" Command="{Binding Air.RefreshHourChoicesCommand}"
+                    ToolTip.Tip="Heures : vider ce qui reste à venir, ou charger l'heure voulue en suivant (l'heure en cours calée sur l'heure : lignes passées expirées, reprise à la ligne prévue maintenant)">
+              <StackPanel Classes="actionbody">
+                <c:Icon Key="Icon.history" />
+                <TextBlock Text="Heures…" />
+              </StackPanel>
+              <Button.Flyout>
+                <MenuFlyout Placement="BottomEdgeAlignedRight" ItemsSource="{Binding Air.HourChoices}">
+                  <MenuFlyout.ItemContainerTheme>
+                    <ControlTheme TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}" x:DataType="vm:LoadHourChoice">
+                      <Setter Property="Header" Value="{Binding Header}" />
+                      <Setter Property="Command" Value="{Binding Load}" />
+                    </ControlTheme>
+                  </MenuFlyout.ItemContainerTheme>
+                </MenuFlyout>
+              </Button.Flyout>
+            </Button>
+            <Button Grid.Column="2" Classes="action" Name="RecycleButton" Command="{Binding Air.RecycleSelectedCommand}" ToolTip.ShowOnDisabled="True"
+                    ToolTip.Tip="{c:Key 'Recycler la ligne jouée choisie : une copie passe en suivant (Ctrl+R)'}">
+              <StackPanel Classes="actionbody">
+                <c:Icon Key="Icon.refresh-cw" />
+                <TextBlock Text="Recycler" />
+              </StackPanel>
+            </Button>
+            <Button Grid.Column="3" Classes="action" Name="ClearPlayedButton" Margin="0" Command="{Binding Air.ClearPlayedCommand}"
+                    ToolTip.Tip="Retirer les éléments joués : l'historique affiché part ; la ligne à l'antenne et ce qui est à venir restent (l'as-run garde tout)">
+              <StackPanel Classes="actionbody">
+                <c:Icon Key="Icon.list" />
+                <TextBlock Text="Retirer joués" />
+              </StackPanel>
+            </Button>
+          </Grid>
+        </StackPanel>
+
+        <Border DockPanel.Dock="Bottom" Classes="panel transport">
+          <StackPanel Margin="12" Spacing="10">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+              <Border Classes="segmented">
+                <StackPanel Orientation="Horizontal" Spacing="2">
+                  <Button Classes="segment auto" Classes.selected="{Binding Air.IsAuto}" Content="AUTO" Command="{Binding Air.SetModeCommand}" CommandParameter="{x:Static vm:PlayoutMode.Auto}" ToolTip.Tip="{c:Key &quot;Mode AUTO (Ctrl+1) : l'automation tient l'antenne, transport verrouillé&quot;}" />
+                  <Button Classes="segment assist" Classes.selected="{Binding Air.IsAssist}" Content="ASSIST" Command="{Binding Air.SetModeCommand}" CommandParameter="{x:Static vm:PlayoutMode.Assist}" ToolTip.Tip="{c:Key &quot;Mode ASSIST (Ctrl+2) : l'animateur lance le suivant&quot;}" />
+                  <Button Classes="segment live" Classes.selected="{Binding Air.IsLive}" Content="LIVE" Command="{Binding Air.SetModeCommand}" CommandParameter="{x:Static vm:PlayoutMode.Live}" ToolTip.Tip="{c:Key 'Mode LIVE (Ctrl+3) : tout à la main'}" />
+                </StackPanel>
+              </Border>
+              <!-- micro a l'antenne : bouton MICRO, voyant rouge « MICRO OUVERT » avec son vumetre quand il est ouvert -->
+              <Button Grid.Column="1" Name="MicButton" Classes="small mic" Classes.open="{Binding Air.IsMicOpen}" HorizontalAlignment="Left" Margin="8,0,8,0"
+                      Command="{Binding Air.ToggleMicCommand}" ToolTip.Tip="{Binding Air.MicToolTip}" ToolTip.ShowOnDisabled="True">
+                <StackPanel Orientation="Horizontal" Spacing="7">
+                  <c:Icon Key="{Binding Air.MicIconKey}" Width="14" Height="14" StrokeThickness="2.2" VerticalAlignment="Center" />
+                  <StackPanel VerticalAlignment="Center" Spacing="2">
+                    <TextBlock Name="MicLabel" Text="{Binding Air.MicLabel}" FontWeight="Bold" FontSize="11" LetterSpacing="0.6" TextTrimming="None" />
+                    <TextBlock Classes="michint" Name="MicHint" Text="{Binding Air.MicHint}" IsVisible="{Binding !Air.IsMicOpen}" />
+                    <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding Air.IsMicOpen}">
+                      <c:LevelMeter Name="MicMeter" Orientation="Horizontal" Width="58" Height="6" VerticalAlignment="Center"
+                                    PeakLeftDb="{Binding Air.MicLevelDb}" PeakRightDb="{Binding Air.MicLevelDb}" RmsLeftDb="{Binding Air.MicLevelDb}" RmsRightDb="{Binding Air.MicLevelDb}" />
+                      <TextBlock Classes="michint" Text="simulé" IsVisible="{Binding Air.IsMicSimulated}" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </StackPanel>
+                </StackPanel>
+              </Button>
+              <Button Grid.Column="2" Classes="small" Command="{Binding Air.TogglePauseCommand}" ToolTip.Tip="Pause de l'antenne (players figés)" ToolTip.ShowOnDisabled="True">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <c:Icon Key="Icon.pause" Width="12" Height="12" VerticalAlignment="Center" />
+                  <TextBlock Text="{Binding Air.PauseLabel}" FontWeight="Bold" FontSize="11" LetterSpacing="0.6" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+            </Grid>
+            <Grid ColumnDefinitions="1.7*,1*,1*">
+              <Button Classes="air playnext" Name="PlayNextButton" Command="{Binding Air.PlayNextCommand}" ToolTip.Tip="{Binding Air.PlayNextToolTip}" ToolTip.ShowOnDisabled="True" Margin="0,0,8,0">
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="2">
+                  <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+                    <c:Icon Key="{Binding Air.IsTransportLocked, Converter={x:Static c:AirConverters.LockOr}, ConverterParameter=Icon.skip-forward}" Width="18" Height="18" StrokeThickness="2.4" VerticalAlignment="Center" />
+                    <TextBlock Text="PLAY NEXT" LetterSpacing="0.8" VerticalAlignment="Center" TextTrimming="None" />
+                  </StackPanel>
+                  <TextBlock Classes="airkey" Text="Espace" />
+                </StackPanel>
+              </Button>
+              <Button Grid.Column="1" Classes="air fade" Command="{Binding Air.FadeCurrentCommand}" ToolTip.Tip="{Binding Air.FadeToolTip}" ToolTip.ShowOnDisabled="True" Margin="0,0,8,0" Padding="8,0">
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="2">
+                  <StackPanel Orientation="Horizontal" Spacing="7" HorizontalAlignment="Center">
+                    <c:Icon Key="{Binding Air.IsTransportLocked, Converter={x:Static c:AirConverters.LockOr}, ConverterParameter=Icon.trending-down}" Width="16" Height="16" StrokeThickness="2.4" VerticalAlignment="Center" />
+                    <TextBlock Text="FADE" LetterSpacing="0.8" VerticalAlignment="Center" TextTrimming="None" />
+                  </StackPanel>
+                  <TextBlock Classes="airkey" Text="F10" />
+                </StackPanel>
+              </Button>
+              <Button Grid.Column="2" Classes="air stop" Command="{Binding Air.StopAllCommand}" ToolTip.Tip="{Binding Air.StopToolTip}" ToolTip.ShowOnDisabled="True" Padding="8,0">
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="2">
+                  <StackPanel Orientation="Horizontal" Spacing="7" HorizontalAlignment="Center">
+                    <c:Icon Key="{Binding Air.IsTransportLocked, Converter={x:Static c:AirConverters.LockOr}, ConverterParameter=Icon.square}" Width="15" Height="15" StrokeThickness="2.4" VerticalAlignment="Center" />
+                    <TextBlock Text="STOP" LetterSpacing="0.8" VerticalAlignment="Center" TextTrimming="None" />
+                  </StackPanel>
+                  <TextBlock Classes="airkey" Text="F12" />
+                </StackPanel>
+              </Button>
+            </Grid>
+            <!-- verrou AUTO : la raison est ecrite, avec la sortie -->
+            <Panel Classes="lockwrap">
+            <StackPanel Spacing="6">
+            <Border Classes="lockhint" IsVisible="{Binding Air.ShowTransportLockHint}">
+              <Grid ColumnDefinitions="Auto,*">
+                <c:Icon Key="Icon.lock" Width="13" Height="13" Foreground="{StaticResource Brush.Mode.Auto}" VerticalAlignment="Top" Margin="0,1,8,0" />
+                <TextBlock Grid.Column="1" Text="{Binding TransportLockHint}" Foreground="{StaticResource Brush.Mode.Auto}" FontSize="12" FontWeight="Medium" TextWrapping="Wrap" TextTrimming="None" />
+              </Grid>
+            </Border>
+            <!-- relie a un serveur qui joue l'antenne : pourquoi le bouton MICRO est grise -->
+            <Border Classes="micserver" Name="MicServerHint" IsVisible="{Binding Air.ShowMicServerHint}">
+              <Grid ColumnDefinitions="Auto,*">
+                <c:Icon Key="Icon.mic-off" Width="13" Height="13" Foreground="{StaticResource Brush.Text.Secondary}" VerticalAlignment="Top" Margin="0,1,8,0" />
+                <TextBlock Grid.Column="1" Text="{Binding Air.MicUnavailableText}" Foreground="{StaticResource Brush.Text.Secondary}" FontSize="12" TextWrapping="Wrap" TextTrimming="None" />
+              </Grid>
+            </Border>
+            </StackPanel>
+            </Panel>
+          </StackPanel>
+        </Border>
+        <!-- ecoute : niveau de sortie de l'antenne et pre-ecoute en cours (ecrans hauts) -->
+        <Border DockPanel.Dock="Bottom" Classes="card monitor" Margin="0,0,0,10">
+          <Grid RowDefinitions="Auto,*,Auto" Margin="14,10,14,10">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+              <TextBlock Classes="overline" Text="SORTIE ANTENNE" VerticalAlignment="Center" />
+              <c:Pill Grid.Column="2" Tone="cue" Solid="True" Text="{Binding Air.PflLabel}" IconKey="Icon.headphones" IsVisible="{Binding Air.IsPflPlaying}" MaxWidth="260" />
+            </Grid>
+            <c:LevelMeter Grid.Row="1" Orientation="Horizontal" ShowScale="True" MinHeight="26" MaxHeight="44" Margin="0,8,0,0" VerticalAlignment="Center"
+                          PeakLeftDb="{Binding OnAirDeck.PeakLeftDb, FallbackValue=-60}" PeakRightDb="{Binding OnAirDeck.PeakRightDb, FallbackValue=-60}"
+                          RmsLeftDb="{Binding OnAirDeck.RmsLeftDb, FallbackValue=-60}" RmsRightDb="{Binding OnAirDeck.RmsRightDb, FallbackValue=-60}" />
+            <TextBlock Grid.Row="2" Classes="caption" Text="{Binding Air.ControlLabel}" Margin="0,6,0,0" />
+          </Grid>
+        </Border>
+        <Grid Name="Decks" RowDefinitions="*,Auto" Margin="0,0,0,10">
+          <local:DeckCard Name="PrimaryDeckCard" Classes="primary" DataContext="{Binding PrimaryDeck}" Margin="0,0,0,10" />
+          <local:DeckCard Grid.Row="1" Name="SecondaryDeckCard" Classes="secondary" DataContext="{Binding SecondaryDeck}" />
+        </Grid>
+      </DockPanel>
+    </Grid>
+
+    <!-- ============================================================ antenne absente du serveur (contrat 1.15) : un etat de la station, pas une panne -->
+    <Border Name="AirNotHosted" Classes="panel" IsVisible="{Binding ShowAirNotHosted}">
+      <c:EmptyState Name="AirNotHostedState" IconKey="{Binding AirNotHostedIconKey}" Title="{Binding AirNotHostedTitle}" Message="{Binding AirNotHostedMessage}"
+                    HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="640">
+        <StackPanel Spacing="14" HorizontalAlignment="Center">
+          <c:Pill HorizontalAlignment="Center" Text="{Binding AirNotHostedPill}" Severity="{Binding AirNotHostedSeverity}" IconKey="{Binding AirNotHostedIconKey}" />
+          <TextBlock Classes="small" Text="{Binding AirNotHostedDetail}" TextWrapping="Wrap" TextTrimming="None" TextAlignment="Center" MaxWidth="560"
+                     Foreground="{DynamicResource Brush.Text.Secondary}" />
+          <Button Classes="primary" Name="OpenStationsAdminButton" HorizontalAlignment="Center" Command="{Binding OpenAdministrationCommand}" IsVisible="{Binding CanOpenServerAdmin}"
+                  ToolTip.Tip="Ouvre la page Stations de l'administration dans le navigateur : démarrer, réessayer, activer une station">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <c:Icon Key="Icon.external-link" Width="14" Height="14" VerticalAlignment="Center" />
+              <TextBlock Text="Ouvrir l'administration (Stations)" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+      </c:EmptyState>
+    </Border>
+
+    <!-- ============================================================ « Ajouter un élément… » (Inser) : recherche dans la mediatheque par-dessus l'antenne -->
+    <Grid Name="AddPickerOverlay" IsVisible="{Binding IsAddPickerOpen}" Margin="-14,-14,-14,-12">
+      <Border Background="{StaticResource Brush.Scrim}" PointerPressed="OnAddScrimPressed" />
+      <local:PlaylistAddPickerView Name="AddPickerView" DataContext="{Binding AddPicker}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="24" />
+    </Grid>
+  </Grid>
+
+  <UserControl.Styles>
+    <!-- ============================================================ prochaine heure fixe -->
+    <Style Selector="TextBlock.hardcount"><Setter Property="FontSize" Value="{DynamicResource Antenne.HardTime.Font}" /></Style>
+    <Style Selector="TextBlock.hardat"><Setter Property="FontSize" Value="{DynamicResource Antenne.HardTime.AtFont}" /></Style>
+    <Style Selector="TextBlock#HardTimeTitle"><Setter Property="TextTrimming" Value="CharacterEllipsis" /></Style>
+    <Style Selector="local|AntenneScreenView.medium ScrollViewer.alerts"><Setter Property="MaxHeight" Value="110" /></Style>
+
+    <!-- ============================================================ actions de la playlist : grands boutons ecrits (casse de phrase, regle T12), tailles dans AntenneMetrics -->
+    <Style Selector="Button.action">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="MinHeight" Value="{DynamicResource Antenne.Action.Height}" />
+      <Setter Property="Margin" Value="0,0,6,0" />
+      <Setter Property="Padding" Value="4,4" />
+    </Style>
+    <Style Selector="StackPanel.actionbody"><Setter Property="Spacing" Value="3" /><Setter Property="HorizontalAlignment" Value="Center" /></Style>
+    <Style Selector="StackPanel.actionbody > c|Icon">
+      <Setter Property="Width" Value="{DynamicResource Antenne.Action.Icon}" />
+      <Setter Property="Height" Value="{DynamicResource Antenne.Action.Icon}" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="StackPanel.actionbody > TextBlock">
+      <Setter Property="FontSize" Value="{DynamicResource Antenne.Action.Font}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="TextTrimming" Value="None" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+
+    <!-- ============================================================ lignes de playlist compactes (colonnes Auto : largeurs et hauteurs dans AntenneMetrics) -->
+    <Style Selector="Grid.hourhead"><Setter Property="Margin" Value="12,5,10,1" /></Style>
+    <Style Selector="TextBlock.hourlabel">
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="LetterSpacing" Value="0.8" />
+      <Setter Property="Foreground" Value="{StaticResource Brush.Text.Secondary}" />
+    </Style>
+    <Style Selector="Button.hourremove">
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Height" Value="20" />
+      <Setter Property="Padding" Value="6,0" />
+      <Setter Property="Foreground" Value="{StaticResource Brush.Text.Muted}" />
+    </Style>
+    <Style Selector=":is(Control).c-time"><Setter Property="Width" Value="{DynamicResource Antenne.Col.Time}" /><Setter Property="Margin" Value="12,0,0,0" /></Style>
+    <Style Selector=":is(Control).c-type"><Setter Property="Width" Value="{DynamicResource Antenne.Col.Type}" /><Setter Property="Margin" Value="4,0,0,0" /></Style>
+    <Style Selector=":is(Control).c-intro"><Setter Property="Width" Value="{DynamicResource Antenne.Col.Intro}" /></Style>
+    <Style Selector=":is(Control).c-dur"><Setter Property="Width" Value="{DynamicResource Antenne.Col.Duration}" /></Style>
+    <Style Selector=":is(Control).c-end"><Setter Property="Width" Value="{DynamicResource Antenne.Col.End}" /></Style>
+    <Style Selector=":is(Control).c-state"><Setter Property="Width" Value="{DynamicResource Antenne.Col.State}" /></Style>
+    <Style Selector="Panel.c-state"><Setter Property="Margin" Value="0,0,10,0" /></Style>
+    <Style Selector="Grid.row"><Setter Property="Height" Value="{DynamicResource Antenne.Row.Height}" /></Style>
+    <Style Selector="TextBlock.rowtime"><Setter Property="FontSize" Value="{DynamicResource Antenne.Row.TimeFont}" /></Style>
+    <Style Selector="TextBlock.rowtitle"><Setter Property="FontSize" Value="{DynamicResource Antenne.Row.TitleFont}" /></Style>
+    <Style Selector="TextBlock.overlay"><Setter Property="Margin" Value="{DynamicResource Antenne.Row.OverlayMargin}" /></Style>
+    <Style Selector="Grid.row Border.rowbar">
+      <Setter Property="Width" Value="3" />
+      <Setter Property="HorizontalAlignment" Value="Left" />
+      <Setter Property="Margin" Value="0,3" />
+      <Setter Property="CornerRadius" Value="2" />
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Grid.row.playing">
+      <Setter Property="Background" Value="{StaticResource Brush.OnAir.Soft}" />
+    </Style>
+    <Style Selector="Grid.row.playing Border.rowbar"><Setter Property="Background" Value="{StaticResource Brush.OnAir}" /></Style>
+    <Style Selector="Grid.row.next Border.rowbar"><Setter Property="Background" Value="{StaticResource Brush.Ready}" /></Style>
+    <Style Selector="Grid.row.next">
+      <Setter Property="Background" Value="#1434D27B" />
+    </Style>
+    <Style Selector="Grid.row.screen Border.rowbar"><Setter Property="Background" Value="#80F06A9B" /></Style>
+    <Style Selector="Grid.row.missing TextBlock"><Setter Property="Foreground" Value="{StaticResource Brush.Error}" /></Style>
+    <Style Selector="Border.typechip">
+      <Setter Property="Height" Value="{DynamicResource Antenne.Chip.Height}" />
+      <Setter Property="Width" Value="{DynamicResource Antenne.Chip.Width}" />
+      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Background" Value="{StaticResource Brush.Layer3}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="HorizontalAlignment" Value="Left" />
+    </Style>
+    <Style Selector="Border.screenhead">
+      <Setter Property="Background" Value="#14F06A9B" />
+      <Setter Property="BorderBrush" Value="#40F06A9B" />
+      <Setter Property="BorderThickness" Value="0,1,0,0" />
+      <Setter Property="Padding" Value="12,2" />
+      <Setter Property="Margin" Value="0,1,0,0" />
+    </Style>
+    <Style Selector="Grid.hardmark">
+      <Setter Property="Margin" Value="10,3,14,1" />
+    </Style>
+    <Style Selector="Border.hardtag">
+      <Setter Property="Background" Value="{StaticResource Brush.Warning.Fill}" />
+      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="Padding" Value="6,1" />
+      <Setter Property="Margin" Value="0,0,8,0" />
+    </Style>
+    <Style Selector="Border.hourend">
+      <Setter Property="Margin" Value="{DynamicResource Antenne.Row.HourEndMargin}" />
+      <Setter Property="Padding" Value="8,1" />
+      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="Background" Value="{StaticResource Brush.Layer2}" />
+      <Setter Property="HorizontalAlignment" Value="Left" />
+    </Style>
+    <Style Selector="Border.hourend TextBlock"><Setter Property="Foreground" Value="{StaticResource Brush.Text.Muted}" /></Style>
+    <Style Selector="Border.hourend c|Icon"><Setter Property="Foreground" Value="{StaticResource Brush.Text.Muted}" /></Style>
+    <Style Selector="Border.hourend.alert"><Setter Property="Background" Value="{StaticResource Brush.Warning.Soft}" /></Style>
+    <Style Selector="Border.hourend.alert TextBlock"><Setter Property="Foreground" Value="{StaticResource Brush.Warning}" /></Style>
+    <Style Selector="Border.hourend.alert c|Icon"><Setter Property="Foreground" Value="{StaticResource Brush.Warning}" /></Style>
+
+    <Style Selector="Button.pflbtn.active">
+      <Setter Property="Background" Value="{StaticResource Brush.Cue.Fill}" />
+      <Setter Property="Foreground" Value="{StaticResource Brush.Cue.OnFill}" />
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Cue}" />
+    </Style>
+
+    <!-- ============================================================ barre d'antenne -->
+    <Style Selector="TextBlock.airkey">
+      <Setter Property="FontFamily" Value="{StaticResource Font.Mono}" />
+      <Setter Property="FontSize" Value="10" />
+      <Setter Property="FontWeight" Value="Medium" />
+      <Setter Property="Opacity" Value="0.7" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="TextTrimming" Value="None" />
+    </Style>
+    <Style Selector="Border.lockhint">
+      <Setter Property="Background" Value="{StaticResource Brush.Mode.Auto.Soft}" />
+      <Setter Property="BorderBrush" Value="#4D22C7E8" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="{StaticResource Radius.Sm}" />
+      <Setter Property="Padding" Value="10,7" />
+    </Style>
+    <Style Selector="Border.micserver">
+      <Setter Property="Background" Value="{StaticResource Brush.Layer2}" />
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Hairline.Strong}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="{StaticResource Radius.Sm}" />
+      <Setter Property="Padding" Value="10,7" />
+    </Style>
+
+    <!-- bouton MICRO : neutre ferme ; voyant rouge plein « MICRO OUVERT » ouvert -->
+    <Style Selector="Button.mic">
+      <Setter Property="Padding" Value="10,4,12,4" />
+      <Setter Property="MinHeight" Value="34" />
+      <Setter Property="VerticalAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="Button.mic TextBlock.michint">
+      <Setter Property="FontFamily" Value="{StaticResource Font.Mono}" />
+      <Setter Property="FontSize" Value="9.5" />
+      <Setter Property="FontWeight" Value="Medium" />
+      <Setter Property="Opacity" Value="0.75" />
+      <Setter Property="TextTrimming" Value="None" />
+    </Style>
+    <Style Selector="Button.mic.open">
+      <Setter Property="Background" Value="{StaticResource Brush.OnAir.Fill}" />
+      <Setter Property="Foreground" Value="{StaticResource Brush.OnAir.OnFill}" />
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.OnAir}" />
+    </Style>
+    <Style Selector="Button.mic.open:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource Brush.OnAir}" />
+      <Setter Property="Foreground" Value="{StaticResource Brush.OnAir.OnFill}" />
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.OnAir}" />
+    </Style>
+    <Style Selector="Button.mic.open:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource Brush.OnAir.Fill}" />
+      <Setter Property="Foreground" Value="{StaticResource Brush.OnAir.OnFill}" />
+    </Style>
+    <Style Selector="Button.mic.open TextBlock.michint"><Setter Property="Opacity" Value="0.9" /></Style>
+
+    <!-- ============================================================ decks (toutes les tailles des cartes de deck sont ici, a cote des tailles d'ecran) -->
+    <Style Selector="Grid.deckbody"><Setter Property="Margin" Value="16,12,10,12" /></Style>
+    <Style Selector="ProgressBar.air">
+      <Setter Property="Height" Value="4" />
+      <Setter Property="MinHeight" Value="4" />
+      <Setter Property="CornerRadius" Value="2" />
+      <Setter Property="Margin" Value="0,8,0,0" />
+      <Setter Property="Background" Value="{StaticResource Brush.Layer4}" />
+      <Setter Property="Foreground" Value="{StaticResource Brush.OnAir}" />
+    </Style>
+    <Style Selector="Grid.hero"><Setter Property="Margin" Value="0,10,0,10" /></Style>
+    <Style Selector="StackPanel.herotext"><Setter Property="Margin" Value="24,0,0,0" /></Style>
+    <Style Selector="c|BigTime#DeckHeroTime"><Setter Property="FontSize" Value="{DynamicResource Antenne.Deck.HeroTime}" /></Style>
+    <Style Selector="TextBlock.herotitle"><Setter Property="FontSize" Value="{DynamicResource Antenne.Deck.HeroTitle}" /></Style>
+    <Style Selector="TextBlock.heroartist"><Setter Property="FontSize" Value="{DynamicResource Antenne.Deck.HeroArtist}" /></Style>
+    <Style Selector="TextBlock.heroinfo"><Setter Property="FontSize" Value="{DynamicResource Antenne.Deck.HeroInfo}" /></Style>
+    <Style Selector="TextBlock.headtitle"><Setter Property="FontSize" Value="15" /></Style>
+    <Style Selector="StackPanel.next"><Setter Property="Margin" Value="0,10,0,10" /></Style>
+    <Style Selector="TextBlock.nexttitle"><Setter Property="FontSize" Value="{DynamicResource Antenne.Deck.NextTitle}" /></Style>
+    <Style Selector="TextBlock.nextfact"><Setter Property="FontSize" Value="{DynamicResource Antenne.Deck.NextFact}" /></Style>
+    <Style Selector="TextBlock.decktimetext"><Setter Property="FontSize" Value="{DynamicResource Antenne.Deck.Time}" /></Style>
+    <Style Selector="c|LevelMeter.deckmeter"><Setter Property="ShowScale" Value="True" /><Setter Property="Width" Value="34" /><Setter Property="Margin" Value="0,14,12,14" /></Style>
+    <Style Selector="Border.wave"><Setter Property="MinHeight" Value="{DynamicResource Antenne.Deck.WaveMin}" /><Setter Property="MaxHeight" Value="{DynamicResource Antenne.Deck.WaveMax}" /></Style>
+    <Style Selector="local|DeckCard.secondary Border.wave"><Setter Property="MaxHeight" Value="{DynamicResource Antenne.Deck.WaveMaxSecondary}" /></Style>
+    <Style Selector="Border.monitor"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector="local|AntenneScreenView.tall Border.monitor"><Setter Property="IsVisible" Value="True" /></Style>
+
+    <!-- ============================================================ structure selon la place : les tailles suivent AntenneMetrics (ressources « Antenne.* ») ; moyenne (sous 1000 px de haut), compacte (1280 × 720), large -->
+    <Style Selector="local|AntenneScreenView.medium Grid.hero"><Setter Property="Margin" Value="0,6,0,6" /></Style>
+    <Style Selector="local|AntenneScreenView.medium Grid.deckbody"><Setter Property="Margin" Value="16,10,10,10" /></Style>
+
+    <Style Selector="local|AntenneScreenView.compact StackPanel.herotext"><Setter Property="Margin" Value="16,0,0,0" /></Style>
+    <Style Selector="local|AntenneScreenView.compact :is(Control).c-end"><Setter Property="IsVisible" Value="False" /></Style>
+
+    <Style Selector="local|AntenneScreenView.short Grid.deckbody"><Setter Property="Margin" Value="14,7,8,8" /></Style>
+    <!-- deck secondaire bas : vumetre sans echelle (les graduations s'y chevaucheraient) -->
+    <Style Selector="local|AntenneScreenView.short local|DeckCard.secondary c|LevelMeter.deckmeter"><Setter Property="ShowScale" Value="False" /><Setter Property="Width" Value="14" /><Setter Property="Margin" Value="0,10,12,10" /></Style>
+    <Style Selector="local|AntenneScreenView.short local|DeckCard.primary c|LevelMeter.deckmeter"><Setter Property="Margin" Value="0,10,12,10" /></Style>
+    <Style Selector="local|AntenneScreenView.short Grid.hero"><Setter Property="Margin" Value="0,4,0,2" /></Style>
+    <Style Selector="local|AntenneScreenView.short StackPanel.next"><Setter Property="Margin" Value="0,6,0,0" /></Style>
+    <Style Selector="local|AntenneScreenView.short ProgressBar.air"><Setter Property="Margin" Value="0,6,0,0" /></Style>
+    <Style Selector="local|AntenneScreenView.short Button.air"><Setter Property="MinHeight" Value="46" /></Style>
+
+  </UserControl.Styles>
+</UserControl>

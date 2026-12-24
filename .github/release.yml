@@ -1,0 +1,15 @@
+changelog:
+  exclude:
+    labels: [sans-note]
+    authors: [dependabot]
+  categories:
+    - title: Changements incompatibles
+      labels: [incompatible]
+    - title: Nouveautés
+      labels: [amélioration]
+    - title: Corrections
+      labels: [bug]
+    - title: Documentation
+      labels: [documentation]
+    - title: Autres changements
+      labels: ["*"]

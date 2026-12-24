@@ -1,0 +1,48 @@
+{{- /*
+http : API, WebSocket, /updates/, mandataire Stereo Tool ; probes : /healthz/* seulement (supervision externe) ; https si TLS propre ;
+stereotool-ui pour l'ingress de l'interface Stereo Tool (stereoToolIngress, facultatif).
+*/}}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "radio-server.fullname" . }}
+  labels:
+    {{- include "radio-server.labels" . | nindent 4 }}
+    app.kubernetes.io/component: server
+  {{- with .Values.service.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  type: {{ .Values.service.type }}
+  {{- if and (eq .Values.service.type "LoadBalancer") .Values.service.loadBalancerIP }}
+  loadBalancerIP: {{ .Values.service.loadBalancerIP }}
+  {{- end }}
+  {{- if and (has .Values.service.type (list "LoadBalancer" "NodePort")) .Values.service.externalTrafficPolicy }}
+  externalTrafficPolicy: {{ .Values.service.externalTrafficPolicy }}
+  {{- end }}
+  selector:
+    {{- include "radio-server.serverSelectorLabels" . | nindent 4 }}
+  ports:
+    - name: http
+      port: {{ .Values.api.port }}
+      targetPort: http
+      protocol: TCP
+    {{- if gt (int .Values.probes.port) 0 }}
+    - name: probes
+      port: {{ .Values.probes.port }}
+      targetPort: probes
+      protocol: TCP
+    {{- end }}
+    {{- if .Values.api.tls.enabled }}
+    - name: https
+      port: {{ .Values.api.tls.port }}
+      targetPort: https
+      protocol: TCP
+    {{- end }}
+    {{- if eq (include "radio-server.stereoToolUi" .) "true" }}
+    - name: stereotool-ui
+      port: {{ .Values.stereoTool.uiPort }}
+      targetPort: stereotool-ui
+      protocol: TCP
+    {{- end }}

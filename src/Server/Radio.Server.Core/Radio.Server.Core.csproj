@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>Radio.Server.Core</RootNamespace>
+    <Description>Coeur serveur : verrou d'antenne a bail, veille chaude / reprise, playlist persistante, journal differe (as-run, incidents).</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="AWSSDK.S3" Version="4.0.104.10" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="8.0.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Shared\Radio.Automation\Radio.Automation.csproj" />
+    <ProjectReference Include="..\Radio.Server.Data\Radio.Server.Data.csproj" />
+    <ProjectReference Include="..\Radio.Server.Encoders\Radio.Server.Encoders.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Radio.Integration.Tests" />
+    <InternalsVisibleTo Include="Radio.Server.Tests" />
+  </ItemGroup>
+
+</Project>

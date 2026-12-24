@@ -1,0 +1,18 @@
+@page "/admin/refus"
+@model RefusModel
+@{ Response.StatusCode = 403; }
+<section class="card">
+    <div class="card-head"><h2>Votre compte n'a pas accès à cette page</h2></div>
+    <div class="card-body stack">
+        @if (Model.MissingLabel is { } missing)
+        {
+            <p>Il faudrait le droit <strong>« @missing »</strong>, ici ou sur cette station.</p>
+        }
+        else
+        {
+            <p>Votre compte ne donne pas accès à cette page, ou à cette station.</p>
+        }
+        <p class="secondary">Demandez à une personne qui gère les comptes de vous l'accorder. Le détail de vos droits est dans <a href="/admin/mon-compte">Mon compte</a>.</p>
+        <div class="form-actions"><a class="btn" href="/admin">Retour au tableau de bord</a></div>
+    </div>
+</section>

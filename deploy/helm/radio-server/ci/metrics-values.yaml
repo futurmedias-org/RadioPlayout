@@ -1,0 +1,21 @@
+# Export Prometheus (ADR-0052) : port dédié ouvert au seul namespace du Prometheus, ServiceMonitor, règles d'alerte, tableau de bord Grafana.
+metrics:
+  enabled: true
+  networkPolicy:
+    from:
+      - namespaceSelector:
+          matchLabels:
+            kubernetes.io/metadata.name: monitoring
+  serviceMonitor:
+    enabled: true
+    labels:
+      release: kube-prometheus-stack
+  prometheusRule:
+    enabled: true
+    labels:
+      release: kube-prometheus-stack
+  grafanaDashboard:
+    enabled: true
+    namespace: monitoring
+    annotations:
+      grafana_folder: Radio

@@ -1,0 +1,98 @@
+<!--
+  Styles de l'ecran Paramètres (lot 4), sur les jetons du systeme de design : navigation verticale des sections (meme langage que les onglets
+  de la Programmation), champs etiquetes, formulaire a trois colonnes (libelle, valeur, unite ecrite), bandeau de capture d'une touche,
+  moniteur de la console. Aucune couleur nouvelle.
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:Radio.Client.Desktop.Controls"
+        xmlns:local="using:Radio.Client.Desktop.Views.Settings">
+
+  <!-- navigation des sections -->
+  <Style Selector="Button.navpage">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Foreground" Value="{StaticResource Brush.Text.Secondary}" />
+    <Setter Property="CornerRadius" Value="7" />
+    <Setter Property="MinHeight" Value="36" />
+    <Setter Property="Padding" Value="10,0" />
+  </Style>
+  <Style Selector="Button.navpage:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource Brush.Layer3}" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Foreground" Value="{StaticResource Brush.Text.Primary}" />
+  </Style>
+  <Style Selector="Button.navpage.selected">
+    <Setter Property="Background" Value="{StaticResource Brush.Layer4}" />
+    <Setter Property="Foreground" Value="{StaticResource Brush.Text.Primary}" />
+    <Setter Property="BorderBrush" Value="{StaticResource Brush.Cue}" />
+    <Setter Property="BorderThickness" Value="2,0,0,0" />
+  </Style>
+  <Style Selector="TextBlock.navkey">
+    <Setter Property="Foreground" Value="{StaticResource Brush.Text.Muted}" />
+    <Setter Property="FontSize" Value="10" />
+  </Style>
+  <Style Selector="local|SettingsScreenView.compact TextBlock.navkey"><Setter Property="IsVisible" Value="False" /></Style>
+
+  <!-- champs numeriques : sans les fleches de la commande (trop larges en 1280 × 720) ; ↑ ↓ et la molette restent -->
+  <Style Selector="NumericUpDown">
+    <Setter Property="ShowButtonSpinner" Value="False" />
+    <Setter Property="HorizontalContentAlignment" Value="Right" />
+  </Style>
+
+  <!-- champs -->
+  <Style Selector="StackPanel.field"><Setter Property="Spacing" Value="4" /></Style>
+  <Style Selector="TextBlock.fieldlabel">
+    <Setter Property="FontSize" Value="{StaticResource FontSize.Small}" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="Foreground" Value="{StaticResource Brush.Text.Secondary}" />
+  </Style>
+  <Style Selector="Grid.form > :is(Control)"><Setter Property="Margin" Value="0,0,0,8" /></Style>
+  <Style Selector="Grid.form > NumericUpDown"><Setter Property="Margin" Value="0,0,8,8" /></Style>
+  <Style Selector="TextBlock.formlabel">
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Foreground" Value="{StaticResource Brush.Text.Primary}" />
+  </Style>
+  <Style Selector="TextBlock.formhint">
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="FontSize" Value="{StaticResource FontSize.Caption}" />
+    <Setter Property="Foreground" Value="{StaticResource Brush.Text.Muted}" />
+    <Setter Property="Margin" Value="8,0,0,8" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+    <Setter Property="TextTrimming" Value="None" />
+  </Style>
+
+  <!-- bandeau de capture d'une touche, d'ecoute ou d'apprentissage de la console -->
+  <Style Selector="Border.capture">
+    <Setter Property="Background" Value="{StaticResource Brush.Cue.Soft}" />
+    <Setter Property="BorderBrush" Value="{StaticResource Brush.Cue}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{StaticResource Radius.Sm}" />
+    <Setter Property="Padding" Value="12,9" />
+  </Style>
+  <Style Selector="Border.monitor">
+    <Setter Property="Background" Value="{StaticResource Brush.Bg}" />
+    <Setter Property="BorderBrush" Value="{StaticResource Brush.Hairline}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{StaticResource Radius.Sm}" />
+    <Setter Property="Padding" Value="10,8" />
+    <Setter Property="MaxHeight" Value="200" />
+  </Style>
+  <Style Selector="ListBox.shortcuts > ListBoxItem"><Setter Property="Padding" Value="0" /></Style>
+  <Style Selector="c|Pill.xs">
+    <Setter Property="Height" Value="18" />
+    <Setter Property="Padding" Value="5,0" />
+    <Setter Property="FontSize" Value="9" />
+  </Style>
+  <Style Selector="Expander.group">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="Padding" Value="12,8" />
+    <Setter Property="CornerRadius" Value="{StaticResource Radius.Md}" />
+  </Style>
+  <Style Selector="Expander /template/ ToggleButton">
+    <Setter Property="HorizontalContentAlignment" Value="Left" />
+  </Style>
+</Styles>

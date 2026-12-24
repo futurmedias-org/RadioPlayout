@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>Radio.Client.Presentation</RootNamespace>
+    <!-- Le poste Avalonia vise Native AOT (aucun IL a decompiler) : analyseurs de decoupage et d'AOT actifs, zero avertissement. -->
+    <IsAotCompatible>true</IsAotCompatible>
+    <Description>Presentation du poste, sans framework d'interface : ViewModels, services d'ecran, magasins de demonstration, coquille (navigation, palette, bandeaux) et abstractions (dispatcher, dialogues, presse-papiers, fichiers, navigateur, minuteries). Utilisee par le poste Avalonia (docs/ux/poste-avalonia.md).</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.3.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Shared\Radio.Audio\Radio.Audio.csproj" />
+    <ProjectReference Include="..\Radio.Client.Core\Radio.Client.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Radio.Client.Tests" />
+    <InternalsVisibleTo Include="Radio.Client.Desktop" />
+    <InternalsVisibleTo Include="Radio.Client.Desktop.Tests" />
+  </ItemGroup>
+
+</Project>

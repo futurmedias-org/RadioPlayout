@@ -1,0 +1,362 @@
+{{- $fullname := include "radio-server.fullname" . }}
+{{- $stUi := eq (include "radio-server.stereoToolUi" .) "true" }}
+{{- $probePort := include "radio-server.probePortName" . }}
+{{- /*
+Serveur d'antenne : une seule instance (replicas 1, Recreate). L'ancien pod s'arrête proprement (SIGTERM : position notée, verrou rendu)
+avant que le nouveau démarre ; le verrou d'antenne en base (ADR-0008) refuse en plus un second détenteur tant que le bail du premier court.
+Migrations : conteneur d'initialisation (et non hook Helm) : elles passent après l'arrêt de l'ancienne version et avant le démarrage de la
+nouvelle, avec la même image, y compris à la première installation (la base intégrée n'existe pas encore au moment d'un hook pre-install)
+et avec un rendu côté client (Argo CD, Flux). Justification : docs/kubernetes.md, ADR-0043.
+*/}}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $fullname }}
+  labels:
+    {{- include "radio-server.labels" . | nindent 4 }}
+    app.kubernetes.io/component: server
+spec:
+  replicas: 1
+  revisionHistoryLimit: 5
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "radio-server.serverSelectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "radio-server.labels" . | nindent 8 }}
+        app.kubernetes.io/component: server
+        {{- with .Values.podLabels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      annotations:
+        # Un changement de configuration relance le pod (Recreate : quelques secondes hors antenne, titre repris à sa position).
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+        {{- if .Values.metrics.enabled }}
+        prometheus.io/scrape: "true"
+        prometheus.io/port: {{ .Values.metrics.port | quote }}
+        prometheus.io/path: /metrics
+        {{- end }}
+        {{- with .Values.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      serviceAccountName: {{ include "radio-server.serviceAccountName" . }}
+      automountServiceAccountToken: {{ .Values.automountServiceAccountToken }}
+      # Pas de variables de service injectées : un Service nommé « radio-api » produirait RADIO_API_PORT=tcp://…, lu par le serveur.
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: {{ .Values.terminationGracePeriodSeconds }}
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.priorityClassName }}
+      priorityClassName: {{ . }}
+      {{- end }}
+      {{- with .Values.podSecurityContext }}
+      securityContext:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      initContainers:
+        # Schéma à jour (idempotent ; attend la base jusqu'à RADIO_DB_WAIT secondes), puis la station si elle manque : « run » s'arrête
+        # sur une station inconnue. Rien n'est modifié s'il existe déjà.
+        - name: migrate
+          image: {{ include "radio-server.image" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: ["bash", "-ec"]
+          args:
+            - |
+              /app/radio-server migrate
+              {{- if .Values.station.bootstrap.enabled }}
+              /app/radio-server station add "$RADIO_STATION" "$BOOTSTRAP_STATION_NAME" --tz "$BOOTSTRAP_STATION_TZ" --if-missing
+              {{- end }}
+          envFrom:
+            - configMapRef:
+                name: {{ $fullname }}
+          env:
+            {{- include "radio-server.databaseEnv" . | trim | nindent 12 }}
+            - name: TZ
+              value: {{ .Values.timezone | quote }}
+            # Journal de l'initialisation : sortie standard seulement.
+            - name: RADIO_Logging__Directory
+              value: "off"
+            {{- if .Values.station.bootstrap.enabled }}
+            - name: BOOTSTRAP_STATION_NAME
+              value: {{ .Values.station.bootstrap.name | quote }}
+            - name: BOOTSTRAP_STATION_TZ
+              value: {{ .Values.station.bootstrap.timezone | quote }}
+            {{- end }}
+          {{- with .Values.containerSecurityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.initResources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+        {{- with .Values.extraInitContainers }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      containers:
+        - name: radio-server
+          image: {{ include "radio-server.image" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          args:
+            - run
+            {{- if eq (include "radio-server.multiStation" .) "true" }}
+            # Toutes les stations actives de la base (ADR-0049), démarrées et arrêtées à chaud.
+            - --all
+            {{- else }}
+            - {{ .Values.station.code | quote }}
+            {{- end }}
+            {{- range .Values.station.extraArgs }}
+            - {{ . | quote }}
+            {{- end }}
+          envFrom:
+            - configMapRef:
+                name: {{ $fullname }}
+            {{- with .Values.extraEnvFrom }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          env:
+            {{- include "radio-server.databaseEnv" . | trim | nindent 12 }}
+            {{- include "radio-server.instanceIdEnv" . | trim | nindent 12 }}
+            - name: TZ
+              value: {{ .Values.timezone | quote }}
+            # Compte « admin » créé seulement si la base n'a encore aucun compte ; jamais écrit au journal.
+            - name: RADIO_ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "radio-server.adminSecretName" . }}
+                  key: {{ include "radio-server.adminSecretKey" . }}
+            {{- if .Values.api.secret.existingSecret }}
+            - name: RADIO_API_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.api.secret.existingSecret }}
+                  key: {{ .Values.api.secret.key }}
+            {{- end }}
+            {{- if .Values.secretsKey.existingSecret }}
+            # Clé de chiffrement des secrets gardés en base, ADR-0057 ; sinon un fichier secrets.key sur le volume de données.
+            - name: RADIO_SECRETS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secretsKey.existingSecret }}
+                  key: {{ .Values.secretsKey.key }}
+            {{- end }}
+            {{- if eq (include "radio-server.icecastAuto" .) "true" }}
+            # Icecast maison (ADR-0049) : mot de passe source des sorties automatiques, jamais dans la ConfigMap.
+            - name: RADIO_ICECAST_SOURCE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "radio-server.icecastSecretName" . }}
+                  key: {{ .Values.icecast.sourcePasswordKey }}
+                  optional: true
+            {{- end }}
+            {{- if and .Values.updates.source.url .Values.updates.source.existingSecret }}
+            # Compte de lecture de la source des versions du poste (ADR-0055).
+            - name: RADIO_UPDATES_SOURCE_USER
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.updates.source.existingSecret }}
+                  key: {{ .Values.updates.source.userKey }}
+            - name: RADIO_UPDATES_SOURCE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.updates.source.existingSecret }}
+                  key: {{ .Values.updates.source.passwordKey }}
+            {{- end }}
+            {{- with .Values.extraEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.api.port }}
+              protocol: TCP
+            {{- if gt (int .Values.probes.port) 0 }}
+            - name: probes
+              containerPort: {{ .Values.probes.port }}
+              protocol: TCP
+            {{- end }}
+            {{- if .Values.metrics.enabled }}
+            - name: metrics
+              containerPort: {{ .Values.metrics.port }}
+              protocol: TCP
+            {{- end }}
+            {{- if .Values.api.tls.enabled }}
+            - name: https
+              containerPort: {{ .Values.api.tls.port }}
+              protocol: TCP
+            {{- end }}
+            {{- if $stUi }}
+            # Interface web de stereo_tool_cmd : sans mot de passe, ouverte au seul contrôleur d'ingress par la NetworkPolicy.
+            - name: stereotool-ui
+              containerPort: {{ .Values.stereoTool.uiPort }}
+              protocol: TCP
+            {{- end }}
+          startupProbe:
+            httpGet:
+              path: /healthz/live
+              port: {{ $probePort }}
+            periodSeconds: {{ .Values.probes.startup.periodSeconds }}
+            timeoutSeconds: {{ .Values.probes.startup.timeoutSeconds }}
+            failureThreshold: {{ .Values.probes.startup.failureThreshold }}
+          livenessProbe:
+            httpGet:
+              path: /healthz/live
+              port: {{ $probePort }}
+            periodSeconds: {{ .Values.probes.liveness.periodSeconds }}
+            timeoutSeconds: {{ .Values.probes.liveness.timeoutSeconds }}
+            failureThreshold: {{ .Values.probes.liveness.failureThreshold }}
+          readinessProbe:
+            httpGet:
+              path: /healthz/ready
+              port: {{ $probePort }}
+            periodSeconds: {{ .Values.probes.readiness.periodSeconds }}
+            timeoutSeconds: {{ .Values.probes.readiness.timeoutSeconds }}
+            failureThreshold: {{ .Values.probes.readiness.failureThreshold }}
+          {{- with .Values.containerSecurityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/radio-server
+            {{- if .Values.logs.file.enabled }}
+            - name: logs
+              mountPath: /var/log/radio-server
+            {{- end }}
+            # Fichiers temporaires (extraits à venir montés par ffmpeg, Stereo Tool) : le système de fichiers racine est en lecture seule.
+            - name: tmp
+              mountPath: /tmp
+            {{- if ne .Values.media.type "none" }}
+            - name: media
+              mountPath: {{ .Values.media.mountPath }}
+              readOnly: {{ .Values.media.readOnly }}
+              {{- with .Values.media.subPath }}
+              subPath: {{ . }}
+              {{- end }}
+            {{- end }}
+            {{- if and .Values.stereoTool.enabled (ne .Values.stereoTool.binary.source "image") }}
+            - name: stereotool-bin
+              mountPath: {{ .Values.stereoTool.binary.mountPath }}
+              readOnly: true
+              {{- with .Values.stereoTool.binary.subPath }}
+              subPath: {{ . }}
+              {{- end }}
+            {{- end }}
+            {{- if and .Values.api.tls.enabled .Values.api.tls.existingSecret }}
+            - name: api-tls
+              mountPath: /etc/radio-server/tls
+              readOnly: true
+            {{- end }}
+            {{- if .Values.oidc.enabled }}
+            - name: oidc-secrets
+              mountPath: /etc/radio-server/oidc
+              readOnly: true
+            {{- end }}
+            {{- with .Values.extraVolumeMounts }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+      volumes:
+        - name: data
+          {{- if .Values.persistence.enabled }}
+          persistentVolumeClaim:
+            claimName: {{ include "radio-server.dataClaimName" . }}
+          {{- else }}
+          emptyDir: {}
+          {{- end }}
+        {{- if .Values.logs.file.enabled }}
+        - name: logs
+          {{- if .Values.logs.file.sizeLimit }}
+          emptyDir:
+            sizeLimit: {{ .Values.logs.file.sizeLimit }}
+          {{- else }}
+          emptyDir: {}
+          {{- end }}
+        {{- end }}
+        - name: tmp
+          emptyDir: {}
+        {{- if eq .Values.media.type "existingClaim" }}
+        - name: media
+          persistentVolumeClaim:
+            claimName: {{ .Values.media.existingClaim }}
+            readOnly: {{ .Values.media.readOnly }}
+        {{- else if eq .Values.media.type "smb" }}
+        - name: media
+          persistentVolumeClaim:
+            claimName: {{ $fullname }}-media
+            readOnly: {{ .Values.media.readOnly }}
+        {{- else if eq .Values.media.type "nfs" }}
+        - name: media
+          nfs:
+            server: {{ .Values.media.nfs.server }}
+            path: {{ .Values.media.nfs.path }}
+            readOnly: {{ .Values.media.readOnly }}
+        {{- else if eq .Values.media.type "hostPath" }}
+        - name: media
+          hostPath:
+            path: {{ .Values.media.hostPath.path }}
+            type: {{ .Values.media.hostPath.type | default "Directory" }}
+        {{- end }}
+        {{- if and .Values.stereoTool.enabled (eq .Values.stereoTool.binary.source "existingClaim") }}
+        - name: stereotool-bin
+          persistentVolumeClaim:
+            claimName: {{ .Values.stereoTool.binary.existingClaim }}
+            readOnly: true
+        {{- else if and .Values.stereoTool.enabled (eq .Values.stereoTool.binary.source "hostPath") }}
+        - name: stereotool-bin
+          hostPath:
+            path: {{ .Values.stereoTool.binary.hostPath }}
+            type: Directory
+        {{- end }}
+        {{- if and .Values.api.tls.enabled .Values.api.tls.existingSecret }}
+        - name: api-tls
+          secret:
+            secretName: {{ .Values.api.tls.existingSecret }}
+            defaultMode: 0440
+            items:
+              - key: tls.crt
+                path: tls.crt
+              - key: tls.key
+                path: tls.key
+        {{- end }}
+        {{- if .Values.oidc.enabled }}
+        # Secrets des applications déclarées (ADR-0058) : un fichier par application, relu à chaque échange ; changer le Secret ne relance pas le serveur. Facultatifs : un Secret absent ne doit jamais empêcher l'antenne de démarrer.
+        - name: oidc-secrets
+          projected:
+            defaultMode: 0440
+            sources:
+              {{- range .Values.oidc.clients }}
+              - secret:
+                  name: {{ .existingSecret }}
+                  optional: true
+                  items:
+                    - key: {{ .secretKey | default "client-secret" }}
+                      path: {{ .id }}
+              {{- end }}
+        {{- end }}
+        {{- with .Values.extraVolumes }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}

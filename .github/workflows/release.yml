@@ -1,0 +1,201 @@
+# Publication d'une version : pousser un tag vX.Y.Z (docs/publication.md).
+#   - image du serveur (amd64, arm64) et chart Helm dans ghcr.io ;
+#   - poste Windows (zip, installateur) et macOS (application, installateur), avec leur flux de mise a jour ;
+#   - version GitHub, avec les empreintes SHA-256 et l'attestation de provenance.
+# A la main (« Run workflow ») : tout se construit, rien n'est publie.
+name: Publication
+
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+  workflow_dispatch:
+
+concurrency:
+  group: publication-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+
+jobs:
+  version:
+    name: Version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      publier: ${{ steps.v.outputs.publier }}
+      registre: ${{ steps.v.outputs.registre }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: v
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            # Un tag se pose sur un commit de main, donc relu et verifie.
+            git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "::error::le tag n'est pas sur main"; exit 1; }
+            version="${GITHUB_REF_NAME#v}"; publier=true
+          else
+            version="$(sh tools/client-version.sh)"; publier=false
+          fi
+          {
+            echo "version=$version"
+            echo "publier=$publier"
+            echo "registre=ghcr.io/$(printf '%s' "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]')"
+          } >> "$GITHUB_OUTPUT"
+
+  serveur:
+    name: Image et chart
+    needs: [version]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      REGISTRE: ${{ needs.version.outputs.registre }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        if: needs.version.outputs.publier == 'true'
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: meta
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        with:
+          images: ${{ env.REGISTRE }}/radio-server
+          tags: |
+            type=raw,value=${{ env.VERSION }}
+            type=semver,pattern={{major}}.{{minor}},value=v${{ env.VERSION }}
+            type=raw,value=latest
+          labels: |
+            org.opencontainers.image.title=Radio Playout, serveur d'antenne
+            org.opencontainers.image.licenses=AGPL-3.0-or-later
+      - id: image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: deploy/docker/Dockerfile
+          platforms: linux/amd64,linux/arm64
+          build-args: RADIO_VERSION=${{ env.VERSION }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          push: ${{ needs.version.outputs.publier == 'true' }}
+          cache-from: type=gha
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        if: needs.version.outputs.publier == 'true'
+        with:
+          subject-name: ${{ env.REGISTRE }}/radio-server
+          subject-digest: ${{ steps.image.outputs.digest }}
+          push-to-registry: true
+      - name: Chart Helm
+        env:
+          PUBLIER: ${{ needs.version.outputs.publier }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          helm lint --strict deploy/helm/radio-server
+          helm package deploy/helm/radio-server --version "$VERSION" --app-version "$VERSION" --destination dist
+          if [ "$PUBLIER" = true ]; then
+            printf '%s' "$GH_TOKEN" | helm registry login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+            helm push "dist/radio-server-$VERSION.tgz" "oci://$REGISTRE/charts"
+          fi
+
+  poste-windows:
+    name: Poste Windows
+    needs: [version]
+    # Publication croisee : l'installateur Windows se fabrique sous Linux (tools/pack-installer.sh).
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      RADIO_CLIENT_VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: sh tools/ffmpeg/fetch-windows.sh
+      - run: |
+          RADIO_SOURCE_REVISION="$(git rev-parse --short=7 HEAD)"; export RADIO_SOURCE_REVISION
+          sh tools/package-windows.sh "$PWD/artifacts/windows"
+          sh tools/pack-installer.sh windows "$PWD/artifacts/windows/zip-root/Radio Playout" "$PWD/artifacts/windows/feed"
+          mkdir -p livraison && mv artifacts/windows/*.zip artifacts/windows/feed/* livraison/
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: poste-windows
+          path: livraison/
+          if-no-files-found: error
+
+  poste-macos:
+    name: Poste macOS
+    needs: [version]
+    runs-on: macos-15
+    timeout-minutes: 90
+    env:
+      RADIO_CLIENT_VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - id: ffmpeg
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: tools/ffmpeg/osx-arm64
+          key: ffmpeg-osx-arm64-${{ hashFiles('tools/ffmpeg/build-macos.sh') }}
+      - if: steps.ffmpeg.outputs.cache-hit != 'true'
+        run: sh tools/ffmpeg/build-macos.sh
+      # Signature ad hoc : un compte Apple Developer se branche par les variables RADIO_MAC_* (docs/publication.md).
+      - run: |
+          RADIO_SOURCE_REVISION="$(git rev-parse --short=7 HEAD)"; export RADIO_SOURCE_REVISION
+          sh tools/package-macos.sh "$PWD/artifacts/macos"
+          sh tools/pack-installer.sh macos "$PWD/artifacts/macos/Radio Playout.app" "$PWD/artifacts/macos/feed"
+          mkdir -p livraison && mv artifacts/macos/*.zip artifacts/macos/feed/* livraison/
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: poste-macos
+          path: livraison/
+          if-no-files-found: error
+
+  version-github:
+    name: Version GitHub
+    needs: [version, serveur, poste-windows, poste-macos]
+    if: needs.version.outputs.publier == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: poste-*
+          path: livraison
+          merge-multiple: true
+      - run: cd livraison && sha256sum -- * > SHA256SUMS && cat SHA256SUMS
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: livraison/*
+      # Brouillon d'abord : la version n'est visible (et « latest ») qu'une fois tous ses fichiers envoyes.
+      - env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --verify-tag --draft --title "Radio Playout $VERSION" --generate-notes livraison/*
+          gh release edit "$GITHUB_REF_NAME" --draft=false --latest

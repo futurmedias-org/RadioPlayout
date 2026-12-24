@@ -1,0 +1,97 @@
+<!--
+  Choisir le son d'une case du cartoucheur : recherche dans la mediatheque (le serveur cherche, une page arrive), par nature. Clavier dans CartwallScreenViewModel.HandleKey : la frappe
+  reste au champ, ↑ ↓ choisissent, Entrée place, Échap ferme. Un refus reste ecrit sous la liste.
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ant="using:Radio.Client.Presentation.Antenne"
+             xmlns:vm="using:Radio.Client.Presentation.ViewModels"
+             xmlns:c="using:Radio.Client.Desktop.Controls"
+             x:Class="Radio.Client.Desktop.Views.Antenne.CartPickerView"
+             x:DataType="ant:CartPickerViewModel">
+  <Border Classes="panel" Width="600" MaxHeight="620" Name="Card" BoxShadow="{StaticResource Shadow.Popup}">
+    <Grid RowDefinitions="Auto,Auto,Auto,*,Auto,Auto">
+      <TextBlock Classes="title" Text="{Binding Title}" Margin="18,16,18,10" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}" />
+
+      <Border Grid.Row="1" Classes="pickerfilter" Margin="16,0,16,8">
+        <Grid ColumnDefinitions="Auto,*">
+          <c:Icon Key="Icon.search" Width="14" Height="14" Foreground="{StaticResource Brush.Text.Secondary}" VerticalAlignment="Center" Margin="10,0,8,0" />
+          <TextBox Grid.Column="1" Classes="search" Name="SearchBox" Text="{Binding Query}" Watermark="Rechercher dans la médiathèque : titre, artiste" FontSize="{StaticResource FontSize.Body}" />
+        </Grid>
+      </Border>
+
+      <ItemsControl Grid.Row="2" ItemsSource="{Binding KindChips}" Margin="16,0,16,8">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="4" /></ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:KindChip">
+            <Button Classes="pickerchip" Classes.selected="{Binding IsSelected}" Content="{Binding Label}"
+                    Command="{Binding $parent[ItemsControl].((ant:CartPickerViewModel)DataContext).SetKindCommand, FallbackValue={x:Null}}" CommandParameter="{Binding}" />
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <ListBox Grid.Row="3" Classes="dense picker" Name="List" MinHeight="180" ItemsSource="{Binding Results}" SelectedItem="{Binding Selected}" ScrollViewer.HorizontalScrollBarVisibility="Disabled" Margin="8,0">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="ant:CartPickRow">
+            <Grid ColumnDefinitions="*,Auto,Auto" Height="28" Background="Transparent" ToolTip.Tip="{Binding Headline}">
+              <TextBlock Text="{Binding Headline}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="6,0,0,0" />
+              <TextBlock Grid.Column="1" Classes="caption" Text="{Binding KindLabel}" VerticalAlignment="Center" Margin="10,0,0,0" />
+              <TextBlock Grid.Column="2" Classes="time muted" Text="{Binding DurationText}" FontSize="12" VerticalAlignment="Center" Margin="10,0,8,0" />
+            </Grid>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+
+      <TextBlock Grid.Row="4" Classes="small" Classes.refused="{Binding IsRefused}" Name="StatusText" Text="{Binding Status}" TextWrapping="Wrap" TextTrimming="None" Margin="18,10,18,10" />
+
+      <Grid Grid.Row="5" ColumnDefinitions="Auto,*,Auto,Auto" Margin="16,0,16,14">
+        <Button Classes="ghost" Name="OpenLibraryButton" ToolTip.Tip="Ouvrir la Médiathèque : glissez un élément jusqu'à Cartoucheur sur le rail, puis sur une case">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <c:Icon Key="Icon.library-big" Width="14" Height="14" VerticalAlignment="Center" />
+            <TextBlock Text="Médiathèque…" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+        <Button Grid.Column="2" Command="{Binding CancelCommand}" Margin="0,0,8,0" ToolTip.Tip="{c:Key 'Fermer sans rien changer (Échap)'}" Content="Annuler" />
+        <Button Grid.Column="3" Classes="primary" Name="ConfirmButton" Command="{Binding ConfirmCommand}" ToolTip.Tip="{c:Key 'Placer la ligne choisie sur la case (Entrée)'}" ToolTip.ShowOnDisabled="True">
+          <StackPanel Orientation="Horizontal" Spacing="7">
+            <TextBlock Text="{Binding ConfirmLabel}" VerticalAlignment="Center" />
+            <TextBlock Classes="kbd" Text="{c:Key Entrée}" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+      </Grid>
+    </Grid>
+  </Border>
+
+  <UserControl.Styles>
+    <Style Selector="Border.pickerfilter">
+      <Setter Property="Background" Value="{StaticResource Brush.Layer2}" />
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Hairline.Strong}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="{StaticResource Radius.Sm}" />
+      <Setter Property="Height" Value="36" />
+    </Style>
+    <Style Selector="Border.pickerfilter:focus-within">
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Cue}" />
+    </Style>
+    <Style Selector="ListBox.picker > ListBoxItem">
+      <Setter Property="CornerRadius" Value="{StaticResource Radius.Sm}" />
+      <Setter Property="Padding" Value="4,0" />
+    </Style>
+    <Style Selector="Button.pickerchip">
+      <Setter Property="MinHeight" Value="24" />
+      <Setter Property="Padding" Value="10,2" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Hairline.Strong}" />
+    </Style>
+    <Style Selector="Button.pickerchip.selected /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource Brush.Layer4}" />
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Hairline.Strong}" />
+    </Style>
+    <Style Selector="TextBlock.refused">
+      <Setter Property="Foreground" Value="{StaticResource Brush.Warning}" />
+    </Style>
+  </UserControl.Styles>
+</UserControl>

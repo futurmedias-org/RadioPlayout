@@ -1,0 +1,171 @@
+<!--
+  Programmation › VOICE TRACK (contrat 1.13) : les voix a preparer a l'avance.
+  1. barre du jour : ‹ date ›, Aujourd'hui, Demain, periode (1 a 7 jours), totaux « 12 à enregistrer · 3 enregistrées · 4:00 de voix »,
+     filtre « seulement à enregistrer », action principale « Enregistrer la suite » (Ctrl+Entrée) ;
+  2. la liste groupee par heure (en-tete : heure, horloge, nombre, LECTURE SEULE ecrit), une voix par rangee : heure prevue, etat ecrit en
+     puce, libelle, duree, « fin de A → début de B », qui et quand ;
+  3. actions de la voix choisie : Écouter (Ctrl+P), Vider (Suppr), Ouvrir dans le LOG, Enregistrer / Réenregistrer (Entrée).
+  Toute decision est dans VoiceTrackPageViewModel.
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:prog="using:Radio.Client.Presentation.Programming"
+             xmlns:c="using:Radio.Client.Desktop.Controls"
+             xmlns:local="using:Radio.Client.Desktop.Views.Programming"
+             x:Class="Radio.Client.Desktop.Views.Programming.VoiceTrackPage"
+             x:DataType="prog:VoiceTrackPageViewModel">
+  <Grid RowDefinitions="Auto,Auto,*,Auto,Auto">
+
+    <!-- ============================================================ barre du jour -->
+    <Grid ColumnDefinitions="Auto,Auto,*,Auto" RowDefinitions="Auto,Auto" Margin="0,0,0,10" Name="DayBar">
+      <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+        <Button Classes="icon" Command="{Binding PreviousDayCommand}" ToolTip.Tip="{c:Key 'Jour précédent (Alt+←)'}"><c:Icon Key="Icon.chevron-left" Width="16" Height="16" /></Button>
+        <Border Classes="daybox">
+          <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <c:Icon Key="Icon.calendar-clock" Width="15" Height="15" Foreground="{StaticResource Brush.Text.Secondary}" VerticalAlignment="Center" />
+            <TextBlock Name="VtDayText" Text="{Binding DateText}" FontWeight="SemiBold" FontSize="{StaticResource FontSize.Title}" VerticalAlignment="Center" />
+          </StackPanel>
+        </Border>
+        <Button Classes="icon" Command="{Binding NextDayCommand}" ToolTip.Tip="{c:Key 'Jour suivant (Alt+→)'}"><c:Icon Key="Icon.chevron-right" Width="16" Height="16" /></Button>
+        <Button Content="Aujourd'hui" Command="{Binding GoTodayCommand}" ToolTip.Tip="{c:Key &quot;Revenir à aujourd'hui (Alt+Origine)&quot;}" Margin="4,0,0,0" />
+        <Button Content="Demain" Command="{Binding GoTomorrowCommand}" ToolTip.Tip="Les voix de demain : celles qu'on prépare la veille" />
+        <ComboBox ItemsSource="{Binding Periods}" SelectedItem="{Binding Period}" MinWidth="104" Margin="6,0,0,0" VerticalAlignment="Center" Name="PeriodBox"
+                  ToolTip.Tip="Période affichée et enchaînée : de 1 à 7 jours à partir de la date">
+          <ComboBox.ItemTemplate><DataTemplate x:DataType="prog:VoiceTrackPeriod"><TextBlock Text="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate>
+        </ComboBox>
+      </StackPanel>
+      <TextBlock Grid.Column="2" Classes="small" Text="{Binding TotalsText}" ToolTip.Tip="{Binding TotalsDetail}" VerticalAlignment="Center" Margin="14,0,10,0" Name="VtTotals" />
+      <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+        <CheckBox Content="Seulement à enregistrer" IsChecked="{Binding OnlyToRecord}" Name="OnlyToRecordBox" ToolTip.Tip="Masque les voix déjà enregistrées et les heures où tout est fait" />
+        <Button Classes="primary" Name="RecordNextButton" Command="{Binding RecordNextCommand}" ToolTip.ShowOnDisabled="True"
+                ToolTip.Tip="{c:Key &quot;Enregistrer la suite : la première voix à faire de la période, puis la suivante après chaque validation (Ctrl+Entrée)&quot;}">
+          <StackPanel Orientation="Horizontal" Spacing="7">
+            <c:Icon Key="Icon.mic" Width="14" Height="14" VerticalAlignment="Center" />
+            <TextBlock Text="Enregistrer la suite" VerticalAlignment="Center" />
+            <TextBlock Classes="kbd" Text="{c:Key Ctrl+Entrée}" VerticalAlignment="Center" Foreground="#CCFFFFFF" Name="RecordNextKbd" />
+          </StackPanel>
+        </Button>
+      </StackPanel>
+    </Grid>
+
+    <!-- ============================================================ droits du compte -->
+    <Border Grid.Row="1" Classes="hint" IsVisible="{Binding ShowsRoleHint}" Margin="0,0,0,8">
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <c:Icon Key="Icon.lock" Width="14" Height="14" Foreground="{StaticResource Brush.Warning}" VerticalAlignment="Center" />
+        <TextBlock Classes="small" Text="{Binding RoleHint}" TextWrapping="Wrap" TextTrimming="None" VerticalAlignment="Center" />
+      </StackPanel>
+    </Border>
+
+    <!-- ============================================================ la liste des voix -->
+    <Border Grid.Row="2" Classes="panel" ClipToBounds="True">
+      <Grid>
+        <ListBox Classes="dense daylist" Name="VoiceList" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+          <ListBox.DataTemplates>
+            <!-- en-tete de jour (periode de plusieurs jours) -->
+            <DataTemplate x:DataType="prog:VoiceTrackDayRow">
+              <StackPanel Orientation="Horizontal" Spacing="10" Margin="14,12,10,4" Height="24">
+                <TextBlock Classes="overline" Text="{Binding Title}" VerticalAlignment="Center" />
+                <TextBlock Classes="caption" Text="{Binding Summary}" VerticalAlignment="Center" />
+              </StackPanel>
+            </DataTemplate>
+            <!-- en-tete d'heure -->
+            <DataTemplate x:DataType="prog:VoiceTrackHourRow">
+              <Border Classes="hourhead">
+                <Grid ColumnDefinitions="Auto,Auto,*,Auto" Height="36">
+                  <TextBlock Classes="time" Text="{Binding Label}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" Margin="14,0,12,0" />
+                  <TextBlock Grid.Column="1" Text="{Binding ClockName}" FontWeight="Medium" VerticalAlignment="Center" IsVisible="{Binding HasClockName}" MaxWidth="260" Margin="0,0,10,0" Classes="hourclock" />
+                  <TextBlock Grid.Column="2" Classes="small" Text="{Binding CountText}" VerticalAlignment="Center" />
+                  <c:Pill Grid.Column="3" Tone="neutral" IconKey="Icon.lock" Text="{Binding ReadOnlyText}" IsVisible="{Binding IsReadOnly}" ToolTip.Tip="{Binding ReadOnlyDetail}" Classes="xs" Margin="8,0,12,0" />
+                </Grid>
+              </Border>
+            </DataTemplate>
+            <!-- une voix -->
+            <DataTemplate x:DataType="prog:VoiceTrackItemRow">
+              <Grid RowDefinitions="Auto,Auto" Background="Transparent" Margin="34,3,10,3" ToolTip.Tip="{Binding ContextDetail}">
+                <Grid ColumnDefinitions="76,132,*,Auto,112" Height="26">
+                  <TextBlock Classes="time" Text="{Binding TimeText}" FontSize="12" VerticalAlignment="Center" Foreground="{StaticResource Brush.Text.Secondary}" />
+                  <Panel Grid.Column="1" HorizontalAlignment="Left" VerticalAlignment="Center">
+                    <c:Pill Tone="warning" Text="{Binding StateText}" IconKey="Icon.mic" IsVisible="{Binding IsToRecord}" Classes="xs" />
+                    <c:Pill Tone="ok" Text="{Binding StateText}" IconKey="Icon.circle-check" IsVisible="{Binding IsRecorded}" Classes="xs" />
+                  </Panel>
+                  <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" ClipToBounds="True">
+                    <TextBlock Text="{Binding Label}" FontWeight="SemiBold" VerticalAlignment="Center" Name="VoiceLabel" />
+                    <c:Pill Tone="neutral" Text="{Binding KindText}" IsVisible="{Binding HasKindText}" Classes="xs" />
+                    <c:Pill Tone="cue" Text="AU CASQUE" IconKey="Icon.headphones" IsVisible="{Binding IsListening}" Classes="xs" />
+                  </StackPanel>
+                  <TextBlock Grid.Column="3" Classes="caption" Text="{Binding RecordedText}" IsVisible="{Binding HasRecordedText}" VerticalAlignment="Center" Margin="8,0" Name="RecordedBy" />
+                  <TextBlock Grid.Column="4" Classes="time" Text="{Binding DurationText}" FontSize="12" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                </Grid>
+                <!-- ce qui entoure la voix : « fin de A → début de B », ou « pendant B » -->
+                <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="0" Margin="76,0,0,2" Height="18">
+                  <c:Icon Key="Icon.corner-down-right" Width="11" Height="11" Foreground="{StaticResource Brush.Text.Muted}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                  <TextBlock Classes="caption" VerticalAlignment="Center" Name="VoiceContext" IsVisible="{Binding !IsOverlay}">
+                    <Run Text="fin de " /><Run Text="{Binding PreviousTitle}" FontStyle="Italic" Foreground="{StaticResource Brush.Text.Secondary}" />
+                    <Run Text="  →  " /><Run Text="début de " /><Run Text="{Binding NextTitle}" FontStyle="Italic" Foreground="{StaticResource Brush.Text.Secondary}" />
+                  </TextBlock>
+                  <TextBlock Classes="caption" VerticalAlignment="Center" Text="{Binding ContextText}" IsVisible="{Binding IsOverlay}" />
+                </StackPanel>
+              </Grid>
+            </DataTemplate>
+          </ListBox.DataTemplates>
+          <ListBox.ContextMenu>
+            <ContextMenu Name="VoiceMenu">
+              <MenuItem Header="{Binding RecordLabel}" InputGesture="{c:Gesture Return}" Command="{Binding RecordCommand}" />
+              <MenuItem Header="Enregistrer la suite à partir d'ici" InputGesture="{c:Gesture Ctrl+Return}" Command="{Binding RecordNextCommand}" />
+              <MenuItem Header="{Binding ListenLabel}" InputGesture="{c:Gesture Ctrl+P}" Command="{Binding ListenCommand}" />
+              <MenuItem Header="Vider la voix…" InputGesture="Delete" Command="{Binding ClearCommand}" />
+              <Separator />
+              <MenuItem Header="Ouvrir dans le LOG" Command="{Binding OpenInLogCommand}" />
+            </ContextMenu>
+          </ListBox.ContextMenu>
+        </ListBox>
+
+        <!-- chargement, aucune voix, tout fait, erreur -->
+        <StackPanel Spacing="10" Margin="16,20,16,0" IsVisible="{Binding ShowLoading}" IsHitTestVisible="False">
+          <c:Skeleton Height="30" /><c:Skeleton Height="40" /><c:Skeleton Height="40" /><c:Skeleton Height="30" /><c:Skeleton Height="40" />
+        </StackPanel>
+        <Border Background="{StaticResource Brush.Layer1}" IsVisible="{Binding ShowEmpty}" Name="VtEmpty">
+          <c:EmptyState IconKey="Icon.mic-off" Title="Aucune voix prévue" Message="{Binding EmptyMessage}" />
+        </Border>
+        <Border Background="{StaticResource Brush.Layer1}" IsVisible="{Binding ShowAllDone}" Name="VtAllDone">
+          <c:EmptyState IconKey="Icon.circle-check" Title="Tout est enregistré sur la période" Message="Décochez « Seulement à enregistrer » pour relire ou réenregistrer les voix." />
+        </Border>
+        <Border Background="{StaticResource Brush.Layer1}" IsVisible="{Binding ShowError}" Name="VtError">
+          <c:EmptyState IconKey="Icon.cloud-off" Title="Les voix ne répondent pas" Message="{Binding ErrorText}">
+            <Button Classes="primary" Content="Réessayer (F5)" Command="{Binding RefreshCommand}" />
+          </c:EmptyState>
+        </Border>
+      </Grid>
+    </Border>
+
+    <!-- ============================================================ actions de la voix choisie -->
+    <Grid Grid.Row="3" ColumnDefinitions="*,Auto" Margin="2,8,0,0">
+      <StackPanel VerticalAlignment="Center" Spacing="1" Margin="0,0,10,0">
+        <TextBlock Classes="small" Text="{Binding SelectedText}" Name="VtSelected" />
+        <TextBlock Classes="caption" Text="{Binding ActionHint}" IsVisible="{Binding HasActionHint}" TextWrapping="Wrap" TextTrimming="None" Name="VtActionHint" />
+      </StackPanel>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" Name="VoiceActions">
+        <c:ListenVolumeSlider Name="ListenVolume" DataContext="{Binding ListenVolume}" Margin="0,0,4,0" />
+        <Button Command="{Binding ListenCommand}" ToolTip.Tip="{c:Key 'Écouter la voix enregistrée au casque, ou arrêter (Ctrl+P)'}">
+          <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Key="Icon.headphones" Width="13" Height="13" /><TextBlock Text="{Binding ListenLabel}" /><TextBlock Classes="kbd" Text="{c:Key Ctrl+P}" /></StackPanel>
+        </Button>
+        <Button Command="{Binding ClearCommand}" ToolTip.Tip="{c:Key &quot;Vider la voix : l'emplacement redevient à enregistrer (Suppr, confirmation)&quot;}">
+          <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Key="Icon.trash-2" Width="13" Height="13" /><TextBlock Text="Vider" /><TextBlock Classes="kbd" Text="{c:Key Suppr}" /></StackPanel>
+        </Button>
+        <Button Command="{Binding OpenInLogCommand}" IsVisible="{Binding CanOpenLog}" ToolTip.Tip="La journée de la voix dans l'onglet LOG, la ligne choisie">
+          <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Key="Icon.list" Width="13" Height="13" /><TextBlock Text="Ouvrir dans le LOG" /></StackPanel>
+        </Button>
+        <Button Classes="primary" Command="{Binding RecordCommand}" Name="RecordButton" ToolTip.ShowOnDisabled="True"
+                ToolTip.Tip="{c:Key &quot;Enregistrer la voix choisie dans l'écran Voice track, entre ce qui la précède et ce qui la suit (Entrée)&quot;}">
+          <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Key="Icon.mic" Width="13" Height="13" /><TextBlock Text="{Binding RecordLabel}" /><TextBlock Classes="kbd" Text="{c:Key Entrée}" Foreground="#CCFFFFFF" /></StackPanel>
+        </Button>
+      </StackPanel>
+    </Grid>
+
+    <!-- ============================================================ etat -->
+    <Grid Grid.Row="4" ColumnDefinitions="Auto,*" Margin="2,8,0,0">
+      <c:Pill Tone="error" Text="ERREUR" IconKey="Icon.triangle-alert" IsVisible="{Binding HasError}" Margin="0,0,8,0" />
+      <TextBlock Grid.Column="1" Classes="caption" Text="{Binding Status}" Classes.error="{Binding HasError}" VerticalAlignment="Center" Name="VtStatus" />
+    </Grid>
+  </Grid>
+</UserControl>

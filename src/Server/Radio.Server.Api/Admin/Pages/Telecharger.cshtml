@@ -1,0 +1,35 @@
+@page "/admin/telecharger"
+@model TelechargerModel
+<p class="lede">Installez le poste Radio Playout sur votre ordinateur. Vous n'aurez à le faire qu'une fois : il se met ensuite à jour tout seul, jamais pendant l'antenne.</p>
+
+@if (!Model.HasAnyVersion)
+{
+    <div class="flash flash-info">@Ui.Icon("server", 18)<div>Ce serveur ne propose pas encore le poste au téléchargement. Demandez à la personne qui gère ce serveur.</div></div>
+}
+else
+{
+    @foreach (var c in Model.Channels.Where(c => c.SetupFile is not null))
+    {
+        <section class="card">
+            <div class="card-head">
+                <h2>@PostesModel.SystemLabel(c.Channel)</h2>
+                <a class="btn btn-primary btn-small" href="/updates/@Uri.EscapeDataString(c.SetupFile!)">@Ui.Icon("download", 16) Télécharger</a>
+            </div>
+            <p class="muted">@TelechargerModel.Requirements(c.Channel) · version <span class="mono">@c.ServedVersion</span></p>
+            <ol>
+                @foreach (var step in TelechargerModel.Steps(c.Channel))
+                {
+                    <li>@step</li>
+                }
+            </ol>
+        </section>
+    }
+    <section class="card">
+        <div class="card-head"><h2>Ensuite</h2></div>
+        <ol>
+            <li>Au premier lancement, le poste demande l'adresse du serveur : <span class="mono">@Model.ServerAddress</span></li>
+            <li>Connectez-vous avec le même compte qu'ici.</li>
+            <li>Choisissez votre antenne, puis ouvrez-la.</li>
+        </ol>
+    </section>
+}

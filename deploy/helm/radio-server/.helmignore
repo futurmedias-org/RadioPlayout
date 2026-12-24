@@ -1,0 +1,13 @@
+# Fichiers exclus du paquet du chart (helm package).
+.DS_Store
+.git/
+.gitignore
+*.swp
+*.bak
+*.tmp
+*.orig
+*~
+.vscode/
+.idea/
+# Jeux de valeurs de vérification (helm lint / helm template, CI) : pas dans le paquet publié.
+ci/

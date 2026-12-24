@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <PropertyGroup>
+    <RootNamespace>Radio.Server.Api</RootNamespace>
+    <Description>API REST + WebSocket du serveur : authentification par jeton, roles, audit, versionnement du contrat, etat d'antenne, commandes, mediatheque et fichiers, programmation, evenements, encodeurs, voice tracks, rapports, sante ; administration web sous /admin (Razor Pages en rendu serveur, ADR-0044).</Description>
+    <!-- Razor Pages de l'administration web compilees dans l'assemblage (aucune compilation a l'execution, aucun wwwroot). -->
+    <AddRazorSupportForMvc>true</AddRazorSupportForMvc>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Radio.Server.Core\Radio.Server.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Radio.Server.Tests" />
+    <InternalsVisibleTo Include="Radio.Integration.Tests" />
+  </ItemGroup>
+
+  <!-- Feuille de style et polices de l'administration web : ressources incorporees, servies par le serveur sous /admin/assets/ (pas de CDN,
+       pas de fichiers a deployer a cote du binaire). Polices Inter et JetBrains Mono sous SIL OFL 1.1 (textes de licence servis avec elles). -->
+  <ItemGroup>
+    <EmbeddedResource Include="Admin\Assets\*.*" LogicalName="admin-assets/%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="QRCoder" Version="1.8.1" />
+  </ItemGroup>
+
+</Project>

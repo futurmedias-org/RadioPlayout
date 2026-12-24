@@ -1,0 +1,95 @@
+@page "/admin/alertes/webhook"
+@model AlerteModel
+@using Radio.Server.Data
+@{
+    var i = Model.Input;
+    var existing = Model.Existing;
+}
+@if (Model.TestResult is { } t)
+{
+    <div class="flash flash-@(t.Success ? "ok" : "error")" role="status">
+        @Ui.Icon(t.Success ? "circle-check" : "triangle-alert", 18)
+        <div>
+            <strong>@(t.Success ? "Test réussi" : "Test en échec")</strong> : @(t.Success ? "regardez le salon Discord." : t.Reason)
+            @if (t.ElapsedMs > 0) { <div class="small muted">@t.ElapsedMs ms</div> }
+        </div>
+    </div>
+}
+
+<section class="card">
+    <form method="post" asp-route-id="@Model.Id" autocomplete="off">
+        <div class="form-section">
+            <div class="form-section-head"><h2>Webhook</h2><p>Le salon Discord qui reçoit ces alertes.</p></div>
+            <div class="form">
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="name">Nom</label>
+                        <input id="name" name="Input.Name" type="text" value="@i.Name" maxlength="128" placeholder="Salon technique" required>
+                    </div>
+                    <div class="field">
+                        <span class="label">État</span>
+                        <label class="check"><input type="checkbox" name="Input.IsEnabled" value="true" checked="@i.IsEnabled"> <span>Webhook actif</span></label>
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="url">Adresse du webhook</label>
+                    <input id="url" name="Input.Url" type="password" value="" maxlength="512" spellcheck="false" autocomplete="new-password"
+                           placeholder="@(existing is null ? "https://discord.com/api/webhooks/…" : "inchangée")" required="@(existing is null || !existing.UrlValid)">
+                    <span class="hint">@(existing is null
+                        ? "Dans Discord : paramètres du salon, Intégrations, Webhooks, Copier l'URL. Seules les adresses https de Discord sont acceptées."
+                        : $"Enregistrée : {existing.MaskedUrl}. Jamais réaffichée : laissez vide pour la garder.")</span>
+                </div>
+            </div>
+        </div>
+        <div class="form-section">
+            <div class="form-section-head"><h2>Ce qu'il reçoit</h2><p>Stations, événements et gravité : un webhook pour les pannes, un autre pour le reste.</p></div>
+            <div class="form">
+                <partial name="_StationScope" model="@(new StationScopeView("Input.", i.Scope, i.Stations, Model.AllStations, "Stations concernées"))" />
+                <fieldset>
+                    <legend>Événements</legend>
+                    <div class="checks-col">
+                        @foreach (var e in AlertEvents.All)
+                        {
+                            <label class="check" title="@e.Help"><input type="checkbox" name="Input.Events" value="@e.Key" checked="@i.Events.Contains(e.Key)"> <span>@e.Label <span class="muted small">@AlertEvents.SeverityLabel(e.Severity)</span></span></label>
+                        }
+                    </div>
+                </fieldset>
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="severity">Gravité minimale</label>
+                        <select id="severity" name="Input.MinSeverity">
+                            @foreach (var s in new[] { AlertSeverity.Info, AlertSeverity.Warning, AlertSeverity.Critical })
+                            {
+                                <option value="@s" selected="@(i.MinSeverity == s)">@AlertEvents.SeverityLabel(s)</option>
+                            }
+                        </select>
+                        <span class="hint">Les événements moins graves ne sont pas envoyés, même cochés.</span>
+                    </div>
+                    <div class="field">
+                        <label for="group">Délai de regroupement (secondes)</label>
+                        <input id="group" name="Input.GroupSeconds" type="number" value="@i.GroupSeconds" min="@AlertWebhookService.MinGroupSeconds" max="@AlertWebhookService.MaxGroupSeconds" required>
+                        <span class="hint">Pour une même station et un même événement, au plus une annonce par délai ; le reste est résumé au message suivant. La fin d'un problème part dès qu'elle est stable.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card-foot sticky-actions">
+            <button type="submit" asp-page-handler="Save" asp-route-id="@Model.Id" class="btn btn-primary">Enregistrer</button>
+            <button type="submit" asp-page-handler="Test" asp-route-id="@Model.Id" class="btn" formnovalidate>@Ui.Icon("refresh-cw", 16) Envoyer un test</button>
+            <span class="hint">Le test envoie un message d'essai à l'adresse saisie (vide : celle enregistrée), sans rien enregistrer.</span>
+        </div>
+    </form>
+</section>
+
+@if (existing is not null)
+{
+    <section class="card card-danger">
+        <div class="card-head"><h2>Supprimer le webhook</h2></div>
+        <div class="card-body">
+            <form method="post" asp-page-handler="Delete" asp-route-id="@existing.Id" class="form">
+                <label class="check"><input type="checkbox" name="ConfirmDelete" value="true"> <span>Je confirme la suppression de « @existing.Name »</span></label>
+                <div class="form-actions"><button type="submit" class="btn btn-danger">@Ui.Icon("trash", 16) Supprimer</button></div>
+            </form>
+        </div>
+    </section>
+}

@@ -1,0 +1,620 @@
+<!--
+  Styles de l'ecran Programmation (lot 3), tous construits sur les jetons du systeme de design (Design/Tokens.axaml) : sous-navigation,
+  listes denses du LOG, cases de la grille et des passages, creneaux d'horloge, blocs de sequence, tableaux de regles, dialogue Générer.
+  Aucune couleur nouvelle : les teintes viennent des jetons (etats, natures d'elements) ou de la couleur choisie pour une horloge.
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:Radio.Client.Desktop.Controls"
+        xmlns:local="using:Radio.Client.Desktop.Views.Programming">
+
+  <!-- ================================================================ sous-navigation (onglets) -->
+  <Style Selector="Border.tabbar">
+    <Setter Property="Background" Value="{StaticResource Brush.Layer1}" />
+    <Setter Property="BorderBrush" Value="{StaticResource Brush.Hairline.Strong}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{StaticResource Radius.Md}" />
+    <Setter Property="Padding" Value="3" />
+  </Style>
+  <Style Selector="Button.progtab">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Foreground" Value="{StaticResource Brush.Text.Secondary}" />
+    <Setter Property="CornerRadius" Value="7" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="Padding" Value="12,0" />
+    <Setter Property="FontSize" Value="{StaticResource FontSize.Small}" />
+  </Style>
+  <Style Selector="Button.progtab:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource Brush.Layer3}" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Foreground" Value="{StaticResource Brush.Text.Primary}" />
+  </Style>
+  <Style Selector="Button.progtab.selected">
+    <Setter Property="Background" Value="{StaticResource Brush.Layer4}" />
+    <Setter Property="Foreground" Value="{StaticResource Brush.Text.Primary}" />
+  </Style>
+  <Style Selector="Button.progtab Border.tabmark">
+    <Setter Property="Height" Value="2" />
+    <Setter Property="CornerRadius" Value="1" />
+    <Setter Property="VerticalAlignment" Value="Bottom" />
+    <Setter Property="Margin" Value="0,0,0,-6" />
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="Button.progtab.selected Border.tabmark">
+    <Setter Property="Background" Value="{StaticResource Brush.Cue}" />
+  </Style>
+  <Style Selector="TextBlock.unsaveddot">
+    <Setter Property="Foreground" Value="{StaticResource Brush.Warning}" />
+    <Setter Property="FontSize" Value="10" />
+  </Style>
+  <!-- compte d'un onglet (VOICE TRACK : voix a enregistrer), ambre comme la puce « À ENREGISTRER » -->
+  <Style Selector="Border.tabcount">
+    <Setter Property="Background" Value="{StaticResource Brush.Warning.Fill}" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="MinWidth" Value="18" />
+    <Setter Property="Height" Value="16" />
+    <Setter Property="Padding" Value="5,0" />
+  </Style>
+  <Style Selector="Border.tabcount TextBlock">
+    <Setter Property="Foreground" Value="{StaticResource Brush.Warning.OnFill}" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.unsaved">
+    <Setter Property="Foreground" Value="{StaticResource Brush.Warning}" />
+    <Setter Property="FontSize" Value="{StaticResource FontSize.Small}" />
+  </Style>
+  <Style Selector="local|ProgrammingScreenView.compact TextBlock#UnsavedLabel"><Setter Property="MaxWidth" Value="180" /></Style>
+  <Style Selector="local|ProgrammingScreenView.compact Button TextBlock.kbd, local|ProgrammingScreenView.compact ToggleButton TextBlock.kbd"><Setter Property="IsVisible" Value="False" /></Style>
+  <Style Selector="local|ProgrammingScreenView.compact StackPanel#TitleBlock TextBlock.caption"><Setter Property="IsVisible" Value="False" /></Style>
+  <Style Selector="local|ProgrammingScreenView.compact Button.progtab"><Setter Property="Padding" Value="9,0" /></Style>
+  <Style Selector="local|ProgrammingScreenView.compact Button.progtab c|Icon"><Setter Property="IsVisible" Value="False" /></Style>
+
+  <!-- ================================================================ communs -->
+  <Style Selector="c|Pill.xs">
+    <Setter Property="Height" Value="18" />
+    <Setter Property="Padding" Value="5,0" />
+    <Setter Property="FontSize" Value="9" />
+  </Style>
+  <Style Selector="Border.hint">
+    <Setter Property="Background" Value="{StaticResource Brush.Warning.Soft}" />
+    <Setter Property="CornerRadius" Value="{StaticResource Radius.Sm}" />
+    <Setter Property="Padding" Value="10,7" />
+  </Style>
+  <Style Selector="Border.typechip">
+    <Setter Property="Height" Value="18" />
+    <Setter Property="Width" Value="38" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Background" Value="{StaticResource Brush.Layer3}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+  </Style>
+  <Style Selector="Border.kindchip">
+    <Setter Property="Height" Value="18" />
+    <Setter Property="MinWidth" Value="44" />
+    <Setter Property="Padding" Value="5,0" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Background" Value="{StaticResource Brush.Layer3}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Border.swatch">
+    <Setter Property="Width" Value="40" />
+    <Setter Property="Height" Value="22" />
+    <Setter Property="CornerRadius" Value="5" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.chevron">
+    <Setter Property="Width" Value="24" />
+    <Setter Property="Height" Value="24" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Foreground" Value="{StaticResource Brush.Text.Secondary}" />
+  </Style>
+  <Style Selector="Border.searchbox">
+    <Setter Property="Background" Value="{StaticResource Brush.Layer2}" />
+    <Setter Property="BorderBrush" Value="{StaticResource Brush.Hairline.Strong}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{StaticResource Radius.Md}" />
+    <Setter Property="Height" Value="36" />
+  </Style>
+  <Style Selector="Border.searchbox:focus-within"><Setter Property="BorderBrush" Value="{StaticResource Brush.Cue}" /></Style>
+  <Style Selector="Border.drawer">
+    <Setter Property="Background" Value="{StaticResource Brush.Layer2}" />
+    <Setter Property="BorderBrush" Value="{StaticResource Brush.Hairline.Strong}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{StaticResource Radius.Lg}" />
+    <Setter Property="BoxShadow" Value="{StaticResource Shadow.Popup}" />
+    <Setter Property="Margin" Value="0,0,0,0" />
+    <Setter Property="ClipToBounds" Value="True" />
+  </Style>
+  <Style Selector="Border.dialog">
+    <Setter Property="Background" Value="{StaticResource Brush.Layer2}" />
+    <Setter Property="BorderBrush" Value="{StaticResource Brush.Hairline.Strong}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{StaticResource Radius.Lg}" />
+    <Setter Property="BoxShadow" Value="{StaticResource Shadow.Popup}" />
+    <Setter Property="ClipToBounds" Value="True" />
+  </Style>
+  <Style Selector="Border.sunkenpane">
+    <Setter Property="Background" Value="{StaticResource Brush.Layer1}" />
+    <Setter Property="BorderBrush" Value="{StaticResource Brush.Hairline}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{StaticResource Radius.Md}" />
+  </Style>
+  <Style Selector="ProgressBar.thin">
+    <Setter Property="Height" Value="4" />
+    <Setter Property="MinHeight" Value="4" />
+    <Setter Property="CornerRadius" Value="2" />
+    <Setter Property="Background" Value="{StaticResource Brush.Layer4}" />
+    <Setter Property="Foreground" Value="{StaticResource Brush.Cue}" />
+  </Style>
+  <Style Selector="Expander.props, Expander.group">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="Padding" Value="12,8" />
+    <Setter Property="CornerRadius" Value="{StaticResource Radius.Md}" />
+  </Style>
+  <!-- en-tete d'un volet repliable : aligne a gauche (le style commun des boutons centre leur contenu) -->
+  <Style Selector="Expander /template/ ToggleButton">
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+  </Style>
+  <Style Selector="Button.segment.tight">
+    <Setter Property="Padding" Value="4,0" />
+  </Style>
+  <Style Selector="TextBox.mono">
+    <Setter Property="FontFamily" Value="{StaticResource Font.Mono}" />
+  </Style>
+  <Style Selector="ListBox.cards > ListBoxItem">
+    <Setter Property="CornerRadius" Value="{StaticResource Radius.Sm}" />
+    <Setter Property="Margin" Value="0,0,0,2" />
+  </Style>
+  <Style Selector="TextBlock.grouphead">
+    <Setter Property="Margin" Value="8,10,8,4" />
+  </Style>
+
+  <!-- ================================================================ LOG -->
+  <Style Selector="Border.daybox">
+    <Setter Property="Background" Value="{StaticResource Brush.Layer2}" />
+    <Setter Property="BorderBrush" Value="{StaticResource Brush.Hairline.Strong}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{StaticResource Radius.Sm}" />
+    <Setter Property="Padding" Value="12,0" />
+    <Setter Property="Height" Value="32" />
+    <Setter Property="MinWidth" Value="250" />
+  </Style>
+  <Style Selector="local|LogPage.compact Border.daybox"><Setter Property="MinWidth" Value="0" /></Style>
+  <Style Selector="local|LogPage.compact TextBlock#RegenerateKbd"><Setter Property="IsVisible" Value="False" /></Style>
+  <Style Selector="local|LogPage.compact TextBlock.audittext"><Setter Property="IsVisible" Value="False" /></Style>
+  <Style Selector="local|LogPage.compact TextBlock.hourclock"><Setter Property="MaxWidth" Value="170" /></Style>
+  <Style Selector="local|LogPage.compact TextBlock.source"><Setter Property="IsVisible" Value="False" /></Style>
+  <Style Selector="local|LogPage.compact StackPanel#LineActions TextBlock.kbd"><Setter Property="IsVisible" Value="False" /></Style>
+  <!-- « Ajouter… » : l'icone seule en 1280 (la ligne choisie garde sa place) ; l'infobulle dit le geste et Inser -->
+  <Style Selector="local|LogPage.compact TextBlock#AddMediaLabel"><Setter Property="IsVisible" Value="False" /></Style>
+  <Style Selector="ListBox.hourrail > ListBoxItem">
+    <Setter Property="CornerRadius" Value="{StaticResource Radius.Sm}" />
+  </Style>
+  <Style Selector="TextBlock.railclock">
+    <Setter Property="FontSize" Value="{StaticResource FontSize.Micro}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="LetterSpacing" Value="0.6" />
+    <Setter Property="Foreground" Value="{StaticResource Brush.Text.Muted}" />
+    <Setter Property="Margin" Value="8,8,8,0" />
+  </Style>
+  <Style Selector="TextBlock.delta"><Setter Property="Foreground" Value="{StaticResource Brush.Text.Muted}" /></Style>
+  <Style Selector="TextBlock.delta.warning, TextBlock.delta.over">
+    <Setter Property="Foreground" Value="{StaticResource Brush.Warning}" />
+    <Setter Property="FontWeight" Value="Bold" />
+  </Style>
+  <Style Selector="ListBox.daylist > ListBoxItem">
+    <Setter Property="Padding" Value="0" />
+  </Style>
+  <Style Selector="Border.hourhead">
+    <Setter Property="Background" Value="{StaticResource Brush.Layer2}" />
+    <Setter Property="BorderBrush" Value="{StaticResource Brush.Hairline}" />
+    <Setter Property="BorderThickness" Value="0,1,0,1" />
+  </Style>
+  <Style Selector="Border.hourhead.current">
+    <Setter Property="BorderBrush" Value="{StaticResource Brush.Selection.Border}" />
+    <Setter Property="Background" Value="{StaticResource Brush.Layer3}" />
+  </Style>
+  <Style Selector="ListBox.daylist > ListBoxItem:selected Border.hourhead">
+    <Setter Property="Background" Value="{StaticResource Brush.Selection}" />
+  </Style>
+  <Style Selector="Grid.logline.past"><Setter Property="Opacity" Value="0.5" /></Style>
+  <!-- plusieurs lignes choisies : fond de selection et coche ecrite a gauche (jamais la couleur seule) -->
+  <Style Selector="Grid.logline"><Setter Property="Background" Value="Transparent" /></Style>
+  <Style Selector="Grid.logline.marked"><Setter Property="Background" Value="{StaticResource Brush.Selection}" /></Style>
+  <Style Selector="Border.screenstripe">
+    <Setter Property="Width" Value="3" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="Margin" Value="22,0,0,0" />
+    <Setter Property="Background" Value="{StaticResource Brush.Type.Ad}" />
+    <Setter Property="Opacity" Value="0.7" />
+  </Style>
+  <Style Selector="Border.timing">
+    <Setter Property="Width" Value="16" />
+    <Setter Property="Height" Value="16" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Background" Value="{StaticResource Brush.Warning.Soft}" />
+    <Setter Property="TextElement.Foreground" Value="{StaticResource Brush.Warning}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+  </Style>
+  <Style Selector="Border.overlaybadge">
+    <Setter Property="Background" Value="{StaticResource Brush.Mode.Assist.Soft}" />
+    <Setter Property="BorderBrush" Value="#59A98BFF" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{StaticResource Radius.Sm}" />
+    <Setter Property="TextElement.Foreground" Value="{StaticResource Brush.Mode.Assist}" />
+    <Setter Property="Padding" Value="8,2" />
+    <Setter Property="Margin" Value="176,0,0,6" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+  </Style>
+  <Style Selector="Border.conflict">
+    <Setter Property="Background" Value="{StaticResource Brush.Layer2}" />
+    <Setter Property="BorderThickness" Value="3,1,1,1" />
+    <Setter Property="CornerRadius" Value="{StaticResource Radius.Sm}" />
+    <Setter Property="Padding" Value="10,8" />
+  </Style>
+  <Style Selector="Border.conflict:pointerover"><Setter Property="Background" Value="{StaticResource Brush.Layer3}" /></Style>
+  <Style Selector="Border.target">
+    <Setter Property="Background" Value="{StaticResource Brush.Cue.Soft}" />
+    <Setter Property="CornerRadius" Value="{StaticResource Radius.Sm}" />
+    <Setter Property="Padding" Value="10,7" />
+    <Setter Property="TextElement.Foreground" Value="{StaticResource Brush.Cue}" />
+  </Style>
+  <Style Selector="Border.helprow">
+    <Setter Property="Background" Value="{StaticResource Brush.Layer1}" />
+    <Setter Property="BorderBrush" Value="{StaticResource Brush.Hairline}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{StaticResource Radius.Sm}" />
+    <Setter Property="Padding" Value="12,9" />
+  </Style>
+  <Style Selector="Border.helprow.focused">
+    <Setter Property="BorderBrush" Value="{StaticResource Brush.Cue}" />
+    <Setter Property="Background" Value="{StaticResource Brush.Cue.Soft}" />
+  </Style>
+  <Style Selector="Grid.missing TextBlock"><Setter Property="Foreground" Value="{StaticResource Brush.Error}" /></Style>
+
+  <!-- ================================================================ GRILLE -->
+  <Style Selector="Border.paintbar">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{StaticResource Radius.Sm}" />
+    <Setter Property="Padding" Value="10,0" />
+    <Setter Property="Height" Value="28" />
+  </Style>
+  <Style Selector="Border.paintbar.active">
+    <Setter Property="Background" Value="{StaticResource Brush.Cue.Soft}" />
+    <Setter Property="BorderBrush" Value="{StaticResource Brush.Cue}" />
+    <Setter Property="TextElement.Foreground" Value="{StaticResource Brush.Cue}" />
+  </Style>
+  <Style Selector="Border.paintbar.active TextBlock"><Setter Property="Foreground" Value="{StaticResource Brush.Cue}" /></Style>
+  <Style Selector="ToggleButton.paint:checked /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource Brush.Cue.Fill}" />
+    <Setter Property="Foreground" Value="{StaticResource Brush.Cue.OnFill}" />
+    <Setter Property="BorderBrush" Value="{StaticResource Brush.Cue}" />
+  </Style>
+  <Style Selector="Button.dayhead, Button.hourhead, Button.colhead">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="VerticalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Margin" Value="1" />
+  </Style>
+  <Style Selector="Button.dayhead">
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="FontSize" Value="{StaticResource FontSize.Caption}" />
+    <Setter Property="Foreground" Value="{StaticResource Brush.Text.Secondary}" />
+  </Style>
+  <Style Selector="Button.hourhead">
+    <Setter Property="FontFamily" Value="{StaticResource Font.Mono}" />
+    <Setter Property="FontSize" Value="{StaticResource FontSize.Caption}" />
+    <Setter Property="FontWeight" Value="Normal" />
+    <Setter Property="Foreground" Value="{StaticResource Brush.Text.Muted}" />
+    <Setter Property="HorizontalContentAlignment" Value="Right" />
+    <Setter Property="Padding" Value="0,0,8,0" />
+  </Style>
+  <Style Selector="Button.colhead">
+    <Setter Property="FontSize" Value="{StaticResource FontSize.Micro}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{StaticResource Brush.Text.Muted}" />
+    <Setter Property="Background" Value="{StaticResource Brush.Layer2}" />
+  </Style>
+  <Style Selector="Border.cell">
+    <Setter Property="Margin" Value="1" />
+    <Setter Property="CornerRadius" Value="3" />
+    <Setter Property="BorderThickness" Value="2" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="Border.cell.empty">
+    <Setter Property="BorderBrush" Value="{StaticResource Brush.Hairline.Strong}" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+  <Style Selector="Border.cell.inherited"><Setter Property="Opacity" Value="0.5" /></Style>
+  <Style Selector="Border.cell.cursor">
+    <Setter Property="BorderBrush" Value="{StaticResource Brush.Text.Primary}" />
+  </Style>
+  <Style Selector="Border.cell.selected">
+    <Setter Property="BorderBrush" Value="{StaticResource Brush.Focus}" />
+    <Setter Property="BorderThickness" Value="2" />
+  </Style>
+  <Style Selector="Border.cell.selected.cursor">
+    <Setter Property="BorderBrush" Value="{StaticResource Brush.Text.Primary}" />
+  </Style>
+  <Style Selector="TextBlock.cellcode">
+    <Setter Property="FontSize" Value="{StaticResource FontSize.Caption}" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="LetterSpacing" Value="0.4" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Border.cell.empty TextBlock.cellcode"><Setter Property="Foreground" Value="{StaticResource Brush.Text.Disabled}" /></Style>
+  <Style Selector="TextBlock.cellseq">
+    <Setter Property="FontSize" Value="9" />
+    <Setter Property="Opacity" Value="0.85" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="TextBlock.celldirty">
+    <Setter Property="FontSize" Value="8" />
+    <Setter Property="Margin" Value="0,0,3,0" />
+  </Style>
+  <Style Selector="local|GridPage.compact TextBlock.cellseq"><Setter Property="IsVisible" Value="False" /></Style>
+  <Style Selector="Button.legend">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="Padding" Value="6,4" />
+    <Setter Property="FontWeight" Value="Normal" />
+  </Style>
+  <Style Selector="Button.legend.brush">
+    <Setter Property="Background" Value="{StaticResource Brush.Cue.Soft}" />
+    <Setter Property="BorderBrush" Value="{StaticResource Brush.Cue}" />
+  </Style>
+  <Style Selector="Button.issue, Button.pick">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="Padding" Value="10,7" />
+    <Setter Property="FontWeight" Value="Normal" />
+    <Setter Property="Background" Value="{StaticResource Brush.Layer2}" />
+  </Style>
+  <Style Selector="Button.pick">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Padding" Value="6,3" />
+  </Style>
+  <!-- resultats de la recherche d'element (creneau fixe, cas d'une condition) : le resultat actif, celui qu'Entree prend, porte un
+       filet a gauche de la couleur de selection (au moins 3:1 sur le fond), le fond de selection seul ne se voyait presque pas sur la carte -->
+  <Style Selector="ListBox.itemresults > ListBoxItem">
+    <Setter Property="BorderThickness" Value="3,0,0,0" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+  </Style>
+  <Style Selector="ListBox.itemresults > ListBoxItem:selected">
+    <Setter Property="BorderBrush" Value="{StaticResource Brush.Cue}" />
+  </Style>
+  <Style Selector="Border.exception">
+    <Setter Property="Background" Value="{StaticResource Brush.Layer2}" />
+    <Setter Property="CornerRadius" Value="{StaticResource Radius.Sm}" />
+    <Setter Property="Padding" Value="10,6" />
+  </Style>
+
+  <!-- ================================================================ HORLOGES -->
+  <Style Selector="local|ClocksPage.compact TextBlock#DragHint"><Setter Property="IsVisible" Value="False" /></Style>
+  <Style Selector="Button.colordot">
+    <Setter Property="Width" Value="20" />
+    <Setter Property="Height" Value="20" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="BorderBrush" Value="{StaticResource Brush.Hairline.Strong}" />
+  </Style>
+  <Style Selector="RadioButton.segment">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{StaticResource Brush.Text.Secondary}" />
+    <Setter Property="CornerRadius" Value="7" />
+    <Setter Property="MinHeight" Value="28" />
+    <Setter Property="Padding" Value="8,0" />
+    <Setter Property="FontSize" Value="{StaticResource FontSize.Small}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}" Padding="{TemplateBinding Padding}" MinHeight="{TemplateBinding MinHeight}">
+          <ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="RadioButton.segment:pointerover"><Setter Property="Background" Value="{StaticResource Brush.Layer3}" /></Style>
+  <Style Selector="RadioButton.segment:checked">
+    <Setter Property="Background" Value="{StaticResource Brush.Cue.Fill}" />
+    <Setter Property="Foreground" Value="{StaticResource Brush.Cue.OnFill}" />
+  </Style>
+
+  <!-- creneau Condition (contrat 1.30) : cartes des cas, jours en bascules, cas retenu par l'apercu souligne de la couleur de selection -->
+  <Style Selector="Border.branch.previewed">
+    <Setter Property="BorderBrush" Value="{StaticResource Brush.Cue}" />
+  </Style>
+  <Style Selector="ToggleButton.day">
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="Margin" Value="1,0" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="ToggleButton.day:checked /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.day:checked:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource Brush.Cue.Fill}" />
+    <Setter Property="Foreground" Value="{StaticResource Brush.Cue.OnFill}" />
+    <Setter Property="BorderBrush" Value="{StaticResource Brush.Cue}" />
+  </Style>
+  <Style Selector="Button.branchtool">
+    <Setter Property="Width" Value="24" />
+    <Setter Property="Height" Value="24" />
+    <Setter Property="MinHeight" Value="0" />
+  </Style>
+
+  <!-- choix d'une categorie dans le volet d'un creneau : un bouton qui dit la categorie, l'arbre deplie dessous -->
+  <Style Selector="Button.catchoice">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="Padding" Value="10,6" />
+    <Setter Property="FontWeight" Value="Normal" />
+  </Style>
+  <Style Selector="Border.catpicker">
+    <Setter Property="Background" Value="{StaticResource Brush.Layer1}" />
+    <Setter Property="BorderBrush" Value="{StaticResource Brush.Hairline.Strong}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{StaticResource Radius.Md}" />
+    <Setter Property="Padding" Value="8" />
+    <Setter Property="Height" Value="340" />
+  </Style>
+
+  <!-- ================================================================ SÉQUENCES -->
+  <Style Selector="Button.addblock">
+    <Setter Property="Width" Value="150" />
+    <Setter Property="VerticalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="{StaticResource Brush.Hairline.Strong}" />
+    <Setter Property="CornerRadius" Value="{StaticResource Radius.Lg}" />
+    <Setter Property="Foreground" Value="{StaticResource Brush.Text.Secondary}" />
+  </Style>
+  <Style Selector="Button.tiny">
+    <Setter Property="Width" Value="24" />
+    <Setter Property="Height" Value="24" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="Padding" Value="0" />
+  </Style>
+  <Style Selector="ListBox.blockslots > ListBoxItem">
+    <Setter Property="CornerRadius" Value="{StaticResource Radius.Sm}" />
+    <Setter Property="Margin" Value="0,0,0,2" />
+    <Setter Property="Background" Value="{StaticResource Brush.Layer2}" />
+  </Style>
+  <!-- « Ajouter une catégorie… » d'un bloc : bouton discret sur toute la largeur, il ouvre la fenetre d'ajout -->
+  <Style Selector="Button.addslot">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="{StaticResource Brush.Hairline.Strong}" />
+    <Setter Property="Foreground" Value="{StaticResource Brush.Text.Secondary}" />
+    <Setter Property="CornerRadius" Value="{StaticResource Radius.Sm}" />
+    <Setter Property="MinHeight" Value="30" />
+  </Style>
+  <!-- glisser une categorie (volet ou bloc) : le bloc vise est souligne de la couleur de selection, le trait dit la place exacte -->
+  <Style Selector="Border.block.droptarget">
+    <Setter Property="BorderBrush" Value="{StaticResource Brush.Cue}" />
+  </Style>
+  <Style Selector="Button.addblock.droptarget">
+    <Setter Property="BorderBrush" Value="{StaticResource Brush.Cue}" />
+    <Setter Property="Background" Value="{StaticResource Brush.Cue.Soft}" />
+    <Setter Property="Foreground" Value="{StaticResource Brush.Cue}" />
+  </Style>
+  <Style Selector="Border.dragghost">
+    <Setter Property="Background" Value="{StaticResource Brush.Layer3}" />
+    <Setter Property="BorderBrush" Value="{StaticResource Brush.Cue}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{StaticResource Radius.Sm}" />
+    <Setter Property="Padding" Value="9,4" />
+    <Setter Property="BoxShadow" Value="{StaticResource Shadow.Popup}" />
+  </Style>
+  <Style Selector="ListBox.blockslots > ListBoxItem.dragsource"><Setter Property="Opacity" Value="0.45" /></Style>
+  <Style Selector="ListBox.blockslots Border.grip"><Setter Property="Cursor" Value="SizeAll" /></Style>
+  <Style Selector="ListBox.blockslots > ListBoxItem StackPanel.slotactions"><Setter Property="Opacity" Value="0.35" /></Style>
+  <Style Selector="ListBox.blockslots > ListBoxItem:pointerover StackPanel.slotactions, ListBox.blockslots > ListBoxItem:selected StackPanel.slotactions"><Setter Property="Opacity" Value="1" /></Style>
+
+  <!-- ================================================================ RÈGLES -->
+  <!-- nombres : champ net a chiffres fixes ; ↑ ↓ et la molette font varier la valeur (pas de boutons qui mangent la place) -->
+  <Style Selector="NumericUpDown">
+    <Setter Property="ShowButtonSpinner" Value="False" />
+    <Setter Property="FontFamily" Value="{StaticResource Font.Mono}" />
+    <Setter Property="HorizontalContentAlignment" Value="Right" />
+    <Setter Property="MinHeight" Value="32" />
+  </Style>
+  <Style Selector="Grid.form > TextBlock">
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Margin" Value="0,0,10,8" />
+  </Style>
+  <Style Selector="Grid.form > NumericUpDown, Grid.form > ToggleSwitch">
+    <Setter Property="Margin" Value="0,0,0,8" />
+  </Style>
+  <Style Selector="Grid.form > TextBlock.unit">
+    <Setter Property="Foreground" Value="{StaticResource Brush.Text.Muted}" />
+    <Setter Property="FontSize" Value="{StaticResource FontSize.Small}" />
+    <Setter Property="Margin" Value="8,0,0,8" />
+  </Style>
+  <Style Selector="Grid.tablehead > TextBlock">
+    <Setter Property="FontSize" Value="{StaticResource FontSize.Micro}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{StaticResource Brush.Text.Muted}" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Grid.tablehead > TextBlock:nth-child(1)"><Setter Property="HorizontalAlignment" Value="Left" /></Style>
+  <Style Selector="Border.overriderow">
+    <Setter Property="CornerRadius" Value="{StaticResource Radius.Sm}" />
+    <Setter Property="Margin" Value="0,1" />
+  </Style>
+  <Style Selector="Border.overriderow.has"><Setter Property="Background" Value="{StaticResource Brush.Cue.Soft}" /></Style>
+  <Style Selector="TextBox.cellbox">
+    <Setter Property="MinHeight" Value="28" />
+    <Setter Property="Padding" Value="6,4" />
+    <Setter Property="Margin" Value="3,0" />
+    <Setter Property="FontFamily" Value="{StaticResource Font.Mono}" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+
+  <!-- ================================================================ CAMPAGNES -->
+  <Style Selector="local|ProgrammingScreenView.compact TextBlock.bookinghint"><Setter Property="IsVisible" Value="False" /></Style>
+  <Style Selector="Border.dayband">
+    <Setter Property="Background" Value="{StaticResource Brush.Layer2}" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Margin" Value="1,0" />
+    <Setter Property="TextElement.Foreground" Value="{StaticResource Brush.Text.Secondary}" />
+  </Style>
+  <Style Selector="Border.bcell">
+    <Setter Property="Margin" Value="1" />
+    <Setter Property="CornerRadius" Value="3" />
+    <Setter Property="Background" Value="{StaticResource Brush.Layer2}" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="Border.bcell:pointerover"><Setter Property="BorderBrush" Value="{StaticResource Brush.Hairline.Strong}" /></Style>
+  <Style Selector="Border.bcell.booked">
+    <Setter Property="Background" Value="{StaticResource Brush.Cue.Fill}" />
+  </Style>
+  <Style Selector="Border.bcell.overfull">
+    <Setter Property="BorderBrush" Value="{StaticResource Brush.Warning}" />
+    <Setter Property="BorderThickness" Value="2" />
+  </Style>
+  <Style Selector="TextBlock.bcount">
+    <Setter Property="FontSize" Value="{StaticResource FontSize.Caption}" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="Foreground" Value="{StaticResource Brush.Cue.OnFill}" />
+  </Style>
+  <Style Selector="TextBlock.bothers">
+    <Setter Property="FontSize" Value="9" />
+    <Setter Property="FontFamily" Value="{StaticResource Font.Mono}" />
+    <Setter Property="Foreground" Value="{StaticResource Brush.Text.Muted}" />
+    <Setter Property="Margin" Value="0,0,3,0" />
+  </Style>
+  <Style Selector="Border.bcell.booked TextBlock.bothers"><Setter Property="Foreground" Value="#CCFFFFFF" /></Style>
+  <Style Selector="TextBlock.bfull">
+    <Setter Property="FontSize" Value="10" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="Foreground" Value="{StaticResource Brush.Warning}" />
+    <Setter Property="Margin" Value="3,0,0,0" />
+  </Style>
+</Styles>

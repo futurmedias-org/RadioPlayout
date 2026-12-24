@@ -1,0 +1,158 @@
+<!-- Styles communs a la coquille et aux fenetres detachees : rappel de l'antenne, bandeaux, dialogue et palette. -->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:Radio.Client.Desktop.Controls">
+  <Style Selector="Border.onairstrip">
+    <Setter Property="Background" Value="#FF1A1416" />
+    <Setter Property="BorderBrush" Value="#73FF4A4A" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{StaticResource Radius.Sm}" />
+    <Setter Property="Padding" Value="8,0,10,0" />
+    <Setter Property="Height" Value="30" />
+  </Style>
+  <Style Selector="Border.toast">
+    <Setter Property="Background" Value="{StaticResource Brush.Layer3}" />
+    <Setter Property="BorderBrush" Value="{StaticResource Brush.Hairline.Strong}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{StaticResource Radius.Md}" />
+    <Setter Property="BoxShadow" Value="{StaticResource Shadow.Popup}" />
+    <Setter Property="Padding" Value="10,0,0,0" />
+    <Setter Property="ClipToBounds" Value="True" />
+  </Style>
+  <Style Selector="Border.overlay">
+    <Setter Property="Background" Value="{StaticResource Brush.Layer2}" />
+    <Setter Property="BorderBrush" Value="{StaticResource Brush.Hairline.Strong}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{StaticResource Radius.Lg}" />
+    <Setter Property="BoxShadow" Value="{StaticResource Shadow.Popup}" />
+    <Setter Property="ClipToBounds" Value="True" />
+  </Style>
+  <Style Selector="Border.dialogicon c|Icon">
+    <Setter Property="Foreground" Value="{StaticResource Brush.Warning}" />
+  </Style>
+  <Style Selector="Border.dialogicon.destructive">
+    <Setter Property="Background" Value="{StaticResource Brush.Error.Soft}" />
+  </Style>
+  <Style Selector="Border.dialogicon.destructive c|Icon">
+    <Setter Property="Foreground" Value="{StaticResource Brush.Error}" />
+  </Style>
+  <!-- session expiree : une ligne en haut de l'ecran courant, sans recouvrir l'antenne -->
+  <Style Selector="Border.sessionbanner">
+    <Setter Property="Background" Value="{StaticResource Brush.Warning.Soft}" />
+    <Setter Property="BorderBrush" Value="{StaticResource Brush.Hairline.Strong}" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+    <Setter Property="Padding" Value="14,5" />
+  </Style>
+  <!-- ================================================================ barre de titre (ADR-0022, complement du 2026-11-07)
+       Classes propres a la barre (titletrack, stationchip, titleseg, titletool, Pill.title) : jamais « segment », la classe des controles segmentes de l'application
+       (AUTO / ASSIST / LIVE de l'antenne, SOLO / MIX) qu'un style d'ici ecraserait (fond sombre sous un texte sombre). Tout tient sur 30 px de haut. -->
+  <!-- piste creusee : stations du compte, mode du poste ; le choix courant ressort en relief -->
+  <Style Selector="Border.titletrack">
+    <Setter Property="Background" Value="{StaticResource Brush.Bg}" />
+    <Setter Property="BorderBrush" Value="{StaticResource Brush.Hairline.Strong}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Padding" Value="2" />
+    <Setter Property="Height" Value="30" />
+  </Style>
+  <Style Selector="Button.stationchip, Button.titleseg">
+    <Setter Property="Height" Value="24" />
+    <Setter Property="MinHeight" Value="24" />
+    <Setter Property="Padding" Value="8,0" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="FontSize" Value="{StaticResource FontSize.Small}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Foreground" Value="{StaticResource Brush.Text.Secondary}" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource Brush.Layer3}" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="Foreground" Value="{StaticResource Brush.Text.Primary}" />
+    </Style>
+  </Style>
+  <Style Selector="Button.stationchip.current, Button.titleseg.current">
+    <Setter Property="Background" Value="{StaticResource Brush.Layer4}" />
+    <Setter Property="BorderBrush" Value="{StaticResource Brush.Info.Line}" />
+    <Setter Property="Foreground" Value="{StaticResource Brush.Text.Primary}" />
+    <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource Brush.Layer5}" />
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Info.Line}" />
+      <Setter Property="Foreground" Value="{StaticResource Brush.Text.Primary}" />
+    </Style>
+  </Style>
+  <Style Selector="Button.stationchip.more">
+    <Setter Property="Padding" Value="8,0" />
+  </Style>
+  <!-- la station glissee reste a sa place, attenuee, jusqu'au depot -->
+  <Style Selector="Button.stationchip.dragging">
+    <Setter Property="Opacity" Value="0.55" />
+  </Style>
+  <Style Selector="TextBlock.stationcode">
+    <Setter Property="MaxWidth" Value="104" />
+    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="LetterSpacing" Value="0.3" />
+  </Style>
+  <!-- point d'etat d'une station : vert a l'antenne, bleu demarrage ou arret, ambre arretee / pause / rien a l'antenne / liaison perdue, rose erreur ou silence,
+       gris inconnu ; un anneau quand l'antenne ne tourne pas. Jamais seul : l'infobulle et le nom accessible ecrivent l'etat. -->
+  <Style Selector="Border.stationdot">
+    <Setter Property="Width" Value="8" />
+    <Setter Property="Height" Value="8" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Background" Value="{StaticResource Brush.Text.Muted}" />
+    <Setter Property="BorderBrush" Value="{StaticResource Brush.Text.Muted}" />
+  </Style>
+  <Style Selector="Border.stationdot.ok"><Setter Property="Background" Value="{StaticResource Brush.Ready}" /><Setter Property="BorderBrush" Value="{StaticResource Brush.Ready}" /></Style>
+  <Style Selector="Border.stationdot.info"><Setter Property="Background" Value="{StaticResource Brush.Info}" /><Setter Property="BorderBrush" Value="{StaticResource Brush.Info}" /></Style>
+  <Style Selector="Border.stationdot.warning"><Setter Property="Background" Value="{StaticResource Brush.Warning}" /><Setter Property="BorderBrush" Value="{StaticResource Brush.Warning}" /></Style>
+  <Style Selector="Border.stationdot.error"><Setter Property="Background" Value="{StaticResource Brush.Error}" /><Setter Property="BorderBrush" Value="{StaticResource Brush.Error}" /></Style>
+  <Style Selector="Border.stationdot.unknown"><Setter Property="Background" Value="{StaticResource Brush.Text.Muted}" /><Setter Property="BorderBrush" Value="{StaticResource Brush.Text.Muted}" /></Style>
+  <Style Selector="Border.stationdot.hollow"><Setter Property="Background" Value="Transparent" /><Setter Property="BorderThickness" Value="1.5" /></Style>
+  <!-- liste des stations derriere « +N » -->
+  <Style Selector="Button.stationrow">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="Height" Value="32" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="Padding" Value="10,0" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="FontWeight" Value="Normal" />
+    <Setter Property="FontSize" Value="{StaticResource FontSize.Small}" />
+    <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource Brush.Layer3}" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+  </Style>
+  <Style Selector="TextBlock.stationstate">
+    <Setter Property="FontSize" Value="{StaticResource FontSize.Micro}" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="LetterSpacing" Value="0.6" />
+    <Setter Property="Foreground" Value="{StaticResource Brush.Text.Secondary}" />
+  </Style>
+  <!-- outils de la barre (Détacher, palette, Se déconnecter) : meme hauteur que les pistes -->
+  <Style Selector="Button.titletool">
+    <Setter Property="Height" Value="30" />
+    <Setter Property="MinHeight" Value="30" />
+    <Setter Property="Padding" Value="9,0" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Background" Value="{StaticResource Brush.Layer2}" />
+    <Setter Property="BorderBrush" Value="{StaticResource Brush.Hairline.Strong}" />
+    <Setter Property="Foreground" Value="{StaticResource Brush.Text.Secondary}" />
+  </Style>
+  <Style Selector="c|Pill.title">
+    <Setter Property="Height" Value="30" />
+    <Setter Property="CornerRadius" Value="8" />
+  </Style>
+  <!-- liaison en icone seule : un etat, pas un bouton (ni fond ni bord) ; l'espace laisse par le texte vide est rendu a droite -->
+  <Style Selector="c|Pill.icononly">
+    <Setter Property="Padding" Value="7,0,2,0" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+  </Style>
+</Styles>

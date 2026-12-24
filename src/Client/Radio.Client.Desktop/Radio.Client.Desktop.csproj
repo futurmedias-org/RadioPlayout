@@ -1,0 +1,62 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <!-- net8.0 : portable (Windows x64, macOS Apple Silicon). Audio natif par miniaudio (Radio.Client.NativeAudio : WASAPI sous Windows,
+         Core Audio sous macOS) ; ASIO seul passe encore par NAudio, sous Windows (Platform/PlatformAudio.cs, Composition/AudioHost.cs). -->
+    <TargetFramework>net8.0</TargetFramework>
+    <RuntimeIdentifiers>win-x64;osx-arm64</RuntimeIdentifiers>
+    <!-- Native AOT et decoupage des la premiere ligne (aucun IL a decompiler en publication) : analyseurs actifs, zero avertissement. -->
+    <IsAotCompatible>true</IsAotCompatible>
+    <RootNamespace>Radio.Client.Desktop</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>RadioPlayout.ico</ApplicationIcon>
+    <!-- Liaisons compilees partout (x:DataType obligatoire) : une faute de nom casse la compilation, pas l'antenne. -->
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <Description>Poste d'antenne 2026 : client Avalonia 11, systeme de design « Studio sombre pro » (docs/ux/design-system.md, docs/ux/poste-avalonia.md).</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.3.22" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.3.22" />
+    <!-- Grille de la mediatheque (MIT ; la serie 11.3 de la grille s arrete a 11.3.13, compatible avec Avalonia 11.3.22). -->
+    <PackageReference Include="Avalonia.Controls.DataGrid" Version="11.3.13" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.22" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.3.2" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="8.0.1" />
+    <!-- Installateur et mise a jour (ADR-0037) ; l'outil vpk de la CI suit cette version (tools/pack-installer.sh). -->
+    <PackageReference Include="Velopack" Version="1.2.158" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Radio.Client.Presentation\Radio.Client.Presentation.csproj" />
+    <ProjectReference Include="..\Radio.Client.NativeAudio\Radio.Client.NativeAudio.csproj" />
+    <!-- ASIO et decodeur de secours sous Windows (NAudio). -->
+    <ProjectReference Include="..\Radio.Client.Audio\Radio.Client.Audio.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="Design\Fonts\*.ttf" />
+    <AvaloniaResource Include="Assets\**" />
+    <None Include="Design\Fonts\OFL-*.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Design\Icons\LICENSE-Lucide.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Radio.Client.Desktop.Tests" />
+  </ItemGroup>
+
+  <!--
+    Bibliotheque audio native (Radio.Client.NativeAudio) : le projet reference copie les trois binaires (radioaudio.dll,
+    libradioaudio.dylib, libradioaudio.so ; noms distincts, construction portable). Publie pour un RID, l'executable n'emporte que celle
+    de son systeme.
+  -->
+  <Target Name="KeepOnlyThisSystemRadioAudio" AfterTargets="ComputeResolvedFilesToPublishList" Condition="'$(RuntimeIdentifier)' != ''">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(Filename)%(Extension)' == 'radioaudio.dll' and !$(RuntimeIdentifier.StartsWith('win'))" />
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(Filename)%(Extension)' == 'libradioaudio.dylib' and !$(RuntimeIdentifier.StartsWith('osx'))" />
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(Filename)%(Extension)' == 'libradioaudio.so' and !$(RuntimeIdentifier.StartsWith('linux'))" />
+    </ItemGroup>
+  </Target>
+
+</Project>

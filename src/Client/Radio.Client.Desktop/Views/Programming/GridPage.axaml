@@ -1,0 +1,258 @@
+<!--
+  Programmation › GRILLE : la semaine en 7 × 24 cases (horloge ecrite en code sur sa couleur, sequence quand elle differe de l'habituelle,
+  case heritee de « toutes les semaines » en filigrane, case modifiee marquee « ● »), clic / Ctrl+clic / Maj+clic / glisser pour choisir,
+  pinceau (Ctrl+B), fleches au clavier ; volet de droite : pinceau (horloges de la liste, sequence), verification de la grille, exceptions
+  datees. Toute decision est dans GridPageViewModel et GridEditorViewModel.
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Radio.Client.Presentation.ViewModels"
+             xmlns:prog="using:Radio.Client.Presentation.Programming"
+             xmlns:contracts="using:Radio.Contracts"
+             xmlns:c="using:Radio.Client.Desktop.Controls"
+             xmlns:local="using:Radio.Client.Desktop.Views.Programming"
+             x:Class="Radio.Client.Desktop.Views.Programming.GridPage"
+             x:DataType="prog:GridPageViewModel">
+  <Grid RowDefinitions="Auto,*,Auto">
+
+    <!-- ============================================================ barre de la grille -->
+    <Grid ColumnDefinitions="Auto,Auto,*,Auto" Margin="0,0,0,10">
+      <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+        <ComboBox ItemsSource="{Binding Grid.Lists}" SelectedItem="{Binding Grid.SelectedList}" IsVisible="{Binding Grid.ShowsListChoice}" MinWidth="170"
+                  ToolTip.Tip="Grille affichée : la liste principale, ou celle d'un écran pub">
+          <ComboBox.ItemTemplate><DataTemplate x:DataType="contracts:LogListDto"><TextBlock Text="{Binding Name}" /></DataTemplate></ComboBox.ItemTemplate>
+        </ComboBox>
+        <ComboBox ItemsSource="{Binding Grid.Rotations}" SelectedItem="{Binding Grid.SelectedRotation}" MinWidth="190" Name="RotationBox"
+                  ToolTip.Tip="Rotation affichée : « toutes les semaines », ou une semaine sur deux, trois, quatre (la couche « toutes les semaines » reste visible en filigrane)">
+          <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:RotationChoice"><TextBlock Text="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate>
+        </ComboBox>
+      </StackPanel>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Margin="10,0,0,0">
+        <ToggleButton Classes="paint" IsChecked="{Binding Grid.IsPaintMode}" ToolTip.Tip="{c:Key &quot;Pinceau : un clic ou un glisser pose l'horloge et la séquence choisies (Ctrl+B ; Échap pour arrêter)&quot;}" Name="PaintToggle">
+          <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Key="Icon.zap" Width="13" Height="13" /><TextBlock Text="Pinceau" /><TextBlock Classes="kbd" Text="{c:Key Ctrl+B}" /></StackPanel>
+        </ToggleButton>
+        <Button Command="{Binding Grid.CopyCursorDayCommand}" ToolTip.Tip="{c:Key 'Copier la journée de la case courante, toutes rotations (Ctrl+C)'}">
+          <StackPanel Orientation="Horizontal" Spacing="6"><TextBlock Text="Copier le jour" /><TextBlock Classes="kbd" Text="{c:Key Ctrl+C}" /></StackPanel>
+        </Button>
+        <Button Command="{Binding Grid.PasteCursorDayCommand}" ToolTip.Tip="{c:Key 'Coller la journée copiée sur le jour de la case courante (Ctrl+V)'}" ToolTip.ShowOnDisabled="True">
+          <StackPanel Orientation="Horizontal" Spacing="6"><TextBlock Text="Coller" /><TextBlock Classes="kbd" Text="{c:Key Ctrl+V}" /></StackPanel>
+        </Button>
+      </StackPanel>
+      <TextBlock Grid.Column="2" Classes="small" Text="{Binding Grid.CoverageText}" VerticalAlignment="Center" Margin="14,0,10,0" Name="Coverage" ToolTip.Tip="{Binding Grid.CoverageText}" />
+      <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+        <c:Pill Tone="warning" Text="{Binding Grid.DirtyText}" IconKey="Icon.circle-dot" IsVisible="{Binding Grid.IsDirty}" Name="DirtyPill" />
+        <Button Command="{Binding Grid.RevertCommand}" ToolTip.Tip="Abandonner les cases modifiées : elles reprennent leur valeur enregistrée">
+          <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Key="Icon.undo-2" Width="13" Height="13" /><TextBlock Text="Annuler" /></StackPanel>
+        </Button>
+        <Button Classes="primary" Command="{Binding Grid.SaveCommand}" Name="SaveButton" ToolTip.Tip="{c:Key 'Enregistrer les cases modifiées (Ctrl+S) : elles servent aux prochaines générations'}">
+          <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Key="Icon.save" Width="14" Height="14" /><TextBlock Text="Enregistrer la grille" /><TextBlock Classes="kbd" Text="{c:Key Ctrl+S}" Foreground="#CCFFFFFF" /></StackPanel>
+        </Button>
+      </StackPanel>
+    </Grid>
+
+    <!-- ============================================================ corps -->
+    <Grid Grid.Row="1" Name="Body" ColumnDefinitions="*,330">
+      <Border Classes="panel" Margin="0,0,10,0" Padding="10,8,10,10" Name="GridPanel">
+        <Grid RowDefinitions="Auto,Auto,*">
+          <!-- consigne de la grille, ou le pinceau en cours (meme place : la grille ne bouge pas quand le pinceau s'active) -->
+          <Border Classes="paintbar" Classes.active="{Binding Grid.IsPaintMode}" Margin="0,0,0,8">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <c:Icon Key="Icon.zap" Width="13" Height="13" VerticalAlignment="Center" IsVisible="{Binding Grid.IsPaintMode}" />
+              <TextBlock Classes="small" Text="{Binding Grid.PaintText}" VerticalAlignment="Center" IsVisible="{Binding Grid.IsPaintMode}" Name="PaintText" />
+              <TextBlock Classes="caption" VerticalAlignment="Center" IsVisible="{Binding !Grid.IsPaintMode}"
+                         Text="{c:Key &quot;Clic : une case · Ctrl+clic : en ajouter · Maj+clic ou glisser : un rectangle · flèches au clavier · Entrée : affecter le pinceau · clic droit : copier, coller, modifier l'horloge&quot;}" />
+            </StackPanel>
+          </Border>
+          <!-- en-tetes des jours -->
+          <Grid Grid.Row="1" ColumnDefinitions="54,*,*,*,*,*,*,*" Height="28" Margin="0,0,0,4">
+            <ItemsControl Grid.Column="1" Grid.ColumnSpan="7" ItemsSource="{Binding DayButtons}">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="prog:GridDayHeader">
+                  <Button Classes="dayhead" Content="{Binding Label}" ToolTip.Tip="{Binding Tooltip}"
+                          Command="{Binding $parent[local:GridPage].((prog:GridPageViewModel)DataContext).Grid.SelectDayCommand, FallbackValue={x:Null}}" CommandParameter="{Binding DayOfWeek}" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </Grid>
+          <!-- 24 rangees de 7 cases -->
+          <ItemsControl Grid.Row="2" ItemsSource="{Binding Grid.Rows}" Name="GridHost" Focusable="True" Background="Transparent" UseLayoutRounding="False" FocusAdorner="{x:Null}">
+            <ItemsControl.ContextMenu>
+              <ContextMenu Name="CellMenu">
+                <MenuItem Header="{Binding Grid.ContextAssignText}" InputGesture="Enter" Command="{Binding Grid.AssignCommand}" />
+                <MenuItem Header="{Binding Grid.ContextSequenceText}" Command="{Binding Grid.AssignSequenceCommand}" />
+                <MenuItem Header="Effacer les cases" InputGesture="Delete" Command="{Binding Grid.ClearCellsCommand}" />
+                <Separator />
+                <MenuItem Header="{Binding Grid.ContextCopyText}" InputGesture="{c:Gesture Ctrl+C}" Command="{Binding Grid.CopyContextDayCommand}" />
+                <MenuItem Header="{Binding Grid.ContextPasteText}" InputGesture="{c:Gesture Ctrl+V}" Command="{Binding Grid.PasteContextDayCommand}" />
+                <Separator />
+                <MenuItem Header="{Binding Grid.ContextEditClockText}" Command="{Binding Grid.EditContextClockCommand}" />
+              </ContextMenu>
+            </ItemsControl.ContextMenu>
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="1" Rows="24" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:GridRowViewModel">
+                <Grid ColumnDefinitions="54,*">
+                  <Button Classes="hourhead" Content="{Binding Label}" ToolTip.Tip="Choisir (ou laisser) cette heure sur les sept jours"
+                          Command="{Binding $parent[local:GridPage].((prog:GridPageViewModel)DataContext).Grid.SelectHourCommand, FallbackValue={x:Null}}" CommandParameter="{Binding Hour}" />
+                  <ItemsControl Grid.Column="1" ItemsSource="{Binding Cells}">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:GridCellViewModel">
+                        <Border Classes="cell" Classes.selected="{Binding IsSelected}" Classes.cursor="{Binding IsCursor}" Classes.inherited="{Binding IsInherited}" Classes.empty="{Binding !HasClock}"
+                                Background="{Binding ClockColor, Converter={x:Static local:ProgrammingConverters.ClockFill}}" ToolTip.Tip="{Binding Tooltip}">
+                          <Grid>
+                            <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Center" VerticalAlignment="Center">
+                              <TextBlock Classes="cellcode" Text="{Binding ClockCode}" Foreground="{Binding IsLightText, Converter={x:Static local:ProgrammingConverters.CellText}}" />
+                              <TextBlock Classes="cellseq" Text="{Binding SequenceBadge}" IsVisible="{Binding HasSequenceBadge}" Foreground="{Binding IsLightText, Converter={x:Static local:ProgrammingConverters.CellText}}" />
+                            </StackPanel>
+                            <TextBlock Classes="celldirty" Text="●" IsVisible="{Binding IsDirty}" HorizontalAlignment="Right" VerticalAlignment="Top" Foreground="{Binding IsLightText, Converter={x:Static local:ProgrammingConverters.CellText}}" />
+                          </Grid>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <c:EmptyState Grid.Row="2" IconKey="Icon.layout-grid" Title="Grille vide" IsVisible="{Binding Grid.IsGridEmpty}" IsHitTestVisible="False"
+                        Message="{c:Key 'Choisissez une horloge dans le pinceau à droite, puis cliquez ou glissez sur les cases (ou sélectionnez des cases et Entrée).'}" />
+        </Grid>
+      </Border>
+
+      <!-- volet de droite -->
+      <ScrollViewer Grid.Column="1" HorizontalScrollBarVisibility="Disabled" Name="SideScroll">
+        <StackPanel Spacing="10">
+          <!-- pinceau -->
+          <Border Classes="panel" Padding="12">
+            <StackPanel Spacing="8">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Classes="overline" Text="PINCEAU" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Classes="small cue" Text="{Binding Grid.BrushText}" VerticalAlignment="Center" />
+              </Grid>
+              <ItemsControl ItemsSource="{Binding Grid.ClockLegend}" Name="Legend">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="3" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:ClockLegendItem">
+                    <Button Classes="legend" Classes.brush="{Binding IsBrush}" ToolTip.Tip="{Binding Tooltip}"
+                            Command="{Binding $parent[local:GridPage].((prog:GridPageViewModel)DataContext).Grid.PickBrushCommand, FallbackValue={x:Null}}" CommandParameter="{Binding}">
+                      <Grid ColumnDefinitions="Auto,*,Auto">
+                        <Border Classes="swatch" Background="{Binding Color, Converter={x:Static local:ProgrammingConverters.ClockFill}}">
+                          <TextBlock Text="{Binding Code}" FontSize="10" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{Binding IsLightText, Converter={x:Static local:ProgrammingConverters.CellText}}" />
+                        </Border>
+                        <StackPanel Grid.Column="1" Margin="8,0" VerticalAlignment="Center" Spacing="0">
+                          <TextBlock Text="{Binding Name}" FontWeight="Medium" />
+                          <TextBlock Classes="caption" Text="{Binding DetailText}" />
+                        </StackPanel>
+                        <c:Icon Grid.Column="2" Key="Icon.check" Width="13" Height="13" IsVisible="{Binding IsBrush}" VerticalAlignment="Center" Foreground="{StaticResource Brush.Cue}" />
+                      </Grid>
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <Button Classes="ghost small" Content="Créer une horloge…" Command="{Binding Grid.OpenClocksCommand}" IsVisible="{Binding !Grid.HasLegend}" HorizontalAlignment="Left" />
+              <Grid ColumnDefinitions="Auto,*" Margin="0,2,0,0">
+                <TextBlock Classes="caption" Text="Séquence" VerticalAlignment="Center" Margin="0,0,10,0" />
+                <ComboBox Grid.Column="1" ItemsSource="{Binding Grid.Sequences}" SelectedItem="{Binding Grid.SelectedSequence}" HorizontalAlignment="Stretch">
+                  <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:SequenceChoice"><TextBlock Text="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate>
+                </ComboBox>
+              </Grid>
+              <TextBlock Classes="small" Text="{Binding Grid.SelectionText}" Name="SelectionText" />
+              <Grid ColumnDefinitions="*,*,Auto">
+                <Button Classes="primary" Command="{Binding Grid.AssignCommand}" HorizontalAlignment="Stretch" Margin="0,0,4,0" ToolTip.Tip="{c:Key &quot;Poser l'horloge et la séquence du pinceau sur les cases choisies (Entrée)&quot;}" ToolTip.ShowOnDisabled="True">
+                  <StackPanel Orientation="Horizontal" Spacing="6"><TextBlock Text="Affecter" /><TextBlock Classes="kbd" Text="{c:Key Entrée}" Foreground="#CCFFFFFF" /></StackPanel>
+                </Button>
+                <Button Grid.Column="1" Command="{Binding Grid.AssignSequenceCommand}" Content="Séquence seule" HorizontalAlignment="Stretch" Margin="4,0" ToolTip.Tip="Changer seulement la séquence des cases choisies (horloge gardée)" />
+                <Button Grid.Column="2" Classes="icon" Command="{Binding Grid.ClearCellsCommand}" ToolTip.Tip="{c:Key 'Effacer les cases choisies (Suppr)'}"><c:Icon Key="Icon.trash-2" Width="14" Height="14" /></Button>
+              </Grid>
+              <Button Classes="ghost small" Command="{Binding Grid.EditSelectedClockCommand}" HorizontalAlignment="Left" ToolTip.Tip="Ouvrir l'horloge du pinceau dans l'onglet HORLOGES">
+                <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Key="Icon.clock" Width="12" Height="12" /><TextBlock Text="Modifier l'horloge du pinceau" /></StackPanel>
+              </Button>
+            </StackPanel>
+          </Border>
+
+          <!-- verification -->
+          <Border Classes="panel" Padding="12" Name="ValidationPanel">
+            <StackPanel Spacing="8">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Classes="overline" Text="VÉRIFICATION" VerticalAlignment="Center" />
+                <c:Pill Grid.Column="1" Tone="ready" Text="COMPLÈTE" IconKey="Icon.circle-check" IsVisible="{Binding IsValid}" />
+              </Grid>
+              <TextBlock Classes="small" Text="{Binding ValidationText}" TextWrapping="Wrap" TextTrimming="None" Name="ValidationText" />
+              <ItemsControl ItemsSource="{Binding Issues}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="prog:GridIssue">
+                    <Button Classes="issue" Command="{Binding $parent[local:GridPage].((prog:GridPageViewModel)DataContext).SelectIssueCommand, FallbackValue={x:Null}}" CommandParameter="{Binding}"
+                            ToolTip.Tip="Clic : choisir ces cases pour les corriger">
+                      <StackPanel Spacing="3">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                          <c:Pill Text="{Binding SeverityLabel}" Tone="{Binding Severity, Converter={x:Static local:ProgrammingConverters.SeverityTone}}" Classes="xs" />
+                        </StackPanel>
+                        <TextBlock Classes="small" Text="{Binding Text}" TextWrapping="Wrap" TextTrimming="None" Foreground="{StaticResource Brush.Text.Primary}" />
+                        <TextBlock Classes="caption" Text="{Binding Advice}" TextWrapping="Wrap" TextTrimming="None" IsVisible="{Binding HasAdvice}" />
+                      </StackPanel>
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
+
+          <!-- exceptions de date -->
+          <Border Classes="panel" Padding="12" Name="ExceptionsPanel">
+            <StackPanel Spacing="8">
+              <TextBlock Classes="overline" Text="EXCEPTIONS DE DATE" />
+              <TextBlock Classes="caption" Text="Un jour précis (Noël, un direct) prend une autre horloge que la grille, pour une heure ou toute la journée." TextWrapping="Wrap" TextTrimming="None" />
+              <ItemsControl ItemsSource="{Binding Grid.Exceptions}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:GridExceptionRowViewModel">
+                    <Border Classes="exception">
+                      <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Spacing="1">
+                          <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Classes="time" Text="{Binding DateText}" FontWeight="SemiBold" />
+                            <TextBlock Classes="small" Text="{Binding HourText}" />
+                          </StackPanel>
+                          <TextBlock Classes="small" Text="{Binding WhatText}" />
+                          <TextBlock Classes="caption" Text="{Binding Note}" IsVisible="{Binding Note, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                        </StackPanel>
+                        <Button Grid.Column="1" Classes="ghost icon small" ToolTip.Tip="Supprimer l'exception (confirmation)" VerticalAlignment="Top"
+                                Command="{Binding $parent[local:GridPage].((prog:GridPageViewModel)DataContext).Grid.RemoveExceptionCommand, FallbackValue={x:Null}}" CommandParameter="{Binding}">
+                          <c:Icon Key="Icon.trash-2" Width="13" Height="13" />
+                        </Button>
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <Border Classes="divider" />
+              <TextBlock Classes="caption" Text="Ajouter une exception" />
+              <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto">
+                <CalendarDatePicker SelectedDate="{Binding Grid.NewExceptionDate, Converter={x:Static local:ProgrammingConverters.Date}}" HorizontalAlignment="Stretch" Margin="0,0,4,6" ToolTip.Tip="Date de l'exception" />
+                <ComboBox Grid.Column="1" ItemsSource="{Binding HourChoices}" SelectedItem="{Binding ExceptionHour}" HorizontalAlignment="Stretch" Margin="4,0,0,6">
+                  <ComboBox.ItemTemplate><DataTemplate x:DataType="prog:ExceptionHourChoice"><TextBlock Text="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate>
+                </ComboBox>
+                <ComboBox Grid.Row="1" ItemsSource="{Binding Grid.Clocks}" SelectedItem="{Binding Grid.NewExceptionClock}" HorizontalAlignment="Stretch" Margin="0,0,4,6" PlaceholderText="Horloge">
+                  <ComboBox.ItemTemplate><DataTemplate x:DataType="contracts:ClockDto"><TextBlock><Run Text="{Binding Code}" FontWeight="SemiBold" /><Run Text=" · " /><Run Text="{Binding Name}" /></TextBlock></DataTemplate></ComboBox.ItemTemplate>
+                </ComboBox>
+                <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding Grid.Sequences}" SelectedItem="{Binding Grid.NewExceptionSequence}" HorizontalAlignment="Stretch" Margin="4,0,0,6">
+                  <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:SequenceChoice"><TextBlock Text="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate>
+                </ComboBox>
+                <TextBox Grid.Row="2" Grid.ColumnSpan="2" Text="{Binding Grid.NewExceptionNote}" Watermark="Note (ex. « Noël : programme week-end »)" Margin="0,0,0,6" />
+                <Button Grid.Row="3" Grid.ColumnSpan="2" Command="{Binding Grid.AddExceptionCommand}" HorizontalAlignment="Stretch">
+                  <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Key="Icon.plus" Width="13" Height="13" /><TextBlock Text="Ajouter l'exception" /></StackPanel>
+                </Button>
+              </Grid>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
+    </Grid>
+
+    <!-- ============================================================ etat -->
+    <TextBlock Grid.Row="2" Classes="caption" Text="{Binding Grid.Status}" Classes.error="{Binding Grid.HasError}" Margin="2,8,0,0" Name="StatusLine" />
+  </Grid>
+</UserControl>

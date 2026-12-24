@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>Radio.Automation</RootNamespace>
+    <Description>Automation partagee serveur / client : playlist, backtiming (hard/soft time, auto float), modes AUTO / ASSIST / LIVE, pilotage des players.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="8.0.3" />
+    <PackageReference Include="System.IO.Ports" Version="8.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Radio.Audio\Radio.Audio.csproj" />
+    <ProjectReference Include="..\Radio.Contracts\Radio.Contracts.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Radio.Tests" />
+    <InternalsVisibleTo Include="Radio.Integration.Tests" />
+    <InternalsVisibleTo Include="Radio.Server.Tests" />
+  </ItemGroup>
+
+</Project>

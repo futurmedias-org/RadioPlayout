@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <RootNamespace>Radio.Tests</RootNamespace>
+    <NoWarn>$(NoWarn);xUnit1031</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="FluentAssertions" Version="6.12.1" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="Xunit.SkippableFact" Version="1.4.13" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Shared\Radio.Audio\Radio.Audio.csproj" />
+    <ProjectReference Include="..\..\src\Shared\Radio.Automation\Radio.Automation.csproj" />
+    <ProjectReference Include="..\..\src\Server\Radio.Server.Encoders\Radio.Server.Encoders.csproj" />
+    <!-- Faux stereo_tool_cmd (ADR-0041) : construit avant les tests, lance depuis son propre dossier de sortie. -->
+    <ProjectReference Include="..\Radio.FakeStereoTool\Radio.FakeStereoTool.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Traitement du faux Stereo Tool, partage avec le faux binaire : tests en temps simule dans le meme processus. -->
+    <Compile Include="..\Radio.FakeStereoTool\FakeProcessing.cs" Link="Encoders\FakeProcessing.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Capture reelle de la console DHD RM2200D (ADR-0038) : rejouee entierement par ConsoleFramingTests. -->
+    <Content Include="Fixtures\console-capture-20260924.log" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

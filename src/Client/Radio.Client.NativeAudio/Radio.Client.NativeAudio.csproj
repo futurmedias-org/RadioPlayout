@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- net8.0 portable : poste Avalonia sous Windows (WASAPI) et macOS (Core Audio), tests sur le backend null partout. -->
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>Radio.Client.NativeAudio</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- Native AOT : P/Invoke generes a la compilation ([LibraryImport]), callbacks [UnmanagedCallersOnly], aucune reflexion. -->
+    <IsAotCompatible>true</IsAotCompatible>
+    <Description>Moteur audio natif du poste : sorties et entrees par miniaudio (WASAPI partage et exclusif sous Windows, Core Audio sous macOS) derriere IAudioBackend / IAudioInputBackend, par la bibliotheque C radioaudio (native/radioaudio).</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Shared\Radio.Audio\Radio.Audio.csproj" />
+  </ItemGroup>
+
+  <!--
+    Bibliotheques natives precompilees (native/radioaudio, voir son README) : copiees a plat a cote des assemblies, a la construction
+    comme a la publication (Native AOT compris : bibliotheque dynamique a cote de l'executable). Sans RID (construction portable,
+    tests), les trois sont copiees : leurs noms different (radioaudio.dll, libradioaudio.dylib, libradioaudio.so). Avec un RID, seule
+    la sienne.
+  -->
+  <ItemGroup>
+    <None Include="runtimes\win-x64\native\radioaudio.dll" Link="radioaudio.dll" Visible="false"
+          Condition="'$(RuntimeIdentifier)' == '' or '$(RuntimeIdentifier)' == 'win-x64'"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="runtimes\osx-arm64\native\libradioaudio.dylib" Link="libradioaudio.dylib" Visible="false"
+          Condition="'$(RuntimeIdentifier)' == '' or '$(RuntimeIdentifier)' == 'osx-arm64'"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="runtimes\linux-x64\native\libradioaudio.so" Link="libradioaudio.so" Visible="false"
+          Condition="'$(RuntimeIdentifier)' == '' or '$(RuntimeIdentifier)' == 'linux-x64'"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <!-- Licence de miniaudio (domaine public ou MIT-0), a cote de l'executable avec les autres textes de licence. -->
+    <None Include="..\..\..\native\radioaudio\LICENSE-miniaudio.txt" Link="LICENSE-miniaudio.txt" Visible="false"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Radio.Client.NativeAudio.Tests" />
+  </ItemGroup>
+
+</Project>

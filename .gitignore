@@ -1,0 +1,41 @@
+# Build
+bin/
+obj/
+*.user
+*.suo
+.vs/
+.idea/
+TestResults/
+ci-results/
+*.binlog
+
+# Binaires tiers non versionnes (tools/ffmpeg/fetch-windows.sh, tools/ffmpeg/build-macos.sh, MariaDB portable)
+tools/ffmpeg/win-x64/*.exe
+tools/ffmpeg/win-x64/*.dll
+tools/ffmpeg/osx-arm64/
+tools/mariadb/
+
+# Donnees locales, journaux, bases de test
+*.db
+*.db-shm
+*.db-wal
+*.log
+!tests/**/Fixtures/*.log
+soak/
+
+# Paquets
+*.nupkg
+
+# Publications et paquets
+dist/
+artifacts/
+
+# Binaire proprietaire de Stereo Tool pour l image derivee (deploy/docker/Dockerfile.stereotool), configuration locale de Compose,
+# paquets du chart Helm
+deploy/docker/stereotool/
+deploy/docker/.env
+*.tgz
+
+# Systeme
+.DS_Store
+Thumbs.db

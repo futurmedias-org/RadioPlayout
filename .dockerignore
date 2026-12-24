@@ -1,0 +1,15 @@
+# Contexte de construction de deploy/docker/Dockerfile : seules les sources du serveur et les fichiers de solution sont utiles.
+**/bin/
+**/obj/
+**/TestResults/
+.git/
+.github/
+docs/
+tests/
+tools/
+dist/
+artifacts/
+native/
+deploy/
+*.db
+*.log

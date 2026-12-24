@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Radio.Server.Host</RootNamespace>
+    <AssemblyName>radio-server</AssemblyName>
+    <Description>Serveur d'antenne Radio Playout (Linux headless) : ligne de commande radio-server et service « run ».</Description>
+    <InvariantGlobalization>false</InvariantGlobalization>
+  </PropertyGroup>
+
+  <!-- GC serveur concurrent (Directory.Build.props) mais borne : sur un poste a 32 coeurs, 32 tas laissent le budget gen0
+       grimper a plusieurs centaines de Mo avant la premiere collection (mesure du moteur). Deux tas suffisent au serveur de playout ;
+       sur un VPS a 2 vCPU c'est deja la valeur naturelle. -->
+  <ItemGroup>
+    <RuntimeHostConfigurationOption Include="System.GC.HeapCount" Value="2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Serilog" Version="4.1.0" />
+    <PackageReference Include="Serilog.Extensions.Logging" Version="8.0.0" />
+    <PackageReference Include="Serilog.Sinks.Console" Version="6.0.0" />
+    <PackageReference Include="Serilog.Sinks.File" Version="6.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Radio.Server.Data\Radio.Server.Data.csproj" />
+    <ProjectReference Include="..\Radio.Server.Core\Radio.Server.Core.csproj" />
+    <ProjectReference Include="..\Radio.Server.Api\Radio.Server.Api.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,32 @@
+<!--
+  Ecran Cartoucheur : les pages de carts en pleine taille, deux volets cote a cote (page 1 a gauche, page 2 a droite, chacun son choix de page ; une station d'une seule page la montre
+  sur toute la largeur). Il se detache vers le second ecran ; F1–F9, F11 et Maj+F1–F12 jouent aussi depuis l'Antenne, sans lui. Toute la logique est dans CartwallViewModel.
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Radio.Client.Presentation.ViewModels"
+             xmlns:ant="using:Radio.Client.Presentation.Antenne"
+             xmlns:c="using:Radio.Client.Desktop.Controls"
+             xmlns:local="using:Radio.Client.Desktop.Views.Antenne"
+             x:Class="Radio.Client.Desktop.Views.Antenne.CartwallScreenView"
+             x:DataType="ant:CartwallScreenViewModel"
+             Name="Root">
+  <Panel>
+    <Grid Name="Panes" ColumnDefinitions="*,*" Margin="14,14,14,12">
+      <local:CartwallPaneView Name="CartLeft" DataContext="{Binding Cartwall.Left}" x:DataType="vm:CartwallPaneViewModel"
+                              Classes.single="{Binding !Owner.HasTwoPanes}" Margin="0,0,10,0" />
+      <local:CartwallPaneView Grid.Column="1" Name="CartRight" DataContext="{Binding Cartwall.Right}" x:DataType="vm:CartwallPaneViewModel"
+                              IsVisible="{Binding IsShown}" />
+    </Grid>
+
+    <!-- choisir le son d'une case -->
+    <Grid IsVisible="{Binding Cartwall.IsPickerOpen}" Name="PickerOverlay">
+      <Border Background="{StaticResource Brush.Scrim}" PointerPressed="OnScrimPressed" />
+      <local:CartPickerView Name="PickerView" DataContext="{Binding Cartwall.Picker}" OpenLibraryRequested="OnOpenLibrary" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="24" />
+    </Grid>
+  </Panel>
+
+  <UserControl.Styles>
+    <Style Selector="local|CartwallPaneView.single"><Setter Property="Grid.ColumnSpan" Value="2" /></Style>
+  </UserControl.Styles>
+</UserControl>

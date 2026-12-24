@@ -1,0 +1,180 @@
+<!--
+  Programmation › RÈGLES : les regles de rotation de la station — separations (minutes, l'unite ecrite), assouplissement par penalites
+  (Strict · Équilibré · Souple, valeurs detaillees repliees), tirage (fenetre, tolerance de fin d'heure, titres lents) — et les surcharges par
+  categorie (la valeur de la station ecrite en gris dans chaque champ vide). Le masque de diffusion (168 h) se regle par element, dans la
+  fiche de la Médiathèque. Toute decision est dans RulesEditorViewModel.
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Radio.Client.Presentation.ViewModels"
+             xmlns:prog="using:Radio.Client.Presentation.Programming"
+             xmlns:c="using:Radio.Client.Desktop.Controls"
+             xmlns:local="using:Radio.Client.Desktop.Views.Programming"
+             x:Class="Radio.Client.Desktop.Views.Programming.RulesPage"
+             x:DataType="vm:RulesEditorViewModel">
+  <Grid RowDefinitions="Auto,*,Auto">
+    <!-- ============================================================ en-tete -->
+    <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+      <StackPanel Spacing="2" VerticalAlignment="Center">
+        <StackPanel Orientation="Horizontal" Spacing="10">
+          <TextBlock Classes="title" Text="Règles de rotation de la station" VerticalAlignment="Center" />
+          <c:Pill Tone="warning" Text="NON ENREGISTRÉES" IconKey="Icon.circle-dot" IsVisible="{Binding IsDirty}" />
+        </StackPanel>
+        <TextBlock Classes="small" Text="Elles s'appliquent aux prochaines générations ; les heures déjà planifiées ne changent pas tant qu'on ne les régénère pas." />
+      </StackPanel>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+        <Button Command="{Binding RevertCommand}" ToolTip.Tip="Abandonner les modifications (confirmation) : les règles enregistrées sont relues">
+          <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Key="Icon.undo-2" Width="13" Height="13" /><TextBlock Text="Annuler" /></StackPanel>
+        </Button>
+        <Button Classes="primary" Command="{Binding SaveCommand}" Name="SaveButton" ToolTip.Tip="{c:Key 'Enregistrer les règles et les surcharges modifiées (Ctrl+S)'}">
+          <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Key="Icon.save" Width="14" Height="14" /><TextBlock Text="Enregistrer les règles" /><TextBlock Classes="kbd" Text="{c:Key Ctrl+S}" Foreground="#CCFFFFFF" /></StackPanel>
+        </Button>
+      </StackPanel>
+    </Grid>
+
+    <!-- ============================================================ corps -->
+    <Grid Grid.Row="1" ColumnDefinitions="440,*" Name="Body">
+      <ScrollViewer HorizontalScrollBarVisibility="Disabled" Margin="0,0,10,0">
+        <StackPanel Spacing="10">
+          <!-- separations -->
+          <Border Classes="panel" Padding="14,12">
+            <StackPanel Spacing="8">
+              <TextBlock Classes="overline" Text="SÉPARATIONS" />
+              <TextBlock Classes="caption" Text="Temps minimum entre deux passages de…" />
+              <Grid ColumnDefinitions="*,96,Auto" RowDefinitions="Auto,Auto,Auto,Auto" Classes="form">
+                <TextBlock Text="la même chanson (même titre)" />
+                <NumericUpDown Grid.Column="1" Value="{Binding TitleSeparationMin, Converter={x:Static local:ProgrammingConverters.Integer}}" Minimum="0" Maximum="10080" Increment="10" FormatString="0" Name="TitleSeparation" />
+                <TextBlock Grid.Column="2" Classes="unit" Text="min" />
+                <TextBlock Grid.Row="1" Text="le même artiste" />
+                <NumericUpDown Grid.Row="1" Grid.Column="1" Value="{Binding ArtistSeparationMin, Converter={x:Static local:ProgrammingConverters.Integer}}" Minimum="0" Maximum="10080" Increment="5" FormatString="0" />
+                <TextBlock Grid.Row="1" Grid.Column="2" Classes="unit" Text="min" />
+                <TextBlock Grid.Row="2" Text="le même fichier (version identique)" />
+                <NumericUpDown Grid.Row="2" Grid.Column="1" Value="{Binding TrackSeparationMin, Converter={x:Static local:ProgrammingConverters.Integer}}" Minimum="0" Maximum="10080" Increment="10" FormatString="0" />
+                <TextBlock Grid.Row="2" Grid.Column="2" Classes="unit" Text="min" />
+                <TextBlock Grid.Row="3" Text="le même album" />
+                <NumericUpDown Grid.Row="3" Grid.Column="1" Value="{Binding AlbumSeparationMin, Converter={x:Static local:ProgrammingConverters.Integer}}" Minimum="0" Maximum="10080" Increment="5" FormatString="0" />
+                <TextBlock Grid.Row="3" Grid.Column="2" Classes="unit" Text="min" />
+              </Grid>
+            </StackPanel>
+          </Border>
+
+          <!-- assouplissement -->
+          <Border Classes="panel" Padding="14,12">
+            <StackPanel Spacing="8">
+              <TextBlock Classes="overline" Text="ASSOUPLISSEMENT DU TIRAGE" />
+              <TextBlock Classes="caption" Text="Quand aucun titre ne respecte toutes les séparations, jusqu'où le tirage peut s'en écarter." TextWrapping="Wrap" TextTrimming="None" />
+              <Border Classes="segmented">
+                <Grid ColumnDefinitions="*,*,*">
+                  <Button Classes="segment" Classes.selected="{Binding IsStrict}" Content="Strict" Command="{Binding ApplyPresetCommand}" CommandParameter="Strict" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Name="PresetStrict" />
+                  <Button Grid.Column="1" Classes="segment" Classes.selected="{Binding IsBalanced}" Content="Équilibré" Command="{Binding ApplyPresetCommand}" CommandParameter="Balanced" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Name="PresetBalanced" />
+                  <Button Grid.Column="2" Classes="segment" Classes.selected="{Binding IsFlexible}" Content="Souple" Command="{Binding ApplyPresetCommand}" CommandParameter="Flexible" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Name="PresetFlexible" />
+                </Grid>
+              </Border>
+              <TextBlock Classes="small" Text="{Binding PresetText}" FontWeight="SemiBold" Foreground="{StaticResource Brush.Text.Primary}" Name="PresetText" />
+              <TextBlock Classes="small" Text="{Binding BudgetText}" TextWrapping="Wrap" TextTrimming="None" />
+              <Expander IsExpanded="{Binding ShowPenaltyDetails}" Classes="props">
+                <Expander.Header><TextBlock Text="Valeurs détaillées (coût de chaque règle enfreinte)" FontWeight="Medium" /></Expander.Header>
+                <Grid ColumnDefinitions="*,96" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" Classes="form">
+                  <TextBlock Text="Écart accepté (somme des coûts)" />
+                  <NumericUpDown Grid.Column="1" Value="{Binding MaxPenalty, Converter={x:Static local:ProgrammingConverters.Integer}}" Minimum="0" Maximum="1000" Increment="10" FormatString="0" />
+                  <TextBlock Grid.Row="1" Text="Même fichier" />
+                  <NumericUpDown Grid.Row="1" Grid.Column="1" Value="{Binding TrackPenalty, Converter={x:Static local:ProgrammingConverters.Integer}}" Minimum="0" Maximum="1000" Increment="10" FormatString="0" />
+                  <TextBlock Grid.Row="2" Text="Même titre" />
+                  <NumericUpDown Grid.Row="2" Grid.Column="1" Value="{Binding TitlePenalty, Converter={x:Static local:ProgrammingConverters.Integer}}" Minimum="0" Maximum="1000" Increment="10" FormatString="0" />
+                  <TextBlock Grid.Row="3" Text="Même artiste" />
+                  <NumericUpDown Grid.Row="3" Grid.Column="1" Value="{Binding ArtistPenalty, Converter={x:Static local:ProgrammingConverters.Integer}}" Minimum="0" Maximum="1000" Increment="10" FormatString="0" />
+                  <TextBlock Grid.Row="4" Text="Même album" />
+                  <NumericUpDown Grid.Row="4" Grid.Column="1" Value="{Binding AlbumPenalty, Converter={x:Static local:ProgrammingConverters.Integer}}" Minimum="0" Maximum="1000" Increment="10" FormatString="0" />
+                  <TextBlock Grid.Row="5" Text="Deux titres lents de suite" />
+                  <NumericUpDown Grid.Row="5" Grid.Column="1" Value="{Binding EnergyPenalty, Converter={x:Static local:ProgrammingConverters.Integer}}" Minimum="0" Maximum="1000" Increment="5" FormatString="0" />
+                </Grid>
+              </Expander>
+            </StackPanel>
+          </Border>
+
+          <!-- tirage -->
+          <Border Classes="panel" Padding="14,12">
+            <StackPanel Spacing="8">
+              <TextBlock Classes="overline" Text="TIRAGE" />
+              <Grid ColumnDefinitions="*,96,Auto" RowDefinitions="Auto,Auto,Auto,Auto" Classes="form">
+                <TextBlock Text="Fenêtre de tirage (parmi les mieux placés)" />
+                <NumericUpDown Grid.Column="1" Value="{Binding RandomWindowPercent, Converter={x:Static local:ProgrammingConverters.Integer}}" Minimum="1" Maximum="100" Increment="5" FormatString="0" />
+                <TextBlock Grid.Column="2" Classes="unit" Text="%" />
+                <TextBlock Grid.Row="1" Text="Tolérance de fin d'heure" />
+                <NumericUpDown Grid.Row="1" Grid.Column="1" Value="{Binding HourToleranceSec, Converter={x:Static local:ProgrammingConverters.Integer}}" Minimum="0" Maximum="600" Increment="5" FormatString="0" />
+                <TextBlock Grid.Row="1" Grid.Column="2" Classes="unit" Text="s" />
+                <TextBlock Grid.Row="2" Text="Jamais deux titres lents de suite" />
+                <ToggleSwitch Grid.Row="2" Grid.Column="1" IsChecked="{Binding NoConsecutiveSlow}" OnContent="oui" OffContent="non" />
+                <TextBlock Grid.Row="3" Text="Lent : énergie jusqu'à" />
+                <NumericUpDown Grid.Row="3" Grid.Column="1" Value="{Binding SlowEnergyMax, Converter={x:Static local:ProgrammingConverters.Integer}}" Minimum="0" Maximum="10" Increment="1" FormatString="0" IsEnabled="{Binding NoConsecutiveSlow}" />
+                <TextBlock Grid.Row="3" Grid.Column="2" Classes="unit" Text="sur 10" />
+              </Grid>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
+
+      <!-- surcharges par categorie, masque de diffusion -->
+      <Grid Grid.Column="1" RowDefinitions="*,Auto">
+        <Border Classes="panel" ClipToBounds="True">
+          <Grid RowDefinitions="Auto,Auto,*">
+            <Grid ColumnDefinitions="*,Auto" Margin="14,12,14,4">
+              <TextBlock Classes="overline" Text="SURCHARGES PAR CATÉGORIE" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="1" Classes="caption" Text="{Binding OverrideText}" VerticalAlignment="Center" Name="OverrideText" />
+            </Grid>
+            <Grid Grid.Row="1" ColumnDefinitions="*,72,72,72,72,72,72" Margin="14,4,14,4" Classes="tablehead">
+              <TextBlock Text="Catégorie" />
+              <TextBlock Grid.Column="1" Text="Titre (min)" />
+              <TextBlock Grid.Column="2" Text="Artiste" />
+              <TextBlock Grid.Column="3" Text="Fichier" />
+              <TextBlock Grid.Column="4" Text="Album" />
+              <TextBlock Grid.Column="5" Text="Max / h" />
+              <TextBlock Grid.Column="6" Text="Écart" />
+            </Grid>
+            <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled">
+              <ItemsControl ItemsSource="{Binding Categories}" Margin="8,0,8,8" Name="Overrides">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:CategoryRuleRowViewModel">
+                    <Border Classes="overriderow" Classes.has="{Binding HasOverride}">
+                      <StackPanel>
+                        <Grid ColumnDefinitions="*,72,72,72,72,72,72" Height="40">
+                          <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="6,0">
+                            <Border Width="9" Height="9" CornerRadius="5" Background="{Binding Color, Converter={x:Static c:DesignConverters.HexBrush}}" VerticalAlignment="Center" />
+                            <StackPanel Spacing="0">
+                              <TextBlock><Run Text="{Binding Code}" FontWeight="Bold" /><Run Text="  " /><Run Text="{Binding Name}" /></TextBlock>
+                              <TextBlock Classes="caption" Text="{Binding KindLabel}" />
+                            </StackPanel>
+                          </StackPanel>
+                          <TextBox Grid.Column="1" Classes="cellbox" Text="{Binding Title}" Watermark="{Binding InheritedTitle}" ToolTip.Tip="Vide : la règle de la station (en gris)" />
+                          <TextBox Grid.Column="2" Classes="cellbox" Text="{Binding Artist}" Watermark="{Binding InheritedArtist}" />
+                          <TextBox Grid.Column="3" Classes="cellbox" Text="{Binding Track}" Watermark="{Binding InheritedTrack}" />
+                          <TextBox Grid.Column="4" Classes="cellbox" Text="{Binding Album}" Watermark="{Binding InheritedAlbum}" />
+                          <TextBox Grid.Column="5" Classes="cellbox" Text="{Binding MaxPerHour}" Watermark="{Binding InheritedMaxPerHour}" />
+                          <TextBox Grid.Column="6" Classes="cellbox" Text="{Binding MaxPenalty}" Watermark="{Binding InheritedMaxPenalty}" />
+                        </Grid>
+                        <TextBlock Classes="small error" Text="{Binding Error}" IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" Margin="6,0,6,6" />
+                      </StackPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </Grid>
+        </Border>
+        <Border Grid.Row="1" Classes="card" Padding="14,10" Margin="0,10,0,0">
+          <Grid ColumnDefinitions="Auto,*,Auto">
+            <c:Icon Key="Icon.calendar-clock" Width="16" Height="16" Foreground="{StaticResource Brush.Text.Secondary}" VerticalAlignment="Center" Margin="0,0,10,0" />
+            <StackPanel Grid.Column="1" Spacing="1">
+              <TextBlock Text="Masque de diffusion (168 heures)" FontWeight="SemiBold" />
+              <TextBlock Classes="caption" Text="Les heures où un élément peut passer se règlent élément par élément : Médiathèque › fiche (F2) › Diffusion." TextWrapping="Wrap" TextTrimming="None" />
+            </StackPanel>
+            <Button Grid.Column="2" Content="Ouvrir la médiathèque" VerticalAlignment="Center" Margin="10,0,0,0"
+                    Command="{Binding $parent[local:ProgrammingScreenView].((prog:ProgrammingScreenViewModel)DataContext).OpenLibraryCommand, FallbackValue={x:Null}}" />
+          </Grid>
+        </Border>
+      </Grid>
+    </Grid>
+
+    <TextBlock Grid.Row="2" Classes="caption" Text="{Binding Status}" Classes.error="{Binding HasError}" Margin="2,8,0,0" Name="StatusLine" />
+  </Grid>
+</UserControl>

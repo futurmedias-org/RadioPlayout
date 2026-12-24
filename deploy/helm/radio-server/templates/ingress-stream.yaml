@@ -1,0 +1,86 @@
+{{- if .Values.icecast.ingress.enabled }}
+{{- $fullname := include "radio-server.fullname" . }}
+{{- $ing := .Values.icecast.ingress }}
+{{- $name := $ing.name | default (printf "%s-stream" $fullname) }}
+{{- $className := $ing.className | default .Values.ingress.className }}
+{{- $mounts := include "radio-server.streamMounts" . | fromYamlArray }}
+{{- $regex := not $mounts }}
+{{- /*
+Flux public (ADR-0049) : https://<host>/<code> vers l'Icecast du chart. Seuls les points de montage des stations sont publiés : chemins exacts
+(icecast.ingress.mounts, ou celui de station.code en mode single), ou en mode all l'expression régulière /[a-z0-9][a-z0-9_-]*$ (ancrée en tête par le contrôleur ; Kubernetes exige un chemin qui commence par /) (un segment
+sans point ni barre : ni /admin/…, ni /status.xsl, ni /). Avec fileserve désactivé, un tel chemin qui n'est pas un point de montage répond 404.
+Flux continu : ni tampon ni délai court.
+*/}}
+{{- $annotations := dict }}
+{{- if eq $ing.controller "ingress-nginx" }}
+{{- $_ := set $annotations "nginx.ingress.kubernetes.io/proxy-buffering" "off" }}
+{{- $_ := set $annotations "nginx.ingress.kubernetes.io/proxy-read-timeout" "86400" }}
+{{- $_ := set $annotations "nginx.ingress.kubernetes.io/proxy-send-timeout" "86400" }}
+{{- if $regex }}
+{{- $_ := set $annotations "nginx.ingress.kubernetes.io/use-regex" "true" }}
+{{- end }}
+{{- else if eq $ing.controller "nginx-inc" }}
+{{- $_ := set $annotations "nginx.org/proxy-buffering" "False" }}
+{{- $_ := set $annotations "nginx.org/proxy-read-timeout" "86400s" }}
+{{- $_ := set $annotations "nginx.org/proxy-send-timeout" "86400s" }}
+{{- if $regex }}
+{{- $_ := set $annotations "nginx.org/path-regex" "case_sensitive" }}
+{{- end }}
+{{- end }}
+{{- with ($ing.clusterIssuer | default .Values.ingress.clusterIssuer) }}
+{{- $_ := set $annotations "cert-manager.io/cluster-issuer" . }}
+{{- end }}
+{{- range $k, $v := $ing.annotations }}
+{{- $_ := set $annotations $k ($v | toString) }}
+{{- end }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "radio-server.labels" . | nindent 4 }}
+    app.kubernetes.io/component: icecast
+  {{- with $annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  {{- with $className }}
+  ingressClassName: {{ . }}
+  {{- end }}
+  {{- if $ing.tls.enabled }}
+  tls:
+    - hosts:
+        - {{ $ing.host | quote }}
+      secretName: {{ $ing.tls.secretName | default (printf "%s-stream-tls" $fullname) }}
+  {{- end }}
+  rules:
+    - host: {{ $ing.host | quote }}
+      http:
+        paths:
+          {{- if $regex }}
+          # Tous les points de montage de station (codes en minuscules) ; ingress-nginx et NGINX Inc ancrent l'expression en tête (^).
+          {{- if .Values.secours.enabled }}
+          # Sauf les montages de secours (ADR-0051) : ils ne servent qu'au repli d'Icecast.
+          - path: "/(?!.*-secours$)[a-z0-9][a-z0-9_-]*$"
+          {{- else }}
+          - path: "/[a-z0-9][a-z0-9_-]*$"
+          {{- end }}
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: {{ include "radio-server.icecast.fullname" . }}
+                port:
+                  number: {{ .Values.icecast.service.port }}
+          {{- else }}
+          {{- range $mounts }}
+          - path: {{ . | quote }}
+            pathType: Exact
+            backend:
+              service:
+                name: {{ include "radio-server.icecast.fullname" $ }}
+                port:
+                  number: {{ $.Values.icecast.service.port }}
+          {{- end }}
+          {{- end }}
+{{- end }}

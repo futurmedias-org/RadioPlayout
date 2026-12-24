@@ -1,0 +1,217 @@
+{{- if .Values.icecast.enabled }}
+{{- $name := include "radio-server.icecast.fullname" . }}
+{{- $ice := .Values.icecast }}
+{{- /* Une source par station : en mode all, au moins stations.max + 1 (ADR-0049). */}}
+{{- $sources := int $ice.limits.sources }}
+{{- if eq (include "radio-server.multiStation" .) "true" }}
+{{- $sources = max $sources (add (int .Values.stations.max) 1) }}
+{{- end }}
+{{- /* Flux de secours (ADR-0051) : un point de montage /<station>-secours de plus par station. Sinon Icecast refuse la source (« too many sources »). */}}
+{{- $secoursMounts := include "radio-server.secoursMounts" . | fromYamlArray }}
+{{- if $secoursMounts }}
+{{- $stationsCount := len $secoursMounts }}
+{{- if eq (include "radio-server.multiStation" .) "true" }}{{ $stationsCount = max $stationsCount (int .Values.stations.max) }}{{ end }}
+{{- $sources = max $sources (add (mul $stationsCount 2) 1) }}
+{{- end }}
+{{- /*
+Icecast dans le cluster (facultatif) : l'Icecast « maison » des stations (ADR-0049), un point de montage /<code> par station. Configuration complète dans un secret : fournie (existingSecret, clé
+icecast.xml) ou générée depuis les valeurs, avec des mots de passe tirés une fois et conservés (lookup). La diffusion publique peut rester
+chez un hébergeur Icecast / SHOUTcast, réglée depuis le poste (Paramètres › Diffusion).
+*/}}
+{{- if not $ice.existingSecret }}
+{{- $existing := lookup "v1" "Secret" .Release.Namespace $name }}
+{{- $pw := dict }}
+{{- range $key := list "source-password" "relay-password" "admin-password" }}
+{{- if and $existing $existing.data (hasKey $existing.data $key) }}
+{{- $_ := set $pw $key (index $existing.data $key | b64dec) }}
+{{- else }}
+{{- $_ := set $pw $key (randAlphaNum 24) }}
+{{- end }}
+{{- end }}
+{{- $xmlEscape := dict }}
+{{- range $key, $value := dict "location" $ice.location "admin" $ice.adminEmail "hostname" ($ice.hostname | default $name) "adminUser" $ice.adminUser }}
+{{- $_ := set $xmlEscape $key (toString $value | replace "&" "&amp;" | replace "<" "&lt;" | replace ">" "&gt;") }}
+{{- end }}
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "radio-server.labels" . | nindent 4 }}
+    app.kubernetes.io/component: icecast
+  annotations:
+    helm.sh/resource-policy: keep
+type: Opaque
+data:
+  source-password: {{ get $pw "source-password" | b64enc }}
+  relay-password: {{ get $pw "relay-password" | b64enc }}
+  admin-password: {{ get $pw "admin-password" | b64enc }}
+stringData:
+  icecast.xml: |
+    <icecast>
+        <location>{{ $xmlEscape.location }}</location>
+        <admin>{{ $xmlEscape.admin }}</admin>
+        <hostname>{{ $xmlEscape.hostname }}</hostname>
+        <limits>
+            <clients>{{ $ice.limits.clients }}</clients>
+            <sources>{{ $sources }}</sources>
+            <queue-size>524288</queue-size>
+            <client-timeout>30</client-timeout>
+            <header-timeout>15</header-timeout>
+            <source-timeout>10</source-timeout>
+            <burst-on-connect>1</burst-on-connect>
+            <burst-size>65535</burst-size>
+        </limits>
+        <authentication>
+            <source-password>{{ get $pw "source-password" }}</source-password>
+            <relay-password>{{ get $pw "relay-password" }}</relay-password>
+            <admin-user>{{ $xmlEscape.adminUser }}</admin-user>
+            <admin-password>{{ get $pw "admin-password" }}</admin-password>
+        </authentication>
+        <listen-socket>
+            <port>8000</port>
+        </listen-socket>
+        <http-headers>
+            <header name="Access-Control-Allow-Origin" value="*" />
+        </http-headers>
+        <fileserve>{{ ternary 1 0 $ice.fileserve }}</fileserve>
+        <paths>
+            <logdir>/var/log/icecast</logdir>
+            <webroot>{{ $ice.paths.webroot }}</webroot>
+            <adminroot>{{ $ice.paths.adminroot }}</adminroot>
+            <alias source="/" destination="/status.xsl"/>
+        </paths>
+        {{- range $mount := $secoursMounts }}
+        <!-- Flux de secours (ADR-0051) : la source perdue, les auditeurs passent sur le montage de secours ; elle revient, ils reviennent (fallback-override). -->
+        <mount type="normal">
+            <mount-name>{{ $mount }}</mount-name>
+            <fallback-mount>{{ $mount }}-secours</fallback-mount>
+            <fallback-override>1</fallback-override>
+        </mount>
+        <mount type="normal">
+            <mount-name>{{ $mount }}-secours</mount-name>
+            <hidden>1</hidden>
+        </mount>
+        {{- end }}
+        <logging>
+            <accesslog>-</accesslog>
+            <errorlog>-</errorlog>
+            <loglevel>3</loglevel>
+        </logging>
+        <security>
+            <chroot>0</chroot>
+        </security>
+    </icecast>
+---
+{{- end }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "radio-server.labels" . | nindent 4 }}
+    app.kubernetes.io/component: icecast
+  {{- with $ice.service.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  type: {{ $ice.service.type }}
+  selector:
+    {{- include "radio-server.icecastSelectorLabels" . | nindent 4 }}
+  ports:
+    - name: icecast
+      port: {{ $ice.service.port }}
+      targetPort: icecast
+      protocol: TCP
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "radio-server.labels" . | nindent 4 }}
+    app.kubernetes.io/component: icecast
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "radio-server.icecastSelectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      # Pas de version ici : un changement de tag du serveur ne relance pas Icecast (ADR-0051), sinon les auditeurs tomberaient avec le serveur.
+      labels:
+        {{- include "radio-server.stablePodLabels" . | nindent 8 }}
+        app.kubernetes.io/component: icecast
+      annotations:
+        # Seuls les reglages qui changent icecast.xml ou ce pod le relancent : publier ou retirer l'ingress du flux ne coupe pas les auditeurs.
+        checksum/config: {{ printf "%s|%d%s" (toJson (omit $ice "ingress" "publicUrl" "autoEncoders" "sourcePasswordKey")) $sources (ternary (printf "|secours:%s" (join "," $secoursMounts)) "" (gt (len $secoursMounts) 0)) | sha256sum }}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with $ice.podSecurityContext }}
+      securityContext:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: icecast
+          image: {{ printf "%s:%s" $ice.image.repository ($ice.image.tag | toString) }}
+          imagePullPolicy: {{ $ice.image.pullPolicy }}
+          # Sans le point d'entrée de l'image (il réécrit sa propre configuration) : celle du secret, en lecture seule.
+          command: ["icecast", "-c", "/etc/icecast/icecast.xml"]
+          ports:
+            - name: icecast
+              containerPort: 8000
+              protocol: TCP
+          livenessProbe:
+            tcpSocket:
+              port: icecast
+            periodSeconds: 20
+          readinessProbe:
+            tcpSocket:
+              port: icecast
+            periodSeconds: 10
+          {{- with $ice.containerSecurityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with $ice.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          volumeMounts:
+            - name: config
+              mountPath: /etc/icecast
+              readOnly: true
+            - name: logs
+              mountPath: /var/log/icecast
+      volumes:
+        - name: config
+          secret:
+            secretName: {{ include "radio-server.icecastSecretName" . }}
+            items:
+              - key: icecast.xml
+                path: icecast.xml
+        - name: logs
+          emptyDir:
+            sizeLimit: 256Mi
+      {{- with $ice.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with $ice.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with $ice.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+{{- end }}

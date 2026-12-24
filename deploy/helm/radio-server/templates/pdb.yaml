@@ -1,0 +1,18 @@
+{{- if .Values.podDisruptionBudget.enabled }}
+{{- /*
+maxUnavailable 0 : un vidage de nœud (kubectl drain, mise à jour automatique du cluster) attend qu'un humain déplace l'antenne
+(kubectl delete pod au bon moment, hors heure fixe). Sans ce budget, un vidage coupe l'antenne quelques secondes à n'importe quel moment.
+*/}}
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ include "radio-server.fullname" . }}
+  labels:
+    {{- include "radio-server.labels" . | nindent 4 }}
+    app.kubernetes.io/component: server
+spec:
+  maxUnavailable: 0
+  selector:
+    matchLabels:
+      {{- include "radio-server.serverSelectorLabels" . | nindent 6 }}
+{{- end }}

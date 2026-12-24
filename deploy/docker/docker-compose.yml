@@ -1,0 +1,156 @@
+# Radio Playout sur une seule machine : MariaDB 10.11 + serveur d'antenne, Icecast de contrôle en option (profil « icecast »).
+# Démarrage en cinq minutes (README.md du dépôt, « Installer un serveur ») :
+#   cd deploy/docker && cp .env.example .env     # puis renseigner les mots de passe et MEDIA_DIR
+#   docker compose up -d --build                  # ou --profile icecast pour ajouter Icecast
+#   docker compose logs -f radio-server
+# Le service « init » applique le schéma (idempotent) et crée la station si elle manque, avant chaque démarrage du serveur.
+# Production : chart Helm (deploy/helm/radio-server, docs/kubernetes.md).
+name: radio
+
+# Image et configuration communes à « init » et « radio-server ».
+x-server: &server
+  build:
+    context: ../..
+    dockerfile: deploy/docker/Dockerfile
+  image: ${SERVER_IMAGE:-radio-server:local}
+  environment: &server-env
+    RADIO_DB: "Server=mariadb;Port=3306;Database=radio;User=radio;Password=\"${DB_PASSWORD:?définir DB_PASSWORD dans .env}\";CharSet=utf8mb4"
+    RADIO_DB_WAIT: "60"
+    RADIO_STATION: ${RADIO_STATION:-RADIO}
+    # Plusieurs stations (ADR-0049) : RADIO_STATIONS=* (toutes les stations actives) ou A,B ; vide = la seule station RADIO_STATION.
+    RADIO_STATIONS: ${RADIO_STATIONS:-}
+    RADIO_MAX_STATIONS: ${RADIO_MAX_STATIONS:-10}
+    TZ: ${TZ:-Europe/Paris}
+
+services:
+  mariadb:
+    image: mariadb:10.11
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?définir DB_ROOT_PASSWORD dans .env}
+      MARIADB_DATABASE: radio
+      MARIADB_USER: radio
+      MARIADB_PASSWORD: ${DB_PASSWORD:?définir DB_PASSWORD dans .env}
+      TZ: ${TZ:-Europe/Paris}
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci", "--innodb-buffer-pool-size=256M"]
+    volumes:
+      - mariadb-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  # Schéma à jour puis station créée si elle manque ; rien n'est modifié s'il existe déjà.
+  init:
+    <<: *server
+    restart: "no"
+    entrypoint: ["bash", "-ec"]
+    command:
+      - /app/radio-server migrate && /app/radio-server station add "$$RADIO_STATION" "$$STATION_NAME" --tz "$$STATION_TZ" --if-missing
+    environment:
+      <<: *server-env
+      RADIO_Logging__Directory: "off"
+      STATION_NAME: ${STATION_NAME:-Ma radio}
+      STATION_TZ: ${STATION_TZ:-Europe/Paris}
+    depends_on:
+      mariadb:
+        condition: service_healthy
+
+  radio-server:
+    <<: *server
+    restart: unless-stopped
+    # Station tenue : RADIO_STATION ; toutes les stations actives avec RADIO_STATIONS=* (ADR-0049).
+    command: ["run"]
+    environment:
+      <<: *server-env
+      # Compte « admin » créé au premier démarrage, seulement si la base n'a encore aucun compte.
+      RADIO_ADMIN_PASSWORD: ${RADIO_ADMIN_PASSWORD:?définir RADIO_ADMIN_PASSWORD dans .env}
+      # Identité stable dans le verrou d'antenne (le nom d'hôte d'un conteneur change quand il est recréé).
+      RADIO_INSTANCE_ID: compose
+      # HTTPS auto-signé sur 8443 (empreinte épinglée par les postes, ADR-0039) ; « off » derrière un mandataire qui termine TLS.
+      RADIO_API_TLS: ${RADIO_API_TLS:-auto}
+      RADIO_API_HTTP: ${RADIO_API_HTTP:-public}
+      RADIO_TOTP: ${RADIO_TOTP:-on}
+      RADIO_TOTP_REVERIFY: ${RADIO_TOTP_REVERIFY:-}
+      RADIO_SESSION_REMEMBER: ${RADIO_SESSION_REMEMBER:-}
+      RADIO_API_SECRET: ${RADIO_API_SECRET:-}
+      RADIO_SECRETS_KEY: ${RADIO_SECRETS_KEY:-}
+      # Derrière un mandataire inverse (Caddy, nginx, Traefik) : son adresse ou son réseau, pour X-Forwarded-For / -Proto.
+      RADIO_TRUSTED_PROXIES: ${RADIO_TRUSTED_PROXIES:-}
+      # Administration web (https://<hôte>:8443/admin, ADR-0044) : racines de scan acceptées sous la médiathèque montée.
+      RADIO_MEDIA_ROOT: /srv/audio
+      RADIO_LOG_LEVEL: ${RADIO_LOG_LEVEL:-Information}
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    ports:
+      - "${API_HTTPS_PORT:-8443}:8443"
+      - "${API_HTTP_PORT:-8080}:8080"
+    volumes:
+      # Médiathèque : chemin identique à celui déclaré avec « radio-server root add » (/srv/audio/…). En écriture pour l'ajout de fichiers
+      # depuis les postes (dossier inscriptible par l'UID 999) ; ajouter :ro pour l'interdire.
+      - ${MEDIA_DIR:?définir MEDIA_DIR dans .env (dossier audio de l'hôte)}:/srv/audio
+      - radio-data:/var/lib/radio-server
+      - radio-logs:/var/log/radio-server
+    # Arrêt propre sur SIGTERM (position notée, verrou rendu), borné à 20 s côté serveur.
+    stop_grace_period: 30s
+    # Le HEALTHCHECK de l'image sonde /healthz/live (port 8081, interne) : l'état « unhealthy » se voit dans « docker compose ps ».
+    # Docker ne relance pas seul un conteneur « unhealthy » ; restart relance un serveur arrêté.
+
+  # Icecast de contrôle (facultatif) : docker compose --profile icecast up -d. Encodeur depuis le serveur :
+  #   docker compose exec radio-server radio-server encoder add RADIO controle --host icecast --port 8000 --mount /controle --password <ICECAST_SOURCE_PASSWORD>
+  icecast:
+    profiles: ["icecast"]
+    image: libretime/icecast:2.4.4
+    restart: unless-stopped
+    user: "1000:1000"
+    command: ["icecast", "-c", "/etc/icecast/icecast.xml"]
+    configs:
+      - source: icecast-xml
+        target: /etc/icecast/icecast.xml
+    ports:
+      - "${ICECAST_PORT:-8000}:8000"
+
+configs:
+  icecast-xml:
+    content: |
+      <icecast>
+          <location>${ICECAST_LOCATION:-Docker}</location>
+          <admin>${ICECAST_ADMIN_EMAIL:-icemaster@localhost}</admin>
+          <hostname>${ICECAST_HOSTNAME:-localhost}</hostname>
+          <limits>
+              <clients>100</clients>
+              <sources>4</sources>
+              <burst-size>65535</burst-size>
+          </limits>
+          <authentication>
+              <source-password>${ICECAST_SOURCE_PASSWORD:-}</source-password>
+              <relay-password>${ICECAST_RELAY_PASSWORD:-}</relay-password>
+              <admin-user>admin</admin-user>
+              <admin-password>${ICECAST_ADMIN_PASSWORD:-}</admin-password>
+          </authentication>
+          <listen-socket>
+              <port>8000</port>
+          </listen-socket>
+          <fileserve>1</fileserve>
+          <paths>
+              <logdir>/tmp</logdir>
+              <webroot>/usr/share/icecast/web</webroot>
+              <adminroot>/usr/share/icecast/admin</adminroot>
+              <alias source="/" destination="/status.xsl"/>
+          </paths>
+          <logging>
+              <accesslog>-</accesslog>
+              <errorlog>-</errorlog>
+              <loglevel>3</loglevel>
+          </logging>
+          <security>
+              <chroot>0</chroot>
+          </security>
+      </icecast>
+
+volumes:
+  mariadb-data:
+  radio-data:
+  radio-logs:

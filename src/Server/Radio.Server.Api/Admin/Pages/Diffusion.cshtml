@@ -1,0 +1,153 @@
+@page "/admin/diffusion"
+@model DiffusionModel
+<p class="lede">Sorties de diffusion de la station : serveurs Icecast ou SHOUTcast, chez vous ou chez un hébergeur de flux. Les mots de passe sont en écriture seule : ils ne sont jamais réaffichés.</p>
+
+@if (Model.Station is not { } st)
+{
+    <section class="card"><div class="empty"><p class="empty-title">Aucune station visible pour ce compte.</p></div></section>
+}
+else
+{
+    @if (Model.HostedRuntime is null)
+    {
+        <div class="flash flash-info">@Ui.Icon("server", 18)<div>La station <strong>@st.Code</strong> n'est pas tenue par ce serveur : ses sorties se règlent ici, l'état des flux se lit sur le serveur qui la tient (il relit les réglages toutes les 60 s).</div></div>
+    }
+    @if (Model.Secours is { Problem: { } secoursProblem })
+    {
+        <div class="flash flash-warning" role="status">@Ui.Icon("triangle-alert", 18)<div><strong>Flux de secours sans source.</strong> @secoursProblem Si le serveur s'arrête, les auditeurs n'entendront rien.</div></div>
+    }
+    <section class="card">
+        <div class="card-head">
+            <h2>Sorties de @st.Name</h2>
+            <a class="btn btn-primary btn-small" href="/admin/diffusion/sortie?station=@Uri.EscapeDataString(st.Code)">@Ui.Icon("plus", 16) Ajouter une sortie</a>
+        </div>
+        @if (Model.Outputs.Count == 0)
+        {
+            <div class="empty">
+                <p class="empty-title">Aucune sortie : cette station ne diffuse encore nulle part.</p>
+                <p>Ajoutez le serveur de flux de la station (hôte, port, point de montage, identifiants).</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-wrap">
+                <table class="table table-stack">
+                    <thead><tr><th>Nom</th><th>État</th><th>Serveur</th><th>Format</th><th>Signal</th><th>Titres</th><th>Mot de passe</th><th class="actions"><span class="sr-only">Actions</span></th></tr></thead>
+                    <tbody>
+                    @foreach (var o in Model.Outputs)
+                    {
+                        bool hasError = o.Status is { LastError: not null } s1 && s1.State != EncoderState.Streaming;
+                        <tr class="@(o.IsEnabled ? "" : "is-off") @(hasError ? "has-note" : "")">
+                            <td class="is-title">@o.Name</td>
+                            <td data-label="État">
+                                <span class="row">
+                                    @if (!o.IsEnabled) { @Ui.Pill("DÉSACTIVÉE", "neutral") }
+                                    else if (Model.Relays.TryGetValue(o.Id, out var relayFrom)) { @Ui.Pill("RELAIS " + relayFrom, "neutral") }
+                                    else if (o.Status is { } status) { @Ui.Encoder(status) }
+                                    else { @Ui.Pill(Model.HostedRuntime is null ? "ACTIVE" : "EN ATTENTE", "neutral") }
+                                    @if (Model.Secours?.Feeds(o.Id) == true) { @Ui.Pill("ALIMENTE LE SECOURS", "info") }
+                                    else if (Model.Secours is { CanTakeOver: false, FeedId: { } lostFeed } && lostFeed == o.Id) { @Ui.Pill("SECOURS SANS SOURCE", "warning") }
+                                </span>
+                            </td>
+                            <td data-label="Serveur">
+                                @if (Model.ListenUrl(o) is { } listen)
+                                {
+                                    <span>Icecast du serveur <a class="mono" href="@listen" rel="noopener noreferrer">@listen</a></span>
+                                }
+                                else
+                                {
+                                    <span>@(o.ServerKind == StreamServerKind.Icecast2 ? "Icecast" : "SHOUTcast") <span class="mono">@DiffusionModel.Target(o)</span></span>
+                                }
+                            </td>
+                            <td data-label="Format">@DiffusionModel.Format(o), @(o.Channels == 1 ? "mono" : "stéréo")</td>
+                            <td data-label="Signal">@Radio.Server.Core.Encoders.EncoderProfileService.SignalLabel(o.SignalSource)</td>
+                            <td data-label="Titres">@DiffusionModel.Titles(o)</td>
+                            <td data-label="Mot de passe"><span>@(o.PasswordSet ? Ui.Pill("ENREGISTRÉ", "ok") : Ui.Pill("AUCUN", "warning"))</span></td>
+                            <td class="actions">
+                                @if (o.IsEnabled && Model.DisablingLosesSecours(o.Id))
+                                {
+                                    <a class="btn btn-small btn-ghost" href="/admin/diffusion/sortie?station=@Uri.EscapeDataString(st.Code)&id=@o.Id#desactiver">Désactiver…</a>
+                                }
+                                else
+                                {
+                                    <form method="post" asp-page-handler="Toggle" asp-route-station="@st.Code" class="inline-form">
+                                        <input type="hidden" name="OutputId" value="@o.Id">
+                                        <input type="hidden" name="Enable" value="@(o.IsEnabled ? "false" : "true")">
+                                        <button type="submit" class="btn btn-small @(o.IsEnabled ? "btn-ghost" : "")">@(o.IsEnabled ? "Désactiver" : "Activer")</button>
+                                    </form>
+                                }
+                                <a class="btn btn-small" href="/admin/diffusion/sortie?station=@Uri.EscapeDataString(st.Code)&id=@o.Id">Modifier</a>
+                            </td>
+                        </tr>
+                        @if (o.Status is { LastError: { } lastError } s2 && s2.State != EncoderState.Streaming)
+                        {
+                            <tr class="row-note"><td colspan="8">Dernière erreur : @lastError@(s2.NextRetryUtc is { } next ? $", nouvel essai à {Ui.Local(next)}" : "")</td></tr>
+                        }
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+
+    <section class="card" id="titrage">
+        <div class="card-head">
+            <h2>Titrage</h2>
+            @(Model.NowPlayingIsDefault ? Ui.Pill("PAR DÉFAUT", "neutral") : Ui.Pill(DiffusionModel.KindsBadge(Model.NowPlaying.KindsValue), "info"))
+        </div>
+        <form method="post" asp-page-handler="Titles" asp-route-station="@st.Code" autocomplete="off">
+            <div class="form-section">
+                <div class="form-section-head"><h2>Titre envoyé aux sorties</h2><p>Ce que les lecteurs affichent quand un élément prend l'antenne, sur toutes les sorties de la station et sur le flux de secours. Un changement vaut à partir du prochain élément.</p></div>
+                <div class="form">
+                    <div class="form-grid">
+                        <div class="field">
+                            <label for="tformat">Format du titre</label>
+                            <input id="tformat" name="TitleSettings.Format" type="text" value="@Model.NowPlaying.TitleFormat" maxlength="128" spellcheck="false" required disabled="@(!Model.CanEditTitles)">
+                            <span class="hint">Variables : <span class="mono">{artist}</span> <span class="mono">{title}</span> <span class="mono">{station}</span> <span class="mono">{kind}</span> <span class="mono">{duration}</span> <span class="mono">{started}</span>. Sans artiste, le « - » en trop disparaît.</span>
+                        </div>
+                        <div class="field">
+                            <label for="tdefault">Texte par défaut</label>
+                            <input id="tdefault" name="TitleSettings.DefaultDisplay" type="text" value="@Model.NowPlayingDefault" maxlength="128" placeholder="@st.Code" disabled="@(!Model.CanEditTitles)">
+                            <span class="hint">Affiché quand le titre d'un élément est vide, ou sur un élément non titré si vous le choisissez ci-dessous. Vide : le code de la station.</span>
+                        </div>
+                    </div>
+                    <fieldset class="field">
+                        <legend>Éléments qui mettent à jour le titre</legend>
+                        <div class="checks">
+                            @foreach (var k in DiffusionModel.TitleKinds)
+                            {
+                                <label class="check"><input type="checkbox" name="TitleSettings.Kinds" value="@k" checked="@Model.NowPlaying.KindsValue.Contains(k)" disabled="@(!Model.CanEditTitles)"> <span>@Ui.KindLabel(k)</span></label>
+                            }
+                        </div>
+                        <span class="hint">Les émissions et fichiers placés dans une heure libre sont souvent de nature « Autre » : cochez-la pour qu'ils soient titrés.</span>
+                    </fieldset>
+                    <fieldset class="field">
+                        <legend>Éléments non cochés</legend>
+                        <label class="check"><input type="radio" name="TitleSettings.ResetOnOtherKinds" value="false" checked="@(!Model.NowPlaying.ResetOnOtherKinds)" disabled="@(!Model.CanEditTitles)"> <span>Garder le titre précédent</span></label>
+                        <label class="check"><input type="radio" name="TitleSettings.ResetOnOtherKinds" value="true" checked="@Model.NowPlaying.ResetOnOtherKinds" disabled="@(!Model.CanEditTitles)"> <span>Afficher le texte par défaut</span></label>
+                    </fieldset>
+                    @if (Model.Preview is { } pv)
+                    {
+                        <p class="hint">À l'antenne : @Ui.KindLabel(pv.Kind).ToLowerInvariant() « @(string.IsNullOrWhiteSpace(pv.Artist) ? pv.Title : pv.Artist + " - " + pv.Title) ».
+                            @if (pv.Display is { } shown) { <text>Avec les réglages enregistrés, un élément comme celui-ci est titré <strong>« @shown »</strong> (à partir du prochain élément, au rythme d'envoi de chaque sortie).</text> }
+                            else { <text>Avec les réglages enregistrés, un élément comme celui-ci n'est pas titré@(Model.NowPlaying.ResetOnOtherKinds ? " : le texte par défaut s'affiche" : " : le titre précédent reste").</text> }
+                        </p>
+                    }
+                </div>
+            </div>
+            @if (Model.CanEditTitles)
+            {
+                <div class="card-foot">
+                    <button type="submit" class="btn btn-primary">Enregistrer le titrage</button>
+                    <button type="submit" name="TitleSettings.Preset" value="all" class="btn">Tout titrer</button>
+                    <button type="submit" name="TitleSettings.Preset" value="music" class="btn btn-ghost">Musique seule</button>
+                    <span class="hint">Les deux raccourcis enregistrent tout de suite, avec le format et le texte ci-dessus.</span>
+                </div>
+            }
+            else
+            {
+                <div class="card-foot"><span class="hint">Lecture seule : modifier le titrage demande le droit « Modifier les encodeurs ».</span></div>
+            }
+        </form>
+    </section>
+}

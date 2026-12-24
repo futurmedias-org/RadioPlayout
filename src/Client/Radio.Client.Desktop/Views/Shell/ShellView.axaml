@@ -1,0 +1,481 @@
+<!--
+  Coquille du poste : barre de titre (station, mode, demonstration, horloge, liaison, palette), rail de navigation, ecran courant (sous le bandeau de
+  session expiree et a cote du volet de reconnexion), bande d'etat technique ; calques : bandeaux, palette de commandes (Ctrl+K), dialogues. Toute donnee vient de ShellViewModel.
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:shell="using:Radio.Client.Presentation.Shell"
+             xmlns:c="using:Radio.Client.Desktop.Controls"
+             xmlns:plat="using:Radio.Client.Desktop.Platform"
+             xmlns:v="using:Radio.Client.Desktop.Views.Shell"
+             x:Class="Radio.Client.Desktop.Views.Shell.ShellView"
+             x:DataType="shell:ShellViewModel">
+  <Grid RowDefinitions="44,*,30" ColumnDefinitions="84,*">
+
+    <!-- ============================================================ barre de titre
+         Des groupes lus de gauche a droite, chaque controle haut de 30 px : ou et qui (station ouverte, compte) · les stations du compte, une seule piste
+         (point d'etat, rangeables a la souris, « +N » au-dela de la place) · l'antenne (mode, telecommande ou studio local, pause, micro) · au milieu, hors de
+         l'ecran Antenne, ce qui est a l'antenne · outils (detacher, palette) · liaison · heure · se deconnecter. Les libelles secondaires se replient en icones
+         selon la largeur (styles en bas) ; le nombre de stations visibles suit la place qui reste (ShellView.FitStations). -->
+    <Border Grid.ColumnSpan="2" Name="TitleBar" Background="{StaticResource Brush.Layer1}" BorderBrush="{StaticResource Brush.Hairline}" BorderThickness="0,0,0,1">
+      <Grid Name="TitleGrid" ColumnDefinitions="84,Auto,Auto,Auto,*,Auto,Auto,Auto,Auto" Margin="{x:Static plat:PlatformChrome.TitleBarInset}">
+        <Border Width="30" Height="30" CornerRadius="9" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{x:Static plat:PlatformChrome.ShowTitleLogo}"
+                Background="{StaticResource Brush.OnAir.Fill}">
+          <c:Icon Key="Icon.radio-tower" Width="17" Height="17" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </Border>
+
+        <!-- ou et qui : la station ouverte, le compte (et son role, replie sous 1500 px : il reste dans l'infobulle) -->
+        <StackPanel Grid.Column="1" Name="IdentityBlock" Orientation="Horizontal" VerticalAlignment="Center">
+          <StackPanel Name="IdentityText" VerticalAlignment="Center" Spacing="0" MaxWidth="220">
+            <ToolTip.Tip>
+              <StackPanel Spacing="2">
+                <TextBlock Text="{Binding Main.StationName}" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding UserLabel, StringFormat='Compte : {0}'}" />
+              </StackPanel>
+            </ToolTip.Tip>
+            <TextBlock Name="StationTitle" Text="{Binding Main.StationName}" FontSize="{StaticResource FontSize.Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+            <Grid ColumnDefinitions="Auto,*">
+              <c:Icon Key="Icon.user-round" Width="10" Height="10" Foreground="{StaticResource Brush.Text.Muted}" VerticalAlignment="Center" Margin="0,0,4,0" />
+              <TextBlock Grid.Column="1" Name="UserLine" Classes="caption" Text="{Binding UserLabel}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="1" Name="UserShortLine" Classes="caption" Text="{Binding UserName}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+            </Grid>
+          </StackPanel>
+          <Border Classes="vdivider" Height="24" Margin="12,0" VerticalAlignment="Center" />
+        </StackPanel>
+
+        <!-- les stations du compte : une piste ; la station ouverte en relief, un point d'etat pour chacune (l'etat ecrit dans l'infobulle et le nom accessible) -->
+        <Border Grid.Column="2" Name="StationSwitcher" Classes="titletrack" IsVisible="{Binding Antenna.HasChoice, FallbackValue=False}" Margin="0,0,12,0" VerticalAlignment="Center">
+          <StackPanel Name="StationStrip" Orientation="Horizontal" Spacing="2">
+            <ItemsControl Name="StationChips" ItemsSource="{Binding Antenna.Chips, FallbackValue={x:Null}}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="2" /></ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="shell:StationChip">
+                  <Button Classes="stationchip" Classes.current="{Binding IsCurrent}" Command="{Binding Open}" ToolTip.Tip="{Binding Tip}" AutomationProperties.Name="{Binding AccessibleName}">
+                    <Button.ContextMenu>
+                      <ContextMenu>
+                        <MenuItem Header="Mettre en premier" Command="{Binding MoveFirst}">
+                          <MenuItem.Icon><c:Icon Key="Icon.list-start" Width="14" Height="14" /></MenuItem.Icon>
+                        </MenuItem>
+                        <MenuItem Header="Décaler à gauche" Command="{Binding MoveEarlier}">
+                          <MenuItem.Icon><c:Icon Key="Icon.chevron-left" Width="14" Height="14" /></MenuItem.Icon>
+                        </MenuItem>
+                        <MenuItem Header="Décaler à droite" Command="{Binding MoveLater}">
+                          <MenuItem.Icon><c:Icon Key="Icon.chevron-right" Width="14" Height="14" /></MenuItem.Icon>
+                        </MenuItem>
+                        <Separator />
+                        <MenuItem Header="Ordre des stations…" Command="{Binding OpenOrderSettings}">
+                          <MenuItem.Icon><c:Icon Key="Icon.settings" Width="14" Height="14" /></MenuItem.Icon>
+                        </MenuItem>
+                      </ContextMenu>
+                    </Button.ContextMenu>
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <Border Classes="stationdot" Classes.ok="{Binding IsOk}" Classes.info="{Binding IsInfo}" Classes.warning="{Binding IsWarning}" Classes.error="{Binding IsError}"
+                              Classes.unknown="{Binding IsUnknown}" Classes.hollow="{Binding IsHollow}" />
+                      <TextBlock Classes="stationcode" Text="{Binding Code}" />
+                    </StackPanel>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <!-- au-dela de la place : « +N », la liste des autres stations -->
+            <Button Name="StationMore" Classes="stationchip more" IsVisible="{Binding Antenna.HasOverflow, FallbackValue=False}" ToolTip.Tip="{Binding Antenna.OverflowTip, FallbackValue=''}">
+              <StackPanel Orientation="Horizontal" Spacing="4">
+                <TextBlock Classes="stationcode" Text="{Binding Antenna.OverflowLabel, FallbackValue=''}" />
+                <c:Icon Key="Icon.chevron-down" Width="11" Height="11" VerticalAlignment="Center" />
+              </StackPanel>
+              <Button.Flyout>
+                <Flyout Placement="BottomEdgeAlignedLeft">
+                  <StackPanel Name="OverflowPanel" MinWidth="260" Spacing="2">
+                    <TextBlock Classes="overline" Text="AUTRES STATIONS" Margin="10,4,10,4" />
+                    <ItemsControl Name="StationOverflow" ItemsSource="{Binding Antenna.Overflow, FallbackValue={x:Null}}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="shell:StationChip">
+                          <Button Classes="stationrow" Command="{Binding Open}" Click="OnOverflowStationClick" ToolTip.Tip="{Binding Tip}" AutomationProperties.Name="{Binding AccessibleName}">
+                            <Button.ContextMenu>
+                              <ContextMenu>
+                                <MenuItem Header="Mettre en premier" Command="{Binding MoveFirst}">
+                                  <MenuItem.Icon><c:Icon Key="Icon.list-start" Width="14" Height="14" /></MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Header="Ordre des stations…" Command="{Binding OpenOrderSettings}">
+                                  <MenuItem.Icon><c:Icon Key="Icon.settings" Width="14" Height="14" /></MenuItem.Icon>
+                                </MenuItem>
+                              </ContextMenu>
+                            </Button.ContextMenu>
+                            <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+                              <Border Classes="stationdot" Classes.ok="{Binding IsOk}" Classes.info="{Binding IsInfo}" Classes.warning="{Binding IsWarning}" Classes.error="{Binding IsError}"
+                                      Classes.unknown="{Binding IsUnknown}" Classes.hollow="{Binding IsHollow}" Margin="0,0,10,0" />
+                              <TextBlock Grid.Column="1" Text="{Binding Code}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,10,0" />
+                              <TextBlock Grid.Column="2" Classes="caption" Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,12,0" />
+                              <TextBlock Grid.Column="3" Classes="stationstate" Text="{Binding StateLabel}" VerticalAlignment="Center" />
+                            </Grid>
+                          </Button>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Border Classes="divider" Margin="6,4" />
+                    <Button Classes="stationrow" Command="{Binding Antenna.OpenOrderSettingsCommand, FallbackValue={x:Null}}" Click="OnOverflowStationClick" Name="StationOrderLink"
+                            ToolTip.Tip="Paramètres › Connexion au serveur : ranger les stations de ce poste">
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <c:Icon Key="Icon.list-start" Width="13" Height="13" VerticalAlignment="Center" />
+                        <TextBlock Text="Ordre des stations…" VerticalAlignment="Center" />
+                      </StackPanel>
+                    </Button>
+                  </StackPanel>
+                </Flyout>
+              </Button.Flyout>
+            </Button>
+          </StackPanel>
+        </Border>
+
+        <!-- l'antenne : son mode (ou la demonstration), le mode du poste (un geste qui touche l'antenne, donc confirme), pause et micro ouverts -->
+        <StackPanel Grid.Column="3" Name="AntennaGroup" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <!-- mode d'antenne : rien a dire tant que l'antenne ne tourne pas sur le serveur (contrat 1.15) -->
+          <c:Pill Name="ModePill" Classes="lg title" Solid="True" Text="{Binding Main.ModeLabel}" Tone="{Binding Main.Mode, Converter={x:Static c:DesignConverters.ModeTone}}" IsVisible="{Binding !Main.IsAirNotHosted}"
+                  IconKey="Icon.gauge" ToolTip.Tip="{c:Key &quot;Mode d'antenne (Ctrl+1 AUTO, Ctrl+2 ASSIST, Ctrl+3 LIVE)&quot;}" />
+          <c:Pill Classes="lg title" Tone="info" Text="{Binding DemoLabel}" IconKey="Icon.sparkles" IsVisible="{Binding IsDemo}" ToolTip.Tip="{Binding DemoDetail}" />
+          <Border Name="AirModeTrack" Classes="titletrack" IsVisible="{Binding Antenna, Converter={x:Static ObjectConverters.IsNotNull}}" VerticalAlignment="Center">
+            <StackPanel Name="AirModeSwitch" Orientation="Horizontal" Spacing="2">
+              <Button Name="UseRemoteButton" Classes="titleseg" Classes.current="{Binding Antenna.IsRemote, FallbackValue=False}" Content="Télécommande" Command="{Binding Antenna.UseRemoteCommand, FallbackValue={x:Null}}"
+                      ToolTip.Tip="{Binding Antenna.RemoteTip, FallbackValue=''}" />
+              <Button Name="UseStudioButton" Classes="titleseg" Classes.current="{Binding Antenna.IsStudioLocal, FallbackValue=False}" Content="Studio local" Command="{Binding Antenna.UseStudioCommand, FallbackValue={x:Null}}"
+                      IsVisible="{Binding Antenna.CanChooseMode, FallbackValue=False}" ToolTip.Tip="{Binding Antenna.StudioTip, FallbackValue=''}" />
+            </StackPanel>
+          </Border>
+          <c:Pill Classes="lg title" Tone="warning" Text="EN PAUSE" IconKey="Icon.pause" IsVisible="{Binding Main.IsPaused}" />
+          <!-- micro a l'antenne ouvert : rappel sur tous les ecrans (la touche du micro vaut partout) -->
+          <c:Pill Classes="lg title" Solid="True" Tone="onair" Text="MICRO OUVERT" IconKey="Icon.mic" IsVisible="{Binding Main.IsMicOpen}" Name="MicOnAirPill"
+                  ToolTip.Tip="{Binding Main.MicToolTip}" />
+        </StackPanel>
+
+        <!-- hors de l'ecran Antenne : ce qui est a l'antenne et son reste restent sous les yeux (le titre se raccourcit d'abord) -->
+        <Border Grid.Column="4" Classes="onairstrip" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding ShowOnAirStrip}" Name="OnAirStrip" Margin="12,0"
+                ToolTip.Tip="À l'antenne · clic : écran Antenne" PointerPressed="OnOnAirStripPressed" Cursor="Hand" MaxWidth="460" ClipToBounds="True">
+          <Grid ColumnDefinitions="Auto,*,Auto">
+            <c:Pill Solid="True" Tone="onair" Text="ON AIR" IconKey="Icon.radio" Margin="0,0,8,0" />
+            <TextBlock Grid.Column="1" Name="OnAirTitle" Text="{Binding Main.CurrentTitle}" FontWeight="SemiBold" VerticalAlignment="Center" MaxWidth="240" TextTrimming="CharacterEllipsis" Margin="0,0,8,0" />
+            <TextBlock Grid.Column="2" Classes="time" Text="{Binding Main.CountdownText}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{StaticResource Brush.OnAir}" />
+          </Grid>
+        </Border>
+
+        <!-- outils : l'ecran courant part sur le second ecran ; la palette de commandes -->
+        <StackPanel Grid.Column="5" Name="ToolsGroup" Orientation="Horizontal" Spacing="6" Margin="0,0,12,0" VerticalAlignment="Center">
+          <Button Classes="titletool" Name="DetachButton" Command="{Binding DetachCurrentCommand}" IsVisible="{Binding CanDetachCurrent}" ToolTip.Tip="Détacher cet écran vers le second écran">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <c:Icon Key="Icon.monitor" Width="14" Height="14" VerticalAlignment="Center" />
+              <TextBlock Name="DetachLabel" Text="Détacher" Classes="small" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+          <Button Classes="titletool" Name="PaletteButton" Command="{Binding Palette.OpenCommand}" ToolTip.Tip="{c:Key &quot;Toutes les actions et leurs raccourcis (Ctrl+K)&quot;}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <c:Icon Key="Icon.search" Width="14" Height="14" VerticalAlignment="Center" />
+              <TextBlock Name="PaletteLabel" Text="Rechercher une action" Classes="small" VerticalAlignment="Center" Margin="0,0,10,0" />
+              <StackPanel Name="PaletteKeys" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+                <Border Classes="kbd"><TextBlock Classes="kbd" Text="{x:Static plat:PlatformChrome.CommandKeyName}" /></Border>
+                <Border Classes="kbd"><TextBlock Classes="kbd" Text="K" /></Border>
+              </StackPanel>
+            </StackPanel>
+          </Button>
+        </StackPanel>
+
+        <!-- liaison : ecrite ; sous 1900 px, quand tout va bien, son icone seule (la bande d'etat ecrit TECHNIQUE OK) ; toute alerte reste ecrite -->
+        <Panel Grid.Column="6" Name="ConnectionGroup" Margin="0,0,12,0" VerticalAlignment="Center">
+          <c:Pill Name="ConnectionPill" Classes="lg title" Classes.quiet="{Binding IsConnectionQuiet}" Text="{Binding ConnectionLabel}" Severity="{Binding ConnectionSeverity}" IconKey="{Binding ConnectionIconKey}"
+                  ToolTip.Tip="{Binding ConnectionDetail}" />
+          <c:Pill Name="ConnectionIcon" Classes="lg title icononly" Classes.quiet="{Binding IsConnectionQuiet}" Text="" Severity="{Binding ConnectionSeverity}" IconKey="{Binding ConnectionIconKey}"
+                  ToolTip.Tip="{Binding ConnectionDetail}" AutomationProperties.Name="{Binding ConnectionLabel}" />
+        </Panel>
+
+        <!-- heure -->
+        <StackPanel Grid.Column="7" Name="ClockGroup" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center" Margin="0,0,12,0">
+          <Border Classes="vdivider" Height="24" />
+          <StackPanel VerticalAlignment="Center" Spacing="-2">
+            <TextBlock Classes="time" Text="{Binding Main.ClockText}" FontSize="19" FontWeight="SemiBold" HorizontalAlignment="Right" />
+            <TextBlock Classes="caption" Text="{Binding Main.DateText}" HorizontalAlignment="Right" />
+          </StackPanel>
+        </StackPanel>
+
+        <!-- se deconnecter (contrat 1.23) : confirme ; en studio local, l'antenne est rendue au serveur d'abord. Icone seule sous 1900 px. -->
+        <Button Grid.Column="8" Name="SignOutButton" Classes="titletool" Command="{Binding Antenna.SignOutCommand, FallbackValue={x:Null}}" IsVisible="{Binding Antenna.CanSignOut, FallbackValue=False}"
+                ToolTip.Tip="{Binding Antenna.SignOutTip, FallbackValue=''}" Margin="0,0,10,0" AutomationProperties.Name="Se déconnecter">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <c:Icon Key="Icon.log-out" Width="14" Height="14" VerticalAlignment="Center" />
+            <TextBlock Name="SignOutLabel" Text="Se déconnecter" Classes="small" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+      </Grid>
+    </Border>
+
+    <!-- ============================================================ rail de navigation -->
+    <Border Grid.Row="1" Background="{StaticResource Brush.Layer1}" BorderBrush="{StaticResource Brush.Hairline}" BorderThickness="0,0,1,0">
+      <DockPanel Margin="0,10,0,10">
+        <!-- bas du rail : ce qui concerne le poste lui-meme (Paramètres, Aide), comme dans une application de bureau -->
+        <StackPanel DockPanel.Dock="Bottom" Spacing="4" Name="UtilityRail">
+          <Border Classes="divider" Width="44" Margin="0,4,0,4" />
+          <ItemsControl ItemsSource="{Binding UtilityNavigation}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><StackPanel Spacing="4" /></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="shell:NavigationItem">
+                <Button Classes="rail" Classes.selected="{Binding IsSelected}" Command="{Binding Command}" CommandParameter="{Binding Key}"
+                        ToolTip.Tip="{Binding ToolTip}" Tag="{Binding Key}">
+                  <Button.ContextMenu>
+                    <ContextMenu Opening="OnRailMenuOpening">
+                      <MenuItem Header="{Binding DetachLabel}" Command="{Binding DetachCommand}" CommandParameter="{Binding Key}" />
+                    </ContextMenu>
+                  </Button.ContextMenu>
+                  <Grid>
+                    <Border Classes="railmark" />
+                    <StackPanel Spacing="4" HorizontalAlignment="Center" VerticalAlignment="Center">
+                      <c:Icon Key="{Binding IconKey}" Width="20" Height="20" HorizontalAlignment="Center" />
+                      <TextBlock Text="{Binding Label}" FontSize="10" FontWeight="Medium" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="74" />
+                    </StackPanel>
+                    <c:Icon Key="Icon.monitor" Width="10" Height="10" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="8,6,0,0" IsVisible="{Binding IsDetached}" />
+                    <Border Classes="railbadge" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,4,6,0"
+                            IsVisible="{Binding Screen.Badge, Converter={x:Static StringConverters.IsNotNullOrEmpty}, FallbackValue=False}">
+                      <TextBlock Text="{Binding Screen.Badge, FallbackValue=''}" FontSize="9" FontWeight="Bold" />
+                    </Border>
+                  </Grid>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+        <ItemsControl ItemsSource="{Binding Navigation}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><StackPanel Spacing="4" /></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="shell:NavigationItem">
+              <StackPanel Spacing="4">
+                <Border Classes="divider" Width="44" Margin="0,4,0,4" IsVisible="{Binding IsGroupStart}" />
+                <Button Classes="rail" Classes.selected="{Binding IsSelected}" Classes.external="{Binding IsExternal}" Command="{Binding Command}" CommandParameter="{Binding Key}"
+                        IsEnabled="{Binding IsEnabled}" ToolTip.Tip="{Binding ToolTip}" ToolTip.ShowOnDisabled="True" DragDrop.AllowDrop="True" Tag="{Binding Key}">
+                  <Button.ContextMenu>
+                    <ContextMenu Opening="OnRailMenuOpening">
+                      <MenuItem Header="{Binding DetachLabel}" Command="{Binding DetachCommand}" CommandParameter="{Binding Key}" />
+                    </ContextMenu>
+                  </Button.ContextMenu>
+                  <Grid>
+                    <Border Classes="railmark" />
+                    <StackPanel Spacing="4" HorizontalAlignment="Center" VerticalAlignment="Center">
+                      <c:Icon Key="{Binding IconKey}" Width="20" Height="20" HorizontalAlignment="Center" />
+                      <TextBlock Text="{Binding Label}" FontSize="10" FontWeight="Medium" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="74" />
+                    </StackPanel>
+                    <c:Icon Key="Icon.external-link" Width="10" Height="10" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,6,8,0" IsVisible="{Binding IsExternal}" />
+                    <!-- l'ecran s'affiche dans sa propre fenetre : le clic l'amene devant -->
+                    <c:Icon Key="Icon.monitor" Width="10" Height="10" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="8,6,0,0" IsVisible="{Binding IsDetached}" />
+                    <!-- badge ecrit : « ● » modifications non enregistrees, « REC » prise en cours -->
+                    <Border Classes="railbadge" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,4,6,0"
+                            IsVisible="{Binding Screen.Badge, Converter={x:Static StringConverters.IsNotNullOrEmpty}, FallbackValue=False}"
+                            Classes.onair="{Binding Screen.BadgeTone, Converter={x:Static v:ShellConverters.IsOnAirTone}, FallbackValue=False}">
+                      <TextBlock Text="{Binding Screen.Badge, FallbackValue=''}" FontSize="9" FontWeight="Bold" />
+                    </Border>
+                  </Grid>
+                </Button>
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </DockPanel>
+    </Border>
+
+    <!-- ============================================================ ecran courant, sous le bandeau de session expiree (le serveur a refuse le jeton : rien n'est coupe, on propose de se reconnecter) -->
+    <DockPanel Grid.Row="1" Grid.Column="1">
+      <Border DockPanel.Dock="Top" Name="SessionExpiredBanner" Classes="sessionbanner" IsVisible="{Binding ShowSessionExpiredBanner}">
+        <Grid ColumnDefinitions="Auto,*,Auto">
+          <c:Icon Key="Icon.cloud-off" Width="15" Height="15" Foreground="{StaticResource Brush.Warning}" VerticalAlignment="Center" Margin="0,0,10,0" />
+          <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="0">
+            <TextBlock Name="SessionExpiredTitle" Classes="small" FontWeight="SemiBold" Foreground="{StaticResource Brush.Text.Primary}" Text="{Binding Main.SessionExpiredText}" TextTrimming="CharacterEllipsis" />
+            <TextBlock Name="SessionExpiredDetailText" Classes="caption" Text="{Binding Main.SessionExpiredDetail}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Main.SessionExpiredDetail}" />
+          </StackPanel>
+          <Button Grid.Column="2" Name="ReconnectButton" Classes="small" Command="{Binding Main.ReconnectCommand}" VerticalAlignment="Center" Margin="12,0,0,0"
+                  ToolTip.Tip="Rouvrir la session sur cette antenne : mot de passe, puis le code s'il en faut un. Rien n'est coupé">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <c:Icon Key="Icon.log-in" Width="13" Height="13" VerticalAlignment="Center" />
+              <TextBlock Text="Se reconnecter" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+        </Grid>
+      </Border>
+      <!-- code du telephone redemande (contrat 1.23) : rien n'est coupe, le poste regarde jusqu'au code ; le volet s'ouvre de lui-meme a l'echeance -->
+      <Border DockPanel.Dock="Top" Name="CodeDueBanner" Classes="sessionbanner" IsVisible="{Binding ShowCodeDueBanner}">
+        <Grid ColumnDefinitions="Auto,*,Auto">
+          <c:Icon Key="Icon.key-round" Width="15" Height="15" Foreground="{StaticResource Brush.Warning}" VerticalAlignment="Center" Margin="0,0,10,0" />
+          <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="0">
+            <TextBlock Name="CodeDueTitle" Classes="small" FontWeight="SemiBold" Foreground="{StaticResource Brush.Text.Primary}" Text="{Binding CodeDueText}" TextTrimming="CharacterEllipsis" />
+            <TextBlock Name="CodeDueDetailText" Classes="caption" Text="{Binding CodeDueDetail}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding CodeDueDetail}" />
+          </StackPanel>
+          <Button Grid.Column="2" Name="EnterCodeButton" Classes="small" Command="{Binding EnterCodeCommand}" VerticalAlignment="Center" Margin="12,0,0,0"
+                  ToolTip.Tip="Le code à 6 chiffres de votre téléphone, ou un code de secours. Jamais le mot de passe. Rien n'est coupé">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <c:Icon Key="Icon.key-round" Width="13" Height="13" VerticalAlignment="Center" />
+              <TextBlock Text="Saisir le code" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+        </Grid>
+      </Border>
+      <Panel>
+        <ContentControl Content="{Binding CurrentScreen}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+        <!-- reconnexion : l'ecran de connexion dans un volet a gauche, sans voile (ADR-0016 : une modale masquerait l'antenne) ; a l'ecran Antenne, decks et transport restent visibles et utilisables a droite -->
+        <Border Name="ReconnectPanel" Classes="overlay" IsVisible="{Binding IsReconnecting}" Width="640" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="14,14,0,12">
+          <ContentControl Name="ReconnectHost" Content="{Binding Reconnection}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+        </Border>
+      </Panel>
+    </DockPanel>
+
+    <!-- ============================================================ bande d'etat -->
+    <Border Grid.Row="2" Grid.ColumnSpan="2" Background="{StaticResource Brush.Layer1}" BorderBrush="{StaticResource Brush.Hairline}" BorderThickness="0,1,0,0">
+      <Grid ColumnDefinitions="Auto,*,Auto" Margin="12,0">
+        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,10,0" VerticalAlignment="Center">
+          <c:Pill Text="{Binding Status.SummaryText}" Severity="{Binding Status.SummarySeverity}" IconKey="Icon.activity" ToolTip.Tip="{Binding Status.TechnicalDetail}" />
+          <!-- un cart joue : ecrit sur tous les ecrans, le cartoucheur n'est pas forcement a l'ecran ; le clic les arrete -->
+          <Button Name="CartsPlaying" Classes="ghost cartsplaying" Padding="0" MinHeight="0" IsVisible="{Binding Cartwall.Cartwall.HasPlaying}" Command="{Binding Cartwall.Cartwall.StopAllCommand}"
+                  ToolTip.Tip="Un cart joue : cliquez pour arrêter tous les carts (fondu), ou rappuyez sur sa touche">
+            <c:Pill Solid="True" Tone="onair" Text="{Binding Cartwall.Cartwall.PlayingSummary}" IconKey="Icon.layout-grid" MaxWidth="320" />
+          </Button>
+        </StackPanel>
+        <ItemsControl Grid.Column="1" ItemsSource="{Binding Status.Chips}" VerticalAlignment="Center" ClipToBounds="True">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="6" /></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="shell:StatusChip">
+              <c:Pill Text="{Binding Label}" Severity="{Binding Severity}" IconKey="{Binding IconKey}" ToolTip.Tip="{Binding Detail}" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+          <TextBlock Classes="caption" Text="Toutes les actions" VerticalAlignment="Center" />
+          <Border Classes="kbd"><TextBlock Classes="kbd" Text="{x:Static plat:PlatformChrome.CommandKeyName}" /></Border>
+          <Border Classes="kbd" Margin="-3,0,0,0"><TextBlock Classes="kbd" Text="K" /></Border>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- ============================================================ bandeaux (toasts) -->
+    <v:ToastLayer Grid.Row="1" Grid.Column="1" DataContext="{Binding Toasts}" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="16,0,0,16" Width="400" />
+
+    <!-- ============================================================ palette de commandes -->
+    <Grid Grid.RowSpan="3" Grid.ColumnSpan="2" IsVisible="{Binding Palette.IsOpen}" Name="PaletteLayer">
+      <Border Background="{StaticResource Brush.Scrim}" PointerPressed="OnScrimPressed" />
+      <Border Classes="overlay" Width="680" VerticalAlignment="Top" HorizontalAlignment="Center" Margin="0,84,0,0" MaxHeight="560">
+        <DockPanel>
+          <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*,Auto" Margin="16,6,12,6">
+            <c:Icon Key="Icon.search" Width="18" Height="18" Foreground="{StaticResource Brush.Text.Secondary}" VerticalAlignment="Center" Margin="0,0,10,0" />
+            <TextBox Grid.Column="1" Classes="search" Name="PaletteSearch" Text="{Binding Palette.Query}" Watermark="Rechercher une action, un écran, un raccourci…" />
+            <Border Grid.Column="2" Classes="kbd" VerticalAlignment="Center"><TextBlock Classes="kbd" Text="{c:Key Échap}" /></Border>
+          </Grid>
+          <Border DockPanel.Dock="Top" Classes="divider" />
+          <Border DockPanel.Dock="Bottom" Classes="divider" />
+          <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,Auto" Margin="16,8">
+            <TextBlock Classes="caption" Text="{Binding Palette.CountText}" VerticalAlignment="Center" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+              <Border Classes="kbd"><TextBlock Classes="kbd" Text="↑↓" /></Border>
+              <TextBlock Classes="caption" Text="choisir" VerticalAlignment="Center" Margin="0,0,8,0" />
+              <Border Classes="kbd"><TextBlock Classes="kbd" Text="{c:Key Entrée}" /></Border>
+              <TextBlock Classes="caption" Text="lancer" VerticalAlignment="Center" />
+            </StackPanel>
+          </Grid>
+          <ListBox Classes="dense palette" Name="PaletteList" ItemsSource="{Binding Palette.Results}" SelectedItem="{Binding Palette.Selected}" Margin="6" Focusable="False">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="shell:PaletteCommand">
+                <Grid ColumnDefinitions="Auto,*,Auto,Auto" Height="40" Margin="10,0" Background="Transparent" Tapped="OnPaletteItemTapped">
+                  <Border Width="28" Height="28" CornerRadius="7" Background="{StaticResource Brush.Layer3}" VerticalAlignment="Center" Margin="0,0,12,0">
+                    <c:Icon Key="{Binding IconKey}" Width="15" Height="15" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{StaticResource Brush.Text.Secondary}" />
+                  </Border>
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="0">
+                    <TextBlock Text="{Binding Title}" FontWeight="Medium" />
+                    <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding IsLocked}">
+                      <c:Icon Key="Icon.lock" Width="10" Height="10" Foreground="{StaticResource Brush.Mode.Auto}" VerticalAlignment="Center" />
+                      <TextBlock Classes="caption" Text="{Binding LockedReason}" Foreground="{StaticResource Brush.Mode.Auto}" />
+                    </StackPanel>
+                  </StackPanel>
+                  <TextBlock Grid.Column="2" Classes="caption" Text="{Binding Section}" VerticalAlignment="Center" Margin="12,0" />
+                  <Border Grid.Column="3" Classes="kbd" VerticalAlignment="Center" IsVisible="{Binding HasGesture}" MinWidth="28">
+                    <TextBlock Classes="kbd" Text="{Binding Gesture}" HorizontalAlignment="Center" Foreground="{StaticResource Brush.Text.Secondary}" />
+                  </Border>
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </DockPanel>
+      </Border>
+    </Grid>
+
+    <!-- ============================================================ dialogue (confirmation qui nomme l'action, regle T7) -->
+    <v:DialogLayer Grid.RowSpan="3" Grid.ColumnSpan="2" DataContext="{Binding Dialogs}" />
+  </Grid>
+
+  <UserControl.Styles>
+    <Style Selector="Button.rail">
+      <Setter Property="Width" Value="76" />
+      <Setter Property="Height" Value="60" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="VerticalContentAlignment" Value="Stretch" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="CornerRadius" Value="{StaticResource Radius.Md}" />
+      <Setter Property="Foreground" Value="{StaticResource Brush.Text.Muted}" />
+    </Style>
+    <Style Selector="v|ShellView.short Button.rail"><Setter Property="Height" Value="44" /></Style>
+    <Style Selector="v|ShellView.short Button.rail c|Icon"><Setter Property="Width" Value="18" /><Setter Property="Height" Value="18" /></Style>
+    <Style Selector="Button.rail:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource Brush.Layer3}" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="Foreground" Value="{StaticResource Brush.Text.Primary}" />
+    </Style>
+    <Style Selector="Button.rail.selected">
+      <Setter Property="Background" Value="{StaticResource Brush.Layer3}" />
+      <Setter Property="Foreground" Value="{StaticResource Brush.Text.Primary}" />
+    </Style>
+    <Style Selector="Button.rail Border.railmark">
+      <Setter Property="Width" Value="3" />
+      <Setter Property="Height" Value="22" />
+      <Setter Property="CornerRadius" Value="2" />
+      <Setter Property="HorizontalAlignment" Value="Left" />
+      <Setter Property="Margin" Value="-6,0,0,0" />
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.rail.selected Border.railmark">
+      <Setter Property="Background" Value="{StaticResource Brush.Text.Primary}" />
+    </Style>
+    <Style Selector="Border.railbadge">
+      <Setter Property="Background" Value="{StaticResource Brush.Warning.Fill}" />
+      <Setter Property="TextElement.Foreground" Value="{StaticResource Brush.Warning.OnFill}" />
+      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="Padding" Value="4,0" />
+      <Setter Property="MinWidth" Value="14" />
+      <Setter Property="Height" Value="14" />
+    </Style>
+    <Style Selector="Border.railbadge.onair">
+      <Setter Property="Background" Value="{StaticResource Brush.OnAir.Fill}" />
+      <Setter Property="TextElement.Foreground" Value="{StaticResource Brush.OnAir.OnFill}" />
+    </Style>
+    <!-- barre de titre : les stations passent avant les libelles. Sous 2400 px (pas « xwide »), Détacher et la palette en icone ; sous 1900 px (pas « wide »), Se déconnecter
+         aussi, et la liaison quand tout va bien (la bande d'etat ecrit TECHNIQUE OK) ; sous 1500 px (« compact »), le role du compte (dans l'infobulle), les touches de la
+         palette (rappelees par la bande d'etat) et le titre a l'antenne. Toute infobulle reste ecrite. -->
+    <Style Selector="v|ShellView:not(.xwide) TextBlock#PaletteLabel"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector="v|ShellView:not(.xwide) TextBlock#DetachLabel"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector="v|ShellView:not(.wide) TextBlock#SignOutLabel"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector="v|ShellView.compact StackPanel#PaletteKeys"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector="v|ShellView.compact TextBlock#OnAirTitle"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector="TextBlock#UserShortLine"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector="v|ShellView.compact TextBlock#UserLine"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector="v|ShellView.compact TextBlock#UserShortLine"><Setter Property="IsVisible" Value="True" /></Style>
+    <Style Selector="v|ShellView.compact StackPanel#IdentityText"><Setter Property="MaxWidth" Value="160" /></Style>
+    <Style Selector="c|Pill#ConnectionIcon"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector="v|ShellView:not(.wide) c|Pill#ConnectionPill.quiet"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector="v|ShellView:not(.wide) c|Pill#ConnectionIcon.quiet"><Setter Property="IsVisible" Value="True" /></Style>
+    <Style Selector="ListBox.palette > ListBoxItem">
+      <Setter Property="CornerRadius" Value="{StaticResource Radius.Sm}" />
+    </Style>
+    <Style Selector="ListBox.palette > ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource Brush.Layer4}" />
+    </Style>
+  </UserControl.Styles>
+</UserControl>

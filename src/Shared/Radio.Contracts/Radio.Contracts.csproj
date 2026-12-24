@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>Radio.Contracts</RootNamespace>
+    <Description>Contrat partage client / serveur : enumerations, DTO, commandes, evenements. Versionne.</Description>
+  </PropertyGroup>
+
+</Project>

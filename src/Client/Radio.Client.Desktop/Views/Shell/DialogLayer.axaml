@@ -1,0 +1,28 @@
+<!-- Dialogue du poste (confirmation qui nomme l'action, regle T7) : dans la coquille et dans chaque fenetre detachee, une seule et meme question, a laquelle on repond de l'une ou de l'autre. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:shell="using:Radio.Client.Presentation.Shell"
+             xmlns:c="using:Radio.Client.Desktop.Controls"
+             xmlns:v="using:Radio.Client.Desktop.Views.Shell"
+             x:Class="Radio.Client.Desktop.Views.Shell.DialogLayer"
+             x:DataType="shell:DialogHostViewModel">
+  <Grid IsVisible="{Binding IsOpen}">
+    <Border Background="{StaticResource Brush.Scrim}" />
+    <Border Classes="overlay" Width="520" HorizontalAlignment="Center" VerticalAlignment="Center" DataContext="{Binding Current}" x:DataType="shell:DialogRequestViewModel">
+      <StackPanel Margin="24,22,24,20" Spacing="14">
+        <StackPanel Orientation="Horizontal" Spacing="12">
+          <Border Width="36" Height="36" CornerRadius="10" Background="{StaticResource Brush.Warning.Soft}" Classes.destructive="{Binding IsDestructive}" Classes="dialogicon" VerticalAlignment="Top">
+            <c:Icon Key="{Binding IconKey}" Width="18" Height="18" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+          <TextBlock Classes="title" Text="{Binding Question}" TextWrapping="Wrap" TextTrimming="None" MaxWidth="420" VerticalAlignment="Center" FontSize="16" />
+        </StackPanel>
+        <TextBlock Classes="secondary" Text="{Binding Detail}" IsVisible="{Binding HasDetail}" TextWrapping="Wrap" TextTrimming="None" Margin="48,-6,0,0" />
+        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,6,0,0">
+          <Button Content="{Binding SafeChoice}" Command="{Binding CancelCommand}" IsVisible="{Binding IsConfirm}" Name="SafeButton" MinWidth="110" />
+          <Button Classes="primary" Content="{Binding Verb}" Command="{Binding ConfirmCommand}" IsVisible="{Binding IsNormal}" Name="VerbButton" MinWidth="110" />
+          <Button Classes="destructive" Content="{Binding Verb}" Command="{Binding ConfirmCommand}" IsVisible="{Binding IsDestructive}" Name="DangerButton" MinWidth="110" />
+        </StackPanel>
+      </StackPanel>
+    </Border>
+  </Grid>
+</UserControl>

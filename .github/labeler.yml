@@ -1,0 +1,24 @@
+poste:
+  - changed-files:
+      - any-glob-to-any-file: ["src/Client/**", "tests/Radio.Client*/**", "native/**"]
+serveur:
+  - changed-files:
+      - any-glob-to-any-file: ["src/Server/**", "tests/Radio.Server.Tests/**"]
+moteur:
+  - changed-files:
+      - any-glob-to-any-file: ["src/Shared/Radio.Audio/**", "src/Shared/Radio.Automation/**", "tests/Radio.Tests/**"]
+contrat:
+  - changed-files:
+      - any-glob-to-any-file: ["src/Shared/Radio.Contracts/**"]
+base de données:
+  - changed-files:
+      - any-glob-to-any-file: ["src/Server/Radio.Server.Data/Migrations/**"]
+déploiement:
+  - changed-files:
+      - any-glob-to-any-file: ["deploy/**"]
+documentation:
+  - changed-files:
+      - any-glob-to-any-file: ["docs/**", "*.md"]
+ci:
+  - changed-files:
+      - any-glob-to-any-file: [".github/**", "tools/ci-*"]

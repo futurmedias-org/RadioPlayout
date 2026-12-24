@@ -1,0 +1,136 @@
+<!--
+  « Ajouter des éléments » du LOG (Inser, bouton « Ajouter… »), calquee sur « Ajouter un élément… » de l'Antenne : recherche dans la
+  mediatheque par nature et par categorie. Elle se pose a la place du volet de droite, sans voile : la liste du jour reste utilisable, et ses lignes
+  s'y glissent a la place voulue. Clavier dans ProgrammingScreenViewModel.LogAddKey : la frappe reste au champ, ↑ ↓ choisissent, Entrée insere
+  apres la ligne choisie, Maj+Entrée en fin d'heure, Échap ferme. Le resultat actif porte un filet a gauche ; Ctrl ou
+  Maj + clic en choisissent plusieurs, un double-clic insere.
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ant="using:Radio.Client.Presentation.Antenne"
+             xmlns:prog="using:Radio.Client.Presentation.Programming"
+             xmlns:vm="using:Radio.Client.Presentation.ViewModels"
+             xmlns:c="using:Radio.Client.Desktop.Controls"
+             xmlns:local="using:Radio.Client.Desktop.Views.Programming"
+             x:Class="Radio.Client.Desktop.Views.Programming.LogAddPickerView"
+             x:DataType="prog:LogAddPickerViewModel">
+  <Border Classes="panel" Name="Card" BoxShadow="{StaticResource Shadow.Popup}" ClipToBounds="True">
+    <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,*,Auto,Auto,Auto">
+      <Grid ColumnDefinitions="Auto,*,Auto" Margin="14,12,8,2">
+        <c:Icon Key="Icon.library-big" Width="15" Height="15" VerticalAlignment="Center" Margin="0,0,8,0" />
+        <TextBlock Grid.Column="1" Classes="title" Text="{Binding Title}" VerticalAlignment="Center" />
+        <Button Grid.Column="2" Classes="ghost icon" Name="ClosePickerButton" Command="{Binding CancelCommand}" ToolTip.Tip="{c:Key 'Fermer (Échap)'}">
+          <c:Icon Key="Icon.x" Width="14" Height="14" />
+        </Button>
+      </Grid>
+      <TextBlock Grid.Row="1" Classes="small" Classes.refused="{Binding IsWhereRefused}" Name="PickerWhere" Text="{Binding WhereText}" TextWrapping="Wrap" TextTrimming="None" MaxLines="2" Margin="14,0,14,8" />
+
+      <Border Grid.Row="2" Classes="pickerfilter" Margin="12,0,12,6">
+        <Grid ColumnDefinitions="Auto,*">
+          <c:Icon Key="Icon.search" Width="14" Height="14" Foreground="{StaticResource Brush.Text.Secondary}" VerticalAlignment="Center" Margin="10,0,8,0" />
+          <TextBox Grid.Column="1" Classes="search" Name="PickerSearch" AutomationProperties.Name="Rechercher dans la médiathèque" Text="{Binding Query}" Watermark="Titre, artiste…" FontSize="{StaticResource FontSize.Body}" />
+        </Grid>
+      </Border>
+
+      <ItemsControl Grid.Row="3" ItemsSource="{Binding KindChips}" Margin="12,0,12,6" Name="PickerKinds">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate><WrapPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:KindChip">
+            <Button Classes="pickerchip" Classes.selected="{Binding IsSelected}" Content="{Binding Label}" Focusable="False" Margin="0,0,4,4"
+                    Command="{Binding $parent[ItemsControl].((prog:LogAddPickerViewModel)DataContext).SetKindCommand, FallbackValue={x:Null}}" CommandParameter="{Binding}" />
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <!-- categorie : l'arbre des categories rangees par dossier, le meme que dans SÉQUENCES et HORLOGES ; « × » : toute la mediatheque -->
+      <Grid Grid.Row="4" ColumnDefinitions="*,Auto" Margin="12,0,12,8" IsVisible="{Binding HasCategories}">
+        <Button Classes="catchoice" Name="PickerCategoryButton" Command="{Binding CategoryPicker.ToggleCommand}" HorizontalAlignment="Stretch"
+                ToolTip.Tip="Chercher dans une catégorie : l'arbre des catégories (recherche, ↓ puis Entrée)" AutomationProperties.Name="{Binding CategoryText}">
+          <Grid ColumnDefinitions="Auto,*,Auto">
+            <Border Width="8" Height="8" CornerRadius="4" Margin="0,0,8,0" VerticalAlignment="Center" Background="{Binding Category.Color, Converter={x:Static c:DesignConverters.HexBrush}, FallbackValue={x:Null}}" IsVisible="{Binding HasCategory}" />
+            <TextBlock Grid.Column="1" Name="PickerCategoryText" Text="{Binding CategoryText}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+            <c:Icon Grid.Column="2" Key="Icon.chevron-down" Width="12" Height="12" VerticalAlignment="Center" Margin="8,0,0,0" />
+          </Grid>
+        </Button>
+        <Button Grid.Column="1" Classes="ghost icon small" Name="PickerCategoryClear" Command="{Binding ClearCategoryCommand}" IsVisible="{Binding HasCategory}" Margin="4,0,0,0"
+                ToolTip.Tip="Chercher de nouveau dans toute la médiathèque">
+          <c:Icon Key="Icon.x" Width="12" Height="12" />
+        </Button>
+      </Grid>
+      <Border Grid.Row="5" Classes="catpicker" Height="NaN" MinHeight="0" Margin="12,0,12,4" IsVisible="{Binding CategoryPicker.IsOpen}" Name="PickerCategoryTree">
+        <local:CategoryTreePicker DataContext="{Binding CategoryPicker}" HintText="↓ puis Entrée, ou double-clic : choisit. Échap : ferme." />
+      </Border>
+
+      <!-- la liste a pour contexte la fenetre elle-meme : la commande d'une ligne se lit sur ce contexte -->
+      <ListBox Grid.Row="5" Classes="dense picker addresults" Name="PickerResults" IsVisible="{Binding !CategoryPicker.IsOpen}" ItemsSource="{Binding Results}" SelectedItem="{Binding Selected}" SelectionMode="Multiple"
+               ScrollViewer.HorizontalScrollBarVisibility="Disabled" Margin="6,0" ToolTip.Tip="Double-clic : insérer · glisser : poser dans l'heure, à la place voulue · Ctrl ou Maj + clic : en choisir plusieurs">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="ant:CartPickRow">
+            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Height="38" Background="Transparent">
+              <TextBlock Text="{Binding Headline}" VerticalAlignment="Bottom" TextTrimming="CharacterEllipsis" Margin="6,0,0,0" FontWeight="Medium" />
+              <TextBlock Grid.Row="1" Classes="caption" Text="{Binding KindLabel}" VerticalAlignment="Top" Margin="6,0,0,0" />
+              <TextBlock Grid.Column="1" Grid.RowSpan="2" Classes="time muted" Text="{Binding DurationText}" FontSize="12" VerticalAlignment="Center" Margin="10,0,8,0" />
+            </Grid>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+
+      <TextBlock Grid.Row="6" Classes="caption" Name="PickerSelection" Text="{Binding SelectionText}" IsVisible="{Binding SelectionText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                 TextWrapping="Wrap" TextTrimming="None" Margin="14,6,14,0" />
+      <TextBlock Grid.Row="7" Classes="small" Classes.refused="{Binding IsRefused}" Name="PickerStatus" Text="{Binding Status}" TextWrapping="Wrap" TextTrimming="None" MaxLines="3" Margin="14,6,14,8" />
+
+      <Grid Grid.Row="8" ColumnDefinitions="*,*" Margin="12,0,12,12">
+        <Button Name="PickerEndButton" Command="{Binding ConfirmEndCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="0,0,4,0"
+                ToolTip.Tip="{c:Key &quot;Insérer en fin d'heure (Maj+Entrée)&quot;}" ToolTip.ShowOnDisabled="True">
+          <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Key="Icon.list-end" Width="13" Height="13" VerticalAlignment="Center" /><TextBlock Text="En fin d'heure" VerticalAlignment="Center" /></StackPanel>
+        </Button>
+        <Button Grid.Column="1" Classes="primary" Name="PickerConfirmButton" Command="{Binding ConfirmCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="4,0,0,0"
+                ToolTip.Tip="{c:Key 'Insérer après la ligne choisie du LOG (Entrée) ; la fenêtre reste ouverte'}" ToolTip.ShowOnDisabled="True">
+          <StackPanel Orientation="Horizontal" Spacing="7">
+            <TextBlock Text="{Binding ConfirmLabel}" VerticalAlignment="Center" />
+            <TextBlock Classes="kbd" Text="{c:Key Entrée}" VerticalAlignment="Center" Foreground="#CCFFFFFF" />
+          </StackPanel>
+        </Button>
+      </Grid>
+    </Grid>
+  </Border>
+
+  <UserControl.Styles>
+    <Style Selector="Border.pickerfilter">
+      <Setter Property="Background" Value="{StaticResource Brush.Layer2}" />
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Hairline.Strong}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="{StaticResource Radius.Sm}" />
+      <Setter Property="Height" Value="36" />
+    </Style>
+    <Style Selector="Border.pickerfilter:focus-within">
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Cue}" />
+    </Style>
+    <!-- resultat actif, celui qu'Entrée insere : filet a gauche de la couleur de selection (au moins 3:1 sur le fond) -->
+    <Style Selector="ListBox.addresults > ListBoxItem">
+      <Setter Property="CornerRadius" Value="{StaticResource Radius.Sm}" />
+      <Setter Property="Padding" Value="4,0" />
+      <Setter Property="BorderThickness" Value="3,0,0,0" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+    <Style Selector="ListBox.addresults > ListBoxItem:selected">
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Cue}" />
+    </Style>
+    <Style Selector="Button.pickerchip">
+      <Setter Property="MinHeight" Value="24" />
+      <Setter Property="Padding" Value="10,2" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Hairline.Strong}" />
+    </Style>
+    <Style Selector="Button.pickerchip.selected /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource Brush.Layer4}" />
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Hairline.Strong}" />
+    </Style>
+    <Style Selector="TextBlock.refused">
+      <Setter Property="Foreground" Value="{StaticResource Brush.Warning}" />
+    </Style>
+  </UserControl.Styles>
+</UserControl>

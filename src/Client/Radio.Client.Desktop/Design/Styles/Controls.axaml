@@ -1,0 +1,211 @@
+<!--
+  Controles du systeme de design : surfaces (carte, panneau), puces (Pill), grand compteur (BigTime), etat vide, listes denses virtualisees,
+  touches ecrites (kbd), champs, anneau de focus. Gabarits des controles de Radio.Client.Desktop.Controls.
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:Radio.Client.Desktop.Controls">
+
+  <!-- ================================================================ focus : anneau net, visible au clavier seulement -->
+  <Style Selector=":is(Control)">
+    <Setter Property="FocusAdorner">
+      <FocusAdornerTemplate>
+        <Border BorderThickness="2" BorderBrush="{StaticResource Brush.Focus}" CornerRadius="8" Margin="-3" />
+      </FocusAdornerTemplate>
+    </Setter>
+  </Style>
+
+  <!-- ================================================================ surfaces -->
+  <!-- carte : couche 2, filet, reflet du bord haut (elevation sans ombre) -->
+  <Style Selector="Border.card">
+    <Setter Property="Background" Value="{StaticResource Brush.Layer2}" />
+    <Setter Property="BorderBrush" Value="{StaticResource Brush.Hairline}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{StaticResource Radius.Md}" />
+  </Style>
+  <Style Selector="Border.panel">
+    <Setter Property="Background" Value="{StaticResource Brush.Layer1}" />
+    <Setter Property="BorderBrush" Value="{StaticResource Brush.Hairline}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{StaticResource Radius.Lg}" />
+  </Style>
+  <Style Selector="Border.sunken">
+    <Setter Property="Background" Value="{StaticResource Brush.Bg}" />
+    <Setter Property="BorderBrush" Value="{StaticResource Brush.Hairline}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{StaticResource Radius.Sm}" />
+  </Style>
+  <Style Selector="Border.highlight">
+    <Setter Property="BorderBrush" Value="{StaticResource Brush.Highlight}" />
+    <Setter Property="BorderThickness" Value="0,1,0,0" />
+    <Setter Property="IsHitTestVisible" Value="False" />
+  </Style>
+  <Style Selector="Border.divider">
+    <Setter Property="Background" Value="{StaticResource Brush.Hairline}" />
+    <Setter Property="Height" Value="1" />
+  </Style>
+  <Style Selector="Border.vdivider">
+    <Setter Property="Background" Value="{StaticResource Brush.Hairline}" />
+    <Setter Property="Width" Value="1" />
+  </Style>
+
+  <!-- touche ecrite (« Ctrl+K ») -->
+  <!-- vumetre pose sur une carte : le fond creuse rend la piste lisible au silence -->
+  <Style Selector="Border.meterbox">
+    <Setter Property="Padding" Value="6,4" />
+  </Style>
+
+  <Style Selector="Border.kbd">
+    <Setter Property="Background" Value="{StaticResource Brush.Layer3}" />
+    <Setter Property="BorderBrush" Value="{StaticResource Brush.Hairline.Strong}" />
+    <Setter Property="BorderThickness" Value="1,1,1,2" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Padding" Value="5,1" />
+  </Style>
+
+  <!-- ================================================================ Pill -->
+  <Style Selector="c|Pill">
+    <Setter Property="FontSize" Value="{StaticResource FontSize.Micro}" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="Padding" Value="7,0" />
+    <Setter Property="Height" Value="20" />
+    <Setter Property="CornerRadius" Value="{StaticResource Radius.Sm}" />
+    <Setter Property="Background" Value="{StaticResource Brush.Layer3}" />
+    <Setter Property="Foreground" Value="{StaticResource Brush.Text.Secondary}" />
+    <Setter Property="BorderBrush" Value="{StaticResource Brush.Hairline.Strong}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                CornerRadius="{TemplateBinding CornerRadius}" Padding="{TemplateBinding Padding}" Height="{TemplateBinding Height}">
+          <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+            <c:Icon Key="{TemplateBinding IconKey}" Width="11" Height="11" StrokeThickness="2.4" VerticalAlignment="Center"
+                    IsVisible="{TemplateBinding IconKey, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            <TextBlock Text="{TemplateBinding Text}" VerticalAlignment="Center" LetterSpacing="0.7" TextTrimming="None" />
+          </StackPanel>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <!-- fond teinte, texte colore -->
+  <Style Selector="c|Pill:ok"><Setter Property="Foreground" Value="{StaticResource Brush.Text.Secondary}" /><Setter Property="Background" Value="{StaticResource Brush.Layer2}" /><Setter Property="BorderBrush" Value="{StaticResource Brush.Hairline.Strong}" /></Style>
+  <Style Selector="c|Pill:info"><Setter Property="Foreground" Value="{StaticResource Brush.Info}" /><Setter Property="Background" Value="{StaticResource Brush.Info.Soft}" /><Setter Property="BorderBrush" Value="{StaticResource Brush.Info.Line}" /></Style>
+  <Style Selector="c|Pill:warning"><Setter Property="Foreground" Value="{StaticResource Brush.Warning}" /><Setter Property="Background" Value="{StaticResource Brush.Warning.Soft}" /><Setter Property="BorderBrush" Value="#59FFB224" /></Style>
+  <Style Selector="c|Pill:error"><Setter Property="Foreground" Value="{StaticResource Brush.Error}" /><Setter Property="Background" Value="{StaticResource Brush.Error.Soft}" /><Setter Property="BorderBrush" Value="#66FF5C8A" /></Style>
+  <Style Selector="c|Pill:onair"><Setter Property="Foreground" Value="{StaticResource Brush.OnAir}" /><Setter Property="Background" Value="{StaticResource Brush.OnAir.Soft}" /><Setter Property="BorderBrush" Value="#66FF4A4A" /></Style>
+  <Style Selector="c|Pill:ready"><Setter Property="Foreground" Value="{StaticResource Brush.Ready}" /><Setter Property="Background" Value="{StaticResource Brush.Ready.Soft}" /><Setter Property="BorderBrush" Value="#5934D27B" /></Style>
+  <Style Selector="c|Pill:cue"><Setter Property="Foreground" Value="{StaticResource Brush.Cue}" /><Setter Property="Background" Value="{StaticResource Brush.Cue.Soft}" /><Setter Property="BorderBrush" Value="{StaticResource Brush.Cue.Line}" /></Style>
+  <Style Selector="c|Pill:auto"><Setter Property="Foreground" Value="{StaticResource Brush.Mode.Auto}" /><Setter Property="Background" Value="{StaticResource Brush.Mode.Auto.Soft}" /><Setter Property="BorderBrush" Value="#5922C7E8" /></Style>
+  <Style Selector="c|Pill:assist"><Setter Property="Foreground" Value="{StaticResource Brush.Mode.Assist}" /><Setter Property="Background" Value="{StaticResource Brush.Mode.Assist.Soft}" /><Setter Property="BorderBrush" Value="#59A98BFF" /></Style>
+  <Style Selector="c|Pill:live"><Setter Property="Foreground" Value="{StaticResource Brush.Mode.Live}" /><Setter Property="Background" Value="{StaticResource Brush.Mode.Live.Soft}" /><Setter Property="BorderBrush" Value="#59FF8A3D" /></Style>
+  <!-- aplat plein : etats d'antenne et modes -->
+  <Style Selector="c|Pill:solid:onair"><Setter Property="Foreground" Value="{StaticResource Brush.OnAir.OnFill}" /><Setter Property="Background" Value="{StaticResource Brush.OnAir.Fill}" /><Setter Property="BorderBrush" Value="{StaticResource Brush.OnAir.Fill}" /></Style>
+  <Style Selector="c|Pill:solid:ready"><Setter Property="Foreground" Value="{StaticResource Brush.Ready.OnFill}" /><Setter Property="Background" Value="{StaticResource Brush.Ready.Fill}" /><Setter Property="BorderBrush" Value="{StaticResource Brush.Ready.Fill}" /></Style>
+  <Style Selector="c|Pill:solid:cue"><Setter Property="Foreground" Value="{StaticResource Brush.Cue.OnFill}" /><Setter Property="Background" Value="{StaticResource Brush.Cue.Fill}" /><Setter Property="BorderBrush" Value="{StaticResource Brush.Cue.Fill}" /></Style>
+  <Style Selector="c|Pill:solid:warning"><Setter Property="Foreground" Value="{StaticResource Brush.Warning.OnFill}" /><Setter Property="Background" Value="{StaticResource Brush.Warning.Fill}" /><Setter Property="BorderBrush" Value="{StaticResource Brush.Warning.Fill}" /></Style>
+  <Style Selector="c|Pill:solid:error"><Setter Property="Foreground" Value="{StaticResource Brush.Error.OnFill}" /><Setter Property="Background" Value="{StaticResource Brush.Error.Fill}" /><Setter Property="BorderBrush" Value="{StaticResource Brush.Error.Fill}" /></Style>
+  <Style Selector="c|Pill:solid:auto"><Setter Property="Foreground" Value="{StaticResource Brush.Mode.Auto.OnFill}" /><Setter Property="Background" Value="{StaticResource Brush.Mode.Auto}" /><Setter Property="BorderBrush" Value="{StaticResource Brush.Mode.Auto}" /></Style>
+  <Style Selector="c|Pill:solid:assist"><Setter Property="Foreground" Value="{StaticResource Brush.Mode.Assist.OnFill}" /><Setter Property="Background" Value="{StaticResource Brush.Mode.Assist}" /><Setter Property="BorderBrush" Value="{StaticResource Brush.Mode.Assist}" /></Style>
+  <Style Selector="c|Pill:solid:live"><Setter Property="Foreground" Value="{StaticResource Brush.Mode.Live.OnFill}" /><Setter Property="Background" Value="{StaticResource Brush.Mode.Live}" /><Setter Property="BorderBrush" Value="{StaticResource Brush.Mode.Live}" /></Style>
+  <Style Selector="c|Pill.lg">
+    <Setter Property="Height" Value="26" />
+    <Setter Property="FontSize" Value="{StaticResource FontSize.Caption}" />
+    <Setter Property="Padding" Value="10,0" />
+  </Style>
+
+  <!-- ================================================================ BigTime -->
+  <Style Selector="c|BigTime">
+    <Setter Property="Foreground" Value="{StaticResource Brush.Text.Primary}" />
+    <!-- FontSize est herite (13 px de la fenetre) : la taille Hero se pose ici, pas par valeur par defaut. -->
+    <Setter Property="FontSize" Value="{StaticResource FontSize.Hero}" />
+    <Setter Property="FontFamily" Value="{StaticResource Font.Mono}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <StackPanel Spacing="2">
+          <TextBlock Classes="overline" Text="{TemplateBinding Caption}" IsVisible="{TemplateBinding Caption, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" FontFamily="{StaticResource Font.UI}" />
+          <TextBlock Name="PART_Time" Text="{TemplateBinding Text}" FontFamily="{TemplateBinding FontFamily}" FontSize="{TemplateBinding FontSize}" FontWeight="{TemplateBinding FontWeight}"
+                     Foreground="{TemplateBinding Foreground}" LetterSpacing="-2" TextTrimming="None" Margin="-3,-6,0,-4" />
+          <TextBlock Classes="small" Text="{TemplateBinding SubText}" IsVisible="{TemplateBinding SubText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" FontFamily="{StaticResource Font.Mono}" />
+        </StackPanel>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="c|BigTime:warning"><Setter Property="Foreground" Value="{StaticResource Brush.Warning}" /></Style>
+  <Style Selector="c|BigTime:critical"><Setter Property="Foreground" Value="{StaticResource Brush.OnAir}" /></Style>
+
+  <!-- ================================================================ EmptyState -->
+  <Style Selector="c|EmptyState">
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <StackPanel Spacing="10" MaxWidth="460" HorizontalAlignment="Center">
+          <Border Width="56" Height="56" CornerRadius="16" Background="{StaticResource Brush.Layer3}" BorderBrush="{StaticResource Brush.Hairline.Strong}" BorderThickness="1" HorizontalAlignment="Center">
+            <c:Icon Key="{TemplateBinding IconKey}" Width="24" Height="24" Foreground="{StaticResource Brush.Text.Secondary}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+          <TextBlock Classes="title" Text="{TemplateBinding Title}" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" />
+          <TextBlock Classes="small" Text="{TemplateBinding Message}" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" TextTrimming="None" />
+          <ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="Center" Margin="0,6,0,0" />
+        </StackPanel>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <!-- ================================================================ listes denses (virtualisees : VirtualizingStackPanel par defaut) -->
+  <Style Selector="ListBox.dense">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="0" />
+  </Style>
+  <Style Selector="ListBox.dense > ListBoxItem">
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="Margin" Value="0" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="CornerRadius" Value="0" />
+  </Style>
+  <Style Selector="ListBox.dense > ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource Brush.Hover}" />
+  </Style>
+  <Style Selector="ListBox.dense > ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource Brush.Selection}" />
+  </Style>
+  <Style Selector="ListBox.dense > ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource SystemControlHighlightListAccentMediumBrush}" />
+  </Style>
+  <Style Selector="ListBox.dense > ListBoxItem:selected:focus /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource Brush.Selection}" />
+  </Style>
+
+  <!-- ================================================================ champs -->
+  <Style Selector="TextBox">
+    <Setter Property="MinHeight" Value="34" />
+    <Setter Property="Padding" Value="10,7" />
+    <Setter Property="CornerRadius" Value="{StaticResource Radius.Sm}" />
+    <Setter Property="FontSize" Value="{StaticResource FontSize.Body}" />
+    <Setter Property="SelectionBrush" Value="{StaticResource Brush.Cue.Fill}" />
+    <Setter Property="CaretBrush" Value="{StaticResource Brush.Text.Primary}" />
+  </Style>
+  <Style Selector="TextBox.search">
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="FontSize" Value="{StaticResource FontSize.Title}" />
+    <Setter Property="Padding" Value="0,8" />
+  </Style>
+  <Style Selector="TextBox.search:pointerover /template/ Border#PART_BorderElement, TextBox.search:focus /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+
+  <Style Selector="ToolTip">
+    <Setter Property="Padding" Value="10,7" />
+    <Setter Property="CornerRadius" Value="{StaticResource Radius.Sm}" />
+    <Setter Property="MaxWidth" Value="420" />
+  </Style>
+
+  <Style Selector="ScrollBar">
+    <Setter Property="MinWidth" Value="8" />
+  </Style>
+</Styles>

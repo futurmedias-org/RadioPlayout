@@ -1,0 +1,207 @@
+<!--
+  Dialogue Générer / Régénérer (dans la fenetre, l'antenne continue derriere) : a gauche la liste, la periode (horizon 1 · 3 · 7 · 14 jours),
+  la plage d'heures, les options (ecraser les heures planifiees, garder celles modifiees a la main, numero de tirage sous « Avancé ») ; a
+  droite l'apercu groupe par effet (a generer, a regenerer, conservees, deja dans la playlist) puis le rapport (conflits groupes, a corriger
+  d'abord) ; en bas l'avancement et le bouton qui dit ce qu'il fait (« Régénérer 13 heures »). Toute decision est dans GenerateViewModel.
+  Generation suivie (contrat 1.27) : barre mesuree heure par heure, liste et heure en cours ; le dialogue peut se fermer, la
+  generation continue et se retrouve a la reouverture. Une issue incertaine (pas de reponse) s'ecrit en orange, jamais « refusée ».
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Radio.Client.Presentation.ViewModels"
+             xmlns:contracts="using:Radio.Contracts"
+             xmlns:c="using:Radio.Client.Desktop.Controls"
+             xmlns:local="using:Radio.Client.Desktop.Views.Programming"
+             x:Class="Radio.Client.Desktop.Views.Programming.GenerateDialog"
+             x:DataType="vm:GenerateViewModel" Name="Self">
+  <Border Classes="dialog" Width="960" MaxHeight="700">
+    <Grid RowDefinitions="Auto,Auto,*,Auto,Auto">
+      <!-- en-tete -->
+      <Grid ColumnDefinitions="Auto,*,Auto" Margin="20,16,12,10">
+        <Border Width="34" Height="34" CornerRadius="10" Background="{StaticResource Brush.Cue.Soft}" VerticalAlignment="Center" Margin="0,0,12,0">
+          <c:Icon Key="Icon.refresh-cw" Width="17" Height="17" Foreground="{StaticResource Brush.Cue}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </Border>
+        <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+          <TextBlock Classes="title" Text="Générer ou régénérer" FontSize="17" />
+          <TextBlock Classes="small" Text="{Binding PeriodText}" Name="PeriodText" />
+        </StackPanel>
+        <Button Grid.Column="2" Classes="ghost icon" Command="{Binding #Self.CloseCommand}" ToolTip.Tip="{c:Key 'Fermer (Échap)'}" VerticalAlignment="Top"><c:Icon Key="Icon.x" Width="15" Height="15" /></Button>
+      </Grid>
+      <Border Grid.Row="1" Classes="divider" />
+
+      <Grid Grid.Row="2" ColumnDefinitions="310,*">
+        <!-- options -->
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+          <StackPanel Spacing="10" Margin="20,14,16,14">
+            <StackPanel Spacing="4">
+              <TextBlock Classes="overline" Text="LISTE" />
+              <ComboBox ItemsSource="{Binding Lists}" SelectedItem="{Binding SelectedList}" HorizontalAlignment="Stretch">
+                <ComboBox.ItemTemplate><DataTemplate x:DataType="contracts:LogListDto"><TextBlock Text="{Binding Name}" /></DataTemplate></ComboBox.ItemTemplate>
+              </ComboBox>
+            </StackPanel>
+            <StackPanel Spacing="4">
+              <TextBlock Classes="overline" Text="PÉRIODE" />
+              <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto">
+                <TextBlock Classes="caption" Text="du" VerticalAlignment="Center" Margin="0,0,8,6" />
+                <CalendarDatePicker Grid.Column="1" SelectedDate="{Binding FromDate, Converter={x:Static local:ProgrammingConverters.Date}}" HorizontalAlignment="Stretch" Margin="0,0,0,6" Name="FromPicker" />
+                <TextBlock Grid.Row="1" Classes="caption" Text="au" VerticalAlignment="Center" Margin="0,0,8,0" />
+                <CalendarDatePicker Grid.Row="1" Grid.Column="1" SelectedDate="{Binding ToDate, Converter={x:Static local:ProgrammingConverters.Date}}" HorizontalAlignment="Stretch" />
+              </Grid>
+              <TextBlock Classes="caption" Text="Horizon" Margin="0,4,0,0" />
+              <Border Classes="segmented">
+                <UniformGrid Rows="1">
+                  <Button Classes="segment tight" Content="1 jour" Classes.selected="{Binding HorizonDays, Converter={x:Static local:ProgrammingConverters.IsHorizon}, ConverterParameter=1}" Command="{Binding SetHorizonCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"><Button.CommandParameter><x:Int32>1</x:Int32></Button.CommandParameter></Button>
+                  <Button Classes="segment tight" Content="3 jours" Classes.selected="{Binding HorizonDays, Converter={x:Static local:ProgrammingConverters.IsHorizon}, ConverterParameter=3}" Command="{Binding SetHorizonCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"><Button.CommandParameter><x:Int32>3</x:Int32></Button.CommandParameter></Button>
+                  <Button Classes="segment tight" Content="7 jours" Classes.selected="{Binding HorizonDays, Converter={x:Static local:ProgrammingConverters.IsHorizon}, ConverterParameter=7}" Command="{Binding SetHorizonCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Name="Horizon7"><Button.CommandParameter><x:Int32>7</x:Int32></Button.CommandParameter></Button>
+                  <Button Classes="segment tight" Content="14 jours" Classes.selected="{Binding HorizonDays, Converter={x:Static local:ProgrammingConverters.IsHorizon}, ConverterParameter=14}" Command="{Binding SetHorizonCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"><Button.CommandParameter><x:Int32>14</x:Int32></Button.CommandParameter></Button>
+                </UniformGrid>
+              </Border>
+            </StackPanel>
+            <StackPanel Spacing="4">
+              <TextBlock Classes="overline" Text="HEURES (CHAQUE JOUR)" />
+              <Grid ColumnDefinitions="Auto,*,Auto,*">
+                <TextBlock Classes="caption" Text="de" VerticalAlignment="Center" Margin="0,0,8,0" />
+                <ComboBox Grid.Column="1" ItemsSource="{Binding HourChoices}" SelectedIndex="{Binding HourFrom}" HorizontalAlignment="Stretch">
+                  <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:HourChoice"><TextBlock Classes="time" Text="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate>
+                </ComboBox>
+                <TextBlock Grid.Column="2" Classes="caption" Text="à" VerticalAlignment="Center" Margin="8,0" />
+                <ComboBox Grid.Column="3" ItemsSource="{Binding HourChoices}" SelectedIndex="{Binding HourTo}" HorizontalAlignment="Stretch" ToolTip.Tip="Heure incluse">
+                  <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:HourChoice"><TextBlock Classes="time" Text="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate>
+                </ComboBox>
+              </Grid>
+            </StackPanel>
+            <StackPanel Spacing="6">
+              <TextBlock Classes="overline" Text="OPTIONS" />
+              <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="0">
+                  <TextBlock Text="Écraser les heures planifiées" FontWeight="Medium" TextWrapping="Wrap" TextTrimming="None" />
+                  <TextBlock Classes="caption" Text="Sinon, seules les heures manquantes sont générées." TextWrapping="Wrap" TextTrimming="None" />
+                </StackPanel>
+                <ToggleSwitch Grid.Column="1" IsChecked="{Binding Overwrite}" OnContent="" OffContent="" MinWidth="0" VerticalAlignment="Center" Name="OverwriteSwitch" />
+              </Grid>
+              <Grid ColumnDefinitions="*,Auto" IsEnabled="{Binding Overwrite}">
+                <StackPanel Spacing="0">
+                  <TextBlock Text="Garder les heures modifiées à la main" FontWeight="Medium" TextWrapping="Wrap" TextTrimming="None" />
+                  <TextBlock Classes="caption" Text="Retouches, voice tracks posés, imports : conservés tels quels." TextWrapping="Wrap" TextTrimming="None" />
+                </StackPanel>
+                <ToggleSwitch Grid.Column="1" IsChecked="{Binding KeepManual}" OnContent="" OffContent="" MinWidth="0" VerticalAlignment="Center" Name="KeepManualSwitch" />
+              </Grid>
+              <Expander IsExpanded="{Binding ShowAdvanced}" Classes="props">
+                <Expander.Header><TextBlock Text="Avancé" FontWeight="Medium" /></Expander.Header>
+                <StackPanel Spacing="4">
+                  <TextBlock Classes="caption" Text="Numéro de tirage : le même numéro redonne le même tirage (vide : au hasard)." TextWrapping="Wrap" TextTrimming="None" />
+                  <TextBox Classes="mono" Text="{Binding SeedText}" Watermark="au hasard" />
+                </StackPanel>
+              </Expander>
+            </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+
+        <!-- apercu puis rapport -->
+        <Border Grid.Column="1" Classes="sunkenpane" Margin="0,14,20,14">
+          <Grid RowDefinitions="Auto,*">
+            <StackPanel Margin="14,10,14,6" Spacing="2">
+              <TextBlock Classes="overline" Text="APERÇU" IsVisible="{Binding !HasReport}" />
+              <TextBlock Classes="overline" Text="RAPPORT" IsVisible="{Binding HasReport}" />
+              <TextBlock Classes="small" Text="{Binding PreviewStateText}" IsVisible="{Binding !HasPreview}" TextWrapping="Wrap" TextTrimming="None" />
+              <TextBlock Classes="small" Text="{Binding Summary}" IsVisible="{Binding HasPreview}" TextWrapping="Wrap" TextTrimming="None" Name="Summary" />
+              <TextBlock Classes="caption" Text="{Binding LastRunText}" IsVisible="{Binding HasLastRun}" TextWrapping="Wrap" TextTrimming="None" Name="LastRunText" />
+            </StackPanel>
+            <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+              <StackPanel Margin="8,0,8,10" Spacing="6">
+                <!-- apercu groupe par effet -->
+                <ItemsControl ItemsSource="{Binding PreviewGroups}" IsVisible="{Binding HasPreview}" Name="PreviewGroups">
+                  <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:GeneratePreviewGroupViewModel">
+                      <Expander IsExpanded="{Binding IsExpanded}" Classes="group">
+                        <Expander.Header>
+                          <StackPanel Orientation="Horizontal" Spacing="8">
+                            <c:Pill Text="{Binding Title}" Tone="{Binding Action, Converter={x:Static local:GenerateDialog.ActionTone}}" Classes="xs" />
+                            <TextBlock Classes="caption" Text="{Binding Detail}" VerticalAlignment="Center" />
+                          </StackPanel>
+                        </Expander.Header>
+                        <ItemsControl ItemsSource="{Binding Rows}">
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:GeneratePreviewRowViewModel">
+                              <Grid ColumnDefinitions="128,*,Auto" Height="24" ToolTip.Tip="{Binding ExceptionTip}" Background="Transparent">
+                                <TextBlock Classes="time" Text="{Binding HourText}" FontSize="12" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1" Text="{Binding ClockName}" Classes.warning="{Binding HasNoClock}" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="2" Classes="caption" Text="{Binding StatusText}" VerticalAlignment="Center" Margin="8,0,0,0" />
+                              </Grid>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                      </Expander>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <!-- rapport : conflits groupes -->
+                <StackPanel Spacing="6" IsVisible="{Binding HasReport}">
+                  <TextBlock Text="{Binding ReportText}" FontWeight="SemiBold" TextWrapping="Wrap" TextTrimming="None" Margin="6,0" Name="ReportText" />
+                  <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasNoConflicts}" Margin="6,2">
+                    <c:Icon Key="Icon.circle-check" Width="15" Height="15" Foreground="{StaticResource Brush.Ready}" VerticalAlignment="Center" />
+                    <TextBlock Text="Aucun conflit : les heures écrites sont propres." VerticalAlignment="Center" />
+                  </StackPanel>
+                  <Button Classes="ghost small" Content="{Binding ToggleAllText}" Command="{Binding ToggleAllCommand}" IsVisible="{Binding HasConflicts}" HorizontalAlignment="Left" />
+                  <ItemsControl ItemsSource="{Binding Groups}">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:GenerateConflictGroupViewModel">
+                        <Expander IsExpanded="{Binding IsExpanded}" Classes="group">
+                          <Expander.Header>
+                            <StackPanel Orientation="Horizontal" Spacing="8" ToolTip.Tip="{Binding Explanation}">
+                              <c:Pill Text="{Binding SeverityLabel}" Tone="{Binding Severity, Converter={x:Static local:ProgrammingConverters.SeverityTone}}" Classes="xs" />
+                              <TextBlock Text="{Binding HeaderText}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                              <TextBlock Classes="caption" Text="{Binding ScopeText}" VerticalAlignment="Center" />
+                            </StackPanel>
+                          </Expander.Header>
+                          <ItemsControl ItemsSource="{Binding Rows}">
+                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                              <DataTemplate x:DataType="vm:GenerateConflictRowViewModel">
+                                <StackPanel Spacing="2" ToolTip.Tip="{Binding ToolTipText}">
+                                  <TextBlock Classes="time small" Text="{Binding HourText}" />
+                                  <TextBlock Classes="small" Text="{Binding Message}" TextWrapping="Wrap" TextTrimming="None" Foreground="{StaticResource Brush.Text.Primary}" />
+                                  <TextBlock Classes="caption" Text="{Binding Advice}" TextWrapping="Wrap" TextTrimming="None" IsVisible="{Binding HasAdvice}" />
+                                </StackPanel>
+                              </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                          </ItemsControl>
+                        </Expander>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </StackPanel>
+            </ScrollViewer>
+          </Grid>
+        </Border>
+      </Grid>
+
+      <!-- avancement -->
+      <Grid Grid.Row="3" ColumnDefinitions="*" Margin="20,0,20,8" IsVisible="{Binding IsRunning}" Name="Progress">
+        <StackPanel Spacing="4">
+          <TextBlock Classes="small cue" Text="{Binding ProgressText}" />
+          <ProgressBar Classes="thin" Minimum="0" Maximum="1" Value="{Binding ProgressFraction}" IsIndeterminate="{Binding IsProgressIndeterminate}" />
+        </StackPanel>
+      </Grid>
+
+      <!-- etat et actions -->
+      <Grid Grid.Row="4" ColumnDefinitions="*,Auto" Margin="20,4,20,16">
+        <TextBlock Classes="small" Text="{Binding Status}" Classes.error="{Binding HasError}" Classes.warning="{Binding IsUncertain}" VerticalAlignment="Center" TextWrapping="Wrap" TextTrimming="None" Margin="0,0,12,0" Name="StatusText" IsVisible="{Binding !HasReport}" />
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+          <Button Command="{Binding #Self.CloseCommand}" MinWidth="96">
+            <StackPanel Orientation="Horizontal" Spacing="6"><TextBlock Text="Fermer" /><TextBlock Classes="kbd" Text="{c:Key Échap}" /></StackPanel>
+          </Button>
+          <Button Command="{Binding PreviewCommand}" ToolTip.Tip="Recalculer ce que la génération fera (F5) : rien n'est écrit">
+            <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Key="Icon.eye" Width="13" Height="13" /><TextBlock Text="Aperçu" /><TextBlock Classes="kbd" Text="F5" /></StackPanel>
+          </Button>
+          <Button Classes="primary" Command="{Binding RunCommand}" Name="RunButton" ToolTip.Tip="{c:Key &quot;Écrire les heures de l'aperçu (Ctrl+Entrée)&quot;}" ToolTip.ShowOnDisabled="True" MinWidth="170">
+            <StackPanel Orientation="Horizontal" Spacing="7"><TextBlock Text="{Binding RunText}" /><TextBlock Classes="kbd" Text="{c:Key Ctrl+Entrée}" Foreground="#CCFFFFFF" /></StackPanel>
+          </Button>
+        </StackPanel>
+      </Grid>
+    </Grid>
+  </Border>
+</UserControl>

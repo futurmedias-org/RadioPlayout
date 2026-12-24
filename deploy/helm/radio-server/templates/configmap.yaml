@@ -1,0 +1,104 @@
+{{- include "radio-server.validate" . }}
+{{- /* Configuration du serveur (variables RADIO_*, référence : docs/configuration.md), sans les secrets (base, administrateur, jetons). */}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "radio-server.fullname" . }}
+  labels:
+    {{- include "radio-server.labels" . | nindent 4 }}
+    app.kubernetes.io/component: server
+data:
+  # Station tenue à l'antenne : « run » sans argument, et conteneur d'initialisation (première station créée en mode all).
+  RADIO_STATION: {{ .Values.station.code | quote }}
+  {{- if eq (include "radio-server.multiStation" .) "true" }}
+  # Plusieurs stations (ADR-0049) : « run --all » ; toutes les stations actives de la base (ou cette liste), au plus RADIO_MAX_STATIONS.
+  RADIO_STATIONS: {{ include "radio-server.stationsSelection" . | quote }}
+  RADIO_MAX_STATIONS: {{ .Values.stations.max | quote }}
+  {{- end }}
+  {{- if eq (include "radio-server.icecastAuto" .) "true" }}
+  # Icecast maison (ADR-0049) : sortie « web » MP3 128 kb/s vers /<code> pour chaque station qui n'en a pas (mot de passe : Secret).
+  RADIO_ICECAST_HOST: {{ include "radio-server.icecast.fullname" . | quote }}
+  RADIO_ICECAST_PORT: {{ .Values.icecast.service.port | quote }}
+  {{- with include "radio-server.icecastPublicUrl" . }}
+  RADIO_ICECAST_PUBLIC_URL: {{ . | quote }}
+  {{- end }}
+  {{- end }}
+  {{- if .Values.secours.enabled }}
+  # Flux de secours (ADR-0051) : stations couvertes. Le serveur avertit quand l'une d'elles n'a plus de sortie locale active (administration, alerte, métrique). Le pod du secours n'utilise pas cette ConfigMap.
+  RADIO_SECOURS_STATIONS: {{ include "radio-server.secoursStations" . | fromYamlArray | join "," | quote }}
+  {{- end }}
+  RADIO_DB_PROVIDER: "mariadb"
+  RADIO_DB_WAIT: {{ .Values.databaseWaitSeconds | quote }}
+  # API : HTTP en clair dans le pod (ingress, sondes) ; HTTPS propre au serveur seulement si api.tls.enabled.
+  RADIO_API_BIND: "0.0.0.0"
+  RADIO_API_PORT: {{ .Values.api.port | quote }}
+  RADIO_API_HTTP: "public"
+  # Code par téléphone aux connexions par mot de passe (ADR-0056).
+  RADIO_TOTP: {{ if .Values.api.totp.enabled }}"on"{{ else }}"off"{{ end }}
+  {{- with .Values.api.totp.reverify }}
+  # Code redemandé sur une session de poste ouverte (contrat 1.23).
+  RADIO_TOTP_REVERIFY: {{ . | quote }}
+  {{- end }}
+  {{- with (.Values.api.session).remember }}
+  # « Rester connecté » sur les postes (contrat 1.23).
+  RADIO_SESSION_REMEMBER: {{ . | quote }}
+  {{- end }}
+  {{- if .Values.api.tls.enabled }}
+  RADIO_API_TLS_PORT: {{ .Values.api.tls.port | quote }}
+  {{- if .Values.api.tls.existingSecret }}
+  RADIO_API_TLS: "/etc/radio-server/tls/tls.crt"
+  RADIO_API_TLS_KEY: "/etc/radio-server/tls/tls.key"
+  {{- else }}
+  RADIO_API_TLS: "auto"
+  {{- end }}
+  {{- else }}
+  RADIO_API_TLS: "off"
+  {{- end }}
+  RADIO_PROBE_PORT: {{ .Values.probes.port | quote }}
+  {{- if .Values.metrics.enabled }}
+  # Export Prometheus (ADR-0052) : GET /metrics sur ce port, HTTP en clair, sans authentification et sans rien d'autre.
+  RADIO_METRICS_PORT: {{ .Values.metrics.port | quote }}
+  {{- end }}
+  {{- with include "radio-server.trustedProxies" . }}
+  # Mandataires dont les en-têtes X-Forwarded-For / -Proto sont crus (contrôleur d'ingress).
+  RADIO_TRUSTED_PROXIES: {{ . | quote }}
+  {{- end }}
+  # Journal : sortie standard, copie fichier dans un emptyDir (ou rien).
+  RADIO_LOG_FORMAT: {{ .Values.logs.format | quote }}
+  RADIO_LOG_LEVEL: {{ .Values.logs.level | quote }}
+  RADIO_Logging__Directory: {{ ternary "/var/log/radio-server" "off" .Values.logs.file.enabled | quote }}
+  # Outils et dossiers (volume de données sur /var/lib/radio-server).
+  RADIO_FFMPEG: "/usr/bin/ffmpeg"
+  RADIO_VT_ROOT: "/var/lib/radio-server/voicetracks"
+  RADIO_LOGGER_ROOT: "/var/lib/radio-server/logger"
+  RADIO_UPDATES_ROOT: "/var/lib/radio-server/updates"
+  {{- with .Values.updates.source.url }}
+  # Le serveur reprend les versions du poste compatibles avec lui et les sert sous /updates/ (ADR-0055).
+  RADIO_UPDATES_SOURCE: {{ . | quote }}
+  RADIO_UPDATES_SOURCE_MINUTES: {{ $.Values.updates.source.intervalMinutes | quote }}
+  {{- end }}
+  RADIO_TLS_DIR: "/var/lib/radio-server/tls"
+  RADIO_STEREOTOOL_DIR: "/var/lib/radio-server/stereotool"
+  {{- if ne .Values.media.type "none" }}
+  # Médiathèque montée : l'administration web (/admin) n'accepte de racine de scan que dessous (ADR-0044).
+  RADIO_MEDIA_ROOT: {{ .Values.media.mountPath | quote }}
+  {{- end }}
+  {{- if .Values.stereoTool.enabled }}
+  # Stereo Tool intégré (ADR-0041) : actif au démarrage.
+  RADIO_STEREOTOOL_CMD: {{ .Values.stereoTool.command | quote }}
+  {{- end }}
+  {{- if .Values.stereoToolIngress.enabled }}
+  # Interface Stereo Tool derrière l'ingress d'administration : lien affiché par l'administration web (ADR-0044).
+  RADIO_STEREOTOOL_UI_URL: {{ printf "https://%s/stereotool/" (include "radio-server.stereoToolHost" .) | quote }}
+  {{- end }}
+  {{- if .Values.oidc.enabled }}
+  # Connexion d'applications déclarées par la session de l'administration web (ADR-0058) ; leurs secrets sont des fichiers du volume oidc-secrets.
+  RADIO_OIDC_ISSUER: {{ .Values.oidc.issuer | quote }}
+  RADIO_OIDC_EMAIL_DOMAIN: {{ .Values.oidc.emailDomain | quote }}
+  RADIO_OIDC_ACCESS_TOKEN_MINUTES: {{ .Values.oidc.accessTokenMinutes | quote }}
+  RADIO_OIDC_PLAIN_BACKCHANNEL: {{ .Values.oidc.plainBackchannel | quote }}
+  RADIO_OIDC_CLIENTS: {{ include "radio-server.oidcClients" . | quote }}
+  {{- end }}
+  {{- range $k, $v := .Values.extraConfig }}
+  {{ $k }}: {{ $v | toString | quote }}
+  {{- end }}

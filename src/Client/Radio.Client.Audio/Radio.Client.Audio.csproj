@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- net8.0 (et non net8.0-windows) : le poste Avalonia, portable, reference ce projet et ne l'appelle que sous Windows (OperatingSystem.IsWindows,
+         voir Radio.Client.Desktop/Platform). NAudio cible netstandard2.0 ; le code ici reste Windows seulement a l'execution. -->
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>Radio.Client.Audio</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Platforms>x64</Platforms>
+    <!-- Pas de PlatformTarget impose : x64 par la solution (Debug|x64), neutre pour le poste portable (osx-arm64). -->
+    <Description>Backend audio Windows du client : WASAPI partage/exclusif et ASIO via NAudio, decodeur NAudio de secours.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="NAudio" Version="2.2.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Shared\Radio.Audio\Radio.Audio.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Radio.Tests" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,46 @@
+<!--
+  Touches d'un ecran d'edition (F1) : l'inventaire du catalogue pour la portee de l'ecran (ShortcutCatalog.UsesIn), gestes ecrits en
+  francais. Un volet par-dessus l'ecran, Échap ou F1 le referment ; l'antenne continue derriere.
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:sc="using:Radio.Client.Presentation.Shortcuts"
+             xmlns:c="using:Radio.Client.Desktop.Controls"
+             xmlns:local="using:Radio.Client.Desktop.Views.Editors"
+             x:Class="Radio.Client.Desktop.Views.Editors.EditorKeysPanel"
+             x:DataType="local:EditorKeysPanel" Name="Self">
+  <Grid>
+    <Border Background="{StaticResource Brush.Scrim}" PointerPressed="OnScrimPressed" />
+    <Border Classes="keyspanel" HorizontalAlignment="Right" Width="520" Margin="0,12,14,12">
+      <DockPanel>
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*,Auto" Margin="18,14,10,8">
+          <c:Icon Key="Icon.keyboard" Width="16" Height="16" VerticalAlignment="Center" Margin="0,0,10,0" />
+          <TextBlock Grid.Column="1" Classes="title" Text="{Binding #Self.Title}" VerticalAlignment="Center" />
+          <Button Grid.Column="2" Classes="ghost icon" Command="{Binding #Self.CloseCommand}" ToolTip.Tip="{c:Key 'Fermer (F1 ou Échap)'}"><c:Icon Key="Icon.x" Width="15" Height="15" /></Button>
+        </Grid>
+        <Border DockPanel.Dock="Top" Classes="divider" />
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+          <ItemsControl ItemsSource="{Binding #Self.Keys}" Margin="12,8,12,12">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="sc:KeyUse">
+                <Grid ColumnDefinitions="120,*" Margin="0,3">
+                  <Border Classes="kbd" HorizontalAlignment="Left" VerticalAlignment="Top"><TextBlock Classes="kbd" Text="{Binding Display}" Foreground="{StaticResource Brush.Text.Secondary}" /></Border>
+                  <TextBlock Grid.Column="1" Classes="small" Text="{Binding ActionText}" TextWrapping="Wrap" TextTrimming="None" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </DockPanel>
+    </Border>
+  </Grid>
+  <UserControl.Styles>
+    <Style Selector="Border.keyspanel">
+      <Setter Property="Background" Value="{StaticResource Brush.Layer2}" />
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Hairline.Strong}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="{StaticResource Radius.Lg}" />
+      <Setter Property="BoxShadow" Value="{StaticResource Shadow.Popup}" />
+    </Style>
+  </UserControl.Styles>
+</UserControl>

@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>Radio.Client.Core</RootNamespace>
+    <Description>Coeur client (sans UI) : session vers le serveur, telecommande / studio local, cache local, file d'as-run hors ligne, reconnexion.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="8.0.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Shared\Radio.Automation\Radio.Automation.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Radio.Integration.Tests" />
+    <InternalsVisibleTo Include="Radio.Server.Tests" />
+  </ItemGroup>
+
+</Project>

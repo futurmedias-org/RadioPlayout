@@ -1,0 +1,26 @@
+name: Proposer une idée
+description: Une nouveauté ou une amélioration
+labels: [amélioration]
+body:
+  - type: textarea
+    id: besoin
+    attributes:
+      label: Le besoin
+      description: La situation, à l'antenne ou en préparation, et ce qui gêne aujourd'hui.
+    validations: { required: true }
+  - type: textarea
+    id: proposition
+    attributes:
+      label: Ce que vous proposez
+    validations: { required: true }
+  - type: textarea
+    id: ailleurs
+    attributes:
+      label: Comment vous faites aujourd'hui
+      description: Un contournement, ou ce que fait un autre logiciel.
+  - type: checkboxes
+    id: aide
+    attributes:
+      label: Participation
+      options:
+        - label: J'aimerais y travailler

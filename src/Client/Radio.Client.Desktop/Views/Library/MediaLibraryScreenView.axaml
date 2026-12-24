@@ -1,0 +1,900 @@
+<!--
+  Ecran Médiathèque (lot 2). De gauche a droite :
+  1. filtres rapides (compteurs ecrits) et arbre des categories (chevrons, tri naturel, categories vides masquees sauf demande) ;
+  2. recherche instantanee, pastilles de type, grille virtualisee (DataGrid MIT : colonnes triables, ordre et largeurs memorises, etats
+     MANQUANT / NON ANALYSÉ / HORS DIFFUSION / PFL ecrits), barre d'actions, bande AJOUTS ;
+  3. volet de droite : resume de la ligne choisie, ou la playlist a venir (cible du glisser-deposer, « En suivant » / « En fin »).
+  La fiche complete s'ouvre dans un volet par-dessus. Toute decision est dans MediaLibraryScreenViewModel et MediaBrowserViewModel.
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Radio.Client.Presentation.ViewModels"
+             xmlns:lib="using:Radio.Client.Presentation.Library"
+             xmlns:contracts="using:Radio.Contracts"
+             xmlns:c="using:Radio.Client.Desktop.Controls"
+             xmlns:local="using:Radio.Client.Desktop.Views.Library"
+             x:Class="Radio.Client.Desktop.Views.Library.MediaLibraryScreenView"
+             x:DataType="lib:MediaLibraryScreenViewModel"
+             Name="Root" DragDrop.AllowDrop="True">
+  <Grid>
+    <Grid RowDefinitions="Auto,Auto,*" Margin="14,12,14,12">
+
+      <!-- ============================================================ en-tete : titre, recherche, ajout -->
+      <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,10">
+        <StackPanel VerticalAlignment="Center" Margin="2,0,18,0" Spacing="0">
+          <TextBlock Classes="heading" Text="Médiathèque" />
+          <TextBlock Classes="caption" Text="{Binding Browser.ContextText}" />
+        </StackPanel>
+        <Border Grid.Column="1" Classes="searchbox" Name="SearchBorder">
+          <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+            <c:Icon Key="Icon.search" Width="16" Height="16" Foreground="{StaticResource Brush.Text.Secondary}" VerticalAlignment="Center" Margin="12,0,8,0" />
+            <TextBox Grid.Column="1" Classes="search" Name="SearchBox" Text="{Binding Browser.SearchText}" Watermark="Rechercher un titre, un artiste, un album…" />
+            <Button Grid.Column="2" Classes="ghost icon small" Command="{Binding Browser.ClearSearchCommand}" IsVisible="{Binding HasSearch}" ToolTip.Tip="{c:Key 'Effacer la recherche (Échap)'}" Margin="0,0,4,0">
+              <c:Icon Key="Icon.x" Width="13" Height="13" />
+            </Button>
+            <Border Grid.Column="3" Classes="kbd" VerticalAlignment="Center" Margin="0,0,10,0"><TextBlock Classes="kbd" Text="{c:Key Ctrl+F}" /></Border>
+          </Grid>
+        </Border>
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" Margin="12,0,0,0" VerticalAlignment="Center">
+          <Button Classes="primary" Name="AddFilesButton" Command="{Binding AddFilesCommand}" ToolTip.Tip="{Binding Browser.AddFilesTooltip}" ToolTip.ShowOnDisabled="True">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <c:Icon Key="Icon.file-plus" Width="15" Height="15" VerticalAlignment="Center" />
+              <TextBlock Text="Ajouter des fichiers" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+          <Button Classes="icon" ToolTip.Tip="Plus d'actions">
+            <c:Icon Key="Icon.ellipsis" Width="16" Height="16" />
+            <Button.Flyout>
+              <MenuFlyout Placement="BottomEdgeAlignedRight">
+                <MenuItem Header="Ajouter un dossier…" Command="{Binding AddFolderCommand}" ToolTip.Tip="{Binding Browser.AddFolderTooltip}" />
+                <MenuItem Header="Actualiser" InputGesture="F5" Command="{Binding Browser.RefreshCommand}" />
+                <MenuItem Header="{Binding Browser.UndoLabel}" InputGesture="{c:Gesture Ctrl+Z}" Command="{Binding Browser.UndoLastCommand}" />
+                <Separator />
+                <MenuItem Header="Nouveau dossier…" Command="{Binding NewFolderCommand}" ToolTip.Tip="Un dossier virtuel : une sélection d'éléments, sans toucher à leur catégorie ni à leurs fichiers">
+                  <MenuItem.Icon><c:Icon Key="Icon.folder-plus" Width="13" Height="13" /></MenuItem.Icon>
+                </MenuItem>
+                <!-- gerer les categories : seulement avec le droit de classer -->
+                <MenuItem Header="Nouvelle catégorie…" Name="HeaderNewCategory" Command="{Binding NewCategoryCommand}" IsVisible="{Binding CanManageCategories}"
+                          ToolTip.Tip="Une catégorie de la station : chaque élément est rangé dans une seule, les horloges et les séquences y tirent">
+                  <MenuItem.Icon><c:Icon Key="Icon.plus" Width="13" Height="13" /></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="{Binding Browser.DeleteCategoryLabel}" Name="HeaderDeleteCategory" Command="{Binding Browser.DeleteCategoryCommand}" IsVisible="{Binding Browser.ShowsCategoryDelete}"
+                          ToolTip.Tip="{Binding Browser.DeleteCategoryHint}" ToolTip.ShowOnDisabled="True">
+                  <MenuItem.Icon><c:Icon Key="Icon.trash-2" Width="13" Height="13" /></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem IsEnabled="False" IsVisible="{Binding Browser.HasDeleteCategoryReason}">
+                  <MenuItem.Header><TextBlock Classes="caption" Text="{Binding Browser.DeleteCategoryReason}" TextWrapping="Wrap" TextTrimming="None" MaxWidth="340" /></MenuItem.Header>
+                </MenuItem>
+                <Separator />
+                <MenuItem Header="Afficher les catégories vides" ToggleType="CheckBox" IsChecked="{Binding Browser.ShowEmptyCategories}" />
+              </MenuFlyout>
+            </Button.Flyout>
+          </Button>
+        </StackPanel>
+      </Grid>
+
+      <!-- pastilles de type et compteur -->
+      <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+        <ItemsControl ItemsSource="{Binding Browser.KindChips}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="4" /></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:KindChip">
+              <Button Classes="chip" Classes.selected="{Binding IsSelected}" Content="{Binding Label}"
+                      Command="{Binding $parent[local:MediaLibraryScreenView].((lib:MediaLibraryScreenViewModel)DataContext).Browser.SetKindCommand, FallbackValue={x:Null}}" CommandParameter="{Binding}" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <c:Pill Tone="cue" Solid="True" Text="{Binding Browser.PflLabel}" IconKey="Icon.headphones" IsVisible="{Binding Browser.IsPflPlaying}" MaxWidth="320" />
+          <TextBlock Classes="small" Text="{Binding Browser.CountText}" VerticalAlignment="Center" />
+          <TextBlock Classes="caption" Text="{Binding Browser.TotalDurationText}" VerticalAlignment="Center" />
+        </StackPanel>
+      </Grid>
+
+      <!-- ============================================================ corps -->
+      <Grid Grid.Row="2" Name="Body" ColumnDefinitions="264,*,316">
+
+        <!-- 1. filtres rapides et categories -->
+        <Border Classes="panel" Margin="0,0,10,0" Name="LeftPane">
+          <Grid RowDefinitions="Auto,Auto,Auto,*,Auto">
+            <TextBlock Classes="overline" Text="FILTRES RAPIDES" Margin="14,12,14,6" />
+            <ItemsControl Grid.Row="1" ItemsSource="{Binding Browser.QuickFilters}" Margin="6,0,6,6">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:QuickFilter">
+                  <Button Classes="quick" Classes.selected="{Binding IsSelected}" IsVisible="{Binding IsAvailable}" ToolTip.Tip="{Binding Hint}"
+                          Command="{Binding $parent[local:MediaLibraryScreenView].((lib:MediaLibraryScreenViewModel)DataContext).Browser.ToggleQuickFilterCommand, FallbackValue={x:Null}}" CommandParameter="{Binding}">
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                      <c:Icon Key="Icon.check" Width="12" Height="12" IsVisible="{Binding IsSelected}" Margin="0,0,6,0" VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="1" Text="{Binding Label}" VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="2" Classes="time muted" Text="{Binding CountText}" FontSize="11" VerticalAlignment="Center" />
+                    </Grid>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Border Grid.Row="2" Classes="divider" Margin="14,0" />
+            <Grid Grid.Row="3" RowDefinitions="Auto,Auto,*">
+              <TextBlock Classes="overline" Text="CATÉGORIES" Margin="14,12,14,6" />
+              <!-- filtre de l'arbre : seulement quand la liste est longue (Entrée : le premier trouve ; ↓ : l'arbre ; Échap : efface) -->
+              <StackPanel Grid.Row="1" Margin="10,0,10,6" Spacing="3" IsVisible="{Binding Browser.ShowTreeFilter}">
+                <Border Classes="treefilter">
+                  <Grid ColumnDefinitions="Auto,*,Auto">
+                    <c:Icon Key="Icon.filter" Width="12" Height="12" Foreground="{StaticResource Brush.Text.Secondary}" VerticalAlignment="Center" Margin="8,0,6,0" />
+                    <TextBox Grid.Column="1" Classes="search" Name="TreeFilterBox" Text="{Binding Browser.TreeFilter}" Watermark="Filtrer les dossiers…" FontSize="{StaticResource FontSize.Small}" Padding="0,4" MinHeight="26" VerticalContentAlignment="Center" />
+                    <Button Grid.Column="2" Classes="ghost icon small" Command="{Binding Browser.ClearTreeFilterCommand}" IsVisible="{Binding Browser.IsTreeFiltered}" ToolTip.Tip="{c:Key 'Effacer le filtre (Échap)'}" Margin="0,0,2,0">
+                      <c:Icon Key="Icon.x" Width="11" Height="11" />
+                    </Button>
+                  </Grid>
+                </Border>
+                <TextBlock Classes="caption" Text="{Binding Browser.TreeFilterSummary}" IsVisible="{Binding Browser.IsTreeFiltered}" Margin="2,0" TextWrapping="Wrap" TextTrimming="None" Name="TreeFilterSummary" />
+              </StackPanel>
+              <ListBox Grid.Row="2" Classes="dense tree" Name="Tree" ItemsSource="{Binding Browser.VisibleNodes}" SelectedItem="{Binding Browser.SelectedNode}"
+                       ScrollViewer.HorizontalScrollBarVisibility="Disabled" DragDrop.AllowDrop="True" Margin="4,0,4,4">
+                <!-- clic droit sur une categorie : la supprimer si elle est vide et inutilisee
+                     (sinon grise, avec la raison ecrite dessous) ; sur l'arbre : creer une categorie ; sur un dossier : le supprimer -->
+                <ListBox.ContextMenu>
+                  <ContextMenu Name="TreeMenu">
+                    <MenuItem Header="Nouvelle catégorie…" Name="TreeNewCategory" Command="{Binding NewCategoryCommand}" IsVisible="{Binding CanManageCategories}">
+                      <MenuItem.Icon><c:Icon Key="Icon.plus" Width="13" Height="13" /></MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Header="{Binding Browser.DeleteCategoryLabel}" Name="TreeDeleteCategory" Command="{Binding Browser.DeleteCategoryCommand}" IsVisible="{Binding Browser.ShowsCategoryDelete}"
+                              ToolTip.Tip="{Binding Browser.DeleteCategoryHint}" ToolTip.ShowOnDisabled="True">
+                      <MenuItem.Icon><c:Icon Key="Icon.trash-2" Width="13" Height="13" /></MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Name="TreeDeleteCategoryReason" IsEnabled="False" IsVisible="{Binding Browser.HasDeleteCategoryReason}">
+                      <MenuItem.Header><TextBlock Classes="caption" Text="{Binding Browser.DeleteCategoryReason}" TextWrapping="Wrap" TextTrimming="None" MaxWidth="340" /></MenuItem.Header>
+                    </MenuItem>
+                    <Separator />
+                    <MenuItem Header="Nouveau dossier…" Command="{Binding NewFolderCommand}">
+                      <MenuItem.Icon><c:Icon Key="Icon.folder-plus" Width="13" Height="13" /></MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Header="{Binding Browser.MoveFolderLabel}" Name="TreeMoveFolder" Command="{Binding MoveFolderToCommand}" IsVisible="{Binding Browser.ShowsFolderMove}"
+                              ToolTip.Tip="Le dossier part avec ses sous-dossiers et ses éléments ; on peut aussi le glisser sur un autre dossier, ou sur « Dossiers »" ToolTip.ShowOnDisabled="True" />
+                    <MenuItem Name="TreeMoveFolderReason" IsEnabled="False" IsVisible="{Binding Browser.HasFolderMoveReason}">
+                      <MenuItem.Header><TextBlock Classes="caption" Text="{Binding Browser.FolderMoveReason}" TextWrapping="Wrap" TextTrimming="None" MaxWidth="340" /></MenuItem.Header>
+                    </MenuItem>
+                    <MenuItem Header="{Binding Browser.DeleteFolderLabel}" Command="{Binding Browser.DeleteFolderCommand}" IsVisible="{Binding Browser.ShowsFolder}" />
+                  </ContextMenu>
+                </ListBox.ContextMenu>
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="vm:MediaNodeViewModel">
+                    <Grid ColumnDefinitions="Auto,Auto,*,Auto" Height="28" Margin="{Binding Indent, Converter={x:Static c:DesignConverters.IndentMargin}}" ToolTip.Tip="{Binding Hint}" Background="Transparent">
+                      <Panel Width="20">
+                        <Button Classes="chevron" IsVisible="{Binding IsExpandable}" ToolTip.Tip="{Binding ExpandLabel}"
+                                Command="{Binding $parent[local:MediaLibraryScreenView].((lib:MediaLibraryScreenViewModel)DataContext).Browser.ToggleExpandCommand, FallbackValue={x:Null}}" CommandParameter="{Binding}">
+                          <Panel>
+                            <c:Icon Key="Icon.chevron-right" Width="12" Height="12" IsVisible="{Binding !IsExpanded}" />
+                            <c:Icon Key="Icon.chevron-down" Width="12" Height="12" IsVisible="{Binding IsExpanded}" />
+                          </Panel>
+                        </Button>
+                      </Panel>
+                      <Border Grid.Column="1" Width="8" Height="8" CornerRadius="4" Margin="2,0,8,0" VerticalAlignment="Center" IsVisible="{Binding IsCategory}"
+                              Background="{Binding Color, Converter={x:Static c:DesignConverters.HexBrush}}" />
+                      <c:Icon Grid.Column="1" Key="Icon.folder" Width="12" Height="12" Margin="0,0,6,0" VerticalAlignment="Center" IsVisible="{Binding IsFolder}" Foreground="{StaticResource Brush.Text.Secondary}" />
+                      <TextBlock Grid.Column="2" Text="{Binding DisplayLabel}" VerticalAlignment="Center" Classes.strong="{Binding IsGroup}" Classes.muted="{Binding IsDimmed}" />
+                      <TextBlock Grid.Column="3" Classes="time muted" Text="{Binding CountText}" FontSize="11" VerticalAlignment="Center" Margin="6,0,10,0" ToolTip.Tip="{Binding SecondaryCountHint}" />
+                    </Grid>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </Grid>
+            <Border Grid.Row="4" Classes="divider" VerticalAlignment="Top" />
+            <Grid Grid.Row="4" ColumnDefinitions="*,Auto" Margin="14,8,10,8" IsVisible="{Binding !ShowsDropHint}">
+              <TextBlock Classes="caption" Text="Catégories vides" VerticalAlignment="Center" ToolTip.Tip="Montrer aussi les catégories sans élément diffusable, pour y déposer des fichiers" />
+              <ToggleSwitch Grid.Column="1" IsChecked="{Binding Browser.ShowEmptyCategories}" OnContent="" OffContent="" MinWidth="0" />
+            </Grid>
+            <!-- pendant un glisser de lignes : ce que le depot ferait ici, en une phrase -->
+            <TextBlock Grid.Row="4" Classes="small" Name="DropHintText" Text="{Binding DropHint}" IsVisible="{Binding ShowsDropHint}" TextWrapping="Wrap" TextTrimming="None" Margin="14,8,12,10" MinHeight="96" />
+          </Grid>
+        </Border>
+
+        <!-- 2. resultats -->
+        <Grid Grid.Column="1" RowDefinitions="*,Auto,Auto,Auto" Margin="0,0,10,0">
+          <Border Classes="panel" ClipToBounds="True">
+            <Grid>
+              <DataGrid Name="Grid" Classes="media" ItemsSource="{Binding Browser.Items}" SelectedItem="{Binding Browser.SelectedItem}" SelectionMode="Extended"
+                        AutoGenerateColumns="False" CanUserReorderColumns="True" CanUserResizeColumns="True" CanUserSortColumns="True" IsReadOnly="True"
+                        GridLinesVisibility="None" HeadersVisibility="Column" RowHeight="32" DragDrop.AllowDrop="True">
+                <DataGrid.ContextMenu>
+                  <ContextMenu>
+                    <MenuItem Header="{Binding Browser.InsertNextMenuLabel}" InputGesture="Enter" Command="{Binding Browser.InsertNextCommand}" />
+                    <MenuItem Header="{Binding Browser.InsertEndMenuLabel}" InputGesture="{c:Gesture Shift+Enter}" Command="{Binding Browser.InsertEndCommand}" />
+                    <MenuItem Header="Pré-écoute (PFL)" InputGesture="{c:Gesture Ctrl+P}" Command="{Binding Browser.PflCommand}" />
+                    <Separator />
+                    <MenuItem Header="Ouvrir la fiche" InputGesture="F2" Command="{Binding Browser.OpenDetailCommand}" />
+                    <MenuItem Header="Éditeur de cue" InputGesture="{c:Gesture Ctrl+E}" Command="{Binding Browser.OpenCueEditorCommand}" />
+                    <MenuItem Header="Copier le chemin" InputGesture="{c:Gesture Ctrl+C}" Command="{Binding Browser.CopyPathCommand}" />
+                    <Separator />
+                    <MenuItem Header="Déplacer vers…" InputGesture="F6" Command="{Binding Browser.MoveToCommand}" IsVisible="{Binding !Browser.IsDisabledView}" ToolTip.Tip="Changer de catégorie ou ajouter à un dossier : le fichier ne bouge pas" />
+                    <MenuItem Header="Ajouter aussi à…" Name="AlsoAddMenu" Command="{Binding Browser.AlsoAddToCommand}" IsVisible="{Binding Browser.ShowsSecondaryGestures}"
+                              ToolTip.Tip="Ranger le titre aussi dans une autre catégorie, sans le déplacer : la rotation pourra le tirer dans chacune" />
+                    <MenuItem Header="{Binding Browser.RemoveFromCategoryLabel}" Name="RemoveFromCategoryMenu" Command="{Binding Browser.RemoveFromCategoryCommand}" IsVisible="{Binding Browser.ShowsRemoveFromCategory}"
+                              ToolTip.Tip="Pour une ligne marquée AUSSI ICI : elle quitte cette catégorie et reste rangée dans sa catégorie principale" ToolTip.ShowOnDisabled="True" />
+                    <MenuItem Header="{Binding Browser.TakeOutOfFolderLabel}" Command="{Binding Browser.TakeOutOfFolderCommand}" IsVisible="{Binding Browser.ShowsFolder}" />
+                    <MenuItem Header="{Binding Browser.DeleteLabel}" InputGesture="Delete" Command="{Binding Browser.DeleteCommand}" ToolTip.Tip="{Binding Browser.DeleteTooltip}" />
+                    <MenuItem Header="Remettre en diffusion" Command="{Binding Browser.RestoreCommand}" IsVisible="{Binding Browser.IsDisabledView}" />
+                  </ContextMenu>
+                </DataGrid.ContextMenu>
+                <DataGrid.Columns>
+                  <DataGridTemplateColumn Header="Type" Tag="kind" SortMemberPath="kind" Width="74" CanUserResize="False">
+                    <DataGridTemplateColumn.CellTemplate>
+                      <DataTemplate x:DataType="vm:MediaRowViewModel">
+                        <Border Classes="typechip" BorderBrush="{Binding Type, Converter={x:Static c:DesignConverters.TypeBrush}}" Margin="12,0,0,0">
+                          <TextBlock Text="{Binding TypeLabel}" Foreground="{Binding Type, Converter={x:Static c:DesignConverters.TypeBrush}}" FontSize="9" FontWeight="Bold" LetterSpacing="0.5"
+                                     HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                      </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                  </DataGridTemplateColumn>
+                  <DataGridTemplateColumn Header="Artiste" Tag="artist" SortMemberPath="artist" Width="1.1*" MinWidth="110">
+                    <DataGridTemplateColumn.CellTemplate>
+                      <DataTemplate x:DataType="vm:MediaRowViewModel">
+                        <TextBlock Text="{Binding Artist}" VerticalAlignment="Center" Margin="8,0" Classes="secondary" ToolTip.Tip="{Binding Headline}" />
+                      </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                  </DataGridTemplateColumn>
+                  <DataGridTemplateColumn Header="Titre" Tag="title" SortMemberPath="title" Width="1.5*" MinWidth="150">
+                    <DataGridTemplateColumn.CellTemplate>
+                      <DataTemplate x:DataType="vm:MediaRowViewModel">
+                        <Grid ColumnDefinitions="Auto,*" Margin="8,0">
+                          <c:Pill Tone="cue" Solid="True" Text="PFL" IconKey="Icon.headphones" IsVisible="{Binding IsAuditioning}" Margin="0,0,6,0" />
+                          <TextBlock Grid.Column="1" Text="{Binding Title}" FontWeight="SemiBold" VerticalAlignment="Center" ToolTip.Tip="{Binding Headline}" />
+                        </Grid>
+                      </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                  </DataGridTemplateColumn>
+                  <DataGridTemplateColumn Header="Durée" Tag="duration" SortMemberPath="duration" Width="84">
+                    <DataGridTemplateColumn.CellTemplate>
+                      <DataTemplate x:DataType="vm:MediaRowViewModel">
+                        <TextBlock Classes="time" Text="{Binding DurationText}" FontSize="12" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0" />
+                      </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                  </DataGridTemplateColumn>
+                  <DataGridTemplateColumn Header="Intro" Tag="intro" SortMemberPath="intro" Width="76">
+                    <DataGridTemplateColumn.CellTemplate>
+                      <DataTemplate x:DataType="vm:MediaRowViewModel">
+                        <TextBlock Classes="time muted" Text="{Binding IntroText}" FontSize="12" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0" />
+                      </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                  </DataGridTemplateColumn>
+                  <DataGridTemplateColumn Header="Année" Tag="year" SortMemberPath="year" Width="80">
+                    <DataGridTemplateColumn.CellTemplate>
+                      <DataTemplate x:DataType="vm:MediaRowViewModel">
+                        <TextBlock Classes="time muted" Text="{Binding YearText}" FontSize="12" VerticalAlignment="Center" Margin="8,0" />
+                      </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                  </DataGridTemplateColumn>
+                  <DataGridTemplateColumn Header="Catégorie" Tag="category" SortMemberPath="category" Width="140">
+                    <DataGridTemplateColumn.CellTemplate>
+                      <DataTemplate x:DataType="vm:MediaRowViewModel">
+                        <StackPanel Orientation="Horizontal" Spacing="7" Margin="8,0" VerticalAlignment="Center" ToolTip.Tip="{Binding CategoryHint}">
+                          <Border Width="7" Height="7" CornerRadius="4" Background="{Binding CategoryColor, Converter={x:Static c:DesignConverters.HexBrush}}" VerticalAlignment="Center" />
+                          <TextBlock Classes="small" Text="{Binding CategoryName}" VerticalAlignment="Center" />
+                          <!-- Contrat 1.35 : dans cette categorie par une categorie secondaire (le nom ecrit reste la principale), ou rangee aussi ailleurs. -->
+                          <c:Pill Tone="info" Text="AUSSI ICI" IsVisible="{Binding IsSecondaryHere}" />
+                          <TextBlock Classes="small muted" Text="{Binding SecondaryCountText}" IsVisible="{Binding ShowSecondaryCount}" VerticalAlignment="Center" />
+                        </StackPanel>
+                      </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                  </DataGridTemplateColumn>
+                  <DataGridTemplateColumn Header="Dernier passage" Tag="lastplayed" SortMemberPath="lastplayed" Width="140">
+                    <DataGridTemplateColumn.CellTemplate>
+                      <DataTemplate x:DataType="vm:MediaRowViewModel">
+                        <TextBlock Classes="time muted" Text="{Binding LastPlayedText}" FontSize="12" VerticalAlignment="Center" Margin="8,0" />
+                      </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                  </DataGridTemplateColumn>
+                  <DataGridTemplateColumn Header="Passages" Tag="playcount" SortMemberPath="playcount" Width="96">
+                    <DataGridTemplateColumn.CellTemplate>
+                      <DataTemplate x:DataType="vm:MediaRowViewModel">
+                        <TextBlock Classes="time muted" Text="{Binding PlayCount}" FontSize="12" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,12,0" />
+                      </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                  </DataGridTemplateColumn>
+                  <DataGridTemplateColumn Header="Ajouté" Tag="added" SortMemberPath="added" Width="92">
+                    <DataGridTemplateColumn.CellTemplate>
+                      <DataTemplate x:DataType="vm:MediaRowViewModel">
+                        <TextBlock Classes="time muted" Text="{Binding AddedText}" FontSize="12" VerticalAlignment="Center" Margin="8,0" />
+                      </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                  </DataGridTemplateColumn>
+                  <DataGridTemplateColumn Header="Album" Tag="album" SortMemberPath="album" Width="140">
+                    <DataGridTemplateColumn.CellTemplate>
+                      <DataTemplate x:DataType="vm:MediaRowViewModel">
+                        <TextBlock Classes="small" Text="{Binding Album}" VerticalAlignment="Center" Margin="8,0" />
+                      </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                  </DataGridTemplateColumn>
+                  <DataGridTemplateColumn Header="État" Tag="state" Width="124" CanUserSort="False">
+                    <DataGridTemplateColumn.CellTemplate>
+                      <DataTemplate x:DataType="vm:MediaRowViewModel">
+                        <Panel HorizontalAlignment="Left" VerticalAlignment="Center" Margin="8,0" ToolTip.Tip="{Binding StatusHint}">
+                          <c:Pill Tone="error" Text="MANQUANT" IconKey="Icon.triangle-alert" IsVisible="{Binding IsMissing}" />
+                          <c:Pill Tone="neutral" Text="HORS DIFFUSION" IsVisible="{Binding IsDisabled}" />
+                          <c:Pill Tone="warning" Text="PÉRIMÉ" IsVisible="{Binding ShowExpired}" />
+                          <c:Pill Tone="info" Text="À VENIR" IsVisible="{Binding ShowUpcoming}" />
+                          <c:Pill Tone="warning" Text="NON ANALYSÉ" IsVisible="{Binding ShowUnanalyzed}" />
+                        </Panel>
+                      </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                  </DataGridTemplateColumn>
+                </DataGrid.Columns>
+              </DataGrid>
+
+              <!-- chargement, liste vide, erreur -->
+              <StackPanel Spacing="10" Margin="16,48,16,0" IsVisible="{Binding ShowLoading}" IsHitTestVisible="False">
+                <c:Skeleton Height="22" /><c:Skeleton Height="22" /><c:Skeleton Height="22" /><c:Skeleton Height="22" /><c:Skeleton Height="22" /><c:Skeleton Height="22" />
+              </StackPanel>
+              <c:EmptyState IconKey="{Binding Browser.IsDisabledView, Converter={x:Static local:LibraryConverters.EmptyIcon}}" Title="{Binding EmptyTitle}" Message="{Binding EmptyMessage}" IsVisible="{Binding ShowEmpty}">
+                <StackPanel>
+                  <Button Content="Effacer la recherche" Command="{Binding Browser.ClearSearchCommand}" IsVisible="{Binding HasSearch}" />
+                  <Button Content="Retirer le filtre" Command="{Binding Browser.ClearFiltersCommand}" IsVisible="{Binding IsEmptiedByFilter}" />
+                </StackPanel>
+              </c:EmptyState>
+              <c:EmptyState IconKey="Icon.cloud-off" Title="La médiathèque ne répond pas" Message="{Binding Browser.Status}" IsVisible="{Binding Browser.LoadFailed}" Name="ErrorState">
+                <Button Classes="primary" Content="Réessayer (F5)" Command="{Binding Browser.RefreshCommand}" />
+              </c:EmptyState>
+            </Grid>
+          </Border>
+
+          <!-- ce qu'un deplacement vient de faire, sur toute la largeur de la liste, avec son annulation -->
+          <Border Grid.Row="1" Classes="card movenote" IsVisible="{Binding Browser.HasMoveNotice}" Margin="0,8,0,0" Name="MoveNoteBar">
+            <Grid ColumnDefinitions="Auto,*,Auto,Auto" Margin="12,7,8,7">
+              <c:Icon Key="Icon.check" Width="14" Height="14" Foreground="{StaticResource Brush.Ready}" VerticalAlignment="Center" Margin="0,0,10,0" />
+              <TextBlock Grid.Column="1" Classes="small" Text="{Binding Browser.MoveNotice}" TextWrapping="Wrap" TextTrimming="None" VerticalAlignment="Center" Name="MoveNoteText" />
+              <Button Grid.Column="2" Classes="small" Command="{Binding Browser.UndoLastCommand}" Margin="10,0,4,0" VerticalAlignment="Center" ToolTip.Tip="{c:Key 'Remet chaque élément où il était (Ctrl+Z)'}">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <c:Icon Key="Icon.undo-2" Width="12" Height="12" VerticalAlignment="Center" />
+                  <TextBlock Text="Annuler" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+              <Button Grid.Column="3" Classes="ghost icon small" Command="{Binding Browser.DismissMoveNoticeCommand}" ToolTip.Tip="Fermer ce message" VerticalAlignment="Center">
+                <c:Icon Key="Icon.x" Width="11" Height="11" />
+              </Button>
+            </Grid>
+          </Border>
+
+          <!-- barre d'actions sous la grille -->
+          <Grid Grid.Row="2" ColumnDefinitions="*,Auto" Margin="2,8,0,0">
+            <StackPanel VerticalAlignment="Center" Spacing="1">
+              <!-- un refus du serveur est souvent une phrase longue (« La catégorie X sert dans les horloges … : changez ces créneaux d'abord. ») : abregee ici, entiere en infobulle -->
+              <TextBlock Classes="small" Name="BrowserStatus" Text="{Binding Browser.Status}" Classes.error="{Binding Browser.HasError}" IsVisible="{Binding Browser.Status, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                         TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Browser.Status}" />
+              <TextBlock Classes="caption" Text="{Binding Browser.SummaryText}" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+              <TextBlock Classes="small cue" Text="{Binding Browser.SelectionText}" VerticalAlignment="Center" Margin="0,0,6,0" IsVisible="{Binding Browser.HasMultiSelection}" />
+              <c:ListenVolumeSlider Name="PflVolume" DataContext="{Binding Browser.PflVolume}" Margin="0,0,4,0" />
+              <Button Classes="pflbtn" Classes.active="{Binding Browser.IsPflPlaying}" Command="{Binding Browser.PflCommand}" ToolTip.Tip="{c:Key &quot;Pré-écoute au casque de la ligne choisie, ou l'arrêter (Ctrl+P)&quot;}">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <c:Icon Key="Icon.headphones" Width="14" Height="14" VerticalAlignment="Center" />
+                  <TextBlock Text="PFL" FontWeight="Bold" VerticalAlignment="Center" />
+                  <TextBlock Classes="kbd barkey" Text="{c:Key Ctrl+P}" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+              <Button Command="{Binding Browser.InsertEndCommand}" IsVisible="{Binding Browser.HasEndTarget}" ToolTip.Tip="{c:Key 'Insérer la sélection en fin de playlist (Maj+Entrée)'}">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <c:Icon Key="Icon.list-end" Width="14" Height="14" VerticalAlignment="Center" />
+                  <TextBlock Text="En fin" VerticalAlignment="Center" />
+                  <TextBlock Classes="kbd barkey" Text="{c:Key Maj+Entrée}" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+              <Button Classes="primary" Name="InsertNextButton" Command="{Binding Browser.InsertNextCommand}" ToolTip.Tip="{c:Key 'Insérer la sélection juste après ce qui joue (Entrée)'}">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <c:Icon Key="Icon.corner-down-right" Width="14" Height="14" VerticalAlignment="Center" />
+                  <TextBlock Text="{Binding Browser.InsertNextLabel}" VerticalAlignment="Center" />
+                  <TextBlock Classes="kbd" Text="{c:Key Entrée}" VerticalAlignment="Center" Foreground="#CCFFFFFF" />
+                </StackPanel>
+              </Button>
+            </StackPanel>
+          </Grid>
+
+          <!-- bande AJOUTS (ADR-0035) -->
+          <Border Grid.Row="3" Classes="card imports" IsVisible="{Binding IsVisible}" Margin="0,10,0,0" DataContext="{Binding Browser.Imports}" x:DataType="vm:MediaImportQueue">
+            <Grid RowDefinitions="Auto,Auto,Auto">
+              <!-- le resume s'abrege avant les boutons (1280 px, tous les etats a la fois) -->
+              <Grid ColumnDefinitions="Auto,*,Auto" Margin="14,10,10,8">
+                <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                  <c:Icon Key="Icon.upload" Width="14" Height="14" VerticalAlignment="Center" Foreground="{StaticResource Brush.Text.Secondary}" />
+                  <TextBlock Classes="overline" Text="AJOUTS" VerticalAlignment="Center" />
+                </StackPanel>
+                <TextBlock Grid.Column="1" Name="ImportsSummary" Classes="small" Text="{Binding SummaryText}" ToolTip.Tip="{Binding SummaryText}" VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis" Margin="10,0,10,0" />
+                <StackPanel Grid.Column="2" Name="ImportsActions" Orientation="Horizontal" Spacing="6">
+                  <Button Classes="small primary" Content="Démarrer les envois" Command="{Binding StartHeldCommand}" IsVisible="{Binding HasHeld}" />
+                  <Button Classes="small" Content="Tout annuler" Command="{Binding CancelAllCommand}" />
+                  <Button Classes="small ghost" Content="Effacer les terminés" Command="{Binding ClearFinishedCommand}" />
+                </StackPanel>
+              </Grid>
+              <WrapPanel Grid.Row="1" Orientation="Horizontal" Margin="14,0,14,8">
+                <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding NeedsCategory}" Margin="0,0,16,4">
+                  <c:Pill Tone="warning" Text="CATÉGORIE À CHOISIR" IconKey="Icon.triangle-alert" />
+                  <ComboBox ItemsSource="{Binding Categories}" SelectedItem="{Binding PendingCategory}" PlaceholderText="Catégorie des fichiers…" MinWidth="220" MaxWidth="360" Name="ImportCategoryBox" />
+
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,16,4">
+                  <ToggleSwitch IsChecked="{Binding KeepFileTags}" OnContent="" OffContent="" MinWidth="0" VerticalAlignment="Center" />
+                  <TextBlock Classes="small" Text="Garder titre, artiste et album des tags du fichier" VerticalAlignment="Center" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding ShowTagFields}" Margin="0,0,0,4">
+                  <TextBox Text="{Binding Title}" Watermark="Titre" Width="180" />
+                  <TextBox Text="{Binding Artist}" Watermark="Artiste" Width="180" />
+                </StackPanel>
+              </WrapPanel>
+              <ListBox Grid.Row="2" Classes="dense" ItemsSource="{Binding Items}" MaxHeight="150" Margin="6,0,6,8">
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="vm:MediaImportItem">
+                    <!-- chaque chose a sa place : nom et categorie (abreges avant la taille), taille, barre (envoi et analyse seulement), etat ; la colonne d'annulation garde sa
+                         largeur sans son bouton, les lignes terminees restent alignees sur les autres -->
+                    <Grid Name="ImportRow" ColumnDefinitions="*,Auto,110,120,28" Height="30" Margin="8,0" ToolTip.Tip="{Binding Message}">
+                      <Grid ColumnDefinitions="Auto,*" VerticalAlignment="Center">
+                        <c:Icon Key="Icon.file-audio" Width="13" Height="13" Foreground="{StaticResource Brush.Text.Muted}" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1" Name="ImportName" VerticalAlignment="Center" Margin="8,0,0,0" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding FileName}">
+                          <Run Text="{Binding FileName}" FontWeight="Medium" />
+                          <Run Text="  " />
+                          <Run Text="{Binding CategoryName}" FontSize="{StaticResource FontSize.Caption}" Foreground="{StaticResource Brush.Text.Muted}" />
+                        </TextBlock>
+                      </Grid>
+                      <TextBlock Name="ImportSize" Grid.Column="1" Classes="time muted" Text="{Binding SizeText}" FontSize="11" VerticalAlignment="Center" Margin="10,0" />
+                      <!-- MinWidth : le theme donne 200 px a une barre horizontale, plus que sa colonne ; elle debordait alors sur la taille et l'etat -->
+                      <ProgressBar Name="ImportProgress" Grid.Column="2" Classes="thin" MinWidth="0" Value="{Binding Progress}" Maximum="1" VerticalAlignment="Center" Margin="0,0,10,0"
+                                   IsVisible="{Binding IsActive}" />
+                      <c:Pill Name="ImportState" Grid.Column="3" Text="{Binding StateText}" Tone="{Binding State, Converter={x:Static c:DesignConverters.ImportTone}}" HorizontalAlignment="Left" />
+                      <Button Grid.Column="4" Classes="ghost icon small" IsVisible="{Binding CanCancel}" ToolTip.Tip="Annuler cet envoi"
+                              Command="{Binding $parent[ListBox].((vm:MediaImportQueue)DataContext).CancelCommand, FallbackValue={x:Null}}" CommandParameter="{Binding}">
+                        <c:Icon Key="Icon.x" Width="12" Height="12" />
+                      </Button>
+                    </Grid>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </Grid>
+          </Border>
+        </Grid>
+
+        <!-- 3. volet de droite : resume ou playlist a venir -->
+        <Border Grid.Column="2" Classes="panel" Name="SidePane">
+          <Grid RowDefinitions="Auto,*">
+            <Border Classes="segmented" Margin="12,12,12,8" HorizontalAlignment="Stretch">
+              <Grid ColumnDefinitions="*,*">
+                <Button Classes="segment" Classes.selected="{Binding ShowDetailPane}" Command="{Binding ShowDetailCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center">
+                  <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Key="Icon.info" Width="13" Height="13" /><TextBlock Text="Résumé" /></StackPanel>
+                </Button>
+                <Button Grid.Column="1" Classes="segment" Classes.selected="{Binding ShowPlaylistPane}" Command="{Binding ShowPlaylistCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                        ToolTip.Tip="La playlist à venir : glissez des lignes ici pour les insérer à une position précise">
+                  <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Key="Icon.list-music" Width="13" Height="13" /><TextBlock Text="À venir" /></StackPanel>
+                </Button>
+              </Grid>
+            </Border>
+
+            <!-- resume de la ligne choisie -->
+            <ScrollViewer Grid.Row="1" IsVisible="{Binding ShowDetailPane}" HorizontalScrollBarVisibility="Disabled" Name="DetailPane">
+              <Panel Margin="16,4,16,16">
+                <TextBlock Classes="small" Text="{Binding EmptyDetailText}" TextWrapping="Wrap" TextTrimming="None" IsVisible="{Binding !HasSelection}" Margin="0,8,0,0" />
+                <StackPanel Spacing="12" IsVisible="{Binding HasSelection}">
+                  <StackPanel Spacing="4">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <Border Classes="typechip" BorderBrush="{Binding Selected.Type, Converter={x:Static c:DesignConverters.TypeBrush}, FallbackValue={x:Null}}">
+                        <TextBlock Text="{Binding Selected.TypeLabel, FallbackValue=''}" Foreground="{Binding Selected.Type, Converter={x:Static c:DesignConverters.TypeBrush}, FallbackValue={x:Null}}"
+                                   FontSize="9" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                      </Border>
+                      <c:Pill Text="{Binding SelectedStateText}" Tone="{Binding SelectedStateTone}" IsVisible="{Binding HasSelectedState}" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding Selected.Title, FallbackValue=''}" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap" TextTrimming="None" />
+                    <TextBlock Classes="secondary" Text="{Binding Selected.Artist, FallbackValue=''}" FontSize="14" TextWrapping="Wrap" />
+                    <TextBlock Classes="caption" Text="{Binding Selected.SubHeadline, FallbackValue=''}" TextWrapping="Wrap" />
+                  </StackPanel>
+                  <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" Classes="facts">
+                    <TextBlock Classes="caption" Text="Durée" />
+                    <TextBlock Grid.Column="1" Classes="time" Text="{Binding Selected.DurationText, FallbackValue=''}" />
+                    <TextBlock Grid.Row="1" Classes="caption" Text="Intro, outro" />
+                    <TextBlock Grid.Row="1" Grid.Column="1" Classes="time" Text="{Binding Selected.IntroOutroText, FallbackValue=''}" TextWrapping="Wrap" />
+                    <TextBlock Grid.Row="2" Classes="caption" Text="Sonie" />
+                    <TextBlock Grid.Row="2" Grid.Column="1" Classes="time" Text="{Binding Selected.LoudnessText, FallbackValue=''}" />
+                    <TextBlock Grid.Row="3" Classes="caption" Text="Passages" />
+                    <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Selected.PlayCountText, FallbackValue=''}" />
+                    <TextBlock Grid.Row="4" Classes="caption" Text="Dernier passage" />
+                    <TextBlock Grid.Row="4" Grid.Column="1" Classes="time" Text="{Binding Selected.LastPlayedText, FallbackValue=''}" />
+                    <TextBlock Grid.Row="5" Classes="caption" Text="Ajouté le" />
+                    <TextBlock Grid.Row="5" Grid.Column="1" Classes="time" Text="{Binding Selected.AddedText, FallbackValue=''}" />
+                  </Grid>
+                  <Border Classes="hint" IsVisible="{Binding Selected.StatusHint, Converter={x:Static StringConverters.IsNotNullOrEmpty}, FallbackValue=False}">
+                    <TextBlock Classes="small" Text="{Binding Selected.StatusHint, FallbackValue=''}" TextWrapping="Wrap" TextTrimming="None" />
+                  </Border>
+                  <StackPanel Spacing="3">
+                    <TextBlock Classes="overline" Text="FICHIER" />
+                    <SelectableTextBlock Classes="mono" Text="{Binding Selected.FilePath, FallbackValue=''}" FontSize="11" TextWrapping="Wrap" Foreground="{StaticResource Brush.Text.Secondary}" />
+                  </StackPanel>
+                  <StackPanel Classes="actions" Spacing="6">
+                    <Button Command="{Binding Browser.OpenDetailCommand}" ToolTip.Tip="La fiche complète : identité, marqueurs, diffusion, fichier, historique (F2)">
+                      <Grid ColumnDefinitions="Auto,*,Auto"><c:Icon Key="Icon.tag" Width="14" Height="14" Margin="0,0,8,0" /><TextBlock Grid.Column="1" Text="Ouvrir la fiche" /><TextBlock Grid.Column="2" Classes="kbd" Text="F2" /></Grid>
+                    </Button>
+                    <Button Command="{Binding Browser.OpenCueEditorCommand}" ToolTip.Tip="{c:Key 'Éditeur de cue : marqueurs, gain, fondu (Ctrl+E)'}">
+                      <Grid ColumnDefinitions="Auto,*,Auto"><c:Icon Key="Icon.audio-waveform" Width="14" Height="14" Margin="0,0,8,0" /><TextBlock Grid.Column="1" Text="Éditeur de cue" /><TextBlock Grid.Column="2" Classes="kbd" Text="{c:Key Ctrl+E}" /></Grid>
+                    </Button>
+                    <Button Command="{Binding Browser.CopyPathCommand}" ToolTip.Tip="{c:Key 'Copier le chemin du fichier (Ctrl+C)'}">
+                      <Grid ColumnDefinitions="Auto,*,Auto"><c:Icon Key="Icon.file-audio" Width="14" Height="14" Margin="0,0,8,0" /><TextBlock Grid.Column="1" Text="Copier le chemin" /><TextBlock Grid.Column="2" Classes="kbd" Text="{c:Key Ctrl+C}" /></Grid>
+                    </Button>
+                    <Button Command="{Binding Browser.MoveToCommand}" ToolTip.Tip="Changer de catégorie ou ajouter à un dossier : le fichier ne bouge pas (F6, ou glisser la ligne sur l'arbre)" ToolTip.ShowOnDisabled="True" IsVisible="{Binding !Browser.IsDisabledView}">
+                      <Grid ColumnDefinitions="Auto,*,Auto"><c:Icon Key="Icon.folder" Width="14" Height="14" Margin="0,0,8,0" /><TextBlock Grid.Column="1" Text="Déplacer vers…" /><TextBlock Grid.Column="2" Classes="kbd" Text="F6" /></Grid>
+                    </Button>
+                    <Button Command="{Binding Browser.DeleteCommand}" ToolTip.Tip="{Binding Browser.DeleteTooltip}" ToolTip.ShowOnDisabled="True">
+                      <Grid ColumnDefinitions="Auto,*,Auto"><c:Icon Key="Icon.trash-2" Width="14" Height="14" Margin="0,0,8,0" /><TextBlock Grid.Column="1" Text="{Binding Browser.DeleteLabel}" /><TextBlock Grid.Column="2" Classes="kbd" Text="{c:Key Suppr}" /></Grid>
+                    </Button>
+                    <Button Command="{Binding Browser.RestoreCommand}" ToolTip.Tip="{Binding Browser.RestoreTooltip}" ToolTip.ShowOnDisabled="True" IsVisible="{Binding Browser.IsDisabledView}">
+                      <Grid ColumnDefinitions="Auto,*"><c:Icon Key="Icon.rotate-ccw" Width="14" Height="14" Margin="0,0,8,0" /><TextBlock Grid.Column="1" Text="Remettre en diffusion" /></Grid>
+                    </Button>
+                  </StackPanel>
+                </StackPanel>
+              </Panel>
+            </ScrollViewer>
+
+            <!-- playlist a venir : cibles de depot -->
+            <Grid Grid.Row="1" RowDefinitions="Auto,Auto,*" IsVisible="{Binding ShowPlaylistPane}" Name="PlaylistPane" DragDrop.AllowDrop="True">
+              <Grid ColumnDefinitions="*,*" Margin="12,0,12,8">
+                <Border Classes="dropzone" Name="DropNext" Tag="next" Margin="0,0,4,0" PointerPressed="OnZonePressed" ToolTip.Tip="{c:Key 'Insérer la sélection en suivant (Entrée)'}">
+                  <StackPanel HorizontalAlignment="Center" Spacing="2">
+                    <c:Icon Key="Icon.list-start" Width="16" Height="16" HorizontalAlignment="Center" />
+                    <TextBlock Text="En suivant" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                  </StackPanel>
+                </Border>
+                <Border Grid.Column="1" Classes="dropzone" Name="DropEnd" Tag="end" Margin="4,0,0,0" PointerPressed="OnZonePressed" ToolTip.Tip="{c:Key 'Insérer la sélection en fin de playlist (Maj+Entrée)'}">
+                  <StackPanel HorizontalAlignment="Center" Spacing="2">
+                    <c:Icon Key="Icon.list-end" Width="16" Height="16" HorizontalAlignment="Center" />
+                    <TextBlock Text="En fin" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                  </StackPanel>
+                </Border>
+              </Grid>
+              <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="14,2,14,6">
+                <TextBlock Classes="overline" Text="PLAYLIST À VENIR" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Classes="caption" Text="{Binding UpcomingSummary}" VerticalAlignment="Center" />
+              </Grid>
+              <ListBox Grid.Row="2" Classes="dense upcoming" Name="UpcomingList" ItemsSource="{Binding Upcoming}" Focusable="False" ScrollViewer.HorizontalScrollBarVisibility="Disabled" Margin="0,0,0,8">
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="vm:PlaylistItemViewModel">
+                    <Grid ColumnDefinitions="64,42,*,48" Height="30" Classes="uprow" Classes.playing="{Binding IsPlaying}" Background="Transparent">
+                      <Border Classes="insertmark" Grid.ColumnSpan="4" VerticalAlignment="Top" />
+                      <TextBlock Classes="time muted" Text="{Binding TimeText}" FontSize="11" VerticalAlignment="Center" Margin="12,0,0,0" />
+                      <Border Grid.Column="1" Classes="typechip" Width="34" BorderBrush="{Binding Type, Converter={x:Static c:DesignConverters.TypeBrush}}">
+                        <TextBlock Text="{Binding TypeLabel}" Foreground="{Binding Type, Converter={x:Static c:DesignConverters.TypeBrush}}" FontSize="9" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                      </Border>
+                      <TextBlock Grid.Column="2" VerticalAlignment="Center" Margin="6,0" ToolTip.Tip="{Binding ItemLabel}">
+                        <Run Text="{Binding Title}" FontWeight="SemiBold" />
+                        <Run Text=" " />
+                        <Run Text="{Binding Artist}" Foreground="{StaticResource Brush.Text.Muted}" />
+                      </TextBlock>
+                      <Panel Grid.Column="3" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0">
+                        <c:Pill Solid="True" Tone="onair" Text="ON AIR" IsVisible="{Binding IsPlaying}" />
+                        <TextBlock Classes="time muted" Text="{Binding DurationText}" FontSize="11" IsVisible="{Binding !IsPlaying}" />
+                      </Panel>
+                    </Grid>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </Grid>
+          </Grid>
+        </Border>
+      </Grid>
+    </Grid>
+
+    <!-- ============================================================ depot de fichiers du systeme -->
+    <Border Classes="filedrop" IsVisible="{Binding IsDraggingFiles}" IsHitTestVisible="False">
+      <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10">
+        <c:Icon Key="Icon.upload" Width="34" Height="34" HorizontalAlignment="Center" Foreground="{StaticResource Brush.Cue}" />
+        <TextBlock Classes="title" Text="{Binding FileDropText}" HorizontalAlignment="Center" FontSize="18" />
+        <TextBlock Classes="small" Text="Fichiers audio (mp3, flac, wav, aac, m4a, ogg, opus, aif) ou dossiers entiers ; sur une catégorie de l'arbre pour l'y ranger." HorizontalAlignment="Center" />
+      </StackPanel>
+    </Border>
+
+    <!-- ============================================================ fiche complete -->
+    <Grid IsVisible="{Binding IsSheetOpen}">
+      <Border Background="{StaticResource Brush.Scrim}" PointerPressed="OnSheetScrimPressed" />
+      <local:MediaSheetView DataContext="{Binding}" HorizontalAlignment="Right" Width="780" Margin="0,12,14,12" Name="SheetView" />
+    </Grid>
+
+    <!-- ============================================================ « Déplacer vers… » -->
+    <Grid IsVisible="{Binding IsMovePickerOpen}" Name="MoveOverlay">
+      <Border Background="{StaticResource Brush.Scrim}" PointerPressed="OnMoveScrimPressed" />
+      <local:MoveTargetPickerView DataContext="{Binding MovePicker}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="24" Name="MovePickerView" />
+    </Grid>
+
+    <!-- ============================================================ nom d'un nouveau dossier -->
+    <Grid IsVisible="{Binding IsFolderPromptOpen}" Name="FolderPrompt">
+      <Border Background="{StaticResource Brush.Scrim}" />
+      <Border Classes="panel" Width="420" HorizontalAlignment="Center" VerticalAlignment="Center" BoxShadow="{StaticResource Shadow.Popup}">
+        <StackPanel Margin="18,16" Spacing="10">
+          <TextBlock Classes="title" Text="{Binding FolderPromptTitle}" Name="FolderPromptTitle" TextWrapping="Wrap" TextTrimming="None" />
+          <TextBlock Classes="small" Text="Une sélection d'éléments, sans toucher à leur catégorie ni à leurs fichiers. Un élément peut être dans plusieurs dossiers." TextWrapping="Wrap" TextTrimming="None" />
+          <TextBox Name="FolderNameBox" Text="{Binding FolderName}" Watermark="Nom du dossier" />
+          <TextBlock Classes="small error" Text="{Binding Browser.Status}" IsVisible="{Binding Browser.HasError}" TextWrapping="Wrap" TextTrimming="None" />
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+            <Button Content="Annuler" Command="{Binding CancelFolderPromptCommand}" ToolTip.Tip="{c:Key 'Fermer sans créer (Échap)'}" />
+            <Button Classes="primary" Name="CreateFolderButton" Command="{Binding CreateFolderCommand}" ToolTip.Tip="{c:Key 'Créer le dossier (Entrée)'}">
+              <StackPanel Orientation="Horizontal" Spacing="7">
+                <TextBlock Text="Créer le dossier" VerticalAlignment="Center" />
+                <TextBlock Classes="kbd" Text="{c:Key Entrée}" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <!-- ============================================================ nouvelle categorie : code, nom, nature, couleur facultative -->
+    <Grid IsVisible="{Binding IsCategoryPromptOpen}" Name="CategoryPrompt">
+      <Border Background="{StaticResource Brush.Scrim}" />
+      <Border Classes="panel" Width="480" HorizontalAlignment="Center" VerticalAlignment="Center" BoxShadow="{StaticResource Shadow.Popup}" Name="CategoryCard">
+        <StackPanel Margin="18,16" Spacing="10">
+          <TextBlock Classes="title" Text="Nouvelle catégorie" />
+          <TextBlock Classes="small" TextWrapping="Wrap" TextTrimming="None"
+                     Text="Chaque élément est rangé dans une seule catégorie ; les horloges et les séquences y tirent. Elle se crée vide, à la racine de l'arbre. Aucun fichier ne bouge." />
+          <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto" Classes="catform">
+            <TextBlock Classes="caption" Text="Code" VerticalAlignment="Center" />
+            <TextBox Grid.Column="1" Name="CategoryCodeBox" Text="{Binding CategoryCode}" MaxLength="32" Watermark="Court et unique : il sert aux règles et aux horloges" />
+            <TextBlock Grid.Row="1" Classes="caption" Text="Nom" VerticalAlignment="Center" />
+            <TextBox Grid.Row="1" Grid.Column="1" Name="CategoryNameBox" Text="{Binding CategoryName}" MaxLength="128" Watermark="Nom affiché dans l'arbre (le code s'il est vide)" />
+            <TextBlock Grid.Row="2" Classes="caption" Text="Nature" VerticalAlignment="Center" />
+            <ComboBox Grid.Row="2" Grid.Column="1" Name="CategoryKindBox" ItemsSource="{Binding CategoryKinds}" SelectedItem="{Binding CategoryKind}" HorizontalAlignment="Stretch"
+                      ToolTip.Tip="Nature des éléments qu'on y range : un titre déplacé ici prend cette nature quand elle est comparable à la sienne">
+              <ComboBox.ItemTemplate><DataTemplate x:DataType="contracts:ItemKind"><TextBlock Text="{Binding Converter={x:Static c:DesignConverters.KindName}}" /></DataTemplate></ComboBox.ItemTemplate>
+            </ComboBox>
+            <TextBlock Grid.Row="3" Classes="caption" Text="Couleur" VerticalAlignment="Top" Margin="0,6,14,0" />
+            <StackPanel Grid.Row="3" Grid.Column="1" Spacing="6">
+              <ItemsControl ItemsSource="{Binding CategorySwatches}" Name="CategorySwatches">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="x:String">
+                    <Button Classes="swatch" ToolTip.Tip="{Binding}" CommandParameter="{Binding}"
+                            Command="{Binding $parent[local:MediaLibraryScreenView].((lib:MediaLibraryScreenViewModel)DataContext).PickCategoryColorCommand, FallbackValue={x:Null}}">
+                      <Border Width="16" Height="16" CornerRadius="8" Background="{Binding Converter={x:Static c:DesignConverters.HexBrush}}" />
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <Grid ColumnDefinitions="*,Auto,Auto">
+                <TextBox Name="CategoryColorBox" Text="{Binding CategoryColor}" MaxLength="7" Watermark="Facultative : #RRGGBB" />
+                <Border Grid.Column="1" Width="14" Height="14" CornerRadius="7" Margin="10,0,0,0" VerticalAlignment="Center" IsVisible="{Binding HasCategoryColorPreview}"
+                        Background="{Binding CategoryColorPreview, Converter={x:Static c:DesignConverters.HexBrush}}" ToolTip.Tip="La pastille de la catégorie dans l'arbre" />
+                <Button Grid.Column="2" Classes="ghost small" Content="Aucune" Margin="8,0,0,0" Command="{Binding PickCategoryColorCommand}" CommandParameter="{x:Null}"
+                        IsVisible="{Binding CategoryColor, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" ToolTip.Tip="Sans couleur : la catégorie n'a pas de pastille" />
+              </Grid>
+            </StackPanel>
+          </Grid>
+          <TextBlock Classes="small error" Name="CategoryPromptErrorText" Text="{Binding CategoryPromptError}" IsVisible="{Binding HasCategoryPromptError}" TextWrapping="Wrap" TextTrimming="None" />
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+            <Button Content="Annuler" Command="{Binding CancelCategoryPromptCommand}" ToolTip.Tip="{c:Key 'Fermer sans créer (Échap)'}" />
+            <Button Classes="primary" Name="CreateCategoryButton" Command="{Binding CreateCategoryCommand}" ToolTip.Tip="{c:Key 'Créer la catégorie (Entrée)'}">
+              <StackPanel Orientation="Horizontal" Spacing="7">
+                <TextBlock Text="Créer la catégorie" VerticalAlignment="Center" />
+                <TextBlock Classes="kbd" Text="{c:Key Entrée}" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Grid>
+  </Grid>
+
+  <UserControl.Resources>
+    <!-- grille aux couleurs du systeme de design (cles du theme Fluent de la grille) -->
+    <StaticResource x:Key="DataGridColumnHeaderBackgroundBrush" ResourceKey="Brush.Layer1" />
+    <StaticResource x:Key="DataGridColumnHeaderHoveredBackgroundBrush" ResourceKey="Brush.Layer3" />
+    <StaticResource x:Key="DataGridColumnHeaderPressedBackgroundBrush" ResourceKey="Brush.Layer4" />
+    <StaticResource x:Key="DataGridColumnHeaderForegroundBrush" ResourceKey="Brush.Text.Muted" />
+    <StaticResource x:Key="DataGridRowSelectedBackgroundBrush" ResourceKey="Brush.Selection" />
+    <StaticResource x:Key="DataGridRowSelectedHoveredBackgroundBrush" ResourceKey="SystemControlHighlightListAccentMediumBrush" />
+    <StaticResource x:Key="DataGridRowSelectedUnfocusedBackgroundBrush" ResourceKey="Brush.Selection" />
+    <StaticResource x:Key="DataGridRowSelectedHoveredUnfocusedBackgroundBrush" ResourceKey="SystemControlHighlightListAccentMediumBrush" />
+    <StaticResource x:Key="DataGridRowHoveredBackgroundColor" ResourceKey="Brush.Hover" />
+    <StaticResource x:Key="DataGridGridLinesBrush" ResourceKey="Brush.Hairline" />
+    <SolidColorBrush x:Key="DataGridCellFocusVisualPrimaryBrush" Color="Transparent" />
+    <SolidColorBrush x:Key="DataGridCellFocusVisualSecondaryBrush" Color="Transparent" />
+    <SolidColorBrush x:Key="DataGridCurrencyVisualPrimaryBrush" Color="Transparent" />
+    <x:Double x:Key="DataGridRowSelectedBackgroundOpacity">1</x:Double>
+    <x:Double x:Key="DataGridRowSelectedUnfocusedBackgroundOpacity">1</x:Double>
+    <x:Double x:Key="DataGridRowSelectedHoveredBackgroundOpacity">1</x:Double>
+    <x:Double x:Key="DataGridRowSelectedHoveredUnfocusedBackgroundOpacity">1</x:Double>
+  </UserControl.Resources>
+
+  <UserControl.Styles>
+    <Style Selector="Border.searchbox">
+      <Setter Property="Background" Value="{StaticResource Brush.Layer2}" />
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Hairline.Strong}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="{StaticResource Radius.Md}" />
+      <Setter Property="Height" Value="40" />
+    </Style>
+    <Style Selector="Border.searchbox:focus-within">
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Cue}" />
+    </Style>
+    <Style Selector="Button.chip">
+      <Setter Property="MinHeight" Value="28" />
+      <Setter Property="Padding" Value="12,0" />
+      <Setter Property="CornerRadius" Value="{StaticResource Radius.Pill}" />
+      <Setter Property="FontSize" Value="{StaticResource FontSize.Small}" />
+      <Setter Property="Background" Value="{StaticResource Brush.Layer2}" />
+      <Setter Property="Foreground" Value="{StaticResource Brush.Text.Secondary}" />
+    </Style>
+    <Style Selector="Button.chip.selected">
+      <Setter Property="Background" Value="{StaticResource Brush.Cue.Soft}" />
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Cue}" />
+      <Setter Property="Foreground" Value="{StaticResource Brush.Cue}" />
+    </Style>
+    <Style Selector="Button.quick">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="Foreground" Value="{StaticResource Brush.Text.Secondary}" />
+      <Setter Property="FontWeight" Value="Normal" />
+      <Setter Property="Padding" Value="10,0" />
+      <Setter Property="MinHeight" Value="30" />
+    </Style>
+    <Style Selector="Button.quick.selected">
+      <Setter Property="Background" Value="{StaticResource Brush.Cue.Soft}" />
+      <Setter Property="Foreground" Value="{StaticResource Brush.Text.Primary}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Button.chevron">
+      <Setter Property="Width" Value="20" />
+      <Setter Property="Height" Value="22" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="Foreground" Value="{StaticResource Brush.Text.Muted}" />
+    </Style>
+    <Style Selector="ListBox.tree > ListBoxItem">
+      <Setter Property="CornerRadius" Value="{StaticResource Radius.Sm}" />
+      <Setter Property="Padding" Value="4,0" />
+    </Style>
+    <Style Selector="ListBox.tree > ListBoxItem.dropover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource Brush.Ready.Soft}" />
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Ready}" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="Border.treefilter">
+      <Setter Property="Background" Value="{StaticResource Brush.Layer2}" />
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Hairline.Strong}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="{StaticResource Radius.Sm}" />
+      <Setter Property="MinHeight" Value="28" />
+    </Style>
+    <Style Selector="Border.treefilter:focus-within">
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Cue}" />
+    </Style>
+    <Style Selector="Border.movenote">
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Hairline.Strong}" />
+    </Style>
+    <Style Selector="Border.typechip">
+      <Setter Property="Height" Value="18" />
+      <Setter Property="Width" Value="38" />
+      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Background" Value="{StaticResource Brush.Layer3}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="HorizontalAlignment" Value="Left" />
+    </Style>
+
+    <!-- grille -->
+    <Style Selector="DataGrid.media">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="RowBackground" Value="Transparent" />
+    </Style>
+    <Style Selector="DataGrid.media DataGridColumnHeader">
+      <Setter Property="FontSize" Value="{StaticResource FontSize.Micro}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{StaticResource Brush.Text.Muted}" />
+      <Setter Property="Background" Value="{StaticResource Brush.Layer1}" />
+      <Setter Property="Padding" Value="8,0" />
+      <Setter Property="MinHeight" Value="34" />
+      <Setter Property="SeparatorBrush" Value="{StaticResource Brush.Hairline}" />
+    </Style>
+    <Style Selector="DataGrid.media DataGridRow">
+      <Setter Property="Foreground" Value="{StaticResource Brush.Text.Primary}" />
+    </Style>
+    <Style Selector="DataGrid.media DataGridRow.missing TextBlock"><Setter Property="Foreground" Value="{StaticResource Brush.Error}" /></Style>
+    <Style Selector="DataGrid.media DataGridRow.disabled"><Setter Property="Opacity" Value="0.55" /></Style>
+    <Style Selector="DataGrid.media DataGridRow.missing"><Setter Property="Background" Value="{StaticResource Brush.Error.Soft}" /></Style>
+    <Style Selector="DataGrid.media DataGridCell">
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="DataGrid.media DataGridCell:focus /template/ Grid#FocusVisual">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+
+    <!-- 1280 : les touches de PFL et En fin (ecrites dans leur infobulle) laissent la place au volume et au resume -->
+    <Style Selector="local|MediaLibraryScreenView.compact TextBlock.barkey"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector="Button.pflbtn.active">
+      <Setter Property="Background" Value="{StaticResource Brush.Cue.Fill}" />
+      <Setter Property="Foreground" Value="{StaticResource Brush.Cue.OnFill}" />
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Cue}" />
+    </Style>
+    <Style Selector="ProgressBar.thin">
+      <Setter Property="Height" Value="4" />
+      <Setter Property="MinHeight" Value="4" />
+      <Setter Property="CornerRadius" Value="2" />
+      <Setter Property="Background" Value="{StaticResource Brush.Layer4}" />
+      <Setter Property="Foreground" Value="{StaticResource Brush.Cue}" />
+    </Style>
+    <Style Selector="Grid.facts > TextBlock">
+      <Setter Property="Margin" Value="0,0,14,7" />
+    </Style>
+    <Style Selector="Border.hint">
+      <Setter Property="Background" Value="{StaticResource Brush.Warning.Soft}" />
+      <Setter Property="CornerRadius" Value="{StaticResource Radius.Sm}" />
+      <Setter Property="Padding" Value="10,7" />
+    </Style>
+    <Style Selector="StackPanel.actions > Button">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="Border.dropzone">
+      <Setter Property="Height" Value="58" />
+      <Setter Property="CornerRadius" Value="{StaticResource Radius.Md}" />
+      <Setter Property="BorderThickness" Value="1.5" />
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Hairline.Strong}" />
+      <Setter Property="Background" Value="{StaticResource Brush.Layer2}" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Border.dropzone">
+      <Setter Property="TextElement.Foreground" Value="{StaticResource Brush.Text.Secondary}" />
+    </Style>
+    <Style Selector="Border.dropzone:pointerover, Border.dropzone.dropover">
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Ready}" />
+      <Setter Property="Background" Value="{StaticResource Brush.Ready.Soft}" />
+    </Style>
+    <Style Selector="Border.dropzone.dropover">
+      <Setter Property="TextElement.Foreground" Value="{StaticResource Brush.Ready}" />
+    </Style>
+    <Style Selector="local|MediaLibraryScreenView.dragging Border.dropzone">
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Ready.Fill}" />
+    </Style>
+    <Style Selector="Grid.uprow Border.insertmark">
+      <Setter Property="Height" Value="2" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Margin" Value="8,0" />
+    </Style>
+    <Style Selector="Grid.uprow.dropbefore Border.insertmark">
+      <Setter Property="Background" Value="{StaticResource Brush.Ready}" />
+    </Style>
+    <Style Selector="Grid.uprow.playing">
+      <Setter Property="Background" Value="{StaticResource Brush.OnAir.Soft}" />
+    </Style>
+    <Style Selector="Border.filedrop">
+      <Setter Property="Background" Value="#E00A0C0F" />
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Cue}" />
+      <Setter Property="BorderThickness" Value="2" />
+      <Setter Property="CornerRadius" Value="{StaticResource Radius.Lg}" />
+      <Setter Property="Margin" Value="12" />
+    </Style>
+    <Style Selector="Border.imports">
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Hairline.Strong}" />
+    </Style>
+    <!-- nouvelle categorie : libelles a gauche, champs alignes ; pastilles de la palette -->
+    <Style Selector="Grid.catform > TextBlock">
+      <Setter Property="Margin" Value="0,0,14,8" />
+    </Style>
+    <Style Selector="Grid.catform > TextBox, Grid.catform > ComboBox, Grid.catform > StackPanel">
+      <Setter Property="Margin" Value="0,0,0,8" />
+    </Style>
+    <Style Selector="Button.swatch">
+      <Setter Property="Width" Value="26" />
+      <Setter Property="Height" Value="26" />
+      <Setter Property="MinWidth" Value="0" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Margin" Value="0,0,6,4" />
+      <Setter Property="CornerRadius" Value="13" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Hairline.Strong}" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+
+  </UserControl.Styles>
+</UserControl>

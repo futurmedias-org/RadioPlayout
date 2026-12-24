@@ -1,0 +1,50 @@
+# Base externe (base managée, opérateur) : mot de passe dans un secret existant, TLS vers la base ; secrets existants pour un rendu
+# côté client (Argo CD) ; identité du verrou d'antenne par nom de pod.
+mariadb:
+  enabled: false
+externalDatabase:
+  host: mariadb.databases.svc.cluster.local
+  port: 3306
+  database: radio
+  username: radio
+  existingSecret: radio-db
+  passwordKey: password
+  options: CharSet=utf8mb4;SslMode=Required
+admin:
+  existingSecret: radio-admin
+  passwordKey: password
+api:
+  secret:
+    existingSecret: radio-api
+    key: api-secret
+instanceId: pod
+media:
+  type: existingClaim
+  existingClaim: radio-media
+logs:
+  format: text
+  level: Debug
+  file:
+    enabled: false
+networkPolicy:
+  enabled: true
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: databases
+      ports:
+        - port: 3306
+          protocol: TCP
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+      ports:
+        - port: 80
+          protocol: TCP
+        - port: 443
+          protocol: TCP
+        - port: 8000
+          protocol: TCP
+podDisruptionBudget:
+  enabled: true

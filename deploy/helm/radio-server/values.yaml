@@ -1,0 +1,642 @@
+# Valeurs du chart radio-server (Radio Playout, serveur d'antenne). Guide complet : docs/kubernetes.md du dépôt.
+#
+# Garanties du chart, non réglables :
+#   - une seule instance à l'antenne : Deployment à 1 réplique, stratégie Recreate (l'ancien pod s'arrête avant que le nouveau démarre ;
+#     jamais deux moteurs sur les mêmes points de montage Icecast ni sur les mêmes piges) ;
+#   - arrêt propre sur SIGTERM : le titre à l'antenne est noté et repris à sa position au redémarrage, le verrou d'antenne est rendu ;
+#   - schéma de la base mis à jour par un conteneur d'initialisation avant chaque démarrage (radio-server migrate, idempotent) ;
+#   - conteneurs non root, système de fichiers racine en lecture seule, aucune capacité, seccomp RuntimeDefault.
+
+nameOverride: ""
+fullnameOverride: ""
+
+image:
+  # Registre de l'image du serveur (deploy/docker/Dockerfile) : à remplacer par le vôtre.
+  repository: ghcr.io/futurmedias-org/radio-server
+  # Vide : appVersion du chart.
+  tag: ""
+  pullPolicy: IfNotPresent
+
+# Secrets d'accès au registre, par exemple [{name: registre}].
+imagePullSecrets: []
+
+# -- Station tenue à l'antenne par ce serveur (radio-server run <code>, variable RADIO_STATION).
+station:
+  code: RADIO
+  # single : une seule station, station.code (run <code>), comme avant. all : toutes les stations actives de la base dans ce pod
+  # (run --all, RADIO_STATIONS, ADR-0049) ; une station créée ou activée dans l'administration démarre à chaud, désactivée elle s'arrête ;
+  # station.code reste la première station créée par bootstrap. Les ressources (requests.cpu / memory) sont à dimensionner pour toutes.
+  mode: single
+  # Création au premier démarrage si elle n'existe pas (station add --if-missing) ; jamais modifiée ensuite.
+  bootstrap:
+    enabled: true
+    name: Ma radio
+    # Fuseau d'antenne de la station (IANA).
+    timezone: Europe/Paris
+  # Arguments supplémentaires de « run », par exemple ["--emergency-category", "SECOURS", "--logger-days", "30"].
+  extraArgs: []
+
+# -- Mode station.mode: all (ADR-0049).
+stations:
+  # RADIO_MAX_STATIONS : au-delà, une station active reste « en attente » (raison affichée) et démarre dès qu'une place se libère.
+  max: 10
+  # Vide : toutes les stations actives (RADIO_STATIONS=*) ; sinon seulement ces codes (RADIO_STATIONS=A,B).
+  codes: []
+
+# -- Compte « admin » créé par le serveur au premier démarrage, seulement si la base n'a encore aucun compte (RADIO_ADMIN_PASSWORD).
+# Le mot de passe vient d'un secret existant, ou d'un secret généré une fois par le chart et conservé (lookup, helm.sh/resource-policy: keep).
+# Il ne sert qu'une fois : ensuite, « radio-server user set admin --password … ».
+admin:
+  existingSecret: ""
+  passwordKey: admin-password
+
+# -- Fuseau horaire du processus (TZ : horodatage du journal). Le fuseau d'antenne est celui de la station, en base.
+timezone: Europe/Paris
+
+# -- API REST + WebSocket des postes, flux /updates/ et mandataire de l'interface Stereo Tool (port http du Service).
+api:
+  port: 8080
+  # HTTPS propre au serveur (ADR-0039). Inutile derrière l'ingress, qui termine TLS avec un vrai certificat (le poste l'accepte sans
+  # épinglage). À activer seulement pour exposer le pod directement (Service LoadBalancer vers un réseau de studios).
+  tls:
+    enabled: false
+    port: 8443
+    # Secret kubernetes.io/tls (tls.crt, tls.key) ; vide : certificat auto-signé généré au premier démarrage sur le volume de données.
+    existingSecret: ""
+  # RADIO_API_SECRET (signature des jetons des postes) : vide = généré et gardé en base au premier démarrage. Le fixer permet de restaurer
+  # une base ailleurs sans déconnecter les postes.
+  secret:
+    existingSecret: ""
+    key: api-secret
+  # Code par téléphone aux connexions par mot de passe, poste et administration web (ADR-0056, RADIO_TOTP). Les sessions ouvertes n'en dépendent jamais : un poste à l'antenne n'est pas
+  # coupé. false : tout le serveur repasse au mot de passe seul, enrôlements gardés (issue de secours, par exemple après la perte de la clé de secretsKey). Les téléphones reliés sont
+  # chiffrés avec cette clé : voir secretsKey ci-dessous.
+  totp:
+    enabled: true
+    # Code redemandé sur une session de poste ouverte (RADIO_TOTP_REVERIFY, contrat 1.23) : « 2h », « 90m », « off ». Passé l'échéance, le poste regarde sans rien changer jusqu'au code ;
+    # l'antenne qu'il tient continue. Vide : 2h.
+    reverify: ""
+  # « Rester connecté » sur les postes (RADIO_SESSION_REMEMBER, contrat 1.23) : un poste arrêté plus longtemps redemande le mot de passe ; « off » le refuse. Vide : 30d.
+  session:
+    remember: ""
+  # Mandataires dont les en-têtes X-Forwarded-For / X-Forwarded-Proto sont crus (RADIO_TRUSTED_PROXIES) : adresses ou CIDR, par exemple
+  # le réseau des pods du contrôleur d'ingress (["10.42.0.0/16"] sur k3s). Vide : les réseaux privés (10.0.0.0/8, 172.16.0.0/12,
+  # 192.168.0.0/16, 100.64.0.0/10) si un ingress du chart est actif ET networkPolicy.enabled (seul le contrôleur d'ingress joint alors le
+  # port de l'API) ; sinon aucun (en-têtes ignorés).
+  trustedProxies: []
+
+# -- Identité du serveur dans le verrou d'antenne (RADIO_INSTANCE_ID). Vide : le nom complet de la release, stable d'un pod à l'autre (un
+# pod relancé après un arrêt brutal reconnaît son bail et reprend tout de suite). « pod » : le nom du pod (un remplaçant attend la fin du
+# bail, 10 s, mais un pod fantôme sur un nœud isolé ne peut pas tenir l'antenne en même temps que lui). Voir docs/kubernetes.md.
+instanceId: ""
+
+# -- Attente de la base au démarrage de migrate et de run, en secondes (RADIO_DB_WAIT).
+databaseWaitSeconds: 300
+
+# -- Journal : toujours sur la sortie standard (kubectl logs), une ligne JSON par événement par défaut.
+logs:
+  # json | text (RADIO_LOG_FORMAT)
+  format: json
+  # Verbose, Debug, Information, Warning, Error, Fatal (RADIO_LOG_LEVEL)
+  level: Information
+  # Copie fichier quotidienne (30 jours) dans un emptyDir sur /var/log/radio-server : survit aux redémarrages du conteneur, pas du pod.
+  file:
+    enabled: true
+    # Limite de l'emptyDir. Attention : un dépassement fait ÉVINCER le pod (coupure d'antenne). Vide : pas de limite.
+    sizeLimit: ""
+
+# Variables RADIO_* supplémentaires, en clair dans la ConfigMap (référence : docs/configuration.md).
+extraConfig: {}
+# Variables d'environnement supplémentaires du conteneur (liste EnvVar) et sources complètes (envFrom).
+extraEnv: []
+extraEnvFrom: []
+
+# -- Base MariaDB intégrée (StatefulSet, un pod, volume persistant). enabled: false = base externe (externalDatabase).
+mariadb:
+  enabled: true
+  image:
+    repository: mariadb
+    # Version figée par le schéma (MariaDB 10.11). Fixer une version mineure (ex. 10.11.10) en production.
+    tag: "10.11"
+    pullPolicy: IfNotPresent
+  database: radio
+  username: radio
+  auth:
+    # Secret existant avec les clés mariadb-root-password et mariadb-password ; vide : mots de passe générés une fois et conservés.
+    # Rendu côté client (helm template, Argo CD) : lookup ne voit rien, fournir ce secret.
+    existingSecret: ""
+  # utf8mb4 obligatoire (titres, artistes) ; tampon InnoDB.
+  args:
+    - --character-set-server=utf8mb4
+    - --collation-server=utf8mb4_unicode_ci
+    - --innodb-buffer-pool-size=256M
+  extraArgs: []
+  persistence:
+    size: 10Gi
+    # Vide : StorageClass par défaut du cluster ; « - » : aucune (PV statique).
+    storageClass: ""
+    accessModes:
+      - ReadWriteOnce
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      memory: 1Gi
+  podSecurityContext:
+    runAsNonRoot: true
+    runAsUser: 999
+    runAsGroup: 999
+    fsGroup: 999
+    fsGroupChangePolicy: OnRootMismatch
+    seccompProfile:
+      type: RuntimeDefault
+  # Système de fichiers racine en écriture : le point d'entrée de l'image officielle n'est pas garanti en lecture seule.
+  containerSecurityContext:
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop:
+        - ALL
+  podAnnotations: {}
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+  priorityClassName: ""
+
+# -- Base externe (mariadb.enabled: false) : MariaDB 10.11 (ou compatible), base et utilisateur créés, utf8mb4.
+externalDatabase:
+  host: ""
+  port: 3306
+  database: radio
+  username: radio
+  # Secret existant contenant le mot de passe (sans guillemet double : il est cité dans la chaîne de connexion).
+  existingSecret: ""
+  passwordKey: password
+  # Ou un secret contenant la chaîne de connexion complète (Server=…;Port=…;Database=…;User=…;Password=…;CharSet=utf8mb4) : prioritaire.
+  connectionStringSecret: ""
+  connectionStringKey: connection-string
+  # Paramètres ajoutés à la chaîne construite (ex. CharSet=utf8mb4;SslMode=VerifyFull).
+  options: CharSet=utf8mb4
+
+# -- Clé de chiffrement des secrets gardés en base (RADIO_SECRETS_KEY, ADR-0057) : la clé secrète du stockage S3 des piges, réglée dans l'administration web, jamais dans ces valeurs,
+# et les téléphones reliés aux comptes (ADR-0056). Vide : un fichier secrets.key est tiré au sort au premier besoin sur le volume de données (tls/). À fournir si le volume n'est pas
+# persistant, ou si plusieurs releases partagent une même base : elles doivent toutes avoir la même clé, sinon un téléphone relié par l'une est refusé par l'autre. Clé perdue ou
+# changée : aucun code n'est plus accepté, chaque compte se réinitialise (page du compte, radio-server user totp-reset) et relie de nouveau son téléphone. Le flux de secours n'en a pas
+# besoin. Texte de 32 caractères au moins :
+#   kubectl -n <namespace> create secret generic radio-secrets --from-literal=secrets-key="$(openssl rand -base64 36)"
+secretsKey:
+  existingSecret: ""
+  key: secrets-key
+
+# -- Données du serveur sur /var/lib/radio-server : piges du logger (environ 54 Mo par heure en MP3 128 kb/s, soit environ 39 Go pour
+# 30 jours ; avec le stockage S3 des piges, ADR-0057, seulement la conservation locale réglée, mais gardez de quoi tenir une panne du service), voice tracks, presets et licence
+# Stereo Tool, flux de mise à jour du poste, certificat TLS propre. À sauvegarder avec la base.
+persistence:
+  enabled: true
+  # PVC existante (sinon créée par le chart).
+  existingClaim: ""
+  size: 50Gi
+  storageClass: ""
+  accessModes:
+    - ReadWriteOnce
+  annotations: {}
+  # helm.sh/resource-policy: keep : la PVC survit à « helm uninstall ».
+  keep: true
+
+# -- Médiathèque (fichiers audio). Les racines de scan en base (radio-server root add RADIO /srv/audio/musique …) doivent être sous
+# mountPath : même chemin que dans le pod. Écriture nécessaire pour l'ajout de fichiers depuis les postes (ADR-0035).
+media:
+  # none | existingClaim | nfs | smb | hostPath
+  type: none
+  mountPath: /srv/audio
+  readOnly: false
+  # Sous-dossier du volume monté sous mountPath (facultatif).
+  subPath: ""
+  existingClaim: ""
+  nfs:
+    server: ""
+    path: ""
+  # Pilote CSI SMB (smb.csi.k8s.io, à installer dans le cluster) : PV statique + PVC créés par le chart.
+  smb:
+    # //serveur/partage[/dossier]
+    source: ""
+    # Secret avec les clés username, password (et domain, facultative).
+    secretName: ""
+    # Vide : namespace de la release.
+    secretNamespace: ""
+    size: 1Ti
+    # uid et gid sont ajoutés d'office (podSecurityContext.runAsUser / runAsGroup) : fichiers au nom de l'utilisateur de l'image.
+    mountOptions:
+      - dir_mode=0775
+      - file_mode=0664
+      - noperm
+      - mfsymlinks
+      - cache=strict
+      - noserverino
+    # Options ajoutées (ex. vers=3.0).
+    extraMountOptions: []
+    # Identifiant du volume, unique dans le cluster ; vide : <namespace>-<release>-media.
+    volumeHandle: ""
+    storageClassName: ""
+  hostPath:
+    path: ""
+    type: Directory
+
+# -- Service : http (API, WebSocket, /updates/), probes si probes.port > 0, https si api.tls.enabled, stereotool-ui si stereoTool.enabled.
+service:
+  type: ClusterIP
+  annotations: {}
+  # Type LoadBalancer : adresse demandée et politique de trafic (Local garde l'adresse du client).
+  loadBalancerIP: ""
+  externalTrafficPolicy: ""
+
+# -- Ingress des postes : l'adresse des postes devient https://<host> (certificat valide, rien à épingler côté poste). Il sert aussi
+# l'administration web du serveur, https://<host>/admin (ADR-0044 : mêmes comptes que le poste ; menu « Administration du serveur… »).
+ingress:
+  enabled: false
+  className: nginx
+  host: radio.example.org
+  path: /
+  pathType: Prefix
+  # Annotations ingress-nginx ajoutées quand className vaut « nginx » : corps sans limite ni mise en tampon (ajout de médias jusqu'à 4 Go,
+  # voice tracks, preset STS), délais d'une heure (WebSocket des postes, analyse après réception).
+  nginxDefaults: true
+  # cert-manager : nom du ClusterIssuer (annotation cert-manager.io/cluster-issuer) ; vide : certificat fourni dans tls.secretName.
+  clusterIssuer: ""
+  tls:
+    enabled: true
+    # Vide : <release>-tls.
+    secretName: ""
+  annotations: {}
+
+# -- Hôte d'administration, facultatif : l'administration web (/admin) est déjà servie par l'ingress des postes ; cet ingress la publie
+# aussi sur un deuxième hôte (par exemple filtré sur un réseau d'exploitation par une annotation de liste blanche). Avec stereoTool.enabled,
+# le mandataire de l'interface Stereo Tool (/api/stations/<station.code>/ui/stereotool) y est routé aussi.
+adminIngress:
+  enabled: false
+  # Vide : ingress.className.
+  className: ""
+  host: ""
+  paths:
+    - /admin
+  pathType: Prefix
+  # Vide : ingress.clusterIssuer.
+  clusterIssuer: ""
+  tls:
+    enabled: true
+    # Vide : <release>-admin-tls.
+    secretName: ""
+  annotations: {}
+
+# -- Interface web de Stereo Tool (stereo_tool_cmd, port stereoTool.uiPort du pod) sous /stereotool/ de l'hôte d'administration,
+# facultative : l'administration web l'ouvre déjà par le mandataire de l'API. Protégée par l'authentification externe d'ingress-nginx :
+# auth-url vers /api/admin/auth-check (200 pour une session de l'administration web qui a le droit traitement.regler, 401 sinon), auth-signin vers
+# /admin/login?rd=… du même hôte. Exige ingress-nginx, stereoTool.enabled et /admin routé sur cet hôte (adminIngress avec le même hôte,
+# ou l'hôte de l'ingress des postes) : la session ne passe pas d'un hôte à l'autre.
+stereoToolIngress:
+  enabled: false
+  # Vide : adminIngress.host ; className et clusterIssuer suivent adminIngress, le certificat est celui de l'hôte qui porte /admin.
+  host: ""
+  path: /stereotool(/|$)(.*)
+  pathType: ImplementationSpecific
+  rewriteTarget: /$2
+  # Vide : http://<service>.<namespace>.svc.cluster.local:<api.port>/api/admin/auth-check
+  authUrl: ""
+  # Vide : https://<host>/admin/login?rd=$escaped_request_uri
+  authSignin: ""
+  annotations: {}
+
+# -- NetworkPolicy : entrée seulement depuis le contrôleur d'ingress (port http, et https / stereotool-ui s'ils existent). L'interface web
+# de stereo_tool_cmd écoute sans mot de passe : sans cette politique, tout pod du cluster l'atteint. Exige un CNI qui applique les
+# NetworkPolicy (Calico, Cilium, k3s…). Les sondes du kubelet et kubectl port-forward ne passent pas par ces règles.
+networkPolicy:
+  enabled: true
+  ingressController:
+    # ingress-nginx : namespace ingress-nginx ; Traefik de k3s : kube-system.
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: ingress-nginx
+    # Restreindre aux pods du contrôleur (ex. app.kubernetes.io/name: ingress-nginx) ; vide : tout le namespace.
+    podSelector: {}
+  # Règles d'entrée supplémentaires (NetworkPolicyIngressRule), ex. un ipBlock de studios pour un Service LoadBalancer, ou une supervision
+  # qui interroge le port probes.
+  extraIngress: []
+  # Règles de sortie (NetworkPolicyEgressRule). Vide : sortie libre (diffusion, base externe, DNS, NFS / SMB). Non vide : le DNS, la base
+  # intégrée et l'Icecast intégré sont ajoutés d'office ; les alertes Discord (ADR-0053) demandent TCP 443 vers discord.com, le stockage S3 des piges (ADR-0057) le port de son service.
+  egress: []
+
+# -- Budget de perturbation (maxUnavailable 0) : bloque les vidages de nœud tant qu'un humain n'a pas déplacé l'antenne. Désactivé par
+# défaut : sans lui, un vidage coupe l'antenne quelques secondes et le serveur reprend à sa position.
+podDisruptionBudget:
+  enabled: false
+
+# -- Traitement Stereo Tool intégré (ADR-0041). stereo_tool_cmd est un logiciel propriétaire de Thimeo, jamais livré : à fournir dans
+# l'image (argument de construction STEREOTOOL_CMD_URL) ou par un volume. Licence et presets s'envoient depuis un poste et vivent sur le
+# volume de données (/var/lib/radio-server/stereotool).
+stereoTool:
+  enabled: false
+  # Chemin du binaire dans le conteneur (RADIO_STEREOTOOL_CMD : active le traitement au démarrage).
+  command: /opt/stereotool/stereo_tool_cmd
+  # Port de l'interface web : doit valoir le réglage en base (radio-server stereotool enable <station> --port 8091, défaut 8091).
+  uiPort: 8091
+  binary:
+    # image | existingClaim | hostPath
+    source: image
+    existingClaim: ""
+    subPath: ""
+    hostPath: ""
+    mountPath: /opt/stereotool
+
+# -- Connexion d'applications déclarées par la session de l'administration web (OpenID Connect, ADR-0058). Désactivée : aucune route /oidc ne répond. L'application renvoie le
+# navigateur vers /oidc/authorize, qui n'aboutit que si la session de l'administration est valide (voir docs/kubernetes.md). Chaque secret vient d'un Secret existant, monté en fichier
+# et relu à chaque échange : le changer ne relance pas le serveur.
+#   kubectl -n <namespace> create secret generic <application>-oidc --from-literal=client-secret="$(openssl rand -hex 32)"
+# Changer ces valeurs change la ConfigMap : le pod est relancé (quelques secondes hors antenne).
+oidc:
+  enabled: false
+  # Adresse du serveur telle que la voit le navigateur, sans chemin (RADIO_OIDC_ISSUER) : https://radio.example.org
+  issuer: ""
+  # Domaine de l'adresse de courriel synthétique des comptes, qui n'en ont pas : <identifiant>@<domaine> (RADIO_OIDC_EMAIL_DOMAIN).
+  emailDomain: ""
+  # Durée du jeton d'accès en minutes, de 1 à 720 (RADIO_OIDC_ACCESS_TOKEN_MINUTES). Une application qui revérifie son jeton sur userinfo perd sa session quand il expire, et doit repasser par la session de l'administration.
+  accessTokenMinutes: 5
+  # Accepte token et userinfo en HTTP en clair depuis le réseau (RADIO_OIDC_PLAIN_BACKCHANNEL) : pour une application voisine dans le cluster qui appelle le port http du Service. Elle doit
+  # aussi être ouverte par networkPolicy.extraIngress. Le navigateur, lui, reste toujours en connexion chiffrée.
+  plainBackchannel: false
+  # Applications déclarées. id : minuscules, chiffres, . _ - ; redirectUri : comparée à l'identique ; existingSecret / secretKey : son secret (client-secret par défaut) ;
+  # label et url : entrée du menu de l'administration, absente sans url. Un compte l'ouvre s'il a le droit applications.<id> (joker applications.*, ADR-0059) : les comptes d'avant la mise à jour l'ont reçu, un compte
+  # créé depuis se le voit accorder sur sa page. minRole (Observer, Host, Programmer, Admin) : ancien réglage, encore lu et ajouté au droit ; inutile dans une nouvelle déclaration.
+  clients: []
+  # - id: wiki
+  #   label: Wiki
+  #   url: https://wiki.example.org
+  #   redirectUri: https://wiki.example.org/auth/oidc.callback
+  #   existingSecret: wiki-oidc
+  #   secretKey: client-secret
+
+# -- Versions du poste (ADR-0055) : le serveur sert le flux de mise à jour sous /updates/ (dossier sur le volume de données). Avec une source, il y reprend
+# tout seul les versions compatibles avec lui ; sans source, elles se déposent à la main. Fichiers publics une fois sous /updates/ : aucun jeton n'y est demandé.
+updates:
+  source:
+    # Dossier HTTP où la CI du poste publie poste.<canal>.json et ses fichiers ; aucun identifiant dans l'adresse. Vide : pas de reprise.
+    url: ""
+    # Toutes les N minutes (RADIO_UPDATES_SOURCE_MINUTES).
+    intervalMinutes: 15
+    # Secret du compte de lecture de la source, s'il en faut un (RADIO_UPDATES_SOURCE_USER, RADIO_UPDATES_SOURCE_PASSWORD).
+    existingSecret: ""
+    userKey: user
+    passwordKey: password
+
+# -- Icecast dans le cluster (facultatif) : l'Icecast « maison » (ADR-0049). Le serveur le connaît (RADIO_ICECAST_HOST, _PORT,
+# _SOURCE_PASSWORD, _PUBLIC_URL remplies par le chart) et chaque station hébergée y reçoit au démarrage, si elle n'en a pas, une sortie
+# « web » MP3 128 kb/s vers /<code en minuscules> ; une sortie réglée à la main n'est jamais écrasée.
+icecast:
+  enabled: false
+  image:
+    repository: libretime/icecast
+    tag: "2.4.4"
+    pullPolicy: IfNotPresent
+  # Secret existant avec la clé icecast.xml (configuration complète, mots de passe compris) ; vide : configuration générée depuis ces
+  # valeurs, mots de passe générés une fois et conservés (clés source-password, relay-password, admin-password du secret <release>-icecast).
+  existingSecret: ""
+  # Clé du mot de passe source dans le secret (RADIO_ICECAST_SOURCE_PASSWORD) ; avec existingSecret, absente = pas de sortie automatique.
+  sourcePasswordKey: source-password
+  # Sortie « web » automatique de chaque station (variables RADIO_ICECAST_*). false : le serveur ignore cet Icecast.
+  autoEncoders: true
+  # Adresse publique des points de montage (RADIO_ICECAST_PUBLIC_URL, « adresse du flux » des stations) ; vide : https://<icecast.ingress.host>
+  # quand l'ingress du flux est actif (http:// sans TLS), sinon inconnue.
+  publicUrl: ""
+  # Service des fichiers du webroot (fileserve). false : seuls les points de montage et les pages de statut XSL répondent, et l'ingress du flux
+  # ne publie que les points de montage.
+  fileserve: false
+  # Ingress du flux public : publie les seuls points de montage des stations (https://<host>/<code>), jamais l'administration (/admin/…)
+  # ni les pages de statut (*.xsl) d'Icecast.
+  ingress:
+    enabled: false
+    # Nom de l'objet ; vide : <release>-stream. Le nom d'un Ingress existant permet de le reprendre sans coupure (docs/kubernetes.md).
+    name: ""
+    # Vide : ingress.className.
+    className: ""
+    # ingress-nginx | nginx-inc (NGINX Inc, annotations nginx.org/…) | other. Avec mounts vide en mode all, l'expression régulière des points
+    # de montage exige ingress-nginx ou nginx-inc ; « other » exige la liste mounts.
+    controller: ingress-nginx
+    host: stream.example.org
+    # Points de montage publiés (chemins exacts, tout contrôleur). Vide : /<station.code en minuscules> en mode single ; en mode all,
+    # tous les points de montage de station possibles (/[a-z0-9][a-z0-9_-]*$, ancrée par le contrôleur).
+    mounts: []
+    # Vide : ingress.clusterIssuer.
+    clusterIssuer: ""
+    tls:
+      enabled: true
+      # Vide : <release>-stream-tls.
+      secretName: ""
+    annotations: {}
+  adminUser: admin
+  adminEmail: icemaster@localhost
+  location: Kubernetes
+  # Nom annoncé dans les pages de statut ; vide : <release>-icecast.
+  hostname: ""
+  limits:
+    clients: 100
+    # En mode all, porté au moins à stations.max + 1 (une source par station) ; avec le flux de secours, deux sources par station couverte + 1.
+    sources: 4
+  # Dossiers des pages web dans l'image.
+  paths:
+    webroot: /usr/share/icecast/web
+    adminroot: /usr/share/icecast/admin
+  service:
+    type: ClusterIP
+    port: 8000
+    annotations: {}
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      memory: 256Mi
+  podSecurityContext:
+    runAsNonRoot: true
+    runAsUser: 1000
+    runAsGroup: 1000
+    fsGroup: 1000
+    seccompProfile:
+      type: RuntimeDefault
+  containerSecurityContext:
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+    capabilities:
+      drop:
+        - ALL
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+
+# -- Flux de secours (ADR-0051, docs/kubernetes.md « Flux de secours ») : quand le serveur redémarre ou plante, les auditeurs passent sur
+# /<station>-secours (repli d'Icecast) et entendent la même musique, au même endroit du titre. Exige icecast.enabled. Désactivé par défaut.
+# Le son n'a pas Stereo Tool : il est moins traité pendant le secours (régler gainDb pour caler le niveau).
+# Activé, le serveur reçoit aussi la liste des stations couvertes (ConfigMap, il redémarre une fois) : il avertit quand l'une d'elles n'a plus de sortie locale active.
+secours:
+  enabled: false
+  image:
+    # Vide : image.repository.
+    repository: ""
+    # OBLIGATOIRE quand enabled, entre guillemets : jamais repris de image.tag, c'est ce qui permet au secours de survivre à une mise à jour du
+    # serveur. Il ne bouge que quand vous le décidez (seul : voir la procédure, une mise à jour du secours coupe les relais quelques secondes).
+    tag: ""
+    # Vide : image.pullPolicy.
+    pullPolicy: ""
+  # Stations couvertes (codes). Vide : station.code en mode single, stations.codes en mode all (une liste est alors obligatoire : chaque point de
+  # montage doit être nommé dans icecast.xml). La sortie locale de chaque station doit viser /<code en minuscules> sur l'Icecast du chart.
+  stations: []
+  # Gain du signal de secours, en dB (-40 à 12), limiteur à -1 dBFS compris : à régler à l'oreille face au signal traité de Stereo Tool.
+  gainDb: 0
+  # Port des sondes /healthz/live et /healthz/ready (RADIO_SECOURS_PROBE_PORT).
+  probePort: 8082
+  # Volume RWO (médiathèque ou données) : le pod va sur le nœud du serveur. false : médiathèque RWX (NFS, SMB) et données sans importance
+  # (persistence.enabled false), ou quand secours.affinity est donné.
+  sameNodeAsServer: true
+  # Arguments supplémentaires de « secours », par exemple ["--rate", "44100"] si le serveur tourne avec ce --rate.
+  extraArgs: []
+  extraEnv: []
+  extraVolumes: []
+  extraVolumeMounts: []
+  # Un encodeur (silence) par station, un ffmpeg par relais, un décodage par station seulement pendant une coupure. Pas de limite CPU : même
+  # raison que le serveur (le quota CFS ferait des trous). À augmenter avec le nombre de stations.
+  resources:
+    requests:
+      cpu: 100m
+      memory: 192Mi
+    limits:
+      memory: 512Mi
+  # Profil « restricted » ; UID / GID 999 : utilisateur « radio » de l'image.
+  podSecurityContext:
+    runAsNonRoot: true
+    runAsUser: 999
+    runAsGroup: 999
+    fsGroup: 999
+    fsGroupChangePolicy: OnRootMismatch
+    seccompProfile:
+      type: RuntimeDefault
+  containerSecurityContext:
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+    capabilities:
+      drop:
+        - ALL
+  podAnnotations: {}
+  podLabels: {}
+  nodeSelector: {}
+  tolerations: []
+  # Non vide : remplace l'affinité de sameNodeAsServer.
+  affinity: {}
+  priorityClassName: ""
+
+# -- Ressources du serveur. PAS DE LIMITE CPU par défaut : avec une limite, le quota CFS suspend tout le processus jusqu'à la fin de la
+# période (100 ms) dès que le quota est consommé ; une rafale (analyse d'un fichier, encodeurs, Stereo Tool, ramasse-miettes) devient alors
+# un trou dans le flux (overrun audio). La requête réserve la part de CPU (poids cgroup). Stereo Tool consomme à lui seul environ deux
+# cœurs : monter requests.cpu en conséquence. La limite mémoire couvre aussi les sous-processus ffmpeg et stereo_tool_cmd.
+resources:
+  requests:
+    cpu: "1"
+    memory: 1Gi
+  limits:
+    memory: 2Gi
+
+# Conteneur d'initialisation (migrations, station) : migrate lit tout le modèle EF Core.
+initResources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    memory: 512Mi
+
+# UID / GID 999 : utilisateur « radio » de l'image (deploy/docker/Dockerfile).
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 999
+  runAsGroup: 999
+  fsGroup: 999
+  fsGroupChangePolicy: OnRootMismatch
+  seccompProfile:
+    type: RuntimeDefault
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - ALL
+
+# -- Sondes. Port dédié (RADIO_PROBE_PORT) qui ne sert que /healthz/live et /healthz/ready ; 0 : sondes sur le port de l'API.
+# /healthz/live : 503 seulement en panne (horloge audio figée) ; base injoignable, encodeur coupé ou silence ne relancent jamais le pod.
+# /healthz/ready : 503 dès le début de l'arrêt.
+probes:
+  port: 8081
+  startup:
+    periodSeconds: 2
+    timeoutSeconds: 3
+    failureThreshold: 90
+  # 6 x 10 s : relance après une minute de panne.
+  liveness:
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 6
+  readiness:
+    periodSeconds: 5
+    timeoutSeconds: 3
+    failureThreshold: 2
+
+# -- Export Prometheus (ADR-0052, docs/kubernetes.md) : GET /metrics sur un port dédié (RADIO_METRICS_PORT), HTTP en clair, sans authentification ni
+# secret, chemin, identifiant ou titre dans la sortie. Désactivé : rien de rendu. Activer metrics.enabled change le pod : il redémarre, quelques
+# secondes hors antenne. Les réglages ci-dessous (networkPolicy.from, serviceMonitor, prometheusRule, grafanaDashboard) ne le relancent pas.
+metrics:
+  enabled: false
+  port: 8082
+  # Sources autorisées sur ce port quand networkPolicy.enabled (liste de NetworkPolicyPeer) : par exemple le namespace du Prometheus, ou un ipBlock
+  # d'une supervision extérieure. Vide : personne, Prometheus ne joint pas le port (NOTES avertit).
+  networkPolicy:
+    from: []
+  # ServiceMonitor du Prometheus Operator (exige ses CRD).
+  serviceMonitor:
+    enabled: false
+    # Étiquettes attendues par le serviceMonitorSelector du Prometheus, par exemple {release: kube-prometheus-stack}.
+    labels: {}
+    interval: 30s
+  # Règles d'alerte du Prometheus Operator (exige ses CRD) : serveur muet, station hors antenne, silence, sortie déconnectée, peu d'heures d'avance.
+  prometheusRule:
+    enabled: false
+    # Étiquettes attendues par le ruleSelector du Prometheus.
+    labels: {}
+    # Filtre des séries (contenu des accolades PromQL) ; vide : namespace="<namespace de la release>", étiquette posée par un ServiceMonitor.
+    selector: ""
+    # Alerte sous ce nombre d'heures de programmation générée d'avance ; 0 : pas d'alerte.
+    minHoursAhead: 24
+  # ConfigMap du tableau de bord (deploy/grafana/radio-playout.json), repris par le sidecar de Grafana : étiquette grafana_dashboard: "1".
+  grafanaDashboard:
+    enabled: false
+    # Vide : namespace de la release (le sidecar doit y chercher, sinon indiquer celui de Grafana).
+    namespace: ""
+    labels: {}
+    # Par exemple {grafana_folder: Radio}.
+    annotations: {}
+
+# Arrêt propre borné à 20 s côté serveur (position notée dans la première seconde) : marge avant SIGKILL.
+terminationGracePeriodSeconds: 30
+
+serviceAccount:
+  create: true
+  # Vide : nom complet de la release.
+  name: ""
+  annotations: {}
+# Le serveur n'appelle pas l'API Kubernetes : jeton de compte de service non monté.
+automountServiceAccountToken: false
+
+podAnnotations: {}
+podLabels: {}
+nodeSelector: {}
+tolerations: []
+affinity: {}
+priorityClassName: ""
+
+extraVolumes: []
+extraVolumeMounts: []
+extraInitContainers: []

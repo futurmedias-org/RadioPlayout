@@ -1,0 +1,402 @@
+<!--
+  Fiche complete d'un element (lot 2), volet de la mediatheque : une ligne de lecture en tete (nature, categorie, duree, passages, etats
+  ecrits), cinq onglets dans l'ordre du metier (Identité, Antenne, Diffusion, Fichier, Historique), Enregistrer (Ctrl+S), Fermer (Échap,
+  confirmation si des champs ne sont pas enregistres). Lecture seule sans le role programmateur. Logique : MediaDetailViewModel .
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Radio.Client.Presentation.ViewModels"
+             xmlns:lib="using:Radio.Client.Presentation.Library"
+             xmlns:contracts="using:Radio.Contracts"
+             xmlns:c="using:Radio.Client.Desktop.Controls"
+             x:Class="Radio.Client.Desktop.Views.Library.MediaSheetView"
+             x:DataType="lib:MediaLibraryScreenViewModel">
+  <Border Classes="sheet">
+    <DockPanel DataContext="{Binding Sheet}" x:DataType="vm:MediaDetailViewModel" Name="SheetRoot">
+      <!-- en-tete -->
+      <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="22,18,14,10">
+        <StackPanel Spacing="5">
+          <TextBlock Classes="overline" Text="FICHE" />
+          <TextBlock Text="{Binding WindowTitle}" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" TextTrimming="None" />
+          <TextBlock Classes="small" Text="{Binding SummaryText}" />
+          <WrapPanel Orientation="Horizontal" Margin="0,2,0,0">
+            <c:Pill Tone="error" Text="FICHIER MANQUANT" IconKey="Icon.triangle-alert" IsVisible="{Binding IsMissing}" Margin="0,0,6,0" />
+            <c:Pill Tone="neutral" Text="HORS DIFFUSION" IconKey="Icon.archive" IsVisible="{Binding IsDisabled}" Margin="0,0,6,0" ToolTip.Tip="Fiche hors diffusion : jamais tirée ni diffusée · « Remettre en diffusion » la remet" />
+            <c:Pill Tone="warning" Text="● NON ENREGISTRÉ" IsVisible="{Binding IsDirty}" Margin="0,0,6,0" />
+            <c:Pill Tone="info" Text="LECTURE SEULE" IconKey="Icon.lock" IsVisible="{Binding IsReadOnly}" ToolTip.Tip="Votre compte n'a pas le droit « Modifier une fiche » sur cette station" />
+          </WrapPanel>
+        </StackPanel>
+        <Button Grid.Column="1" Classes="ghost icon" VerticalAlignment="Top" ToolTip.Tip="{c:Key 'Fermer la fiche (Échap)'}"
+                Command="{Binding $parent[UserControl].((lib:MediaLibraryScreenViewModel)DataContext).CloseSheetCommand, FallbackValue={x:Null}}">
+          <c:Icon Key="Icon.x" Width="16" Height="16" />
+        </Button>
+      </Grid>
+
+      <!-- onglets -->
+      <Border DockPanel.Dock="Top" Classes="segmented" Margin="22,0,22,10" HorizontalAlignment="Left">
+        <ItemsControl ItemsSource="{Binding SectionItems}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="2" /></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:MediaDetailSectionItem">
+              <Button Classes="segment" Content="{Binding Label}" Tag="{Binding Section}"
+                      Command="{Binding $parent[UserControl].((lib:MediaLibraryScreenViewModel)DataContext).SelectSheetSectionCommand, FallbackValue={x:Null}}" CommandParameter="{Binding Section}" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </Border>
+
+      <!-- modifiee ailleurs (contrat 1.14) : la fiche garde les champs non enregistres -->
+      <Border DockPanel.Dock="Top" IsVisible="{Binding HasExternalChange}" Background="{DynamicResource Brush.Warning.Soft}" CornerRadius="{DynamicResource Radius.Sm}"
+              Padding="10,7" Margin="22,0,22,10" Name="ExternalChangeBanner">
+        <Grid ColumnDefinitions="Auto,*,Auto">
+          <c:Icon Key="Icon.refresh-cw" Width="14" Height="14" Foreground="{DynamicResource Brush.Warning}" VerticalAlignment="Center" Margin="0,0,10,0" />
+          <TextBlock Grid.Column="1" Text="{Binding ExternalChangeText}" Foreground="{DynamicResource Brush.Warning}" TextWrapping="Wrap" TextTrimming="None" VerticalAlignment="Center" />
+          <Button Grid.Column="2" Classes="small" Content="Recharger" ToolTip.Tip="Relit la fiche du serveur ; vos champs non enregistrés seront remplacés (confirmation)"
+                  Command="{Binding ReloadExternalCommand}" Margin="10,0,0,0" Name="ExternalReloadButton" />
+        </Grid>
+      </Border>
+
+      <!-- pied -->
+      <Border DockPanel.Dock="Bottom" Classes="divider" />
+      <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,Auto" Margin="22,10,14,14">
+        <TextBlock Classes="small" Text="{Binding Status}" Classes.error="{Binding HasError}" VerticalAlignment="Center" TextWrapping="Wrap" TextTrimming="None" />
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+          <Button Content="Remettre en diffusion" Command="{Binding RestoreItemCommand}" IsVisible="{Binding ShowRestore}" ToolTip.Tip="La fiche redevient diffusable : de nouveau tirée et programmable" />
+          <Button Classes="destructive" Content="{Binding DeleteLabel}" Command="{Binding DeleteItemCommand}" IsVisible="{Binding ShowDelete}" ToolTip.Tip="{Binding DeleteTooltip}" />
+          <Button Content="Fermer" Command="{Binding $parent[UserControl].((lib:MediaLibraryScreenViewModel)DataContext).CloseSheetCommand, FallbackValue={x:Null}}" />
+          <Button Classes="primary" Name="SaveButton" Command="{Binding SaveCommand}" IsVisible="{Binding CanEdit}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <c:Icon Key="Icon.save" Width="14" Height="14" VerticalAlignment="Center" />
+              <TextBlock Text="Enregistrer" VerticalAlignment="Center" />
+              <TextBlock Classes="kbd" Text="{c:Key Ctrl+S}" VerticalAlignment="Center" Foreground="#CCFFFFFF" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+      </Grid>
+
+      <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+        <Panel Margin="22,4,22,16">
+          <!-- Identité -->
+          <Grid ColumnDefinitions="*,16,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" Classes="form"
+                IsVisible="{Binding SelectedSection, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static vm:MediaDetailSection.General}}">
+            <StackPanel Grid.ColumnSpan="3"><TextBlock Classes="caption" Text="Titre" /><TextBox Text="{Binding Title}" IsReadOnly="{Binding IsReadOnly}" Name="TitleBox" /></StackPanel>
+            <StackPanel Grid.Row="1"><TextBlock Classes="caption" Text="Artiste" /><TextBox Text="{Binding Artist}" IsReadOnly="{Binding IsReadOnly}" /></StackPanel>
+            <StackPanel Grid.Row="1" Grid.Column="2"><TextBlock Classes="caption" Text="Année" /><TextBox Text="{Binding Year}" IsReadOnly="{Binding IsReadOnly}" /></StackPanel>
+            <StackPanel Grid.Row="2"><TextBlock Classes="caption" Text="Type" />
+              <ComboBox ItemsSource="{Binding Kinds}" SelectedItem="{Binding Kind}" IsEnabled="{Binding CanEdit}" HorizontalAlignment="Stretch">
+                <ComboBox.ItemTemplate><DataTemplate x:DataType="contracts:ItemKind"><TextBlock Text="{Binding Converter={x:Static c:DesignConverters.KindName}}" /></DataTemplate></ComboBox.ItemTemplate>
+              </ComboBox>
+            </StackPanel>
+            <StackPanel Grid.Row="2" Grid.Column="2"><TextBlock Classes="caption" Text="Catégorie principale" ToolTip.Tip="Celle qui range le titre et donne ses règles de rotation ; les étiquettes ci-dessous s'y ajoutent sans la remplacer" />
+              <ComboBox ItemsSource="{Binding Categories}" SelectedItem="{Binding Category}" IsEnabled="{Binding CanEdit}" HorizontalAlignment="Stretch" Name="CategoryBox" />
+            </StackPanel>
+            <!-- les categories secondaires en etiquettes (contrat 1.33), retirees (✕) et ajoutees sur place, sans passer par Enregistrer. -->
+            <StackPanel Grid.Row="3" Grid.ColumnSpan="3" Name="SecondaryBlock">
+              <TextBlock Classes="caption" Text="Aussi dans (catégories secondaires)"
+                         ToolTip.Tip="La rotation peut aussi tirer le titre dans chacune de ces catégories ; il garde sa catégorie principale et ses séparations. Un ajout ou un retrait part tout de suite, sans Enregistrer." />
+              <WrapPanel Orientation="Horizontal">
+                <ItemsControl ItemsSource="{Binding SecondaryTags}" Name="SecondaryTagList">
+                  <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:SecondaryCategoryTag">
+                      <Border Classes="tagchip" ToolTip.Tip="{Binding Tip}">
+                        <StackPanel Orientation="Horizontal" Spacing="5">
+                          <c:Icon Key="Icon.tag" Width="12" Height="12" VerticalAlignment="Center" Foreground="{StaticResource Brush.Text.Muted}" />
+                          <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                          <Button Classes="tagremove" ToolTip.Tip="{Binding RemoveTip}" AutomationProperties.Name="{Binding RemoveTip}"
+                                  IsVisible="{Binding $parent[ItemsControl].((vm:MediaDetailViewModel)DataContext).CanEditSecondary, FallbackValue=False}"
+                                  Command="{Binding $parent[ItemsControl].((vm:MediaDetailViewModel)DataContext).RemoveSecondaryCommand, FallbackValue={x:Null}}" CommandParameter="{Binding}">
+                            <c:Icon Key="Icon.x" Width="11" Height="11" />
+                          </Button>
+                        </StackPanel>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBox Name="SecondaryAddBox" Classes="tagadd" Text="{Binding NewSecondaryText}" Watermark="+ Ajouter une catégorie" IsVisible="{Binding ShowSecondaryAdd}"
+                         ToolTip.Tip="Tapez un nom : Entrée ajoute la catégorie proposée (↑ ↓ pour en choisir une autre), Échap efface" />
+                <TextBlock Classes="caption" Text="Aucune" IsVisible="{Binding ShowNoSecondary}" VerticalAlignment="Center" Margin="0,0,0,6" />
+              </WrapPanel>
+              <!-- propositions : le nom, et le chemin du parent pour distinguer deux homonymes -->
+              <Border Classes="suggestions" Name="SuggestionPanel" IsVisible="{Binding IsSuggesting}">
+                <StackPanel>
+                  <ScrollViewer MaxHeight="196" HorizontalScrollBarVisibility="Disabled">
+                    <ItemsControl ItemsSource="{Binding CategorySuggestions}" Name="SuggestionList">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:SecondaryCategorySuggestion">
+                          <Button Classes="suggestion" Classes.selected="{Binding IsSelected}" Focusable="False" ToolTip.Tip="{Binding Path}"
+                                  Command="{Binding $parent[ItemsControl].((vm:MediaDetailViewModel)DataContext).AddSecondaryCommand, FallbackValue={x:Null}}" CommandParameter="{Binding}">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                              <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                              <TextBlock Classes="caption" Text="{Binding ParentText}" IsVisible="{Binding HasParent}" VerticalAlignment="Center" />
+                            </StackPanel>
+                          </Button>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </ScrollViewer>
+                  <TextBlock Classes="caption" Text="{Binding NoSuggestionText}" IsVisible="{Binding HasNoSuggestion}" TextWrapping="Wrap" Margin="8,4" />
+                </StackPanel>
+              </Border>
+              <!-- les categories a cocher (arbre de la mediatheque, reduit a ce que la nature admet). Une case = un geste immediat,
+                   comme les etiquettes ; la principale est marquee PRINCIPALE et ne se coche pas. -->
+              <Border Classes="checktree" Name="CategoryCheckPanel" IsVisible="{Binding ShowCategoryChecks}">
+                <StackPanel Spacing="4">
+                  <TextBlock Classes="caption" TextWrapping="Wrap" TextTrimming="None"
+                             Text="Cochez une catégorie pour y ajouter aussi le titre, décochez-la pour l'en retirer : c'est fait tout de suite, sans Enregistrer." />
+                  <ScrollViewer MaxHeight="220" HorizontalScrollBarVisibility="Disabled">
+                    <ItemsControl ItemsSource="{Binding CategoryChecks}" Name="CategoryCheckList">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:SecondaryCategoryCheck">
+                          <Grid ColumnDefinitions="Auto,Auto,*" MinHeight="26" Margin="{Binding Indent, Converter={x:Static c:DesignConverters.IndentMargin}}" ToolTip.Tip="{Binding Hint}" Background="Transparent">
+                            <CheckBox IsVisible="{Binding IsCheckable}" IsChecked="{Binding IsChecked}" Content="{Binding Name}" AutomationProperties.Name="{Binding Path}"
+                                      VerticalAlignment="Center" MinHeight="24"
+                                      Command="{Binding $parent[ItemsControl].((vm:MediaDetailViewModel)DataContext).ToggleCategoryCheckCommand, FallbackValue={x:Null}}" CommandParameter="{Binding}" />
+                            <TextBlock IsVisible="{Binding !IsCheckable}" Text="{Binding Name}" Classes.secondary="{Binding IsContext}" VerticalAlignment="Center" Margin="4,0,0,0" />
+                            <c:Pill Grid.Column="1" Classes="xs" Tone="neutral" Text="PRINCIPALE" IsVisible="{Binding IsPrimary}" Margin="8,0,0,0" VerticalAlignment="Center" />
+                          </Grid>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </ScrollViewer>
+                </StackPanel>
+              </Border>
+              <TextBlock Classes="caption" Name="CategoryChecksReason" Text="{Binding CategoryChecksReason}" IsVisible="{Binding HasCategoryChecksReason}" TextWrapping="Wrap" TextTrimming="None" Margin="0,6,0,0" />
+              <TextBlock Classes="caption" Name="SecondaryReadOnlyReason" Text="{Binding SecondaryReadOnlyReason}" IsVisible="{Binding HasSecondaryReadOnlyReason}" TextWrapping="Wrap" TextTrimming="None" />
+            </StackPanel>
+            <StackPanel Grid.Row="4"><TextBlock Classes="caption" Text="Album" /><TextBox Text="{Binding Album}" IsReadOnly="{Binding IsReadOnly}" /></StackPanel>
+            <StackPanel Grid.Row="4" Grid.Column="2"><TextBlock Classes="caption" Text="Artiste de l'album" /><TextBox Text="{Binding AlbumArtist}" IsReadOnly="{Binding IsReadOnly}" /></StackPanel>
+            <StackPanel Grid.Row="5"><TextBlock Classes="caption" Text="Genre" /><TextBox Text="{Binding Genre}" IsReadOnly="{Binding IsReadOnly}" /></StackPanel>
+            <StackPanel Grid.Row="5" Grid.Column="2"><TextBlock Classes="caption" Text="Langue" /><TextBox Text="{Binding Language}" IsReadOnly="{Binding IsReadOnly}" /></StackPanel>
+            <StackPanel Grid.Row="6"><TextBlock Classes="caption" Text="Label" /><TextBox Text="{Binding Label}" IsReadOnly="{Binding IsReadOnly}" /></StackPanel>
+            <StackPanel Grid.Row="6" Grid.Column="2"><TextBlock Classes="caption" Text="Éditeur" /><TextBox Text="{Binding Publisher}" IsReadOnly="{Binding IsReadOnly}" /></StackPanel>
+            <StackPanel Grid.Row="7"><TextBlock Classes="caption" Text="Auteur" /><TextBox Text="{Binding Author}" IsReadOnly="{Binding IsReadOnly}" /></StackPanel>
+            <StackPanel Grid.Row="7" Grid.Column="2"><TextBlock Classes="caption" Text="Compositeur" /><TextBox Text="{Binding Composer}" IsReadOnly="{Binding IsReadOnly}" /></StackPanel>
+            <Grid Grid.Row="8" Grid.ColumnSpan="3" ColumnDefinitions="*,12,*,12,*,12,*">
+              <StackPanel><TextBlock Classes="caption" Text="ISRC" /><TextBox Text="{Binding Isrc}" IsReadOnly="{Binding IsReadOnly}" /></StackPanel>
+              <StackPanel Grid.Column="2"><TextBlock Classes="caption" Text="BPM" /><TextBox Text="{Binding Bpm}" IsReadOnly="{Binding IsReadOnly}" /></StackPanel>
+              <StackPanel Grid.Column="4"><TextBlock Classes="caption" Text="Humeur" /><TextBox Text="{Binding Mood}" IsReadOnly="{Binding IsReadOnly}" /></StackPanel>
+              <StackPanel Grid.Column="6"><TextBlock Classes="caption" Text="Énergie (0 à 10)" /><TextBox Text="{Binding Energy}" IsReadOnly="{Binding IsReadOnly}" /></StackPanel>
+            </Grid>
+            <StackPanel Grid.Row="9" Grid.ColumnSpan="3"><TextBlock Classes="caption" Text="Commentaire" /><TextBox Text="{Binding Comment}" IsReadOnly="{Binding IsReadOnly}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="64" /></StackPanel>
+          </Grid>
+
+          <!-- Antenne : marqueurs en lecture, sonie -->
+          <StackPanel Spacing="14" IsVisible="{Binding SelectedSection, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static vm:MediaDetailSection.Playback}}">
+            <ItemsControl ItemsSource="{Binding MarkerLines}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:MediaMarkerLine">
+                  <Grid ColumnDefinitions="150,110,*" Height="30">
+                    <TextBlock Text="{Binding Label}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Classes="time" Text="{Binding Value}" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="2" Classes="caption" Text="{Binding Hint}" VerticalAlignment="Center" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Border Classes="divider" />
+            <StackPanel Spacing="3"><TextBlock Classes="overline" Text="SONIE (EBU R128)" /><TextBlock Classes="time" Text="{Binding LoudnessText}" TextWrapping="Wrap" /><TextBlock Classes="caption" Text="{Binding AnalyzedText}" /></StackPanel>
+            <Button HorizontalAlignment="Left" Command="{Binding OpenCueEditorCommand}" IsEnabled="{Binding !IsMissing}" ToolTip.Tip="Poser ou corriger les marqueurs, le gain et le fondu dans l'éditeur de cue">
+              <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Key="Icon.audio-waveform" Width="14" Height="14" /><TextBlock Text="Modifier dans l'éditeur de cue" /></StackPanel>
+            </Button>
+          </StackPanel>
+
+          <!-- Diffusion : periode, gain force, masque 168 h -->
+          <StackPanel Spacing="14" IsVisible="{Binding SelectedSection, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static vm:MediaDetailSection.Scheduling}}">
+            <Grid ColumnDefinitions="*,16,*,16,*">
+              <StackPanel><TextBlock Classes="caption" Text="Diffusable à partir du" /><CalendarDatePicker SelectedDate="{Binding StartDay}" IsEnabled="{Binding CanEdit}" HorizontalAlignment="Stretch" Watermark="sans date de début" /></StackPanel>
+              <StackPanel Grid.Column="2"><TextBlock Classes="caption" Text="Jusqu'au" /><CalendarDatePicker SelectedDate="{Binding EndDay}" IsEnabled="{Binding CanEdit}" HorizontalAlignment="Stretch" Watermark="sans date de fin" /></StackPanel>
+              <StackPanel Grid.Column="4"><TextBlock Classes="caption" Text="Gain forcé (dB, −24 à +12)" /><TextBox Text="{Binding GainOverrideDb}" IsReadOnly="{Binding IsReadOnly}" Watermark="automatique" /></StackPanel>
+            </Grid>
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Spacing="2"><TextBlock Classes="overline" Text="MASQUE DE DIFFUSION (168 HEURES)" /><TextBlock Classes="small" Text="{Binding WeekSummary}" /></StackPanel>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" IsVisible="{Binding CanEdit}">
+                <Button Classes="small" Content="Tout ouvrir" Command="{Binding AllWeekCommand}" />
+                <Button Classes="small" Content="Inverser" Command="{Binding InvertWeekCommand}" />
+              </StackPanel>
+            </Grid>
+            <Grid RowDefinitions="Auto,*" ColumnDefinitions="44,*">
+              <!-- En-tetes de jours : un clic (ou Espace / Entree au clavier) ouvre ou ferme toute la colonne -->
+              <ItemsControl Grid.Column="1" ItemsSource="{Binding WeekDays}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:WeekDayHeaderViewModel">
+                    <Panel>
+                      <Button Classes="daybtn" Content="{Binding Label}" ToolTip.Tip="{Binding Hint}" AutomationProperties.Name="{Binding Hint}" IsVisible="{Binding CanEdit}"
+                              Command="{Binding $parent[ItemsControl].((vm:MediaDetailViewModel)DataContext).ToggleWeekDayCommand, FallbackValue={x:Null}}" CommandParameter="{Binding DayOfWeek}" />
+                      <!-- lecture seule : un libelle, hors du parcours Tab, sans survol ; l'infobulle dit pourquoi -->
+                      <TextBlock Classes="caption dayhead" Text="{Binding Label}" ToolTip.Tip="{Binding Hint}" AutomationProperties.Name="{Binding Hint}" IsVisible="{Binding !CanEdit}"
+                                 HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,4" Background="Transparent" />
+                    </Panel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <ItemsControl Grid.Row="1" Grid.ColumnSpan="2" ItemsSource="{Binding WeekRows}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:WeekRowViewModel">
+                    <Grid ColumnDefinitions="44,*" Height="15">
+                      <Button Classes="hourbtn" Content="{Binding Label}" ToolTip.Tip="Ouvrir ou fermer cette heure les 7 jours"
+                              Command="{Binding $parent[ItemsControl].((vm:MediaDetailViewModel)DataContext).ToggleWeekHourCommand, FallbackValue={x:Null}}" CommandParameter="{Binding Hour}" />
+                      <ItemsControl Grid.Column="1" ItemsSource="{Binding Cells}">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="vm:WeekCellViewModel">
+                            <Button Classes="weekcell" Classes.on="{Binding IsOn}" ToolTip.Tip="{Binding Tooltip}"
+                                    Command="{Binding $parent[UserControl].((lib:MediaLibraryScreenViewModel)DataContext).Sheet.ToggleWeekCellCommand, FallbackValue={x:Null}}" CommandParameter="{Binding}" />
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </Grid>
+            <TextBlock Classes="caption" Text="Case pleine = diffusable · case vide = hors diffusion (jamais tirée à cette heure, avertissement à l'insertion manuelle)." TextWrapping="Wrap" />
+          </StackPanel>
+
+          <!-- Fichier -->
+          <StackPanel Spacing="12" IsVisible="{Binding SelectedSection, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static vm:MediaDetailSection.File}}">
+            <StackPanel Spacing="3"><TextBlock Classes="overline" Text="CHEMIN" /><SelectableTextBlock Classes="mono" Text="{Binding FilePath}" TextWrapping="Wrap" FontSize="12" /></StackPanel>
+            <StackPanel Spacing="3"><TextBlock Classes="overline" Text="FORMAT" /><TextBlock Classes="time" Text="{Binding FileInfoText}" TextWrapping="Wrap" /></StackPanel>
+            <StackPanel Spacing="3"><TextBlock Classes="overline" Text="DURÉE DU FICHIER" /><TextBlock Classes="time" Text="{Binding DurationText}" /></StackPanel>
+            <StackPanel Spacing="3"><TextBlock Classes="overline" Text="DOSSIERS" /><TextBlock Text="{Binding FoldersText}" TextWrapping="Wrap" /></StackPanel>
+            <TextBlock Classes="caption" Text="{Binding AddedText}" />
+          </StackPanel>
+
+          <!-- Historique -->
+          <StackPanel Spacing="10" IsVisible="{Binding SelectedSection, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static vm:MediaDetailSection.History}}">
+            <TextBlock Classes="small" Text="{Binding HistorySummary}" />
+            <ItemsControl ItemsSource="{Binding History}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:HistoryRowViewModel">
+                  <Grid ColumnDefinitions="220,80,140,*" Height="28">
+                    <TextBlock Classes="time" Text="{Binding WhenText}" VerticalAlignment="Center" FontSize="12" />
+                    <TextBlock Grid.Column="1" Classes="time muted" Text="{Binding PlayedText}" VerticalAlignment="Center" FontSize="12" />
+                    <TextBlock Grid.Column="2" Classes="small" Text="{Binding Source}" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="3" Classes="caption" Text="{Binding Note}" VerticalAlignment="Center" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Panel>
+      </ScrollViewer>
+    </DockPanel>
+  </Border>
+
+  <UserControl.Styles>
+    <Style Selector="Border.sheet">
+      <Setter Property="Background" Value="{StaticResource Brush.Layer2}" />
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Hairline.Strong}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="{StaticResource Radius.Lg}" />
+      <Setter Property="BoxShadow" Value="{StaticResource Shadow.Popup}" />
+      <Setter Property="ClipToBounds" Value="True" />
+    </Style>
+    <Style Selector="Grid.form > StackPanel, Grid.form > Grid > StackPanel">
+      <Setter Property="Spacing" Value="4" />
+      <Setter Property="Margin" Value="0,0,0,12" />
+    </Style>
+    <!-- etiquettes des categories secondaires : jetons du systeme de design seulement -->
+    <Style Selector="Border.tagchip">
+      <Setter Property="MinHeight" Value="28" />
+      <Setter Property="Padding" Value="10,3,4,3" />
+      <Setter Property="Margin" Value="0,0,6,6" />
+      <Setter Property="CornerRadius" Value="{StaticResource Radius.Pill}" />
+      <Setter Property="Background" Value="{StaticResource Brush.Layer3}" />
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Hairline.Strong}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="TextElement.FontSize" Value="{StaticResource FontSize.Small}" />
+    </Style>
+    <Style Selector="Button.tagremove">
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Width" Value="20" />
+      <Setter Property="Height" Value="20" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="CornerRadius" Value="{StaticResource Radius.Pill}" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="Foreground" Value="{StaticResource Brush.Text.Muted}" />
+    </Style>
+    <Style Selector="Button.tagremove:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource Brush.Hover}" />
+    </Style>
+    <Style Selector="TextBox.tagadd">
+      <Setter Property="Width" Value="240" />
+      <Setter Property="MinHeight" Value="28" />
+      <Setter Property="Margin" Value="0,0,0,6" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.suggestions">
+      <Setter Property="HorizontalAlignment" Value="Left" />
+      <Setter Property="MinWidth" Value="240" />
+      <Setter Property="MaxWidth" Value="460" />
+      <Setter Property="Margin" Value="0,0,0,6" />
+      <Setter Property="Padding" Value="4" />
+      <Setter Property="CornerRadius" Value="{StaticResource Radius.Sm}" />
+      <Setter Property="Background" Value="{StaticResource Brush.Layer3}" />
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Hairline.Strong}" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="Button.suggestion">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Left" />
+      <Setter Property="MinHeight" Value="28" />
+      <Setter Property="Padding" Value="8,3" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.suggestion.selected /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource Brush.Selection}" />
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Selection.Border}" />
+    </Style>
+    <Style Selector="Border.checktree">
+      <Setter Property="Margin" Value="0,8,0,6" />
+      <Setter Property="Padding" Value="10,8" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Hairline.Strong}" />
+      <Setter Property="CornerRadius" Value="{StaticResource Radius.Md}" />
+    </Style>
+    <Style Selector="Button.hourbtn">
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Height" Value="14" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="FontSize" Value="9" />
+      <Setter Property="FontFamily" Value="{StaticResource Font.Mono}" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="Foreground" Value="{StaticResource Brush.Text.Muted}" />
+    </Style>
+    <Style Selector="Button.daybtn">
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Height" Value="18" />
+      <Setter Property="Margin" Value="1,0,1,3" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="FontSize" Value="{StaticResource FontSize.Caption}" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="Foreground" Value="{StaticResource Brush.Text.Muted}" />
+    </Style>
+    <Style Selector="Button.weekcell">
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Height" Value="13" />
+      <Setter Property="Margin" Value="1,0" />
+      <Setter Property="CornerRadius" Value="2" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Hairline.Strong}" />
+    </Style>
+    <Style Selector="Button.weekcell.on">
+      <Setter Property="Opacity" Value="0.8" />
+      <Setter Property="Background" Value="{StaticResource Brush.Ready.Fill}" />
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Ready.Fill}" />
+    </Style>
+  </UserControl.Styles>
+</UserControl>

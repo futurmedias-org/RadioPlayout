@@ -1,0 +1,62 @@
+{{- if eq .Values.media.type "smb" }}
+{{- $fullname := include "radio-server.fullname" . }}
+{{- $smb := .Values.media.smb }}
+{{- $pvName := printf "%s-%s-media" .Release.Namespace $fullname | trunc 63 | trimSuffix "-" }}
+{{- $handle := $smb.volumeHandle | default $pvName }}
+{{- $uid := .Values.podSecurityContext.runAsUser | default 999 }}
+{{- $gid := .Values.podSecurityContext.runAsGroup | default $uid }}
+{{- $options := concat (list (printf "uid=%v" $uid) (printf "gid=%v" $gid)) $smb.mountOptions $smb.extraMountOptions }}
+{{- /*
+Médiathèque sur un partage SMB par le pilote CSI smb.csi.k8s.io (à installer dans le cluster) : PV statique (nom unique dans le cluster,
+politique Retain : les fichiers du partage ne sont jamais touchés) et PVC liée par son nom. uid / gid de l'utilisateur de l'image dans les
+options de montage : fsGroup ne s'applique pas à CIFS.
+*/}}
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: {{ $pvName }}
+  labels:
+    {{- include "radio-server.labels" . | nindent 4 }}
+    app.kubernetes.io/component: media
+  annotations:
+    pv.kubernetes.io/provisioned-by: smb.csi.k8s.io
+spec:
+  capacity:
+    storage: {{ $smb.size }}
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: {{ $smb.storageClassName | quote }}
+  mountOptions:
+    {{- toYaml $options | nindent 4 }}
+  csi:
+    driver: smb.csi.k8s.io
+    volumeHandle: {{ $handle | quote }}
+    {{- if .Values.media.readOnly }}
+    readOnly: true
+    {{- end }}
+    volumeAttributes:
+      source: {{ $smb.source | quote }}
+    nodeStageSecretRef:
+      name: {{ $smb.secretName }}
+      namespace: {{ $smb.secretNamespace | default .Release.Namespace }}
+  claimRef:
+    namespace: {{ .Release.Namespace }}
+    name: {{ $fullname }}-media
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ $fullname }}-media
+  labels:
+    {{- include "radio-server.labels" . | nindent 4 }}
+    app.kubernetes.io/component: media
+spec:
+  accessModes:
+    - ReadWriteMany
+  storageClassName: {{ $smb.storageClassName | quote }}
+  volumeName: {{ $pvName }}
+  resources:
+    requests:
+      storage: {{ $smb.size }}
+{{- end }}

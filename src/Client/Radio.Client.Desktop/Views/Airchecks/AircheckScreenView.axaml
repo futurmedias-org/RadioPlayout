@@ -1,0 +1,369 @@
+<!--
+  Ecran Piges (lot 4) : en-tete (etat de l'enregistrement, retention lue sur le serveur, actualiser, touches F1), puis trois colonnes : les
+  journees, les 24 heures de la journee choisie (clic = ecouter, case = telecharger) et, a droite, l'ecoute au casque (heure d'antenne,
+  frise, avance / recul), l'extrait (I / O, export) et les telechargements. Etats : chargement, aucune pige, erreur, hors serveur.
+  Toute decision est dans AircheckScreenViewModel et AircheckViewModel.
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:air="using:Radio.Client.Presentation.Airchecks"
+             xmlns:vm="using:Radio.Client.Presentation.ViewModels"
+             xmlns:c="using:Radio.Client.Desktop.Controls"
+             xmlns:ed="using:Radio.Client.Desktop.Views.Editors"
+             xmlns:local="using:Radio.Client.Desktop.Views.Airchecks"
+             x:Class="Radio.Client.Desktop.Views.Airchecks.AircheckScreenView"
+             x:DataType="air:AircheckScreenViewModel">
+  <Grid>
+    <Grid RowDefinitions="Auto,Auto,*" Margin="14,10,14,12">
+
+      <!-- ============================================================ en-tete -->
+      <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,10">
+        <StackPanel VerticalAlignment="Center" Margin="2,0,16,0" Name="TitleBlock">
+          <TextBlock Classes="heading" Text="Piges" />
+          <TextBlock Classes="caption" Text="{Binding StationLine}" Name="StationCaption" />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center" ClipToBounds="True">
+          <c:Pill Tone="onair" Text="{Binding Airchecks.StatusText}" IconKey="Icon.circle-dot" IsVisible="{Binding Airchecks.IsRecording}"
+                  ToolTip.Tip="Le serveur enregistre l'heure en cours : elle s'écoute et se télécharge à la prochaine heure ronde" Name="RecordingPill" />
+          <c:Pill Tone="warning" Text="ENREGISTREMENT ARRÊTÉ" IconKey="Icon.circle-stop" IsVisible="{Binding !Airchecks.IsRecording}" Name="StoppedPill"
+                  ToolTip.Tip="Aucune heure en cours d'enregistrement sur le serveur" />
+        </StackPanel>
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Margin="12,0,0,0">
+          <Button Classes="ghost" Command="{Binding OpenAdminCommand}" ToolTip.Tip="{Binding ServerAdminHint}" ToolTip.ShowOnDisabled="True" Name="AdminButton">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Text="Rétention et qualité" VerticalAlignment="Center" Name="AdminLabel" />
+              <c:Icon Key="Icon.external-link" Width="12" Height="12" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+          <Button Command="{Binding Airchecks.RefreshCommand}" ToolTip.Tip="Relire la liste sur le serveur (F5)">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <c:Icon Key="Icon.refresh-cw" Width="13" Height="13" VerticalAlignment="Center" />
+              <TextBlock Text="Actualiser" VerticalAlignment="Center" />
+              <TextBlock Classes="kbd" Text="F5" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+          <Button Classes="ghost icon" Command="{Binding ToggleKeysCommand}" ToolTip.Tip="Touches de l'écran (F1)">
+            <c:Icon Key="Icon.keyboard" Width="16" Height="16" />
+          </Button>
+        </StackPanel>
+      </Grid>
+
+      <!-- ============================================================ hors serveur, liste deja lue -->
+      <Border Grid.Row="1" Classes="hint" IsVisible="{Binding ShowOfflineBanner}" Margin="0,0,0,10" Name="OfflineBanner">
+        <Grid ColumnDefinitions="Auto,*,Auto">
+          <c:Icon Key="Icon.wifi-off" Width="15" Height="15" Foreground="{StaticResource Brush.Warning}" VerticalAlignment="Center" Margin="0,0,10,0" />
+          <TextBlock Grid.Column="1" Text="{Binding OfflineText}" Foreground="{StaticResource Brush.Warning}" TextWrapping="Wrap" TextTrimming="None" VerticalAlignment="Center" />
+          <Button Grid.Column="2" Classes="small" Content="Réessayer" Command="{Binding Airchecks.RefreshCommand}" Margin="10,0,0,0" />
+        </Grid>
+      </Border>
+
+      <!-- ============================================================ corps -->
+      <Panel Grid.Row="2">
+        <Grid Name="Body" ColumnDefinitions="220,*,380" IsVisible="{Binding ShowContent}">
+
+          <!-- journees -->
+          <Border Classes="panel" Margin="0,0,10,0" ClipToBounds="True">
+            <Grid RowDefinitions="Auto,*,Auto">
+              <TextBlock Classes="overline" Text="JOURNÉES" Margin="14,12,14,6" />
+              <!-- retention et qualite : lues sur le serveur (elles s'y reglent, pas ici) -->
+              <StackPanel Grid.Row="2" Margin="14,4,14,12" Spacing="2" ToolTip.Tip="{Binding Airchecks.UsageLine}">
+                <Border Classes="divider" Margin="0,0,0,6" />
+                <TextBlock Classes="caption" Text="{Binding Airchecks.RetentionLine}" TextWrapping="Wrap" TextTrimming="None" Name="RetentionLine" />
+                <TextBlock Classes="caption" Text="Réglée sur le serveur." />
+              </StackPanel>
+              <ListBox Grid.Row="1" Classes="dense" Name="DayList" ItemsSource="{Binding Airchecks.Days}" SelectedItem="{Binding Airchecks.SelectedDay}"
+                       ScrollViewer.HorizontalScrollBarVisibility="Disabled" Margin="6,0,6,6">
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="vm:AircheckDayViewModel">
+                    <StackPanel Margin="8,7" Spacing="2">
+                      <WrapPanel Orientation="Horizontal">
+                        <TextBlock Text="{Binding Label}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,6,0" />
+                        <c:Pill Classes="xs" Tone="onair" Text="EN COURS" IsVisible="{Binding HasRecording}" Margin="0,1,0,1" />
+                      </WrapPanel>
+                      <TextBlock Classes="caption" Text="{Binding CountText}" TextWrapping="Wrap" TextTrimming="None" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </Grid>
+          </Border>
+
+          <!-- les 24 heures -->
+          <Border Grid.Column="1" Classes="panel" Margin="0,0,10,0" ClipToBounds="True">
+            <Grid RowDefinitions="Auto,*,Auto" Margin="14,12,14,12">
+              <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+                <StackPanel Spacing="2">
+                  <TextBlock Classes="title" Text="{Binding DayTitle}" Name="DayTitle" />
+                  <TextBlock Classes="caption" Text="{Binding Airchecks.SelectedDay.Summary, FallbackValue=''}" TextWrapping="Wrap" TextTrimming="None" Name="DaySummary" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Top">
+                  <Button Classes="icon" Command="{Binding PreviousDayCommand}" ToolTip.Tip="{c:Key 'Jour précédent (Alt+←)'}"><c:Icon Key="Icon.chevron-left" Width="15" Height="15" /></Button>
+                  <Button Classes="icon" Command="{Binding NextDayCommand}" ToolTip.Tip="{c:Key 'Jour suivant (Alt+→)'}"><c:Icon Key="Icon.chevron-right" Width="15" Height="15" /></Button>
+                </StackPanel>
+              </Grid>
+              <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+                <ItemsControl ItemsSource="{Binding Airchecks.Hours}" Name="HourGrid" VerticalAlignment="Top">
+                  <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:AircheckHourViewModel">
+                      <Button Classes="hourcell" Classes.listening="{Binding IsListening}" Classes.missing="{Binding IsMissing}" Classes.upcoming="{Binding IsUpcoming}"
+                              Classes.recording="{Binding IsRecording}" Classes.incomplete="{Binding IsIncomplete}" Classes.checked="{Binding IsSelected}"
+                              Command="{Binding $parent[local:AircheckScreenView].((air:AircheckScreenViewModel)DataContext).ListenCommand, FallbackValue={x:Null}}" CommandParameter="{Binding}"
+                              ToolTip.Tip="{Binding Hint}" Tag="{Binding Hour}">
+                        <Grid RowDefinitions="Auto,*" ColumnDefinitions="*,Auto">
+                          <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                            <c:Icon Key="Icon.headphones" Width="12" Height="12" Foreground="{StaticResource Brush.Cue}" IsVisible="{Binding IsListening}" VerticalAlignment="Center" />
+                            <TextBlock Classes="time" Text="{Binding Label}" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
+                          </StackPanel>
+                          <!-- La case a cocher couvre les deux lignes, en haut : elle ne fixe plus la hauteur de la premiere (celle de l'heure), sinon la taille et
+                               l'etat (deux lignes, « 7,3 Mo » puis « EN COURS ») sortaient par le bas de la case de 66 px. -->
+                          <CheckBox Grid.Column="1" Grid.RowSpan="2" Classes="cellcheck" IsChecked="{Binding IsSelected}" IsEnabled="{Binding CanDownload}"
+                                    ToolTip.Tip="Cocher pour télécharger cette heure" ToolTip.ShowOnDisabled="True" />
+                          <StackPanel Grid.Row="1" Grid.ColumnSpan="2" VerticalAlignment="Bottom" Spacing="1">
+                            <!-- Heure a venir : pas de taille, et pas de ligne vide qui pousserait « à venir » dehors. -->
+                            <TextBlock Classes="caption" Text="{Binding SizeText}" IsVisible="{Binding SizeText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                            <TextBlock Classes="statetext" Text="{Binding StateText}" IsVisible="{Binding StateText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                          </StackPanel>
+                        </Grid>
+                      </Button>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </ScrollViewer>
+              <Grid Grid.Row="2" ColumnDefinitions="*,Auto" Margin="0,10,0,0">
+                <TextBlock Classes="caption" Text="{Binding Airchecks.DownloadRefusal}" IsVisible="{Binding !Airchecks.MayDownload}" VerticalAlignment="Center" TextWrapping="Wrap" TextTrimming="None" Margin="0,0,10,0" />
+                <TextBlock Classes="caption" Text="{Binding Airchecks.SelectionText}" IsVisible="{Binding Airchecks.MayDownload}" VerticalAlignment="Center" TextWrapping="Wrap" TextTrimming="None" Margin="0,0,10,0" Name="SelectionText" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                  <Button Classes="small" Command="{Binding Airchecks.SelectAllCommand}" ToolTip.Tip="{c:Key 'Cocher toutes les heures disponibles de la journée (Ctrl+A)'}" Content="Tout cocher" />
+                  <Button Classes="small" Command="{Binding Airchecks.ClearSelectionCommand}" Content="Décocher" />
+                  <Button Classes="primary" Command="{Binding Airchecks.DownloadSelectedCommand}" ToolTip.Tip="{c:Key 'Une copie sur ce poste : une heure = un fichier, plusieurs = un dossier (Ctrl+Maj+S)'}" Name="DownloadButton">
+                    <StackPanel Orientation="Horizontal" Spacing="7">
+                      <c:Icon Key="Icon.import" Width="14" Height="14" VerticalAlignment="Center" />
+                      <TextBlock Text="{Binding Airchecks.DownloadLabel}" VerticalAlignment="Center" />
+                      <TextBlock Classes="kbd" Text="{c:Key Ctrl+Maj+S}" Foreground="#CCFFFFFF" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </Button>
+                </StackPanel>
+              </Grid>
+            </Grid>
+          </Border>
+
+          <!-- ecoute, extrait, telechargements -->
+          <ScrollViewer Grid.Column="2" HorizontalScrollBarVisibility="Disabled" Name="SideScroll">
+            <StackPanel Spacing="10">
+              <Border Classes="panel" Padding="14,12" Name="PlayerCard">
+                <StackPanel Spacing="8">
+                  <Grid ColumnDefinitions="*,Auto,Auto">
+                    <TextBlock Classes="overline" Text="ÉCOUTE AU CASQUE" VerticalAlignment="Center" />
+                    <c:ListenVolumeSlider Grid.Column="1" Name="ListenVolume" Classes="tight" DataContext="{Binding ListenVolume}" Margin="0,0,8,0" />
+                    <c:Pill Grid.Column="2" Classes="xs" Tone="cue" Text="PFL" IconKey="Icon.headphones" ToolTip.Tip="Pré-écoute : jamais à l'antenne" />
+                  </Grid>
+                  <TextBlock Text="{Binding ListenTitle}" FontWeight="SemiBold" TextWrapping="Wrap" TextTrimming="None" Name="ListenTitle" />
+                  <TextBlock Classes="caption" Text="{Binding ListenSubtitle}" TextWrapping="Wrap" TextTrimming="None" />
+                  <Grid ColumnDefinitions="*,Auto" Margin="0,2,0,0">
+                    <StackPanel Spacing="0">
+                      <TextBlock Classes="time" Text="{Binding ClockText}" FontSize="30" FontWeight="SemiBold" Name="ListenClock" />
+                      <TextBlock Classes="caption" Text="heure d'antenne écoutée" ToolTip.Tip="Ce qui passait à l'antenne à la position d'écoute" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Bottom" HorizontalAlignment="Right" Spacing="0">
+                      <TextBlock Classes="time" HorizontalAlignment="Right" FontSize="14" Name="PositionText"><Run Text="{Binding PositionText}" /><Run Text=" / " Foreground="{StaticResource Brush.Text.Muted}" /><Run Text="{Binding DurationText}" Foreground="{StaticResource Brush.Text.Muted}" /></TextBlock>
+                      <TextBlock Classes="time muted" Text="{Binding RemainingText}" HorizontalAlignment="Right" FontSize="12" />
+                    </StackPanel>
+                  </Grid>
+                  <StackPanel Spacing="4" IsVisible="{Binding IsPreparing}">
+                    <ProgressBar Classes="thin" Minimum="0" Maximum="1" Value="{Binding PrepareProgress}" />
+                    <TextBlock Classes="caption" Text="{Binding PrepareText}" />
+                  </StackPanel>
+                  <c:PigeTimeline Name="Timeline" DurationMs="{Binding DurationMs}" PositionMs="{Binding PositionMs}" RangeStartMs="{Binding ExcerptStartValue}" RangeEndMs="{Binding ExcerptEndValue}"
+                                  SeekCommand="{Binding SeekCommand}" IsEnabled="{Binding CanListenControls}" ToolTip.Tip="Clic ou glisser : aller à cette position" />
+                  <Grid ColumnDefinitions="Auto,Auto,*,Auto" Margin="0,2,0,0">
+                    <Button Classes="icon" Command="{Binding ToStartCommand}" IsEnabled="{Binding CanListenControls}" ToolTip.Tip="Début de l'heure (Origine)"><c:Icon Key="Icon.skip-back" Width="15" Height="15" /></Button>
+                    <Button Grid.Column="1" Command="{Binding RewindCommand}" IsEnabled="{Binding CanListenControls}" ToolTip.Tip="{c:Key 'Reculer de 30 s (← ; Maj+← 5 min ; Ctrl+← 3 s)'}" Margin="6,0,0,0">
+                      <StackPanel Orientation="Horizontal" Spacing="5"><c:Icon Key="Icon.rotate-ccw" Width="13" Height="13" VerticalAlignment="Center" /><TextBlock Text="30 s" VerticalAlignment="Center" /></StackPanel>
+                    </Button>
+                    <Button Grid.Column="2" Classes="play" Command="{Binding TogglePlayCommand}" Margin="6,0" Name="PlayButton" ToolTip.Tip="Écouter / pause (Espace)" HorizontalAlignment="Stretch">
+                      <StackPanel Orientation="Horizontal" Spacing="7" HorizontalAlignment="Center">
+                        <c:Icon Key="{Binding PlayIconKey}" Width="15" Height="15" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding PlayLabel}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        <TextBlock Classes="kbd" Text="Espace" VerticalAlignment="Center" Name="PlayKey" />
+                      </StackPanel>
+                    </Button>
+                    <Button Grid.Column="3" Command="{Binding ForwardCommand}" IsEnabled="{Binding CanListenControls}" ToolTip.Tip="{c:Key 'Avancer de 30 s (→ ; Maj+→ 5 min ; Ctrl+→ 3 s)'}">
+                      <StackPanel Orientation="Horizontal" Spacing="5"><TextBlock Text="30 s" VerticalAlignment="Center" /><c:Icon Key="Icon.skip-forward" Width="13" Height="13" VerticalAlignment="Center" /></StackPanel>
+                    </Button>
+                  </Grid>
+                  <TextBlock Classes="caption" Text="{Binding PlayerStatus}" Classes.error="{Binding PlayerStatusIsError}" TextWrapping="Wrap" TextTrimming="None"
+                             IsVisible="{Binding PlayerStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" Name="PlayerStatus" />
+                </StackPanel>
+              </Border>
+
+              <Border Classes="panel" Padding="14,12" Name="ExcerptCard">
+                <StackPanel Spacing="8">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Classes="overline" Text="EXTRAIT" VerticalAlignment="Center" />
+                    <Button Grid.Column="1" Classes="ghost small" Content="Effacer" Command="{Binding ClearExcerptCommand}" IsVisible="{Binding HasExcerpt}" />
+                  </Grid>
+                  <TextBlock Text="{Binding ExcerptText}" TextWrapping="Wrap" TextTrimming="None" Classes="small" Name="ExcerptText" />
+                  <Grid ColumnDefinitions="*,*" >
+                    <Button Command="{Binding MarkInCommand}" IsEnabled="{Binding CanListenControls}" HorizontalAlignment="Stretch" Margin="0,0,3,0" ToolTip.Tip="Début de l'extrait à la position d'écoute (I)">
+                      <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center"><c:Icon Key="Icon.flag" Width="12" Height="12" VerticalAlignment="Center" /><TextBlock Text="Début ici" VerticalAlignment="Center" /><TextBlock Classes="kbd" Text="I" VerticalAlignment="Center" /></StackPanel>
+                    </Button>
+                    <Button Grid.Column="1" Command="{Binding MarkOutCommand}" IsEnabled="{Binding CanListenControls}" HorizontalAlignment="Stretch" Margin="3,0,0,0" ToolTip.Tip="Fin de l'extrait à la position d'écoute (O)">
+                      <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center"><c:Icon Key="Icon.flag" Width="12" Height="12" VerticalAlignment="Center" /><TextBlock Text="Fin ici" VerticalAlignment="Center" /><TextBlock Classes="kbd" Text="O" VerticalAlignment="Center" /></StackPanel>
+                    </Button>
+                  </Grid>
+                  <Button Command="{Binding ExportExcerptCommand}" IsEnabled="{Binding CanExport}" HorizontalAlignment="Stretch" ToolTip.Tip="{c:Key &quot;Un fichier sur ce poste, à l'emplacement choisi (Ctrl+Maj+E)&quot;}" ToolTip.ShowOnDisabled="True" Name="ExportButton">
+                    <StackPanel Orientation="Horizontal" Spacing="7" HorizontalAlignment="Center"><c:Icon Key="Icon.import" Width="13" Height="13" VerticalAlignment="Center" /><TextBlock Text="Exporter l'extrait…" VerticalAlignment="Center" /><TextBlock Classes="kbd" Text="{c:Key Ctrl+Maj+E}" VerticalAlignment="Center" /></StackPanel>
+                  </Button>
+                </StackPanel>
+              </Border>
+
+              <Border Classes="panel" Padding="14,12" Name="DownloadsCard">
+                <StackPanel Spacing="8">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <TextBlock Classes="overline" Text="TÉLÉCHARGEMENTS" VerticalAlignment="Center" />
+                      <TextBlock Classes="caption" Text="{Binding Airchecks.DownloadsSummary}" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <Button Grid.Column="1" Classes="ghost small" Content="Retirer les terminés" Command="{Binding Airchecks.ClearFinishedDownloadsCommand}" IsVisible="{Binding Airchecks.HasDownloads}" />
+                  </Grid>
+                  <TextBlock Classes="caption" Text="Cochez des heures puis Télécharger : une copie de chaque heure sur ce poste." TextWrapping="Wrap" TextTrimming="None" IsVisible="{Binding !Airchecks.HasDownloads}" />
+                  <ItemsControl ItemsSource="{Binding Airchecks.Downloads}" Name="DownloadList">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="8" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:AircheckDownloadItem">
+                        <Grid ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto,Auto" ToolTip.Tip="{Binding TargetPath}">
+                          <TextBlock Classes="time" Text="{Binding Label}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                          <TextBlock Grid.Column="1" Classes="statetext" Text="{Binding StateText}" Classes.error="{Binding State, Converter={x:Static local:AircheckConverters.IsError}}" VerticalAlignment="Center" Margin="8,0" />
+                          <Button Grid.Column="2" Classes="ghost icon small" IsVisible="{Binding CanCancel}" ToolTip.Tip="Annuler ce téléchargement"
+                                  Command="{Binding $parent[local:AircheckScreenView].((air:AircheckScreenViewModel)DataContext).Airchecks.CancelDownloadCommand, FallbackValue={x:Null}}" CommandParameter="{Binding}">
+                            <c:Icon Key="Icon.x" Width="12" Height="12" />
+                          </Button>
+                          <ProgressBar Grid.Row="1" Grid.ColumnSpan="3" Classes="thin" Minimum="0" Maximum="1" Value="{Binding Progress}" Margin="0,4,0,0" />
+                          <TextBlock Grid.Row="2" Grid.ColumnSpan="3" Classes="caption" Text="{Binding Message}" TextWrapping="Wrap" TextTrimming="None" IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding Airchecks.HasLastFolder}">
+                    <TextBlock Classes="caption" Text="{Binding Airchecks.LastFolder}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <Button Grid.Column="1" Classes="small" Command="{Binding Airchecks.OpenFolderCommand}" ToolTip.Tip="{c:Key 'Ouvrir le dossier des téléchargements (Ctrl+O)'}">
+                      <StackPanel Orientation="Horizontal" Spacing="5"><c:Icon Key="Icon.hard-drive" Width="12" Height="12" VerticalAlignment="Center" /><TextBlock Text="Ouvrir le dossier" VerticalAlignment="Center" /></StackPanel>
+                    </Button>
+                  </Grid>
+                  <TextBlock Classes="caption" Text="{Binding Airchecks.LastInfo}" TextWrapping="Wrap" TextTrimming="None" IsVisible="{Binding Airchecks.LastInfo, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                </StackPanel>
+              </Border>
+            </StackPanel>
+          </ScrollViewer>
+        </Grid>
+
+        <!-- ============================================================ etats -->
+        <Border Classes="panel" IsVisible="{Binding ShowLoading}" Name="LoadingState">
+          <StackPanel Spacing="12" Margin="24" VerticalAlignment="Top">
+            <TextBlock Classes="caption" Text="Lecture des piges sur le serveur…" />
+            <c:Skeleton Height="18" Width="360" HorizontalAlignment="Left" />
+            <c:Skeleton Height="64" />
+            <c:Skeleton Height="64" />
+            <c:Skeleton Height="64" />
+          </StackPanel>
+        </Border>
+        <Border Classes="panel" IsVisible="{Binding ShowEmpty}" Name="EmptyState">
+          <c:EmptyState IconKey="Icon.archive" Title="Aucune pige sur le serveur" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="560"
+                        Message="Le serveur enregistre l'antenne heure par heure dès que son enregistreur d'antenne est en service : la première pige apparaît à la prochaine heure ronde.">
+            <Button Content="Actualiser (F5)" Command="{Binding Airchecks.RefreshCommand}" />
+          </c:EmptyState>
+        </Border>
+        <Border Classes="panel" IsVisible="{Binding ShowError}" Name="ErrorState">
+          <c:EmptyState IconKey="Icon.circle-alert" Title="Piges indisponibles" Message="{Binding ErrorText}" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="560">
+            <Button Classes="primary" Content="Réessayer" Command="{Binding Airchecks.RefreshCommand}" />
+          </c:EmptyState>
+        </Border>
+        <Border Classes="panel" IsVisible="{Binding ShowOffline}" Name="OfflineState">
+          <c:EmptyState IconKey="Icon.wifi-off" Title="Hors serveur : piges inaccessibles" Message="{Binding OfflineText}" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="560">
+            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+              <Button Classes="primary" Content="Réessayer" Command="{Binding Airchecks.RefreshCommand}" />
+              <Button Content="Ouvrir le dossier des téléchargements" Command="{Binding Airchecks.OpenFolderCommand}" IsVisible="{Binding Airchecks.HasLastFolder}" />
+            </StackPanel>
+          </c:EmptyState>
+        </Border>
+      </Panel>
+    </Grid>
+
+    <!-- ============================================================ touches de l'ecran (F1) -->
+    <ed:EditorKeysPanel IsVisible="{Binding ShowKeys}" Keys="{Binding Keys}" Title="{Binding KeysTitle}" CloseCommand="{Binding ToggleKeysCommand}" />
+  </Grid>
+
+  <UserControl.Styles>
+    <Style Selector="Button.hourcell">
+      <Setter Property="Height" Value="66" />
+      <Setter Property="Margin" Value="3" />
+      <Setter Property="Padding" Value="9,6,4,6" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="VerticalContentAlignment" Value="Stretch" />
+      <Setter Property="Background" Value="{StaticResource Brush.Layer2}" />
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Hairline.Strong}" />
+      <Setter Property="CornerRadius" Value="{StaticResource Radius.Sm}" />
+    </Style>
+    <Style Selector="Button.hourcell.checked"><Setter Property="BorderBrush" Value="{StaticResource Brush.Cue}" /></Style>
+    <Style Selector="Button.hourcell.listening">
+      <Setter Property="Background" Value="{StaticResource Brush.Cue.Soft}" />
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Cue}" />
+    </Style>
+    <Style Selector="Button.hourcell.missing, Button.hourcell.upcoming">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Hairline}" />
+      <Setter Property="Foreground" Value="{StaticResource Brush.Text.Muted}" />
+    </Style>
+    <Style Selector="Button.hourcell.recording">
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.OnAir}" />
+    </Style>
+    <Style Selector="Button.hourcell TextBlock.statetext">
+      <Setter Property="FontSize" Value="9" />
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="LetterSpacing" Value="0.4" />
+      <Setter Property="Foreground" Value="{StaticResource Brush.Text.Secondary}" />
+    </Style>
+    <Style Selector="Button.hourcell.recording TextBlock.statetext"><Setter Property="Foreground" Value="{StaticResource Brush.OnAir}" /></Style>
+    <Style Selector="Button.hourcell.incomplete TextBlock.statetext"><Setter Property="Foreground" Value="{StaticResource Brush.Warning}" /></Style>
+    <Style Selector="CheckBox.cellcheck">
+      <Setter Property="MinHeight" Value="20" />
+      <Setter Property="MinWidth" Value="20" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="VerticalAlignment" Value="Top" />
+    </Style>
+    <Style Selector="TextBlock.statetext">
+      <Setter Property="FontSize" Value="10" />
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="LetterSpacing" Value="0.4" />
+      <Setter Property="Foreground" Value="{StaticResource Brush.Text.Secondary}" />
+    </Style>
+    <Style Selector="TextBlock.statetext.error"><Setter Property="Foreground" Value="{StaticResource Brush.Error}" /></Style>
+    <Style Selector="Button.play">
+      <Setter Property="Height" Value="40" />
+      <Setter Property="Foreground" Value="{StaticResource Brush.Cue}" />
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Cue}" />
+    </Style>
+    <Style Selector="Border.hint">
+      <Setter Property="Background" Value="{StaticResource Brush.Warning.Soft}" />
+      <Setter Property="CornerRadius" Value="{StaticResource Radius.Sm}" />
+      <Setter Property="Padding" Value="12,8" />
+    </Style>
+    <Style Selector="ProgressBar.thin">
+      <Setter Property="Height" Value="4" />
+      <Setter Property="MinHeight" Value="4" />
+      <Setter Property="CornerRadius" Value="2" />
+      <Setter Property="Background" Value="{StaticResource Brush.Layer4}" />
+      <Setter Property="Foreground" Value="{StaticResource Brush.Cue}" />
+    </Style>
+    <Style Selector="c|Pill.xs">
+      <Setter Property="Height" Value="18" />
+      <Setter Property="Padding" Value="5,0" />
+      <Setter Property="FontSize" Value="9" />
+    </Style>
+    <Style Selector="local|AircheckScreenView.compact TextBlock#PlayKey"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector="local|AircheckScreenView.compact TextBlock#AdminLabel"><Setter Property="Text" Value="Rétention" /></Style>
+    <Style Selector="local|AircheckScreenView.compact Button#DownloadButton TextBlock.kbd"><Setter Property="IsVisible" Value="False" /></Style>
+  </UserControl.Styles>
+</UserControl>

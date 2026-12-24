@@ -1,0 +1,58 @@
+{{- $fullname := include "radio-server.fullname" . }}
+{{- /* « helm test » : /api/health répond 200 par le Service (santé Ok ou Degraded). bash et /dev/tcp de l'image : pas de curl. */}}
+apiVersion: v1
+kind: Pod
+metadata:
+  name: {{ $fullname }}-test-health
+  labels:
+    {{- include "radio-server.labels" . | nindent 4 }}
+    app.kubernetes.io/component: test
+    # Autorisé par la NetworkPolicy du serveur (port http seulement).
+    radio-playout/client: {{ $fullname }}
+  annotations:
+    helm.sh/hook: test
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+spec:
+  restartPolicy: Never
+  automountServiceAccountToken: false
+  enableServiceLinks: false
+  {{- with .Values.imagePullSecrets }}
+  imagePullSecrets:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  {{- with .Values.podSecurityContext }}
+  securityContext:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  # Même placement que le serveur (image parfois présente sur un seul nœud).
+  {{- with .Values.nodeSelector }}
+  nodeSelector:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  {{- with .Values.tolerations }}
+  tolerations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  containers:
+    - name: health
+      image: {{ include "radio-server.image" . }}
+      imagePullPolicy: {{ .Values.image.pullPolicy }}
+      command:
+        - bash
+        - -c
+        - |
+          exec 3<>/dev/tcp/{{ $fullname }}/{{ .Values.api.port }}
+          printf 'GET /api/health HTTP/1.0\r\nHost: {{ $fullname }}\r\n\r\n' >&3
+          response="$(cat <&3)"
+          printf '%s\n' "$response"
+          printf '%s\n' "$response" | head -1 | grep -q ' 200 '
+      {{- with .Values.containerSecurityContext }}
+      securityContext:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      resources:
+        requests:
+          cpu: 10m
+          memory: 32Mi
+        limits:
+          memory: 64Mi

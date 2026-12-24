@@ -1,0 +1,92 @@
+<!--
+  Typographie : Inter pour l'interface, JetBrains Mono (chiffres a chasse fixe) pour toute heure, duree ou reste. Une classe par role ;
+  aucune taille en dur dans un ecran. La casse s'ecrit dans le texte (regle T12) : aucun style ne met en capitales.
+-->
+<Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <Style Selector=":is(Window)">
+    <Setter Property="FontFamily" Value="{StaticResource Font.UI}" />
+    <Setter Property="FontSize" Value="{StaticResource FontSize.Body}" />
+    <Setter Property="Foreground" Value="{StaticResource Brush.Text.Primary}" />
+    <Setter Property="Background" Value="{StaticResource Brush.Bg}" />
+  </Style>
+
+  <Style Selector="TextBlock">
+    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+  </Style>
+
+  <!-- libelle de section en petites capitales ecrites (« À L'ANTENNE », « SUIVANT ») -->
+  <Style Selector="TextBlock.overline">
+    <Setter Property="FontSize" Value="{StaticResource FontSize.Micro}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="LetterSpacing" Value="1.1" />
+    <Setter Property="Foreground" Value="{StaticResource Brush.Text.Muted}" />
+  </Style>
+  <Style Selector="TextBlock.caption">
+    <Setter Property="FontSize" Value="{StaticResource FontSize.Caption}" />
+    <Setter Property="Foreground" Value="{StaticResource Brush.Text.Muted}" />
+  </Style>
+  <Style Selector="TextBlock.small">
+    <Setter Property="FontSize" Value="{StaticResource FontSize.Small}" />
+    <Setter Property="Foreground" Value="{StaticResource Brush.Text.Secondary}" />
+  </Style>
+  <Style Selector="TextBlock.body">
+    <Setter Property="FontSize" Value="{StaticResource FontSize.Body}" />
+  </Style>
+  <Style Selector="TextBlock.strong">
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="TextBlock.secondary">
+    <Setter Property="Foreground" Value="{StaticResource Brush.Text.Secondary}" />
+  </Style>
+  <Style Selector="TextBlock.muted">
+    <Setter Property="Foreground" Value="{StaticResource Brush.Text.Muted}" />
+  </Style>
+  <Style Selector="TextBlock.title">
+    <Setter Property="FontSize" Value="{StaticResource FontSize.Title}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="TextBlock.heading">
+    <Setter Property="FontSize" Value="{StaticResource FontSize.Heading}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="LetterSpacing" Value="-0.2" />
+  </Style>
+  <Style Selector="TextBlock.display">
+    <Setter Property="FontSize" Value="{StaticResource FontSize.Display}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="LetterSpacing" Value="-0.4" />
+  </Style>
+
+  <!-- temps : chiffres a chasse fixe -->
+  <Style Selector="TextBlock.mono">
+    <Setter Property="FontFamily" Value="{StaticResource Font.Mono}" />
+    <Setter Property="TextTrimming" Value="None" />
+  </Style>
+  <Style Selector="TextBlock.time">
+    <Setter Property="FontFamily" Value="{StaticResource Font.Mono}" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="TextTrimming" Value="None" />
+  </Style>
+  <Style Selector="TextBlock.time-lg">
+    <Setter Property="FontFamily" Value="{StaticResource Font.Mono}" />
+    <Setter Property="FontSize" Value="{StaticResource FontSize.Display}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="LetterSpacing" Value="-0.5" />
+    <Setter Property="TextTrimming" Value="None" />
+  </Style>
+
+  <!-- raccourci ecrit sur un bouton ou dans la palette (« Ctrl+Entrée ») -->
+  <Style Selector="TextBlock.kbd">
+    <Setter Property="FontFamily" Value="{StaticResource Font.Mono}" />
+    <Setter Property="FontSize" Value="{StaticResource FontSize.Caption}" />
+    <Setter Property="Foreground" Value="{StaticResource Brush.Text.Muted}" />
+    <Setter Property="TextTrimming" Value="None" />
+  </Style>
+
+  <!-- couleurs semantiques de texte -->
+  <Style Selector="TextBlock.onair"><Setter Property="Foreground" Value="{StaticResource Brush.OnAir}" /></Style>
+  <Style Selector="TextBlock.ready"><Setter Property="Foreground" Value="{StaticResource Brush.Ready}" /></Style>
+  <Style Selector="TextBlock.cue"><Setter Property="Foreground" Value="{StaticResource Brush.Cue}" /></Style>
+  <Style Selector="TextBlock.warning"><Setter Property="Foreground" Value="{StaticResource Brush.Warning}" /></Style>
+  <Style Selector="TextBlock.error"><Setter Property="Foreground" Value="{StaticResource Brush.Error}" /></Style>
+</Styles>

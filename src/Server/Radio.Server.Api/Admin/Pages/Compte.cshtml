@@ -1,0 +1,189 @@
+@page "/admin/comptes/{username}"
+@model CompteModel
+@inject Radio.Server.Api.Security.TotpService Totp
+@{ var a = Model.Account!; }
+<div class="grid grid-2">
+    <section class="card">
+        <div class="card-head">
+            <h2>Profil</h2>
+            @Ui.Enabled(a.IsEnabled, "ACTIF", "DÉSACTIVÉ")
+            @if (Model.IsSelf) { @Ui.Pill("VOTRE COMPTE", "cue") }
+        </div>
+        <form method="post" asp-page-handler="Save" asp-route-username="@a.Username">
+            <div class="card-body form">
+                <div class="form-grid">
+                    <div class="field">
+                        <span class="label">Identifiant</span>
+                        <span class="mono">@a.Username</span>
+                        <span class="hint">Dernière connexion : @Ui.Local(a.LastLoginUtc, seconds: false)</span>
+                    </div>
+                    <div class="field">
+                        <label for="dn">Nom affiché</label>
+                        <input id="dn" name="DisplayNameInput" type="text" value="@Model.DisplayNameInput" maxlength="128" disabled="@(!Model.CanEditProfile)">
+                    </div>
+                    <div class="field">
+                        <span class="label">État</span>
+                        <label class="check"><input type="checkbox" name="EnabledInput" value="true" checked="@Model.EnabledInput" disabled="@(!Model.CanEditProfile || Model.IsSelf)"> <span>Compte actif (peut se connecter)</span></label>
+                        @if (Model.IsSelf) { <span class="hint">Vous ne pouvez pas désactiver votre propre compte.</span> }
+                    </div>
+                </div>
+            </div>
+            @if (Model.CanEditProfile)
+            {
+                <div class="card-foot"><button type="submit" class="btn btn-primary">Enregistrer</button></div>
+            }
+        </form>
+    </section>
+
+    <partial name="_AccessSummary" model="@(new AccessSummaryView("Ce que ce compte peut faire", Model.AccountRights, Model.SummaryLines, null))" />
+</div>
+
+<section class="card">
+    <div class="card-head"><h2>Droits</h2>@if (Model.AccountRights.IsSuperAdmin) { @Ui.Pill("SUPER ADMINISTRATEUR", "cue") }</div>
+    @if (Model.RightsLocked is { } locked)
+    {
+        <div class="card-body"><p class="hint">@locked</p></div>
+    }
+    else
+    {
+        <div class="card-body form perm-tools">
+            <form method="post" asp-page-handler="Copy" asp-route-username="@a.Username" class="perm-copy">
+                <div class="field">
+                    <label for="copyfrom">Copier les droits d'un autre compte</label>
+                    <select id="copyfrom" name="CopyFrom">
+                        <option value="">Choisir un compte…</option>
+                        @foreach (var other in Model.CopySources)
+                        {
+                            <option value="@other.Username">@other.Username — @other.DisplayName</option>
+                        }
+                    </select>
+                    <span class="hint">Remplace toutes les règles de ce compte. Le drapeau de super administrateur ne se copie pas.</span>
+                </div>
+                <button type="submit" class="btn">Copier</button>
+            </form>
+        </div>
+        <form method="post" asp-page-handler="Rights" asp-route-username="@a.Username">
+            <div class="card-body form">
+                @if (Model.Access.IsSuperAdmin)
+                {
+                    <label class="check"><input type="checkbox" name="SuperInput" value="true" checked="@Model.AccountRights.IsSuperAdmin" disabled="@Model.IsSelf"> <span><strong>Super administrateur</strong> : tous les droits, partout, sans que rien ne puisse les limiter ; seul un super administrateur accorde ce drapeau.</span></label>
+                    @if (Model.IsSelf && Model.AccountRights.IsSuperAdmin) { <input type="hidden" name="SuperInput" value="true"> }
+                }
+                <p class="hint">Refusé par défaut. Un refus l'emporte toujours, y compris sur une autorisation donnée pour toutes les stations. Hériter : rien de particulier ici ; sur une station, c'est ce qui vaut pour toutes les stations.</p>
+                @foreach (var block in Model.Blocks)
+                {
+                    <details class="perm-block" open="@(block.Station is null || block.HasRules)">
+                        <summary>
+                            <span class="perm-block-title">@(block.Station is null ? "Toutes les stations" : block.Station)</span>
+                            @if (block.StationName is { Length: > 0 } name) { <span class="muted">@name</span> }
+                            @if (block.Station is not null) { <span class="hint">@(block.HasRules ? "exceptions posées" : "aucune exception")</span> }
+                        </summary>
+                        <div class="perm-cats">
+                            @foreach (var cat in block.Categories)
+                            {
+                                <fieldset class="perm-cat">
+                                    <legend>@cat.Category.Label</legend>
+                                    <p class="hint perm-cat-help">@cat.Category.Help</p>
+                                    <div class="perm-quick" role="radiogroup" aria-label="@cat.Category.Label">
+                                        @if (block.Station is not null)
+                                        {
+                                            <label class="check"><input type="radio" name="@cat.FieldName" value="@PermissionForm.Inherit" checked="@(cat.Quick == PermissionForm.Inherit)"> <span>Hériter</span></label>
+                                        }
+                                        <label class="check"><input type="radio" name="@cat.FieldName" value="@PermissionForm.QuickNone" checked="@(cat.Quick == PermissionForm.QuickNone)"> <span>Aucun</span></label>
+                                        <label class="check"><input type="radio" name="@cat.FieldName" value="@PermissionForm.QuickAll" checked="@(cat.Quick == PermissionForm.QuickAll)" disabled="@(!cat.CanChooseAll)"> <span>Tout</span></label>
+                                        <label class="check"><input type="radio" name="@cat.FieldName" value="@PermissionForm.QuickCustom" checked="@(cat.Quick == PermissionForm.QuickCustom)"> <span>Personnalisé</span></label>
+                                    </div>
+                                    <ul class="perm-rows">
+                                        @foreach (var row in cat.Rows)
+                                        {
+                                            <li>
+                                                <div class="perm-name">
+                                                    <span>@row.Permission.Label @if (row.Permission.Sensitive) { @Ui.Pill("SENSIBLE", "warning") }</span>
+                                                    <span class="hint">@row.Permission.Help</span>
+                                                </div>
+                                                <div class="perm-choice" role="radiogroup" aria-label="@row.Permission.Label">
+                                                    <label class="check"><input type="radio" name="@row.FieldName" value="@PermissionForm.Allow" checked="@(row.State == PermissionForm.Allow)" disabled="@(!row.CanAllow)"> <span>Autoriser</span></label>
+                                                    <label class="check"><input type="radio" name="@row.FieldName" value="@PermissionForm.Deny" checked="@(row.State == PermissionForm.Deny)"> <span>Refuser</span></label>
+                                                    <label class="check"><input type="radio" name="@row.FieldName" value="@PermissionForm.Inherit" checked="@(row.State == PermissionForm.Inherit)"> <span>Hériter</span></label>
+                                                </div>
+                                            </li>
+                                        }
+                                    </ul>
+                                </fieldset>
+                            }
+                        </div>
+                    </details>
+                }
+            </div>
+            <div class="card-foot"><button type="submit" class="btn btn-primary">Enregistrer les droits</button></div>
+        </form>
+    }
+</section>
+
+<div class="grid grid-2">
+    @if (Model.Can(Perm.ComptesSecurite))
+    {
+        <section class="card">
+            <div class="card-head"><h2>Réinitialiser le mot de passe</h2></div>
+            <form method="post" asp-page-handler="Password" asp-route-username="@a.Username" autocomplete="off">
+                <div class="card-body form">
+                    <div class="form-grid">
+                        <div class="field">
+                            <label for="rp">Nouveau mot de passe</label>
+                            <input id="rp" name="ResetPassword" type="password" minlength="8" maxlength="256" autocomplete="new-password" required>
+                        </div>
+                        <div class="field">
+                            <label for="rc">Encore</label>
+                            <input id="rc" name="ResetConfirm" type="password" minlength="8" maxlength="256" autocomplete="new-password" required>
+                        </div>
+                    </div>
+                    <p class="hint">Le mot de passe actuel n'est jamais affiché. Les sessions web ouvertes de ce compte sont fermées ; ses postes gardent leur jeton jusqu'à sa fin (12 h au plus).</p>
+                </div>
+                <div class="card-foot"><button type="submit" class="btn btn-warning">Réinitialiser</button></div>
+            </form>
+        </section>
+
+        @if (Totp.Required)
+        {
+        <section class="card">
+            <div class="card-head"><h2>Code par téléphone</h2>@Ui.TotpState(Model.TotpState)</div>
+            <form method="post" asp-page-handler="TotpReset" asp-route-username="@a.Username">
+                <div class="card-body form">
+                    @if (Model.TotpState is { Confirmed: true } state)
+                    {
+                        <p class="hint">Relié le @Ui.Local(state.ConfirmedAtUtc, seconds: false). Codes de secours restants : @state.RecoveryCodesLeft.</p>
+                    }
+                    else
+                    {
+                        <p class="hint">Pas d'appli reliée : ce compte en reliera une à sa prochaine connexion par mot de passe.</p>
+                    }
+                    <label class="check"><input type="checkbox" name="ConfirmTotpReset" value="true"> <span>Je confirme : téléphone perdu ou changé, il faudra le relier de nouveau</span></label>
+                    <p class="hint">Efface le lien avec le téléphone et les codes de secours. Vérifiez d'abord que la demande vient bien de cette personne. Ses postes déjà ouverts continuent.</p>
+                </div>
+                <div class="card-foot"><button type="submit" class="btn btn-warning">Réinitialiser le téléphone</button></div>
+            </form>
+        </section>
+        }
+    }
+
+    @if (Model.Can(Perm.ComptesSupprimer))
+    {
+        <section class="card card-danger">
+            <div class="card-head"><h2>Supprimer le compte</h2></div>
+            <div class="card-body">
+                @if (Model.IsSelf)
+                {
+                    <p class="muted">Vous ne pouvez pas supprimer votre propre compte.</p>
+                }
+                else
+                {
+                    <form method="post" asp-page-handler="Delete" asp-route-username="@a.Username" class="form">
+                        <label class="check"><input type="checkbox" name="ConfirmDelete" value="true"> <span>Je confirme la suppression définitive de « @a.Username »</span></label>
+                        <p class="hint">Pour suspendre un accès sans perdre le compte, décochez plutôt « Compte actif ».</p>
+                        <div class="form-actions"><button type="submit" class="btn btn-danger">@Ui.Icon("trash", 16) Supprimer</button></div>
+                    </form>
+                }
+            </div>
+        </section>
+    }
+</div>

@@ -1,0 +1,228 @@
+@page "/admin/stations"
+@model StationsModel
+@if (Model.MultiStation)
+{
+    <p class="lede">Ce serveur fait tourner toutes les stations actives de sa base@(Model.Overview?.Mode == "list" ? " de sa liste (RADIO_STATIONS)" : "")@(Model.SeesWholeServer ? $", {Model.Overview?.MaxStations} au plus" : ""). Une station créée ou activée démarre toute seule en quelques secondes ; désactivée, elle s'arrête proprement (verrou d'antenne rendu, sorties fermées). Chaque station a son code (fixe), son nom et son fuseau d'antenne.</p>
+}
+else
+{
+    <p class="lede">Chaque station a son code (fixe), son nom et son fuseau d'antenne. Ce serveur tient une seule station à l'antenne (mode une station) ; les autres stations de la base se règlent ici aussi, leur antenne se pilote sur le serveur qui les tient.</p>
+}
+
+<section class="card" aria-label="Hébergement">
+    <dl class="facts server-facts">
+        <div><dt>Hébergement</dt><dd>@(Model.MultiStation ? "Plusieurs stations" : "Une station") <span class="note">mode « @Model.Overview?.Mode »</span></dd></div>
+        <div><dt>À l'antenne ici</dt><dd>@Model.HostedHere@if (Model.SeesWholeServer) { <span class="note"> limite @Model.Overview?.MaxStations</span> }</dd></div>
+        <div><dt>En attente</dt><dd>@Model.Hostings.Count(h => h.State == StationHostingStates.Pending) <span class="note">au-delà de la limite</span></dd></div>
+        <div><dt>En erreur</dt><dd>@Model.Hostings.Count(h => h.State == StationHostingStates.Error) <span class="note">démarrage en échec</span></dd></div>
+    </dl>
+</section>
+
+@if (Model.Following)
+{
+    <div class="flash flash-info" role="status">
+        @Ui.Icon("info", 18)
+        <div class="form-actions">
+            <span>Suivi en direct : la page se recharge toutes les 3 secondes tant qu'une station démarre ou s'arrête. Les formulaires sont masqués pour qu'aucune saisie ne soit perdue ; ils reviennent ensuite.</span>
+            <a class="btn btn-small" href="/admin/stations">Retour à la page complète</a>
+        </div>
+    </div>
+}
+else if (Model.Transitioning)
+{
+    <div class="flash flash-info" role="status">
+        @Ui.Icon("info", 18)
+        <div class="form-actions">
+            <span>Une station démarre ou s'arrête. Cette page ne se recharge pas seule, pour ne pas effacer une saisie.</span>
+            <a class="btn btn-small" href="/admin/stations">@Ui.Icon("refresh-cw", 14) Actualiser</a>
+            <a class="btn btn-small" href="/admin/stations?suivi=1">Suivre en direct</a>
+        </div>
+    </div>
+}
+
+<datalist id="timezones">
+    @foreach (var tz in StationAdminService.SuggestedTimeZones)
+    {
+        <option value="@tz"></option>
+    }
+</datalist>
+
+@foreach (var s in Model.Stations)
+{
+    var h = Model.HostingOf(s);
+    string state = h?.State ?? StationHostingStates.Stopped;
+    <section class="card station-card">
+        <div class="card-head">
+            <h2>@s.Name <span class="code">@s.Code</span></h2>
+            @StationsModel.StatePill(state)
+            @Ui.Enabled(s.IsEnabled, "ACTIVE", "DÉSACTIVÉE")
+        </div>
+        <div class="card-body">
+            <div class="stack">
+                @if (h?.StateReason is { Length: > 0 } reason)
+                {
+                    string tone = StationsModel.ReasonTone(state);
+                    <div class="flash flash-@tone" role="status">@Ui.Icon(tone == "info" ? "info" : "triangle-alert", 18)<div><strong>@Endpoints.StateLabel(state)</strong> : @reason@(h.StateSinceUtc is { } since ? " (depuis le " + Ui.Local(since, seconds: false) + ")" : "")</div></div>
+                }
+                <div class="grid grid-2">
+                    <div class="stack">
+                        <dl class="kv">
+                            <dt>Flux</dt>
+                            <dd>
+                                @if (h?.StreamUrl is { } url)
+                                {
+                                    <a href="@url" rel="noopener noreferrer" class="mono">@url</a>
+                                }
+                                else
+                                {
+                                    <span class="muted">adresse publique inconnue (aucune sortie vers l'Icecast de ce serveur, ou RADIO_ICECAST_PUBLIC_URL absente)</span>
+                                }
+                            </dd>
+                            <dt>Fuseau</dt><dd>@s.TimeZone</dd>
+                            <dt>Médiathèque</dt><dd>@Ui.Number(s.MediaCount) élément(s)</dd>
+                            <dt>Créée le</dt><dd class="mono">@Ui.Local(s.CreatedAtUtc, seconds: false)</dd>
+                        </dl>
+                        <div>
+                            <div class="section-title"><h3>Encodeurs</h3><a class="small" href="/admin/diffusion?station=@Uri.EscapeDataString(s.Code)">Gérer</a></div>
+                            @if (h is null || !h.Hosted)
+                            {
+                                <p class="muted">État des sorties connu quand la station est à l'antenne sur ce serveur.</p>
+                            }
+                            else if (h.Encoders.Count == 0)
+                            {
+                                <p class="muted">Aucune sortie active.</p>
+                            }
+                            else
+                            {
+                                <ul class="checks-list">
+                                    @foreach (var o in h.Encoders)
+                                    {
+                                        <li><span class="name">@o.Name</span><span>@Ui.Encoder(o)</span><span class="msg">@o.Target · @o.Format@(o.LastError is { } e && o.State != EncoderState.Streaming ? " · " + e : "")</span></li>
+                                    }
+                                </ul>
+                            }
+                        </div>
+                    </div>
+                    <div>
+                        <div class="section-title"><h3>Derniers incidents</h3></div>
+                        @if (h is null || h.Incidents.Count == 0)
+                        {
+                            <p class="muted">Aucun incident.</p>
+                        }
+                        else
+                        {
+                            <ul class="incidents">
+                                @foreach (var i in h.Incidents)
+                                {
+                                    <li><time>@Ui.InZone(i.AtUtc, s.TimeZone)</time><span>@Ui.Pill(i.Kind.ToUpperInvariant(), IndexModel.KindTone(i.Kind))</span><span>@i.Message</span></li>
+                                }
+                            </ul>
+                        }
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    @if (Model.Can(Perm.StationsActiver, s.Code))
+                    {
+                    <form method="post" asp-page-handler="Toggle" class="inline-form">
+                        <input type="hidden" name="Code" value="@s.Code">
+                        <input type="hidden" name="Enabled" value="@(s.IsEnabled ? "false" : "true")">
+                        <button type="submit" class="btn btn-small @(s.IsEnabled ? "btn-warning" : "")">@(s.IsEnabled ? "Désactiver" : "Activer")</button>
+                    </form>
+                    }
+                    @if (Model.Can(Perm.StationsActiver, s.Code) && Model.MultiStation && s.IsEnabled && state is StationHostingStates.Error or StationHostingStates.Pending)
+                    {
+                        <form method="post" asp-page-handler="Retry" class="inline-form">
+                            <input type="hidden" name="Code" value="@s.Code">
+                            <button type="submit" class="btn btn-small btn-primary">@Ui.Icon("refresh-cw", 14) Réessayer</button>
+                        </form>
+                    }
+                </div>
+
+                @if (!Model.Following)
+                {
+                    @if (Model.Can(Perm.StationsModifier, s.Code))
+                    {
+                    <details class="more">
+                        <summary>Nom, fuseau et activation</summary>
+                        <form method="post" asp-page-handler="Update" class="form">
+                            <input type="hidden" name="Code" value="@s.Code">
+                            <div class="form-grid">
+                                <div class="field">
+                                    <label for="name-@s.Id">Nom</label>
+                                    <input id="name-@s.Id" name="Name" type="text" value="@s.Name" maxlength="128" required>
+                                </div>
+                                <div class="field">
+                                    <label for="tz-@s.Id">Fuseau d'antenne</label>
+                                    <input id="tz-@s.Id" name="TimeZone" type="text" value="@s.TimeZone" list="timezones" maxlength="64" spellcheck="false" required>
+                                    <span class="hint">Identifiant IANA (Europe/Paris). Grille, logger et piges suivent ce fuseau@(Model.IsHosted(s.Code) ? (Model.MultiStation ? " ; relu au prochain démarrage de la station" : " ; relu au redémarrage de ce serveur") : "").</span>
+                                </div>
+                                <div class="field">
+                                    <span class="label">État</span>
+                                    <label class="check"><input type="checkbox" name="Enabled" value="true" checked="@s.IsEnabled"> <span>Station active</span></label>
+                                    <span class="hint">Désactivée, elle n'est plus proposée aux postes@(Model.MultiStation ? " et son antenne s'arrête sur ce serveur" : Model.IsHosted(s.Code) ? " ; ce serveur garde l'antenne jusqu'à son arrêt" : "").</span>
+                                </div>
+                            </div>
+                            <div class="form-actions"><button type="submit" class="btn btn-primary">Enregistrer</button></div>
+                        </form>
+                    </details>
+                    }
+    
+                    @if (Model.Can(Perm.StationsSupprimer))
+                    {
+                        <details class="more danger">
+                            <summary>Supprimer la station</summary>
+                            <form method="post" asp-page-handler="Delete" class="form" autocomplete="off">
+                                <input type="hidden" name="Code" value="@s.Code">
+                                <p class="hint">La station s'arrête si elle est à l'antenne ici, puis toutes ses données quittent la base : médiathèque indexée, programmation, log, historique de diffusion, encodeurs, réglages. Les fichiers sur le disque (audio, piges, voice tracks, presets) restent en place. Impossible tant qu'un autre serveur ou un studio tient son antenne.</p>
+                                <div class="field">
+                                    <label for="confirm-@s.Id">Tapez « @s.Code » pour confirmer</label>
+                                    <input id="confirm-@s.Id" name="ConfirmCode" type="text" maxlength="32" spellcheck="false" autocomplete="off" required>
+                                </div>
+                                <div class="form-actions"><button type="submit" class="btn btn-danger">@Ui.Icon("trash", 16) Supprimer définitivement</button></div>
+                            </form>
+                        </details>
+                    }
+                }
+            </div>
+        </div>
+    </section>
+}
+
+@if (!Model.Following)
+{
+    <section class="card">
+        <div class="card-head"><h2>Créer une station</h2></div>
+        @if (!Model.CanCreate)
+        {
+            <div class="card-body"><p class="muted">Votre compte n'a pas le droit de créer une station : seul un compte qui l'a ouvre une nouvelle station sur ce serveur crée une station.</p></div>
+        }
+        else
+        {
+            <form method="post" asp-page-handler="Create">
+                <div class="card-body stack">
+                    @if (Model.CreateError is { } createError)
+                    {
+                        <div class="flash flash-error" role="alert">@Ui.Icon("triangle-alert", 18)<div>@createError</div></div>
+                    }
+                    <div class="form-grid">
+                        <div class="field">
+                            <label for="code">Code</label>
+                            <input id="code" name="Code" type="text" value="@Model.Code" maxlength="32" pattern="[A-Za-z0-9][A-Za-z0-9_\-]*" spellcheck="false" placeholder="DEMO" required autofocus="@(Model.CreateError is not null)">
+                            <span class="hint">Lettres, chiffres, « - » et « _ » ; ne change plus ensuite. Il nomme aussi ses dossiers et son point de montage Icecast (le code en minuscules).</span>
+                        </div>
+                        <div class="field">
+                            <label for="name">Nom</label>
+                            <input id="name" name="Name" type="text" value="@Model.Name" maxlength="128" placeholder="Radio de démonstration" required>
+                        </div>
+                        <div class="field">
+                            <label for="tz">Fuseau d'antenne</label>
+                            <input id="tz" name="TimeZone" type="text" value="@(Model.TimeZone ?? StationAdminService.DefaultTimeZone())" list="timezones" maxlength="64" spellcheck="false" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-foot"><button type="submit" class="btn btn-primary">@Ui.Icon("plus", 16) Créer la station</button></div>
+            </form>
+        }
+    </section>
+}

@@ -1,0 +1,208 @@
+{{- if .Values.secours.enabled }}
+{{- $name := include "radio-server.secours.fullname" . }}
+{{- $s := .Values.secours }}
+{{- /*
+Flux de secours (ADR-0051) : « radio-server secours », processus à part qui tient /<station>-secours en silence et reprend le titre à la position du
+serveur quand la source de /<station> disparaît. Il n'écrit jamais en base. Pour survivre à une mise à jour du serveur, ce gabarit de pod ne dépend
+ni de image.tag, ni de la version du chart, ni de la ConfigMap du serveur : variables en clair ici, étiquettes stables, tag à part (secours.image.tag).
+RollingUpdate : le nouveau pod attend d'avoir lu la base avant de remplacer l'ancien ; le montage n'accepte qu'une source, il prend la suite dès que
+l'ancien part.
+*/}}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "radio-server.stablePodLabels" . | nindent 4 }}
+    app.kubernetes.io/component: secours
+    app.kubernetes.io/version: {{ $s.image.tag | quote }}
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      {{- include "radio-server.secoursSelectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "radio-server.stablePodLabels" . | nindent 8 }}
+        app.kubernetes.io/component: secours
+        app.kubernetes.io/version: {{ $s.image.tag | quote }}
+        {{- with $s.podLabels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      {{- with $s.podAnnotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+    spec:
+      serviceAccountName: {{ include "radio-server.serviceAccountName" . }}
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 10
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with $s.priorityClassName }}
+      priorityClassName: {{ . }}
+      {{- end }}
+      {{- with $s.podSecurityContext }}
+      securityContext:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: secours
+          image: {{ include "radio-server.secoursImage" . }}
+          imagePullPolicy: {{ $s.image.pullPolicy | default .Values.image.pullPolicy }}
+          args:
+            - secours
+            {{- range $s.extraArgs }}
+            - {{ . | quote }}
+            {{- end }}
+          env:
+            {{- include "radio-server.databaseEnv" . | trim | nindent 12 }}
+            - name: RADIO_DB_PROVIDER
+              value: "mariadb"
+            - name: TZ
+              value: {{ .Values.timezone | quote }}
+            - name: RADIO_SECOURS_STATIONS
+              value: {{ include "radio-server.secoursStations" . | fromYamlArray | join "," | quote }}
+            - name: RADIO_SECOURS_GAIN_DB
+              value: {{ $s.gainDb | quote }}
+            - name: RADIO_SECOURS_PROBE_PORT
+              value: {{ $s.probePort | quote }}
+            # Icecast du chart : la sortie locale d'une station est celle qui vise cet hôte et ce port.
+            - name: RADIO_ICECAST_HOST
+              value: {{ include "radio-server.icecast.fullname" . | quote }}
+            - name: RADIO_ICECAST_PORT
+              value: {{ .Values.icecast.service.port | quote }}
+            - name: RADIO_FFMPEG
+              value: "/usr/bin/ffmpeg"
+            - name: RADIO_LOG_FORMAT
+              value: {{ .Values.logs.format | quote }}
+            - name: RADIO_LOG_LEVEL
+              value: {{ .Values.logs.level | quote }}
+            # Journal : sortie standard seulement (système de fichiers en lecture seule, volumes de données en lecture seule).
+            - name: RADIO_Logging__Directory
+              value: "off"
+            {{- with $s.extraEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          ports:
+            - name: probes
+              containerPort: {{ $s.probePort }}
+              protocol: TCP
+          startupProbe:
+            httpGet:
+              path: /healthz/live
+              port: probes
+            periodSeconds: 2
+            timeoutSeconds: 3
+            failureThreshold: 30
+          livenessProbe:
+            httpGet:
+              path: /healthz/live
+              port: probes
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 6
+          # Prêt = la base a répondu au moins une fois : un nouveau pod sans instantané ne remplace pas l'ancien.
+          readinessProbe:
+            httpGet:
+              path: /healthz/ready
+              port: probes
+            periodSeconds: 2
+            timeoutSeconds: 3
+            failureThreshold: 2
+          {{- with $s.containerSecurityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with $s.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          volumeMounts:
+            # Fichiers temporaires (.NET, ffmpeg) : le système de fichiers racine est en lecture seule.
+            - name: tmp
+              mountPath: /tmp
+            {{- if .Values.persistence.enabled }}
+            # Voice tracks des lignes à reprendre (RADIO_VT_ROOT du serveur) : même chemin, en lecture seule.
+            - name: data
+              mountPath: /var/lib/radio-server
+              readOnly: true
+            {{- end }}
+            {{- if ne .Values.media.type "none" }}
+            - name: media
+              mountPath: {{ .Values.media.mountPath }}
+              readOnly: true
+              {{- with .Values.media.subPath }}
+              subPath: {{ . }}
+              {{- end }}
+            {{- end }}
+            {{- with $s.extraVolumeMounts }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 256Mi
+        {{- if .Values.persistence.enabled }}
+        - name: data
+          persistentVolumeClaim:
+            claimName: {{ include "radio-server.dataClaimName" . }}
+            readOnly: true
+        {{- end }}
+        {{- if eq .Values.media.type "existingClaim" }}
+        - name: media
+          persistentVolumeClaim:
+            claimName: {{ .Values.media.existingClaim }}
+            readOnly: true
+        {{- else if eq .Values.media.type "smb" }}
+        - name: media
+          persistentVolumeClaim:
+            claimName: {{ include "radio-server.fullname" . }}-media
+            readOnly: true
+        {{- else if eq .Values.media.type "nfs" }}
+        - name: media
+          nfs:
+            server: {{ .Values.media.nfs.server }}
+            path: {{ .Values.media.nfs.path }}
+            readOnly: true
+        {{- else if eq .Values.media.type "hostPath" }}
+        - name: media
+          hostPath:
+            path: {{ .Values.media.hostPath.path }}
+            type: {{ .Values.media.hostPath.type | default "Directory" }}
+        {{- end }}
+        {{- with $s.extraVolumes }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      {{- with $s.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with $s.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- if $s.affinity }}
+      affinity:
+        {{- toYaml $s.affinity | nindent 8 }}
+      {{- else if $s.sameNodeAsServer }}
+      # Volume RWO (médiathèque, données) : un volume ne s'attache qu'à un nœud, le secours va sur celui du serveur.
+      affinity:
+        podAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector:
+                matchLabels:
+                  {{- include "radio-server.serverSelectorLabels" . | nindent 18 }}
+              topologyKey: kubernetes.io/hostname
+      {{- end }}
+{{- end }}

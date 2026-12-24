@@ -1,0 +1,184 @@
+@page "/admin/stereotool"
+@model StereoToolModel
+<p class="lede">Traitement Stereo Tool intégré au serveur : les sorties « traité » prennent sa sortie, les sorties « brut » le bus d'antenne. Le binaire stereo_tool_cmd est fourni par l'exploitant ; la licence est en écriture seule.</p>
+
+@if (Model.Station is not { } st)
+{
+    <section class="card"><div class="empty"><p class="empty-title">Aucune station visible pour ce compte.</p></div></section>
+}
+else if (Model.HostedRuntime is null)
+{
+    <section class="card"><div class="empty">
+        <p class="empty-title">La station @st.Code n'est pas tenue par ce serveur.</p>
+        <p>Sa licence et ses presets vivent sur le volume du serveur qui la tient : ouvrez l'administration de ce serveur-là.</p>
+    </div></section>
+}
+else if (Model.Service is null || Model.Status is not { } s)
+{
+    <section class="card"><div class="empty">
+        <p class="empty-title">Traitement intégré indisponible.</p>
+        <p>Ce serveur tourne sans encodeurs (<span class="mono">--no-encoders</span>).</p>
+    </div></section>
+}
+else
+{
+    var stt = Model.Service;
+    <div class="grid grid-2">
+        <section class="card">
+            <div class="card-head"><h2>État</h2>@Ui.Processing(s.State, s.StateLabel)</div>
+            <div class="card-body stack">
+                <p class="secondary">@s.Detail</p>
+                <dl class="kv">
+                    <dt>Traitement intégré</dt><dd>@Ui.Enabled(s.Enabled, "ACTIVÉ", "DÉSACTIVÉ")@if (stt.ForcedByEnvironment) { <span class="muted small"> imposé par RADIO_STEREOTOOL_CMD</span> }</dd>
+                    <dt>Processus</dt><dd>@(s.ProcessRunning ? Ui.Pill("EN MARCHE", "ok") : Ui.Pill("ARRÊTÉ", "neutral")) @if (s.Restarts > 0) { <span class="muted small">@s.Restarts relance(s)</span> }</dd>
+                    <dt>Binaire</dt><dd>@if (s.BinaryPath is { } bin) { <span class="mono">@bin</span> @(s.BinaryFound ? Ui.Pill("TROUVÉ", "ok") : Ui.Pill("INTROUVABLE", "error")) } else { <span class="muted">—</span> }</dd>
+                    <dt>Latence</dt><dd class="mono">@(s.LatencyMs is { } l ? $"{l:0} ms" : "—") · retard commun @s.OutputDelayMs.ToString("0") ms@(s.MarginMs is { } m ? $" · marge {m:0} ms" : "")</dd>
+                    <dt>Réduction</dt><dd>@(stt.OutputGainDb < 0 ? StereoToolModel.Db(-stt.OutputGainDb) : "aucune")</dd>
+                    <dt>Depuis</dt><dd class="mono">@Ui.Local(s.StateSinceUtc)</dd>
+                    @if (s.LastError is { } e)
+                    {
+                        <dt>Dernière erreur</dt><dd class="secondary">@e</dd>
+                    }
+                </dl>
+            </div>
+            <div class="card-foot">
+                @if (Model.Can(Perm.TraitementBypass, st.Code))
+                {
+                <form method="post" asp-page-handler="Enable" asp-route-station="@st.Code" class="inline-form">
+                    <input type="hidden" name="Value" value="@(s.Enabled ? "false" : "true")">
+                    <button type="submit" class="btn @(s.Enabled ? "btn-warning" : "btn-primary")" disabled="@(s.Enabled && stt.ForcedByEnvironment)">@(s.Enabled ? "Désactiver le traitement" : "Activer le traitement")</button>
+                </form>
+                <form method="post" asp-page-handler="Bypass" asp-route-station="@st.Code" class="inline-form">
+                    <input type="hidden" name="Value" value="@(s.BypassRequested ? "false" : "true")">
+                    <button type="submit" class="btn @(s.BypassRequested ? "btn-primary" : "btn-warning")" disabled="@(!s.Enabled)">@(s.BypassRequested ? "Retirer le bypass" : "Bypass (son brut)")</button>
+                </form>
+                @if (s.BypassRequested) { @Ui.Pill("BYPASS DEMANDÉ", "warning") }
+                }
+            </div>
+        </section>
+
+        @if (Model.Can(Perm.TraitementRegler, st.Code))
+        {
+        <div class="stack">
+            <section class="card">
+                <div class="card-head"><h2>Interface web de Stereo Tool</h2>@(s.UiAvailable ? Ui.Pill("DISPONIBLE", "ok") : Ui.Pill("INDISPONIBLE", "neutral"))</div>
+                <div class="card-body stack">
+                    <p class="secondary">L'interface de stereo_tool_cmd (port @(s.WebPort?.ToString() ?? "—"), sans mot de passe, jamais exposée) s'ouvre au travers du serveur, avec votre session : un lien à usage unique valable 60 s, puis un cookie limité à cette interface (8 h).</p>
+                    <form method="post" asp-page-handler="OpenUi" asp-route-station="@st.Code" target="_blank" class="inline-form">
+                        <button type="submit" class="btn btn-primary" disabled="@(!s.UiAvailable)">@Ui.Icon("external-link", 16) Ouvrir l'interface</button>
+                    </form>
+                    @if (!s.UiAvailable) { <p class="hint">Elle revient d'elle-même quand Stereo Tool tourne avec un port d'interface.</p> }
+                    @if (Model.ExternalUiUrl is { } external)
+                    {
+                        <p class="hint">Aussi publiée par l'hôte d'administration, derrière la même session : <a href="@external" target="_blank" rel="noopener noreferrer">@external</a></p>
+                    }
+                </div>
+            </section>
+
+            <section class="card">
+                <div class="card-head"><h2>Niveau de sortie</h2>@(stt.OutputGainDb < 0 ? Ui.Pill("−" + StereoToolModel.Db(-stt.OutputGainDb), "warning") : Ui.Pill("0 dB", "neutral"))</div>
+                <form method="post" asp-page-handler="Reduction" asp-route-station="@st.Code" autocomplete="off">
+                    <div class="card-body">
+                        <div class="field">
+                            <label for="reduction">Réduction des sorties « traité » (dB)</label>
+                            <input id="reduction" name="Reduction" type="number" min="0" max="@((-Radio.Server.Core.Encoders.StereoToolSettings.MinOutputGainDb).ToString(System.Globalization.CultureInfo.InvariantCulture))" step="0.5"
+                                   value="@((-stt.OutputGainDb + 0).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture))" required>
+                            <span class="hint">Baisse tout ce qui part sur les sorties « traité » : le son de Stereo Tool et le brut qui le remplace (démarrage, panne, bypass). 0 = aucune réduction, 6 = deux fois moins fort en amplitude. Appliquée tout de suite, en fondu court ; les sorties « brut » ne changent pas.</span>
+                        </div>
+                    </div>
+                    <div class="card-foot"><button type="submit" class="btn btn-primary">Appliquer</button></div>
+                </form>
+            </section>
+        </div>
+        }
+
+        @if (Model.Can(Perm.TraitementLicence, st.Code))
+        {
+        <section class="card">
+            <div class="card-head"><h2>Licence</h2>@(s.LicenceRegistered ? Ui.Pill("ENREGISTRÉE", "ok") : Ui.Pill("NON ENREGISTRÉE", "warning"))</div>
+            <div class="card-body form">
+                <p>@s.LicenceText@if (s.LicenceUpdatedUtc is { } lu) { <span class="muted">, le @Ui.Local(lu, seconds: false)</span> }</p>
+                <form method="post" asp-page-handler="Licence" asp-route-station="@st.Code" class="form" autocomplete="off">
+                    <div class="field">
+                        <label for="lic">@(s.LicenceRegistered ? "Remplacer la clé" : "Clé de licence")</label>
+                        <input id="lic" name="LicenceKey" type="password" value="" autocomplete="off" spellcheck="false" placeholder="@(s.LicenceRegistered ? "inchangée" : "<…>")" required>
+                        <span class="hint">Écriture seule : la clé n'est jamais réaffichée, ni écrite au journal d'audit (seulement ses derniers caractères).</span>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Enregistrer la licence</button>
+                    </div>
+                </form>
+                @if (s.LicenceRegistered)
+                {
+                    <details class="more danger">
+                        <summary>Retirer la licence</summary>
+                        <form method="post" asp-page-handler="ClearLicence" asp-route-station="@st.Code" class="form">
+                            <p class="hint">Sans licence, Stereo Tool ajoute son annonce au son traité, à l'antenne.</p>
+                            <div class="form-actions"><button type="submit" class="btn btn-danger btn-small">@Ui.Icon("trash", 16) Retirer la licence</button></div>
+                        </form>
+                    </details>
+                }
+            </div>
+        </section>
+        }
+
+        @if (Model.Can(Perm.TraitementRegler, st.Code))
+        {
+        <section class="card">
+            <div class="card-head"><h2>Preset (.sts)</h2></div>
+            <div class="card-body form">
+                @if (s.ActiveSts is { } a)
+                {
+                    <p>Actif : <strong>@a.Name</strong> <span class="muted small">@Ui.Bytes(a.SizeBytes), déposé le @Ui.Local(a.UploadedAtUtc, seconds: false)@(a.UploadedBy is null ? "" : " par " + a.UploadedBy)</span>
+                        <a class="small" href="/admin/stereotool?station=@Uri.EscapeDataString(st.Code)&handler=Download">Télécharger</a></p>
+                }
+                else
+                {
+                    <p class="muted">Aucun preset : Stereo Tool tourne avec ses réglages par défaut.</p>
+                }
+                <form method="post" asp-page-handler="Upload" asp-route-station="@st.Code" enctype="multipart/form-data" class="form">
+                    <div class="field">
+                        <label for="sts">Envoyer un fichier de réglages</label>
+                        <input id="sts" name="StsFile" type="file" accept=".sts" required>
+                        <span class="hint">Il devient actif tout de suite : Stereo Tool redémarre avec lui, sans couture (son brut aligné quelques secondes).</span>
+                    </div>
+                    <div class="form-actions"><button type="submit" class="btn btn-primary">Envoyer et activer</button></div>
+                </form>
+            </div>
+        </section>
+        }
+    </div>
+
+    @if (Model.History.Count > 0 && Model.Can(Perm.TraitementRegler, st.Code))
+    {
+        <section class="card">
+            <div class="card-head"><h2>Presets gardés</h2><span class="card-note">les @Radio.Server.Core.Encoders.StereoToolStore.HistoryKept derniers</span></div>
+            <div class="table-wrap">
+                <table class="table table-stack">
+                    <thead><tr><th>Nom</th><th>Déposé</th><th>Par</th><th>Taille</th><th>SHA-256</th><th class="actions"><span class="sr-only">Actions</span></th></tr></thead>
+                    <tbody>
+                    @foreach (var h in Model.History)
+                    {
+                        <tr>
+                            <td class="is-title">@h.Name @if (h.IsActive) { @Ui.Pill("ACTIF", "ok") }</td>
+                            <td class="mono" data-label="Déposé">@Ui.Local(h.UploadedAtUtc, seconds: false)</td>
+                            <td data-label="Par">@(h.UploadedBy ?? "—")</td>
+                            <td data-label="Taille">@Ui.Bytes(h.SizeBytes)</td>
+                            <td class="mono muted" data-label="SHA-256">@h.Sha256[..12]…</td>
+                            <td class="actions">
+                                @if (!h.IsActive)
+                                {
+                                    <form method="post" asp-page-handler="Activate" asp-route-station="@st.Code" class="inline-form">
+                                        <input type="hidden" name="StsName" value="@h.FileName">
+                                        <button type="submit" class="btn btn-small">Réactiver</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    }
+}

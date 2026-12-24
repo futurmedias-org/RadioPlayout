@@ -1,0 +1,14 @@
+# Une station, Icecast du chart, ingress du flux en chemin exact (tout contrôleur) et adresse publique fixée (reprise d'un Ingress existant).
+station:
+  code: RADIO
+icecast:
+  enabled: true
+  publicUrl: https://stream.example.org
+  ingress:
+    enabled: true
+    name: radio-stream
+    controller: other
+    className: traefik
+    host: stream.example.org
+    tls:
+      secretName: radio-stream-tls

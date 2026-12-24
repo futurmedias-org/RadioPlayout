@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>Radio.Audio</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Description>Coeur du moteur audio temps reel, cross-platform (client Windows et serveur Linux). Zero dependance UI, base ou pilote.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Radio.Tests" />
+    <InternalsVisibleTo Include="Radio.Client.Audio" />
+  </ItemGroup>
+
+</Project>

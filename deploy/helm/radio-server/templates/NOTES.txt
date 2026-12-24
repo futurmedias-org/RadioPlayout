@@ -1,0 +1,127 @@
+{{- $fullname := include "radio-server.fullname" . -}}
+{{- $ns := .Release.Namespace -}}
+{{- $exec := printf "kubectl -n %s exec deploy/%s -c radio-server --" $ns $fullname -}}
+Radio Playout, serveur d'antenne : station {{ .Values.station.code }}, image {{ include "radio-server.image" . }}, release « {{ .Release.Name }} » dans « {{ $ns }} ».
+
+1. Démarrage
+   Le conteneur d'initialisation applique les migrations (en attendant la base){{ if .Values.station.bootstrap.enabled }} et crée la station {{ .Values.station.code }} si elle manque{{ end }} :
+     kubectl -n {{ $ns }} logs deploy/{{ $fullname }} -c migrate
+   Puis le serveur prend l'antenne :
+     kubectl -n {{ $ns }} logs -f deploy/{{ $fullname }} -c radio-server
+
+2. Adresse des postes studio
+{{- if .Values.ingress.enabled }}
+     {{ if .Values.ingress.tls.enabled }}https{{ else }}http{{ end }}://{{ .Values.ingress.host }}
+   Certificat valide (ingress) : le poste l'accepte sans épinglage. Saisir l'adresse avec https://, sans port.
+{{- else }}
+   Pas d'ingress (ingress.enabled: false). Pour un essai :
+     kubectl -n {{ $ns }} port-forward svc/{{ $fullname }} 8080:{{ .Values.api.port }}
+   puis http://localhost:8080 sur le poste.
+{{- end }}
+{{- if .Values.api.tls.enabled }}
+   HTTPS propre au serveur sur le port {{ .Values.api.tls.port }}{{ if not .Values.api.tls.existingSecret }} (certificat auto-signé, empreinte à comparer sur chaque poste :
+     {{ $exec }} radio-server tls fingerprint){{ end }}.
+{{- end }}
+
+3. Compte de départ (super administrateur)
+   Au premier démarrage sur une base sans compte, le serveur crée « admin » avec le mot de passe du secret :
+     kubectl -n {{ $ns }} get secret {{ include "radio-server.adminSecretName" . }} -o jsonpath='{.data.{{ include "radio-server.adminSecretKey" . }}}' | base64 -d; echo
+   Le changer, puis créer les comptes des studios, depuis l'administration web (ADR-0044, mêmes comptes que le poste) :
+{{- if .Values.ingress.enabled }}
+     {{ if .Values.ingress.tls.enabled }}https{{ else }}http{{ end }}://{{ .Values.ingress.host }}/admin
+{{- end }}
+{{- if .Values.adminIngress.enabled }}
+     {{ if .Values.adminIngress.tls.enabled }}https{{ else }}http{{ end }}://{{ .Values.adminIngress.host }}/admin (hôte d'administration)
+{{- end }}
+{{- if not (or .Values.ingress.enabled .Values.adminIngress.enabled) }}
+     kubectl -n {{ $ns }} port-forward svc/{{ $fullname }} 8080:{{ .Values.api.port }}   puis http://localhost:8080/admin
+{{- end }}
+   ou par la ligne de commande :
+     kubectl -n {{ $ns }} exec -it deploy/{{ $fullname }} -c radio-server -- radio-server user set admin --password '…'
+   À sa première connexion, chaque compte relie une appli de son téléphone (ADR-0056). Téléphone perdu et plus personne pour le réinitialiser :
+     kubectl -n {{ $ns }} exec -it deploy/{{ $fullname }} -c radio-server -- radio-server user totp-reset admin
+{{- if and .Values.api.totp.enabled (not .Values.persistence.enabled) (not .Values.secretsKey.existingSecret) }}
+   ATTENTION : volume de données non persistant et secretsKey.existingSecret vide : la clé qui chiffre les téléphones reliés est perdue à chaque redémarrage du pod, et plus aucun code n'est
+   accepté. Fournissez secretsKey.existingSecret (voir values.yaml).
+{{- end }}
+     kubectl -n {{ $ns }} exec -it deploy/{{ $fullname }} -c radio-server -- radio-server user add julie --allow 'antenne.*@{{ .Values.station.code }},mediatheque.voir@{{ .Values.station.code }},mediatheque.ecouter@{{ .Values.station.code }}' --password '…'
+   Un compte neuf n'a aucun droit ; ils se règlent sur sa page, dans l'administration web (ADR-0059).
+
+4. Médiathèque
+{{- if eq .Values.media.type "none" }}
+   ATTENTION : aucune médiathèque montée (media.type: none). Le serveur n'a rien à jouer : choisir existingClaim, nfs, smb ou hostPath.
+{{- else }}
+   Montée sur {{ .Values.media.mountPath }} ({{ .Values.media.type }}{{ if .Values.media.readOnly }}, lecture seule : l'ajout depuis les postes est refusé{{ end }}).
+   Les racines de scan en base doivent être sous ce chemin : catégories, racines et scan se gèrent dans l'administration web (Médiathèque),
+   ou par la ligne de commande, par exemple :
+     {{ $exec }} radio-server category add {{ .Values.station.code }} MUSIQUE Musique --kind Music
+     {{ $exec }} radio-server root add {{ .Values.station.code }} {{ .Values.media.mountPath }}/musique --kind Music --category MUSIQUE
+     {{ $exec }} radio-server scan {{ .Values.station.code }}
+     {{ $exec }} radio-server program demo {{ .Values.station.code }}
+{{- end }}
+
+5. Mises à jour et sauvegardes
+   « helm upgrade » relance le pod (stratégie Recreate) : quelques secondes hors antenne, le titre à l'antenne reprend à sa position.
+   Éviter les minutes qui précèdent une heure fixe, et sauvegarder la base avant toute montée de version (les migrations ne se défont pas).
+{{- if .Values.mariadb.enabled }}
+   À sauvegarder : la base (mariadb-dump dans {{ include "radio-server.mariadb.fullname" . }}-0, ou la PVC data-{{ include "radio-server.mariadb.fullname" . }}-0)
+   et le volume de données ({{ if .Values.persistence.enabled }}PVC {{ include "radio-server.dataClaimName" . }}{{ else }}aucun : persistence.enabled false{{ end }}).
+{{- else }}
+   À sauvegarder : la base externe et le volume de données ({{ if .Values.persistence.enabled }}PVC {{ include "radio-server.dataClaimName" . }}{{ else }}aucun : persistence.enabled false{{ end }}).
+{{- end }}
+{{- if not .Values.persistence.enabled }}
+
+ATTENTION : persistence.enabled false. Piges, voice tracks, licence et presets Stereo Tool sont perdus à chaque redémarrage du pod.
+{{- end }}
+{{- if and .Values.stereoTool.enabled (not .Values.networkPolicy.enabled) }}
+
+ATTENTION : Stereo Tool est actif sans NetworkPolicy. Son interface web (port {{ .Values.stereoTool.uiPort }}, sans mot de passe) est joignable
+par tous les pods du cluster : activer networkPolicy.enabled.
+{{- end }}
+{{- if and (eq (include "radio-server.anyIngress" .) "true") (not (include "radio-server.trustedProxies" .)) }}
+
+ATTENTION : ingress actif sans mandataire de confiance (api.trustedProxies vide, networkPolicy désactivée). Le serveur ignore les en-têtes
+X-Forwarded-* : l'audit note l'adresse de l'ingress et le mandataire de l'interface Stereo Tool refuse les requêtes. Renseigner
+api.trustedProxies (réseau des pods du contrôleur d'ingress).
+{{- end }}
+{{- if and .Values.ingress.enabled (not .Values.ingress.tls.enabled) }}
+
+ATTENTION : ingress sans TLS. Mots de passe et jetons des postes circulent en clair.
+{{- end }}
+{{- if .Values.stereoToolIngress.enabled }}
+
+Interface Stereo Tool : https://{{ include "radio-server.stereoToolHost" . }}/stereotool/ (session de l'administration web avec le droit traitement.regler,
+vérifiée par ingress-nginx auprès de /api/admin/auth-check ; sans session, renvoi vers /admin/login).
+{{- end }}
+{{- if .Values.metrics.enabled }}
+
+Export Prometheus : http://{{ include "radio-server.metrics.fullname" . }}.{{ $ns }}.svc:{{ .Values.metrics.port }}/metrics (sans authentification, aucun secret). Essai :
+     kubectl -n {{ $ns }} port-forward svc/{{ include "radio-server.metrics.fullname" . }} {{ .Values.metrics.port }}
+   puis http://localhost:{{ .Values.metrics.port }}/metrics. Brancher Prometheus et Grafana : docs/kubernetes.md.
+{{- if and .Values.networkPolicy.enabled (not .Values.metrics.networkPolicy.from) }}
+   ATTENTION : metrics.networkPolicy.from est vide : la NetworkPolicy ferme ce port, Prometheus ne le joint pas.
+{{- end }}
+{{- if not .Values.networkPolicy.enabled }}
+   ATTENTION : sans NetworkPolicy, tous les pods du cluster lisent ce port.
+{{- end }}
+{{- end }}
+{{- if .Values.icecast.enabled }}
+
+Icecast de contrôle : {{ include "radio-server.icecast.fullname" . }}:{{ .Values.icecast.service.port }} dans le cluster.
+{{- if not .Values.icecast.existingSecret }}
+   Mot de passe source :
+     kubectl -n {{ $ns }} get secret {{ include "radio-server.icecast.fullname" . }} -o jsonpath='{.data.source-password}' | base64 -d; echo
+{{- end }}
+   Sortie de contrôle : {{ $exec }} radio-server encoder add {{ .Values.station.code }} controle --host {{ include "radio-server.icecast.fullname" . }} --port {{ .Values.icecast.service.port }} --mount /controle --password '…'
+{{- end }}
+
+{{- if .Values.secours.enabled }}
+Flux de secours (ADR-0051) : {{ include "radio-server.secours.fullname" . }}, image {{ include "radio-server.secoursImage" . }}, montages {{ include "radio-server.secoursMounts" . | fromYamlArray | join ", " }}.
+   Il n'écrit jamais en base et ne suit pas image.tag : ne changez jamais image.tag et secours.image.tag dans le même helm upgrade.
+   Le son n'a pas Stereo Tool : à caler avec secours.gainDb. Vérifier : kubectl -n {{ $ns }} logs deploy/{{ include "radio-server.secours.fullname" . }}
+{{- if eq (toString .Values.instanceId) "pod" }}
+   instanceId: pod : au retour du serveur, les auditeurs restent sur le secours jusqu'à la fin du bail (10 s).
+{{- end }}
+
+{{ end -}}
+Documentation : docs/kubernetes.md (chart), docs/configuration.md (variables), docs/guide/administration/mise-en-antenne.md (checklist).

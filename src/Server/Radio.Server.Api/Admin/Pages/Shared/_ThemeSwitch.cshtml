@@ -1,0 +1,12 @@
+@{
+    string? forced = AdminTheme.Of(Context);
+    string? Pressed(string? mode) => forced == mode ? "true" : "false";
+}
+<form method="post" action="/admin/theme" class="theme-form" asp-antiforgery="true">
+    <input type="hidden" name="rd" value="@AdminTheme.ReturnPath(Context)">
+    <div class="theme" role="group" aria-label="Thème de l'affichage">
+        <button type="submit" name="mode" value="system" aria-pressed="@Pressed(null)" title="Suivre le système" aria-label="Suivre le système">@Ui.Icon("monitor", 15)</button>
+        <button type="submit" name="mode" value="light" aria-pressed="@Pressed(AdminTheme.Light)" title="Toujours clair" aria-label="Toujours clair">@Ui.Icon("sun", 15)</button>
+        <button type="submit" name="mode" value="dark" aria-pressed="@Pressed(AdminTheme.Dark)" title="Toujours sombre" aria-label="Toujours sombre">@Ui.Icon("moon", 15)</button>
+    </div>
+</form>

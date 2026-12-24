@@ -1,0 +1,30 @@
+@page "/admin/login/code"
+@model LoginCodeModel
+@{
+    Layout = "_Bare";
+    ViewData["Title"] = TotpGuide.CodeTitle;
+}
+<main class="bare-card">
+    <div class="brand"><span class="brand-mark">@Ui.Icon("radio-tower", 22)</span><span>Radio Playout</span></div>
+    <div>
+        <h1>@TotpGuide.CodeTitle</h1>
+        <p class="secondary">@TotpGuide.CodeIntro</p>
+    </div>
+    @if (Model.Error is { } error)
+    {
+        <div class="flash flash-error" role="alert">@Ui.Icon("triangle-alert", 18)<div>@error</div></div>
+    }
+    <form method="post" class="form" autocomplete="off">
+        <input type="hidden" name="rd" value="@Model.ReturnPath">
+        <div class="field">
+            <label for="code">Code</label>
+            <input id="code" name="Code" type="text" class="code-input" inputmode="text" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" maxlength="32" required autofocus>
+            <span class="hint">@TotpGuide.CodeRecoveryHint</span>
+        </div>
+        <button type="submit" class="btn btn-primary">@Ui.Icon("lock", 16) Valider</button>
+    </form>
+    <div class="bare-foot">
+        <a href="/admin/login">Revenir au mot de passe</a>
+        <partial name="_ThemeSwitch" />
+    </div>
+</main>

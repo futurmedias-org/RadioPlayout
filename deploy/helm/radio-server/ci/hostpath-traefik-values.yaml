@@ -1,0 +1,35 @@
+# k3s mono-nœud : médiathèque et Stereo Tool dans des dossiers du nœud, ingress Traefik, NetworkPolicy ouverte au namespace kube-system,
+# réseau des pods de k3s comme mandataire de confiance.
+media:
+  type: hostPath
+  hostPath:
+    path: /srv/audio
+stereoTool:
+  enabled: true
+  binary:
+    source: hostPath
+    hostPath: /opt/stereotool
+ingress:
+  enabled: true
+  className: traefik
+  host: radio.example.org
+  clusterIssuer: letsencrypt
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/router.tls: "true"
+api:
+  trustedProxies:
+    - 10.42.0.0/16
+networkPolicy:
+  ingressController:
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: kube-system
+    podSelector:
+      matchLabels:
+        app.kubernetes.io/name: traefik
+persistence:
+  storageClass: local-path
+mariadb:
+  persistence:
+    storageClass: local-path

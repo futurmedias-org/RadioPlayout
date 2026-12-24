@@ -1,0 +1,26 @@
+<!-- Ecran annonce, pas encore construit dans le nouveau poste : etat vide qui dit ce qui viendra et ou le trouver en attendant. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:shell="using:Radio.Client.Presentation.Shell"
+             xmlns:c="using:Radio.Client.Desktop.Controls"
+             x:Class="Radio.Client.Desktop.Views.Screens.ComingSoonScreenView"
+             x:DataType="shell:ComingSoonScreenViewModel">
+  <Grid RowDefinitions="Auto,*" Margin="24,20">
+    <StackPanel Spacing="2">
+      <TextBlock Classes="overline" Text="ÉCRAN" />
+      <TextBlock Classes="heading" Text="{Binding Title}" />
+    </StackPanel>
+    <Border Grid.Row="1" Classes="panel" Margin="0,16,0,0">
+      <Grid>
+        <StackPanel Spacing="18" HorizontalAlignment="Center" VerticalAlignment="Center" Width="560">
+          <c:EmptyState IconKey="{Binding IconKey}" Title="{Binding Summary}" Message="{Binding Meanwhile}" />
+          <StackPanel Spacing="10" Opacity="0.7">
+            <c:Skeleton Height="14" Width="420" HorizontalAlignment="Center" />
+            <c:Skeleton Height="14" Width="360" HorizontalAlignment="Center" />
+            <c:Skeleton Height="14" Width="300" HorizontalAlignment="Center" />
+          </StackPanel>
+        </StackPanel>
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>

@@ -1,0 +1,174 @@
+{{- if .Values.networkPolicy.enabled }}
+{{- $np := .Values.networkPolicy }}
+{{- $fullname := include "radio-server.fullname" . }}
+{{- /*
+Entrée du serveur : seulement le contrôleur d'ingress (port http ; https si TLS propre ; stereotool-ui, interface web de stereo_tool_cmd
+ouverte sans mot de passe, ADR-0041) et le pod de « helm test » (port http). Les sondes du kubelet ne passent pas par ces règles.
+Sortie libre tant que networkPolicy.egress est vide (diffusion, base externe, DNS, NFS / SMB).
+*/}}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $fullname }}
+  labels:
+    {{- include "radio-server.labels" . | nindent 4 }}
+    app.kubernetes.io/component: server
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "radio-server.serverSelectorLabels" . | nindent 6 }}
+  policyTypes:
+    - Ingress
+    {{- if $np.egress }}
+    - Egress
+    {{- end }}
+  ingress:
+    - from:
+        - namespaceSelector:
+            {{- toYaml $np.ingressController.namespaceSelector | nindent 12 }}
+          {{- with $np.ingressController.podSelector }}
+          podSelector:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+      ports:
+        - port: http
+          protocol: TCP
+        {{- if .Values.api.tls.enabled }}
+        - port: https
+          protocol: TCP
+        {{- end }}
+        {{- if eq (include "radio-server.stereoToolUi" .) "true" }}
+        - port: stereotool-ui
+          protocol: TCP
+        {{- end }}
+    - from:
+        - podSelector:
+            matchLabels:
+              radio-playout/client: {{ $fullname }}
+      ports:
+        - port: http
+          protocol: TCP
+    {{- if and .Values.metrics.enabled .Values.metrics.networkPolicy.from }}
+    # Export Prometheus (ADR-0052) : ces sources seulement ; liste vide = aucune (une règle sans « from » ouvrirait le port à tout le monde).
+    - from:
+        {{- toYaml .Values.metrics.networkPolicy.from | nindent 8 }}
+      ports:
+        - port: metrics
+          protocol: TCP
+    {{- end }}
+    {{- with $np.extraIngress }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+  {{- if $np.egress }}
+  egress:
+    # DNS (CoreDNS / kube-dns), toujours permis quand la sortie est restreinte.
+    - to:
+        - namespaceSelector: {}
+      ports:
+        - port: 53
+          protocol: UDP
+        - port: 53
+          protocol: TCP
+    {{- if .Values.mariadb.enabled }}
+    - to:
+        - podSelector:
+            matchLabels:
+              {{- include "radio-server.mariadbSelectorLabels" . | nindent 14 }}
+      ports:
+        - port: 3306
+          protocol: TCP
+    {{- end }}
+    {{- if .Values.icecast.enabled }}
+    - to:
+        - podSelector:
+            matchLabels:
+              {{- include "radio-server.icecastSelectorLabels" . | nindent 14 }}
+      ports:
+        - port: 8000
+          protocol: TCP
+    {{- end }}
+    {{- toYaml $np.egress | nindent 4 }}
+  {{- end }}
+{{- if .Values.mariadb.enabled }}
+---
+{{- /* Base intégrée : seulement le serveur (et son conteneur d'initialisation : même pod) sur 3306. */}}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "radio-server.mariadb.fullname" . }}
+  labels:
+    {{- include "radio-server.labels" . | nindent 4 }}
+    app.kubernetes.io/component: mariadb
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "radio-server.mariadbSelectorLabels" . | nindent 6 }}
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              {{- include "radio-server.serverSelectorLabels" . | nindent 14 }}
+        {{- if .Values.secours.enabled }}
+        # Flux de secours (ADR-0051) : lecture seule de la playlist, du log, du verrou et des sorties.
+        - podSelector:
+            matchLabels:
+              {{- include "radio-server.secoursSelectorLabels" . | nindent 14 }}
+        {{- end }}
+      ports:
+        - port: 3306
+          protocol: TCP
+{{- end }}
+{{- if .Values.secours.enabled }}
+---
+{{- /*
+Flux de secours (ADR-0051) : aucune entrée (les sondes du kubelet ne passent pas par ces règles). Sortie libre tant que networkPolicy.egress est
+vide (relais vers un Icecast externe, base externe) ; sinon DNS, base intégrée, Icecast intégré et les règles données.
+*/}}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "radio-server.secours.fullname" . }}
+  labels:
+    {{- include "radio-server.labels" . | nindent 4 }}
+    app.kubernetes.io/component: secours
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "radio-server.secoursSelectorLabels" . | nindent 6 }}
+  policyTypes:
+    - Ingress
+    {{- if $np.egress }}
+    - Egress
+    {{- end }}
+  ingress: []
+  {{- if $np.egress }}
+  egress:
+    - to:
+        - namespaceSelector: {}
+      ports:
+        - port: 53
+          protocol: UDP
+        - port: 53
+          protocol: TCP
+    {{- if .Values.mariadb.enabled }}
+    - to:
+        - podSelector:
+            matchLabels:
+              {{- include "radio-server.mariadbSelectorLabels" . | nindent 14 }}
+      ports:
+        - port: 3306
+          protocol: TCP
+    {{- end }}
+    - to:
+        - podSelector:
+            matchLabels:
+              {{- include "radio-server.icecastSelectorLabels" . | nindent 14 }}
+      ports:
+        - port: 8000
+          protocol: TCP
+    {{- toYaml $np.egress | nindent 4 }}
+  {{- end }}
+{{- end }}
+{{- end }}

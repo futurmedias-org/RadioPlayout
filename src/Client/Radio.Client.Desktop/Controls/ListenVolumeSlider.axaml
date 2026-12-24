@@ -1,0 +1,101 @@
+<!--
+  Volume d'ecoute au casque : une pastille avec le haut-parleur (clic : couper, reclic : le niveau d'avant), une rampe de barres qui montent et le pourcentage (les dB dans
+  l'infobulle). Le geste est celui d'un curseur transparent pose sur la rampe : clic, glisser, flèches, molette. Meme controle sur tous les ecrans qui ecoutent ;
+  DataContext = le reglage (ListenVolumeViewModel). Classe « tight » : rampe plus courte, ecrans ou la place manque.
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Radio.Client.Presentation.ViewModels"
+             xmlns:c="using:Radio.Client.Desktop.Controls"
+             x:Class="Radio.Client.Desktop.Controls.ListenVolumeSlider"
+             x:DataType="vm:ListenVolumeViewModel"
+             VerticalAlignment="Center">
+  <UserControl.Resources>
+    <!-- Curseur presque sans pouce : le niveau tombe exactement sous le clic, a la largeur de la rampe. -->
+    <x:Double x:Key="SliderHorizontalThumbWidth">2</x:Double>
+    <x:Double x:Key="SliderHorizontalThumbHeight">20</x:Double>
+  </UserControl.Resources>
+  <Border Name="Chip" Classes="volchip" ToolTip.Tip="{Binding ToolTip}">
+    <StackPanel Orientation="Horizontal" Spacing="4">
+      <Button Name="Mute" Classes="volmute" Classes.muted="{Binding IsMuted}" Focusable="False" Command="{Binding ToggleMuteCommand}"
+              ToolTip.Tip="{Binding MuteToolTip}" AutomationProperties.Name="{Binding MuteToolTip}">
+        <c:Icon Key="{Binding IconKey}" Width="14" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center" />
+      </Button>
+      <Panel Name="Ramp" Classes="volramp" VerticalAlignment="Center">
+        <c:VolumeBars Name="Bars" Value="{Binding Percent}" Fill="{DynamicResource Brush.Cue}" Track="{DynamicResource Brush.Layer5}" Height="15" VerticalAlignment="Center" IsHitTestVisible="False" />
+        <Slider Name="Level" Classes="listen" Minimum="0" Maximum="100" Value="{Binding Percent}" SmallChange="5" LargeChange="10" TickFrequency="1" IsSnapToTickEnabled="True"
+                VerticalAlignment="Center" FocusAdorner="{x:Null}" AutomationProperties.Name="Volume d'écoute" />
+      </Panel>
+      <TextBlock Name="LevelText" Classes="time" Classes.muted="{Binding IsMuted}" Text="{Binding PercentText}" FontSize="11" Width="34" TextAlignment="Right" VerticalAlignment="Center" />
+    </StackPanel>
+  </Border>
+  <UserControl.Styles>
+    <Style Selector="Border.volchip">
+      <Setter Property="Height" Value="26" />
+      <Setter Property="Padding" Value="2,0,7,0" />
+      <Setter Property="Background" Value="{StaticResource Brush.Layer2}" />
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Hairline.Strong}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="{StaticResource Radius.Sm}" />
+    </Style>
+    <Style Selector="Border.volchip:pointerover">
+      <Setter Property="Background" Value="{StaticResource Brush.Layer3}" />
+    </Style>
+    <Style Selector="Border.volchip:focus-within">
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Cue}" />
+    </Style>
+    <Style Selector="Button.volmute">
+      <Setter Property="Width" Value="22" />
+      <Setter Property="Height" Value="22" />
+      <Setter Property="MinWidth" Value="0" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="5" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.volmute:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource Brush.Layer4}" />
+    </Style>
+    <Style Selector="Button.volmute:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource Brush.Layer5}" />
+    </Style>
+    <Style Selector="Button.volmute c|Icon">
+      <Setter Property="Foreground" Value="{StaticResource Brush.Cue}" />
+    </Style>
+    <Style Selector="Button.volmute.muted c|Icon">
+      <Setter Property="Foreground" Value="{StaticResource Brush.Text.Muted}" />
+    </Style>
+    <Style Selector="TextBlock#LevelText">
+      <Setter Property="Foreground" Value="{StaticResource Brush.Text.Secondary}" />
+    </Style>
+    <Style Selector="TextBlock#LevelText.muted">
+      <Setter Property="Foreground" Value="{StaticResource Brush.Text.Muted}" />
+    </Style>
+    <Style Selector="Panel.volramp">
+      <Setter Property="Width" Value="84" />
+    </Style>
+    <Style Selector="c|ListenVolumeSlider.tight Panel.volramp">
+      <Setter Property="Width" Value="46" />
+    </Style>
+    <Style Selector="c|ListenVolumeSlider.tight TextBlock#LevelText">
+      <Setter Property="Width" Value="30" />
+    </Style>
+    <Style Selector="c|ListenVolumeSlider.tight Border.volchip">
+      <Setter Property="Padding" Value="1,0,4,0" />
+    </Style>
+    <Style Selector="c|ListenVolumeSlider.tight Button.volmute">
+      <Setter Property="Width" Value="20" />
+    </Style>
+    <!-- Le curseur reste un vrai curseur (clic, glisser, clavier, lecteurs d'ecran) ; on ne voit que la rampe dessous. -->
+    <Style Selector="Slider.listen">
+      <Setter Property="Opacity" Value="0" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Height" Value="24" />
+      <Setter Property="Margin" Value="0" />
+      <Setter Property="Padding" Value="0" />
+    </Style>
+  </UserControl.Styles>
+</UserControl>

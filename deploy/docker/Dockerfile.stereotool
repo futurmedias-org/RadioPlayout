@@ -1,0 +1,10 @@
+# Image du serveur avec Stereo Tool intégré (ADR-0041), à partir d'un fichier stereo_tool_cmd local. stereo_tool_cmd est un logiciel
+# propriétaire de Thimeo, fourni par l'exploitant (licence à acquérir auprès de l'éditeur) : il n'est ni versionné ni livré, et l'image
+# qui le contient ne se publie que dans un registre privé. Variante : argument STEREOTOOL_CMD_URL de Dockerfile.
+#   mkdir -p deploy/docker/stereotool && cp /chemin/vers/stereo_tool_cmd deploy/docker/stereotool/stereo_tool_cmd
+#   docker build -f deploy/docker/Dockerfile.stereotool --build-arg BASE=<registre>/radio-server:0.6.0 -t <registre-privé>/radio-server-st:0.6.0 deploy/docker
+# La licence et les presets ne sont jamais dans l'image : envoyés depuis un poste, gardés sous RADIO_STEREOTOOL_DIR (volume persistant).
+ARG BASE=radio-server:local
+FROM ${BASE}
+COPY --chown=0:0 --chmod=0755 stereotool/stereo_tool_cmd /opt/stereotool/stereo_tool_cmd
+ENV RADIO_STEREOTOOL_CMD=/opt/stereotool/stereo_tool_cmd

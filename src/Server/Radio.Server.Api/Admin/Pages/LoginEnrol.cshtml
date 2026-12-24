@@ -1,0 +1,70 @@
+@page "/admin/login/enrolement"
+@model LoginEnrolModel
+@using Radio.Server.Api.Security
+@{
+    Layout = "_Bare";
+    ViewData["Title"] = Model.RecoveryCodes is null ? TotpGuide.EnrollTitle : TotpGuide.RecoveryTitle;
+}
+<main class="bare-card bare-wide">
+    <div class="brand"><span class="brand-mark">@Ui.Icon("radio-tower", 22)</span><span>Radio Playout</span></div>
+    @if (Model.RecoveryCodes is { } codes)
+    {
+        <div>
+            <h1>@TotpGuide.RecoveryTitle</h1>
+            <p class="secondary">@TotpGuide.RecoveryIntro</p>
+        </div>
+        <partial name="_RecoveryCodes" model="@codes" />
+        <a class="btn btn-primary" href="@Model.NextUrl">@TotpGuide.RecoveryContinue</a>
+    }
+    else if (Model.Enrollment is { } e)
+    {
+        <div>
+            <h1>@TotpGuide.EnrollTitle</h1>
+            <p class="secondary">@TotpGuide.EnrollIntro</p>
+        </div>
+        <ol class="enrol-steps">
+            <li>
+                <h2>@TotpGuide.Step1Title</h2>
+                <p>@TotpGuide.Step1Text</p>
+            </li>
+            <li>
+                <h2>@TotpGuide.Step2Title</h2>
+                <p>@TotpGuide.Step2Text</p>
+                <div class="enrol-qr">@Ui.QrCode(e.QrRows, "QR code à scanner avec l'appli du téléphone")</div>
+                <p class="hint">@TotpGuide.Step2ManualLabel</p>
+                <p class="enrol-key mono">@Totp.GroupKey(e.Secret)</p>
+                <p class="hint">@TotpGuide.Step2ManualHint @TotpGuide.Step2Duplicate</p>
+            </li>
+            <li>
+                <h2>@TotpGuide.Step3Title</h2>
+                <p>@TotpGuide.Step3Text</p>
+                @if (Model.Error is { } error)
+                {
+                    <div class="flash flash-error" role="alert">@Ui.Icon("triangle-alert", 18)<div>@error</div></div>
+                }
+                <form method="post" class="form" autocomplete="off">
+                    <input type="hidden" name="rd" value="@Model.ReturnPath">
+                    <div class="field">
+                        <label for="code">Code à 6 chiffres</label>
+                        <input id="code" name="Code" type="text" class="code-input" inputmode="numeric" autocomplete="one-time-code" spellcheck="false" maxlength="7" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">@Ui.Icon("lock", 16) Valider et continuer</button>
+                </form>
+            </li>
+        </ol>
+        <div class="bare-foot">
+            <a href="/admin/login">Revenir au mot de passe</a>
+            <partial name="_ThemeSwitch" />
+        </div>
+    }
+    else
+    {
+        <div>
+            <h1>@TotpGuide.EnrollTitle</h1>
+        </div>
+        <div class="flash flash-error" role="alert">@Ui.Icon("triangle-alert", 18)<div>@Model.Error</div></div>
+        <div class="bare-foot">
+            <a href="/admin/login">Revenir au mot de passe</a>
+        </div>
+    }
+</main>

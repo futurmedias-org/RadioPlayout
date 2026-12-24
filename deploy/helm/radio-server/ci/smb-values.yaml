@@ -1,0 +1,20 @@
+# Médiathèque sur un partage SMB (pilote CSI smb.csi.k8s.io), Stereo Tool depuis une PVC, base intégrée sur une StorageClass nommée.
+media:
+  type: smb
+  smb:
+    source: //nas.example.org/audio
+    secretName: radio-smb
+    extraMountOptions:
+      - vers=3.0
+stereoTool:
+  enabled: true
+  binary:
+    source: existingClaim
+    existingClaim: stereotool-bin
+mariadb:
+  persistence:
+    size: 20Gi
+    storageClass: fast-ssd
+persistence:
+  size: 100Gi
+  storageClass: fast-ssd

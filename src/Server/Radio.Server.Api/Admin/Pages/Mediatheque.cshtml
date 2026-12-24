@@ -1,0 +1,294 @@
+@page "/admin/mediatheque"
+@model MediathequeModel
+<p class="lede">Catégories et racines de scan de la station, et indexation des fichiers. Un scan ajoute les nouveaux fichiers, met à jour ceux qui ont changé et marque les absents ; il tourne en tâche de fond, sans toucher à l'antenne.</p>
+
+@if (Model.Station is not { } st)
+{
+    <section class="card"><div class="empty"><p class="empty-title">Aucune station visible pour ce compte.</p></div></section>
+}
+else
+{
+    <section class="card">
+        <div class="card-head">
+            <h2>Scan</h2>
+            @if (Model.Scan is { } scan)
+            {
+                @if (scan.Running) { @Ui.Pill("EN COURS", "info") }
+                else if (scan.Error is not null) { @Ui.Pill("INTERROMPU", "error") }
+                else if (scan.Cancelled) { @Ui.Pill("ARRÊTÉ", "warning") }
+                else { @Ui.Pill("TERMINÉ", "ok") }
+            }
+            else { @Ui.Pill("AUCUN SCAN LANCÉ ICI", "neutral") }
+            @if (Model.Can(Perm.MediathequeSources, st.Code) && Model.Scan is { Running: true })
+            {
+                <form method="post" asp-page-handler="CancelScan" asp-route-station="@st.Code" class="inline-form"><button type="submit" class="btn btn-warning btn-small">Arrêter le scan</button></form>
+            }
+            else if (Model.Can(Perm.MediathequeSources, st.Code))
+            {
+                <form method="post" asp-page-handler="Scan" asp-route-station="@st.Code" class="inline-form"><button type="submit" class="btn btn-primary btn-small" disabled="@(Model.Roots.All(r => !r.IsEnabled))">@Ui.Icon("refresh-cw", 16) Lancer un scan</button></form>
+            }
+        </div>
+        <div class="card-body stack">
+            @if (Model.Scan is { } j)
+            {
+                <dl class="kv">
+                    <dt>Lancé</dt><dd>le @Ui.Local(j.StartedUtc) par @j.StartedBy@(j.Analyze ? "" : ", sans analyse (FFmpeg introuvable)")</dd>
+                    <dt>Racines</dt><dd>@j.RootsDone / @j.RootsTotal@if (j.CurrentRoot is { } cr) { <span class="mono muted"> @cr</span> }</dd>
+                    <dt>Fichiers</dt><dd>@Ui.Number(j.Seen) vus, @Ui.Number(j.Added) ajoutés, @Ui.Number(j.Updated) mis à jour, @Ui.Number(j.Duplicates) doublons, @Ui.Number(j.Errors) erreurs</dd>
+                    @if (j.CurrentFile is { } cf) { <dt>En cours</dt><dd class="mono small">@cf</dd> }
+                    @if (j.FinishedUtc is { } f) { <dt>Fin</dt><dd>@Ui.Local(f)</dd> }
+                    @if (j.Error is { } e) { <dt>Erreur</dt><dd class="secondary">@e</dd> }
+                </dl>
+                @if (j.Running && Model.Following)
+                {
+                    <div class="form-actions">
+                        <span class="hint">Suivi en direct : la page se recharge toutes les 5 secondes. Les réglages sont masqués pour qu'aucune saisie ne soit perdue ; ils reviennent à la fin du scan.</span>
+                        <a class="btn btn-small" href="/admin/mediatheque?station=@Uri.EscapeDataString(st.Code)">Retour aux réglages</a>
+                    </div>
+                }
+                else if (j.Running)
+                {
+                    <div class="form-actions">
+                        <span class="hint">Scan en cours. Cette page ne se recharge pas seule, pour ne pas effacer une saisie.</span>
+                        <a class="btn btn-small" href="/admin/mediatheque?station=@Uri.EscapeDataString(st.Code)">@Ui.Icon("refresh-cw", 14) Actualiser</a>
+                        <a class="btn btn-small" href="@Model.FollowLink">Suivre le scan</a>
+                    </div>
+                }
+            }
+            else
+            {
+                <p class="muted">Le scan parcourt les racines actives ci-dessous@(Model.CanAnalyze ? " et analyse chaque nouveau fichier (sonie, marqueurs, forme d'onde)" : " (sans analyse : FFmpeg introuvable sur ce serveur)").</p>
+            }
+        </div>
+        @if (Model.Runs.Count > 0)
+        {
+            <div class="card-sub"><div class="section-title"><h3>Derniers passages</h3></div></div>
+            <div class="table-wrap">
+                <table class="table table-stack">
+                    <thead><tr><th>Début</th><th>Fin</th><th>Racine</th><th class="right">Vus</th><th class="right">Ajoutés</th><th class="right">Mis à jour</th><th class="right">Manquants</th><th class="right">Erreurs</th></tr></thead>
+                    <tbody>
+                    @foreach (var r in Model.Runs)
+                    {
+                        <tr>
+                            <td class="mono" data-label="Début">@Ui.Local(r.StartedAtUtc, seconds: false)</td>
+                            <td class="mono" data-label="Fin">@(r.FinishedAtUtc is { } fin ? Ui.Local(fin, seconds: false) : "en cours")</td>
+                            <td class="mono small" data-label="Racine"><span class="path">@Model.RootLabel(r.ScanRootId)</span></td>
+                            <td class="right" data-label="Vus">@Ui.Number(r.FilesSeen)</td>
+                            <td class="right" data-label="Ajoutés">@Ui.Number(r.Added)</td>
+                            <td class="right" data-label="Mis à jour">@Ui.Number(r.Updated)</td>
+                            <td class="right" data-label="Manquants">@Ui.Number(r.Missing)</td>
+                            <td class="right" data-label="Erreurs"><span>@(r.Errors > 0 ? Ui.Pill(r.Errors.ToString(), "error") : Ui.Pill("0", "neutral"))</span></td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+
+    @if (!Model.Following)
+    {
+        @if (Model.Can(Perm.MediathequeSources, st.Code))
+        {
+        <section class="card">
+            <div class="card-head"><h2>Racines de scan</h2><span class="card-note">@(Model.MediaRoot is null ? "RADIO_MEDIA_ROOT non défini" : "sous " + Model.MediaRoot)</span></div>
+            @if (Model.Roots.Count == 0)
+            {
+                <div class="empty"><p class="empty-title">Aucune racine : le scan n'a rien à parcourir.</p><p>Ajoutez le dossier de la musique, des jingles…</p></div>
+            }
+            else
+            {
+                <div class="table-wrap">
+                    <table class="table table-stack">
+                        <thead><tr><th>Dossier</th><th>Nature</th><th>Catégorie</th><th>Sous-dossiers</th><th>État</th><th>Dernier scan</th><th class="actions"><span class="sr-only">Actions</span></th></tr></thead>
+                        <tbody>
+                        @foreach (var r in Model.Roots)
+                        {
+                            <tr class="@(r.IsEnabled ? "" : "is-off")">
+                                <td class="mono is-title"><span class="path">@r.Path</span></td>
+                                <td data-label="Nature">@Ui.KindLabel(r.DefaultKind)</td>
+                                <td data-label="Catégorie">@(r.DefaultCategoryCode ?? "—")</td>
+                                <td data-label="Sous-dossiers">@(r.Recursive ? "oui" : "non")</td>
+                                <td data-label="État"><span>@Ui.Enabled(r.IsEnabled)</span></td>
+                                <td class="mono" data-label="Dernier scan">@Ui.Local(r.LastScanAtUtc, seconds: false)</td>
+                                <td class="actions">
+                                    <form method="post" asp-page-handler="ToggleRoot" asp-route-station="@st.Code" class="inline-form">
+                                        <input type="hidden" name="RootId" value="@r.Id"><input type="hidden" name="Enable" value="@(r.IsEnabled ? "false" : "true")">
+                                        <button type="submit" class="btn btn-small @(r.IsEnabled ? "btn-ghost" : "")">@(r.IsEnabled ? "Désactiver" : "Activer")</button>
+                                    </form>
+                                    <details class="confirm">
+                                        <summary class="btn btn-small btn-danger">Retirer</summary>
+                                        <div class="confirm-box">
+                                            <span class="small">Retirée de la liste ; les éléments déjà indexés restent.</span>
+                                            <form method="post" asp-page-handler="RemoveRoot" asp-route-station="@st.Code" class="inline-form">
+                                                <input type="hidden" name="RootId" value="@r.Id">
+                                                <button type="submit" class="btn btn-small btn-danger">Confirmer le retrait</button>
+                                            </form>
+                                        </div>
+                                    </details>
+                                </td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            <div class="card-foot">
+                @if (Model.MediaRoot is null)
+                {
+                    <p class="muted">Sur ce serveur, RADIO_MEDIA_ROOT n'est pas défini : une racine s'ajoute en ligne de commande (<span class="mono">radio-server root add @st.Code /chemin</span>). Le chart Helm et Docker Compose le posent sur le point de montage de la médiathèque.</p>
+                }
+                else
+                {
+                    <details class="more add-form" open="@(Model.Roots.Count == 0 || Model.RootPath is not null)">
+                        <summary>Ajouter une racine</summary>
+                        <form method="post" asp-page-handler="AddRoot" asp-route-station="@st.Code" class="form">
+                            <div class="form-grid">
+                                <div class="field">
+                                    <label for="rp">Dossier</label>
+                                    <input id="rp" name="RootPath" type="text" value="@Model.RootPath" maxlength="1024" spellcheck="false" placeholder="musique (sous @Model.MediaRoot)" required>
+                                    <span class="hint">Relatif à @Model.MediaRoot, ou chemin complet dessous.</span>
+                                </div>
+                                <div class="field">
+                                    <label for="rk">Nature par défaut</label>
+                                    <select id="rk" name="RootKind">
+                                        @foreach (var k in MediathequeModel.Kinds)
+                                        {
+                                            <option value="@k" selected="@(k == Model.RootKind)">@Ui.KindLabel(k)</option>
+                                        }
+                                    </select>
+                                </div>
+                                <div class="field">
+                                    <label for="rc">Catégorie par défaut</label>
+                                    <select id="rc" name="RootCategory">
+                                        <option value="">(aucune)</option>
+                                        @foreach (var c in Model.Categories)
+                                        {
+                                            <option value="@c.Code" selected="@(c.Code == Model.RootCategory)">@c.Code — @c.Name</option>
+                                        }
+                                    </select>
+                                </div>
+                                <div class="field">
+                                    <span class="label">Sous-dossiers</span>
+                                    <label class="check"><input type="checkbox" name="RootRecursive" value="true" checked="@Model.RootRecursive"> <span>Parcourir les sous-dossiers</span></label>
+                                    <input type="hidden" name="RootRecursive" value="false">
+                                </div>
+                            </div>
+                            <div class="form-actions"><button type="submit" class="btn btn-primary">@Ui.Icon("plus", 16) Ajouter la racine</button></div>
+                        </form>
+                    </details>
+                }
+            </div>
+        </section>
+        }
+    
+        @if (Model.Can(Perm.MediathequeClasser, st.Code))
+        {
+        <section class="card">
+            <div class="card-head"><h2>Catégories</h2><span class="card-note">@Model.Categories.Count catégorie(s)</span></div>
+            @if (Model.EditCategory is { } ec)
+            {
+                <div class="card-body">
+                    <form method="post" asp-page-handler="UpdateCategory" asp-route-station="@st.Code" class="form">
+                        <input type="hidden" name="CategoryId" value="@ec.Id">
+                        <h3>Modifier <span class="mono">@ec.Code</span></h3>
+                        <div class="form-grid">
+                            <div class="field"><label for="ecn">Nom</label><input id="ecn" name="CategoryName" type="text" value="@ec.Name" maxlength="128" required></div>
+                            <div class="field">
+                                <label for="eck">Nature</label>
+                                <select id="eck" name="CategoryKind">
+                                    @foreach (var k in MediathequeModel.Kinds)
+                                    {
+                                        <option value="@k" selected="@(k == ec.Kind)">@Ui.KindLabel(k)</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="field"><label for="ecc">Couleur</label><input id="ecc" name="CategoryColor" type="text" value="@ec.Color" maxlength="7" pattern="#[0-9A-Fa-f]{6}" placeholder="#6C9CFF" spellcheck="false"></div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">Enregistrer</button>
+                            <a class="btn btn-ghost" href="/admin/mediatheque?station=@Uri.EscapeDataString(st.Code)">Annuler</a>
+                        </div>
+                    </form>
+                    @if (Model.BlockersOf(ec.Id) is { Count: > 0 } why)
+                    {
+                        <p class="hint">Suppression impossible pour l'instant :</p>
+                        <ul class="hint">
+                            @foreach (var w in why)
+                            {
+                                <li>@w</li>
+                            }
+                        </ul>
+                    }
+                </div>
+            }
+            @if (Model.Categories.Count > 0)
+            {
+                <div class="table-wrap">
+                    <table class="table table-stack">
+                        <thead><tr><th>Code</th><th>Nom</th><th>Nature</th><th class="right">Éléments</th><th class="actions"><span class="sr-only">Actions</span></th></tr></thead>
+                        <tbody>
+                        @foreach (var c in Model.Categories)
+                        {
+                            <tr>
+                                <td class="mono is-title">@Ui.Swatch(c.Color) @c.Code</td>
+                                <td data-label="Nom">@c.Name</td>
+                                <td data-label="Nature">@Ui.KindLabel(c.Kind)</td>
+                                <td class="right" data-label="Éléments">@Ui.Number(c.ItemCount)</td>
+                                <td class="actions">
+                                    <a class="btn btn-small" href="/admin/mediatheque?station=@Uri.EscapeDataString(st.Code)&categorie=@c.Id">Modifier</a>
+                                    @if (Model.BlockersOf(c.Id) is { Count: > 0 } why)
+                                    {
+                                        @* Grisé avec la raison (éléments rangés dedans, horloge, séquence, racine de scan) : le détail est aussi sous « Modifier ». *@
+                                        <button type="button" class="btn btn-small btn-danger" disabled title="@string.Join(" ", why)" aria-label="Supprimer @c.Code (impossible : @string.Join(" ", why))">Supprimer</button>
+                                    }
+                                    else
+                                    {
+                                        <details class="confirm">
+                                            <summary class="btn btn-small btn-danger">Supprimer</summary>
+                                            <div class="confirm-box">
+                                                <span class="small">Catégorie vide et inutilisée : elle disparaît, avec ses règles de séparation propres.</span>
+                                                <form method="post" asp-page-handler="DeleteCategory" asp-route-station="@st.Code" class="inline-form">
+                                                    <input type="hidden" name="CategoryId" value="@c.Id"><input type="hidden" name="ConfirmDelete" value="true">
+                                                    <button type="submit" class="btn btn-small btn-danger">Confirmer la suppression</button>
+                                                </form>
+                                            </div>
+                                        </details>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="empty"><p class="empty-title">Aucune catégorie.</p><p>La programmation et le classement de la médiathèque s'appuient sur elles : créez-en une ci-dessous.</p></div>
+            }
+            <div class="card-foot">
+                <details class="more add-form" open="@(Model.Categories.Count == 0 || Model.CategoryCode is not null)">
+                    <summary>Créer une catégorie</summary>
+                    <form method="post" asp-page-handler="CreateCategory" asp-route-station="@st.Code" class="form">
+                        <div class="form-grid">
+                            <div class="field"><label for="cc">Code</label><input id="cc" name="CategoryCode" type="text" value="@Model.CategoryCode" maxlength="32" spellcheck="false" placeholder="GOLD" required></div>
+                            <div class="field"><label for="cn">Nom</label><input id="cn" name="CategoryName" type="text" value="@Model.CategoryName" maxlength="128" placeholder="Classiques"></div>
+                            <div class="field">
+                                <label for="ck">Nature</label>
+                                <select id="ck" name="CategoryKind">
+                                    @foreach (var k in MediathequeModel.Kinds)
+                                    {
+                                        <option value="@k" selected="@(k == Model.CategoryKind)">@Ui.KindLabel(k)</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="field"><label for="ccol">Couleur</label><input id="ccol" name="CategoryColor" type="text" value="@Model.CategoryColor" maxlength="7" pattern="#[0-9A-Fa-f]{6}" placeholder="#6C9CFF" spellcheck="false"></div>
+                        </div>
+                        <div class="form-actions"><button type="submit" class="btn btn-primary">@Ui.Icon("plus", 16) Créer la catégorie</button></div>
+                    </form>
+                </details>
+            </div>
+        </section>
+        }
+    }
+}

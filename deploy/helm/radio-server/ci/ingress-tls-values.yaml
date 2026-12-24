@@ -1,0 +1,46 @@
+# ingress-nginx + cert-manager pour les postes, TLS propre au serveur sur un LoadBalancer de studios (secret kubernetes.io/tls), hôte
+# d'administration et interface Stereo Tool derrière l'authentification externe (auth-check) rendus pour vérification.
+image:
+  repository: ghcr.io/futurmedias-org/radio-server
+  tag: "0.6.0"
+imagePullSecrets:
+  - name: registre
+media:
+  type: existingClaim
+  existingClaim: radio-media
+  subPath: radio
+ingress:
+  enabled: true
+  className: nginx
+  host: radio.example.org
+  clusterIssuer: letsencrypt
+  annotations:
+    nginx.ingress.kubernetes.io/whitelist-source-range: 192.0.2.0/24
+api:
+  tls:
+    enabled: true
+    existingSecret: radio-studios-tls
+  trustedProxies:
+    - 10.244.0.0/16
+service:
+  type: LoadBalancer
+  externalTrafficPolicy: Local
+stereoTool:
+  enabled: true
+adminIngress:
+  enabled: true
+  host: admin.radio.example.org
+stereoToolIngress:
+  enabled: true
+networkPolicy:
+  ingressController:
+    podSelector:
+      matchLabels:
+        app.kubernetes.io/name: ingress-nginx
+  extraIngress:
+    - from:
+        - ipBlock:
+            cidr: 192.0.2.0/24
+      ports:
+        - port: https
+          protocol: TCP

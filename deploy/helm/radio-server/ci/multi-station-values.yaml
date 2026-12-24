@@ -1,0 +1,20 @@
+# Plusieurs stations dans un pod (ADR-0049) : toutes les stations actives, 5 au plus, Icecast maison avec l'ingress du flux
+# (expression régulière des points de montage, ingress-nginx), mediatheque par station sous /srv/audio.
+station:
+  mode: all
+  code: RADIO
+stations:
+  max: 5
+media:
+  type: hostPath
+  hostPath:
+    path: /srv/radio-media
+ingress:
+  enabled: true
+  host: radio.example.org
+  clusterIssuer: letsencrypt
+icecast:
+  enabled: true
+  ingress:
+    enabled: true
+    host: stream.example.org

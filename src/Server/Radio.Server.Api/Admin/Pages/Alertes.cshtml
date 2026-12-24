@@ -1,0 +1,90 @@
+@page "/admin/alertes"
+@model AlertesModel
+<p class="lede">Envoie les pannes et les événements d'antenne sur des salons Discord, par webhook. Chaque webhook choisit ses stations, ses événements et une gravité minimale : les pannes vers un salon technique, le reste ailleurs. L'adresse d'un webhook est un secret : elle n'est jamais réaffichée après enregistrement.</p>
+
+@if (Model.Hub is null)
+{
+    <div class="flash flash-info">@Ui.Icon("server", 18)<div>Ce processus n'envoie pas d'alertes (aucune antenne, ou lancé avec <code>--no-alerts</code>) : les webhooks se règlent ici, le serveur qui tient l'antenne les relit sous 30 s. « Envoyer un test » fonctionne quand même.</div></div>
+}
+
+<section class="card">
+    <div class="card-head">
+        <h2>Webhooks</h2>
+        <a class="btn btn-primary btn-small" href="/admin/alertes/webhook">@Ui.Icon("plus", 16) Ajouter un webhook</a>
+    </div>
+    @if (Model.Webhooks.Count == 0)
+    {
+        <div class="empty">
+            <p class="empty-title">Aucun webhook : aucune alerte n'est envoyée.</p>
+            <p>Dans Discord : paramètres du salon, Intégrations, Webhooks, puis copiez l'adresse ici.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="table table-stack">
+                <thead><tr><th>Nom</th><th>État</th><th>Stations</th><th>Événements</th><th>Gravité min.</th><th>Regroupement</th><th>Dernier envoi</th><th class="actions"><span class="sr-only">Actions</span></th></tr></thead>
+                <tbody>
+                @foreach (var w in Model.Webhooks)
+                {
+                    var status = Model.Hub?.StatusOf(w.Id);
+                    <tr class="@(w.IsEnabled ? "" : "is-off")">
+                        <td class="is-title">@w.Name<span class="sub mono">@w.MaskedUrl</span></td>
+                        <td data-label="État">
+                            <span>
+                                @if (!w.UrlValid) { @Ui.Pill("ADRESSE INVALIDE", "error") }
+                                else { @Ui.Enabled(w.IsEnabled, "ACTIF", "DÉSACTIVÉ") }
+                            </span>
+                        </td>
+                        <td data-label="Stations">@(w.Stations.Count == 0 ? "toutes" : string.Join(", ", w.Stations))</td>
+                        <td data-label="Événements">@w.Events.Count / @AlertEvents.All.Count</td>
+                        <td data-label="Gravité min.">@AlertEvents.SeverityLabel(w.MinSeverity)</td>
+                        <td data-label="Regroupement">@(w.GroupSeconds % 60 == 0 ? $"{w.GroupSeconds / 60} min" : $"{w.GroupSeconds} s")</td>
+                        <td data-label="Dernier envoi">
+                            @if (status is null) { <span class="muted">—</span> }
+                            else
+                            {
+                                <span>
+                                    <span class="mono">@Ui.Local(status.LastSuccessUtc, seconds: false)</span>
+                                    @if (status.LastFailure is { Length: > 0 } failure)
+                                    {
+                                        <span class="sub">Dernier échec @Ui.Local(status.LastFailureUtc, seconds: false) : @failure</span>
+                                    }
+                                </span>
+                            }
+                        </td>
+                        <td class="actions">
+                            <form method="post" asp-page-handler="Test" class="inline-form">
+                                <input type="hidden" name="Id" value="@w.Id">
+                                <button type="submit" class="btn btn-small">Envoyer un test</button>
+                            </form>
+                            <a class="btn btn-small" href="/admin/alertes/webhook?id=@w.Id">Modifier</a>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+<section class="card">
+    <div class="card-head"><h2>Événements</h2></div>
+    <div class="table-wrap">
+        <table class="table table-stack">
+            <thead><tr><th>Événement</th><th>Gravité</th><th>Quand</th><th>Fin annoncée</th></tr></thead>
+            <tbody>
+            @foreach (var e in AlertEvents.All)
+            {
+                <tr>
+                    <td class="is-title">@e.Label</td>
+                    <td data-label="Gravité"><span>@Ui.Pill(AlertEvents.SeverityLabel(e.Severity).ToUpperInvariant(), AlertesModel.SeverityTone(e.Severity))</span></td>
+                    <td class="secondary" data-label="Quand">@e.Help</td>
+                    <td class="secondary" data-label="Fin annoncée">@(e.RecoveryTitle ?? "—")</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+    <div class="card-foot"><span class="hint">Un même problème ne donne pas de rafale : la première annonce part tout de suite (après une courte confirmation pour les coupures brèves), la suite est regroupée par station et par événement, et un message annonce la fin avec la durée. Une panne de Discord ne touche jamais l'antenne : les envois sont faits à part, en quelques essais.</span></div>
+</section>

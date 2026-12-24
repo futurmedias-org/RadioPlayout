@@ -1,0 +1,257 @@
+@page "/admin"
+@model IndexModel
+@{
+    var views = Model.StationViews;
+    var selected = Model.Selected;
+    string statusClass = Model.WorstAttention switch { StationAttention.Critical => "sev-critical", StationAttention.Warning => "sev-warning", _ => "" };
+}
+<div class="status @statusClass">
+    <h1>@Ui.Icon(Model.WorstAttention == StationAttention.None ? "circle-check" : "triangle-alert", 28)<span>@Model.Heading</span></h1>
+    <p>@(Model.StateSummary.Length > 0 ? Model.StateSummary + ". " : "")Lu à <span class="mono">@Ui.Local(Model.ReadAtUtc)[11..]</span>, rafraîchi toutes les 30 secondes.</p>
+</div>
+
+@if (views.Count == 0)
+{
+    <section class="card"><div class="empty"><p class="empty-title">Votre compte ne donne accès à aucune station.</p><p>Demandez à la personne qui gère les comptes de vous en autoriser une.</p></div></section>
+}
+
+@if (views.Count > 1)
+{
+    <section class="card" aria-label="Tableau d'antenne">
+        <div class="table-wrap">
+            <table class="table table-stack board">
+                <thead><tr><th>Station</th><th>État</th><th class="now-cell">À l'antenne</th><th class="right">Reste</th><th>À regarder</th></tr></thead>
+                <tbody>
+                @foreach (var v in views)
+                {
+                    bool isSelected = v.Info.Id == selected?.Info.Id;
+                    var problems = v.Signal.ProblemLines().ToList();
+                    <tr class="@v.Signal.AttentionClass" aria-current="@(isSelected ? "true" : null)">
+                        <td class="is-title">
+                            <a class="station-link" href="/admin?station=@Uri.EscapeDataString(v.Info.Code)#fiche">@v.Info.Name</a>
+                            <span class="code">@v.Info.Code</span>
+                        </td>
+                        <td class="state-cell" data-label="État">
+                            <span class="row">
+                                @Ui.Pill(v.Signal.Label, v.Signal.Tone)
+                                @if (v.State is { } st)
+                                {
+                                    @Ui.Mode(st.Mode)
+                                    if (st.IsPaused)
+                                    {
+                                        @Ui.Pill("EN PAUSE", "warning")
+                                    }
+                                }
+                            </span>
+                        </td>
+                        <td class="now-cell @(v.Hosted ? "" : "is-blank")" data-label="À l'antenne">
+                            @if (v.Current is { } cur)
+                            {
+                                <span class="now-line">@IndexModel.NowLabel(cur)</span>
+                            }
+                            else if (v.Hosted)
+                            {
+                                <span class="muted">Rien à l'antenne</span>
+                            }
+                            else
+                            {
+                                <span class="muted">—</span>
+                            }
+                        </td>
+                        <td class="time-cell right" data-label="Reste">@(v.Current is not null && v.State is { } now ? Ui.Clock(now.CurrentRemainingMs) : "")</td>
+                        <td class="look-cell" data-label="À regarder">
+                            @if (problems.Count > 0)
+                            {
+                                @foreach (var p in problems.Take(2))
+                                {
+                                    <div class="problem-line @(p.Critical ? "is-critical" : "is-warning")">@Ui.Icon("triangle-alert", 14)<span>@(p.Name.Length > 0 ? p.Name + " : " : "")@p.Message</span></div>
+                                }
+                                @if (problems.Count > 2)
+                                {
+                                    <div class="quiet">et @(problems.Count - 2) autre(s) dans sa fiche</div>
+                                }
+                            }
+                            else if (v.Incidents.Count > 0)
+                            {
+                                <span class="quiet">@v.Incidents.Count alerte(s) en 48 h</span>
+                            }
+                            else
+                            {
+                                <span class="quiet">Rien à signaler</span>
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}
+
+@if (selected is { } s)
+{
+    <section class="card station-card" id="fiche" aria-label="Fiche de @s.Info.Name">
+        <div class="card-head sheet-head">
+            <h2>@s.Info.Name <span class="code">@s.Info.Code</span></h2>
+            <div class="sheet-pills">
+                @Ui.Pill(s.Signal.Label, s.Signal.Tone)
+                @if (s.State is { } st0)
+                {
+                    @Ui.Mode(st0.Mode)
+                    if (st0.IsPaused)
+                    {
+                        @Ui.Pill("EN PAUSE", "warning")
+                    }
+                }
+                @if (s.Health is { } h0)
+                {
+                    <span class="row"><span class="muted small">Santé</span>@Ui.Health(h0.Status)</span>
+                }
+            </div>
+        </div>
+        <div class="card-body stack">
+            @if (s.Signal.Secours is { Problem: { } secoursProblem })
+            {
+                <div class="flash flash-warning" role="status">
+                    @Ui.Icon("triangle-alert", 18)
+                    <div><strong>Secours inactif.</strong> @secoursProblem Si le serveur s'arrête, les auditeurs n'entendront rien.@if (Model.Can(Perm.DiffusionSorties, s.Info.Code)) { <text> </text><a href="/admin/diffusion?station=@Uri.EscapeDataString(s.Info.Code)">Voir les sorties</a> }</div>
+                </div>
+            }
+            <div class="grid grid-2">
+                <div class="stack">
+                    @if (s.Hosted && s.State is { } state)
+                    {
+                        <div class="now">
+                            <div class="now-label">À l'antenne</div>
+                            @if (s.Current is { } cur)
+                            {
+                                <div class="now-title">@IndexModel.NowLabel(cur)</div>
+                                <div class="now-clock"><b>@Ui.Clock(state.CurrentRemainingMs)</b><span>reste à cette lecture</span></div>
+                                <div class="now-meta">Décalage <span class="mono">@(state.OffsetMs < 0 ? "−" : "+")@Ui.Clock(Math.Abs(state.OffsetMs))</span></div>
+                            }
+                            else
+                            {
+                                <div class="now-title muted">Rien à l'antenne</div>
+                            }
+                            @if (state.Lock.HolderKind == LockHolderKind.Client)
+                            {
+                                <div class="now-meta">Antenne tenue par le poste « @state.Lock.HolderName »</div>
+                            }
+                        </div>
+                        @if (state.Conflicts.Count > 0)
+                        {
+                            <div class="flash flash-warning">@Ui.Icon("triangle-alert", 18)<div>@string.Join(" · ", state.Conflicts.Take(3))</div></div>
+                        }
+                        <div>
+                            <div class="section-title"><h3>Santé</h3></div>
+                            @if (s.Health is { } health && health.Checks.Count > 0)
+                            {
+                                <ul class="checks-list">
+                                    @foreach (var c in health.Checks)
+                                    {
+                                        <li><span class="name">@StationSignal.CheckLabel(c.Name)</span><span>@Ui.Health(c.Status)</span><span class="msg">@c.Message</span></li>
+                                    }
+                                    @if (s.Signal.Secours is { } secours)
+                                    {
+                                        <li><span class="name">@StationSignal.SecoursLabel</span><span>@(secours.CanTakeOver ? Ui.Pill("PRÊT", "ok") : Ui.Pill("INACTIF", "warning"))</span><span class="msg">@(secours.CanTakeOver ? $"source : « {secours.FeedName} » vers {secours.Mount}" : "sans source")</span></li>
+                                    }
+                                </ul>
+                            }
+                            else
+                            {
+                                <p class="muted">Aucun contrôle de santé enregistré par ce processus.</p>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        @if (s.Signal.Attention != StationAttention.None && s.Signal.Hosting.Reason is { Length: > 0 } reason)
+                        {
+                            <div class="flash flash-@(s.Signal.Attention == StationAttention.Critical ? "error" : "warning")" role="status">@Ui.Icon("triangle-alert", 18)<div>@reason</div></div>
+                        }
+                        <dl class="kv">
+                            <dt>Fuseau</dt><dd>@s.Info.TimeZone</dd>
+                            <dt>Médiathèque</dt><dd>@Ui.Number(s.Info.MediaCount) élément(s)</dd>
+                        </dl>
+                        @if (Model.MultiStation)
+                        {
+                            <p class="muted">Son antenne ne tourne pas sur ce serveur pour l'instant@(Model.Can(Perm.StationsVoir, s.Info.Code) ? " : état et raison sur la page " : ".")@if (Model.Can(Perm.StationsVoir, s.Info.Code)) { <a href="/admin/stations">Stations</a> }@(Model.Can(Perm.StationsVoir, s.Info.Code) ? "." : "")</p>
+                        }
+                        else
+                        {
+                            <p class="muted">Son état d'antenne et sa santé se lisent sur le serveur qui la tient (un processus radio-server par station).</p>
+                        }
+                    }
+                </div>
+                <div class="stack">
+                    @if (s.Hosted)
+                    {
+                        <div>
+                            <div class="section-title"><h3>Sorties</h3>@if (Model.Can(Perm.DiffusionSorties, s.Info.Code)) { <a class="small" href="/admin/diffusion?station=@Uri.EscapeDataString(s.Info.Code)">Gérer</a> }</div>
+                            @if (s.Outputs.Count == 0)
+                            {
+                                <p class="muted">Aucune sortie active.</p>
+                            }
+                            else
+                            {
+                                <ul class="checks-list">
+                                    @foreach (var o in s.Outputs)
+                                    {
+                                        <li><span class="name">@o.Name</span><span>@Ui.Encoder(o)</span><span class="msg">@o.Target · @o.Format@(o.CurrentKbps is { } kbps ? $" · {kbps:0} kb/s" : "")@(o.LastError is { } e && o.State != EncoderState.Streaming ? " · " + e : "")</span></li>
+                                    }
+                                </ul>
+                            }
+                        </div>
+                        <div>
+                            <div class="section-title"><h3>Logger de piges</h3></div>
+                            @if (s.Logger is { } lg)
+                            {
+                                <p>@(lg.IsRecording ? Ui.Pill("ENREGISTRE", "ok") : Ui.Pill("ARRÊTÉ", "error")) <span class="secondary small">@Ui.Bytes(lg.FreeDiskBytes) libres · @lg.FilesKept fichier(s)@(lg.LastError is { } le ? " · " + le : "")</span></p>
+                            }
+                            else
+                            {
+                                <p class="muted">Logger désactivé sur ce serveur.</p>
+                            }
+                        </div>
+                        <div>
+                            <div class="section-title"><h3>Stereo Tool</h3>@if (Model.Can(Perm.TraitementRegler, s.Info.Code) || Model.Can(Perm.TraitementBypass, s.Info.Code) || Model.Can(Perm.TraitementLicence, s.Info.Code)) { <a class="small" href="/admin/stereotool?station=@Uri.EscapeDataString(s.Info.Code)">Gérer</a> }</div>
+                            @if (s.StereoTool is { } stt)
+                            {
+                                <p>@Ui.Processing(stt.State, stt.StateLabel) <span class="secondary small">@stt.Detail</span></p>
+                            }
+                            else
+                            {
+                                <p class="muted">Traitement intégré indisponible (serveur lancé sans encodeurs).</p>
+                            }
+                        </div>
+                    }
+                    <div>
+                        <div class="section-title"><h3>Alertes récentes</h3><span class="caption muted">48 dernières heures</span></div>
+                        @if (s.Incidents.Count == 0)
+                        {
+                            <p class="muted">Aucune alerte.</p>
+                        }
+                        else
+                        {
+                            <ul class="incidents">
+                                @foreach (var i in s.Incidents)
+                                {
+                                    <li><time>@Ui.InZone(i.AtUtc, s.Info.TimeZone)</time><span>@Ui.Pill(i.Kind.ToUpperInvariant(), IndexModel.KindTone(i.Kind))</span><span>@i.Message</span></li>
+                                }
+                            </ul>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+}
+
+<section class="card" aria-label="Serveur">
+    <dl class="facts server-facts">
+        <div><dt>Version du serveur</dt><dd class="mono">@Model.ServerVersion</dd></div>
+        <div><dt>Contrat d'API</dt><dd class="mono">@ContractVersion.Full</dd></div>
+        <div><dt>En marche depuis</dt><dd>@Ui.Duration(DateTime.UtcNow - Model.StartedUtc) <span class="note">démarré le @Ui.Local(Model.StartedUtc, seconds: false)</span></dd></div>
+        <div><dt>@(Model.MultiStation ? "Stations à l'antenne" : "Station tenue")</dt><dd>@(Model.HostedCode ?? "aucune") <span class="note">@Model.StationsNote</span></dd></div>
+    </dl>
+</section>

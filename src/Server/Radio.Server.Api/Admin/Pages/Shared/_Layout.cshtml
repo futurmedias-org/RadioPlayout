@@ -1,0 +1,149 @@
+@{
+    var pm = ViewContext.ViewData.Model as AdminPageModel;
+    var station = pm as StationPageModel;
+    string title = pm?.Title ?? "Administration";
+    string nav = pm?.Nav ?? "";
+    string? Current(string key) => key == nav ? "page" : null;
+    string Station(string path) => pm is null ? path : pm.NavHref(path);
+    var signals = pm is null ? Array.Empty<StationSignal>() : await pm.StationSignalsAsync();
+    string? currentCode = pm?.CurrentStationCode;
+    var currentSignal = station is not null ? await station.CurrentSignalAsync() : null;
+}
+<!doctype html>
+<html lang="fr"@Html.Raw(AdminTheme.HtmlAttribute(Context))>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="color-scheme" content="@(AdminTheme.Of(Context) ?? "light dark")">
+    <meta name="theme-color" content="#14171B">
+    @if (pm?.RefreshSeconds is { } refresh)
+    {
+        <meta http-equiv="refresh" content="@refresh">
+    }
+    <title>@title · Administration · Radio Playout</title>
+    <link rel="stylesheet" href="@AdminAssets.Url("admin.css")">
+</head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+<header class="bridge">
+    @if (pm is not null)
+    {
+        <button type="button" class="icon-btn bridge-menu" popovertarget="nav" aria-label="Ouvrir le menu">@Ui.Icon("menu", 20)</button>
+    }
+    <a class="brand" href="/admin"><span class="brand-mark">@Ui.Icon("radio-tower", 20)</span><span>Radio Playout</span></a>
+    @if (signals.Count > 0)
+    {
+        <nav class="presets" aria-label="Stations">
+            @foreach (var s in signals)
+            {
+                bool lit = string.Equals(s.Station.Code, currentCode, StringComparison.OrdinalIgnoreCase);
+                <a class="preset @s.AttentionClass" href="@pm!.StationLink(s.Station.Code)" aria-current="@(lit ? "true" : null)" title="@s.Station.Name : @s.Label@(s.Problems > 0 ? $", {s.Problems} à regarder" : "")">
+                    <span class="lamp lamp-@s.Tone"></span>
+                    <span class="preset-code">@s.Station.Code</span>
+                    <span class="preset-state">@s.ShortLabel@if (s.Problems > 0)
+                    {
+                        <span class="preset-alert">@Ui.Icon("triangle-alert", 12)</span><span class="sr-only">, @s.Problems à regarder</span>
+                    }</span>
+                </a>
+            }
+        </nav>
+    }
+    @if (pm is not null)
+    {
+        <div class="bridge-tools">
+            <partial name="_ThemeSwitch" />
+            <a class="who" href="/admin/mon-compte"><strong>@pm.DisplayName</strong>@if (pm.AccountBadge.Length > 0) { <span class="who-role">@pm.AccountBadge</span> }</a>
+            <form method="post" action="/admin/logout" class="inline-form" asp-antiforgery="true">
+                <button type="submit" class="icon-btn" title="Se déconnecter" aria-label="Se déconnecter">@Ui.Icon("log-out", 18)</button>
+            </form>
+        </div>
+    }
+</header>
+<div class="shell">
+    @if (pm is not null)
+    {
+        <nav id="nav" class="rail" popover aria-label="Navigation">
+            <button type="button" class="icon-btn rail-close" popovertarget="nav" popovertargetaction="hide" aria-label="Fermer le menu">@Ui.Icon("x", 20)</button>
+            <a href="@Station("/admin")" aria-current="@Current("dashboard")">@Ui.Icon("gauge") Tableau de bord</a>
+            @if (pm.Can(Perm.DiffusionSorties) || pm.Can(Perm.TraitementRegler) || pm.Can(Perm.TraitementBypass) || pm.Can(Perm.TraitementLicence) || pm.Can(Perm.PigesRegler))
+            {
+                <div class="nav-group">Antenne</div>
+                @if (pm.Can(Perm.DiffusionSorties)) { <a href="@Station("/admin/diffusion")" aria-current="@Current("diffusion")">@Ui.Icon("radio") Diffusion</a> }
+                @if (pm.Can(Perm.TraitementRegler) || pm.Can(Perm.TraitementBypass) || pm.Can(Perm.TraitementLicence)) { <a href="@Station("/admin/stereotool")" aria-current="@Current("stereotool")">@Ui.Icon("sliders") Stereo Tool</a> }
+                @if (pm.Can(Perm.PigesRegler)) { <a href="@Station("/admin/piges")" aria-current="@Current("piges")">@Ui.Icon("file-audio") Piges</a> }
+            }
+            @if (pm.Can(Perm.MediathequeSources) || pm.Can(Perm.MediathequeClasser) || pm.Can(Perm.VoixVoir))
+            {
+                <div class="nav-group">Programmation</div>
+                @if (pm.Can(Perm.MediathequeSources) || pm.Can(Perm.MediathequeClasser)) { <a href="@Station("/admin/mediatheque")" aria-current="@Current("mediatheque")">@Ui.Icon("library") Médiathèque</a> }
+                @if (pm.Can(Perm.VoixVoir)) { <a href="@Station("/admin/voicetracks")" aria-current="@Current("voicetracks")">@Ui.Icon("mic") Voice tracks</a> }
+            }
+            @if (pm.Can(Perm.StationsVoir) || pm.Can(Perm.ComptesVoir) || pm.Can(Perm.ServeurAlertes) || pm.Can(Perm.ServeurStockage) || pm.Can(Perm.ServeurPostes) || pm.Can(Perm.ServeurJournal))
+            {
+                <div class="nav-group">Tout le serveur</div>
+                @if (pm.Can(Perm.StationsVoir)) { <a href="/admin/stations" aria-current="@Current("stations")">@Ui.Icon("radio-tower") Stations</a> }
+                @if (pm.Can(Perm.ComptesVoir)) { <a href="/admin/comptes" aria-current="@Current("comptes")">@Ui.Icon("user-round") Comptes</a> }
+                @if (pm.Can(Perm.ServeurAlertes)) { <a href="/admin/alertes" aria-current="@Current("alertes")">@Ui.Icon("bell") Alertes</a> }
+                @if (pm.Can(Perm.ServeurStockage)) { <a href="/admin/piges/s3" aria-current="@Current("piges-s3")">@Ui.Icon("server") Stockage S3 des piges</a> }
+                @if (pm.Can(Perm.ServeurPostes)) { <a href="/admin/postes" aria-current="@Current("postes")">@Ui.Icon("monitor") Postes</a> }
+                @if (pm.Can(Perm.ServeurJournal)) { <a href="/admin/journal" aria-current="@Current("journal")">@Ui.Icon("history") Journal d'audit</a> }
+            }
+            @if (pm.Applications is { Count: > 0 } applications)
+            {
+                <div class="nav-group">Applications</div>
+                @foreach (var application in applications)
+                {
+                    <a href="@application.Url" target="_blank" rel="noopener noreferrer">@Ui.Icon("external-link") @application.Label</a>
+                }
+            }
+            <div class="nav-group">Moi</div>
+            <a href="/admin/mon-compte" aria-current="@Current("compte")">@Ui.Icon("key-round") Mon compte</a>
+            <a href="/admin/telecharger" aria-current="@Current("telecharger")">@Ui.Icon("download") Télécharger le poste</a>
+            <div class="rail-foot">
+                <div>Serveur <span class="mono">@pm.ServerVersion</span>, contrat <span class="mono">@ContractVersion.Full</span></div>
+                <div>Heures affichées : heure du serveur</div>
+            </div>
+        </nav>
+    }
+    <div class="main">
+        <main class="content" id="contenu">
+            @if (pm?.Flash is { Length: > 0 } flash)
+            {
+                string kind = pm.FlashKind ?? "ok";
+                <div class="flash flash-@kind" role="@(kind == "error" ? "alert" : "status")">
+                    @Ui.Icon(kind == "ok" ? "circle-check" : "triangle-alert", 18)
+                    <div>@flash</div>
+                </div>
+            }
+            @if (pm?.Error is { Length: > 0 } error)
+            {
+                <div class="flash flash-error" role="alert">@Ui.Icon("triangle-alert", 18)<div>@error</div></div>
+            }
+            @if (pm is { Heading: null })
+            {
+                <div class="page-head">
+                    @if (pm.BackLink is { } back)
+                    {
+                        <a class="crumb" href="@back.Url">@Ui.Icon("arrow-left", 16) @back.Label</a>
+                    }
+                    <h1>@title</h1>
+                    @if (currentSignal is { } cs)
+                    {
+                        <div class="page-station">
+                            <span><strong>@cs.Station.Name</strong> <span class="code">@cs.Station.Code</span></span>
+                            @Ui.Pill(cs.Label, cs.Tone)
+                            @if (cs.Hosted)
+                            {
+                                @Ui.Pill("TENUE ICI", "cue")
+                            }
+                        </div>
+                    }
+                </div>
+            }
+            @RenderBody()
+        </main>
+    </div>
+</div>
+</body>
+</html>

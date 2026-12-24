@@ -1,0 +1,81 @@
+<!--
+  « Déplacer vers… » (F6, clic droit) : toutes les categories et tous les dossiers, vides compris, dans l'ordre de l'arbre, avec un filtre. La phrase du bas dit
+  ce que le geste fera avant que rien ne parte. Clavier dans MediaLibraryScreenViewModel.HandleKey : la frappe reste au filtre, ↑ ↓ choisissent, Entrée valide.
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:lib="using:Radio.Client.Presentation.Library"
+             xmlns:c="using:Radio.Client.Desktop.Controls"
+             x:Class="Radio.Client.Desktop.Views.Library.MoveTargetPickerView"
+             x:DataType="lib:MoveTargetPickerViewModel">
+  <Border Classes="panel" Width="560" MaxHeight="660" Name="Card" BoxShadow="{StaticResource Shadow.Popup}">
+    <Grid RowDefinitions="Auto,Auto,*,Auto,Auto">
+      <TextBlock Classes="title" Text="{Binding Title}" Margin="18,16,18,10" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}" />
+
+      <Border Grid.Row="1" Classes="pickerfilter" Margin="16,0,16,8">
+        <Grid ColumnDefinitions="Auto,*">
+          <c:Icon Key="Icon.search" Width="14" Height="14" Foreground="{StaticResource Brush.Text.Secondary}" VerticalAlignment="Center" Margin="10,0,8,0" />
+          <TextBox Grid.Column="1" Classes="search" Name="FilterBox" Text="{Binding Filter}" Watermark="Filtrer : « bruit foule » trouve Bruitages › Foule" FontSize="{StaticResource FontSize.Body}" VerticalContentAlignment="Center" MinHeight="30" Padding="0,4" />
+        </Grid>
+      </Border>
+
+      <Panel Grid.Row="2" MinHeight="200">
+        <ListBox Classes="dense picker" Name="List" ItemsSource="{Binding Targets}" SelectedItem="{Binding Selected}" ScrollViewer.HorizontalScrollBarVisibility="Disabled" Margin="8,0">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="lib:MoveTargetRow">
+              <Grid ColumnDefinitions="Auto,*,Auto,Auto" Height="28" Margin="{Binding Indent, Converter={x:Static c:DesignConverters.IndentMargin}}" ToolTip.Tip="{Binding Hint}" Background="Transparent">
+                <Panel Width="16" Margin="4,0,6,0" VerticalAlignment="Center">
+                  <Border Width="8" Height="8" CornerRadius="4" IsVisible="{Binding IsCategory}" Background="{Binding Color, Converter={x:Static c:DesignConverters.HexBrush}}" />
+                  <c:Icon Key="Icon.folder" Width="13" Height="13" IsVisible="{Binding IsFolder}" Foreground="{StaticResource Brush.Text.Secondary}" />
+                </Panel>
+                <TextBlock Grid.Column="1" Text="{Binding Label}" VerticalAlignment="Center" Classes.muted="{Binding IsEmpty}" TextTrimming="CharacterEllipsis" />
+                <c:Pill Grid.Column="2" Tone="neutral" Text="ICI" IsVisible="{Binding IsCurrent}" Margin="6,0,0,0" ToolTip.Tip="La sélection y est déjà" />
+                <TextBlock Grid.Column="3" Classes="time muted" Text="{Binding CountText}" FontSize="11" VerticalAlignment="Center" Margin="8,0,10,0" />
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <TextBlock Classes="small" Text="{Binding NoMatchText}" IsVisible="{Binding HasNoMatch}" TextWrapping="Wrap" TextTrimming="None" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="24" />
+      </Panel>
+
+      <Border Grid.Row="3" Classes="divider" VerticalAlignment="Top" />
+      <StackPanel Grid.Row="3" Spacing="3" Margin="18,10,18,10">
+        <TextBlock Classes="small" Text="{Binding Preview}" TextWrapping="Wrap" TextTrimming="None" Name="PreviewText" MinHeight="32" />
+        <TextBlock Classes="caption" Text="{Binding FileNote}" TextWrapping="Wrap" TextTrimming="None" />
+      </StackPanel>
+
+      <Grid Grid.Row="4" ColumnDefinitions="Auto,*,Auto,Auto" Margin="16,0,16,14">
+        <Button Classes="ghost" Name="NewFolderButton" ToolTip.Tip="Créer un dossier et le choisir ici" IsVisible="{Binding ShowsNewFolder}">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <c:Icon Key="Icon.folder-plus" Width="14" Height="14" VerticalAlignment="Center" />
+            <TextBlock Text="Nouveau dossier…" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+        <Button Grid.Column="2" Command="{Binding CancelCommand}" Margin="0,0,8,0" ToolTip.Tip="{c:Key 'Fermer sans rien déplacer (Échap)'}" Content="Annuler" />
+        <Button Grid.Column="3" Classes="primary" Name="ConfirmButton" Command="{Binding ConfirmCommand}" ToolTip.Tip="{c:Key 'Déplacer vers la destination choisie (Entrée)'}" ToolTip.ShowOnDisabled="True">
+          <StackPanel Orientation="Horizontal" Spacing="7">
+            <TextBlock Text="{Binding ConfirmLabel}" VerticalAlignment="Center" />
+            <TextBlock Classes="kbd" Text="{c:Key Entrée}" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+      </Grid>
+    </Grid>
+  </Border>
+
+  <UserControl.Styles>
+    <Style Selector="Border.pickerfilter">
+      <Setter Property="Background" Value="{StaticResource Brush.Layer2}" />
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Hairline.Strong}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="{StaticResource Radius.Sm}" />
+      <Setter Property="Height" Value="36" />
+    </Style>
+    <Style Selector="Border.pickerfilter:focus-within">
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Cue}" />
+    </Style>
+    <Style Selector="ListBox.picker > ListBoxItem">
+      <Setter Property="CornerRadius" Value="{StaticResource Radius.Sm}" />
+      <Setter Property="Padding" Value="4,0" />
+    </Style>
+  </UserControl.Styles>
+</UserControl>

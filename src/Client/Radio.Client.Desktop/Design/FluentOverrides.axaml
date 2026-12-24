@@ -1,0 +1,87 @@
+<!--
+  Les controles standard (champs, listes, barres de defilement, interrupteurs, infobulles) gardent les gabarits du theme Fluent d'Avalonia ;
+  leurs couleurs et rayons sont remplaces ici par les jetons « Studio sombre pro ». Une cle Fluent nouvelle dans une version d'Avalonia se
+  remappe ici, jamais dans un ecran.
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <ResourceDictionary.MergedDictionaries>
+    <ResourceInclude Source="/Design/Tokens.axaml" />
+  </ResourceDictionary.MergedDictionaries>
+
+  <!-- accent : le bleu de la pre-ecoute (CUE) sert d'accent d'interaction des controles standard -->
+  <Color x:Key="SystemAccentColor">#FF4D9BFF</Color>
+  <Color x:Key="SystemAccentColorDark1">#FF3A86EC</Color>
+  <Color x:Key="SystemAccentColorDark2">#FF2C72D6</Color>
+  <Color x:Key="SystemAccentColorDark3">#FF2468D1</Color>
+  <Color x:Key="SystemAccentColorLight1">#FF6CAEFF</Color>
+  <Color x:Key="SystemAccentColorLight2">#FF8DC0FF</Color>
+  <Color x:Key="SystemAccentColorLight3">#FFB0D3FF</Color>
+
+  <CornerRadius x:Key="ControlCornerRadius">6</CornerRadius>
+  <CornerRadius x:Key="OverlayCornerRadius">10</CornerRadius>
+
+  <!-- champs de saisie -->
+  <StaticResource x:Key="TextControlBackground" ResourceKey="Brush.Layer3" />
+  <StaticResource x:Key="TextControlBackgroundPointerOver" ResourceKey="Brush.Layer4" />
+  <StaticResource x:Key="TextControlBackgroundFocused" ResourceKey="Brush.Layer2" />
+  <StaticResource x:Key="TextControlBackgroundDisabled" ResourceKey="Brush.Layer2" />
+  <StaticResource x:Key="TextControlForeground" ResourceKey="Brush.Text.Primary" />
+  <StaticResource x:Key="TextControlForegroundPointerOver" ResourceKey="Brush.Text.Primary" />
+  <StaticResource x:Key="TextControlForegroundFocused" ResourceKey="Brush.Text.Primary" />
+  <StaticResource x:Key="TextControlForegroundDisabled" ResourceKey="Brush.Text.Disabled" />
+  <StaticResource x:Key="TextControlBorderBrush" ResourceKey="Brush.Hairline.Strong" />
+  <StaticResource x:Key="TextControlBorderBrushPointerOver" ResourceKey="Brush.Layer5" />
+  <StaticResource x:Key="TextControlBorderBrushFocused" ResourceKey="Brush.Focus" />
+  <StaticResource x:Key="TextControlBorderBrushDisabled" ResourceKey="Brush.Hairline" />
+  <StaticResource x:Key="TextControlPlaceholderForeground" ResourceKey="Brush.Text.Muted" />
+  <StaticResource x:Key="TextControlPlaceholderForegroundPointerOver" ResourceKey="Brush.Text.Muted" />
+  <StaticResource x:Key="TextControlPlaceholderForegroundFocused" ResourceKey="Brush.Text.Muted" />
+  <SolidColorBrush x:Key="TextControlSelectionHighlightColor" Color="#FF2468D1" />
+  <Thickness x:Key="TextControlBorderThemeThickness">1</Thickness>
+  <Thickness x:Key="TextControlBorderThemeThicknessFocused">1</Thickness>
+
+  <!-- listes -->
+  <SolidColorBrush x:Key="SystemControlHighlightListLowBrush" Color="#FF1A1F27" />
+  <SolidColorBrush x:Key="SystemControlHighlightListMediumBrush" Color="#FF20262F" />
+  <SolidColorBrush x:Key="SystemControlHighlightListAccentLowBrush" Color="#FF1C2838" />
+  <SolidColorBrush x:Key="SystemControlHighlightListAccentMediumBrush" Color="#FF213044" />
+  <SolidColorBrush x:Key="SystemControlHighlightListAccentHighBrush" Color="#FF26374E" />
+
+  <!-- barres de defilement : fines, discretes -->
+  <SolidColorBrush x:Key="ScrollBarThumbFill" Color="#FF3A424F" />
+  <SolidColorBrush x:Key="ScrollBarThumbFillPointerOver" Color="#FF4A5363" />
+  <SolidColorBrush x:Key="ScrollBarThumbFillPressed" Color="#FF5A6475" />
+  <SolidColorBrush x:Key="ScrollBarPanningThumbBackground" Color="#FF3A424F" />
+  <SolidColorBrush x:Key="ScrollBarTrackFill" Color="Transparent" />
+  <SolidColorBrush x:Key="ScrollBarTrackFillPointerOver" Color="#33000000" />
+
+  <!-- interrupteurs -->
+  <StaticResource x:Key="ToggleSwitchFillOn" ResourceKey="Brush.Cue.Fill" />
+  <StaticResource x:Key="ToggleSwitchFillOnPointerOver" ResourceKey="Brush.Cue" />
+  <StaticResource x:Key="ToggleSwitchFillOnPressed" ResourceKey="Brush.Cue.Fill" />
+  <StaticResource x:Key="ToggleSwitchFillOff" ResourceKey="Brush.Layer3" />
+  <StaticResource x:Key="ToggleSwitchFillOffPointerOver" ResourceKey="Brush.Layer4" />
+  <StaticResource x:Key="ToggleSwitchStrokeOff" ResourceKey="Brush.Hairline.Strong" />
+  <StaticResource x:Key="ToggleSwitchStrokeOffPointerOver" ResourceKey="Brush.Layer5" />
+  <StaticResource x:Key="ToggleSwitchKnobFillOff" ResourceKey="Brush.Text.Secondary" />
+  <StaticResource x:Key="ToggleSwitchKnobFillOffPointerOver" ResourceKey="Brush.Text.Primary" />
+  <SolidColorBrush x:Key="ToggleSwitchKnobFillOn" Color="#FFFFFFFF" />
+  <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPointerOver" Color="#FFFFFFFF" />
+  <StaticResource x:Key="ToggleSwitchContentForeground" ResourceKey="Brush.Text.Primary" />
+
+  <!-- infobulles -->
+  <StaticResource x:Key="ToolTipBackground" ResourceKey="Brush.Layer4" />
+  <StaticResource x:Key="ToolTipForeground" ResourceKey="Brush.Text.Primary" />
+  <StaticResource x:Key="ToolTipBorderBrush" ResourceKey="Brush.Hairline.Strong" />
+  <x:Double x:Key="ToolTipContentThemeFontSize">12</x:Double>
+
+  <!-- menus et listes deroulantes -->
+  <StaticResource x:Key="MenuFlyoutPresenterBackground" ResourceKey="Brush.Layer3" />
+  <StaticResource x:Key="MenuFlyoutPresenterBorderBrush" ResourceKey="Brush.Hairline.Strong" />
+  <StaticResource x:Key="ComboBoxDropDownBackground" ResourceKey="Brush.Layer3" />
+  <StaticResource x:Key="ComboBoxBackground" ResourceKey="Brush.Layer3" />
+  <StaticResource x:Key="ComboBoxBorderBrush" ResourceKey="Brush.Hairline.Strong" />
+
+  <!-- fond de fenetre -->
+  <StaticResource x:Key="SystemRegionBrush" ResourceKey="Brush.Bg" />
+</ResourceDictionary>

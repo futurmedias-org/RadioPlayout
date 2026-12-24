@@ -1,0 +1,61 @@
+@page "/admin/postes"
+@model PostesModel
+<p class="lede">Ce serveur propose à ses postes la version qui va avec lui : ils la téléchargent seuls et l'appliquent à leur sortie, jamais pendant l'antenne. L'installateur ne sert qu'à la première installation : tout compte le trouve sur <a href="/admin/telecharger">Télécharger le poste</a>, n'importe quel compte peut se connecter juste pour ça.</p>
+
+@if (!Model.HasFeed)
+{
+    <div class="flash flash-info">@Ui.Icon("server", 18)<div>Ce processus ne sert pas de flux de mise à jour.</div></div>
+}
+else
+{
+    <section class="card">
+        <div class="card-head">
+            <h2>Versions servies</h2>
+            @if (Model.Source is not null)
+            {
+                <form method="post" asp-page-handler="Check" class="inline-form">
+                    <button type="submit" class="btn btn-small">@Ui.Icon("refresh-cw", 16) Vérifier maintenant</button>
+                </form>
+            }
+        </div>
+        <div class="table-wrap">
+            <table class="table table-stack">
+                <thead><tr><th>Système</th><th>Version servie</th><th>Installateur</th><th>Reprise</th></tr></thead>
+                <tbody>
+                @foreach (var c in Model.Channels)
+                {
+                    <tr>
+                        <td class="is-title">@PostesModel.SystemLabel(c.Channel)<span class="sub">@PostesModel.SystemDetail(c.Channel)</span></td>
+                        <td data-label="Version servie">
+                            @if (c.ServedVersion is null) { @Ui.Pill("AUCUNE", "warning") }
+                            else { <span class="mono">@c.ServedVersion</span> }
+                        </td>
+                        <td data-label="Installateur">
+                            @if (c.SetupFile is null) { <span class="muted">—</span> }
+                            else { <a class="btn btn-small" href="/updates/@Uri.EscapeDataString(c.SetupFile)">@Ui.Icon("download", 16) Télécharger</a> }
+                        </td>
+                        <td data-label="Reprise">
+                            <span>
+                                @if (Model.Source is null) { <span class="muted">Déposé à la main</span> }
+                                else if (c.LastError is { Length: > 0 } error) { @Ui.Pill("EN ÉCHEC", "error")<span class="sub">@error</span> }
+                                else if (c.HeldBecause is { Length: > 0 } held) { @Ui.Pill($"{c.AvailableVersion} EN ATTENTE", "warning")<span class="sub">@held</span> }
+                                else if (c.LastCheckUtc is null) { <span class="muted">Pas encore vérifiée</span> }
+                                else if (c.AvailableVersion is null) { <span class="muted">Rien de publié pour ce système</span> }
+                                else { @Ui.Pill("À JOUR", "ok")<span class="sub">Vérifiée @Ui.Local(c.LastCheckUtc, seconds: false)</span> }
+                            </span>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+        @if (Model.Source is not null)
+        {
+            <p class="muted">Les versions sont reprises automatiquement. Une version construite pour un serveur plus récent attend le déploiement de ce serveur.</p>
+        }
+        else
+        {
+            <p class="muted">Aucune source réglée (<code>RADIO_UPDATES_SOURCE</code>) : les versions se déposent à la main dans le dossier du flux.</p>
+        }
+    </section>
+}

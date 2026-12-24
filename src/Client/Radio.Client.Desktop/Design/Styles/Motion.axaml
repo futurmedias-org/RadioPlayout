@@ -1,0 +1,29 @@
+<!--
+  Mouvement : 120 a 180 ms, jamais sur le chemin d'antenne (depart, fondu, stop, compteurs ne s'animent pas). Ce fichier n'est charge que si
+  le poste accepte les animations (Controls/Motion.Reduced faux, voir App.axaml.cs) : sans lui, tout change instantanement.
+-->
+<Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="Radio.Client.Desktop.Design.MotionStyles">
+  <Style Selector="Button /template/ ContentPresenter#PART_ContentPresenter, ToggleButton /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="{StaticResource Motion.Fast}" />
+        <BrushTransition Property="BorderBrush" Duration="{StaticResource Motion.Fast}" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="{StaticResource Motion.Fast}" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <!-- calques (palette, dialogue, bandeaux) : apparition en fondu -->
+  <Style Selector=":is(Control).fade">
+    <Setter Property="Transitions">
+      <Transitions>
+        <DoubleTransition Property="Opacity" Duration="{StaticResource Motion.Slow}" Easing="CubicEaseOut" />
+      </Transitions>
+    </Setter>
+  </Style>
+</Styles>

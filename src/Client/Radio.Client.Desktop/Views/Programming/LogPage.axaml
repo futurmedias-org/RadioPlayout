@@ -1,0 +1,490 @@
+<!--
+  Programmation › LOG. De gauche a droite :
+  1. rail des heures de la journee : heure, etat ecrit (NON GÉNÉRÉE / PLANIFIÉE / CHARGÉE / INTÉGRÉE), ecart a 60:00, conflits (nombre + icone) ;
+     le nom de l'horloge s'ecrit au-dessus quand il change ;
+  2. la journee heure par heure (blocs repliables : en-tete avec resume et ligne d'audit, groupes d'ecran pub, badge de voix posee sous sa
+     ligne), barre d'actions de la ligne choisie ;
+  3. volet de droite : conflits de l'heure (gravite ecrite, phrase, conseil, aide par nature), ou mediatheque ciblee sur l'heure.
+  Toute decision est dans LogPageViewModel et LogEditorViewModel.
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Radio.Client.Presentation.ViewModels"
+             xmlns:prog="using:Radio.Client.Presentation.Programming"
+             xmlns:contracts="using:Radio.Contracts"
+             xmlns:c="using:Radio.Client.Desktop.Controls"
+             xmlns:local="using:Radio.Client.Desktop.Views.Programming"
+             x:Class="Radio.Client.Desktop.Views.Programming.LogPage"
+             x:DataType="prog:LogPageViewModel">
+  <Grid>
+    <Grid RowDefinitions="Auto,*,Auto">
+
+      <!-- ============================================================ barre du jour -->
+      <Grid ColumnDefinitions="Auto,Auto,*,Auto" Margin="0,0,0,10">
+        <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+          <Button Classes="icon" Command="{Binding Log.PreviousDayCommand}" ToolTip.Tip="{c:Key 'Jour précédent (Alt+←)'}"><c:Icon Key="Icon.chevron-left" Width="16" Height="16" /></Button>
+          <Border Classes="daybox">
+            <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+              <c:Icon Key="Icon.calendar-clock" Width="15" Height="15" Foreground="{StaticResource Brush.Text.Secondary}" VerticalAlignment="Center" />
+              <TextBlock Name="DayText" Text="{Binding Log.DateText}" FontWeight="SemiBold" FontSize="{StaticResource FontSize.Title}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Border>
+          <Button Classes="icon" Command="{Binding Log.NextDayCommand}" ToolTip.Tip="{c:Key 'Jour suivant (Alt+→)'}"><c:Icon Key="Icon.chevron-right" Width="16" Height="16" /></Button>
+          <Button Content="Aujourd'hui" Command="{Binding Log.TodayCommand}" ToolTip.Tip="{c:Key &quot;Revenir à aujourd'hui (Alt+Origine)&quot;}" Margin="4,0,0,0" />
+          <Button Command="{Binding Log.GoToNowCommand}" ToolTip.Tip="{c:Key &quot;Aller à l'heure en cours (Ctrl+Maj+N)&quot;}">
+            <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Key="Icon.clock" Width="14" Height="14" /><TextBlock Text="Maintenant" /></StackPanel>
+          </Button>
+        </StackPanel>
+        <ComboBox Grid.Column="1" ItemsSource="{Binding Log.Lists}" SelectedItem="{Binding Log.SelectedList}" IsVisible="{Binding Log.HasSeveralLists}" MinWidth="180" Margin="12,0,0,0" VerticalAlignment="Center"
+                  ToolTip.Tip="Liste affichée : la principale, ou un écran pub (ses lignes se modifient ici, l'heure principale suit)">
+          <ComboBox.ItemTemplate><DataTemplate x:DataType="contracts:LogListDto"><TextBlock Text="{Binding Name}" /></DataTemplate></ComboBox.ItemTemplate>
+        </ComboBox>
+        <TextBlock Grid.Column="2" Classes="small" Text="{Binding Log.DaySummary}" VerticalAlignment="Center" Margin="14,0,10,0" Name="DaySummary" ToolTip.Tip="{Binding Log.DaySummary}" />
+        <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+          <!-- Heure planifiee : « Régénérer l'heure » ; heure chargee pas encore finie : « Régénérer la suite » (contrat 1.26, apercu puis confirmation). -->
+          <Button Name="RegenerateHourButton" Command="{Binding Log.RegenerateHourCommand}" ToolTip.Tip="{Binding Log.RegenerateHourHint}" ToolTip.ShowOnDisabled="True">
+            <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Key="Icon.repeat" Width="14" Height="14" /><TextBlock Name="RegenerateHourText" Text="{Binding Log.RegenerateHourLabel}" /></StackPanel>
+          </Button>
+          <!-- Heure chargee dont le LOG a change depuis son chargement (contrat 1.34) : « Recharger l'heure », apercu puis confirmation. -->
+          <Button Name="ReloadHourButton" Command="{Binding Log.ReloadHourCommand}" IsVisible="{Binding Log.ShowReloadHour}" ToolTip.Tip="{Binding Log.ReloadHourHint}" ToolTip.ShowOnDisabled="True">
+            <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Key="Icon.refresh-cw" Width="14" Height="14" /><TextBlock Text="Recharger l'heure" /></StackPanel>
+          </Button>
+          <Button Classes="icon" ToolTip.Tip="Exporter, importer, générer la journée">
+            <c:Icon Key="Icon.ellipsis" Width="16" Height="16" />
+            <Button.Flyout>
+              <MenuFlyout Placement="BottomEdgeAlignedRight">
+                <MenuItem Header="Exporter l'heure (XML, réimportable)…" InputGesture="{c:Gesture Ctrl+Shift+E}" Command="{Binding Log.ExportHourCommand}" CommandParameter="xml" />
+                <MenuItem Header="Exporter l'heure (liste M3U)…" Command="{Binding Log.ExportHourCommand}" CommandParameter="m3u" />
+                <MenuItem Header="Importer une heure (XML ou M3U)…" InputGesture="{c:Gesture Ctrl+I}" Command="{Binding Log.ImportHourCommand}" />
+                <!-- liste d'un ecran affichee (contrat 1.29) : le retirer de l'heure choisie, ecran insere par son evenement compris -->
+                <MenuItem Header="Retirer cet écran de l'heure…" Command="{Binding Log.RemoveThisScreenCommand}" IsVisible="{Binding Log.ShowRemoveThisScreen}" />
+                <Separator />
+                <MenuItem Header="Générer la journée maintenant" Command="{Binding Log.GenerateDayCommand}" />
+                <MenuItem Header="Actualiser" InputGesture="F5" Command="{Binding Log.RefreshCommand}" />
+              </MenuFlyout>
+            </Button.Flyout>
+          </Button>
+          <Button Classes="primary" Name="RegenerateButton" Command="{Binding Log.OpenGenerateCommand}" ToolTip.Tip="{c:Key 'Générer ou régénérer une période : options, aperçu de ce qui sera écrit, puis rapport (Ctrl+Maj+G)'}">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <c:Icon Key="Icon.refresh-cw" Width="14" Height="14" VerticalAlignment="Center" />
+              <TextBlock Text="Régénérer…" VerticalAlignment="Center" />
+              <TextBlock Classes="kbd" Text="{c:Key Ctrl+Maj+G}" VerticalAlignment="Center" Foreground="#CCFFFFFF" Name="RegenerateKbd" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+      </Grid>
+
+      <!-- ============================================================ corps -->
+      <Grid Grid.Row="1" Name="Body" ColumnDefinitions="228,*,340">
+
+        <!-- 1. rail des heures -->
+        <Border Classes="panel" Margin="0,0,10,0" ClipToBounds="True">
+          <Grid RowDefinitions="Auto,*">
+            <Grid ColumnDefinitions="*,Auto" Margin="14,10,12,6">
+              <TextBlock Classes="overline" Text="HEURES" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="1" Classes="caption" Text="écart à 60:00" VerticalAlignment="Center" />
+            </Grid>
+            <ListBox Grid.Row="1" Classes="dense hourrail" Name="HourRail" ItemsSource="{Binding Log.Hours}" SelectedItem="{Binding Log.SelectedHour}" ScrollViewer.HorizontalScrollBarVisibility="Disabled" Margin="4,0,4,6">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:LogHourViewModel">
+                  <StackPanel>
+                    <TextBlock Classes="railclock" Text="{Binding ClockName}" IsVisible="{Binding ShowClockName}" />
+                    <Grid ColumnDefinitions="46,*,Auto,Auto" Height="30" Margin="8,0,6,0" ToolTip.Tip="{Binding SummaryText}" Background="Transparent">
+                      <TextBlock Classes="time" Text="{Binding Label}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                      <c:Pill Grid.Column="1" Text="{Binding StateLabel}" Tone="{Binding State, Converter={x:Static local:ProgrammingConverters.HourStateTone}}" HorizontalAlignment="Left" Classes="xs" />
+                      <TextBlock Grid.Column="2" Classes="time delta" Classes.warning="{Binding IsShort}" Classes.over="{Binding IsLong}" Text="{Binding DeltaText}" FontSize="11" VerticalAlignment="Center" Margin="4,0" />
+                      <Panel Grid.Column="3" MinWidth="30">
+                        <c:Pill Tone="error" Text="{Binding Errors, StringFormat={}{0}}" IconKey="Icon.triangle-alert" IsVisible="{Binding HasErrors}" Classes="xs" ToolTip.Tip="{Binding ConflictText}" />
+                        <c:Pill Tone="warning" Text="{Binding Warnings, StringFormat={}{0}}" IconKey="Icon.circle-alert" IsVisible="{Binding HasWarnings}" Classes="xs" ToolTip.Tip="{Binding ConflictText}" />
+                      </Panel>
+                    </Grid>
+                  </StackPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </Grid>
+        </Border>
+
+        <!-- 2. la journee -->
+        <Grid Grid.Column="1" RowDefinitions="Auto,Auto,*,Auto" Margin="0,0,10,0">
+          <!-- heure choisie : titre, resume, ligne d'audit -->
+          <Border Classes="card" Padding="14,8" Margin="0,0,0,8">
+            <Grid ColumnDefinitions="*,Auto,Auto">
+              <StackPanel Spacing="1">
+                <TextBlock Classes="title" Text="{Binding Log.HourTitle}" Name="HourTitle" />
+                <TextBlock Classes="small" Text="{Binding Log.HourSummary}" IsVisible="{Binding Log.HourSummary, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+              </StackPanel>
+              <!-- heure libre (contrat 1.29) : geste explicite sur l'heure choisie, masque face a un serveur plus ancien -->
+              <Button Grid.Column="1" Name="FreeHourButton" Command="{Binding Log.ToggleFreeHourCommand}" IsVisible="{Binding Log.ShowFreeHourGestures}"
+                      ToolTip.Tip="{Binding Log.FreeHourHint}" ToolTip.ShowOnDisabled="True" VerticalAlignment="Center" Margin="12,0,0,0">
+                <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Key="Icon.lock-open" Width="14" Height="14" /><TextBlock Name="FreeHourText" Text="{Binding Log.FreeHourLabel}" /></StackPanel>
+              </Button>
+              <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" IsVisible="{Binding HourAuditText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" Margin="12,0,0,0">
+                <c:Icon Key="Icon.history" Width="13" Height="13" Foreground="{StaticResource Brush.Text.Muted}" VerticalAlignment="Center" />
+                <TextBlock Classes="caption" Text="{Binding HourAuditText}" VerticalAlignment="Center" Name="AuditLine" />
+              </StackPanel>
+            </Grid>
+          </Border>
+          <!-- Le rappel passe a la ligne (une heure chargee dit aussi ce que fait « Régénérer la suite ») : jamais coupe a 1280 px. -->
+          <StackPanel Grid.Row="1">
+            <Border Classes="hint" IsVisible="{Binding Log.HasSelectedHourHint}" Margin="0,0,0,8">
+              <Grid ColumnDefinitions="Auto,*">
+                <c:Icon Key="Icon.info" Width="14" Height="14" Foreground="{StaticResource Brush.Warning}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                <TextBlock Grid.Column="1" Name="SelectedHourHint" Classes="small" Text="{Binding Log.SelectedHourHint}" TextWrapping="Wrap" TextTrimming="None" VerticalAlignment="Center" />
+              </Grid>
+            </Border>
+            <!-- bandeau de l'heure libre : sa duree, et ce que fera l'heure suivante (regle partagee avec le chargeur du serveur) -->
+            <Border Classes="hint" IsVisible="{Binding Log.HasFreeHourBanner}" Margin="0,0,0,8" Name="FreeHourBannerBox">
+              <Grid ColumnDefinitions="Auto,*">
+                <c:Pill Tone="assist" Text="{x:Static vm:LogHourViewModel.FreeLabel}" IconKey="Icon.lock-open" Classes="xs" VerticalAlignment="Center" Margin="0,0,8,0" />
+                <TextBlock Grid.Column="1" Name="FreeHourBanner" Classes="small" Text="{Binding Log.FreeHourBanner}" TextWrapping="Wrap" TextTrimming="None" VerticalAlignment="Center" />
+              </Grid>
+            </Border>
+          </StackPanel>
+
+          <Border Grid.Row="2" Classes="panel" ClipToBounds="True">
+            <Grid>
+              <ListBox Classes="dense daylist" Name="DayList" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <ListBox.DataTemplates>
+                  <!-- en-tete d'heure -->
+                  <DataTemplate x:DataType="prog:LogHourRow">
+                    <Border Classes="hourhead" Classes.current="{Binding Hour.IsCurrent}">
+                      <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto" Height="38">
+                        <Button Classes="chevron" Command="{Binding $parent[local:LogPage].((prog:LogPageViewModel)DataContext).ToggleHourCommand, FallbackValue={x:Null}}" CommandParameter="{Binding}"
+                                ToolTip.Tip="{c:Key &quot;Déplier ou replier l'heure (Entrée sur l'en-tête)&quot;}" Margin="6,0,2,0">
+                          <Panel>
+                            <c:Icon Key="Icon.chevron-right" Width="13" Height="13" IsVisible="{Binding !Hour.IsExpanded}" />
+                            <c:Icon Key="Icon.chevron-down" Width="13" Height="13" IsVisible="{Binding Hour.IsExpanded}" />
+                          </Panel>
+                        </Button>
+                        <TextBlock Grid.Column="1" Classes="time" Text="{Binding Hour.Label}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" Margin="2,0,12,0" />
+                        <TextBlock Grid.Column="2" Text="{Binding Hour.ClockName}" FontWeight="Medium" VerticalAlignment="Center" IsVisible="{Binding Hour.IsGenerated}" MaxWidth="240" Margin="0,0,10,0" Classes="hourclock" />
+                        <TextBlock Grid.Column="3" Classes="small" Text="{Binding Hour.SummaryText}" VerticalAlignment="Center" ToolTip.Tip="{Binding Hour.SummaryText}" />
+                        <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Margin="8,0">
+                          <c:Pill Tone="assist" Text="{x:Static vm:LogHourViewModel.FreeLabel}" IconKey="Icon.lock-open" IsVisible="{Binding Hour.IsFree}"
+                                  ToolTip.Tip="Heure libre : elle passe en entier, rien n'y est coupé ; l'heure suivante reprend à sa fin, sur ce qu'elle prévoit à cet instant." />
+                          <c:Pill Tone="warning" Text="{x:Static vm:LogHourViewModel.LogChangedLabel}" IconKey="Icon.refresh-cw" IsVisible="{Binding Hour.IsLogChanged}" Name="LogChangedPill"
+                                  ToolTip.Tip="LOG modifié depuis le chargement : la playlist d'antenne passe telle qu'elle était chargée. « Recharger l'heure » y applique le LOG." />
+                          <c:Pill Tone="error" Text="{Binding Hour.BadgeText}" IconKey="Icon.triangle-alert" IsVisible="{Binding Hour.HasErrors}" />
+                          <c:Pill Tone="warning" Text="{Binding Hour.BadgeText}" IconKey="Icon.circle-alert" IsVisible="{Binding Hour.HasWarnings}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="5" Orientation="Horizontal" Spacing="5" VerticalAlignment="Center" Margin="0,0,12,0" IsVisible="{Binding Hour.AuditText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                    ToolTip.Tip="{Binding Hour.AuditText}" Classes="audit">
+                          <c:Icon Key="Icon.history" Width="12" Height="12" Foreground="{StaticResource Brush.Text.Muted}" VerticalAlignment="Center" />
+                          <TextBlock Classes="caption audittext" Text="{Binding Hour.AuditText}" VerticalAlignment="Center" MaxWidth="240" />
+                        </StackPanel>
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                  <!-- en-tete d'ecran pub integre -->
+                  <DataTemplate x:DataType="prog:LogScreenRow">
+                    <Grid ColumnDefinitions="Auto,*,Auto" Height="24" Margin="34,4,10,0">
+                      <Border Width="3" Background="{StaticResource Brush.Type.Ad}" CornerRadius="2" Margin="0,4,8,0" />
+                      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                        <c:Icon Key="Icon.megaphone" Width="12" Height="12" Foreground="{StaticResource Brush.Type.Ad}" VerticalAlignment="Center" />
+                        <TextBlock Classes="overline" Text="{Binding Text}" Foreground="{StaticResource Brush.Type.Ad}" VerticalAlignment="Center" />
+                      </StackPanel>
+                      <!-- « Retirer l'écran de cette heure » (contrat 1.29) : toutes les heures planifiees, libres ou non ; confirmation qui nomme l'ecran et ses lignes -->
+                      <Button Grid.Column="2" Classes="small" Name="RemoveScreenButton" Padding="6,0" Height="22" VerticalAlignment="Center"
+                              Command="{Binding $parent[local:LogPage].((prog:LogPageViewModel)DataContext).Log.RemoveScreenFromHourCommand, FallbackValue={x:Null}}" CommandParameter="{Binding First}"
+                              IsVisible="{Binding $parent[local:LogPage].((prog:LogPageViewModel)DataContext).Log.ShowFreeHourGestures, FallbackValue=False}"
+                              ToolTip.Tip="{Binding RemoveHint}" ToolTip.ShowOnDisabled="True">
+                        <StackPanel Orientation="Horizontal" Spacing="5"><c:Icon Key="Icon.x" Width="11" Height="11" VerticalAlignment="Center" /><TextBlock Text="Retirer de l'heure…" FontSize="11" VerticalAlignment="Center" /></StackPanel>
+                      </Button>
+                    </Grid>
+                  </DataTemplate>
+                  <!-- ligne -->
+                  <DataTemplate x:DataType="prog:LogLineRow">
+                    <Grid RowDefinitions="Auto,Auto" Classes="logline" Classes.past="{Binding Entry.IsPast}" Classes.inscreen="{Binding IsInScreen}" Classes.marked="{Binding IsMarked}" ToolTip.Tip="{Binding Entry.Note}">
+                      <c:Icon Key="Icon.check" Width="12" Height="12" Name="MarkedCheck" IsVisible="{Binding IsMarked}" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="8,0,0,0" ToolTip.Tip="{c:Key 'Ligne choisie (Ctrl+clic, Maj+clic, Maj+↑/↓, Ctrl+A)'}" />
+                      <Border Grid.RowSpan="2" Classes="screenstripe" IsVisible="{Binding IsInScreen}" />
+                      <Grid ColumnDefinitions="76,20,46,*,Auto,58,112" Height="30" Margin="34,0,10,0">
+                        <TextBlock Classes="time" Text="{Binding Entry.TimeText}" FontSize="12" VerticalAlignment="Center" Foreground="{StaticResource Brush.Text.Secondary}" />
+                        <Border Grid.Column="1" Classes="timing" IsVisible="{Binding HasTiming}" ToolTip.Tip="{Binding Entry.TimingName}">
+                          <TextBlock Text="{Binding Entry.TimingLabel}" FontSize="10" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <Border Grid.Column="2" Classes="typechip" BorderBrush="{Binding Entry.Type, Converter={x:Static c:DesignConverters.TypeBrush}}">
+                          <TextBlock Text="{Binding Entry.TypeLabel}" Foreground="{Binding Entry.Type, Converter={x:Static c:DesignConverters.TypeBrush}}" FontSize="9" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <TextBlock Grid.Column="3" VerticalAlignment="Center" Margin="6,0" ToolTip.Tip="{Binding Entry.Label}" IsVisible="{Binding Entry.ShowsTitle}">
+                          <Run Text="{Binding Entry.Title}" FontWeight="SemiBold" />
+                          <Run Text="  " />
+                          <Run Text="{Binding Entry.Artist}" Foreground="{StaticResource Brush.Text.Muted}" />
+                        </TextBlock>
+                        <!-- emplacement voice track encore vide (contrat 1.13) : la puce ambre a la place du titre, puis son libelle -->
+                        <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="6,0" IsVisible="{Binding Entry.IsEmptyVoiceSlot}" ToolTip.Tip="{Binding Entry.SlotDetail}" Name="EmptySlot">
+                          <c:Pill Tone="warning" Text="{x:Static vm:LogEntryViewModel.EmptySlotChip}" IconKey="Icon.mic" Classes="xs" />
+                          <TextBlock Text="{Binding Entry.SlotLabel}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <TextBlock Grid.Column="4" Classes="caption source" Text="{Binding Entry.Source}" VerticalAlignment="Center" Margin="6,0" Width="150" />
+                        <TextBlock Grid.Column="5" Classes="time" Text="{Binding Entry.DurationText}" FontSize="12" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="6" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="8,0,0,0">
+                          <c:Pill Tone="warning" Text="ASSOUPLIE" IconKey="Icon.circle-alert" IsVisible="{Binding Entry.IsRelaxed}" Classes="xs" ToolTip.Tip="{Binding Entry.Note}" />
+                          <c:Pill Tone="assist" Text="{Binding Entry.DuckText}" IconKey="Icon.trending-down" IsVisible="{Binding Entry.HasDuck}" Classes="xs" ToolTip.Tip="{Binding Entry.DuckDetail}" />
+                        </StackPanel>
+                      </Grid>
+                      <!-- voix posee pendant la ligne : le badge sous sa ligne hote -->
+                      <Border Grid.Row="1" Classes="overlaybadge" IsVisible="{Binding Entry.HasOverlay}" ToolTip.Tip="{Binding Entry.OverlayDetail}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                          <c:Icon Key="Icon.mic" Width="11" Height="11" VerticalAlignment="Center" />
+                          <TextBlock Text="{Binding Entry.OverlayShortText}" FontSize="11" FontWeight="Medium" VerticalAlignment="Center" />
+                        </StackPanel>
+                      </Border>
+                    </Grid>
+                  </DataTemplate>
+                </ListBox.DataTemplates>
+                <ListBox.ContextMenu>
+                  <ContextMenu Name="LineMenu">
+                    <MenuItem Header="Remplacer par un nouveau tirage" InputGesture="R" Command="{Binding Log.ReplaceSelectedCommand}" />
+                    <!-- sur un ecran (en-tete ou ligne) : retirer l'ecran ou la ligne de l'ecran, monter ou descendre l'ecran entier ; plusieurs lignes -->
+                    <MenuItem Header="{Binding Log.RemoveLabel}" InputGesture="Delete" Command="{Binding Log.RemoveSelectedCommand}" ToolTip.Tip="{Binding Log.RemoveHint}" ToolTip.ShowOnDisabled="True" />
+                    <MenuItem Header="{Binding Log.MoveUpLabel}" InputGesture="{c:Gesture Ctrl+Up}" Command="{Binding Log.MoveUpCommand}" ToolTip.Tip="{Binding Log.MoveHint}" ToolTip.ShowOnDisabled="True" />
+                    <MenuItem Header="{Binding Log.MoveDownLabel}" InputGesture="{c:Gesture Ctrl+Down}" Command="{Binding Log.MoveDownCommand}" ToolTip.Tip="{Binding Log.MoveHint}" ToolTip.ShowOnDisabled="True" />
+                    <Separator />
+                    <MenuItem Header="Voice track avant cette ligne…" Command="{Binding Log.VoiceTrackBeforeCommand}" />
+                    <MenuItem Header="Voice track après cette ligne…" Command="{Binding Log.VoiceTrackAfterCommand}" />
+                    <MenuItem Header="Voice track pendant cette ligne (voix posée)…" Command="{Binding Log.VoiceTrackOverCommand}" />
+                    <MenuItem Header="Retirer la voix posée…" Command="{Binding Log.RemoveOverlayCommand}" />
+                    <Separator />
+                    <MenuItem Header="{Binding Log.RecordSlotLabel}" Command="{Binding Log.RecordSlotCommand}" />
+                    <MenuItem Header="Vider l'emplacement…" Command="{Binding Log.ClearSlotCommand}" />
+                  </ContextMenu>
+                </ListBox.ContextMenu>
+              </ListBox>
+
+              <!-- chargement, journee vide, erreur -->
+              <StackPanel Spacing="10" Margin="16,20,16,0" IsVisible="{Binding ShowLoading}" IsHitTestVisible="False">
+                <c:Skeleton Height="30" /><c:Skeleton Height="22" /><c:Skeleton Height="22" /><c:Skeleton Height="22" /><c:Skeleton Height="30" /><c:Skeleton Height="22" />
+              </StackPanel>
+              <Border Background="{StaticResource Brush.Layer1}" IsVisible="{Binding IsDayEmpty}" Name="EmptyDay">
+                <c:EmptyState IconKey="Icon.calendar-clock" Title="Aucune heure générée pour ce jour"
+                              Message="La génération automatique du serveur prépare chaque nuit les jours à venir. Générez ce jour maintenant, ou choisissez une période et des options dans « Régénérer… ».">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button Classes="primary" Content="Générer la journée" Command="{Binding Log.GenerateDayCommand}" />
+                    <Button Content="Régénérer… (options)" Command="{Binding Log.OpenGenerateCommand}" />
+                  </StackPanel>
+                </c:EmptyState>
+              </Border>
+              <Border Background="{StaticResource Brush.Layer1}" IsVisible="{Binding ShowError}">
+                <c:EmptyState IconKey="Icon.cloud-off" Title="Le LOG ne répond pas" Message="{Binding Log.Status}">
+                  <Button Classes="primary" Content="Réessayer (F5)" Command="{Binding Log.RefreshCommand}" />
+                </c:EmptyState>
+              </Border>
+            </Grid>
+          </Border>
+
+          <!-- actions de la ligne choisie -->
+          <Grid Grid.Row="3" ColumnDefinitions="*,Auto" Margin="2,8,0,0">
+            <StackPanel VerticalAlignment="Center" Spacing="1" Margin="0,0,10,0">
+              <TextBlock Classes="small" Text="{Binding SelectedLineText}" Name="SelectedLine" />
+              <TextBlock Classes="caption" Text="{Binding Log.SelectedScreenHint}" IsVisible="{Binding Log.SelectedScreenHint, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" TextWrapping="Wrap" TextTrimming="None" />
+              <TextBlock Classes="caption" Name="SelectedEntryBlock" Text="{Binding Log.SelectedEntryBlock}" IsVisible="{Binding Log.SelectedEntryBlock, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" TextWrapping="Wrap" TextTrimming="None" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" Name="LineActions">
+              <!-- composer l'heure depuis la mediatheque : fenetre « Ajouter des éléments » a droite -->
+              <Button Name="AddMediaButton" Command="{Binding OpenAddPickerCommand}"
+                      ToolTip.Tip="{c:Key &quot;Chercher dans la médiathèque et insérer après la ligne choisie ; les résultats se glissent aussi dans l'heure (Inser)&quot;}">
+                <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Key="Icon.plus" Width="13" Height="13" /><TextBlock Name="AddMediaLabel" Text="Ajouter…" /><TextBlock Classes="kbd" Text="{c:Key Inser}" /></StackPanel>
+              </Button>
+              <!-- emplacement voice track (contrat 1.13) : enregistrer / reenregistrer, vider -->
+              <Button Command="{Binding Log.RecordSlotCommand}" IsVisible="{Binding Log.IsSlotSelected}" Name="RecordSlotButton"
+                      ToolTip.Tip="La voix de cet emplacement dans l'écran Voice track, entre ce qui le précède et ce qui le suit">
+                <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Key="Icon.mic" Width="13" Height="13" /><TextBlock Text="{Binding Log.RecordSlotLabel}" /></StackPanel>
+              </Button>
+              <Button Command="{Binding Log.ClearSlotCommand}" IsVisible="{Binding Log.IsSlotSelected}" ToolTip.Tip="L'emplacement redevient à enregistrer (confirmation)">
+                <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Key="Icon.mic-off" Width="13" Height="13" /><TextBlock Text="Vider" /></StackPanel>
+              </Button>
+              <Button Command="{Binding Log.ReplaceSelectedCommand}" ToolTip.Tip="Remplacer la ligne par un nouveau tirage (R)">
+                <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Key="Icon.repeat" Width="13" Height="13" /><TextBlock Text="Remplacer" /><TextBlock Classes="kbd" Text="R" /></StackPanel>
+              </Button>
+              <Button Name="RemoveButton" Command="{Binding Log.RemoveSelectedCommand}" ToolTip.Tip="{Binding Log.RemoveHint}" ToolTip.ShowOnDisabled="True">
+                <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Key="Icon.trash-2" Width="13" Height="13" /><TextBlock Name="RemoveText" Text="{Binding Log.RemoveLabel}" /><TextBlock Classes="kbd" Text="{c:Key Suppr}" /></StackPanel>
+              </Button>
+              <Button Classes="icon" Command="{Binding Log.MoveUpCommand}" ToolTip.Tip="{Binding Log.MoveHint}" ToolTip.ShowOnDisabled="True" Name="MoveUpButton"><c:Icon Key="Icon.arrow-up" Width="14" Height="14" /></Button>
+              <Button Classes="icon" Command="{Binding Log.MoveDownCommand}" ToolTip.Tip="{Binding Log.MoveHint}" ToolTip.ShowOnDisabled="True" Name="MoveDownButton"><c:Icon Key="Icon.arrow-down" Width="14" Height="14" /></Button>
+              <Button Name="VoiceTrackButton" ToolTip.Tip="Voice track sur la ligne choisie d'une heure planifiée : avant, après ou pendant">
+                <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Key="Icon.mic" Width="13" Height="13" /><TextBlock Text="Voice track" /><c:Icon Key="Icon.chevron-down" Width="12" Height="12" /></StackPanel>
+                <Button.Flyout>
+                  <MenuFlyout Placement="TopEdgeAlignedRight">
+                    <MenuItem Header="Avant cette ligne…" Command="{Binding Log.VoiceTrackBeforeCommand}" />
+                    <MenuItem Header="Après cette ligne…" Command="{Binding Log.VoiceTrackAfterCommand}" />
+                    <MenuItem Header="Pendant cette ligne (voix posée)…" Command="{Binding Log.VoiceTrackOverCommand}" />
+                    <Separator />
+                    <MenuItem Header="Retirer la voix posée…" Command="{Binding Log.RemoveOverlayCommand}" />
+                  </MenuFlyout>
+                </Button.Flyout>
+              </Button>
+            </StackPanel>
+          </Grid>
+        </Grid>
+
+        <!-- 3. volet de droite : conflits ou mediatheque -->
+        <Border Grid.Column="2" Classes="panel" ClipToBounds="True" Name="SidePane" IsVisible="{Binding !IsAddPickerOpen}">
+          <Grid RowDefinitions="Auto,*">
+            <Border Classes="segmented" Margin="12,12,12,8">
+              <Grid ColumnDefinitions="*,*">
+                <Button Classes="segment" Classes.selected="{Binding ShowConflictsPane}" Command="{Binding ShowConflictsCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center">
+                  <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Key="Icon.triangle-alert" Width="13" Height="13" /><TextBlock Text="Conflits" /></StackPanel>
+                </Button>
+                <Button Grid.Column="1" Classes="segment" Classes.selected="{Binding ShowMediaPane}" Command="{Binding ShowMediaCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                        ToolTip.Tip="{c:Key &quot;La médiathèque, pour insérer dans l'heure choisie (Ctrl+M)&quot;}">
+                  <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Key="Icon.library-big" Width="13" Height="13" /><TextBlock Text="Médiathèque" /></StackPanel>
+                </Button>
+              </Grid>
+            </Border>
+
+            <!-- conflits de l'heure -->
+            <Grid Grid.Row="1" RowDefinitions="Auto,*" IsVisible="{Binding ShowConflictsPane}" Name="ConflictsPane">
+              <Grid ColumnDefinitions="*,Auto" Margin="14,0,10,6">
+                <TextBlock Classes="overline" Text="{Binding ConflictsTitle}" VerticalAlignment="Center" />
+                <Button Grid.Column="1" Classes="ghost small" Command="{Binding OpenConflictHelpCommand}" ToolTip.Tip="Ce que veut dire chaque conflit, et quoi faire">
+                  <StackPanel Orientation="Horizontal" Spacing="5"><c:Icon Key="Icon.info" Width="12" Height="12" /><TextBlock Text="Aide" /></StackPanel>
+                </Button>
+              </Grid>
+              <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel Margin="10,0,10,10" Spacing="8">
+                  <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding Log.HasNoConflicts}" Margin="4,6">
+                    <c:Icon Key="Icon.circle-check" Width="16" Height="16" Foreground="{StaticResource Brush.Ready}" VerticalAlignment="Center" />
+                    <TextBlock Text="Aucun conflit dans cette heure." VerticalAlignment="Center" Name="NoConflict" />
+                  </StackPanel>
+                  <TextBlock Classes="small" Text="Heure non générée : pas encore de conflit à lire." IsVisible="{Binding !Log.SelectedHour.IsGenerated, FallbackValue=False}" Margin="4,6" TextWrapping="Wrap" TextTrimming="None" />
+                  <ItemsControl ItemsSource="{Binding Log.Conflicts}" Name="ConflictList">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="8" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:LogConflictViewModel">
+                        <Border Classes="conflict" BorderBrush="{Binding Dto.Severity, Converter={x:Static local:ProgrammingConverters.SeverityBrush}}" ToolTip.Tip="{Binding ToolTipText}"
+                                PointerPressed="OnConflictPressed" Cursor="Hand">
+                          <StackPanel Spacing="5">
+                            <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                              <c:Pill Text="{Binding SeverityLabel}" Tone="{Binding Dto.Severity, Converter={x:Static local:ProgrammingConverters.SeverityTone}}" Classes="xs" />
+                              <TextBlock Grid.Column="1" Text="{Binding Label}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="8,0,4,0" />
+                              <TextBlock Grid.Column="2" Classes="time muted" Text="{Binding PositionText}" FontSize="11" VerticalAlignment="Center" Margin="4,0" ToolTip.Tip="Position dans l'heure : clic = aller à la ligne" />
+                              <Button Grid.Column="3" Classes="ghost icon small" Width="22" Height="22" ToolTip.Tip="Aide sur ce conflit"
+                                      Command="{Binding $parent[local:LogPage].((prog:LogPageViewModel)DataContext).OpenConflictHelpCommand, FallbackValue={x:Null}}" CommandParameter="{Binding}">
+                                <c:Icon Key="Icon.info" Width="12" Height="12" />
+                              </Button>
+                            </Grid>
+                            <TextBlock Classes="small" Text="{Binding Message}" TextWrapping="Wrap" TextTrimming="None" Foreground="{StaticResource Brush.Text.Primary}" />
+                            <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding HasAdvice}">
+                              <c:Icon Key="Icon.corner-down-right" Width="12" Height="12" Foreground="{StaticResource Brush.Text.Muted}" VerticalAlignment="Top" Margin="0,2,6,0" />
+                              <TextBlock Grid.Column="1" Classes="small" Text="{Binding Advice}" TextWrapping="Wrap" TextTrimming="None" />
+                            </Grid>
+                          </StackPanel>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </ScrollViewer>
+            </Grid>
+
+            <!-- mediatheque ciblee sur l'heure -->
+            <Panel Grid.Row="1" IsVisible="{Binding ShowMediaPane}">
+            <Grid RowDefinitions="Auto,Auto,*,Auto,Auto" Name="MediaPane" DataContext="{Binding Media}" x:DataType="vm:MediaBrowserViewModel">
+              <Border Classes="searchbox" Margin="12,0,12,8">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                  <c:Icon Key="Icon.search" Width="14" Height="14" Foreground="{StaticResource Brush.Text.Secondary}" VerticalAlignment="Center" Margin="10,0,6,0" />
+                  <TextBox Grid.Column="1" Classes="search" Name="MediaSearch" Text="{Binding SearchText}" Watermark="Titre, artiste…" />
+                  <Button Grid.Column="2" Classes="ghost icon small" Command="{Binding ClearSearchCommand}" IsVisible="{Binding SearchText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" ToolTip.Tip="Effacer la recherche" Margin="0,0,4,0">
+                    <c:Icon Key="Icon.x" Width="12" Height="12" />
+                  </Button>
+                </Grid>
+              </Border>
+              <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto" Margin="14,0,14,4">
+                <TextBlock Classes="caption" Text="{Binding CountText}" VerticalAlignment="Center" />
+                <c:Pill Grid.Column="1" Tone="cue" Solid="True" Text="PFL" IconKey="Icon.headphones" IsVisible="{Binding IsPflPlaying}" Margin="0,0,8,0" />
+                <c:ListenVolumeSlider Grid.Column="2" Name="PflVolume" Classes="tight" DataContext="{Binding PflVolume}" />
+              </Grid>
+              <ListBox Grid.Row="2" Classes="dense medialist" Name="MediaList" ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem}" ScrollViewer.HorizontalScrollBarVisibility="Disabled" Margin="4,0,4,4"
+                       SelectionMode="Multiple" ToolTip.Tip="Glisser : poser dans l'heure, à la place voulue · Ctrl ou Maj + clic : en choisir plusieurs, ils gardent leur ordre · double-clic : pré-écoute">
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="vm:MediaRowViewModel">
+                    <Grid ColumnDefinitions="44,*,Auto" Height="40" Margin="8,0" Classes.missing="{Binding IsMissing}" ToolTip.Tip="{Binding Headline}">
+                      <Border Classes="typechip" BorderBrush="{Binding Type, Converter={x:Static c:DesignConverters.TypeBrush}}">
+                        <TextBlock Text="{Binding TypeLabel}" Foreground="{Binding Type, Converter={x:Static c:DesignConverters.TypeBrush}}" FontSize="9" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                      </Border>
+                      <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="4,0" Spacing="0">
+                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                        <TextBlock Classes="caption" Text="{Binding Artist}" />
+                      </StackPanel>
+                      <StackPanel Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right">
+                        <TextBlock Classes="time" Text="{Binding DurationText}" FontSize="11" HorizontalAlignment="Right" />
+                        <TextBlock Classes="caption" Text="MANQUANT" Foreground="{StaticResource Brush.Error}" IsVisible="{Binding IsMissing}" HorizontalAlignment="Right" FontSize="9" FontWeight="Bold" />
+                      </StackPanel>
+                    </Grid>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+              <Border Grid.Row="3" Classes="target" Margin="12,0,12,8">
+                <Grid ColumnDefinitions="Auto,*">
+                  <c:Icon Key="Icon.corner-down-right" Width="13" Height="13" VerticalAlignment="Top" Margin="0,2,8,0" />
+                  <TextBlock Grid.Column="1" Classes="small" Name="InsertTarget" Text="{Binding $parent[local:LogPage].((prog:LogPageViewModel)DataContext).InsertTargetText, FallbackValue=''}" TextWrapping="Wrap" TextTrimming="None" />
+                </Grid>
+              </Border>
+              <Grid Grid.Row="4" ColumnDefinitions="*,*" Margin="12,0,12,12">
+                <Button Command="{Binding InsertEndCommand}" HorizontalAlignment="Stretch" Margin="0,0,4,0" ToolTip.Tip="{c:Key &quot;Insérer en fin d'heure (Maj+Entrée)&quot;}">
+                  <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Key="Icon.list-end" Width="13" Height="13" /><TextBlock Text="En fin d'heure" /></StackPanel>
+                </Button>
+                <Button Grid.Column="1" Classes="primary" Name="InsertAfterButton" Command="{Binding InsertNextCommand}" HorizontalAlignment="Stretch" Margin="4,0,0,0" ToolTip.Tip="{c:Key 'Insérer après la ligne choisie (Entrée)'}">
+                  <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Key="Icon.corner-down-right" Width="13" Height="13" /><TextBlock Text="Après la ligne" /></StackPanel>
+                </Button>
+              </Grid>
+            </Grid>
+            </Panel>
+          </Grid>
+        </Border>
+
+        <!-- 3 bis. « Ajouter des éléments » (Inser) : a la place du volet, sans voile ; la liste du jour reste utilisable -->
+        <Panel Grid.Column="2" IsVisible="{Binding IsAddPickerOpen}" Name="AddPickerHost">
+          <local:LogAddPickerView Name="AddPickerView" DataContext="{Binding AddPicker}" />
+        </Panel>
+      </Grid>
+
+      <!-- ============================================================ etat -->
+      <Grid Grid.Row="2" ColumnDefinitions="Auto,*" Margin="2,8,0,0">
+        <c:Pill Tone="error" Text="ERREUR" IconKey="Icon.triangle-alert" IsVisible="{Binding Log.HasError}" Margin="0,0,8,0" />
+        <TextBlock Grid.Column="1" Classes="caption" Text="{Binding Log.Status}" Classes.error="{Binding Log.HasError}" VerticalAlignment="Center" Name="StatusLine" />
+      </Grid>
+    </Grid>
+
+    <!-- ============================================================ aide : vocabulaire des conflits -->
+    <Grid IsVisible="{Binding ShowConflictHelp}" Name="HelpLayer">
+      <Border Background="{StaticResource Brush.Scrim}" PointerPressed="OnHelpScrimPressed" />
+      <Border Classes="drawer" HorizontalAlignment="Right" Width="560">
+        <DockPanel>
+          <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*,Auto" Margin="18,14,10,8">
+            <c:Icon Key="Icon.info" Width="16" Height="16" VerticalAlignment="Center" Margin="0,0,10,0" />
+            <StackPanel Grid.Column="1" Spacing="1">
+              <TextBlock Classes="title" Text="Conflits : ce qu'ils veulent dire" />
+              <TextBlock Classes="caption" Text="Chaque nature, sa gravité et quoi faire. La gravité est toujours écrite." />
+            </StackPanel>
+            <Button Grid.Column="2" Classes="ghost icon" Command="{Binding CloseConflictHelpCommand}" ToolTip.Tip="{c:Key 'Fermer (Échap)'}"><c:Icon Key="Icon.x" Width="15" Height="15" /></Button>
+          </Grid>
+          <Border DockPanel.Dock="Top" Classes="divider" />
+          <ScrollViewer HorizontalScrollBarVisibility="Disabled" Name="HelpScroll">
+            <ItemsControl ItemsSource="{Binding HelpRows}" Margin="12,8,12,12" Name="HelpList">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:ConflictHelpRowViewModel">
+                  <Border Classes="helprow" Classes.focused="{Binding IsFocused}">
+                    <StackPanel Spacing="4">
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <c:Pill Text="{Binding SeverityLabel}" Tone="{Binding Help.Severity, Converter={x:Static local:ProgrammingConverters.SeverityTone}}" Classes="xs" />
+                        <TextBlock Text="{Binding Label}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                      </StackPanel>
+                      <TextBlock Classes="small" Text="{Binding Explanation}" TextWrapping="Wrap" TextTrimming="None" Foreground="{StaticResource Brush.Text.Primary}" />
+                      <Grid ColumnDefinitions="Auto,*">
+                        <c:Icon Key="Icon.corner-down-right" Width="12" Height="12" Foreground="{StaticResource Brush.Text.Muted}" VerticalAlignment="Top" Margin="0,2,6,0" />
+                        <TextBlock Grid.Column="1" Classes="small" Text="{Binding Advice}" TextWrapping="Wrap" TextTrimming="None" />
+                      </Grid>
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </DockPanel>
+      </Border>
+    </Grid>
+  </Grid>
+</UserControl>

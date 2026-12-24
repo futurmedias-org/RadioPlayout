@@ -1,0 +1,149 @@
+<!--
+  Un volet de l'ecran Cartoucheur : ses onglets de pages (choix propre a ce volet ; choisir la page de l'autre volet les echange), ses cases en pleine taille, et sur le premier volet
+  les reglages communs (SOLO / MIX, tout arreter, latence anormale). Chaque case ecrit sa touche (F1–F9 et F11 a gauche, Maj+F1 a Maj+F12 a droite) ; son libelle tient dans la case
+  sans etre coupe (FitTextBlock). Case vide : clic pour choisir un son, depot depuis la mediatheque, clic droit (code-behind pour le depot).
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Radio.Client.Presentation.ViewModels"
+             xmlns:c="using:Radio.Client.Desktop.Controls"
+             x:Class="Radio.Client.Desktop.Views.Antenne.CartwallPaneView"
+             x:DataType="vm:CartwallPaneViewModel">
+  <Border Classes="panel cartpane" DragDrop.AllowDrop="True">
+    <Grid RowDefinitions="Auto,*,Auto">
+      <Grid Classes="carthead" ColumnDefinitions="*,Auto">
+        <ListBox Classes="pages" ItemsSource="{Binding Pages}" SelectedItem="{Binding SelectedPage}" VerticalAlignment="Center"
+                 ScrollViewer.HorizontalScrollBarVisibility="Hidden" ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                 ToolTip.Tip="Page de ce volet ; choisir celle de l'autre volet échange les deux">
+          <ListBox.ItemsPanel>
+            <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="4" /></ItemsPanelTemplate>
+          </ListBox.ItemsPanel>
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:CartPageViewModel">
+              <TextBlock Text="{Binding Name}" FontSize="11" FontWeight="Bold" LetterSpacing="0.7" />
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" IsVisible="{Binding IsFirst}" VerticalAlignment="Center" Margin="8,0,0,0">
+          <Border Classes="segmented" Padding="2">
+            <StackPanel Orientation="Horizontal" Spacing="2">
+              <Button Classes="segment small" Classes.selected="{Binding Owner.IsSolo}" Content="SOLO" Command="{Binding Owner.SetSoloCommand}" MinHeight="22" ToolTip.Tip="SOLO : un cart coupe le précédent (sur les deux volets)" />
+              <Button Classes="segment small" Classes.selected="{Binding Owner.IsMix}" Content="MIX" Command="{Binding Owner.SetMixCommand}" MinHeight="22" ToolTip.Tip="MIX : les carts se superposent" />
+            </StackPanel>
+          </Border>
+          <Button Classes="ghost icon small" Command="{Binding Owner.StopAllCommand}" ToolTip.Tip="Arrêter tous les carts, des deux volets (fondu)">
+            <c:Icon Key="Icon.square" Width="13" Height="13" />
+          </Button>
+        </StackPanel>
+      </Grid>
+      <ItemsControl Grid.Row="1" Classes="cartcells" ItemsSource="{Binding SelectedPage.Cells, FallbackValue={x:Null}}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <UniformGrid Columns="{Binding $parent[ItemsControl].((vm:CartwallPaneViewModel)DataContext).SelectedPage.Columns, FallbackValue=4}" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:CartCellViewModel">
+            <Button Classes="cart" Classes.playing="{Binding IsPlaying}" Classes.empty="{Binding IsEmpty}" Classes.error="{Binding IsError}" Command="{Binding TriggerCommand}"
+                    ToolTip.Tip="{Binding TipText}">
+              <Button.ContextMenu>
+                <ContextMenu Name="CartMenu">
+                  <MenuItem Name="ChooseItem" Header="{Binding ChooseLabel}" Command="{Binding ChooseCommand}" />
+                  <MenuItem Name="RemoveItem" Header="Retirer le son…" Command="{Binding RemoveCommand}" IsVisible="{Binding HasContent}" />
+                </ContextMenu>
+              </Button.ContextMenu>
+              <Panel>
+                <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding HasContent}">
+                  <!-- filet de couleur a gauche : la couleur du cart, jamais seule (le libelle est ecrit) -->
+                  <Border Classes="cartbar" Background="{Binding ColorHex, Converter={x:Static c:DesignConverters.HexBrush}}" />
+                  <Grid Grid.Column="1" RowDefinitions="*,Auto">
+                    <c:FitTextBlock Name="CartLabel" Classes="cartlabel" MaxFontSize="{DynamicResource Cart.LabelFont}" MinFontSize="10" Text="{Binding Label}" FontWeight="SemiBold" MaxLines="3" TextTrimming="CharacterEllipsis" VerticalAlignment="Top" />
+                    <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto" Margin="0,1,0,0">
+                      <Border Classes="kbd" Padding="4,0" IsVisible="{Binding ShowsKey}"><TextBlock Classes="kbd cartkey" Text="{Binding KeyLabel}" /></Border>
+                      <TextBlock Grid.Column="2" Classes="time carttime" Text="{Binding RemainingText}" VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="2" Classes="caption" Text="{Binding StateLabel}" FontWeight="Bold" IsVisible="{Binding IsError}" VerticalAlignment="Center" />
+                    </Grid>
+                  </Grid>
+                </Grid>
+                <!-- case vide : un « + » dit qu'elle se remplit ; un son en chemin s'ecrit -->
+                <c:Icon Classes="cartadd" Key="Icon.plus" IsVisible="{Binding ShowsAddHint}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                <TextBlock Classes="caption" Text="Le son arrive…" IsVisible="{Binding IsPlacing}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Panel>
+            </Button>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <TextBlock Grid.Row="2" Classes="caption warning" Text="{Binding Owner.LatencyText, StringFormat='Déclenchement lent : {0}'}" Margin="12,0,12,8">
+        <TextBlock.IsVisible>
+          <MultiBinding Converter="{x:Static BoolConverters.And}">
+            <Binding Path="IsFirst" />
+            <Binding Path="Owner.IsLatencyHigh" />
+          </MultiBinding>
+        </TextBlock.IsVisible>
+      </TextBlock>
+    </Grid>
+  </Border>
+
+  <UserControl.Styles>
+    <Style Selector="Grid.carthead"><Setter Property="Margin" Value="10,8,10,6" /><Setter Property="MinHeight" Value="34" /></Style>
+    <Style Selector="ItemsControl.cartcells"><Setter Property="Margin" Value="7,0,7,8" /></Style>
+    <Style Selector="ListBox.pages">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="0" />
+    </Style>
+    <Style Selector="ListBox.pages > ListBoxItem">
+      <Setter Property="Padding" Value="10,4" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="CornerRadius" Value="{StaticResource Radius.Sm}" />
+      <Setter Property="Foreground" Value="{StaticResource Brush.Text.Muted}" />
+    </Style>
+    <Style Selector="ListBox.pages > ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource Brush.Layer4}" />
+      <Setter Property="Foreground" Value="{StaticResource Brush.Text.Primary}" />
+    </Style>
+    <Style Selector="Button.cart">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="VerticalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="VerticalContentAlignment" Value="Stretch" />
+      <Setter Property="Margin" Value="3" />
+      <Setter Property="Padding" Value="10,9,10,8" />
+      <Setter Property="CornerRadius" Value="{StaticResource Radius.Md}" />
+      <Setter Property="Background" Value="{StaticResource Brush.Layer2}" />
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Hairline.Strong}" />
+    </Style>
+    <Style Selector="Button.cart.empty">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Hairline.Strong}" />
+    </Style>
+    <Style Selector="Button.cart.playing">
+      <Setter Property="Background" Value="#FF2A1518" />
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.OnAir}" />
+    </Style>
+    <Style Selector="Button.cart.playing /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="BorderThickness" Value="2" />
+    </Style>
+    <Style Selector="Button.cart.error">
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Error}" />
+    </Style>
+    <!-- depot en cours sur cette case -->
+    <Style Selector="Button.cart.dropover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="BorderThickness" Value="2" />
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Cue}" />
+      <Setter Property="Background" Value="{StaticResource Brush.Cue.Fill}" />
+    </Style>
+    <Style Selector="Border.cartbar">
+      <Setter Property="Width" Value="4" />
+      <Setter Property="CornerRadius" Value="2" />
+      <Setter Property="Margin" Value="0,1,8,1" />
+    </Style>
+    <Style Selector="TextBlock.cartkey"><Setter Property="FontSize" Value="{DynamicResource Cart.KeyFont}" /></Style>
+    <Style Selector="TextBlock.carttime"><Setter Property="FontSize" Value="{DynamicResource Cart.TimeFont}" /></Style>
+    <Style Selector="c|Icon.cartadd">
+      <Setter Property="Width" Value="{DynamicResource Cart.AddIcon}" />
+      <Setter Property="Height" Value="{DynamicResource Cart.AddIcon}" />
+      <Setter Property="Foreground" Value="{StaticResource Brush.Text.Muted}" />
+    </Style>
+  </UserControl.Styles>
+</UserControl>

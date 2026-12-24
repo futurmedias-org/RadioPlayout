@@ -1,0 +1,368 @@
+<!--
+  Ecran Voice track (lot 2), deux modes :
+  - entre deux elements : bandeau des etapes (DÉPART · PARLER · LANCER · STOP · ÉCOUTER · VALIDER), la phrase « Espace : … », le grand
+    compteur, le micro (vumetre, zone ecrite, gate, compression), la ligne de temps a trois pistes, puis le calage et le son du resultat ;
+  - pendant un element : l'element et la voix sur une ligne de temps, la baisse (profondeur, descente, remontee), le gain de la voix,
+    l'import d'un WAV, le retrait d'une voix posee.
+  Toute decision est dans VoiceTrackViewModel / VoiceOverViewModel et VoiceTrackScreenViewModel.
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Radio.Client.Presentation.ViewModels"
+             xmlns:ed="using:Radio.Client.Presentation.Editors"
+             xmlns:c="using:Radio.Client.Desktop.Controls"
+             xmlns:local="using:Radio.Client.Desktop.Views.Editors"
+             x:Class="Radio.Client.Desktop.Views.Editors.VoiceTrackScreenView"
+             x:DataType="ed:VoiceTrackScreenViewModel">
+  <Grid>
+    <c:EmptyState IconKey="Icon.mic" Title="Aucun voice track en cours" IsVisible="{Binding IsEmpty}"
+                  Message="{c:Key &quot;Dans la playlist, choisissez la ligne après laquelle parler, puis Ctrl+T (entre elle et la suivante). Clic droit sur une ligne : avant, après, ou pendant l'élément.&quot;}">
+      <Button Content="Aller à l'antenne" Command="{Binding GoBackCommand}" />
+    </c:EmptyState>
+
+    <!-- ====================================================================== entre deux elements -->
+    <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" Margin="14,12,14,12" IsVisible="{Binding $self.DataContext, Converter={x:Static ObjectConverters.IsNotNull}}" DataContext="{Binding Track}" x:DataType="vm:VoiceTrackViewModel" Name="BetweenRoot">
+      <!-- en-tete -->
+      <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+        <StackPanel Spacing="3">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <TextBlock Classes="overline" Text="VOICE TRACK" VerticalAlignment="Center" />
+            <c:Pill Text="{Binding StateLabel}" Tone="{Binding State, Converter={x:Static local:VoiceConverters.StateTone}}" Solid="{Binding IsRecording}" IconKey="Icon.mic" />
+            <TextBlock Classes="small" Text="{Binding StateHint}" VerticalAlignment="Center" />
+            <c:Pill Tone="info" Text="PRISE SIMULÉE" IconKey="Icon.mic-off" IsVisible="{Binding $parent[local:VoiceTrackScreenView].((ed:VoiceTrackScreenViewModel)DataContext).IsSimulated, FallbackValue=False}"
+                    ToolTip.Tip="{Binding $parent[local:VoiceTrackScreenView].((ed:VoiceTrackScreenViewModel)DataContext).SimulatedText, FallbackValue=''}" />
+          </StackPanel>
+          <WrapPanel Orientation="Horizontal">
+            <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasPrevious}" Margin="0,0,14,0">
+              <TextBlock Classes="overline" Text="A" VerticalAlignment="Center" />
+              <TextBlock FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center"><Run Text="{Binding PreviousTitle}" /><Run Text="  " /><Run Text="{Binding PreviousArtist}" FontSize="13" FontWeight="Normal" Foreground="{StaticResource Brush.Text.Muted}" /></TextBlock>
+              <TextBlock Classes="caption" Text="{Binding PreviousSegueText}" VerticalAlignment="Center" />
+            </StackPanel>
+            <c:Icon Key="Icon.mic" Width="15" Height="15" Foreground="{StaticResource Brush.Cue}" VerticalAlignment="Center" Margin="0,0,14,0" />
+            <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasNext}">
+              <TextBlock Classes="overline" Text="B" VerticalAlignment="Center" />
+              <TextBlock FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center"><Run Text="{Binding NextTitle}" /><Run Text="  " /><Run Text="{Binding NextArtist}" FontSize="13" FontWeight="Normal" Foreground="{StaticResource Brush.Text.Muted}" /></TextBlock>
+              <TextBlock Classes="caption" Text="{Binding NextIntroText}" VerticalAlignment="Center" />
+            </StackPanel>
+          </WrapPanel>
+          <TextBlock Classes="caption" Text="{Binding PlacementText}" />
+          <!-- emplacement prevu par l'horloge (contrat 1.13) et suite de voix : « 3 / 12 », passer, arreter -->
+          <WrapPanel Orientation="Horizontal" Margin="0,6,0,0" Name="SlotBar"
+                     IsVisible="{Binding $parent[local:VoiceTrackScreenView].((ed:VoiceTrackScreenViewModel)DataContext).HasSlot, FallbackValue=False}">
+            <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center" Margin="0,0,14,0">
+              <c:Icon Key="Icon.calendar-clock" Width="14" Height="14" Foreground="{StaticResource Brush.Warning}" VerticalAlignment="Center" />
+              <TextBlock Classes="small" FontWeight="Medium" Name="SlotText" VerticalAlignment="Center"
+                         Text="{Binding $parent[local:VoiceTrackScreenView].((ed:VoiceTrackScreenViewModel)DataContext).SlotText, FallbackValue=''}" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Name="ChainBar"
+                        IsVisible="{Binding $parent[local:VoiceTrackScreenView].((ed:VoiceTrackScreenViewModel)DataContext).HasChain, FallbackValue=False}">
+              <c:Pill Tone="cue" IconKey="Icon.list" Name="ChainPill"
+                      Text="{Binding $parent[local:VoiceTrackScreenView].((ed:VoiceTrackScreenViewModel)DataContext).ChainText, FallbackValue=''}" />
+              <Button Classes="small" Command="{Binding $parent[local:VoiceTrackScreenView].((ed:VoiceTrackScreenViewModel)DataContext).SkipInChainCommand, FallbackValue={x:Null}}"
+                      ToolTip.Tip="La voix reste à enregistrer ; la suivante s'ouvre (confirmation si une prise serait perdue)" Name="SkipButton">
+                <StackPanel Orientation="Horizontal" Spacing="5"><c:Icon Key="Icon.skip-forward" Width="12" Height="12" /><TextBlock Text="Passer" /></StackPanel>
+              </Button>
+              <Button Classes="small" Command="{Binding $parent[local:VoiceTrackScreenView].((ed:VoiceTrackScreenViewModel)DataContext).StopChainCommand, FallbackValue={x:Null}}"
+                      ToolTip.Tip="Arrêter la suite et revenir à la Programmation ; les voix déjà validées restent" Name="StopChainButton">
+                <StackPanel Orientation="Horizontal" Spacing="5"><c:Icon Key="Icon.square" Width="12" Height="12" /><TextBlock Text="Arrêter la suite" /></StackPanel>
+              </Button>
+            </StackPanel>
+          </WrapPanel>
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top">
+          <Button Command="{Binding AbandonCommand}" ToolTip.Tip="{c:Key 'Abandonner (Échap) : confirmation si une prise serait perdue'}">
+            <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Key="Icon.x" Width="13" Height="13" /><TextBlock Text="Abandonner" /><TextBlock Classes="kbd" Text="{c:Key Échap}" /></StackPanel>
+          </Button>
+          <Button Classes="ghost icon" Command="{Binding $parent[local:VoiceTrackScreenView].((ed:VoiceTrackScreenViewModel)DataContext).ToggleKeysCommand, FallbackValue={x:Null}}" ToolTip.Tip="Touches du voice track (F1)">
+            <c:Icon Key="Icon.keyboard" Width="16" Height="16" />
+          </Button>
+        </StackPanel>
+      </Grid>
+
+      <!-- etapes -->
+      <ItemsControl Grid.Row="1" ItemsSource="{Binding Steps}" Margin="0,0,0,10">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:VoiceTrackStepViewModel">
+            <Border Classes="step" Classes.current="{Binding IsCurrent}" Classes.done="{Binding IsDone}" Margin="0,0,6,0">
+              <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+                <Border Classes="stepmark"><TextBlock Text="{Binding Mark}" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+                <TextBlock Text="{Binding Label}" FontWeight="SemiBold" LetterSpacing="0.8" VerticalAlignment="Center" />
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <!-- compteur, consigne, bouton principal, micro -->
+      <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,10">
+        <Border Classes="card" Padding="18,10" Margin="0,0,10,0">
+          <c:BigTime Caption="{Binding CounterLabel}" Text="{Binding CounterText}" Tone="{Binding CounterTone, Converter={x:Static local:VoiceConverters.CounterTone}}" SubText="{Binding CounterSecondaryText}"
+                     FontSize="54" MinWidth="230" Name="Counter" />
+        </Border>
+        <Border Grid.Column="1" Classes="card" Padding="16,12" Margin="0,0,10,0">
+          <Grid RowDefinitions="Auto,*,Auto">
+            <TextBlock Classes="overline" Text="PROCHAINE TOUCHE" />
+            <TextBlock Grid.Row="1" Text="{Binding HintText}" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap" TextTrimming="None" VerticalAlignment="Center" Margin="0,6" Name="Hint" />
+            <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="8">
+              <Button Classes="primarytake" Classes.record="{Binding PrimaryTone, Converter={x:Static local:VoiceConverters.IsRecordTone}}" Classes.stop="{Binding PrimaryTone, Converter={x:Static local:VoiceConverters.IsStopTone}}"
+                      Command="{Binding AdvanceCommand}" IsVisible="{Binding ShowPrimaryButton}" Name="PrimaryButton">
+                <StackPanel Orientation="Horizontal" Spacing="10"><TextBlock Text="{Binding PrimaryLabel}" FontWeight="Bold" LetterSpacing="0.6" /><TextBlock Classes="kbd" Text="Espace" Foreground="#CCFFFFFF" /></StackPanel>
+              </Button>
+              <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding ShowResultButtons}">
+                <Button Classes="playbtn" Command="{Binding ReplayResultCommand}" ToolTip.Tip="Le résultat comme à l'antenne, depuis 3 s avant la voix (Espace)">
+                  <StackPanel Orientation="Horizontal" Spacing="8"><TextBlock Text="{Binding ReplayLabel}" FontWeight="SemiBold" /><TextBlock Classes="kbd" Text="Espace" Foreground="#CCFFFFFF" /></StackPanel>
+                </Button>
+                <Button Command="{Binding RetakeCommand}" ToolTip.Tip="{c:Key 'Effacer la prise et en refaire une (Retour arrière)'}">
+                  <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Key="Icon.rotate-ccw" Width="13" Height="13" /><TextBlock Text="Nouvelle prise" /><TextBlock Classes="kbd" Text="⌫" /></StackPanel>
+                </Button>
+                <Button Classes="validate" Command="{Binding CommitCommand}" ToolTip.Tip="{c:Key &quot;Valider la prise et l'insérer dans la playlist (Ctrl+S)&quot;}" Name="CommitButton">
+                  <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Key="Icon.check" Width="14" Height="14" /><TextBlock Text="Valider" FontWeight="Bold" /><TextBlock Classes="kbd" Text="{c:Key Ctrl+S}" /></StackPanel>
+                </Button>
+              </StackPanel>
+              <Button Classes="small ghost" Command="{Binding StartPreviewCommand}" IsVisible="{Binding IsIdle}" ToolTip.Tip="Écouter la fin de A (P)"><StackPanel Orientation="Horizontal" Spacing="5"><TextBlock Text="Écouter A" /><TextBlock Classes="kbd" Text="P" /></StackPanel></Button>
+              <Button Classes="small ghost" Command="{Binding StartRecordingCommand}" IsVisible="{Binding IsIdle}" ToolTip.Tip="Micro tout de suite, sans écouter A (M)"><StackPanel Orientation="Horizontal" Spacing="5"><TextBlock Text="Micro" /><TextBlock Classes="kbd" Text="M" /></StackPanel></Button>
+              <Button Classes="small ghost" Command="{Binding StopCommand}" ToolTip.Tip="Fin de la prise ou de l'écoute (F12)"><StackPanel Orientation="Horizontal" Spacing="5"><TextBlock Text="Stop" /><TextBlock Classes="kbd" Text="F12" /></StackPanel></Button>
+            </StackPanel>
+          </Grid>
+        </Border>
+        <!-- micro -->
+        <Border Grid.Column="2" Classes="card" Padding="14,10" Width="250">
+          <Grid RowDefinitions="Auto,*,Auto,Auto">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Classes="overline" Text="MICRO" />
+              <c:Pill Grid.Column="1" Text="{Binding MicZoneLabel}" Tone="{Binding MicZoneLabel, Converter={x:Static local:VoiceConverters.ZoneTone}}" IsVisible="{Binding MicZoneLabel, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            </Grid>
+            <Border Grid.Row="1" Classes="sunken meterbox" Margin="0,8,0,6"><c:LevelMeter Orientation="Horizontal" ShowScale="True" Height="30" ToolTip.Tip="{Binding InputLevelText}"
+                          PeakLeftDb="{Binding InputPeakDbfs}" PeakRightDb="{Binding InputPeakDbfs}" RmsLeftDb="{Binding InputPeakDbfs}" RmsRightDb="{Binding InputPeakDbfs}" /></Border>
+            <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="6">
+              <c:Pill Text="{Binding GateLabel}" Tone="{Binding GateOpen, Converter={x:Static local:VoiceConverters.GateTone}}" />
+              <c:Pill Tone="warning" Text="{Binding GainReductionText}" IsVisible="{Binding IsCompressing}" />
+            </StackPanel>
+          </Grid>
+        </Border>
+      </Grid>
+
+      <!-- ligne de temps -->
+      <Border Grid.Row="3" Classes="panel" ClipToBounds="True" MinHeight="200">
+        <c:VoiceTrackTimeline Model="{Binding Timeline}" HandleMovedCommand="{Binding MoveHandleCommand}" SelectHandleCommand="{Binding SelectHandleCommand}" Name="Timeline" />
+      </Border>
+
+      <!-- calage, son, avertissements -->
+      <Grid Grid.Row="4" ColumnDefinitions="*,Auto" Margin="0,10,0,0">
+        <StackPanel Spacing="4">
+          <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding IsDone}">
+            <TextBlock Classes="overline" Text="CALER" VerticalAlignment="Center" />
+            <Border Classes="segmented" Padding="2">
+              <StackPanel Orientation="Horizontal" Spacing="2">
+                <Button Classes="segment small" Classes.selected="{Binding IsVoiceHandleChosen}" Command="{Binding SelectHandleCommand}" CommandParameter="{x:Static vm:VoiceTrackHandle.Voice}" IsEnabled="{Binding HasPrevious}">
+                  <StackPanel Orientation="Horizontal" Spacing="5"><TextBlock Text="La voix" /><TextBlock Classes="kbd" Text="1" /></StackPanel>
+                </Button>
+                <Button Classes="segment small" Classes.selected="{Binding IsNextHandleChosen}" Command="{Binding SelectHandleCommand}" CommandParameter="{x:Static vm:VoiceTrackHandle.Next}" IsEnabled="{Binding HasNext}">
+                  <StackPanel Orientation="Horizontal" Spacing="5"><TextBlock Text="Le départ de B" /><TextBlock Classes="kbd" Text="2" /></StackPanel>
+                </Button>
+              </StackPanel>
+            </Border>
+            <Button Classes="small" Content="−0,1 s" Command="{Binding NudgeSelectedCommand}" CommandParameter="{x:Static local:MixSteps.MinusTenth}" ToolTip.Tip="{c:Key '← (Maj ×10, Ctrl ÷10)'}" />
+            <Button Classes="small" Content="+0,1 s" Command="{Binding NudgeSelectedCommand}" CommandParameter="{x:Static local:MixSteps.PlusTenth}" ToolTip.Tip="{c:Key '→ (Maj ×10, Ctrl ÷10)'}" />
+            <TextBlock Classes="small" Text="{Binding VoiceOffsetText}" VerticalAlignment="Center" />
+            <TextBlock Classes="small" Text="{Binding NextOffsetText}" VerticalAlignment="Center" />
+          </StackPanel>
+          <TextBlock Classes="caption" Text="{Binding AdjustHint}" TextWrapping="Wrap" TextTrimming="None" IsVisible="{Binding IsDone}" />
+          <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding HasWarnings}">
+            <c:Icon Key="Icon.triangle-alert" Width="13" Height="13" Foreground="{StaticResource Brush.Warning}" VerticalAlignment="Center" />
+            <TextBlock Classes="small warning" Text="{Binding WarningsText}" TextWrapping="Wrap" TextTrimming="None" />
+          </StackPanel>
+          <TextBlock Classes="small" Text="{Binding Status}" Classes.error="{Binding HasError}" IsVisible="{Binding HasStatus}" TextWrapping="Wrap" TextTrimming="None" />
+        </StackPanel>
+        <Border Grid.Column="1" Classes="card" Padding="14,8" Margin="10,0,0,0">
+          <Grid ColumnDefinitions="Auto,130,64,Auto,130,56" RowDefinitions="Auto,Auto">
+            <TextBlock Grid.ColumnSpan="6" Classes="overline" Text="SON DU RÉSULTAT" />
+            <TextBlock Grid.Row="1" Classes="small" Text="Sous la voix" VerticalAlignment="Center" Margin="0,0,8,0" />
+            <Slider Grid.Row="1" Grid.Column="1" Minimum="{Binding MinDuckDb}" Maximum="0" Value="{Binding DuckDb}" SmallChange="1" LargeChange="3" TickFrequency="1" IsSnapToTickEnabled="True" />
+            <TextBlock Grid.Row="1" Grid.Column="2" Classes="time" Text="{Binding DuckText}" VerticalAlignment="Center" Margin="8,0,0,0" FontSize="12" />
+            <TextBlock Grid.Row="1" Grid.Column="3" Classes="small" Text="Voix" VerticalAlignment="Center" Margin="12,0,8,0" />
+            <Slider Grid.Row="1" Grid.Column="4" Minimum="{Binding MinGainDb}" Maximum="{Binding MaxGainDb}" Value="{Binding VoiceGainDb}" SmallChange="0.5" LargeChange="2" TickFrequency="0.5" IsSnapToTickEnabled="True" />
+            <TextBlock Grid.Row="1" Grid.Column="5" Classes="time" Text="{Binding VoiceGainText}" VerticalAlignment="Center" Margin="8,0,0,0" FontSize="12" />
+          </Grid>
+        </Border>
+      </Grid>
+    </Grid>
+
+    <!-- ====================================================================== pendant un element -->
+    <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="14,12,14,12" IsVisible="{Binding $self.DataContext, Converter={x:Static ObjectConverters.IsNotNull}}" DataContext="{Binding Over}" x:DataType="vm:VoiceOverViewModel" Name="OverRoot">
+      <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+        <StackPanel Spacing="3">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <TextBlock Classes="overline" Text="VOICE TRACK PENDANT UN ÉLÉMENT" VerticalAlignment="Center" />
+            <c:Pill Text="{Binding StateLabel}" Tone="{Binding State, Converter={x:Static local:VoiceConverters.StateTone}}" Solid="{Binding IsRecording}" IconKey="Icon.mic" />
+            <TextBlock Classes="small" Text="{Binding StateHint}" VerticalAlignment="Center" />
+            <c:Pill Tone="info" Text="PRISE SIMULÉE" IconKey="Icon.mic-off" IsVisible="{Binding $parent[local:VoiceTrackScreenView].((ed:VoiceTrackScreenViewModel)DataContext).IsSimulated, FallbackValue=False}"
+                    ToolTip.Tip="{Binding $parent[local:VoiceTrackScreenView].((ed:VoiceTrackScreenViewModel)DataContext).SimulatedText, FallbackValue=''}" />
+          </StackPanel>
+          <TextBlock FontSize="18" FontWeight="SemiBold"><Run Text="{Binding HostTitle}" /><Run Text="  " /><Run Text="{Binding HostArtist}" FontSize="14" FontWeight="Normal" Foreground="{StaticResource Brush.Text.Muted}" /></TextBlock>
+          <TextBlock Classes="caption" Text="La voix passe par-dessus l'élément, qui baisse dessous ; elle ne change pas la durée d'antenne." />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top">
+          <Button Command="{Binding RemoveVoiceCommand}" IsVisible="{Binding CanRemove}" ToolTip.Tip="Retirer la voix posée (confirmation)">
+            <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Key="Icon.trash-2" Width="13" Height="13" /><TextBlock Text="Retirer la voix" /></StackPanel>
+          </Button>
+          <Button Command="{Binding AbandonCommand}" ToolTip.Tip="{c:Key 'Abandonner (Échap) : confirmation si une voix serait perdue'}">
+            <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Key="Icon.x" Width="13" Height="13" /><TextBlock Text="Abandonner" /><TextBlock Classes="kbd" Text="{c:Key Échap}" /></StackPanel>
+          </Button>
+          <Button Classes="ghost icon" Command="{Binding $parent[local:VoiceTrackScreenView].((ed:VoiceTrackScreenViewModel)DataContext).ToggleKeysCommand, FallbackValue={x:Null}}" ToolTip.Tip="Touches (F1)">
+            <c:Icon Key="Icon.keyboard" Width="16" Height="16" />
+          </Button>
+        </StackPanel>
+      </Grid>
+
+      <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,10">
+        <Border Classes="card" Padding="18,10" Margin="0,0,10,0">
+          <c:BigTime Caption="{Binding CounterLabel}" Text="{Binding CounterText}" SubText="{Binding VoiceLengthText}" FontSize="54" MinWidth="230" />
+        </Border>
+        <Border Grid.Column="1" Classes="card" Padding="16,12" Margin="0,0,10,0">
+          <Grid RowDefinitions="Auto,*,Auto">
+            <TextBlock Classes="overline" Text="PROCHAINE TOUCHE" />
+            <TextBlock Grid.Row="1" Text="{Binding HintText}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" TextTrimming="None" VerticalAlignment="Center" Margin="0,6" />
+            <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="8">
+              <Button Classes="primarytake" Classes.record="{Binding PrimaryTone, Converter={x:Static local:VoiceConverters.IsRecordTone}}" Classes.stop="{Binding PrimaryTone, Converter={x:Static local:VoiceConverters.IsStopTone}}"
+                      Command="{Binding AdvanceCommand}" IsVisible="{Binding ShowFlowButtons}">
+                <StackPanel Orientation="Horizontal" Spacing="10"><TextBlock Text="{Binding PrimaryLabel}" FontWeight="Bold" LetterSpacing="0.6" /><TextBlock Classes="kbd" Text="Espace" Foreground="#CCFFFFFF" /></StackPanel>
+              </Button>
+              <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding ShowResultButtons}">
+                <Button Classes="playbtn" Command="{Binding ReplayResultCommand}" ToolTip.Tip="Le résultat comme à l'antenne, depuis 3 s avant la voix (Espace)">
+                  <StackPanel Orientation="Horizontal" Spacing="8"><TextBlock Text="{Binding ReplayLabel}" FontWeight="SemiBold" /><TextBlock Classes="kbd" Text="Espace" Foreground="#CCFFFFFF" /></StackPanel>
+                </Button>
+                <Button Command="{Binding RetakeCommand}" ToolTip.Tip="{c:Key 'Nouvelle prise au même endroit (Retour arrière)'}">
+                  <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Key="Icon.rotate-ccw" Width="13" Height="13" /><TextBlock Text="Nouvelle prise" /><TextBlock Classes="kbd" Text="⌫" /></StackPanel>
+                </Button>
+                <Button Classes="validate" Command="{Binding CommitCommand}" ToolTip.Tip="{c:Key &quot;Poser la voix sur l'élément (Ctrl+S)&quot;}">
+                  <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Key="Icon.check" Width="14" Height="14" /><TextBlock Text="Poser la voix" FontWeight="Bold" /><TextBlock Classes="kbd" Text="{c:Key Ctrl+S}" /></StackPanel>
+                </Button>
+              </StackPanel>
+              <Button Classes="small ghost" Command="{Binding ImportFileCommand}" ToolTip.Tip="{c:Key 'Un fichier WAV déjà monté remplace la prise (Ctrl+I)'}">
+                <StackPanel Orientation="Horizontal" Spacing="5"><c:Icon Key="Icon.import" Width="13" Height="13" /><TextBlock Text="Importer un WAV" /><TextBlock Classes="kbd" Text="{c:Key Ctrl+I}" /></StackPanel>
+              </Button>
+              <Button Classes="small ghost" Command="{Binding StopCommand}" ToolTip.Tip="Fin de la prise ou de l'écoute (F12)"><StackPanel Orientation="Horizontal" Spacing="5"><TextBlock Text="Stop" /><TextBlock Classes="kbd" Text="F12" /></StackPanel></Button>
+            </StackPanel>
+          </Grid>
+        </Border>
+        <Border Grid.Column="2" Classes="card" Padding="14,10" Width="250">
+          <Grid RowDefinitions="Auto,*,Auto">
+            <TextBlock Classes="overline" Text="MICRO" />
+            <Border Grid.Row="1" Classes="sunken meterbox" Margin="0,8,0,6"><c:LevelMeter Orientation="Horizontal" ShowScale="True" Height="30" ToolTip.Tip="{Binding InputLevelText}"
+                          PeakLeftDb="{Binding InputPeakDbfs}" PeakRightDb="{Binding InputPeakDbfs}" RmsLeftDb="{Binding InputPeakDbfs}" RmsRightDb="{Binding InputPeakDbfs}" /></Border>
+            <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="6">
+              <c:Pill Text="{Binding GateLabel}" Tone="{Binding GateOpen, Converter={x:Static local:VoiceConverters.GateTone}}" />
+              <c:Pill Tone="warning" Text="{Binding GainReductionText}" IsVisible="{Binding IsCompressing}" />
+            </StackPanel>
+          </Grid>
+        </Border>
+      </Grid>
+
+      <Border Grid.Row="2" Classes="panel" ClipToBounds="True" MinHeight="180">
+        <c:VoiceOverTimeline Model="{Binding Timeline}" MoveVoiceCommand="{Binding MoveVoiceCommand}" Name="OverTimeline" />
+      </Border>
+
+      <Grid Grid.Row="3" ColumnDefinitions="*,Auto" Margin="0,10,0,0">
+        <StackPanel Spacing="4">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <TextBlock Classes="overline" Text="DÉBUT DE LA VOIX" VerticalAlignment="Center" />
+            <TextBlock Classes="time" Text="{Binding OffsetText}" VerticalAlignment="Center" />
+            <Button Classes="small" Content="−0,1 s" Command="{Binding NudgeCommand}" CommandParameter="{x:Static local:MixSteps.MinusTenth}" ToolTip.Tip="{c:Key '← (Maj ×10, Ctrl ÷10)'}" />
+            <Button Classes="small" Content="+0,1 s" Command="{Binding NudgeCommand}" CommandParameter="{x:Static local:MixSteps.PlusTenth}" ToolTip.Tip="{c:Key '→ (Maj ×10, Ctrl ÷10)'}" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding HasWarnings}">
+            <c:Icon Key="Icon.triangle-alert" Width="13" Height="13" Foreground="{StaticResource Brush.Warning}" VerticalAlignment="Center" />
+            <TextBlock Classes="small warning" Text="{Binding WarningsText}" TextWrapping="Wrap" TextTrimming="None" />
+          </StackPanel>
+          <TextBlock Classes="small" Text="{Binding Status}" Classes.error="{Binding HasError}" IsVisible="{Binding HasStatus}" TextWrapping="Wrap" TextTrimming="None" />
+        </StackPanel>
+        <Border Grid.Column="1" Classes="card" Padding="14,8" Margin="10,0,0,0" IsVisible="{Binding ShowSound}">
+          <Grid ColumnDefinitions="Auto,170,64,16,Auto,150,58" RowDefinitions="Auto,Auto,Auto">
+            <TextBlock Grid.ColumnSpan="7" Classes="overline" Text="BAISSE DE L'ÉLÉMENT ET VOIX" Margin="0,0,0,4" />
+            <TextBlock Grid.Row="1" Classes="small" Text="Profondeur" VerticalAlignment="Center" Margin="0,0,10,0" />
+            <Slider Grid.Row="1" Grid.Column="1" Minimum="{Binding MinDuckDb}" Maximum="0" Value="{Binding DuckDb}" SmallChange="1" LargeChange="3" TickFrequency="1" IsSnapToTickEnabled="True" />
+            <TextBlock Grid.Row="1" Grid.Column="2" Classes="time" Text="{Binding DuckText}" VerticalAlignment="Center" Margin="8,0,0,0" FontSize="12" />
+            <TextBlock Grid.Row="2" Classes="small" Text="Gain de la voix" VerticalAlignment="Center" Margin="0,0,10,0" />
+            <Slider Grid.Row="2" Grid.Column="1" Minimum="{Binding MinGainDb}" Maximum="{Binding MaxGainDb}" Value="{Binding GainDb}" SmallChange="0.5" LargeChange="2" TickFrequency="0.5" IsSnapToTickEnabled="True" />
+            <TextBlock Grid.Row="2" Grid.Column="2" Classes="time" Text="{Binding GainText}" VerticalAlignment="Center" Margin="8,0,0,0" FontSize="12" />
+            <TextBlock Grid.Row="1" Grid.Column="4" Classes="small" Text="Descente" VerticalAlignment="Center" Margin="0,0,10,0" />
+            <Slider Grid.Row="1" Grid.Column="5" Minimum="0" Maximum="{Binding MaxFadeMs}" Value="{Binding DuckDownMs}" SmallChange="100" LargeChange="500" TickFrequency="100" IsSnapToTickEnabled="True" />
+            <TextBlock Grid.Row="1" Grid.Column="6" Classes="time" Text="{Binding DownText}" VerticalAlignment="Center" Margin="8,0,0,0" FontSize="12" />
+            <TextBlock Grid.Row="2" Grid.Column="4" Classes="small" Text="Remontée" VerticalAlignment="Center" Margin="0,0,10,0" />
+            <Slider Grid.Row="2" Grid.Column="5" Minimum="0" Maximum="{Binding MaxFadeMs}" Value="{Binding DuckUpMs}" SmallChange="100" LargeChange="500" TickFrequency="100" IsSnapToTickEnabled="True" />
+            <TextBlock Grid.Row="2" Grid.Column="6" Classes="time" Text="{Binding UpText}" VerticalAlignment="Center" Margin="8,0,0,0" FontSize="12" />
+          </Grid>
+        </Border>
+      </Grid>
+    </Grid>
+
+    <local:EditorKeysPanel IsVisible="{Binding ShowKeys}" Keys="{Binding KeysOfMode}" Title="Touches du voice track" CloseCommand="{Binding ToggleKeysCommand}" />
+  </Grid>
+
+  <UserControl.Styles>
+    <Style Selector="Border.step">
+      <Setter Property="Background" Value="{StaticResource Brush.Layer1}" />
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Hairline}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="{StaticResource Radius.Md}" />
+      <Setter Property="Height" Value="38" />
+      <Setter Property="TextElement.Foreground" Value="{StaticResource Brush.Text.Muted}" />
+    </Style>
+    <Style Selector="Border.step.done">
+      <Setter Property="TextElement.Foreground" Value="{StaticResource Brush.Ready}" />
+    </Style>
+    <Style Selector="Border.step.current">
+      <Setter Property="Background" Value="{StaticResource Brush.Cue.Soft}" />
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Cue}" />
+      <Setter Property="BorderThickness" Value="1.5" />
+      <Setter Property="TextElement.Foreground" Value="{StaticResource Brush.Text.Primary}" />
+    </Style>
+    <Style Selector="Border.stepmark">
+      <Setter Property="Width" Value="20" />
+      <Setter Property="Height" Value="20" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="BorderThickness" Value="1.5" />
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Hairline.Strong}" />
+    </Style>
+    <Style Selector="Border.step.current Border.stepmark">
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Cue}" />
+      <Setter Property="Background" Value="{StaticResource Brush.Cue.Fill}" />
+    </Style>
+    <Style Selector="Border.step.done Border.stepmark">
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Ready}" />
+    </Style>
+    <Style Selector="Button.primarytake">
+      <Setter Property="MinHeight" Value="44" />
+      <Setter Property="Padding" Value="20,0" />
+      <Setter Property="CornerRadius" Value="{StaticResource Radius.Md}" />
+      <Setter Property="Background" Value="{StaticResource Brush.Ready.Fill}" />
+      <Setter Property="Foreground" Value="{StaticResource Brush.Ready.OnFill}" />
+      <Setter Property="BorderBrush" Value="#FF3FD488" />
+    </Style>
+    <Style Selector="Button.primarytake.record">
+      <Setter Property="Background" Value="{StaticResource Brush.OnAir.Fill}" />
+      <Setter Property="Foreground" Value="{StaticResource Brush.OnAir.OnFill}" />
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.OnAir}" />
+    </Style>
+    <Style Selector="Button.primarytake.stop">
+      <Setter Property="Background" Value="#FF2B1517" />
+      <Setter Property="Foreground" Value="{StaticResource Brush.OnAir}" />
+      <Setter Property="BorderBrush" Value="#FF8C2A2E" />
+    </Style>
+    <Style Selector="Button.playbtn">
+      <Setter Property="MinHeight" Value="40" />
+      <Setter Property="Padding" Value="16,0" />
+      <Setter Property="Background" Value="{StaticResource Brush.Cue.Fill}" />
+      <Setter Property="Foreground" Value="{StaticResource Brush.Cue.OnFill}" />
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Cue}" />
+    </Style>
+    <Style Selector="Button.validate">
+      <Setter Property="MinHeight" Value="40" />
+      <Setter Property="Background" Value="{StaticResource Brush.Ready.Fill}" />
+      <Setter Property="Foreground" Value="{StaticResource Brush.Ready.OnFill}" />
+      <Setter Property="BorderBrush" Value="#FF3FD488" />
+    </Style>
+  </UserControl.Styles>
+</UserControl>

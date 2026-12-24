@@ -1,0 +1,14 @@
+@model StationScopeView
+<fieldset>
+    <legend>@Model.Legend</legend>
+    <div class="stack">
+        <label class="check"><input type="radio" name="@(Model.Prefix)Scope" value="all" checked="@(Model.Scope != "some")"> <span>Toutes les stations (y compris celles créées plus tard)</span></label>
+        <label class="check"><input type="radio" name="@(Model.Prefix)Scope" value="some" checked="@(Model.Scope == "some")"> <span>Seulement les stations cochées :</span></label>
+        <div class="checks-col scope-list">
+            @foreach (var s in Model.Stations)
+            {
+                <label class="check"><input type="checkbox" name="@(Model.Prefix)Stations" value="@s.Code" checked="@Model.Selected.Contains(s.Code, StringComparer.OrdinalIgnoreCase)"> <span><span class="mono">@s.Code</span> <span class="muted">@s.Name</span></span></label>
+            }
+        </div>
+    </div>
+</fieldset>

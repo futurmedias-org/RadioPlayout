@@ -1,0 +1,15 @@
+# Flux de secours (ADR-0051) : une station, Icecast du chart, médiathèque RWO sur un volume existant, son secours au tag distinct du serveur.
+image:
+  tag: "v2"
+station:
+  code: RADIO
+media:
+  type: existingClaim
+  existingClaim: radio-media
+icecast:
+  enabled: true
+secours:
+  enabled: true
+  image:
+    tag: "v1"
+  gainDb: -3

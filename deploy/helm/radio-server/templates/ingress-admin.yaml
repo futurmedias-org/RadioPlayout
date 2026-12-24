@@ -1,0 +1,121 @@
+{{- $fullname := include "radio-server.fullname" . }}
+{{- $admin := .Values.adminIngress }}
+{{- $className := $admin.className | default .Values.ingress.className }}
+{{- $issuer := $admin.clusterIssuer | default .Values.ingress.clusterIssuer }}
+{{- if $admin.enabled }}
+{{- /*
+Hôte d'administration (facultatif) : l'administration web que radio-server sert lui-même sous /admin (ADR-0044) est déjà joignable par
+l'ingress des postes (https://<ingress.host>/admin) ; cet ingress la publie aussi sur un deuxième hôte, par exemple réservé à un réseau
+d'exploitation (annotations de liste blanche). Avec Stereo Tool, le mandataire authentifié de son interface
+(/api/stations/<station>/ui/stereotool/) y est routé aussi, pour que le bouton « Ouvrir l'interface » fonctionne depuis cet hôte.
+*/}}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ $fullname }}-admin
+  labels:
+    {{- include "radio-server.labels" . | nindent 4 }}
+    app.kubernetes.io/component: admin
+  {{- with include "radio-server.ingressAnnotations" (dict "className" $className "nginxDefaults" .Values.ingress.nginxDefaults "clusterIssuer" $issuer "extra" $admin.annotations) }}
+  annotations:
+    {{- . | nindent 4 }}
+  {{- end }}
+spec:
+  {{- with $className }}
+  ingressClassName: {{ . }}
+  {{- end }}
+  {{- if $admin.tls.enabled }}
+  tls:
+    - hosts:
+        - {{ $admin.host | quote }}
+      secretName: {{ $admin.tls.secretName | default (printf "%s-admin-tls" $fullname) }}
+  {{- end }}
+  rules:
+    - host: {{ $admin.host | quote }}
+      http:
+        paths:
+          {{- range $admin.paths }}
+          - path: {{ . }}
+            pathType: {{ $admin.pathType }}
+            backend:
+              service:
+                name: {{ $fullname }}
+                port:
+                  name: http
+          {{- end }}
+          {{- if .Values.stereoTool.enabled }}
+          - path: {{ printf "/api/stations/%s/ui/stereotool" .Values.station.code }}
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ $fullname }}
+                port:
+                  name: http
+          {{- end }}
+{{- end }}
+{{- if .Values.stereoToolIngress.enabled }}
+{{- $st := .Values.stereoToolIngress }}
+{{- $host := include "radio-server.stereoToolHost" . }}
+{{- $authUrl := $st.authUrl | default (printf "http://%s.%s.svc.cluster.local:%v/api/admin/auth-check" $fullname .Release.Namespace .Values.api.port) }}
+{{- $authSignin := $st.authSignin | default (printf "https://%s/admin/login?rd=$escaped_request_uri" $host) }}
+{{- $annotations := dict
+  "nginx.ingress.kubernetes.io/use-regex" "true"
+  "nginx.ingress.kubernetes.io/rewrite-target" $st.rewriteTarget
+  "nginx.ingress.kubernetes.io/auth-url" $authUrl
+  "nginx.ingress.kubernetes.io/auth-signin" $authSignin
+  "nginx.ingress.kubernetes.io/proxy-read-timeout" "3600"
+  "nginx.ingress.kubernetes.io/proxy-send-timeout" "3600"
+}}
+{{- /*
+Certificat : celui de l'hôte qui porte déjà /admin. Sur l'hôte des postes, celui de l'ingress des postes ; sinon celui de l'ingress
+d'administration (même secret : un seul des deux ingress le demande à cert-manager).
+*/}}
+{{- $onMainHost := and .Values.ingress.enabled (eq $host .Values.ingress.host) }}
+{{- $tlsEnabled := ternary .Values.ingress.tls.enabled $admin.tls.enabled $onMainHost }}
+{{- $tlsSecret := ternary (.Values.ingress.tls.secretName | default (printf "%s-tls" $fullname)) ($admin.tls.secretName | default (printf "%s-admin-tls" $fullname)) $onMainHost }}
+{{- if and $issuer (not $admin.enabled) (not $onMainHost) }}
+{{- $_ := set $annotations "cert-manager.io/cluster-issuer" $issuer }}
+{{- end }}
+{{- range $k, $v := $st.annotations }}
+{{- $_ := set $annotations $k ($v | toString) }}
+{{- end }}
+---
+{{- /*
+Interface web de Stereo Tool (stereo_tool_cmd, port stereotool-ui du Service) sous /stereotool/ de l'hôte d'administration, derrière
+l'authentification externe d'ingress-nginx (ADR-0044) : chaque requête est d'abord soumise à auth-url, /api/admin/auth-check du serveur,
+qui répond 200 pour une session d'administrateur valide de l'administration web (cookie « radio_admin », chemin « / », donc reçu ici
+aussi) et 401 sinon ; sans session, redirection vers auth-signin, la page de connexion /admin/login?rd=… du même hôte, qui ramène ensuite
+sur /stereotool/. Exige ingress-nginx (annotations nginx.ingress.kubernetes.io) et /admin routé sur cet hôte (adminIngress, ou l'ingress
+des postes s'il s'agit du même hôte).
+*/}}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ $fullname }}-stereotool
+  labels:
+    {{- include "radio-server.labels" . | nindent 4 }}
+    app.kubernetes.io/component: stereotool-ui
+  annotations:
+    {{- toYaml $annotations | nindent 4 }}
+spec:
+  {{- with $className }}
+  ingressClassName: {{ . }}
+  {{- end }}
+  {{- if $tlsEnabled }}
+  tls:
+    - hosts:
+        - {{ $host | quote }}
+      secretName: {{ $tlsSecret }}
+  {{- end }}
+  rules:
+    - host: {{ $host | quote }}
+      http:
+        paths:
+          - path: {{ $st.path }}
+            pathType: {{ $st.pathType }}
+            backend:
+              service:
+                name: {{ $fullname }}
+                port:
+                  name: stereotool-ui
+{{- end }}

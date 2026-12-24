@@ -1,0 +1,72 @@
+<!--
+  Fenetre d'un ecran detache (second ecran) : le meme ViewModel que sur le rail, dans une vue neuve (ViewLocator). Barre de titre : l'ecran, le mode, ce qui est a
+  l'antenne, « Ramener », l'horloge. Bandeaux et dialogues du poste s'y affichent aussi ; le clavier passe par KeyRouter, pour l'ecran de cette fenetre.
+-->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="using:Radio.Client.Presentation.Shell"
+        xmlns:c="using:Radio.Client.Desktop.Controls"
+        xmlns:plat="using:Radio.Client.Desktop.Platform"
+        xmlns:v="using:Radio.Client.Desktop.Views.Shell"
+        x:Class="Radio.Client.Desktop.Views.Shell.DetachedScreenWindow"
+        x:DataType="shell:DetachedScreenViewModel"
+        Title="{Binding WindowTitle}"
+        Width="1400" Height="860" MinWidth="1196" MinHeight="690"
+        WindowStartupLocation="CenterScreen"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaChromeHints="PreferSystemChrome"
+        ExtendClientAreaTitleBarHeightHint="44"
+        Background="{StaticResource Brush.Bg}">
+  <!-- En plein ecran sous Windows, une fenetre a zone client etendue deborde de l'ecran : voir MainWindow. -->
+  <Grid RowDefinitions="44,*" Margin="{Binding $parent[Window].OffScreenMargin}">
+    <Border Name="TitleBar" Background="{StaticResource Brush.Layer1}" BorderBrush="{StaticResource Brush.Hairline}" BorderThickness="0,0,0,1">
+      <Grid ColumnDefinitions="Auto,*,Auto,Auto" Margin="{x:Static plat:PlatformChrome.TitleBarInset}">
+        <StackPanel Orientation="Horizontal" Spacing="10" Margin="16,0,0,0" VerticalAlignment="Center">
+          <c:Icon Key="{Binding Screen.IconKey}" Width="18" Height="18" VerticalAlignment="Center" />
+          <StackPanel VerticalAlignment="Center" Spacing="0">
+            <TextBlock Text="{Binding Screen.Title}" FontSize="{StaticResource FontSize.Title}" FontWeight="SemiBold" />
+            <TextBlock Classes="caption" Text="{Binding Shell.Main.StationName}" />
+          </StackPanel>
+          <c:Pill Classes="lg" Solid="True" Text="{Binding Shell.Main.ModeLabel}" Tone="{Binding Shell.Main.Mode, Converter={x:Static c:DesignConverters.ModeTone}}" IsVisible="{Binding !Shell.Main.IsAirNotHosted}"
+                  IconKey="Icon.gauge" Margin="8,0,0,0" />
+          <c:Pill Classes="lg" Solid="True" Tone="onair" Text="MICRO OUVERT" IconKey="Icon.mic" IsVisible="{Binding Shell.Main.IsMicOpen}" />
+        </StackPanel>
+
+        <!-- l'antenne reste sous les yeux, quel que soit l'ecran detache -->
+        <Border Grid.Column="1" Classes="onairstrip" HorizontalAlignment="Center" VerticalAlignment="Center" Name="OnAirStrip" Margin="12,0"
+                ToolTip.Tip="À l'antenne · clic : écran Antenne" PointerPressed="OnOnAirStripPressed" Cursor="Hand" MaxWidth="460">
+          <Border.IsVisible>
+            <MultiBinding Converter="{x:Static BoolConverters.And}">
+              <Binding Path="IsNotAntenne" />
+              <Binding Path="Shell.IsOnAir" />
+            </MultiBinding>
+          </Border.IsVisible>
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <c:Pill Solid="True" Tone="onair" Text="ON AIR" IconKey="Icon.radio" />
+            <TextBlock Text="{Binding Shell.Main.CurrentTitle}" FontWeight="SemiBold" VerticalAlignment="Center" MaxWidth="220" />
+            <TextBlock Classes="time" Text="{Binding Shell.Main.CountdownText}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{StaticResource Brush.OnAir}" />
+          </StackPanel>
+        </Border>
+
+        <Button Grid.Column="2" Classes="ghost" Name="BringBackButton" Command="{Binding Shell.BringBackCommand}" CommandParameter="{Binding Screen}" Height="30" Padding="10,0" Margin="0,0,14,0"
+                Background="{StaticResource Brush.Layer2}" BorderBrush="{StaticResource Brush.Hairline.Strong}" ToolTip.Tip="Ramener cet écran dans la fenêtre principale">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <c:Icon Key="Icon.monitor" Width="14" Height="14" VerticalAlignment="Center" />
+            <TextBlock Text="Ramener" Classes="small" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+        <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center" Margin="0,0,16,0">
+          <Border Classes="vdivider" Height="24" />
+          <StackPanel VerticalAlignment="Center" Spacing="-2">
+            <TextBlock Classes="time" Text="{Binding Shell.Main.ClockText}" FontSize="19" FontWeight="SemiBold" HorizontalAlignment="Right" />
+            <TextBlock Classes="caption" Text="{Binding Shell.Main.DateText}" HorizontalAlignment="Right" />
+          </StackPanel>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <ContentControl Grid.Row="1" Content="{Binding Screen}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Name="ScreenHost" />
+    <v:ToastLayer Grid.Row="1" DataContext="{Binding Shell.Toasts}" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="16,0,0,16" Width="400" />
+    <v:DialogLayer Grid.RowSpan="2" DataContext="{Binding Shell.Dialogs}" />
+  </Grid>
+</Window>

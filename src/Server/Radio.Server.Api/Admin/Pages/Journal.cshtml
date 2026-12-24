@@ -1,0 +1,91 @@
+@page "/admin/journal"
+@model JournalModel
+<p class="lede">Chaque action sensible des postes, de l'API et de cette administration laisse une ligne : qui, quoi, sur quelle station, depuis quelle adresse, réussie ou refusée. Les mots de passe et la licence Stereo Tool n'y figurent jamais.</p>
+
+<section class="card">
+    <div class="card-head"><h2>Filtres</h2></div>
+    <form method="get">
+        <div class="card-body">
+            <div class="form-grid">
+                <div class="field"><label for="du">Du</label><input id="du" name="du" type="date" value="@JournalModel.Day(Model.From)"></div>
+                <div class="field"><label for="au">Au (inclus)</label><input id="au" name="au" type="date" value="@JournalModel.Day(Model.To)"></div>
+                <div class="field"><label for="compte">Compte</label><input id="compte" name="compte" type="text" value="@Model.Account" maxlength="64" spellcheck="false" placeholder="tous"></div>
+                <div class="field">
+                    <label for="action">Action</label>
+                    <select id="action" name="action">
+                        <option value="">toutes</option>
+                        @foreach (var group in Model.Actions.Select(a => a.Split('.')[0]).Distinct().Where(g => Model.Actions.Count(a => a.StartsWith(g + ".")) > 1))
+                        {
+                            <option value="@(group + ".")" selected="@(Model.ActionFilter == group + ".")">@group.* (toutes)</option>
+                        }
+                        @foreach (var a in Model.Actions)
+                        {
+                            <option value="@a" selected="@(Model.ActionFilter == a)">@a</option>
+                        }
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="station">Station</label>
+                    <select id="station" name="station">
+                        <option value="">toutes</option>
+                        @foreach (var s in Model.AllStations)
+                        {
+                            <option value="@s.Id" selected="@(Model.StationId == s.Id)">@s.Code</option>
+                        }
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="issue">Issue</label>
+                    <select id="issue" name="issue">
+                        <option value="" selected="@(Model.Outcome is not ("ok" or "refus"))">toutes</option>
+                        <option value="ok" selected="@(Model.Outcome == "ok")">réussies</option>
+                        <option value="refus" selected="@(Model.Outcome == "refus")">refusées</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="nombre">Lignes</label>
+                    <select id="nombre" name="nombre">
+                        @foreach (var n in JournalModel.TakeChoices)
+                        {
+                            <option value="@n" selected="@(n == Model.Take)">@n</option>
+                        }
+                    </select>
+                </div>
+            </div>
+        </div>
+        <div class="card-foot">
+            <button type="submit" class="btn btn-primary">Filtrer</button>
+            <a class="btn btn-ghost" href="/admin/journal">Réinitialiser</a>
+        </div>
+    </form>
+</section>
+
+<section class="card">
+    <div class="card-head"><h2>Actions</h2><span class="card-note">@Model.Entries.Count ligne(s)@(Model.Entries.Count >= Model.Take ? " (limite atteinte : resserrez les filtres)" : "")</span></div>
+    @if (Model.Entries.Count == 0)
+    {
+        <div class="empty"><p class="empty-title">Aucune action sur cette période avec ces filtres.</p><p>Élargissez la période, ou réinitialisez les filtres.</p></div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="table table-stack">
+                <thead><tr><th>Date</th><th>Compte</th><th>Action</th><th>Station</th><th>Détail</th><th>Adresse</th><th>Issue</th></tr></thead>
+                <tbody>
+                @foreach (var e in Model.Entries)
+                {
+                    <tr>
+                        <td class="mono nowrap" data-label="Date">@Ui.Local(e.AtUtc)</td>
+                        <td class="mono" data-label="Compte">@e.User</td>
+                        <td class="mono" data-label="Action">@e.Action</td>
+                        <td class="mono" data-label="Station">@Model.StationLabel(e.StationId)</td>
+                        <td class="small" data-label="Détail">@e.Details</td>
+                        <td class="mono muted small" data-label="Adresse">@e.RemoteAddress</td>
+                        <td data-label="Issue"><span>@(e.Success ? Ui.Pill("RÉUSSIE", "ok") : Ui.Pill("REFUSÉE", "error"))</span></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

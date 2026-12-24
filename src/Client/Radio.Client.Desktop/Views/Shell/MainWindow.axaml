@@ -1,0 +1,47 @@
+<!--
+  Fenetre principale du poste (les ecrans detaches ont la leur, DetachedScreenWindow) : zone client etendue (la barre de titre est dessinee par l'ecran, boutons systeme conserves), contenu =
+  ecran de connexion ou coquille d'antenne (RootViewModel.Page, vue choisie par ViewLocator). Clavier global : KeyRouter.
+-->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="using:Radio.Client.Presentation.Shell"
+        xmlns:vm="using:Radio.Client.Presentation.ViewModels"
+        x:Class="Radio.Client.Desktop.Views.Shell.MainWindow"
+        x:DataType="shell:RootViewModel"
+        Title="Radio Playout"
+        Width="1600" Height="900" MinWidth="1280" MinHeight="720"
+        WindowStartupLocation="CenterScreen"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaChromeHints="PreferSystemChrome"
+        ExtendClientAreaTitleBarHeightHint="44"
+        Background="{StaticResource Brush.Bg}">
+  <!-- Barre de menus native (macOS ; ignoree sous Windows, ou tout passe par la palette Ctrl+K). Sans raccourci : le clavier d'antenne reste
+       au routeur de la fenetre (aucune touche ne part deux fois). -->
+  <NativeMenu.Menu>
+    <NativeMenu>
+      <NativeMenuItem Header="Antenne">
+        <NativeMenu>
+          <NativeMenuItem Header="PLAY NEXT (Espace)" Command="{Binding Shell.Main.PlayNextKeyCommand, FallbackValue={x:Null}}" />
+          <NativeMenuItem Header="FADE (F10)" Command="{Binding Shell.Main.FadeKeyCommand, FallbackValue={x:Null}}" />
+          <NativeMenuItem Header="STOP (F12)" Command="{Binding Shell.Main.StopKeyCommand, FallbackValue={x:Null}}" />
+          <NativeMenuItemSeparator />
+          <NativeMenuItem Header="Mode AUTO" Command="{Binding Shell.Main.SetModeCommand, FallbackValue={x:Null}}" CommandParameter="{x:Static vm:PlayoutMode.Auto}" />
+          <NativeMenuItem Header="Mode ASSIST" Command="{Binding Shell.Main.SetModeCommand, FallbackValue={x:Null}}" CommandParameter="{x:Static vm:PlayoutMode.Assist}" />
+          <NativeMenuItem Header="Mode LIVE" Command="{Binding Shell.Main.SetModeCommand, FallbackValue={x:Null}}" CommandParameter="{x:Static vm:PlayoutMode.Live}" />
+        </NativeMenu>
+      </NativeMenuItem>
+      <NativeMenuItem Header="Aller à">
+        <NativeMenu>
+          <NativeMenuItem Header="Antenne" Command="{Binding Shell.NavigateCommand, FallbackValue={x:Null}}" CommandParameter="antenne" />
+          <NativeMenuItem Header="Programmation" Command="{Binding Shell.NavigateCommand, FallbackValue={x:Null}}" CommandParameter="programmation" />
+          <NativeMenuItem Header="Médiathèque" Command="{Binding Shell.NavigateCommand, FallbackValue={x:Null}}" CommandParameter="mediatheque" />
+          <NativeMenuItem Header="Piges" Command="{Binding Shell.NavigateCommand, FallbackValue={x:Null}}" CommandParameter="piges" />
+          <NativeMenuItemSeparator />
+          <NativeMenuItem Header="Toutes les actions…" Command="{Binding Shell.Palette.OpenCommand, FallbackValue={x:Null}}" />
+        </NativeMenu>
+      </NativeMenuItem>
+    </NativeMenu>
+  </NativeMenu.Menu>
+  <!-- En plein ecran sous Windows, une fenetre a zone client etendue deborde de l'ecran (8 px de chaque cote a 100 %) : le contenu reste dans la partie visible. -->
+  <ContentControl Content="{Binding Page}" Margin="{Binding $parent[Window].OffScreenMargin}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+</Window>

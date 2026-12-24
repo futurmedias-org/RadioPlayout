@@ -1,0 +1,22 @@
+# Administration web par l'ingress des postes seul (https://<hôte>/admin) et interface Stereo Tool publiée sur ce même hôte, derrière
+# l'authentification externe d'ingress-nginx (auth-url : /api/admin/auth-check ; auth-signin : /admin/login du même hôte), sans hôte
+# d'administration séparé. Médiathèque NFS : RADIO_MEDIA_ROOT pour les racines ajoutées depuis l'administration web.
+station:
+  code: DEMO
+  bootstrap:
+    name: Radio de démonstration
+media:
+  type: nfs
+  nfs:
+    server: nfs.example.com
+    path: /exports/audio
+ingress:
+  enabled: true
+  className: nginx
+  host: radio.example.com
+  clusterIssuer: letsencrypt
+stereoTool:
+  enabled: true
+stereoToolIngress:
+  enabled: true
+  host: radio.example.com

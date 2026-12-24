@@ -1,0 +1,91 @@
+@page "/admin/piges"
+@model PigesModel
+<p class="lede">Le logger d'antenne enregistre ce qui part à l'antenne, un fichier par heure locale de la station. Les piges s'écoutent et se téléchargent depuis le poste ; leurs réglages se font ici.</p>
+
+@if (Model.Station is not { } st)
+{
+    <section class="card"><div class="empty"><p class="empty-title">Aucune station visible pour ce compte.</p></div></section>
+}
+else if (Model.HostedRuntime is null)
+{
+    <section class="card"><div class="empty">
+        <p class="empty-title">La station @st.Code n'est pas tenue par ce serveur.</p>
+        <p>Ses piges sont enregistrées et réglées sur le serveur qui la tient.</p>
+    </div></section>
+}
+else if (Model.Settings is not { } s)
+{
+    <section class="card"><div class="empty">
+        <p class="empty-title">Aucun dossier de logger d'antenne n'est configuré sur ce serveur.</p>
+    </div></section>
+}
+else
+{
+    <div class="grid grid-2">
+        <section class="card">
+            <div class="card-head">
+                <h2>Enregistrement</h2>
+                @if (Model.Logger is { } lg)
+                {
+                    @(lg.StalledSeconds is { } stalled ? Ui.Pill($"BLOQUÉ ({stalled:0} s)", "error") : lg.IsRecording ? Ui.Pill("ENREGISTRE", "ok") : Ui.Pill("ARRÊTÉ", "error"))
+                }
+                else
+                {
+                    @Ui.Pill("LOGGER DÉSACTIVÉ", "neutral")
+                }
+            </div>
+            <div class="card-body">
+                <dl class="kv">
+                    <dt>Dossier</dt><dd class="mono">@s.RootDirectory</dd>
+                    <dt>Occupé</dt><dd>@Ui.Bytes(s.UsedBytes), @Ui.Number(s.FilesKept) fichier(s)</dd>
+                    <dt>Libre</dt><dd>@Ui.Bytes(s.FreeBytes)</dd>
+                    @if (Model.Archive is { } archive && (archive.Active || archive.RemoteHours > 0))
+                    {
+                        <dt>Stockage S3</dt>
+                        <dd>
+                            @(archive.Late ? Ui.Pill("EN RETARD", "error") : archive.Active ? Ui.Pill("ACTIF", "ok") : Ui.Pill("ENVOI DÉSACTIVÉ", "neutral"))
+                            @Ui.Number(archive.RemoteHours) heure(s) sur S3 (@Ui.Bytes(archive.RemoteBytes)), @Ui.Number(archive.PendingFiles) en attente
+                            @if (archive.LastUploadUtc is { } lastUpload) { <span class="muted small">, dernier envoi @Ui.Local(lastUpload, seconds: false)</span> }
+                            @if (archive.Problem is { } archiveProblem) { <div class="secondary small">@archiveProblem</div> }
+                        </dd>
+                    }
+                    @if (Model.Logger is { } l)
+                    {
+                        <dt>Heure en cours</dt><dd class="mono small">@(l.CurrentFile is { } f ? System.IO.Path.GetFileName(f) : "—")</dd>
+                        <dt>Relances</dt><dd>@l.Restarts</dd>
+                        @if (l.LastError is { } e) { <dt>Dernière erreur</dt><dd class="secondary">@e</dd> }
+                    }
+                </dl>
+            </div>
+        </section>
+        <section class="card">
+            <div class="card-head"><h2>Réglages</h2></div>
+            <form method="post" asp-route-station="@st.Code">
+                <div class="card-body form">
+                    <div class="form-grid">
+                        <div class="field">
+                            <span class="label">Format</span>
+                            <span>MP3, stéréo, un fichier par heure</span>
+                        </div>
+                        <div class="field">
+                            <label for="br">Qualité</label>
+                            <select id="br" name="BitrateKbps">
+                                @foreach (var b in AircheckConventions.BitrateChoices)
+                                {
+                                    <option value="@b" selected="@(b == s.BitrateKbps)">@b kb/s (environ @Ui.Bytes(b * 1000L / 8 * 3600) par heure)</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="ret">Rétention (jours)</label>
+                            <input id="ret" name="RetentionDays" type="number" value="@s.RetentionDays" min="@AircheckConventions.MinRetentionDays" max="@AircheckConventions.MaxRetentionDays" required>
+                            <span class="hint">@AircheckConventions.MinRetentionDays à @AircheckConventions.MaxRetentionDays jours ; les heures plus anciennes sont effacées.</span>
+                        </div>
+                    </div>
+                    <p class="hint">Appliqué à la prochaine heure ronde : l'heure en cours garde sa qualité, la purge suivante lit la nouvelle rétention.</p>
+                </div>
+                <div class="card-foot"><button type="submit" class="btn btn-primary">Enregistrer</button></div>
+            </form>
+        </section>
+    </div>
+}

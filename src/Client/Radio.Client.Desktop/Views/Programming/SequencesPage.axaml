@@ -1,0 +1,190 @@
+<!--
+  Programmation › SÉQUENCES : la liste des sequences musicales, la sequence affichee (code, nom, notes, qui l'utilise) et ses blocs en
+  colonnes : les categories du bloc dans l'ordre du tirage (monter, descendre, retirer, ajouter), qui joue le bloc, le resume « SUPERHIT ›
+  HIT › NEW ». A droite, le volet des categories rangees par dossier : on en glisse une dans un bloc, a la place du trait, ou
+  dans « Ajouter un bloc ». « Ajouter une catégorie… » (Inser) ouvre la fenetre d'ajout : le meme arbre, avec recherche. Toute decision est
+  dans SequenceEditorViewModel.
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Radio.Client.Presentation.ViewModels"
+             xmlns:contracts="using:Radio.Contracts"
+             xmlns:c="using:Radio.Client.Desktop.Controls"
+             xmlns:local="using:Radio.Client.Desktop.Views.Programming"
+             x:Class="Radio.Client.Desktop.Views.Programming.SequencesPage"
+             x:DataType="vm:SequenceEditorViewModel">
+  <Grid RowDefinitions="Auto,*,Auto" Name="PageRoot">
+    <!-- ============================================================ en-tete -->
+    <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+      <StackPanel Spacing="2" VerticalAlignment="Center">
+        <StackPanel Orientation="Horizontal" Spacing="10">
+          <TextBlock Classes="title" Text="{Binding Title}" VerticalAlignment="Center" Name="SequenceTitle" />
+          <c:Pill Tone="warning" Text="NON ENREGISTRÉE" IconKey="Icon.circle-dot" IsVisible="{Binding IsDirty}" />
+          <c:Pill Tone="warning" Text="INUTILISÉE" IconKey="Icon.circle-alert" IsVisible="{Binding IsUnused}" />
+        </StackPanel>
+        <TextBlock Classes="small" Classes.warning="{Binding IsUnused}" Text="{Binding UsageText}" Name="Usage" />
+        <!-- pourquoi « Supprimer » est grise, dans les mots du serveur : ecrit, pas seulement en infobulle -->
+        <!-- une grille, pas une pile horizontale : le texte se replie dans la colonne du titre au lieu de passer sous les boutons -->
+        <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding HasDeleteReason}" Name="DeleteReasonLine" Margin="0,0,12,0">
+          <c:Icon Key="Icon.lock" Width="11" Height="11" VerticalAlignment="Top" Margin="0,2,5,0" Foreground="{StaticResource Brush.Text.Secondary}" />
+          <TextBlock Grid.Column="1" Classes="caption" Text="{Binding DeleteReasonLine}" TextWrapping="Wrap" TextTrimming="None" MaxWidth="720" HorizontalAlignment="Left" Name="DeleteReason" />
+        </Grid>
+      </StackPanel>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+        <Button Command="{Binding NewCommand}" ToolTip.Tip="Nouvelle séquence (confirmation si la séquence affichée n'est pas enregistrée)">
+          <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Key="Icon.plus" Width="13" Height="13" /><TextBlock Text="Nouvelle" /></StackPanel>
+        </Button>
+        <Button Command="{Binding DuplicateCommand}" Content="Dupliquer" ToolTip.Tip="Copie de la séquence affichée (nouveau code à saisir)" />
+        <!-- grise tant que la sequence sert quelque part ou que le serveur est trop ancien : la raison en infobulle et sous le titre -->
+        <Button Command="{Binding DeleteCommand}" Name="DeleteButton" ToolTip.Tip="{Binding DeleteHint}" ToolTip.ShowOnDisabled="True">
+          <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Key="Icon.trash-2" Width="13" Height="13" /><TextBlock Text="Supprimer…" /></StackPanel>
+        </Button>
+        <Button Command="{Binding RevertCommand}" ToolTip.Tip="Abandonner les modifications">
+          <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Key="Icon.undo-2" Width="13" Height="13" /><TextBlock Text="Annuler" /></StackPanel>
+        </Button>
+        <Button Classes="primary" Command="{Binding SaveCommand}" Name="SaveButton" ToolTip.Tip="{c:Key 'Enregistrer la séquence (Ctrl+S)'}">
+          <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Key="Icon.save" Width="14" Height="14" /><TextBlock Text="Enregistrer la séquence" /><TextBlock Classes="kbd" Text="{c:Key Ctrl+S}" Foreground="#CCFFFFFF" /></StackPanel>
+        </Button>
+      </StackPanel>
+    </Grid>
+
+    <!-- ============================================================ corps -->
+    <!-- inactif pendant une suppression : rien ne se modifie entre la demande et la reponse du serveur -->
+    <Grid Grid.Row="1" ColumnDefinitions="240,*,290" Name="Body" IsEnabled="{Binding IsEditable}">
+      <Border Classes="panel" Margin="0,0,10,0" ClipToBounds="True">
+        <Grid RowDefinitions="Auto,*">
+          <TextBlock Classes="overline" Text="SÉQUENCES" Margin="14,12,14,6" />
+          <ListBox Grid.Row="1" Classes="dense cards" Name="SequenceList" ItemsSource="{Binding Sequences}" SelectedItem="{Binding Selected}" ScrollViewer.HorizontalScrollBarVisibility="Disabled" Margin="6,0,6,6">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="contracts:MusicTemplateDto">
+                <StackPanel Margin="8,7" Spacing="1">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <TextBlock Classes="mono" Text="{Binding Code}" FontWeight="Bold" FontSize="12" />
+                    <TextBlock Text="{Binding Name}" FontWeight="Medium" />
+                  </StackPanel>
+                  <TextBlock Classes="caption" Text="{Binding Notes}" IsVisible="{Binding Notes, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                </StackPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </Grid>
+      </Border>
+
+      <Grid Grid.Column="1" RowDefinitions="Auto,*">
+        <Grid ColumnDefinitions="140,*,*" Margin="0,0,0,10">
+          <TextBox Text="{Binding Code}" Watermark="Code (ex. JOURNEE)" Margin="0,0,6,0" />
+          <TextBox Grid.Column="1" Text="{Binding Name}" Watermark="Nom (ex. Journée)" Margin="0,0,6,0" />
+          <TextBox Grid.Column="2" Text="{Binding Notes}" Watermark="Notes (facultatif)" />
+        </Grid>
+        <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" Name="BlocksScroll">
+          <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,0,0,8">
+            <ItemsControl ItemsSource="{Binding Blocks}" Name="BlockList">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="10" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:SequenceBlockViewModel">
+                  <Border Classes="panel block" Width="250">
+                    <Grid RowDefinitions="Auto,Auto,*,Auto,Auto" Margin="12,10,12,12">
+                      <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                          <TextBlock Classes="title" Text="{Binding Title}" VerticalAlignment="Center" />
+                          <TextBlock Classes="caption" Text="{Binding CountText}" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <Button Grid.Column="1" Classes="ghost icon small" ToolTip.Tip="Supprimer le bloc (confirmation s'il a des catégories)"
+                                Command="{Binding $parent[local:SequencesPage].((vm:SequenceEditorViewModel)DataContext).RemoveBlockCommand, FallbackValue={x:Null}}" CommandParameter="{Binding}">
+                          <c:Icon Key="Icon.trash-2" Width="13" Height="13" />
+                        </Button>
+                      </Grid>
+                      <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="6" Margin="0,2,0,8" IsVisible="{Binding UsageText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                        <c:Icon Key="Icon.circle-alert" Width="12" Height="12" Foreground="{StaticResource Brush.Warning}" IsVisible="{Binding IsUnused}" VerticalAlignment="Center" />
+                        <TextBlock Classes="caption" Classes.warning="{Binding IsUnused}" Text="{Binding UsageText}" VerticalAlignment="Center" />
+                      </StackPanel>
+                      <ListBox Grid.Row="2" Classes="dense blockslots" ItemsSource="{Binding Slots}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <ListBox.ItemTemplate>
+                          <DataTemplate x:DataType="vm:SequenceSlotViewModel">
+                            <Grid ColumnDefinitions="Auto,Auto,*,Auto" Height="34" Margin="0,0,2,0" ToolTip.Tip="{Binding Name}" Background="Transparent">
+                              <!-- poignee : la categorie se glisse a une autre place du bloc, ou dans un autre bloc -->
+                              <Border Classes="grip" Width="16" Background="Transparent" ToolTip.Tip="Glisser pour déplacer, dans le bloc ou vers un autre">
+                                <c:Icon Key="Icon.grip-vertical" Width="11" Height="11" Foreground="{StaticResource Brush.Text.Secondary}" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                              </Border>
+                              <Border Grid.Column="1" Width="10" Height="10" CornerRadius="5" Background="{Binding Color, Converter={x:Static c:DesignConverters.HexBrush}}" VerticalAlignment="Center" Margin="4,0,8,0" />
+                              <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="0">
+                                <TextBlock Classes="mono" Text="{Binding Label}" FontWeight="Bold" FontSize="12" />
+                                <TextBlock Classes="caption" Text="{Binding Name}" />
+                              </StackPanel>
+                              <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="0" VerticalAlignment="Center" Classes="slotactions">
+                                <Button Classes="ghost icon tiny" ToolTip.Tip="{c:Key 'Monter (Ctrl+↑)'}" Command="{Binding $parent[local:SequencesPage].((vm:SequenceEditorViewModel)DataContext).MoveSlotUpCommand, FallbackValue={x:Null}}" CommandParameter="{Binding}"><c:Icon Key="Icon.chevron-up" Width="12" Height="12" /></Button>
+                                <Button Classes="ghost icon tiny" ToolTip.Tip="{c:Key 'Descendre (Ctrl+↓)'}" Command="{Binding $parent[local:SequencesPage].((vm:SequenceEditorViewModel)DataContext).MoveSlotDownCommand, FallbackValue={x:Null}}" CommandParameter="{Binding}"><c:Icon Key="Icon.chevron-down" Width="12" Height="12" /></Button>
+                                <Button Classes="ghost icon tiny" ToolTip.Tip="{c:Key 'Retirer du bloc (Suppr)'}" Command="{Binding $parent[local:SequencesPage].((vm:SequenceEditorViewModel)DataContext).RemoveSlotCommand, FallbackValue={x:Null}}" CommandParameter="{Binding}"><c:Icon Key="Icon.x" Width="12" Height="12" /></Button>
+                              </StackPanel>
+                            </Grid>
+                          </DataTemplate>
+                        </ListBox.ItemTemplate>
+                      </ListBox>
+                      <TextBlock Grid.Row="2" Classes="small" Text="Bloc vide : glissez une catégorie ici, ou « Ajouter une catégorie… »." IsVisible="{Binding IsEmpty}" TextWrapping="Wrap" TextTrimming="None" VerticalAlignment="Top" Margin="0,6,0,0" IsHitTestVisible="False" />
+                      <!-- fenetre d'ajout : l'arbre des categories avec recherche (la liste a plat d'avant etait illisible sur une station importee) -->
+                      <Button Grid.Row="3" Classes="addslot" Margin="0,8,0,0" ToolTip.Tip="{c:Key 'Choisir une catégorie dans l’arbre, pour la fin du bloc (Inser : après la catégorie choisie)'}"
+                              Command="{Binding $parent[local:SequencesPage].((vm:SequenceEditorViewModel)DataContext).OpenAddCommand, FallbackValue={x:Null}}" CommandParameter="{Binding}">
+                        <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
+                          <c:Icon Key="Icon.plus" Width="13" Height="13" VerticalAlignment="Center" />
+                          <TextBlock Text="Ajouter une catégorie…" VerticalAlignment="Center" />
+                        </StackPanel>
+                      </Button>
+                      <TextBlock Grid.Row="4" Classes="caption mono" Text="{Binding Summary}" TextWrapping="Wrap" TextTrimming="None" Margin="0,8,0,0" />
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Button Classes="addblock" Name="AddBlockButton" Command="{Binding AddBlockCommand}" ToolTip.Tip="Un bloc de plus : les créneaux « Bloc de séquence n » des horloges le jouent. Une catégorie déposée ici ouvre un bloc qui commence par elle.">
+              <StackPanel Spacing="6" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <c:Icon Key="Icon.plus" Width="18" Height="18" HorizontalAlignment="Center" />
+                <TextBlock Text="Ajouter un bloc" HorizontalAlignment="Center" />
+              </StackPanel>
+            </Button>
+          </StackPanel>
+        </ScrollViewer>
+      </Grid>
+
+      <!-- volet des categories : l'arbre de la mediatheque, a glisser dans les blocs -->
+      <Border Grid.Column="2" Classes="panel" Margin="10,0,0,0" ClipToBounds="True" Name="CategoryPanelHost">
+        <Grid RowDefinitions="Auto,*">
+          <TextBlock Classes="overline" Text="CATÉGORIES" Margin="14,12,14,8" />
+          <local:CategoryTreePicker Grid.Row="1" Name="CategoryPanel" DataContext="{Binding CategoryPanel}" Margin="10,0,10,10"
+                                    HintText="Glissez une catégorie dans un bloc, à la place voulue. Double-clic ou Entrée : après la catégorie choisie." />
+        </Grid>
+      </Border>
+    </Grid>
+
+    <TextBlock Grid.Row="2" Classes="caption" Text="{Binding Status}" Classes.error="{Binding HasError}" Margin="2,8,0,0" Name="StatusLine" />
+
+    <!-- ============================================================ glisser : trait de depot et etiquette sous le pointeur -->
+    <Canvas Grid.RowSpan="3" IsHitTestVisible="False" Name="DragLayer">
+      <Border Name="DropLine" Height="3" CornerRadius="1.5" Background="{StaticResource Brush.Cue}" IsVisible="False" />
+      <Border Name="DragGhost" Classes="dragghost" IsVisible="False">
+        <StackPanel Orientation="Horizontal" Spacing="7">
+          <Border Width="8" Height="8" CornerRadius="4" Name="DragGhostDot" VerticalAlignment="Center" />
+          <TextBlock Name="DragGhostText" VerticalAlignment="Center" FontWeight="SemiBold" />
+        </StackPanel>
+      </Border>
+    </Canvas>
+
+    <!-- ============================================================ fenetre d'ajout -->
+    <Panel Grid.RowSpan="3" IsVisible="{Binding AddPicker.IsOpen}" Name="AddOverlay">
+      <Border Background="{StaticResource Brush.Scrim}" Name="AddScrim" />
+      <Border Classes="panel" Width="540" MaxHeight="640" Margin="0,16" Name="AddCard" BoxShadow="{StaticResource Shadow.Popup}">
+        <Grid RowDefinitions="Auto,Auto,*" Margin="18,14,18,16">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Classes="title" Text="{Binding AddTitle}" Name="AddTitleText" VerticalAlignment="Center" />
+            <Button Grid.Column="1" Classes="ghost icon small" Command="{Binding CloseAddCommand}" ToolTip.Tip="{c:Key 'Fermer sans rien ajouter (Échap)'}" AutomationProperties.Name="Fermer la fenêtre d'ajout">
+              <c:Icon Key="Icon.x" Width="13" Height="13" />
+            </Button>
+          </Grid>
+          <TextBlock Grid.Row="1" Classes="small" Text="{Binding AddWhereText}" Margin="0,2,0,12" Name="AddWhere" />
+          <local:CategoryTreePicker Grid.Row="2" Name="AddPickerView" DataContext="{Binding AddPicker}"
+                                    AcceptText="{Binding $parent[local:SequencesPage].((vm:SequenceEditorViewModel)DataContext).AddButtonText, FallbackValue='Ajouter'}"
+                                    HintText="↓ puis Entrée, ou double-clic : ajoute. → ← : déplier, replier. Échap : fermer." />
+        </Grid>
+      </Border>
+    </Panel>
+  </Grid>
+</UserControl>

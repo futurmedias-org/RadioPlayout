@@ -1,0 +1,25 @@
+{{- if and .Values.metrics.enabled .Values.metrics.grafanaDashboard.enabled }}
+{{- $dashboard := .Values.metrics.grafanaDashboard }}
+{{- /*
+Copie de deploy/grafana/radio-playout.json : un chart ne lit que ses propres fichiers (un test vérifie que les deux restent identiques).
+*/}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "radio-server.metrics.fullname" . }}-dashboard
+  namespace: {{ $dashboard.namespace | default .Release.Namespace }}
+  labels:
+    {{- include "radio-server.labels" . | nindent 4 }}
+    app.kubernetes.io/component: metrics
+    grafana_dashboard: "1"
+    {{- with $dashboard.labels }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+  {{- with $dashboard.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+data:
+  radio-playout.json: |-
+{{ .Files.Get "dashboards/radio-playout.json" | indent 4 }}
+{{- end }}

@@ -1,0 +1,37 @@
+@page "/admin/login"
+@model LoginModel
+@{
+    Layout = "_Bare";
+    ViewData["Title"] = "Connexion";
+}
+<main class="bare-card">
+    <div class="brand"><span class="brand-mark">@Ui.Icon("radio-tower", 22)</span><span>Radio Playout</span></div>
+    <div>
+        <h1>Connexion</h1>
+        <p class="secondary">Administration du serveur, avec les identifiants du poste.</p>
+    </div>
+    @if (Model.Error is { } error)
+    {
+        <div class="flash flash-error" role="alert">@Ui.Icon("triangle-alert", 18)<div>@error</div></div>
+    }
+    else if (Model.Notice is { } notice)
+    {
+        <div class="flash flash-info" role="status">@Ui.Icon("circle-check", 18)<div>@notice</div></div>
+    }
+    <form method="post" class="form" autocomplete="on">
+        <input type="hidden" name="rd" value="@Model.ReturnPath">
+        <div class="field">
+            <label for="username">Identifiant</label>
+            <input id="username" name="Username" type="text" value="@Model.Username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="64" required autofocus>
+        </div>
+        <div class="field">
+            <label for="password">Mot de passe</label>
+            <input id="password" name="Password" type="password" autocomplete="current-password" maxlength="256" required>
+        </div>
+        <button type="submit" class="btn btn-primary">@Ui.Icon("lock", 16) Se connecter</button>
+    </form>
+    <div class="bare-foot">
+        <span>Session fermée après 2 h d'inactivité</span>
+        <partial name="_ThemeSwitch" />
+    </div>
+</main>

@@ -1,0 +1,27 @@
+# Connexion d'applications déclarées par la session de l'administration web (ADR-0058) : deux applications, secrets dans des Secrets existants ; la voisine du cluster appelle le port http.
+oidc:
+  enabled: true
+  issuer: https://radio.example.org
+  emailDomain: radio.example.org
+  accessTokenMinutes: 5
+  plainBackchannel: true
+  clients:
+    - id: wiki
+      label: Wiki
+      url: https://wiki.example.org
+      redirectUri: https://wiki.example.org/auth/oidc.callback
+      existingSecret: wiki-oidc
+    - id: outil.interne
+      redirectUri: http://outil.example.org/retour
+      minRole: Admin
+      existingSecret: outil-oidc
+      secretKey: secret
+networkPolicy:
+  extraIngress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: wiki
+      ports:
+        - port: http
+          protocol: TCP

@@ -1,0 +1,82 @@
+{{- if and .Values.metrics.enabled .Values.metrics.prometheusRule.enabled }}
+{{- $rule := .Values.metrics.prometheusRule }}
+{{- $sel := $rule.selector | default (printf "namespace=%q" .Release.Namespace) }}
+{{- /*
+Alertes qui demandent à quelqu'un d'agir. RadioServerDown couvre le cas où les autres se taisent : serveur arrêté, plus aucune série à évaluer.
+Hors antenne : ni le serveur ni un poste studio ne tient l'antenne ; un studio à l'antenne n'est pas une panne.
+*/}}
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: {{ include "radio-server.fullname" . }}
+  labels:
+    {{- include "radio-server.labels" . | nindent 4 }}
+    app.kubernetes.io/component: metrics
+    {{- with $rule.labels }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+spec:
+  groups:
+    - name: {{ include "radio-server.fullname" . }}.radio-playout
+      rules:
+        - alert: RadioServerDown
+          expr: absent(radio_server_info{ {{- $sel -}} })
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Serveur d'antenne muet : plus aucune métrique depuis 5 minutes"
+            description: "Le pod est arrêté, ou Prometheus ne joint plus son port metrics. Les autres alertes de ce groupe ne peuvent plus se déclencher."
+        - alert: RadioStationOffAir
+          expr: radio_station_on_air{ {{- $sel -}} } == 0 and radio_station_studio_on_air{ {{- $sel -}} } == 0
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: {{ `"Station {{ $labels.station }} hors antenne"` }}
+            description: "Ni le serveur ni un poste studio ne tient l'antenne depuis une minute. Voir radio_station_hosted et l'hébergement dans l'administration web."
+        - alert: RadioStationSilence
+          expr: radio_station_silence_active{ {{- $sel -}} } == 1
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: {{ `"Silence à l'antenne de {{ $labels.station }}"` }}
+            description: "Le serveur tient l'antenne et son bus est en silence depuis plus d'une minute, malgré l'escalade automatique."
+        - alert: RadioEncoderDisconnected
+          expr: radio_encoder_connected{ {{- $sel -}} } == 0
+          for: 2m
+          labels:
+            severity: warning
+          annotations:
+            summary: {{ `"Sortie {{ $labels.encoder }} de {{ $labels.station }} déconnectée"` }}
+            description: "La sortie n'envoie plus rien au serveur de flux depuis deux minutes : les auditeurs de ce flux n'entendent plus l'antenne."
+        {{- if .Values.secours.enabled }}
+        - alert: RadioSecoursWithoutSource
+          expr: radio_station_secours_ready{ {{- $sel -}} } == 0
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: {{ `"Flux de secours sans source pour {{ $labels.station }}"` }}
+            description: "La sortie locale de la station est désactivée ou absente : si le serveur s'arrête, rien ne prend le relais. Voir la page Diffusion de l'administration web."
+        {{- end }}
+        - alert: RadioAircheckS3Late
+          expr: radio_aircheck_s3_late{ {{- $sel -}} } == 1
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: {{ `"Piges de {{ $labels.station }} en retard d'envoi sur S3"` }}
+            description: "Les piges ne partent plus vers le stockage S3 : l'antenne et l'enregistrement continuent, mais le disque se remplit. Voir la page Stockage S3 des piges de l'administration web."
+        {{- if gt (int $rule.minHoursAhead) 0 }}
+        - alert: RadioStationFewHoursAhead
+          expr: radio_station_scheduled_ahead_seconds{ {{- $sel -}} } < {{ mul (int $rule.minHoursAhead) 3600 }}
+          for: 30m
+          labels:
+            severity: warning
+          annotations:
+            summary: {{ printf "\"Moins de %d h de programmation générée pour {{ $labels.station }}\"" (int $rule.minHoursAhead) }}
+            description: "La programmation s'arrête bientôt, ou a un trou : voir les problèmes « À CORRIGER » de la génération automatique dans le journal du serveur."
+        {{- end }}
+{{- end }}

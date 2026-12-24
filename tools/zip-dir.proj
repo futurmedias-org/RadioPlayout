@@ -1,0 +1,10 @@
+<!--
+  Archive zip d'un dossier par la tache ZipDirectory de MSBuild (tools/package-windows.sh) : evite d'installer zip sur les runners.
+  dotnet msbuild tools/zip-dir.proj -p:Source=<dossier> -p:Destination=<fichier.zip>
+-->
+<Project DefaultTargets="Zip">
+  <Target Name="Zip">
+    <Error Condition="'$(Source)' == '' or '$(Destination)' == ''" Text="Source et Destination sont obligatoires." />
+    <ZipDirectory SourceDirectory="$(Source)" DestinationFile="$(Destination)" Overwrite="true" />
+  </Target>
+</Project>

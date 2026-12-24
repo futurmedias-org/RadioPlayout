@@ -1,0 +1,19 @@
+# Fins de ligne : LF partout dans le depot et dans la copie de travail, sauf ce que Windows exige.
+* text=auto eol=lf
+*.sln text eol=crlf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# Binaires
+*.dll binary
+*.dylib binary
+*.so binary
+*.ico binary
+*.png binary
+*.ttf binary
+*.wav binary
+*.gz binary
+
+# Code tiers et code genere : hors statistiques, replies dans les differences
+native/radioaudio/miniaudio.h linguist-vendored
+src/Server/Radio.Server.Data/Migrations/** linguist-generated

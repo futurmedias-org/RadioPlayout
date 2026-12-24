@@ -1,0 +1,11 @@
+@model IReadOnlyList<string>
+<div class="flash flash-warning" role="status">
+    @Ui.Icon("triangle-alert", 18)
+    <div><strong>@TotpGuide.RecoveryOnce</strong> @TotpGuide.RecoveryKeep</div>
+</div>
+<ul class="recovery-codes mono" aria-label="Codes de secours">
+    @foreach (var code in Model)
+    {
+        <li>@code</li>
+    }
+</ul>

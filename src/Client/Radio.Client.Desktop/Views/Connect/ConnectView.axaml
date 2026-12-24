@@ -1,0 +1,345 @@
+<!--
+  Ecran de connexion du nouveau poste : serveur, compte, antenne et mode (telecommande / studio local) — ConnectViewModel, le meme que le
+  ancien client Windows. « Mode démonstration » est toujours propose : sans serveur, l'antenne est simulee sur ce poste (c'est ecrit partout ensuite).
+  Reconnexion (session expiree, antenne ouverte) : le meme formulaire, seul, dans un volet de la coquille ; ni marque, ni demonstration.
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Radio.Client.Presentation.ViewModels"
+             xmlns:contracts="using:Radio.Contracts"
+             xmlns:c="using:Radio.Client.Desktop.Controls"
+             xmlns:plat="using:Radio.Client.Desktop.Platform"
+             x:Class="Radio.Client.Desktop.Views.Connect.ConnectView"
+             x:DataType="vm:ConnectViewModel">
+  <Grid ColumnDefinitions="5*,6*" RowDefinitions="44,*">
+    <!-- barre de titre (deplacement de la fenetre) -->
+    <Border Grid.ColumnSpan="2" Name="TitleBar" Background="Transparent" IsVisible="{Binding !IsReconnect}">
+      <StackPanel Orientation="Horizontal" Spacing="10" Margin="{x:Static plat:PlatformChrome.TitleBarInset}" VerticalAlignment="Center">
+        <TextBlock Text="Radio Playout" Classes="small" Margin="20,0,0,0" VerticalAlignment="Center" />
+      </StackPanel>
+    </Border>
+
+    <!-- marque -->
+    <Border Grid.RowSpan="2" Background="{StaticResource Brush.Layer1}" BorderBrush="{StaticResource Brush.Hairline}" BorderThickness="0,0,1,0" ZIndex="-1" IsVisible="{Binding !IsReconnect}">
+      <Grid>
+        <c:Waveform Name="Decor" Tone="Idle" ShowPlayhead="False" ShowMarkerLabels="False" Height="180" VerticalAlignment="Bottom" Margin="0,0,0,90" Opacity="0.22" />
+        <StackPanel VerticalAlignment="Center" Margin="56,0,40,60" Spacing="18">
+          <Border Width="56" Height="56" CornerRadius="16" Background="{StaticResource Brush.OnAir.Fill}" HorizontalAlignment="Left">
+            <c:Icon Key="Icon.radio-tower" Width="30" Height="30" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+          <StackPanel Spacing="6">
+            <TextBlock Text="Radio Playout" FontSize="40" FontWeight="Bold" LetterSpacing="-1" />
+            <TextBlock Text="Le poste d'antenne : automation, direct et habillage, sur un seul écran." Classes="secondary" FontSize="16" TextWrapping="Wrap" MaxWidth="420" TextTrimming="None" HorizontalAlignment="Left" />
+          </StackPanel>
+          <StackPanel Spacing="8" Margin="0,10,0,0">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <c:Pill Solid="True" Tone="onair" Text="ON AIR" />
+              <TextBlock Classes="small" Text="ce qui est à l'antenne, et son reste" VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <c:Pill Solid="True" Tone="ready" Text="PRÊT" />
+              <TextBlock Classes="small" Text="le suivant, et quand il part" VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <c:Pill Solid="True" Tone="cue" Text="PFL" />
+              <TextBlock Classes="small" Text="la pré-écoute au casque, jamais à l'antenne" VerticalAlignment="Center" />
+            </StackPanel>
+          </StackPanel>
+        </StackPanel>
+        <TextBlock Classes="caption" Text="{Binding VersionLine}" VerticalAlignment="Bottom" Margin="56,0,0,28" />
+      </Grid>
+    </Border>
+
+    <!-- formulaire -->
+    <ScrollViewer Name="FormScroll" Classes.reconnect="{Binding IsReconnect}">
+      <StackPanel Name="ConnectForm" Classes="connectform" Classes.wide="{Binding ShowEnrollStep}" Classes.reconnect="{Binding IsReconnect}" VerticalAlignment="Center" Spacing="16">
+        <StackPanel Spacing="4">
+          <TextBlock Name="ConnectHeading" Classes="heading" Text="{Binding Heading}" FontSize="26" />
+          <TextBlock Classes="secondary" Text="{Binding Subheading}" TextWrapping="Wrap" TextTrimming="None" />
+        </StackPanel>
+
+        <!-- mise a jour proposee par le serveur (ADR-0037) : telechargee toute seule, appliquee quand l'operateur le veut, jamais pendant l'antenne -->
+        <Border Name="UpdateCard" Classes="card" Padding="16,14" IsVisible="{Binding Updates.IsVisible, FallbackValue=False}">
+          <StackPanel Spacing="8">
+            <TextBlock Name="UpdateStatus" Text="{Binding Updates.StatusLine, FallbackValue=''}" FontWeight="SemiBold" TextWrapping="Wrap" TextTrimming="None" />
+            <ProgressBar Name="UpdateProgress" Classes="thin" Minimum="0" Maximum="100" Value="{Binding Updates.Progress, FallbackValue=0}" IsVisible="{Binding Updates.IsDownloading, FallbackValue=False}" />
+            <TextBlock Classes="small" Text="{Binding Updates.ReleaseNotesPreview, FallbackValue=''}" ToolTip.Tip="{Binding Updates.ReleaseNotes, FallbackValue=''}"
+                       IsVisible="{Binding Updates.HasReleaseNotes, FallbackValue=False}" TextWrapping="Wrap" TextTrimming="None" />
+            <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding Updates.CanRestart, FallbackValue=False}">
+              <Button Name="UpdateRestart" Classes="primary" Content="Redémarrer pour mettre à jour" Command="{Binding Updates.RestartNowCommand, FallbackValue={x:Null}}" Height="34" />
+              <Button Name="UpdateLater" Classes="ghost" Content="Plus tard" Command="{Binding Updates.PostponeCommand, FallbackValue={x:Null}}" Height="34"
+                      ToolTip.Tip="La mise à jour s'appliquera à la sortie du poste" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <Border Classes="card" Padding="20">
+          <StackPanel Spacing="12">
+            <StackPanel Spacing="6" IsVisible="{Binding !IsSecondFactorStep}">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Classes="overline" Text="SERVEUR" VerticalAlignment="Center" />
+                <c:Pill Grid.Column="1" Text="{Binding TransportLabel}" Tone="neutral" IconKey="Icon.lock" ToolTip.Tip="{Binding TransportDetail}" />
+              </Grid>
+              <TextBox Text="{Binding ServerUrl}" Watermark="https://antenne.exemple.fr:8443" IsEnabled="{Binding CanEditServer}" />
+              <TextBlock Classes="small error" Text="{Binding Status}" IsVisible="{Binding ShowServerError}" TextWrapping="Wrap" TextTrimming="None" />
+            </StackPanel>
+            <StackPanel Spacing="6" IsVisible="{Binding ShowCredentials}">
+              <TextBlock Classes="overline" Text="COMPTE" />
+              <TextBox Name="UsernameBox" Text="{Binding Username}" Watermark="Identifiant" />
+              <TextBox Name="PasswordBox" Text="{Binding Password}" Watermark="Mot de passe" PasswordChar="•">
+                <TextBox.KeyBindings>
+                  <KeyBinding Gesture="Enter" Command="{Binding LoginCommand}" />
+                </TextBox.KeyBindings>
+              </TextBox>
+              <TextBlock Name="LoginError" Classes="small error" Text="{Binding Status}" IsVisible="{Binding ShowLoginError}" TextWrapping="Wrap" TextTrimming="None" />
+              <!-- « Rester connecté » (contrat 1.23) : ce que la case change est ecrit dessous, cochee ou non -->
+              <StackPanel Spacing="2" Margin="0,2,0,0">
+                <CheckBox Name="StaySignedInBox" IsChecked="{Binding StaySignedIn}" Content="Rester connecté" />
+                <TextBlock Name="StaySignedInHint" Classes="caption" Text="{Binding StaySignedInHint}" TextWrapping="Wrap" TextTrimming="None" Margin="28,0,0,0" />
+              </StackPanel>
+              <Button Name="LoginButton" Classes="primary" Content="Se connecter" Command="{Binding LoginCommand}" HorizontalAlignment="Stretch" Height="38" Margin="0,4,0,0" />
+            </StackPanel>
+
+            <!-- premiere connexion d'un compte sans appli reliee (contrat 1.20) : les instructions pas a pas, puis le premier code ; aucun acces avant -->
+            <StackPanel Name="EnrollSteps" Spacing="16" IsVisible="{Binding ShowEnrollStep}">
+              <Grid ColumnDefinitions="Auto,*">
+                <Border Classes="stepnum"><TextBlock Text="1" /></Border>
+                <StackPanel Grid.Column="1" Spacing="4">
+                  <TextBlock FontWeight="SemiBold" Text="{x:Static contracts:TotpGuide.Step1Title}" TextWrapping="Wrap" TextTrimming="None" />
+                  <TextBlock Classes="small" Text="{x:Static contracts:TotpGuide.Step1Text}" TextWrapping="Wrap" TextTrimming="None" />
+                </StackPanel>
+              </Grid>
+              <Grid ColumnDefinitions="Auto,*">
+                <Border Classes="stepnum"><TextBlock Text="2" /></Border>
+                <StackPanel Grid.Column="1" Spacing="8">
+                  <StackPanel Spacing="4">
+                    <TextBlock FontWeight="SemiBold" Text="{x:Static contracts:TotpGuide.Step2Title}" TextWrapping="Wrap" TextTrimming="None" />
+                    <TextBlock Classes="small" Text="{x:Static contracts:TotpGuide.Step2Text}" TextWrapping="Wrap" TextTrimming="None" />
+                  </StackPanel>
+                  <Grid ColumnDefinitions="Auto,*">
+                    <c:QrCodeView Name="EnrollQr" Rows="{Binding QrRows}" Width="208" Height="208" VerticalAlignment="Top" />
+                    <StackPanel Grid.Column="1" Margin="14,0,0,0" Spacing="6">
+                      <TextBlock Classes="caption" Text="{Binding EnrollmentAccount}" TextWrapping="Wrap" TextTrimming="None" />
+                      <TextBlock Classes="small" Text="{x:Static contracts:TotpGuide.Step2ManualLabel}" TextWrapping="Wrap" TextTrimming="None" />
+                      <Border Classes="keybox">
+                        <SelectableTextBlock Name="EnrollKey" Text="{Binding EnrollmentKey}" FontFamily="{StaticResource Font.Mono}" FontSize="13" TextWrapping="Wrap" />
+                      </Border>
+                      <TextBlock Classes="caption" Text="{x:Static contracts:TotpGuide.Step2ManualHint}" TextWrapping="Wrap" TextTrimming="None" />
+                    </StackPanel>
+                  </Grid>
+                  <TextBlock Classes="caption" Text="{x:Static contracts:TotpGuide.Step2Duplicate}" TextWrapping="Wrap" TextTrimming="None" />
+                </StackPanel>
+              </Grid>
+              <Grid ColumnDefinitions="Auto,*">
+                <Border Classes="stepnum"><TextBlock Text="3" /></Border>
+                <StackPanel Grid.Column="1" Spacing="4">
+                  <TextBlock FontWeight="SemiBold" Text="{x:Static contracts:TotpGuide.Step3Title}" TextWrapping="Wrap" TextTrimming="None" />
+                  <TextBlock Classes="small" Text="{x:Static contracts:TotpGuide.Step3Text}" TextWrapping="Wrap" TextTrimming="None" />
+                </StackPanel>
+              </Grid>
+            </StackPanel>
+
+            <!-- saisie du code : connexions suivantes et fin de l'enrolement (contrat 1.20) ; code redemande sur une session, a la reprise ou sur l'antenne ouverte (contrat 1.23) -->
+            <StackPanel Name="CodeEntry" Spacing="6" IsVisible="{Binding ShowCodeEntry}">
+              <Border Name="SessionCodeWaiting" Classes="hostingnote" IsVisible="{Binding ShowSessionCodeWaiting}" Margin="0,0,0,6">
+                <Grid ColumnDefinitions="Auto,*">
+                  <c:Icon Key="Icon.radio-tower" Width="13" Height="13" Foreground="{DynamicResource Brush.Info}" VerticalAlignment="Top" Margin="0,2,8,0" />
+                  <TextBlock Grid.Column="1" Classes="small" Text="{Binding SessionCodeWaiting}" TextWrapping="Wrap" TextTrimming="None" />
+                </Grid>
+              </Border>
+              <TextBlock Classes="overline" Text="CODE" />
+              <TextBlock Classes="caption" Text="{Binding SecondFactorAccount}" IsVisible="{Binding ShowCodeStep}" />
+              <TextBox Name="CodeBox" Text="{Binding TotpCode}" Watermark="6 chiffres" FontFamily="{StaticResource Font.Mono}" FontSize="16" MaxLength="32">
+                <TextBox.KeyBindings>
+                  <KeyBinding Gesture="Enter" Command="{Binding SubmitCodeCommand}" />
+                </TextBox.KeyBindings>
+              </TextBox>
+              <TextBlock Name="CodeHint" Classes="caption" Text="{x:Static contracts:TotpGuide.CodeRecoveryHint}" IsVisible="{Binding ShowCodeStep}" TextWrapping="Wrap" TextTrimming="None" />
+              <TextBlock Name="CodeError" Classes="small error" Text="{Binding Status}" IsVisible="{Binding ShowCodeError}" TextWrapping="Wrap" TextTrimming="None" />
+              <Grid ColumnDefinitions="*,Auto" Margin="0,4,0,0">
+                <Button Name="SubmitCodeButton" Classes="primary" Content="Valider" Command="{Binding SubmitCodeCommand}" HorizontalAlignment="Stretch" Height="38" Margin="0,0,8,0" />
+                <Button Grid.Column="1" Name="CancelCodeButton" Classes="ghost" Content="{Binding CodeBackLabel}" Command="{Binding CancelSecondFactorCommand}" Height="38" IsVisible="{Binding ShowCodeBack}" />
+              </Grid>
+            </StackPanel>
+
+            <!-- enrolement confirme : les codes de secours, une seule fois -->
+            <StackPanel Name="RecoveryStep" Spacing="10" IsVisible="{Binding ShowRecoveryStep}">
+              <Border Classes="recoverynote">
+                <Grid ColumnDefinitions="Auto,*">
+                  <c:Icon Key="Icon.triangle-alert" Width="14" Height="14" Foreground="{DynamicResource Brush.Warning}" VerticalAlignment="Top" Margin="0,2,8,0" />
+                  <StackPanel Grid.Column="1" Spacing="4">
+                    <TextBlock Classes="small" FontWeight="SemiBold" Text="{x:Static contracts:TotpGuide.RecoveryOnce}" TextWrapping="Wrap" TextTrimming="None" />
+                    <TextBlock Classes="small" Text="{x:Static contracts:TotpGuide.RecoveryKeep}" TextWrapping="Wrap" TextTrimming="None" />
+                  </StackPanel>
+                </Grid>
+              </Border>
+              <Border Classes="keybox">
+                <SelectableTextBlock Name="RecoveryCodes" Text="{Binding RecoveryCodesText}" FontFamily="{StaticResource Font.Mono}" FontSize="14" LineHeight="22" HorizontalAlignment="Center" />
+              </Border>
+              <Button Name="RecoveryContinue" Classes="primary" Content="{x:Static contracts:TotpGuide.RecoveryContinue}" Command="{Binding FinishRecoveryCodesCommand}" HorizontalAlignment="Stretch" Height="38" Margin="0,4,0,0" />
+            </StackPanel>
+
+            <!-- connecte : antenne et mode -->
+            <StackPanel Spacing="8" IsVisible="{Binding IsAuthenticated}">
+              <Grid ColumnDefinitions="*,Auto,Auto">
+                <TextBlock Classes="overline" Text="ANTENNE" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Classes="caption" Text="{Binding UserLabel}" VerticalAlignment="Center" />
+                <!-- etat des antennes relu sans se reconnecter (contrat 1.15 : une antenne qui demarre passe a « À L'ANTENNE ») -->
+                <Button Grid.Column="2" Name="RefreshStationsButton" Classes="ghost icon small" Command="{Binding RefreshStationsCommand}" Margin="6,0,0,0"
+                        ToolTip.Tip="Relire l'état des antennes sur le serveur">
+                  <c:Icon Key="Icon.refresh-cw" Width="13" Height="13" />
+                </Button>
+              </Grid>
+              <!-- chaque station : nom, code, et l'etat de son antenne sur le serveur (contrat 1.15) avec la raison ; toutes s'ouvrent -->
+              <ListBox Classes="dense stations" Name="StationList" ItemsSource="{Binding Stations}" SelectedItem="{Binding SelectedStation}" MaxHeight="260">
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="contracts:StationSummaryDto">
+                    <Grid ColumnDefinitions="Auto,*,Auto" MinHeight="38" Margin="10,4">
+                      <c:Icon Key="Icon.radio" Width="16" Height="16" VerticalAlignment="Center" Margin="0,0,10,0" />
+                      <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                        <TextBlock Classes="caption" Text="{Binding Code}" />
+                        <TextBlock Classes="caption" Text="{Binding StateReason}" IsVisible="{Binding StateReason, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                   TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxLines="2" ToolTip.Tip="{Binding StateReason}" />
+                      </StackPanel>
+                      <c:Pill Grid.Column="2" Text="{Binding State, Converter={x:Static c:DesignConverters.HostingPill}}" Tone="{Binding State, Converter={x:Static c:DesignConverters.HostingTone}}"
+                              IconKey="{Binding State, Converter={x:Static c:DesignConverters.HostingIcon}}" IsVisible="{Binding State, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                              VerticalAlignment="Center" Margin="10,0,0,0" />
+                    </Grid>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+              <!-- station choisie dont l'antenne ne tourne pas : on l'ouvre quand meme, la phrase dit ce qui marche -->
+              <Border Name="SelectedHostingNote" Classes="hostingnote" IsVisible="{Binding ShowSelectedHosting}">
+                <Grid ColumnDefinitions="Auto,*">
+                  <c:Icon Key="Icon.info" Width="13" Height="13" Foreground="{DynamicResource Brush.Info}" VerticalAlignment="Top" Margin="0,2,8,0" />
+                  <TextBlock Grid.Column="1" Classes="small" Text="{Binding SelectedHostingText}" TextWrapping="Wrap" TextTrimming="None" />
+                </Grid>
+              </Border>
+              <TextBlock Classes="overline" Text="MODE DU POSTE" Margin="0,6,0,0" />
+              <ListBox Classes="dense modes" ItemsSource="{x:Static vm:ConnectViewModel.Modes}" SelectedItem="{Binding SelectedMode}">
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="vm:ConnectModeOption">
+                    <StackPanel Margin="12,8" Spacing="2">
+                      <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                      <TextBlock Classes="caption" Text="{Binding Detail}" TextWrapping="Wrap" TextTrimming="None" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+              <TextBlock Classes="small error" Text="{Binding Status}" IsVisible="{Binding ShowAntennaError}" TextWrapping="Wrap" TextTrimming="None" />
+              <Grid ColumnDefinitions="*,Auto" Margin="0,4,0,0">
+                <Button Classes="primary" Content="{Binding ConnectLabel}" Command="{Binding ConnectCommand}" HorizontalAlignment="Stretch" Height="38" Margin="0,0,8,0" />
+                <Button Grid.Column="1" Classes="ghost" Content="Changer de compte" Command="{Binding LogoutCommand}" Height="38" />
+              </Grid>
+            </StackPanel>
+
+            <TextBlock Classes="small error" Text="{Binding Status}" IsVisible="{Binding ShowGeneralError}" TextWrapping="Wrap" TextTrimming="None" />
+            <TextBlock Classes="small" Text="{Binding InfoText}" IsVisible="{Binding InfoText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" TextWrapping="Wrap" TextTrimming="None" />
+          </StackPanel>
+        </Border>
+
+        <!-- reconnexion : la session reste expiree, le bandeau de la coquille ramene ici -->
+        <Button Name="CancelReconnectButton" Classes="ghost" Content="Plus tard" Command="{Binding CancelReconnectCommand}" IsVisible="{Binding ShowCancelReconnect}"
+                HorizontalAlignment="Center" Height="34" ToolTip.Tip="{Binding CancelReconnectTip}" />
+
+        <Grid ColumnDefinitions="*,Auto,*" IsVisible="{Binding ShowDemo}">
+          <Border Classes="divider" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="1" Classes="caption" Text="ou" Margin="12,0" />
+          <Border Grid.Column="2" Classes="divider" VerticalAlignment="Center" />
+        </Grid>
+
+        <!-- demonstration -->
+        <Button Name="DemoButton" Classes="demo" Command="{Binding DemoCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" IsVisible="{Binding ShowDemo}">
+          <Grid ColumnDefinitions="Auto,*,Auto" Margin="4,10">
+            <Border Width="36" Height="36" CornerRadius="10" Background="{StaticResource Brush.Info.Soft}" VerticalAlignment="Center" Margin="0,0,14,0">
+              <c:Icon Key="Icon.sparkles" Width="18" Height="18" Foreground="{StaticResource Brush.Info}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+            <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+              <TextBlock Text="Mode démonstration" FontWeight="SemiBold" FontSize="14" />
+              <TextBlock Classes="caption" Text="Sans serveur : l'antenne est simulée sur ce poste, la pré-écoute et le cartoucheur jouent des sons de démonstration." TextWrapping="Wrap" TextTrimming="None" />
+            </StackPanel>
+            <c:Icon Grid.Column="2" Key="Icon.chevron-right" Width="16" Height="16" VerticalAlignment="Center" Margin="10,0,0,0" />
+          </Grid>
+        </Button>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+
+  <UserControl.Styles>
+    <Style Selector="ProgressBar.thin">
+      <Setter Property="MinHeight" Value="6" />
+      <Setter Property="Height" Value="6" />
+    </Style>
+    <Style Selector="Button.demo">
+      <Setter Property="Background" Value="{StaticResource Brush.Layer2}" />
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Hairline.Strong}" />
+      <Setter Property="CornerRadius" Value="{StaticResource Radius.Md}" />
+      <Setter Property="Padding" Value="14,4" />
+    </Style>
+    <!-- a l'ouverture du poste, le formulaire a droite de la marque ; en reconnexion, seul, sur toute la largeur du volet -->
+    <Style Selector="ScrollViewer#FormScroll">
+      <Setter Property="Grid.Column" Value="1" />
+      <Setter Property="Grid.Row" Value="1" />
+    </Style>
+    <Style Selector="ScrollViewer#FormScroll.reconnect">
+      <Setter Property="Grid.Column" Value="0" />
+      <Setter Property="Grid.ColumnSpan" Value="2" />
+      <Setter Property="Grid.Row" Value="0" />
+      <Setter Property="Grid.RowSpan" Value="2" />
+    </Style>
+    <Style Selector="StackPanel.connectform">
+      <Setter Property="MaxWidth" Value="440" />
+      <Setter Property="Margin" Value="24,24,24,48" />
+    </Style>
+    <Style Selector="StackPanel.connectform.wide">
+      <Setter Property="MaxWidth" Value="580" />
+    </Style>
+    <Style Selector="StackPanel.connectform.reconnect">
+      <Setter Property="Margin" Value="24,20" />
+    </Style>
+    <Style Selector="Border.stepnum">
+      <Setter Property="Width" Value="24" />
+      <Setter Property="Height" Value="24" />
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="Background" Value="{DynamicResource Brush.Layer2}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Hairline.Strong}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Margin" Value="0,0,10,0" />
+      <Setter Property="VerticalAlignment" Value="Top" />
+    </Style>
+    <Style Selector="Border.stepnum > TextBlock">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.keybox">
+      <Setter Property="Background" Value="{DynamicResource Brush.Layer1}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Hairline.Strong}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="{DynamicResource Radius.Sm}" />
+      <Setter Property="Padding" Value="10,8" />
+    </Style>
+    <Style Selector="Border.recoverynote">
+      <Setter Property="Background" Value="{DynamicResource Brush.Warning.Soft}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Hairline.Strong}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="{DynamicResource Radius.Sm}" />
+      <Setter Property="Padding" Value="10,8" />
+    </Style>
+    <Style Selector="Border.hostingnote">
+      <Setter Property="Background" Value="{DynamicResource Brush.Info.Soft}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Hairline.Strong}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="{DynamicResource Radius.Sm}" />
+      <Setter Property="Padding" Value="10,8" />
+    </Style>
+    <Style Selector="ListBox.stations, ListBox.modes">
+      <Setter Property="Background" Value="{StaticResource Brush.Layer1}" />
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Hairline.Strong}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="{StaticResource Radius.Sm}" />
+    </Style>
+  </UserControl.Styles>
+</UserControl>

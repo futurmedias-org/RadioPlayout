@@ -1,0 +1,37 @@
+{{- if .Values.ingress.enabled }}
+{{- $fullname := include "radio-server.fullname" . }}
+{{- $ing := .Values.ingress }}
+{{- /* Ingress des postes : https://<host> vers le port http du serveur (API, WebSocket /ws/, flux /updates/, mandataire Stereo Tool). */}}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ $fullname }}
+  labels:
+    {{- include "radio-server.labels" . | nindent 4 }}
+    app.kubernetes.io/component: server
+  {{- with include "radio-server.ingressAnnotations" (dict "className" $ing.className "nginxDefaults" $ing.nginxDefaults "clusterIssuer" $ing.clusterIssuer "extra" $ing.annotations) }}
+  annotations:
+    {{- . | nindent 4 }}
+  {{- end }}
+spec:
+  {{- with $ing.className }}
+  ingressClassName: {{ . }}
+  {{- end }}
+  {{- if $ing.tls.enabled }}
+  tls:
+    - hosts:
+        - {{ $ing.host | quote }}
+      secretName: {{ $ing.tls.secretName | default (printf "%s-tls" $fullname) }}
+  {{- end }}
+  rules:
+    - host: {{ $ing.host | quote }}
+      http:
+        paths:
+          - path: {{ $ing.path }}
+            pathType: {{ $ing.pathType }}
+            backend:
+              service:
+                name: {{ $fullname }}
+                port:
+                  name: http
+{{- end }}

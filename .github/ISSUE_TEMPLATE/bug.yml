@@ -1,0 +1,45 @@
+name: Signaler un bug
+description: Quelque chose ne marche pas comme prévu
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Retirez des textes et des captures les mots de passe, adresses et noms de personnes. Vous pouvez écrire en français ou en anglais.
+  - type: dropdown
+    id: partie
+    attributes:
+      label: Où
+      options: [Poste (Windows), Poste (macOS), Serveur, Administration web, "Déploiement (Docker, Kubernetes)", Documentation]
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Dans le poste, Aide › À propos donne la version du poste et celle du serveur.
+      placeholder: poste 0.6.0, serveur 0.6.0
+    validations: { required: true }
+  - type: textarea
+    id: constat
+    attributes:
+      label: Ce qui se passe, et ce que vous attendiez
+    validations: { required: true }
+  - type: textarea
+    id: etapes
+    attributes:
+      label: Comment le reproduire
+      placeholder: |
+        1. Ouvrir…
+        2. Cliquer sur…
+    validations: { required: true }
+  - type: dropdown
+    id: antenne
+    attributes:
+      label: Effet sur l'antenne
+      options: [Aucun, Antenne perturbée, Antenne coupée]
+    validations: { required: true }
+  - type: textarea
+    id: journal
+    attributes:
+      label: Journal
+      description: Les lignes autour de l'incident (« docker compose logs radio-server », ou « ui-errors.log » du poste).
+      render: text

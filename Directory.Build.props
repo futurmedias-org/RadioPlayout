@@ -1,0 +1,23 @@
+<Project>
+  <PropertyGroup>
+    <!-- Cible par defaut : cross-platform (serveur Linux + coeur partage). Les projets Windows surchargent TargetFramework. -->
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>12</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <WarningLevel>4</WarningLevel>
+    <AnalysisLevel>latest</AnalysisLevel>
+    <Deterministic>true</Deterministic>
+    <Company>Radio Playout</Company>
+    <Product>Radio Playout</Product>
+    <!-- Une seule version pour le serveur, le poste, l image et le chart ; la publication (tag vX.Y.Z) la remplace. -->
+    <Version>0.6.0</Version>
+    <!-- Contrat temps reel : GC serveur concurrent (pauses courtes), PGO. -->
+    <ServerGarbageCollection>true</ServerGarbageCollection>
+    <ConcurrentGarbageCollection>true</ConcurrentGarbageCollection>
+    <TieredPGO>true</TieredPGO>
+    <SatelliteResourceLanguages>en;fr</SatelliteResourceLanguages>
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+  </PropertyGroup>
+</Project>

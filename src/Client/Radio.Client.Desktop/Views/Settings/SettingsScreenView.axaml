@@ -1,0 +1,402 @@
+<!--
+  Ecran Paramètres du poste (lot 4) : en-tete (ce poste, « ● » non enregistré, touches F1), navigation des huit sections (Alt+1 a Alt+8) avec,
+  en bas, le renvoi vers l'administration du serveur (les reglages de la station n'ont rien a faire ici), la section choisie, puis le pied
+  (etat du dernier enregistrement, Annuler les modifications, Enregistrer : le seul bouton bleu). Toute decision est dans
+  PosteSettingsScreenViewModel, SettingsViewModel et ConsoleSettingsViewModel.
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:st="using:Radio.Client.Presentation.Settings"
+             xmlns:vm="using:Radio.Client.Presentation.ViewModels"
+             xmlns:c="using:Radio.Client.Desktop.Controls"
+             xmlns:plat="using:Radio.Client.Desktop.Platform"
+             xmlns:ed="using:Radio.Client.Desktop.Views.Editors"
+             xmlns:local="using:Radio.Client.Desktop.Views.Settings"
+             xmlns:shell="using:Radio.Client.Presentation.Shell"
+             x:Class="Radio.Client.Desktop.Views.Settings.SettingsScreenView"
+             x:DataType="st:PosteSettingsScreenViewModel">
+  <UserControl.Styles>
+    <StyleInclude Source="/Views/Settings/SettingsStyles.axaml" />
+  </UserControl.Styles>
+  <Grid>
+    <Grid RowDefinitions="Auto,*,Auto" Margin="14,10,14,12">
+
+      <!-- ============================================================ en-tete -->
+      <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+        <StackPanel VerticalAlignment="Center" Margin="2,0,16,0">
+          <TextBlock Classes="heading" Text="Paramètres du poste" />
+          <TextBlock Classes="caption" Text="{Binding PosteText}" Name="PosteCaption" />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding IsDirty}" Name="UnsavedMark" VerticalAlignment="Center">
+            <c:Icon Key="Icon.circle-dot" Width="13" Height="13" Foreground="{StaticResource Brush.Warning}" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding UnsavedText}" Foreground="{StaticResource Brush.Warning}" VerticalAlignment="Center" Classes="small" />
+          </StackPanel>
+          <Button Classes="ghost icon" Command="{Binding ToggleKeysCommand}" ToolTip.Tip="Touches de l'écran (F1)">
+            <c:Icon Key="Icon.keyboard" Width="16" Height="16" />
+          </Button>
+        </StackPanel>
+      </Grid>
+
+      <!-- ============================================================ navigation et section -->
+      <Grid Grid.Row="1" ColumnDefinitions="250,*" Name="Body">
+        <Border Classes="panel" Margin="0,0,10,0" ClipToBounds="True">
+          <DockPanel>
+            <Border DockPanel.Dock="Bottom" Classes="sunken" Margin="8" Padding="12,10" Name="StationCard">
+              <StackPanel Spacing="6">
+                <TextBlock Classes="overline" Text="RÉGLAGES DE LA STATION" />
+                <TextBlock Classes="caption" Text="{Binding ServerAdminHint}" TextWrapping="Wrap" TextTrimming="None" />
+                <Button Classes="small" Command="{Binding OpenAdminCommand}" IsEnabled="{Binding CanOpenServerAdmin}" ToolTip.Tip="{Binding ServerAdminHint}" ToolTip.ShowOnDisabled="True" HorizontalAlignment="Left" Name="AdminButton">
+                  <StackPanel Orientation="Horizontal" Spacing="6"><TextBlock Text="Administration du serveur…" VerticalAlignment="Center" /><c:Icon Key="Icon.external-link" Width="11" Height="11" VerticalAlignment="Center" /></StackPanel>
+                </Button>
+              </StackPanel>
+            </Border>
+            <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+              <StackPanel Margin="6,8,6,6" Spacing="2">
+                <TextBlock Classes="overline" Text="CE POSTE" Margin="8,4,8,6" />
+                <ItemsControl ItemsSource="{Binding Pages}" Name="PageList">
+                  <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="2" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="st:PosteSettingsPageItem">
+                      <Button Classes="navpage" Classes.selected="{Binding IsSelected}" ToolTip.Tip="{Binding ToolTip}" Tag="{Binding Page}"
+                              Command="{Binding $parent[local:SettingsScreenView].((st:PosteSettingsScreenViewModel)DataContext).SelectPageCommand, FallbackValue={x:Null}}" CommandParameter="{Binding}">
+                        <Grid ColumnDefinitions="Auto,*,Auto">
+                          <c:Icon Key="{Binding IconKey}" Width="15" Height="15" VerticalAlignment="Center" Margin="0,0,10,0" />
+                          <TextBlock Grid.Column="1" Text="{Binding Label}" VerticalAlignment="Center" FontWeight="Medium" TextWrapping="Wrap" TextTrimming="None" />
+                          <TextBlock Grid.Column="2" Classes="kbd navkey" Text="{Binding Gesture}" VerticalAlignment="Center" Margin="6,0,0,0" />
+                        </Grid>
+                      </Button>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </ScrollViewer>
+          </DockPanel>
+        </Border>
+
+        <Border Grid.Column="1" Classes="panel" ClipToBounds="True">
+          <Grid RowDefinitions="Auto,*">
+            <StackPanel Margin="22,16,22,10" Spacing="3">
+              <TextBlock Classes="title" Text="{Binding PageTitle}" Name="PageTitle" />
+              <TextBlock Classes="caption" Text="{Binding PageSubtitle}" TextWrapping="Wrap" TextTrimming="None" />
+            </StackPanel>
+            <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" Name="PageScroll">
+              <Panel Margin="22,0,22,18">
+
+                <!-- ===================== Connexion au serveur -->
+                <StackPanel Spacing="14" IsVisible="{Binding IsConnection}" MaxWidth="820" HorizontalAlignment="Left" Name="ConnectionPage">
+                  <Border Classes="sunken" Padding="12,9">
+                    <Grid ColumnDefinitions="Auto,*"><c:Icon Key="Icon.info" Width="14" Height="14" Margin="0,0,10,0" VerticalAlignment="Top" /><TextBlock Grid.Column="1" Classes="small" Text="{Binding SessionText}" TextWrapping="Wrap" TextTrimming="None" /></Grid>
+                  </Border>
+                  <StackPanel Classes="field">
+                    <TextBlock Classes="fieldlabel" Text="Adresse du serveur d'antenne" />
+                    <TextBox Text="{Binding Settings.ServerUrl}" Watermark="https://serveur:8443" Name="ServerUrl" />
+                  </StackPanel>
+                  <StackPanel Classes="field">
+                    <TextBlock Classes="fieldlabel" Text="Nom de ce poste" />
+                    <TextBox Text="{Binding Settings.ClientName}" Watermark="Studio 1" />
+                    <TextBlock Classes="caption" Text="Le nom sous lequel le poste s'annonce au serveur (journal, qui tient l'antenne)." TextWrapping="Wrap" TextTrimming="None" />
+                  </StackPanel>
+                  <StackPanel Classes="field">
+                    <TextBlock Classes="fieldlabel" Text="Mode proposé à la connexion" />
+                    <ComboBox ItemsSource="{Binding Settings.Modes}" SelectedItem="{Binding Settings.DefaultMode}" HorizontalAlignment="Stretch">
+                      <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ConnectModeOption">
+                          <StackPanel Spacing="0"><TextBlock Text="{Binding Title}" FontWeight="SemiBold" /><TextBlock Classes="caption" Text="{Binding Detail}" /></StackPanel>
+                        </DataTemplate>
+                      </ComboBox.ItemTemplate>
+                    </ComboBox>
+                  </StackPanel>
+                  <!-- ordre des stations : le meme que la barre de titre ; hors du brouillon, enregistre tout de suite -->
+                  <StackPanel Classes="field" Name="StationOrderField">
+                    <TextBlock Classes="fieldlabel" Text="Ordre des stations" />
+                    <TextBlock Classes="caption" Text="{Binding StationOrderHint}" TextWrapping="Wrap" TextTrimming="None" Name="StationOrderHint" />
+                    <Border Classes="sunken" Padding="4" IsVisible="{Binding Stations.HasChoice, FallbackValue=False}">
+                      <ListBox Classes="dense" Name="StationOrderList" ItemsSource="{Binding Stations.All, FallbackValue={x:Null}}" MaxHeight="320">
+                        <ListBox.ItemTemplate>
+                          <DataTemplate x:DataType="shell:StationChip">
+                            <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,*,Auto,Auto,Auto" Height="34" Margin="6,0" Background="Transparent" ToolTip.Tip="{Binding Tip}">
+                              <c:Icon Key="Icon.grip-vertical" Width="13" Height="13" Foreground="{StaticResource Brush.Text.Muted}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                              <TextBlock Grid.Column="1" Classes="small" Text="{Binding PositionText}" MinWidth="16" Foreground="{StaticResource Brush.Text.Muted}" VerticalAlignment="Center" />
+                              <Border Grid.Column="2" Classes="stationdot" Classes.ok="{Binding IsOk}" Classes.info="{Binding IsInfo}" Classes.warning="{Binding IsWarning}" Classes.error="{Binding IsError}"
+                                      Classes.unknown="{Binding IsUnknown}" Classes.hollow="{Binding IsHollow}" Margin="4,0,10,0" />
+                              <TextBlock Grid.Column="3" Text="{Binding Code}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,10,0" />
+                              <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                <TextBlock Classes="small" Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                <TextBlock Classes="caption" Text="ouverte sur ce poste" IsVisible="{Binding IsCurrent}" VerticalAlignment="Center" />
+                              </StackPanel>
+                              <Button Grid.Column="5" Classes="ghost small" Command="{Binding MoveEarlier}" ToolTip.Tip="Monter d'un rang" AutomationProperties.Name="Monter" Margin="0,0,2,0">
+                                <c:Icon Key="Icon.arrow-up" Width="13" Height="13" />
+                              </Button>
+                              <Button Grid.Column="6" Classes="ghost small" Command="{Binding MoveLater}" ToolTip.Tip="Descendre d'un rang" AutomationProperties.Name="Descendre" Margin="0,0,2,0">
+                                <c:Icon Key="Icon.arrow-down" Width="13" Height="13" />
+                              </Button>
+                              <Button Grid.Column="7" Classes="ghost small" Command="{Binding MoveFirst}" Content="Mettre en premier" />
+                            </Grid>
+                          </DataTemplate>
+                        </ListBox.ItemTemplate>
+                      </ListBox>
+                    </Border>
+                  </StackPanel>
+                  <StackPanel Classes="field">
+                    <TextBlock Classes="fieldlabel" Text="Certificat du serveur" />
+                    <TextBlock Classes="small" Text="{Binding Settings.ServerCertificateText}" TextWrapping="Wrap" TextTrimming="None" Name="CertificateText" />
+                    <Button Classes="small" Content="Oublier l'empreinte" Command="{Binding Settings.ForgetFingerprintCommand}" IsEnabled="{Binding Settings.HasTrustedFingerprint}" HorizontalAlignment="Left"
+                            ToolTip.Tip="Après une réinstallation du serveur : le prochain contact enregistre le nouveau certificat" ToolTip.ShowOnDisabled="True" />
+                  </StackPanel>
+                </StackPanel>
+
+                <!-- ===================== Mises à jour -->
+                <StackPanel Spacing="14" IsVisible="{Binding IsUpdates}" MaxWidth="820" HorizontalAlignment="Left" Name="UpdatesPage">
+                  <Border Classes="sunken" Padding="14,12">
+                    <StackPanel Spacing="4">
+                      <TextBlock Text="{Binding VersionText}" FontWeight="SemiBold" Name="VersionText" />
+                      <TextBlock Classes="small" Text="{Binding UpdatesText}" TextWrapping="Wrap" TextTrimming="None" />
+                    </StackPanel>
+                  </Border>
+                  <Grid ColumnDefinitions="*,Auto" Name="UpdatesState">
+                    <TextBlock Name="UpdatesLine" Classes="small" Text="{Binding Settings.Updates.SettingsLine, FallbackValue='Mise à jour automatique indisponible.'}" TextWrapping="Wrap" TextTrimming="None" VerticalAlignment="Center" />
+                    <Button Grid.Column="1" Classes="small" Content="Vérifier maintenant" Command="{Binding Settings.CheckUpdatesCommand}" IsEnabled="{Binding Settings.Updates.CanCheck, FallbackValue=False}" Margin="12,0,0,0" />
+                  </Grid>
+                  <StackPanel Classes="field">
+                    <TextBlock Classes="fieldlabel" Text="Adresse des mises à jour (facultatif)" />
+                    <TextBox Text="{Binding Settings.UpdateUrl}" Watermark="vide : l'adresse du serveur + /updates/" />
+                    <TextBlock Classes="caption" Text="{Binding Settings.EffectiveUpdateUrlText}" TextWrapping="Wrap" TextTrimming="None" />
+                  </StackPanel>
+                </StackPanel>
+
+                <!-- ===================== Sorties audio -->
+                <StackPanel Spacing="12" IsVisible="{Binding IsAudio}" MaxWidth="900" HorizontalAlignment="Left" Name="AudioPage">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Classes="caption" Text="Le bip de Tester part sur la sortie choisie à l'écran ; Enregistrer l'ouvre pour de bon (la pré-écoute et le cartoucheur à chaud)." TextWrapping="Wrap" TextTrimming="None" VerticalAlignment="Center" Margin="0,0,10,0" />
+                    <Button Grid.Column="1" Classes="small" Command="{Binding Settings.RefreshDevicesCommand}">
+                      <StackPanel Orientation="Horizontal" Spacing="5"><c:Icon Key="Icon.refresh-cw" Width="12" Height="12" VerticalAlignment="Center" /><TextBlock Text="Périphériques" VerticalAlignment="Center" /></StackPanel>
+                    </Button>
+                  </Grid>
+                  <ItemsControl ItemsSource="{Binding Settings.Buses}" Name="BusList">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="10" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:BusSettingsViewModel">
+                        <Border Classes="sunken" Padding="14,10">
+                          <Grid RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="*,Auto,Auto,Auto,Auto">
+                            <StackPanel Grid.ColumnSpan="5" Spacing="1" Margin="0,0,0,8">
+                              <StackPanel Orientation="Horizontal" Spacing="8">
+                                <TextBlock Text="{Binding Label}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                <c:Pill Classes="xs" Tone="warning" Text="ANTENNE TENUE" IconKey="Icon.lock" IsVisible="{Binding IsLocked}" />
+                              </StackPanel>
+                              <TextBlock Classes="caption" Text="{Binding Hint}" TextWrapping="Wrap" TextTrimming="None" />
+                            </StackPanel>
+                            <ComboBox Grid.Row="1" ItemsSource="{Binding Devices}" SelectedItem="{Binding Device}" IsEnabled="{Binding !IsLocked}" HorizontalAlignment="Stretch" Margin="0,0,8,0" ToolTip.Tip="Périphérique de sortie">
+                              <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:DeviceOption"><TextBlock Text="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate>
+                            </ComboBox>
+                            <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{x:Static vm:BusSettingsViewModel.ApiOptions}" SelectedItem="{Binding SelectedApiOption}" IsEnabled="{Binding !IsLocked}"
+                                      IsVisible="{x:Static plat:PlatformChrome.HasAudioDrivers}" Width="170" Margin="0,0,8,0" ToolTip.Tip="Pilote audio">
+                              <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:AudioApiOption"><TextBlock Text="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate>
+                            </ComboBox>
+                            <ComboBox Grid.Row="1" Grid.Column="2" ItemsSource="{Binding ChannelOptions}" SelectedItem="{Binding SelectedChannelOption}" IsEnabled="{Binding !IsLocked}" Width="92" Margin="0,0,8,0"
+                                      ToolTip.Tip="Canaux de sortie sur un périphérique multicanal (matrice virtuelle, Dante, VBAN) : 1-2 par défaut">
+                              <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:ChannelOption"><TextBlock Text="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate>
+                            </ComboBox>
+                            <StackPanel Grid.Row="1" Grid.Column="3" Orientation="Horizontal" Spacing="6" Margin="0,0,8,0">
+                              <NumericUpDown Value="{Binding LatencyMs, Converter={x:Static local:SettingsConverters.Integer}}" Minimum="5" Maximum="200" Increment="5" FormatString="0" Width="72" IsEnabled="{Binding !IsLocked}" ToolTip.Tip="Latence de la sortie (5 à 200 ms ; ↑ ↓ par pas de 5)" />
+                              <TextBlock Classes="caption" Text="ms" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <Button Grid.Row="1" Grid.Column="4" Command="{Binding TestCommand}" ToolTip.Tip="Un bip court sur cette sortie (jamais à l'antenne quand ce poste la tient)">
+                              <StackPanel Orientation="Horizontal" Spacing="5"><c:Icon Key="Icon.volume-2" Width="13" Height="13" VerticalAlignment="Center" /><TextBlock Text="Tester" VerticalAlignment="Center" /></StackPanel>
+                            </Button>
+                            <TextBlock Grid.Row="2" Grid.ColumnSpan="5" Classes="caption" Text="{Binding TestStatus}" TextWrapping="Wrap" TextTrimming="None" Margin="0,6,0,0"
+                                       IsVisible="{Binding TestStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                          </Grid>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+
+                <!-- ===================== Micro et voice tracking -->
+                <StackPanel Spacing="14" IsVisible="{Binding IsVoice}" MaxWidth="900" HorizontalAlignment="Left" Name="VoicePage">
+                  <Grid ColumnDefinitions="*,Auto,Auto" Classes="field">
+                    <StackPanel Classes="field" Margin="0,0,10,0">
+                      <TextBlock Classes="fieldlabel" Text="Micro (voice tracking et micro à l'antenne)" />
+                      <ComboBox ItemsSource="{Binding Settings.InputDevices}" SelectedItem="{Binding Settings.Microphone}" HorizontalAlignment="Stretch" Name="MicrophoneDevice">
+                        <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:DeviceOption"><TextBlock Text="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate>
+                      </ComboBox>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Classes="field" Margin="0,0,10,0">
+                      <TextBlock Classes="fieldlabel" Text="Canal d'entrée" />
+                      <ComboBox ItemsSource="{Binding Settings.MicrophoneChannelOptions}" SelectedItem="{Binding Settings.SelectedMicrophoneChannel}" Width="250" Name="MicrophoneChannel"
+                                ToolTip.Tip="Canal du micro sur une entrée multicanale (Dante AVIO, matrice virtuelle, VBAN) : un canal en mono, recopié à gauche et à droite, ou une paire en stéréo">
+                        <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:InputChannelOption"><TextBlock Text="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate>
+                      </ComboBox>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Classes="field">
+                      <TextBlock Classes="fieldlabel" Text="Latence" />
+                      <StackPanel Orientation="Horizontal" Spacing="6">
+                        <NumericUpDown Value="{Binding Settings.MicrophoneLatencyMs, Converter={x:Static local:SettingsConverters.Integer}}" Minimum="5" Maximum="200" Increment="5" FormatString="0" Width="72" />
+                        <TextBlock Classes="caption" Text="ms" VerticalAlignment="Center" />
+                      </StackPanel>
+                    </StackPanel>
+                  </Grid>
+                  <TextBlock Classes="overline" Text="MICRO À L'ANTENNE (STUDIO LOCAL)" Margin="0,6,0,0" />
+                  <Grid ColumnDefinitions="220,110,*" Classes="form" Name="OnAirMicForm">
+                    <TextBlock Classes="formlabel" Text="Niveau à l'antenne" />
+                    <NumericUpDown Grid.Column="1" Value="{Binding Settings.MicrophoneOnAirLevelDb, Converter={x:Static local:SettingsConverters.Double}}" Minimum="-30" Maximum="12" Increment="0.5" FormatString="0.0" Name="MicrophoneOnAirLevel" />
+                    <TextBlock Grid.Column="2" Classes="formhint" Text="dB · après le traitement de la voix ; appliqué tout de suite, même micro ouvert" />
+                  </Grid>
+                  <TextBlock Classes="caption" TextWrapping="Wrap" TextTrimming="None"
+                             Text="Bouton MICRO de l'antenne : le micro part sur la sortie du player A, jamais sur le casque (PFL). En LIVE, PAUSE l'ouvre aussi. Traitement ci-dessous ; un autre micro ou un autre canal rouvre l'entrée tout de suite (un court silence du micro). Relié à un serveur qui joue l'antenne, le micro passe par la console." />
+                  <TextBlock Classes="overline" Text="TRAITEMENT DE LA VOIX (PRISES ET ANTENNE)" Margin="0,6,0,0" />
+                  <Grid ColumnDefinitions="220,110,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto" Classes="form" Name="VoiceForm">
+                    <TextBlock Classes="formlabel" Text="Coupe-bas" />
+                    <NumericUpDown Grid.Column="1" Value="{Binding Settings.HighPassHz, Converter={x:Static local:SettingsConverters.Double}}" Minimum="0" Maximum="300" Increment="10" FormatString="0" />
+                    <TextBlock Grid.Column="2" Classes="formhint" Text="Hz · 0 = aucun ; enlève les graves du souffle et des chocs" />
+
+                    <ToggleSwitch Grid.Row="1" IsChecked="{Binding Settings.GateEnabled}" OnContent="Porte de bruit" OffContent="Porte de bruit" />
+                    <NumericUpDown Grid.Row="1" Grid.Column="1" Value="{Binding Settings.GateThresholdDbfs, Converter={x:Static local:SettingsConverters.Double}}" Minimum="-90" Maximum="0" Increment="1" FormatString="0" IsEnabled="{Binding Settings.GateEnabled}" />
+                    <TextBlock Grid.Row="1" Grid.Column="2" Classes="formhint" Text="dBFS · le micro se tait sous ce niveau" />
+
+                    <ToggleSwitch Grid.Row="2" IsChecked="{Binding Settings.CompressorEnabled}" OnContent="Compresseur" OffContent="Compresseur" />
+                    <NumericUpDown Grid.Row="2" Grid.Column="1" Value="{Binding Settings.CompressorThresholdDbfs, Converter={x:Static local:SettingsConverters.Double}}" Minimum="-60" Maximum="0" Increment="1" FormatString="0" IsEnabled="{Binding Settings.CompressorEnabled}" />
+                    <TextBlock Grid.Row="2" Grid.Column="2" Classes="formhint" Text="dBFS · seuil de compression" />
+
+                    <TextBlock Grid.Row="3" Classes="formlabel" Text="Taux de compression" Margin="56,0,0,8" />
+                    <NumericUpDown Grid.Row="3" Grid.Column="1" Value="{Binding Settings.CompressorRatio, Converter={x:Static local:SettingsConverters.Double}}" Minimum="1" Maximum="20" Increment="0.5" FormatString="0.0" IsEnabled="{Binding Settings.CompressorEnabled}" />
+                    <TextBlock Grid.Row="3" Grid.Column="2" Classes="formhint" Text=": 1 · au-dessus du seuil" />
+
+                    <TextBlock Grid.Row="4" Classes="formlabel" Text="Gain de compensation" Margin="56,0,0,8" />
+                    <NumericUpDown Grid.Row="4" Grid.Column="1" Value="{Binding Settings.MakeupGainDb, Converter={x:Static local:SettingsConverters.Double}}" Minimum="-12" Maximum="24" Increment="0.5" FormatString="0.0" IsEnabled="{Binding Settings.CompressorEnabled}" />
+                    <TextBlock Grid.Row="4" Grid.Column="2" Classes="formhint" Text="dB · rend le volume que la compression retire" />
+
+                    <ToggleSwitch Grid.Row="5" IsChecked="{Binding Settings.LimiterEnabled}" OnContent="Limiteur" OffContent="Limiteur" />
+                    <NumericUpDown Grid.Row="5" Grid.Column="1" Value="{Binding Settings.LimiterCeilingDbfs, Converter={x:Static local:SettingsConverters.Double}}" Minimum="-12" Maximum="0" Increment="0.5" FormatString="0.0" IsEnabled="{Binding Settings.LimiterEnabled}" />
+                    <TextBlock Grid.Row="5" Grid.Column="2" Classes="formhint" Text="dBFS · plafond : la voix ne sature jamais" />
+
+                    <TextBlock Grid.Row="6" Classes="formlabel" Text="Dossier des prises" />
+                    <TextBox Grid.Row="6" Grid.Column="1" Grid.ColumnSpan="2" Text="{Binding Settings.TakesDirectory}" Watermark="vide : le dossier du poste (vt)" />
+                  </Grid>
+                </StackPanel>
+
+                <!-- ===================== Raccourcis -->
+                <Grid RowDefinitions="Auto,Auto,*" IsVisible="{Binding IsShortcuts}" Name="ShortcutsPage">
+                  <WrapPanel Orientation="Horizontal" Margin="0,0,0,8">
+                    <Button Classes="small" Command="{Binding Settings.ResetShortcutsCommand}" Content="Tout remettre par défaut" Margin="0,0,6,6" />
+                    <Button Classes="small" Command="{Binding Settings.ImportShortcutsCommand}" Content="Importer…" Margin="0,0,6,6" ToolTip.Tip="Raccourcis d'un autre poste (fichier .json)" />
+                    <Button Classes="small" Command="{Binding Settings.ExportShortcutsCommand}" Content="Exporter" Margin="0,0,6,6" ToolTip.Tip="raccourcis.json dans le dossier du poste, pour un autre poste" />
+                    <Button Classes="small ghost" Command="{Binding ShowAllKeysCommand}" Margin="0,0,6,6" ToolTip.Tip="{c:Key 'Les touches de chaque écran (Aide, Ctrl+F1)'}">
+                      <StackPanel Orientation="Horizontal" Spacing="5"><c:Icon Key="Icon.keyboard" Width="12" Height="12" VerticalAlignment="Center" /><TextBlock Text="Toutes les touches par écran" VerticalAlignment="Center" /></StackPanel>
+                    </Button>
+                  </WrapPanel>
+                  <Border Grid.Row="1" Classes="capture" IsVisible="{Binding IsCapturing}" Margin="0,0,0,8" Name="CaptureBanner">
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                      <c:Icon Key="Icon.keyboard" Width="16" Height="16" Foreground="{StaticResource Brush.Cue}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                      <TextBlock Grid.Column="1" Text="{Binding CaptureText}" Foreground="{StaticResource Brush.Cue}" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" TextTrimming="None" />
+                      <Button Grid.Column="2" Classes="small" Content="Abandonner" Command="{Binding CancelCaptureCommand}" />
+                    </Grid>
+                  </Border>
+                  <ListBox Grid.Row="2" Classes="dense shortcuts" ItemsSource="{Binding ShortcutLines}" SelectedItem="{Binding SelectedShortcut}" ScrollViewer.HorizontalScrollBarVisibility="Disabled" Name="ShortcutList">
+                    <ListBox.ItemTemplate>
+                      <DataTemplate x:DataType="st:ShortcutLine">
+                        <StackPanel>
+                          <TextBlock Classes="small" FontWeight="SemiBold" Foreground="{StaticResource Brush.Text.Secondary}" Text="{Binding GroupTitle}" IsVisible="{Binding HasGroupTitle}" Margin="10,14,0,4" />
+                          <Grid ColumnDefinitions="*,150,Auto" Margin="10,5" MinHeight="30">
+                            <StackPanel VerticalAlignment="Center" Spacing="1">
+                              <TextBlock Text="{Binding Row.Label}" FontWeight="Medium" />
+                              <TextBlock Classes="caption" Text="{Binding Row.DefaultText}" IsVisible="{Binding !Row.IsDefault}" />
+                              <TextBlock Classes="caption" Text="{Binding Row.Conflict}" IsVisible="{Binding Row.HasConflict}" Classes.warning="{Binding !Row.IsBlocking}" Classes.error="{Binding Row.IsBlocking}" TextWrapping="Wrap" TextTrimming="None" />
+                            </StackPanel>
+                            <Border Grid.Column="1" Classes="kbd" HorizontalAlignment="Left" VerticalAlignment="Center"><TextBlock Classes="kbd" Text="{Binding Row.Display}" /></Border>
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                              <Button Classes="small ghost" Content="Par défaut" Command="{Binding Row.RestoreDefaultCommand}" IsVisible="{Binding !Row.IsDefault}" />
+                              <Button Classes="small" Content="Changer…" ToolTip.Tip="{c:Key 'La prochaine touche appuyée est retenue (Entrée sur la ligne choisie)'}"
+                                      Command="{Binding $parent[local:SettingsScreenView].((st:PosteSettingsScreenViewModel)DataContext).StartCaptureCommand, FallbackValue={x:Null}}" CommandParameter="{Binding Row}" />
+                            </StackPanel>
+                          </Grid>
+                        </StackPanel>
+                      </DataTemplate>
+                    </ListBox.ItemTemplate>
+                  </ListBox>
+                </Grid>
+
+                <!-- ===================== Console de studio -->
+                <Panel IsVisible="{Binding IsConsole}">
+                  <local:ConsolePage DataContext="{Binding Console}" Name="ConsolePageView" />
+                </Panel>
+
+                <!-- ===================== Apparence et accessibilité -->
+                <StackPanel Spacing="14" IsVisible="{Binding IsAppearance}" MaxWidth="820" HorizontalAlignment="Left" Name="AppearancePage">
+                  <local:ThemeDesignerPanel DataContext="{Binding ThemeDesigner}" Name="ThemePanel" />
+                  <Border Classes="sunken" Padding="14,12">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <StackPanel Spacing="3" Margin="0,0,12,0">
+                        <TextBlock Text="Toujours réduire les animations" FontWeight="SemiBold" />
+                        <TextBlock Classes="small" Text="{Binding SystemMotionText}" TextWrapping="Wrap" TextTrimming="None" />
+                        <TextBlock Classes="caption" Text="Réduites : aucun fondu ni glissement à l'écran, les squelettes de chargement restent fixes. Rien ne bouge jamais sur le chemin d'antenne (départ, fondu, stop, compteurs)." TextWrapping="Wrap" TextTrimming="None" />
+                      </StackPanel>
+                      <ToggleSwitch Grid.Column="1" IsChecked="{Binding Settings.ReduceMotion}" OnContent="" OffContent="" MinWidth="0" VerticalAlignment="Center" Name="ReduceMotion" />
+                    </Grid>
+                  </Border>
+                  <Border Classes="sunken" Padding="14,12">
+                    <StackPanel Spacing="6">
+                      <TextBlock Text="Lisibilité" FontWeight="SemiBold" />
+                      <TextBlock Classes="small" Text="Le poste reste sombre, quel que soit le thème : il est pensé pour une régie dans la pénombre." TextWrapping="Wrap" TextTrimming="None" />
+                      <TextBlock Classes="small" Text="Chaque état est écrit (ON AIR, PRÊT, MANQUANT…) ou porte une icône : la couleur ne dit jamais rien seule. Textes contrastés au niveau AA (4,5:1)." TextWrapping="Wrap" TextTrimming="None" />
+                      <TextBlock Classes="small" Text="{c:Key &quot;Au clavier, un anneau clair entoure l'élément qui a le focus ; toutes les actions ont un raccourci ou passent par la palette (Ctrl+K).&quot;}" TextWrapping="Wrap" TextTrimming="None" />
+                    </StackPanel>
+                  </Border>
+                </StackPanel>
+
+                <!-- ===================== Fichiers et diagnostic -->
+                <StackPanel Spacing="14" IsVisible="{Binding IsFiles}" MaxWidth="900" HorizontalAlignment="Left" Name="FilesPage">
+                  <TextBlock Classes="overline" Text="ACCÈS DIRECT À LA MÉDIATHÈQUE" />
+                  <TextBlock Classes="caption" Text="Quand les fichiers du serveur sont aussi lisibles depuis ce poste (partage réseau) : le début du chemin côté serveur et son équivalent ici. Sinon, laissez vide : les fichiers sont copiés dans le cache." TextWrapping="Wrap" TextTrimming="None" />
+                  <Grid ColumnDefinitions="*,*">
+                    <StackPanel Classes="field" Margin="0,0,8,0">
+                      <TextBlock Classes="fieldlabel" Text="Chemin côté serveur" />
+                      <TextBox Text="{Binding Settings.ServerPathPrefix}" Watermark="/srv/medias" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Classes="field">
+                      <TextBlock Classes="fieldlabel" Text="Même dossier sur ce poste" />
+                      <TextBox Text="{Binding Settings.ClientPathPrefix}" Watermark="Z:\" />
+                    </StackPanel>
+                  </Grid>
+                  <TextBlock Classes="overline" Text="CACHE LOCAL" Margin="0,6,0,0" />
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <NumericUpDown Value="{Binding Settings.CacheMb, Converter={x:Static local:SettingsConverters.Integer}}" Minimum="100" Maximum="200000" Increment="512" FormatString="0" Width="100" />
+                    <TextBlock Classes="caption" Text="Mo au plus pour les fichiers audio copiés sur ce poste" VerticalAlignment="Center" />
+                    <Button Classes="small" Content="Vider le cache…" Command="{Binding Settings.ClearCacheCommand}" VerticalAlignment="Center" />
+                  </StackPanel>
+                  <TextBlock Classes="overline" Text="JOURNAL ET DOSSIER DU POSTE" Margin="0,6,0,0" />
+                  <Grid ColumnDefinitions="*,Auto">
+                    <ComboBox ItemsSource="{Binding Settings.LogLevelOptions}" SelectedItem="{Binding Settings.SelectedLogLevel}" HorizontalAlignment="Stretch" Margin="0,0,8,0" ToolTip.Tip="Niveau du journal du poste">
+                      <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:LogLevelOption"><TextBlock Text="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <Button Grid.Column="1" Command="{Binding OpenSettingsFolderCommand}" ToolTip.Tip="Réglages, journal, cache, prises de ce poste">
+                      <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Key="Icon.hard-drive" Width="13" Height="13" VerticalAlignment="Center" /><TextBlock Text="Ouvrir le dossier du poste" VerticalAlignment="Center" /></StackPanel>
+                    </Button>
+                  </Grid>
+                  <TextBlock Classes="caption" Text="{Binding SettingsDir}" TextWrapping="Wrap" TextTrimming="None" Name="SettingsDirText" />
+                </StackPanel>
+              </Panel>
+            </ScrollViewer>
+          </Grid>
+        </Border>
+      </Grid>
+
+      <!-- ============================================================ pied -->
+      <Grid Grid.Row="2" ColumnDefinitions="*,Auto" Margin="0,10,0,0">
+        <TextBlock Classes="small" Text="{Binding StatusText}" Classes.error="{Binding Settings.FooterIsError}" VerticalAlignment="Center" TextWrapping="Wrap" TextTrimming="None" Margin="2,0,12,0" MaxHeight="40" Name="StatusLine" />
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+          <Button Command="{Binding RevertCommand}" IsEnabled="{Binding IsDirty}" ToolTip.Tip="Les réglages reprennent leur valeur enregistrée (confirmation)">
+            <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Key="Icon.undo-2" Width="13" Height="13" VerticalAlignment="Center" /><TextBlock Text="Annuler les modifications" VerticalAlignment="Center" /></StackPanel>
+          </Button>
+          <Button Classes="primary" Command="{Binding SaveCommand}" Name="SaveButton" ToolTip.Tip="{c:Key 'Enregistrer les réglages de ce poste (Ctrl+S)'}">
+            <StackPanel Orientation="Horizontal" Spacing="7"><c:Icon Key="Icon.save" Width="14" Height="14" VerticalAlignment="Center" /><TextBlock Text="Enregistrer" VerticalAlignment="Center" /><TextBlock Classes="kbd" Text="{c:Key Ctrl+S}" Foreground="#CCFFFFFF" VerticalAlignment="Center" /></StackPanel>
+          </Button>
+        </StackPanel>
+      </Grid>
+    </Grid>
+
+    <!-- ============================================================ touches de l'ecran (F1) -->
+    <ed:EditorKeysPanel IsVisible="{Binding ShowKeys}" Keys="{Binding Keys}" Title="{Binding KeysTitle}" CloseCommand="{Binding ToggleKeysCommand}" />
+  </Grid>
+</UserControl>

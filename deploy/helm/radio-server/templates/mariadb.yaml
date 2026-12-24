@@ -1,0 +1,174 @@
+{{- if .Values.mariadb.enabled }}
+{{- $name := include "radio-server.mariadb.fullname" . }}
+{{- $db := .Values.mariadb }}
+{{- /*
+Base MariaDB 10.11 intégrée : un pod, volume persistant (volumeClaimTemplates : la PVC survit à « helm uninstall »), utf8mb4 comme
+Docker Compose. Mots de passe dans le secret du chart (générés une fois) ou dans mariadb.auth.existingSecret.
+*/}}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}-headless
+  labels:
+    {{- include "radio-server.labels" . | nindent 4 }}
+    app.kubernetes.io/component: mariadb
+spec:
+  clusterIP: None
+  publishNotReadyAddresses: true
+  selector:
+    {{- include "radio-server.mariadbSelectorLabels" . | nindent 4 }}
+  ports:
+    - name: mysql
+      port: 3306
+      targetPort: mysql
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "radio-server.labels" . | nindent 4 }}
+    app.kubernetes.io/component: mariadb
+spec:
+  type: ClusterIP
+  selector:
+    {{- include "radio-server.mariadbSelectorLabels" . | nindent 4 }}
+  ports:
+    - name: mysql
+      port: 3306
+      targetPort: mysql
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "radio-server.labels" . | nindent 4 }}
+    app.kubernetes.io/component: mariadb
+spec:
+  replicas: 1
+  serviceName: {{ $name }}-headless
+  selector:
+    matchLabels:
+      {{- include "radio-server.mariadbSelectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      # Pas de version ici : un changement de tag du serveur ne relance pas la base (ADR-0051).
+      labels:
+        {{- include "radio-server.stablePodLabels" . | nindent 8 }}
+        app.kubernetes.io/component: mariadb
+      {{- with $db.podAnnotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      # Arrêt InnoDB propre (vidage du tampon) avant SIGKILL.
+      terminationGracePeriodSeconds: 60
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with $db.priorityClassName }}
+      priorityClassName: {{ . }}
+      {{- end }}
+      {{- with $db.podSecurityContext }}
+      securityContext:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: mariadb
+          image: {{ printf "%s:%s" $db.image.repository ($db.image.tag | toString) }}
+          imagePullPolicy: {{ $db.image.pullPolicy }}
+          args:
+            {{- range (concat $db.args $db.extraArgs) }}
+            - {{ . | quote }}
+            {{- end }}
+          env:
+            - name: MARIADB_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "radio-server.mariadbSecretName" . }}
+                  key: mariadb-root-password
+            - name: MARIADB_DATABASE
+              value: {{ $db.database | quote }}
+            - name: MARIADB_USER
+              value: {{ $db.username | quote }}
+            - name: MARIADB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "radio-server.mariadbSecretName" . }}
+                  key: mariadb-password
+            - name: TZ
+              value: {{ .Values.timezone | quote }}
+          ports:
+            - name: mysql
+              containerPort: 3306
+              protocol: TCP
+          # healthcheck.sh est livré par l'image officielle (compte healthcheck créé à l'initialisation de la base).
+          startupProbe:
+            exec:
+              command: ["healthcheck.sh", "--connect", "--innodb_initialized"]
+            periodSeconds: 5
+            timeoutSeconds: 5
+            failureThreshold: 60
+          livenessProbe:
+            exec:
+              command: ["healthcheck.sh", "--connect", "--innodb_initialized"]
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 6
+          readinessProbe:
+            exec:
+              command: ["healthcheck.sh", "--connect"]
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          {{- with $db.containerSecurityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with $db.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/mysql
+            - name: run
+              mountPath: /run/mysqld
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: run
+          emptyDir: {}
+        - name: tmp
+          emptyDir: {}
+      {{- with $db.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with $db.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with $db.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+        labels:
+          {{- include "radio-server.mariadbSelectorLabels" . | nindent 10 }}
+      spec:
+        accessModes:
+          {{- toYaml $db.persistence.accessModes | nindent 10 }}
+        {{- if $db.persistence.storageClass }}
+        storageClassName: {{ if eq $db.persistence.storageClass "-" }}""{{ else }}{{ $db.persistence.storageClass | quote }}{{ end }}
+        {{- end }}
+        resources:
+          requests:
+            storage: {{ $db.persistence.size }}
+{{- end }}

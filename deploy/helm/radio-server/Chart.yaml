@@ -1,0 +1,20 @@
+apiVersion: v2
+name: radio-server
+description: >-
+  Radio Playout, serveur d'antenne : automation radio 24/7 headless (programmation, lecture, encodeurs Icecast / SHOUTcast, logger
+  d'antenne, Stereo Tool intégré en option) et API REST + WebSocket des postes studio. Une seule instance à l'antenne, base MariaDB
+  intégrée ou externe.
+type: application
+# Version du chart : suit celle du serveur (Directory.Build.props) ; la publication la remplace par celle du tag vX.Y.Z.
+version: 0.6.0
+appVersion: "0.6.0"
+kubeVersion: ">=1.25.0-0"
+keywords:
+  - radio
+  - playout
+  - automation
+  - broadcast
+  - icecast
+  - mariadb
+annotations:
+  category: Media

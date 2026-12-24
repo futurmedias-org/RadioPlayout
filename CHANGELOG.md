@@ -1,0 +1,29 @@
+# Journal des versions
+
+Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et les numéros [SemVer](https://semver.org/lang/fr/). Le serveur, le poste, l'image et le chart
+portent le même numéro.
+
+## [Non publié]
+
+## [0.6.0]
+
+Première version libre. Le serveur et le poste, développés jusqu'ici dans deux dépôts privés, sont réunis dans celui-ci.
+
+### Ajouté
+
+- Une seule solution, `RadioPlayout.sln`, qui se construit sous Linux, Windows et macOS.
+- Vérification des pull requests : construction sur les trois systèmes, toutes les suites de tests avec une vraie MariaDB, chart, image, scripts, liens et secrets.
+- Publication sur un tag : image et chart dans `ghcr.io`, poste Windows et macOS avec leur flux de mise à jour.
+
+### Modifié
+
+- Un thème sur mesure se compose sur le poste, à partir de la description, sans service extérieur.
+
+### Retiré
+
+- L'assistant, ses suggestions de titres et son agent de programmation. La migration `RemoveAssistant` supprime leurs tables : sauvegarder la base avant la mise à jour si
+  leur contenu compte.
+- L'ancien client Windows, remplacé par le poste. L'édition avancée du cartoucheur (libellé, couleur, grille, pages) n'a pas encore d'équivalent.
+
+[Non publié]: https://github.com/futurmedias-org/RadioPlayout/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/futurmedias-org/RadioPlayout/releases/tag/v0.6.0

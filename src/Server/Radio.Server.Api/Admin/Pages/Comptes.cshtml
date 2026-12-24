@@ -1,0 +1,79 @@
+@page "/admin/comptes"
+@model ComptesModel
+@inject Radio.Server.Api.Security.TotpService Totp
+<p class="lede">Les comptes servent au poste et à cette administration. Un compte ne peut que ce qui lui a été accordé, droit par droit, station par station. Un compte neuf n'a aucun droit. Il reste toujours au moins un super administrateur actif.</p>
+
+<section class="card">
+    <div class="card-head"><h2>Comptes</h2><span class="card-note">@Model.Accounts.Count compte(s)</span></div>
+    <div class="table-wrap">
+        <table class="table table-stack">
+            <thead><tr><th>Identifiant</th><th>Nom</th><th>Droits</th><th>Stations</th><th>État</th>@if (Totp.Required) { <th>Code par téléphone</th> }<th>Dernière connexion</th><th class="actions"><span class="sr-only">Actions</span></th></tr></thead>
+            <tbody>
+            @foreach (var a in Model.Accounts)
+            {
+                bool me = a.Username.Equals(Model.UserName, StringComparison.OrdinalIgnoreCase);
+                var rights = a.Access();
+                <tr class="@(a.IsEnabled ? "" : "is-off")">
+                    <td class="mono is-title">@a.Username @if (me) { <span class="muted">(vous)</span> }</td>
+                    <td data-label="Nom">@a.DisplayName</td>
+                    <td data-label="Droits"><span>@if (a.IsSuperAdmin == true) { @Ui.Pill("SUPER ADMINISTRATEUR", "cue") } else { @Model.RightsText(rights) }</span></td>
+                    <td data-label="Stations">@AccessSummary.StationsText(rights, Model.StationCodes)</td>
+                    <td data-label="État"><span>@Ui.Enabled(a.IsEnabled, "ACTIF", "DÉSACTIVÉ")</span></td>
+                    @if (Totp.Required) { <td data-label="Code par téléphone"><span>@Ui.TotpState(Model.TotpStates.GetValueOrDefault(a.Id))</span></td> }
+                    <td class="mono" data-label="Dernière connexion">@Ui.Local(a.LastLoginUtc, seconds: false)</td>
+                    <td class="actions"><a class="btn btn-small" href="/admin/comptes/@Uri.EscapeDataString(a.Username)">Ouvrir</a></td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+@if (Model.Can(Perm.ComptesCreer))
+{
+<section class="card">
+    <div class="card-head"><h2>Créer un compte</h2></div>
+    <form method="post" asp-page-handler="Create" autocomplete="off">
+        <div class="card-body form">
+            <div class="form-grid">
+                <div class="field">
+                    <label for="nu">Identifiant</label>
+                    <input id="nu" name="NewUsername" type="text" value="@Model.NewUsername" maxlength="64" autocomplete="off" spellcheck="false" required>
+                </div>
+                <div class="field">
+                    <label for="nd">Nom affiché</label>
+                    <input id="nd" name="NewDisplayName" type="text" value="@Model.NewDisplayName" maxlength="128">
+                </div>
+            </div>
+            <div class="form-grid">
+                <div class="field">
+                    <label for="np">Mot de passe initial</label>
+                    <input id="np" name="NewPassword" type="password" minlength="8" maxlength="256" autocomplete="new-password" required>
+                    <span class="hint">8 caractères au moins, à transmettre par un canal sûr.</span>
+                </div>
+                <div class="field">
+                    <label for="nc">Mot de passe, encore</label>
+                    <input id="nc" name="NewConfirm" type="password" minlength="8" maxlength="256" autocomplete="new-password" required>
+                </div>
+            </div>
+            @if (Model.Can(Perm.ComptesDroits))
+            {
+                <div class="form-grid">
+                    <div class="field field-wide">
+                        <label for="ncopy">Copier les droits de</label>
+                        <select id="ncopy" name="NewCopyFrom">
+                            <option value="">Aucun : le compte commence sans aucun droit</option>
+                            @foreach (var a in Model.Accounts.Where(a => a.IsSuperAdmin != true))
+                            {
+                                <option value="@a.Username" selected="@(a.Username == Model.NewCopyFrom)">@a.Username — @a.DisplayName</option>
+                            }
+                        </select>
+                        <span class="hint">Vous réglez le détail juste après, sur la page du compte. On n'accorde jamais que ce qu'on détient.</span>
+                    </div>
+                </div>
+            }
+        </div>
+        <div class="card-foot"><button type="submit" class="btn btn-primary">@Ui.Icon("plus", 16) Créer le compte</button></div>
+    </form>
+</section>
+}

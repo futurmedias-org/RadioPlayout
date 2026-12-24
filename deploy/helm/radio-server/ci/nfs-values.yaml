@@ -1,0 +1,39 @@
+# Médiathèque sur un partage NFS, Stereo Tool intégré (binaire dans l'image), Icecast de contrôle, placement sur un nœud dédié.
+station:
+  code: RADIO
+  bootstrap:
+    name: Ma radio
+    timezone: Europe/Paris
+  extraArgs: ["--logger-days", "30"]
+media:
+  type: nfs
+  mountPath: /srv/audio
+  nfs:
+    server: nas.example.org
+    path: /export/audio
+stereoTool:
+  enabled: true
+icecast:
+  enabled: true
+resources:
+  requests:
+    cpu: "3"
+    memory: 2Gi
+  limits:
+    memory: 3Gi
+nodeSelector:
+  radio.example.org/antenne: "true"
+tolerations:
+  - key: radio.example.org/antenne
+    operator: Exists
+    effect: NoSchedule
+  - key: node.kubernetes.io/unreachable
+    operator: Exists
+    effect: NoExecute
+    tolerationSeconds: 30
+priorityClassName: radio-antenne
+podAnnotations:
+  backup.velero.io/backup-volumes: data
+extraEnv:
+  - name: DOTNET_GCHeapCount
+    value: "2"

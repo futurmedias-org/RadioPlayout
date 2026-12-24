@@ -1,0 +1,211 @@
+<!--
+  Ecran Éditeur de mix (lot 2). De haut en bas :
+  1. en-tete : retour, les deux titres (précédent → suivant), resume du chevauchement ecrit en grand, actions (revenir, valeurs des titres,
+     enregistrer dans les deux titres, appliquer, appliquer et fermer) ;
+  2. les deux ondes sur un axe commun (fin du precedent, debut du suivant), cinq poignees nommees, regle relative a l'enchainement ;
+  3. ecoute de la transition (10 s avant, ou depuis l'enchainement meme ; arret automatique 15 s apres le depart du suivant), vumetre, zoom ;
+  4. les cinq poignees (touches 1 a 5, valeur), le calage fin de la poignee choisie (−1 s … +1 s).
+  Toute decision est dans MixEditorViewModel et MixEditorScreenViewModel.
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Radio.Client.Presentation.ViewModels"
+             xmlns:ed="using:Radio.Client.Presentation.Editors"
+             xmlns:c="using:Radio.Client.Desktop.Controls"
+             xmlns:local="using:Radio.Client.Desktop.Views.Editors"
+             x:Class="Radio.Client.Desktop.Views.Editors.MixEditorScreenView"
+             x:DataType="ed:MixEditorScreenViewModel">
+  <Grid>
+    <c:EmptyState IconKey="Icon.blend" Title="Aucune transition dans l'éditeur de mix" IsVisible="{Binding IsEmpty}"
+                  Message="{c:Key &quot;Choisissez dans la playlist la ligne qui joue ou une ligne à venir, puis Ctrl+Maj+X (ou clic droit › Éditeur de mix) : la transition vers la ligne suivante s'ouvre ici.&quot;}">
+      <Button Content="Aller à l'antenne" Command="{Binding GoBackCommand}" />
+    </c:EmptyState>
+
+    <Grid RowDefinitions="Auto,*,Auto,Auto,Auto" Margin="14,12,14,12" IsVisible="{Binding $self.DataContext, Converter={x:Static ObjectConverters.IsNotNull}}" DataContext="{Binding Editor}" x:DataType="vm:MixEditorViewModel" Name="EditorRoot">
+
+      <!-- 1. en-tete -->
+      <Grid Name="Header" ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,10">
+        <Button Classes="ghost" VerticalAlignment="Center" Margin="0,0,10,0" ToolTip.Tip="{c:Key &quot;Fermer l'éditeur (Échap) et revenir&quot;}"
+                Command="{Binding $parent[local:MixEditorScreenView].((ed:MixEditorScreenViewModel)DataContext).CloseCommand, FallbackValue={x:Null}}">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <c:Icon Key="Icon.arrow-left" Width="15" Height="15" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding $parent[local:MixEditorScreenView].((ed:MixEditorScreenViewModel)DataContext).ReturnTitle, FallbackValue=''}" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <TextBlock Classes="overline" Text="ÉDITEUR DE MIX" VerticalAlignment="Center" />
+            <c:Pill Tone="warning" Text="● NON APPLIQUÉ" IsVisible="{Binding IsDirty}" ToolTip.Tip="{c:Key &quot;La transition a changé : Ctrl+S l'applique à la playlist&quot;}" />
+            <c:Pill Tone="onair" Solid="True" Text="PRÉCÉDENT À L'ANTENNE" IsVisible="{Binding PreviousIsOnAir}" ToolTip.Tip="Seuls l'enchaînement et le fondu de sortie s'appliquent à chaud" />
+            <c:Pill Tone="error" Text="INCOHÉRENT" IconKey="Icon.triangle-alert" IsVisible="{Binding HasErrors}" ToolTip.Tip="{Binding ErrorsText}" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <TextBlock FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center"><Run Text="{Binding PreviousTitle}" /><Run Text="  " /><Run Text="{Binding PreviousArtist}" Foreground="{StaticResource Brush.Text.Muted}" FontSize="14" FontWeight="Normal" /></TextBlock>
+            <c:Icon Key="Icon.arrow-down" Width="16" Height="16" VerticalAlignment="Center" Foreground="{StaticResource Brush.Warning}" RenderTransform="rotate(-90deg)" />
+            <TextBlock FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center"><Run Text="{Binding NextTitle}" /><Run Text="  " /><Run Text="{Binding NextArtist}" Foreground="{StaticResource Brush.Text.Muted}" FontSize="14" FontWeight="Normal" /></TextBlock>
+          </StackPanel>
+        </StackPanel>
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+          <Button Command="{Binding RevertCommand}" ToolTip.Tip="{c:Key &quot;Revenir à la transition d'origine (Ctrl+Z)&quot;}">
+            <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Key="Icon.undo-2" Width="14" Height="14" /><TextBlock Classes="lbl" Text="Origine" /><TextBlock Classes="kbd" Text="{c:Key Ctrl+Z}" /></StackPanel>
+          </Button>
+          <Button Command="{Binding ResetCommand}" ToolTip.Tip="Les valeurs enregistrées dans les deux titres (analyse et marqueurs)">
+            <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Key="Icon.rotate-ccw" Width="14" Height="14" /><TextBlock Classes="lbl" Text="Valeurs des titres" /></StackPanel>
+          </Button>
+          <Button Command="{Binding ApplyToMediaCommand}" ToolTip.Tip="Écrire aussi la transition dans les marqueurs des deux titres : toutes leurs prochaines diffusions (confirmation)">
+            <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Key="Icon.save" Width="14" Height="14" /><TextBlock Classes="lbl" Text="Dans les deux titres…" /></StackPanel>
+          </Button>
+          <Button Command="{Binding ApplyCommand}" ToolTip.Tip="{c:Key 'Appliquer aux deux lignes de la playlist (Ctrl+S)'}" ToolTip.ShowOnDisabled="True">
+            <StackPanel Orientation="Horizontal" Spacing="6"><TextBlock Text="Appliquer" /><TextBlock Classes="kbd" Text="{c:Key Ctrl+S}" /></StackPanel>
+          </Button>
+          <Button Classes="primary" Name="ApplyButton" Command="{Binding ApplyAndCloseCommand}" ToolTip.Tip="{c:Key &quot;Appliquer s'il y a lieu, puis revenir (Entrée)&quot;}">
+            <StackPanel Orientation="Horizontal" Spacing="6"><c:Icon Key="Icon.check" Width="14" Height="14" /><TextBlock Text="Appliquer et fermer" /><TextBlock Classes="kbd" Text="{c:Key Entrée}" Foreground="#CCFFFFFF" /></StackPanel>
+          </Button>
+          <Button Classes="ghost icon" Command="{Binding $parent[local:MixEditorScreenView].((ed:MixEditorScreenViewModel)DataContext).ToggleKeysCommand, FallbackValue={x:Null}}" ToolTip.Tip="Touches de l'éditeur (F1)">
+            <c:Icon Key="Icon.keyboard" Width="16" Height="16" />
+          </Button>
+        </StackPanel>
+      </Grid>
+
+      <!-- 2. les deux ondes -->
+      <Grid Grid.Row="1" ColumnDefinitions="*,290">
+        <Border Classes="panel" ClipToBounds="True" MinHeight="220">
+          <c:MixTimeline Name="Timeline" PrevPeaks="{Binding PrevPeaks}" PrevMsPerColumn="{Binding PrevMsPerColumn}" PrevCueInMs="{Binding PrevCueInMs}" PrevCueOutMs="{Binding PrevCueOutMs}"
+                         SegueMs="{Binding SegueMs}" PrevFadeEndMs="{Binding PrevFadeEndMs}" NextPeaks="{Binding NextPeaks}" NextMsPerColumn="{Binding NextMsPerColumn}"
+                         NextCueInMs="{Binding NextCueInMs}" NextCueOutMs="{Binding NextCueOutMs}" NextFadeEndMs="{Binding NextFadeEndMs}" ViewStartMs="{Binding ViewStartMs}"
+                         ViewLengthMs="{Binding ViewLengthMs}" PrevPlayheadMs="{Binding PrevPlayheadMs}" NextPlayheadMs="{Binding NextPlayheadMs}" SelectedHandle="{Binding SelectedHandle}"
+                         HandleMovedCommand="{Binding MoveHandleToCommand}" SelectHandleCommand="{Binding SelectHandleCommand}" ZoomCommand="{Binding ZoomAtCommand}" ScrollCommand="{Binding ScrollByCommand}"
+                         ToolTip.Tip="{c:Key 'Glissez une poignée (sa languette) · molette = zoom autour du pointeur · Maj+molette = défiler'}" />
+        </Border>
+        <!-- resume : le chevauchement, une fois, en grand -->
+        <Border Grid.Column="1" Classes="card" Margin="10,0,0,0">
+          <StackPanel Margin="16" Spacing="12">
+            <StackPanel Spacing="2">
+              <TextBlock Classes="overline" Text="TRANSITION" />
+              <TextBlock Text="{Binding OverlapText}" FontSize="19" FontWeight="SemiBold" TextWrapping="Wrap" TextTrimming="None" Name="OverlapText" />
+              <TextBlock Classes="small" Text="{Binding DescribeText}" TextWrapping="Wrap" TextTrimming="None" />
+            </StackPanel>
+            <Border Classes="divider" />
+            <StackPanel Spacing="2">
+              <TextBlock Classes="overline" Text="ENCHAÎNEMENT" />
+              <TextBlock Classes="time" Text="{Binding SegueText}" FontSize="17" />
+              <TextBlock Classes="caption" Text="{Binding SegueDetailText}" TextWrapping="Wrap" />
+            </StackPanel>
+            <StackPanel Spacing="2">
+              <TextBlock Classes="overline" Text="ÉCOUTE" />
+              <TextBlock Classes="small" Text="10 s avant l'enchaînement, puis 15 s du suivant : l'écoute s'arrête d'elle-même." TextWrapping="Wrap" TextTrimming="None" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <!-- 3. ecoute, vumetre, zoom -->
+      <Border Grid.Row="2" Classes="card" Margin="0,10,0,0">
+        <Grid ColumnDefinitions="Auto,*,Auto" Margin="14,10">
+          <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <Button Classes="playbtn" Classes.playing="{Binding IsPlaying}" Command="{Binding TogglePlayCommand}" ToolTip.Tip="Écouter la transition, ou l'arrêter (Espace)">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Panel>
+                  <c:Icon Key="Icon.play" Width="16" Height="16" IsVisible="{Binding !IsPlaying}" />
+                  <c:Icon Key="Icon.square" Width="15" Height="15" IsVisible="{Binding IsPlaying}" />
+                </Panel>
+                <TextBlock Text="Écouter la transition" FontWeight="SemiBold" />
+                <TextBlock Classes="kbd" Text="Espace" />
+              </StackPanel>
+            </Button>
+            <Button Name="PlayFromSegue" Command="{Binding PlayFromSegueCommand}" ToolTip.Tip="{c:Key &quot;Écouter depuis le point de mix : le suivant démarre aussitôt, sans les 10 s d'avance (Maj+P)&quot;}">
+              <StackPanel Orientation="Horizontal" Spacing="6"><TextBlock Text="▶ Depuis l'enchaînement" /><TextBlock Classes="kbd" Text="{c:Key Maj+P}" /></StackPanel>
+            </Button>
+            <Button Command="{Binding SegueAtPlayheadCommand}" ToolTip.Tip="Pendant l'écoute : le suivant partira à la tête de lecture du précédent (S)">
+              <StackPanel Orientation="Horizontal" Spacing="6"><TextBlock Text="Enchaîner ici" /><TextBlock Classes="kbd" Text="S" /></StackPanel>
+            </Button>
+          </StackPanel>
+          <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="18,0" Spacing="3">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Classes="overline" Text="PRÉ-ÉCOUTE (CASQUE) : LES DEUX TITRES ADDITIONNÉS" VerticalAlignment="Center" />
+              <c:ListenVolumeSlider Grid.Column="1" Name="ListenVolume" Margin="10,0,0,0"
+                                    DataContext="{Binding $parent[local:MixEditorScreenView].((ed:MixEditorScreenViewModel)DataContext).ListenVolume, FallbackValue={x:Null}}" />
+            </Grid>
+            <Border Classes="sunken meterbox"><c:LevelMeter Orientation="Horizontal" ShowScale="True" Height="30" PeakLeftDb="{Binding Meter.BarLeftDb}" PeakRightDb="{Binding Meter.BarRightDb}"
+                          RmsLeftDb="{Binding Meter.BarLeftDb}" RmsRightDb="{Binding Meter.BarRightDb}" /></Border>
+          </StackPanel>
+          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+            <Button Classes="icon" Command="{Binding ZoomOutCommand}" ToolTip.Tip="Zoom arrière (−)"><c:Icon Key="Icon.zoom-out" Width="15" Height="15" /></Button>
+            <Button Classes="icon" Command="{Binding ZoomInCommand}" ToolTip.Tip="Zoom avant (+)"><c:Icon Key="Icon.zoom-in" Width="15" Height="15" /></Button>
+            <Button Classes="small" Command="{Binding ZoomTransitionCommand}" ToolTip.Tip="Recadrer : 30 s de chaque côté de l'enchaînement (0)"><StackPanel Orientation="Horizontal" Spacing="5"><TextBlock Text="Recadrer" /><TextBlock Classes="kbd" Text="0" /></StackPanel></Button>
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <!-- 4. poignees et calage -->
+      <Grid Grid.Row="3" ColumnDefinitions="*,Auto" Margin="0,10,0,0">
+        <ItemsControl ItemsSource="{Binding $parent[local:MixEditorScreenView].((ed:MixEditorScreenViewModel)DataContext).Handles, FallbackValue={x:Null}}" Name="Handles">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="ed:MixHandleOption">
+              <Button Classes="handle" Classes.selected="{Binding IsSelected}" Command="{Binding SelectCommand}" Margin="0,0,8,0">
+                <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto">
+                  <TextBlock Text="{Binding Label}" FontWeight="SemiBold" />
+                  <Border Grid.Column="1" Classes="kbd"><TextBlock Classes="kbd" Text="{Binding Key}" /></Border>
+                  <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Classes="time" Text="{Binding ValueText}" FontSize="17" Margin="0,4,0,0" />
+                </Grid>
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <Border Grid.Column="1" Classes="card" Padding="12,8">
+          <StackPanel Spacing="6">
+            <TextBlock Classes="overline"><Run Text="CALER : " /><Run Text="{Binding SelectedHandleText}" /></TextBlock>
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <Button Classes="small" Content="−1 s" Command="{Binding NudgeCommand}" CommandParameter="{x:Static local:MixSteps.MinusSecond}" ToolTip.Tip="{c:Key Maj+←}" />
+              <Button Classes="small" Content="−0,1" Command="{Binding NudgeCommand}" CommandParameter="{x:Static local:MixSteps.MinusTenth}" ToolTip.Tip="←" />
+              <Button Classes="small" Content="−0,01" Command="{Binding NudgeCommand}" CommandParameter="{x:Static local:MixSteps.MinusHundredth}" ToolTip.Tip="{c:Key Ctrl+←}" />
+              <Button Classes="small" Content="+0,01" Command="{Binding NudgeCommand}" CommandParameter="{x:Static local:MixSteps.PlusHundredth}" ToolTip.Tip="{c:Key Ctrl+→}" />
+              <Button Classes="small" Content="+0,1" Command="{Binding NudgeCommand}" CommandParameter="{x:Static local:MixSteps.PlusTenth}" ToolTip.Tip="→" />
+              <Button Classes="small" Content="+1 s" Command="{Binding NudgeCommand}" CommandParameter="{x:Static local:MixSteps.PlusSecond}" ToolTip.Tip="{c:Key Maj+→}" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <StackPanel Grid.Row="4" Orientation="Horizontal" Spacing="8" Margin="2,8,0,0">
+        <c:Icon Key="Icon.triangle-alert" Width="13" Height="13" Foreground="{StaticResource Brush.Warning}" IsVisible="{Binding FooterIsError}" VerticalAlignment="Center" />
+        <TextBlock Classes="small" Text="{Binding FooterText}" Classes.warning="{Binding FooterIsError}" VerticalAlignment="Center" TextWrapping="Wrap" TextTrimming="None" />
+      </StackPanel>
+    </Grid>
+
+    <local:EditorKeysPanel IsVisible="{Binding ShowKeys}" Keys="{Binding Keys}" Title="Touches de l'éditeur de mix" CloseCommand="{Binding ToggleKeysCommand}" />
+  </Grid>
+
+  <UserControl.Styles>
+    <Style Selector="Button.playbtn">
+      <Setter Property="MinHeight" Value="40" />
+      <Setter Property="Padding" Value="16,0" />
+      <Setter Property="Background" Value="{StaticResource Brush.Cue.Fill}" />
+      <Setter Property="Foreground" Value="{StaticResource Brush.Cue.OnFill}" />
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Cue}" />
+    </Style>
+    <Style Selector="Button.playbtn.playing">
+      <Setter Property="Background" Value="{StaticResource Brush.Layer4}" />
+      <Setter Property="Foreground" Value="{StaticResource Brush.Text.Primary}" />
+    </Style>
+    <!-- 1280 : les actions secondaires de l'en-tete passent en icones (nom en infobulle), les touches ecrites s'effacent -->
+    <Style Selector="local|MixEditorScreenView.compact Grid#Header Button TextBlock.kbd"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector="local|MixEditorScreenView.compact Grid#Header Button TextBlock.lbl"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector="Button.handle">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="VerticalContentAlignment" Value="Top" />
+      <Setter Property="Padding" Value="12,8" />
+      <Setter Property="CornerRadius" Value="{StaticResource Radius.Md}" />
+      <Setter Property="Background" Value="{StaticResource Brush.Layer2}" />
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Hairline}" />
+      <Setter Property="FontWeight" Value="Normal" />
+    </Style>
+    <Style Selector="Button.handle.selected">
+      <Setter Property="Background" Value="{StaticResource Brush.Layer3}" />
+      <Setter Property="BorderBrush" Value="{StaticResource Brush.Text.Secondary}" />
+      <Setter Property="BorderThickness" Value="1.5" />
+    </Style>
+  </UserControl.Styles>
+</UserControl>
