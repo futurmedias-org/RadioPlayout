@@ -5,7 +5,7 @@ portent le même numéro.
 
 ## [Non publié]
 
-## [0.6.0]
+## [0.6.0] - 2026-12-24
 
 Première version libre. Le serveur et le poste, développés jusqu'ici dans deux dépôts privés, sont réunis dans celui-ci.
 
