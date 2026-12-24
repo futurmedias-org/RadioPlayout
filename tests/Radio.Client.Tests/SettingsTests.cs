@@ -178,7 +178,7 @@ public class SettingsTests
         vm.InputDevices.Should().HaveCount(2);
     }
 
-    [Fact]
+    [WasapiFact]
     public void Choosing_an_asio_driver_switches_the_api_and_back()
     {
         var (vm, _, _) = Create();
@@ -356,7 +356,7 @@ public class SettingsTests
             Wording.FindBanned(text).Should().BeEmpty(text);
     }
 
-    [Fact]
+    [WasapiFact]
     public void Audio_drivers_and_log_levels_are_written_in_french()
     {
         var (vm, _, _) = Create();
