@@ -242,6 +242,11 @@ fn corruption_during_playback_ends_item_and_bus_keeps_running() {
     }
     let error = error.or_else(|| wait_event(&rig.engine, AudioEventKind::DecodeError, a.id(), Duration::from_secs(2)));
     assert!(error.is_some());
+    // L'evenement part juste avant le changement d'etat : sur une machine chargee, on peut lire l'etat entre les deux.
+    let deadline = std::time::Instant::now() + Duration::from_secs(2);
+    while a.state() != PlayerState::Error && std::time::Instant::now() < deadline {
+        std::thread::sleep(Duration::from_millis(1));
+    }
     assert_eq!(a.state(), PlayerState::Error);
     for _ in 0..5 {
         rig.render();

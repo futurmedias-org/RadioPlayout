@@ -1,0 +1,805 @@
+table ActionLists InnoDB
+table AdCampaignSlots InnoDB
+table AdCampaigns InnoDB
+table AirLocks InnoDB
+table AircheckArchive InnoDB
+table AlertWebhooks InnoDB
+table ApiSessions InnoDB
+table AsRun InnoDB
+table Audit InnoDB
+table CartwallLayouts InnoDB
+table Categories InnoDB
+table CategoryRules InnoDB
+table ClockSlotBranches InnoDB
+table ClockSlots InnoDB
+table Clocks InnoDB
+table EncoderProfiles InnoDB
+table Events InnoDB
+table GridAssignments InnoDB
+table GridExceptions InnoDB
+table Incidents InnoDB
+table LogEntries InnoDB
+table LogHours InnoDB
+table LogLists InnoDB
+table MediaItemCategories InnoDB
+table MediaItems InnoDB
+table MusicTemplateSlots InnoDB
+table MusicTemplates InnoDB
+table NowPlayingSettings InnoDB
+table PlaylistEntries InnoDB
+table RotationRules InnoDB
+table ScanRoots InnoDB
+table ScanRuns InnoDB
+table ServerSettings InnoDB
+table Stations InnoDB
+table SyncVersions InnoDB
+table TriggerBindings InnoDB
+table UserPermissions InnoDB
+table UserRecoveryCodes InnoDB
+table UserTotp InnoDB
+table Users InnoDB
+table VirtualFolderItems InnoDB
+table VirtualFolders InnoDB
+table __EFMigrationsHistory InnoDB
+colonne ActionLists 1 Id bigint(20) NOT NULL defaut=aucun extra=auto_increment jeu=-
+colonne ActionLists 2 StationId int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne ActionLists 3 Name varchar(128) NOT NULL defaut=aucun extra= jeu=utf8mb4
+colonne ActionLists 4 Xml longtext NOT NULL defaut=aucun extra= jeu=utf8mb4
+colonne ActionLists 5 UpdatedAtUtc datetime(6) NOT NULL defaut=aucun extra= jeu=-
+colonne AdCampaignSlots 1 Id int(11) NOT NULL defaut=aucun extra=auto_increment jeu=-
+colonne AdCampaignSlots 2 AdCampaignId int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne AdCampaignSlots 3 DayOfWeek int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne AdCampaignSlots 4 Hour int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne AdCampaignSlots 5 LogListId int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne AdCampaignSlots 6 Count int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne AdCampaigns 1 Id int(11) NOT NULL defaut=aucun extra=auto_increment jeu=-
+colonne AdCampaigns 2 StationId int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne AdCampaigns 3 Name varchar(128) NOT NULL defaut=aucun extra= jeu=utf8mb4
+colonne AdCampaigns 4 Advertiser varchar(128) NULL defaut=NULL extra= jeu=utf8mb4
+colonne AdCampaigns 5 MediaItemId bigint(20) NOT NULL defaut=aucun extra= jeu=-
+colonne AdCampaigns 6 StartDate date NOT NULL defaut=aucun extra= jeu=-
+colonne AdCampaigns 7 EndDate date NOT NULL defaut=aucun extra= jeu=-
+colonne AdCampaigns 8 Priority int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne AdCampaigns 9 IsActive tinyint(1) NOT NULL defaut=aucun extra= jeu=-
+colonne AdCampaigns 10 Notes varchar(512) NULL defaut=NULL extra= jeu=utf8mb4
+colonne AdCampaigns 11 CreatedAtUtc datetime(6) NOT NULL defaut=aucun extra= jeu=-
+colonne AirLocks 1 StationId int(11) NOT NULL defaut=aucun extra=auto_increment jeu=-
+colonne AirLocks 2 HolderKind int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne AirLocks 3 HolderId varchar(128) NULL defaut=NULL extra= jeu=utf8mb4
+colonne AirLocks 4 HolderName varchar(128) NULL defaut=NULL extra= jeu=utf8mb4
+colonne AirLocks 5 Token char(36) NOT NULL defaut=aucun extra= jeu=ascii
+colonne AirLocks 6 AcquiredAtUtc datetime(6) NULL defaut=NULL extra= jeu=-
+colonne AirLocks 7 LeaseUntilUtc datetime(6) NULL defaut=NULL extra= jeu=-
+colonne AirLocks 8 Forced tinyint(1) NOT NULL defaut=aucun extra= jeu=-
+colonne AirLocks 9 RowVersion bigint(20) NOT NULL defaut=aucun extra= jeu=-
+colonne AircheckArchive 1 Id bigint(20) NOT NULL defaut=aucun extra=auto_increment jeu=-
+colonne AircheckArchive 2 StationCode varchar(32) NOT NULL defaut=aucun extra= jeu=utf8mb4
+colonne AircheckArchive 3 LocalDate date NOT NULL defaut=aucun extra= jeu=-
+colonne AircheckArchive 4 Hour int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne AircheckArchive 5 SizeBytes bigint(20) NOT NULL defaut=aucun extra= jeu=-
+colonne AircheckArchive 6 ETag varchar(128) NULL defaut=NULL extra= jeu=utf8mb4
+colonne AircheckArchive 7 Sha256 varchar(64) NULL defaut=NULL extra= jeu=utf8mb4
+colonne AircheckArchive 8 SourceLastWriteUtc datetime(6) NULL defaut=NULL extra= jeu=-
+colonne AircheckArchive 9 VerifiedAtUtc datetime(6) NULL defaut=NULL extra= jeu=-
+colonne AircheckArchive 10 LocalDeletedAtUtc datetime(6) NULL defaut=NULL extra= jeu=-
+colonne AircheckArchive 11 MissingSinceUtc datetime(6) NULL defaut=NULL extra= jeu=-
+colonne AircheckArchive 12 UpdatedAtUtc datetime(6) NOT NULL defaut=aucun extra= jeu=-
+colonne AlertWebhooks 1 Id int(11) NOT NULL defaut=aucun extra=auto_increment jeu=-
+colonne AlertWebhooks 2 Name varchar(128) NOT NULL defaut=aucun extra= jeu=utf8mb4
+colonne AlertWebhooks 3 Url varchar(512) NOT NULL defaut=aucun extra= jeu=utf8mb4
+colonne AlertWebhooks 4 IsEnabled tinyint(1) NOT NULL defaut=aucun extra= jeu=-
+colonne AlertWebhooks 5 Stations varchar(2048) NOT NULL defaut=aucun extra= jeu=utf8mb4
+colonne AlertWebhooks 6 Events varchar(2048) NOT NULL defaut=aucun extra= jeu=utf8mb4
+colonne AlertWebhooks 7 MinSeverity int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne AlertWebhooks 8 GroupSeconds int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne AlertWebhooks 9 CreatedAtUtc datetime(6) NOT NULL defaut=aucun extra= jeu=-
+colonne AlertWebhooks 10 UpdatedAtUtc datetime(6) NOT NULL defaut=aucun extra= jeu=-
+colonne ApiSessions 1 Id varchar(32) NOT NULL defaut=aucun extra= jeu=utf8mb4
+colonne ApiSessions 2 UserId int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne ApiSessions 3 ClientName varchar(128) NULL defaut=NULL extra= jeu=utf8mb4
+colonne ApiSessions 4 CreatedAtUtc datetime(6) NOT NULL defaut=aucun extra= jeu=-
+colonne ApiSessions 5 LastSeenUtc datetime(6) NOT NULL defaut=aucun extra= jeu=-
+colonne ApiSessions 6 SecondFactorAtUtc datetime(6) NULL defaut=NULL extra= jeu=-
+colonne ApiSessions 7 RenewalHash varchar(64) NULL defaut=NULL extra= jeu=utf8mb4
+colonne ApiSessions 8 RenewalExpiresUtc datetime(6) NULL defaut=NULL extra= jeu=-
+colonne ApiSessions 9 PasswordStamp varchar(32) NOT NULL defaut=aucun extra= jeu=utf8mb4
+colonne ApiSessions 10 EndedAtUtc datetime(6) NULL defaut=NULL extra= jeu=-
+colonne AsRun 1 Id bigint(20) NOT NULL defaut=aucun extra=auto_increment jeu=-
+colonne AsRun 2 StationId int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne AsRun 3 MediaItemId bigint(20) NULL defaut=NULL extra= jeu=-
+colonne AsRun 4 PlaylistEntryId bigint(20) NULL defaut=NULL extra= jeu=-
+colonne AsRun 5 Kind int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne AsRun 6 Title varchar(256) NOT NULL defaut=aucun extra= jeu=utf8mb4
+colonne AsRun 7 Artist varchar(256) NOT NULL defaut=aucun extra= jeu=utf8mb4
+colonne AsRun 8 StartedAtUtc datetime(6) NOT NULL defaut=aucun extra= jeu=-
+colonne AsRun 9 EndedAtUtc datetime(6) NULL defaut=NULL extra= jeu=-
+colonne AsRun 10 PlayedMs int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne AsRun 11 Source varchar(16) NOT NULL defaut=aucun extra= jeu=utf8mb4
+colonne AsRun 12 HolderName varchar(128) NOT NULL defaut=aucun extra= jeu=utf8mb4
+colonne AsRun 13 ClientKey varchar(160) NOT NULL defaut=aucun extra= jeu=utf8mb4
+colonne AsRun 14 Note varchar(256) NULL defaut=NULL extra= jeu=utf8mb4
+colonne AsRun 15 ReceivedAtUtc datetime(6) NOT NULL defaut=aucun extra= jeu=-
+colonne AsRun 16 ListenersEnd int(11) NULL defaut=NULL extra= jeu=-
+colonne AsRun 17 ListenersStart int(11) NULL defaut=NULL extra= jeu=-
+colonne AsRun 18 Author varchar(256) NULL defaut=NULL extra= jeu=utf8mb4
+colonne AsRun 19 Composer varchar(256) NULL defaut=NULL extra= jeu=utf8mb4
+colonne AsRun 20 Isrc varchar(16) NULL defaut=NULL extra= jeu=utf8mb4
+colonne AsRun 21 ItemDurationMs int(11) NULL defaut=NULL extra= jeu=-
+colonne AsRun 22 Label varchar(128) NULL defaut=NULL extra= jeu=utf8mb4
+colonne AsRun 23 Publisher varchar(128) NULL defaut=NULL extra= jeu=utf8mb4
+colonne Audit 1 Id bigint(20) NOT NULL defaut=aucun extra=auto_increment jeu=-
+colonne Audit 2 AtUtc datetime(6) NOT NULL defaut=aucun extra= jeu=-
+colonne Audit 3 User varchar(64) NOT NULL defaut=aucun extra= jeu=utf8mb4
+colonne Audit 4 Action varchar(64) NOT NULL defaut=aucun extra= jeu=utf8mb4
+colonne Audit 5 StationId int(11) NULL defaut=NULL extra= jeu=-
+colonne Audit 6 Details varchar(2048) NULL defaut=NULL extra= jeu=utf8mb4
+colonne Audit 7 RemoteAddress varchar(64) NULL defaut=NULL extra= jeu=utf8mb4
+colonne Audit 8 Success tinyint(1) NOT NULL defaut=aucun extra= jeu=-
+colonne CartwallLayouts 1 StationId int(11) NOT NULL defaut=aucun extra=auto_increment jeu=-
+colonne CartwallLayouts 2 Json longtext NOT NULL defaut=aucun extra= jeu=utf8mb4
+colonne CartwallLayouts 3 UpdatedAtUtc datetime(6) NOT NULL defaut=aucun extra= jeu=-
+colonne CartwallLayouts 4 UpdatedBy varchar(128) NULL defaut=NULL extra= jeu=utf8mb4
+colonne Categories 1 Id int(11) NOT NULL defaut=aucun extra=auto_increment jeu=-
+colonne Categories 2 StationId int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne Categories 3 ParentId int(11) NULL defaut=NULL extra= jeu=-
+colonne Categories 4 Code varchar(32) NOT NULL defaut=aucun extra= jeu=utf8mb4
+colonne Categories 5 Name varchar(128) NOT NULL defaut=aucun extra= jeu=utf8mb4
+colonne Categories 6 Kind int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne Categories 7 Color varchar(16) NULL defaut=NULL extra= jeu=utf8mb4
+colonne Categories 8 SortOrder int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne CategoryRules 1 CategoryId int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne CategoryRules 2 TitleSeparationMin int(11) NULL defaut=NULL extra= jeu=-
+colonne CategoryRules 3 ArtistSeparationMin int(11) NULL defaut=NULL extra= jeu=-
+colonne CategoryRules 4 MaxPerHour int(11) NULL defaut=NULL extra= jeu=-
+colonne CategoryRules 5 AlbumSeparationMin int(11) NULL defaut=NULL extra= jeu=-
+colonne CategoryRules 6 MaxPenalty int(11) NULL defaut=NULL extra= jeu=-
+colonne CategoryRules 7 TrackSeparationMin int(11) NULL defaut=NULL extra= jeu=-
+colonne ClockSlotBranches 1 Id int(11) NOT NULL defaut=aucun extra=auto_increment jeu=-
+colonne ClockSlotBranches 2 ClockSlotId int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne ClockSlotBranches 3 Position int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne ClockSlotBranches 4 Label varchar(64) NULL defaut=NULL extra= jeu=utf8mb4
+colonne ClockSlotBranches 5 DaysMask int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne ClockSlotBranches 6 FromMinute int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne ClockSlotBranches 7 ToMinute int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne ClockSlotBranches 8 Kind int(11) NULL defaut=NULL extra= jeu=-
+colonne ClockSlotBranches 9 MediaItemId bigint(20) NULL defaut=NULL extra= jeu=-
+colonne ClockSlotBranches 10 Source_CategoryId int(11) NULL defaut=NULL extra= jeu=-
+colonne ClockSlotBranches 11 Source_VirtualFolderId int(11) NULL defaut=NULL extra= jeu=-
+colonne ClockSlotBranches 12 Source_YearFrom int(11) NULL defaut=NULL extra= jeu=-
+colonne ClockSlotBranches 13 Source_YearTo int(11) NULL defaut=NULL extra= jeu=-
+colonne ClockSlotBranches 14 Source_EnergyMin int(11) NULL defaut=NULL extra= jeu=-
+colonne ClockSlotBranches 15 Source_EnergyMax int(11) NULL defaut=NULL extra= jeu=-
+colonne ClockSlotBranches 16 Source_Genre varchar(64) NULL defaut=NULL extra= jeu=utf8mb4
+colonne ClockSlotBranches 17 Source_Mood varchar(32) NULL defaut=NULL extra= jeu=utf8mb4
+colonne ClockSlots 1 Id int(11) NOT NULL defaut=aucun extra=auto_increment jeu=-
+colonne ClockSlots 2 ClockId int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne ClockSlots 3 Position int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne ClockSlots 4 Kind int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne ClockSlots 5 Label varchar(64) NULL defaut=NULL extra= jeu=utf8mb4
+colonne ClockSlots 6 OffsetMs int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne ClockSlots 7 Timing int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne ClockSlots 8 MediaItemId bigint(20) NULL defaut=NULL extra= jeu=-
+colonne ClockSlots 9 MusicTemplateId int(11) NULL defaut=NULL extra= jeu=-
+colonne ClockSlots 10 Source_CategoryId int(11) NULL defaut=NULL extra= jeu=-
+colonne ClockSlots 11 Source_VirtualFolderId int(11) NULL defaut=NULL extra= jeu=-
+colonne ClockSlots 12 Source_YearFrom int(11) NULL defaut=NULL extra= jeu=-
+colonne ClockSlots 13 Source_YearTo int(11) NULL defaut=NULL extra= jeu=-
+colonne ClockSlots 14 Source_EnergyMin int(11) NULL defaut=NULL extra= jeu=-
+colonne ClockSlots 15 Source_EnergyMax int(11) NULL defaut=NULL extra= jeu=-
+colonne ClockSlots 16 Source_Genre varchar(64) NULL defaut=NULL extra= jeu=utf8mb4
+colonne ClockSlots 17 Source_Mood varchar(32) NULL defaut=NULL extra= jeu=utf8mb4
+colonne ClockSlots 18 FillUntilMs int(11) NULL defaut=NULL extra= jeu=-
+colonne ClockSlots 19 MaxItems int(11) NULL defaut=NULL extra= jeu=-
+colonne ClockSlots 20 Block int(11) NOT NULL defaut=0 extra= jeu=-
+colonne ClockSlots 21 LogListId int(11) NULL defaut=NULL extra= jeu=-
+colonne ClockSlots 22 DurationMs int(11) NULL defaut=NULL extra= jeu=-
+colonne Clocks 1 Id int(11) NOT NULL defaut=aucun extra=auto_increment jeu=-
+colonne Clocks 2 StationId int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne Clocks 3 Code varchar(32) NOT NULL defaut=aucun extra= jeu=utf8mb4
+colonne Clocks 4 Name varchar(128) NOT NULL defaut=aucun extra= jeu=utf8mb4
+colonne Clocks 5 Color varchar(16) NULL defaut=NULL extra= jeu=utf8mb4
+colonne Clocks 6 Notes varchar(1024) NULL defaut=NULL extra= jeu=utf8mb4
+colonne Clocks 7 UpdatedAtUtc datetime(6) NOT NULL defaut=aucun extra= jeu=-
+colonne Clocks 8 LogListId int(11) NOT NULL defaut=0 extra= jeu=-
+colonne EncoderProfiles 1 Id bigint(20) NOT NULL defaut=aucun extra=auto_increment jeu=-
+colonne EncoderProfiles 2 StationId int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne EncoderProfiles 3 Name varchar(64) NOT NULL defaut=aucun extra= jeu=utf8mb4
+colonne EncoderProfiles 4 IsEnabled tinyint(1) NOT NULL defaut=aucun extra= jeu=-
+colonne EncoderProfiles 5 ServerKind int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne EncoderProfiles 6 Host varchar(255) NOT NULL defaut=aucun extra= jeu=utf8mb4
+colonne EncoderProfiles 7 Port int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne EncoderProfiles 8 Mount varchar(128) NOT NULL defaut=aucun extra= jeu=utf8mb4
+colonne EncoderProfiles 9 User varchar(64) NOT NULL defaut=aucun extra= jeu=utf8mb4
+colonne EncoderProfiles 10 Password varchar(128) NOT NULL defaut=aucun extra= jeu=utf8mb4
+colonne EncoderProfiles 11 Codec int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne EncoderProfiles 12 BitrateKbps int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne EncoderProfiles 13 SampleRate int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne EncoderProfiles 14 Channels int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne EncoderProfiles 15 StreamName varchar(128) NULL defaut=NULL extra= jeu=utf8mb4
+colonne EncoderProfiles 16 Description varchar(256) NULL defaut=NULL extra= jeu=utf8mb4
+colonne EncoderProfiles 17 Genre varchar(64) NULL defaut=NULL extra= jeu=utf8mb4
+colonne EncoderProfiles 18 Url varchar(256) NULL defaut=NULL extra= jeu=utf8mb4
+colonne EncoderProfiles 19 IsPublic tinyint(1) NOT NULL defaut=aucun extra= jeu=-
+colonne EncoderProfiles 20 MetadataMode int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne EncoderProfiles 21 MetadataDelaySeconds int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne EncoderProfiles 22 ProcessorCommand varchar(1024) NULL defaut=NULL extra= jeu=utf8mb4
+colonne EncoderProfiles 23 ExtraFfmpegArgs varchar(512) NULL defaut=NULL extra= jeu=utf8mb4
+colonne EncoderProfiles 24 UpdatedAtUtc datetime(6) NOT NULL defaut=aucun extra= jeu=-
+colonne EncoderProfiles 25 MetadataMount varchar(128) NULL defaut=NULL extra= jeu=utf8mb4
+colonne EncoderProfiles 26 SignalSource int(11) NOT NULL defaut=0 extra= jeu=-
+colonne EncoderProfiles 27 RelayFromMount varchar(128) NULL defaut=NULL extra= jeu=utf8mb4
+colonne Events 1 Id bigint(20) NOT NULL defaut=aucun extra=auto_increment jeu=-
+colonne Events 2 StationId int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne Events 3 Name varchar(128) NOT NULL defaut=aucun extra= jeu=utf8mb4
+colonne Events 4 IsEnabled tinyint(1) NOT NULL defaut=aucun extra= jeu=-
+colonne Events 5 ScheduleKind int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne Events 6 OnceLocal datetime(6) NULL defaut=NULL extra= jeu=-
+colonne Events 7 DaysMask int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne Events 8 HoursMask int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne Events 9 Minutes varchar(256) NOT NULL defaut=aucun extra= jeu=utf8mb4
+colonne Events 10 Second int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne Events 11 FromDate date NULL defaut=NULL extra= jeu=-
+colonne Events 12 ToDate date NULL defaut=NULL extra= jeu=-
+colonne Events 13 LeadSeconds int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne Events 14 ActionsXml longtext NOT NULL defaut=aucun extra= jeu=utf8mb4
+colonne Events 15 LastFiredUtc datetime(6) NULL defaut=NULL extra= jeu=-
+colonne Events 16 UpdatedAtUtc datetime(6) NOT NULL defaut=aucun extra= jeu=-
+colonne Events 17 UpdatedBy varchar(128) NULL defaut=NULL extra= jeu=utf8mb4
+colonne GridAssignments 1 Id int(11) NOT NULL defaut=aucun extra=auto_increment jeu=-
+colonne GridAssignments 2 StationId int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne GridAssignments 3 DayOfWeek int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne GridAssignments 4 Hour int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne GridAssignments 5 ClockId int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne GridAssignments 6 LogListId int(11) NOT NULL defaut=0 extra= jeu=-
+colonne GridAssignments 7 Rotation varchar(16) NOT NULL defaut='' extra= jeu=utf8mb4
+colonne GridAssignments 8 MusicTemplateId int(11) NULL defaut=NULL extra= jeu=-
+colonne GridExceptions 1 Id int(11) NOT NULL defaut=aucun extra=auto_increment jeu=-
+colonne GridExceptions 2 StationId int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne GridExceptions 3 Date date NOT NULL defaut=aucun extra= jeu=-
+colonne GridExceptions 4 Hour int(11) NULL defaut=NULL extra= jeu=-
+colonne GridExceptions 5 ClockId int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne GridExceptions 6 Note varchar(256) NULL defaut=NULL extra= jeu=utf8mb4
+colonne GridExceptions 7 LogListId int(11) NOT NULL defaut=0 extra= jeu=-
+colonne GridExceptions 8 MusicTemplateId int(11) NULL defaut=NULL extra= jeu=-
+colonne Incidents 1 Id bigint(20) NOT NULL defaut=aucun extra=auto_increment jeu=-
+colonne Incidents 2 StationId int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne Incidents 3 AtUtc datetime(6) NOT NULL defaut=aucun extra= jeu=-
+colonne Incidents 4 Kind varchar(32) NOT NULL defaut=aucun extra= jeu=utf8mb4
+colonne Incidents 5 Message varchar(1024) NOT NULL defaut=aucun extra= jeu=utf8mb4
+colonne Incidents 6 EntryId bigint(20) NULL defaut=NULL extra= jeu=-
+colonne Incidents 7 Source varchar(64) NOT NULL defaut=aucun extra= jeu=utf8mb4
+colonne LogEntries 1 Id bigint(20) NOT NULL defaut=aucun extra=auto_increment jeu=-
+colonne LogEntries 2 StationId int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne LogEntries 3 LogHourId bigint(20) NOT NULL defaut=aucun extra= jeu=-
+colonne LogEntries 4 Position int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne LogEntries 5 MediaItemId bigint(20) NULL defaut=NULL extra= jeu=-
+colonne LogEntries 6 Kind int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne LogEntries 7 Title varchar(256) NOT NULL defaut=aucun extra= jeu=utf8mb4
+colonne LogEntries 8 Artist varchar(256) NOT NULL defaut=aucun extra= jeu=utf8mb4
+colonne LogEntries 9 FilePath varchar(1024) NOT NULL defaut=aucun extra= jeu=utf8mb4
+colonne LogEntries 10 DurationMs int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne LogEntries 11 CueInMs int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne LogEntries 12 CueOutMs int(11) NULL defaut=NULL extra= jeu=-
+colonne LogEntries 13 SegueMs int(11) NULL defaut=NULL extra= jeu=-
+colonne LogEntries 14 IntroEndMs int(11) NULL defaut=NULL extra= jeu=-
+colonne LogEntries 15 OutroStartMs int(11) NULL defaut=NULL extra= jeu=-
+colonne LogEntries 16 FadeOutMs int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne LogEntries 17 GainDb float NOT NULL defaut=aucun extra= jeu=-
+colonne LogEntries 18 Timing int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne LogEntries 19 FixedTimeUtc datetime(6) NULL defaut=NULL extra= jeu=-
+colonne LogEntries 20 ScheduledAtUtc datetime(6) NOT NULL defaut=aucun extra= jeu=-
+colonne LogEntries 21 AirLengthMs int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne LogEntries 22 ClockSlotId int(11) NULL defaut=NULL extra= jeu=-
+colonne LogEntries 23 SourceLabel varchar(64) NULL defaut=NULL extra= jeu=utf8mb4
+colonne LogEntries 24 Note varchar(256) NULL defaut=NULL extra= jeu=utf8mb4
+colonne LogEntries 25 PlaylistEntryId bigint(20) NULL defaut=NULL extra= jeu=-
+colonne LogEntries 26 State int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne LogEntries 27 ScreenListId int(11) NULL defaut=NULL extra= jeu=-
+colonne LogEntries 28 ScreenName varchar(128) NULL defaut=NULL extra= jeu=utf8mb4
+colonne LogEntries 29 DuckDb float NULL defaut=NULL extra= jeu=-
+colonne LogEntries 30 DuckDownMs int(11) NULL defaut=NULL extra= jeu=-
+colonne LogEntries 31 DuckUpMs int(11) NULL defaut=NULL extra= jeu=-
+colonne LogEntries 32 OverlayCueInMs int(11) NOT NULL defaut=0 extra= jeu=-
+colonne LogEntries 33 OverlayCueOutMs int(11) NOT NULL defaut=0 extra= jeu=-
+colonne LogEntries 34 OverlayDuckDb float NOT NULL defaut=0 extra= jeu=-
+colonne LogEntries 35 OverlayDuckDownMs int(11) NOT NULL defaut=0 extra= jeu=-
+colonne LogEntries 36 OverlayDuckUpMs int(11) NOT NULL defaut=0 extra= jeu=-
+colonne LogEntries 37 OverlayDurationMs int(11) NOT NULL defaut=0 extra= jeu=-
+colonne LogEntries 38 OverlayFilePath varchar(1024) NULL defaut=NULL extra= jeu=utf8mb4
+colonne LogEntries 39 OverlayGainDb float NOT NULL defaut=0 extra= jeu=-
+colonne LogEntries 40 OverlayMediaItemId bigint(20) NULL defaut=NULL extra= jeu=-
+colonne LogEntries 41 OverlayOffsetMs int(11) NOT NULL defaut=0 extra= jeu=-
+colonne LogEntries 42 OverlayTitle varchar(256) NULL defaut=NULL extra= jeu=utf8mb4
+colonne LogEntries 43 VoiceSlotMs int(11) NULL defaut=NULL extra= jeu=-
+colonne LogEntries 44 VoiceSlotPrevEntryId bigint(20) NULL defaut=NULL extra= jeu=-
+colonne LogEntries 45 VoiceSlotPrevFadeOutMs int(11) NULL defaut=NULL extra= jeu=-
+colonne LogEntries 46 VoiceSlotPrevIntroEndMs int(11) NULL defaut=NULL extra= jeu=-
+colonne LogEntries 47 VoiceSlotPrevSegueMs int(11) NULL defaut=NULL extra= jeu=-
+colonne LogHours 1 Id bigint(20) NOT NULL defaut=aucun extra=auto_increment jeu=-
+colonne LogHours 2 StationId int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne LogHours 3 HourStartUtc datetime(6) NOT NULL defaut=aucun extra= jeu=-
+colonne LogHours 4 ClockId int(11) NULL defaut=NULL extra= jeu=-
+colonne LogHours 5 ClockName varchar(128) NULL defaut=NULL extra= jeu=utf8mb4
+colonne LogHours 6 GeneratedAtUtc datetime(6) NOT NULL defaut=aucun extra= jeu=-
+colonne LogHours 7 PlannedMs int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne LogHours 8 DeltaMs int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne LogHours 9 State int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne LogHours 10 ConflictsJson longtext NOT NULL defaut=aucun extra= jeu=utf8mb4
+colonne LogHours 11 IsManuallyEdited tinyint(1) NOT NULL defaut=0 extra= jeu=-
+colonne LogHours 12 LogListId int(11) NOT NULL defaut=0 extra= jeu=-
+colonne LogHours 13 MusicTemplateId int(11) NULL defaut=NULL extra= jeu=-
+colonne LogHours 14 MusicTemplateName varchar(128) NULL defaut=NULL extra= jeu=utf8mb4
+colonne LogHours 15 EditedAtUtc datetime(6) NULL defaut=NULL extra= jeu=-
+colonne LogHours 16 EditedBy varchar(128) NULL defaut=NULL extra= jeu=utf8mb4
+colonne LogHours 17 EditedFrom varchar(128) NULL defaut=NULL extra= jeu=utf8mb4
+colonne LogHours 18 Version int(11) NOT NULL defaut=0 extra= jeu=-
+colonne LogHours 19 ScreensMs int(11) NOT NULL defaut=0 extra= jeu=-
+colonne LogHours 20 IsFree tinyint(1) NOT NULL defaut=0 extra= jeu=-
+colonne LogHours 21 DroppedEntryIds longtext NULL defaut=NULL extra= jeu=utf8mb4
+colonne LogHours 22 LoadedVersion int(11) NULL defaut=NULL extra= jeu=-
+colonne LogLists 1 Id int(11) NOT NULL defaut=aucun extra=auto_increment jeu=-
+colonne LogLists 2 StationId int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne LogLists 3 Code varchar(32) NOT NULL defaut=aucun extra= jeu=utf8mb4
+colonne LogLists 4 Name varchar(128) NOT NULL defaut=aucun extra= jeu=utf8mb4
+colonne LogLists 5 InsertOffsetMin int(11) NULL defaut=NULL extra= jeu=-
+colonne LogLists 6 SortOrder int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne LogLists 7 TargetMs int(11) NULL defaut=NULL extra= jeu=-
+colonne MediaItemCategories 1 MediaItemId bigint(20) NOT NULL defaut=aucun extra= jeu=-
+colonne MediaItemCategories 2 CategoryId int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne MediaItemCategories 3 AddedAt datetime(6) NOT NULL defaut=aucun extra= jeu=-
+colonne MediaItems 1 Id bigint(20) NOT NULL defaut=aucun extra=auto_increment jeu=-
+colonne MediaItems 2 StationId int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne MediaItems 3 CategoryId int(11) NULL defaut=NULL extra= jeu=-
+colonne MediaItems 4 Kind int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne MediaItems 5 FilePath varchar(1024) NOT NULL defaut=aucun extra= jeu=utf8mb4
+colonne MediaItems 6 FilePathHash varchar(64) NOT NULL defaut=aucun extra= jeu=utf8mb4
+colonne MediaItems 7 FileSize bigint(20) NOT NULL defaut=aucun extra= jeu=-
+colonne MediaItems 8 FileModifiedAt datetime(6) NOT NULL defaut=aucun extra= jeu=-
+colonne MediaItems 9 ContentHash varchar(64) NULL defaut=NULL extra= jeu=utf8mb4
+colonne MediaItems 10 DuplicateOfId bigint(20) NULL defaut=NULL extra= jeu=-
+colonne MediaItems 11 IsMissing tinyint(1) NOT NULL defaut=aucun extra= jeu=-
+colonne MediaItems 12 IsEnabled tinyint(1) NOT NULL defaut=aucun extra= jeu=-
+colonne MediaItems 13 Title varchar(256) NOT NULL defaut=aucun extra= jeu=utf8mb4
+colonne MediaItems 14 Artist varchar(256) NOT NULL defaut=aucun extra= jeu=utf8mb4
+colonne MediaItems 15 Album varchar(256) NULL defaut=NULL extra= jeu=utf8mb4
+colonne MediaItems 16 AlbumArtist varchar(256) NULL defaut=NULL extra= jeu=utf8mb4
+colonne MediaItems 17 Year int(11) NULL defaut=NULL extra= jeu=-
+colonne MediaItems 18 Genre varchar(64) NULL defaut=NULL extra= jeu=utf8mb4
+colonne MediaItems 19 Label varchar(128) NULL defaut=NULL extra= jeu=utf8mb4
+colonne MediaItems 20 Publisher varchar(128) NULL defaut=NULL extra= jeu=utf8mb4
+colonne MediaItems 21 Isrc varchar(16) NULL defaut=NULL extra= jeu=utf8mb4
+colonne MediaItems 22 Language varchar(8) NULL defaut=NULL extra= jeu=utf8mb4
+colonne MediaItems 23 Bpm int(11) NULL defaut=NULL extra= jeu=-
+colonne MediaItems 24 MusicalKey varchar(8) NULL defaut=NULL extra= jeu=utf8mb4
+colonne MediaItems 25 Mood varchar(32) NULL defaut=NULL extra= jeu=utf8mb4
+colonne MediaItems 26 Energy int(11) NULL defaut=NULL extra= jeu=-
+colonne MediaItems 27 Comment varchar(1024) NULL defaut=NULL extra= jeu=utf8mb4
+colonne MediaItems 28 SearchText varchar(768) NOT NULL defaut=aucun extra= jeu=utf8mb4
+colonne MediaItems 29 DurationMs int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne MediaItems 30 SampleRate int(11) NULL defaut=NULL extra= jeu=-
+colonne MediaItems 31 Channels int(11) NULL defaut=NULL extra= jeu=-
+colonne MediaItems 32 BitrateKbps int(11) NULL defaut=NULL extra= jeu=-
+colonne MediaItems 33 Codec varchar(32) NULL defaut=NULL extra= jeu=utf8mb4
+colonne MediaItems 34 LoudnessLufs double NULL defaut=NULL extra= jeu=-
+colonne MediaItems 35 LoudnessRangeLu double NULL defaut=NULL extra= jeu=-
+colonne MediaItems 36 TruePeakDbtp double NULL defaut=NULL extra= jeu=-
+colonne MediaItems 37 ReplayGainDb double NULL defaut=NULL extra= jeu=-
+colonne MediaItems 38 AnalyzedAt datetime(6) NULL defaut=NULL extra= jeu=-
+colonne MediaItems 39 AutoCueInMs int(11) NULL defaut=NULL extra= jeu=-
+colonne MediaItems 40 AutoCueOutMs int(11) NULL defaut=NULL extra= jeu=-
+colonne MediaItems 41 AutoSegueMs int(11) NULL defaut=NULL extra= jeu=-
+colonne MediaItems 42 AutoOutroStartMs int(11) NULL defaut=NULL extra= jeu=-
+colonne MediaItems 43 AutoFadeInMs int(11) NULL defaut=NULL extra= jeu=-
+colonne MediaItems 44 CueInMs int(11) NULL defaut=NULL extra= jeu=-
+colonne MediaItems 45 CueOutMs int(11) NULL defaut=NULL extra= jeu=-
+colonne MediaItems 46 IntroEndMs int(11) NULL defaut=NULL extra= jeu=-
+colonne MediaItems 47 OutroStartMs int(11) NULL defaut=NULL extra= jeu=-
+colonne MediaItems 48 SegueMs int(11) NULL defaut=NULL extra= jeu=-
+colonne MediaItems 49 FadeInMs int(11) NULL defaut=NULL extra= jeu=-
+colonne MediaItems 50 FadeOutMs int(11) NULL defaut=NULL extra= jeu=-
+colonne MediaItems 51 GainOverrideDb double NULL defaut=NULL extra= jeu=-
+colonne MediaItems 52 AddedAt datetime(6) NOT NULL defaut=aucun extra= jeu=-
+colonne MediaItems 53 UpdatedAt datetime(6) NOT NULL defaut=aucun extra= jeu=-
+colonne MediaItems 54 LastPlayedAt datetime(6) NULL defaut=NULL extra= jeu=-
+colonne MediaItems 55 PlayCount int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne MediaItems 56 StartDate datetime(6) NULL defaut=NULL extra= jeu=-
+colonne MediaItems 57 EndDate datetime(6) NULL defaut=NULL extra= jeu=-
+colonne MediaItems 58 WaveformMsPerColumn int(11) NOT NULL defaut=0 extra= jeu=-
+colonne MediaItems 59 WaveformPeaks longblob NULL defaut=NULL extra= jeu=-
+colonne MediaItems 60 DaypartDaysMask int(11) NOT NULL defaut=0 extra= jeu=-
+colonne MediaItems 61 DaypartHoursMask int(11) NOT NULL defaut=0 extra= jeu=-
+colonne MediaItems 62 Author varchar(256) NULL defaut=NULL extra= jeu=utf8mb4
+colonne MediaItems 63 Composer varchar(256) NULL defaut=NULL extra= jeu=utf8mb4
+colonne MediaItems 64 AnchorMs int(11) NULL defaut=NULL extra= jeu=-
+colonne MediaItems 65 AutoHookInMs int(11) NULL defaut=NULL extra= jeu=-
+colonne MediaItems 66 AutoHookOutMs int(11) NULL defaut=NULL extra= jeu=-
+colonne MediaItems 67 HookFadeMs int(11) NULL defaut=NULL extra= jeu=-
+colonne MediaItems 68 HookInMs int(11) NULL defaut=NULL extra= jeu=-
+colonne MediaItems 69 HookOutMs int(11) NULL defaut=NULL extra= jeu=-
+colonne MediaItems 70 Intro2Ms int(11) NULL defaut=NULL extra= jeu=-
+colonne MediaItems 71 Intro3Ms int(11) NULL defaut=NULL extra= jeu=-
+colonne MediaItems 72 LoopInMs int(11) NULL defaut=NULL extra= jeu=-
+colonne MediaItems 73 LoopOutMs int(11) NULL defaut=NULL extra= jeu=-
+colonne MediaItems 74 WeekMask varchar(168) NULL defaut=NULL extra= jeu=utf8mb4
+colonne MediaItems 75 NoIntro tinyint(1) NOT NULL defaut=0 extra= jeu=-
+colonne MediaItems 76 NoOutro tinyint(1) NOT NULL defaut=0 extra= jeu=-
+colonne MediaItems 77 NoSegue tinyint(1) NOT NULL defaut=0 extra= jeu=-
+colonne MusicTemplateSlots 1 Id int(11) NOT NULL defaut=aucun extra=auto_increment jeu=-
+colonne MusicTemplateSlots 2 MusicTemplateId int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne MusicTemplateSlots 3 Position int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne MusicTemplateSlots 4 Label varchar(64) NULL defaut=NULL extra= jeu=utf8mb4
+colonne MusicTemplateSlots 5 Source_CategoryId int(11) NULL defaut=NULL extra= jeu=-
+colonne MusicTemplateSlots 6 Source_VirtualFolderId int(11) NULL defaut=NULL extra= jeu=-
+colonne MusicTemplateSlots 7 Source_YearFrom int(11) NULL defaut=NULL extra= jeu=-
+colonne MusicTemplateSlots 8 Source_YearTo int(11) NULL defaut=NULL extra= jeu=-
+colonne MusicTemplateSlots 9 Source_EnergyMin int(11) NULL defaut=NULL extra= jeu=-
+colonne MusicTemplateSlots 10 Source_EnergyMax int(11) NULL defaut=NULL extra= jeu=-
+colonne MusicTemplateSlots 11 Source_Genre varchar(64) NULL defaut=NULL extra= jeu=utf8mb4
+colonne MusicTemplateSlots 12 Source_Mood varchar(32) NULL defaut=NULL extra= jeu=utf8mb4
+colonne MusicTemplateSlots 13 Block int(11) NOT NULL defaut=0 extra= jeu=-
+colonne MusicTemplates 1 Id int(11) NOT NULL defaut=aucun extra=auto_increment jeu=-
+colonne MusicTemplates 2 StationId int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne MusicTemplates 3 Code varchar(32) NOT NULL defaut=aucun extra= jeu=utf8mb4
+colonne MusicTemplates 4 Name varchar(128) NOT NULL defaut=aucun extra= jeu=utf8mb4
+colonne MusicTemplates 5 Notes varchar(1024) NULL defaut=NULL extra= jeu=utf8mb4
+colonne MusicTemplates 6 UpdatedAtUtc datetime(6) NOT NULL defaut=aucun extra= jeu=-
+colonne NowPlayingSettings 1 StationId int(11) NOT NULL defaut=aucun extra=auto_increment jeu=-
+colonne NowPlayingSettings 2 TitleFormat varchar(128) NOT NULL defaut=aucun extra= jeu=utf8mb4
+colonne NowPlayingSettings 3 DefaultDisplay varchar(128) NULL defaut=NULL extra= jeu=utf8mb4
+colonne NowPlayingSettings 4 Kinds varchar(128) NOT NULL defaut=aucun extra= jeu=utf8mb4
+colonne NowPlayingSettings 5 ResetOnOtherKinds tinyint(1) NOT NULL defaut=aucun extra= jeu=-
+colonne NowPlayingSettings 6 TextFile varchar(512) NULL defaut=NULL extra= jeu=utf8mb4
+colonne NowPlayingSettings 7 JsonFile varchar(512) NULL defaut=NULL extra= jeu=utf8mb4
+colonne NowPlayingSettings 8 XmlFile varchar(512) NULL defaut=NULL extra= jeu=utf8mb4
+colonne NowPlayingSettings 9 WebhookUrl varchar(512) NULL defaut=NULL extra= jeu=utf8mb4
+colonne NowPlayingSettings 10 UpdatedAtUtc datetime(6) NOT NULL defaut=aucun extra= jeu=-
+colonne PlaylistEntries 1 Id bigint(20) NOT NULL defaut=aucun extra= jeu=-
+colonne PlaylistEntries 2 StationId int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne PlaylistEntries 3 Sequence int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne PlaylistEntries 4 MediaItemId bigint(20) NULL defaut=NULL extra= jeu=-
+colonne PlaylistEntries 5 Kind int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne PlaylistEntries 6 Title varchar(256) NOT NULL defaut=aucun extra= jeu=utf8mb4
+colonne PlaylistEntries 7 Artist varchar(256) NOT NULL defaut=aucun extra= jeu=utf8mb4
+colonne PlaylistEntries 8 FilePath varchar(1024) NOT NULL defaut=aucun extra= jeu=utf8mb4
+colonne PlaylistEntries 9 DurationMs int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne PlaylistEntries 10 CueInMs int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne PlaylistEntries 11 CueOutMs int(11) NULL defaut=NULL extra= jeu=-
+colonne PlaylistEntries 12 SegueMs int(11) NULL defaut=NULL extra= jeu=-
+colonne PlaylistEntries 13 IntroEndMs int(11) NULL defaut=NULL extra= jeu=-
+colonne PlaylistEntries 14 OutroStartMs int(11) NULL defaut=NULL extra= jeu=-
+colonne PlaylistEntries 15 FadeOutMs int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne PlaylistEntries 16 GainDb float NOT NULL defaut=aucun extra= jeu=-
+colonne PlaylistEntries 17 Timing int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne PlaylistEntries 18 FixedTimeUtc datetime(6) NULL defaut=NULL extra= jeu=-
+colonne PlaylistEntries 19 Status int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne PlaylistEntries 20 ScheduledAtUtc datetime(6) NULL defaut=NULL extra= jeu=-
+colonne PlaylistEntries 21 StartedAtUtc datetime(6) NULL defaut=NULL extra= jeu=-
+colonne PlaylistEntries 22 EndedAtUtc datetime(6) NULL defaut=NULL extra= jeu=-
+colonne PlaylistEntries 23 Note varchar(256) NULL defaut=NULL extra= jeu=utf8mb4
+colonne PlaylistEntries 24 UpdatedAtUtc datetime(6) NOT NULL defaut=aucun extra= jeu=-
+colonne PlaylistEntries 25 LogHourUtc datetime(6) NULL defaut=NULL extra= jeu=-
+colonne PlaylistEntries 26 Origin int(11) NOT NULL defaut=0 extra= jeu=-
+colonne PlaylistEntries 27 Screen varchar(128) NULL defaut=NULL extra= jeu=utf8mb4
+colonne PlaylistEntries 28 DuckDb float NULL defaut=NULL extra= jeu=-
+colonne PlaylistEntries 29 DuckDownMs int(11) NULL defaut=NULL extra= jeu=-
+colonne PlaylistEntries 30 DuckUpMs int(11) NULL defaut=NULL extra= jeu=-
+colonne PlaylistEntries 31 OverlayCueInMs int(11) NOT NULL defaut=0 extra= jeu=-
+colonne PlaylistEntries 32 OverlayCueOutMs int(11) NOT NULL defaut=0 extra= jeu=-
+colonne PlaylistEntries 33 OverlayDuckDb float NOT NULL defaut=0 extra= jeu=-
+colonne PlaylistEntries 34 OverlayDuckDownMs int(11) NOT NULL defaut=0 extra= jeu=-
+colonne PlaylistEntries 35 OverlayDuckUpMs int(11) NOT NULL defaut=0 extra= jeu=-
+colonne PlaylistEntries 36 OverlayDurationMs int(11) NOT NULL defaut=0 extra= jeu=-
+colonne PlaylistEntries 37 OverlayFilePath varchar(1024) NULL defaut=NULL extra= jeu=utf8mb4
+colonne PlaylistEntries 38 OverlayGainDb float NOT NULL defaut=0 extra= jeu=-
+colonne PlaylistEntries 39 OverlayMediaItemId bigint(20) NULL defaut=NULL extra= jeu=-
+colonne PlaylistEntries 40 OverlayOffsetMs int(11) NOT NULL defaut=0 extra= jeu=-
+colonne PlaylistEntries 41 OverlayTitle varchar(256) NULL defaut=NULL extra= jeu=utf8mb4
+colonne PlaylistEntries 42 AirAnchorUtc datetime(6) NULL defaut=NULL extra= jeu=-
+colonne PlaylistEntries 43 AirStoppedAtUtc datetime(6) NULL defaut=NULL extra= jeu=-
+colonne RotationRules 1 StationId int(11) NOT NULL defaut=aucun extra=auto_increment jeu=-
+colonne RotationRules 2 ArtistSeparationMin int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne RotationRules 3 TitleSeparationMin int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne RotationRules 4 AlbumSeparationMin int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne RotationRules 5 NoConsecutiveSlow tinyint(1) NOT NULL defaut=aucun extra= jeu=-
+colonne RotationRules 6 SlowEnergyMax int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne RotationRules 7 RandomWindowPercent int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne RotationRules 8 HourToleranceSec int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne RotationRules 9 AlbumPenalty int(11) NOT NULL defaut=0 extra= jeu=-
+colonne RotationRules 10 ArtistPenalty int(11) NOT NULL defaut=0 extra= jeu=-
+colonne RotationRules 11 EnergyPenalty int(11) NOT NULL defaut=0 extra= jeu=-
+colonne RotationRules 12 MaxPenalty int(11) NOT NULL defaut=0 extra= jeu=-
+colonne RotationRules 13 TitlePenalty int(11) NOT NULL defaut=0 extra= jeu=-
+colonne RotationRules 14 TrackPenalty int(11) NOT NULL defaut=0 extra= jeu=-
+colonne RotationRules 15 TrackSeparationMin int(11) NOT NULL defaut=0 extra= jeu=-
+colonne ScanRoots 1 Id int(11) NOT NULL defaut=aucun extra=auto_increment jeu=-
+colonne ScanRoots 2 StationId int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne ScanRoots 3 Path varchar(1024) NOT NULL defaut=aucun extra= jeu=utf8mb4
+colonne ScanRoots 4 Recursive tinyint(1) NOT NULL defaut=aucun extra= jeu=-
+colonne ScanRoots 5 IsEnabled tinyint(1) NOT NULL defaut=aucun extra= jeu=-
+colonne ScanRoots 6 Watch tinyint(1) NOT NULL defaut=aucun extra= jeu=-
+colonne ScanRoots 7 DefaultCategoryId int(11) NULL defaut=NULL extra= jeu=-
+colonne ScanRoots 8 DefaultKind int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne ScanRoots 9 LastScanAt datetime(6) NULL defaut=NULL extra= jeu=-
+colonne ScanRuns 1 Id bigint(20) NOT NULL defaut=aucun extra=auto_increment jeu=-
+colonne ScanRuns 2 StationId int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne ScanRuns 3 ScanRootId int(11) NULL defaut=NULL extra= jeu=-
+colonne ScanRuns 4 StartedAt datetime(6) NOT NULL defaut=aucun extra= jeu=-
+colonne ScanRuns 5 FinishedAt datetime(6) NULL defaut=NULL extra= jeu=-
+colonne ScanRuns 6 FilesSeen int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne ScanRuns 7 Added int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne ScanRuns 8 Updated int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne ScanRuns 9 Missing int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne ScanRuns 10 Duplicates int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne ScanRuns 11 Errors int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne ScanRuns 12 Notes varchar(2048) NULL defaut=NULL extra= jeu=utf8mb4
+colonne ServerSettings 1 Key varchar(64) NOT NULL defaut=aucun extra= jeu=utf8mb4
+colonne ServerSettings 2 Value varchar(2048) NOT NULL defaut=aucun extra= jeu=utf8mb4
+colonne ServerSettings 3 UpdatedAtUtc datetime(6) NOT NULL defaut=aucun extra= jeu=-
+colonne Stations 1 Id int(11) NOT NULL defaut=aucun extra=auto_increment jeu=-
+colonne Stations 2 Code varchar(32) NOT NULL defaut=aucun extra= jeu=utf8mb4
+colonne Stations 3 Name varchar(128) NOT NULL defaut=aucun extra= jeu=utf8mb4
+colonne Stations 4 TimeZone varchar(64) NOT NULL defaut=aucun extra= jeu=utf8mb4
+colonne Stations 5 CreatedAt datetime(6) NOT NULL defaut=aucun extra= jeu=-
+colonne Stations 6 IsEnabled tinyint(1) NOT NULL defaut=aucun extra= jeu=-
+colonne SyncVersions 1 StationId int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne SyncVersions 2 Domain varchar(32) NOT NULL defaut=aucun extra= jeu=utf8mb4
+colonne SyncVersions 3 Version bigint(20) NOT NULL defaut=aucun extra= jeu=-
+colonne SyncVersions 4 UpdatedAtUtc datetime(6) NOT NULL defaut=aucun extra= jeu=-
+colonne TriggerBindings 1 Id bigint(20) NOT NULL defaut=aucun extra=auto_increment jeu=-
+colonne TriggerBindings 2 StationId int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne TriggerBindings 3 Kind int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne TriggerBindings 4 Key varchar(128) NOT NULL defaut=aucun extra= jeu=utf8mb4
+colonne TriggerBindings 5 Name varchar(128) NULL defaut=NULL extra= jeu=utf8mb4
+colonne TriggerBindings 6 IsEnabled tinyint(1) NOT NULL defaut=aucun extra= jeu=-
+colonne TriggerBindings 7 ActionsXml longtext NOT NULL defaut=aucun extra= jeu=utf8mb4
+colonne TriggerBindings 8 UpdatedAtUtc datetime(6) NOT NULL defaut=aucun extra= jeu=-
+colonne UserPermissions 1 Id bigint(20) NOT NULL defaut=aucun extra=auto_increment jeu=-
+colonne UserPermissions 2 UserId int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne UserPermissions 3 Pattern varchar(96) NOT NULL defaut=aucun extra= jeu=utf8mb4
+colonne UserPermissions 4 Station varchar(32) NOT NULL defaut=aucun extra= jeu=utf8mb4
+colonne UserPermissions 5 Deny tinyint(1) NOT NULL defaut=aucun extra= jeu=-
+colonne UserRecoveryCodes 1 Id int(11) NOT NULL defaut=aucun extra=auto_increment jeu=-
+colonne UserRecoveryCodes 2 UserId int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne UserRecoveryCodes 3 CodeHash varchar(64) NOT NULL defaut=aucun extra= jeu=utf8mb4
+colonne UserRecoveryCodes 4 UsedAtUtc datetime(6) NULL defaut=NULL extra= jeu=-
+colonne UserTotp 1 UserId int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne UserTotp 2 SecretProtected varchar(256) NOT NULL defaut=aucun extra= jeu=utf8mb4
+colonne UserTotp 3 ConfirmedAtUtc datetime(6) NULL defaut=NULL extra= jeu=-
+colonne UserTotp 4 LastStep bigint(20) NOT NULL defaut=aucun extra= jeu=-
+colonne UserTotp 5 EnrollNonce varchar(32) NULL defaut=NULL extra= jeu=utf8mb4
+colonne UserTotp 6 CreatedAtUtc datetime(6) NOT NULL defaut=aucun extra= jeu=-
+colonne Users 1 Id int(11) NOT NULL defaut=aucun extra=auto_increment jeu=-
+colonne Users 2 Username varchar(64) NOT NULL defaut=aucun extra= jeu=utf8mb4
+colonne Users 3 DisplayName varchar(128) NOT NULL defaut=aucun extra= jeu=utf8mb4
+colonne Users 4 PasswordHash varchar(256) NOT NULL defaut=aucun extra= jeu=utf8mb4
+colonne Users 5 Role int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne Users 6 IsEnabled tinyint(1) NOT NULL defaut=aucun extra= jeu=-
+colonne Users 7 AllowedStations varchar(512) NOT NULL defaut=aucun extra= jeu=utf8mb4
+colonne Users 8 CreatedAtUtc datetime(6) NOT NULL defaut=aucun extra= jeu=-
+colonne Users 9 LastLoginUtc datetime(6) NULL defaut=NULL extra= jeu=-
+colonne Users 10 IamStamp varchar(32) NULL defaut=NULL extra= jeu=utf8mb4
+colonne Users 11 IsSuperAdmin tinyint(1) NOT NULL defaut=0 extra= jeu=-
+colonne VirtualFolderItems 1 VirtualFolderId int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne VirtualFolderItems 2 MediaItemId bigint(20) NOT NULL defaut=aucun extra= jeu=-
+colonne VirtualFolderItems 3 AddedAt datetime(6) NOT NULL defaut=aucun extra= jeu=-
+colonne VirtualFolderItems 4 SortOrder int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne VirtualFolders 1 Id int(11) NOT NULL defaut=aucun extra=auto_increment jeu=-
+colonne VirtualFolders 2 StationId int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne VirtualFolders 3 ParentId int(11) NULL defaut=NULL extra= jeu=-
+colonne VirtualFolders 4 Name varchar(128) NOT NULL defaut=aucun extra= jeu=utf8mb4
+colonne VirtualFolders 5 Path varchar(512) NOT NULL defaut=aucun extra= jeu=utf8mb4
+colonne VirtualFolders 6 SortOrder int(11) NOT NULL defaut=aucun extra= jeu=-
+colonne __EFMigrationsHistory 1 MigrationId varchar(150) NOT NULL defaut=aucun extra= jeu=utf8mb4
+colonne __EFMigrationsHistory 2 ProductVersion varchar(32) NOT NULL defaut=aucun extra= jeu=utf8mb4
+index ActionLists IX_ActionLists_StationId_Name unique 1 StationId BTREE entier
+index ActionLists IX_ActionLists_StationId_Name unique 2 Name BTREE entier
+index ActionLists PRIMARY unique 1 Id BTREE entier
+index AdCampaignSlots IX_AdCampaignSlots_AdCampaignId_LogListId_DayOfWeek_Hour unique 1 AdCampaignId BTREE entier
+index AdCampaignSlots IX_AdCampaignSlots_AdCampaignId_LogListId_DayOfWeek_Hour unique 2 LogListId BTREE entier
+index AdCampaignSlots IX_AdCampaignSlots_AdCampaignId_LogListId_DayOfWeek_Hour unique 3 DayOfWeek BTREE entier
+index AdCampaignSlots IX_AdCampaignSlots_AdCampaignId_LogListId_DayOfWeek_Hour unique 4 Hour BTREE entier
+index AdCampaignSlots PRIMARY unique 1 Id BTREE entier
+index AdCampaigns IX_AdCampaigns_MediaItemId multiple 1 MediaItemId BTREE entier
+index AdCampaigns IX_AdCampaigns_StationId_EndDate multiple 1 StationId BTREE entier
+index AdCampaigns IX_AdCampaigns_StationId_EndDate multiple 2 EndDate BTREE entier
+index AdCampaigns PRIMARY unique 1 Id BTREE entier
+index AirLocks PRIMARY unique 1 StationId BTREE entier
+index AircheckArchive IX_AircheckArchive_StationCode_LocalDate_Hour unique 1 StationCode BTREE entier
+index AircheckArchive IX_AircheckArchive_StationCode_LocalDate_Hour unique 2 LocalDate BTREE entier
+index AircheckArchive IX_AircheckArchive_StationCode_LocalDate_Hour unique 3 Hour BTREE entier
+index AircheckArchive PRIMARY unique 1 Id BTREE entier
+index AlertWebhooks PRIMARY unique 1 Id BTREE entier
+index ApiSessions IX_ApiSessions_UserId multiple 1 UserId BTREE entier
+index ApiSessions PRIMARY unique 1 Id BTREE entier
+index AsRun IX_AsRun_StationId_ClientKey unique 1 StationId BTREE entier
+index AsRun IX_AsRun_StationId_ClientKey unique 2 ClientKey BTREE entier
+index AsRun IX_AsRun_StationId_StartedAtUtc multiple 1 StationId BTREE entier
+index AsRun IX_AsRun_StationId_StartedAtUtc multiple 2 StartedAtUtc BTREE entier
+index AsRun PRIMARY unique 1 Id BTREE entier
+index Audit IX_Audit_AtUtc multiple 1 AtUtc BTREE entier
+index Audit IX_Audit_User_AtUtc multiple 1 User BTREE entier
+index Audit IX_Audit_User_AtUtc multiple 2 AtUtc BTREE entier
+index Audit PRIMARY unique 1 Id BTREE entier
+index CartwallLayouts PRIMARY unique 1 StationId BTREE entier
+index Categories IX_Categories_ParentId multiple 1 ParentId BTREE entier
+index Categories IX_Categories_StationId_Code unique 1 StationId BTREE entier
+index Categories IX_Categories_StationId_Code unique 2 Code BTREE entier
+index Categories PRIMARY unique 1 Id BTREE entier
+index CategoryRules PRIMARY unique 1 CategoryId BTREE entier
+index ClockSlotBranches IX_ClockSlotBranches_ClockSlotId_Position multiple 1 ClockSlotId BTREE entier
+index ClockSlotBranches IX_ClockSlotBranches_ClockSlotId_Position multiple 2 Position BTREE entier
+index ClockSlotBranches PRIMARY unique 1 Id BTREE entier
+index ClockSlots IX_ClockSlots_ClockId_Position multiple 1 ClockId BTREE entier
+index ClockSlots IX_ClockSlots_ClockId_Position multiple 2 Position BTREE entier
+index ClockSlots PRIMARY unique 1 Id BTREE entier
+index Clocks IX_Clocks_StationId_Code unique 1 StationId BTREE entier
+index Clocks IX_Clocks_StationId_Code unique 2 Code BTREE entier
+index Clocks PRIMARY unique 1 Id BTREE entier
+index EncoderProfiles IX_EncoderProfiles_StationId_Name unique 1 StationId BTREE entier
+index EncoderProfiles IX_EncoderProfiles_StationId_Name unique 2 Name BTREE entier
+index EncoderProfiles PRIMARY unique 1 Id BTREE entier
+index Events IX_Events_StationId_Name unique 1 StationId BTREE entier
+index Events IX_Events_StationId_Name unique 2 Name BTREE entier
+index Events PRIMARY unique 1 Id BTREE entier
+index GridAssignments IX_GridAssignments_ClockId multiple 1 ClockId BTREE entier
+index GridAssignments IX_GridAssignments_StationId_LogListId_DayOfWeek_Hour_Rotation unique 1 StationId BTREE entier
+index GridAssignments IX_GridAssignments_StationId_LogListId_DayOfWeek_Hour_Rotation unique 2 LogListId BTREE entier
+index GridAssignments IX_GridAssignments_StationId_LogListId_DayOfWeek_Hour_Rotation unique 3 DayOfWeek BTREE entier
+index GridAssignments IX_GridAssignments_StationId_LogListId_DayOfWeek_Hour_Rotation unique 4 Hour BTREE entier
+index GridAssignments IX_GridAssignments_StationId_LogListId_DayOfWeek_Hour_Rotation unique 5 Rotation BTREE entier
+index GridAssignments PRIMARY unique 1 Id BTREE entier
+index GridExceptions IX_GridExceptions_ClockId multiple 1 ClockId BTREE entier
+index GridExceptions IX_GridExceptions_StationId_Date multiple 1 StationId BTREE entier
+index GridExceptions IX_GridExceptions_StationId_Date multiple 2 Date BTREE entier
+index GridExceptions PRIMARY unique 1 Id BTREE entier
+index Incidents IX_Incidents_StationId_AtUtc multiple 1 StationId BTREE entier
+index Incidents IX_Incidents_StationId_AtUtc multiple 2 AtUtc BTREE entier
+index Incidents PRIMARY unique 1 Id BTREE entier
+index LogEntries IX_LogEntries_LogHourId_Position multiple 1 LogHourId BTREE entier
+index LogEntries IX_LogEntries_LogHourId_Position multiple 2 Position BTREE entier
+index LogEntries IX_LogEntries_MediaItemId multiple 1 MediaItemId BTREE entier
+index LogEntries IX_LogEntries_StationId_ScheduledAtUtc multiple 1 StationId BTREE entier
+index LogEntries IX_LogEntries_StationId_ScheduledAtUtc multiple 2 ScheduledAtUtc BTREE entier
+index LogEntries PRIMARY unique 1 Id BTREE entier
+index LogHours IX_LogHours_StationId_LogListId_HourStartUtc unique 1 StationId BTREE entier
+index LogHours IX_LogHours_StationId_LogListId_HourStartUtc unique 2 LogListId BTREE entier
+index LogHours IX_LogHours_StationId_LogListId_HourStartUtc unique 3 HourStartUtc BTREE entier
+index LogHours PRIMARY unique 1 Id BTREE entier
+index LogLists IX_LogLists_StationId_Code unique 1 StationId BTREE entier
+index LogLists IX_LogLists_StationId_Code unique 2 Code BTREE entier
+index LogLists PRIMARY unique 1 Id BTREE entier
+index MediaItemCategories IX_MediaItemCategories_CategoryId multiple 1 CategoryId BTREE entier
+index MediaItemCategories PRIMARY unique 1 MediaItemId BTREE entier
+index MediaItemCategories PRIMARY unique 2 CategoryId BTREE entier
+index MediaItems FT_MediaItems_SearchText multiple 1 SearchText FULLTEXT entier
+index MediaItems IX_MediaItems_CategoryId multiple 1 CategoryId BTREE entier
+index MediaItems IX_MediaItems_DuplicateOfId multiple 1 DuplicateOfId BTREE entier
+index MediaItems IX_MediaItems_StationId_AddedAt multiple 1 StationId BTREE entier
+index MediaItems IX_MediaItems_StationId_AddedAt multiple 2 AddedAt BTREE entier
+index MediaItems IX_MediaItems_StationId_Artist multiple 1 StationId BTREE entier
+index MediaItems IX_MediaItems_StationId_Artist multiple 2 Artist BTREE entier
+index MediaItems IX_MediaItems_StationId_ContentHash multiple 1 StationId BTREE entier
+index MediaItems IX_MediaItems_StationId_ContentHash multiple 2 ContentHash BTREE entier
+index MediaItems IX_MediaItems_StationId_FilePathHash unique 1 StationId BTREE entier
+index MediaItems IX_MediaItems_StationId_FilePathHash unique 2 FilePathHash BTREE entier
+index MediaItems IX_MediaItems_StationId_IsMissing_IsEnabled multiple 1 StationId BTREE entier
+index MediaItems IX_MediaItems_StationId_IsMissing_IsEnabled multiple 2 IsMissing BTREE entier
+index MediaItems IX_MediaItems_StationId_IsMissing_IsEnabled multiple 3 IsEnabled BTREE entier
+index MediaItems IX_MediaItems_StationId_Kind_CategoryId multiple 1 StationId BTREE entier
+index MediaItems IX_MediaItems_StationId_Kind_CategoryId multiple 2 Kind BTREE entier
+index MediaItems IX_MediaItems_StationId_Kind_CategoryId multiple 3 CategoryId BTREE entier
+index MediaItems IX_MediaItems_StationId_LastPlayedAt multiple 1 StationId BTREE entier
+index MediaItems IX_MediaItems_StationId_LastPlayedAt multiple 2 LastPlayedAt BTREE entier
+index MediaItems IX_MediaItems_StationId_Title multiple 1 StationId BTREE entier
+index MediaItems IX_MediaItems_StationId_Title multiple 2 Title BTREE entier
+index MediaItems PRIMARY unique 1 Id BTREE entier
+index MusicTemplateSlots IX_MusicTemplateSlots_MusicTemplateId_Position multiple 1 MusicTemplateId BTREE entier
+index MusicTemplateSlots IX_MusicTemplateSlots_MusicTemplateId_Position multiple 2 Position BTREE entier
+index MusicTemplateSlots PRIMARY unique 1 Id BTREE entier
+index MusicTemplates IX_MusicTemplates_StationId_Code unique 1 StationId BTREE entier
+index MusicTemplates IX_MusicTemplates_StationId_Code unique 2 Code BTREE entier
+index MusicTemplates PRIMARY unique 1 Id BTREE entier
+index NowPlayingSettings PRIMARY unique 1 StationId BTREE entier
+index PlaylistEntries IX_PlaylistEntries_StationId_Sequence multiple 1 StationId BTREE entier
+index PlaylistEntries IX_PlaylistEntries_StationId_Sequence multiple 2 Sequence BTREE entier
+index PlaylistEntries IX_PlaylistEntries_StationId_Status multiple 1 StationId BTREE entier
+index PlaylistEntries IX_PlaylistEntries_StationId_Status multiple 2 Status BTREE entier
+index PlaylistEntries PRIMARY unique 1 StationId BTREE entier
+index PlaylistEntries PRIMARY unique 2 Id BTREE entier
+index RotationRules PRIMARY unique 1 StationId BTREE entier
+index ScanRoots IX_ScanRoots_StationId multiple 1 StationId BTREE entier
+index ScanRoots PRIMARY unique 1 Id BTREE entier
+index ScanRuns IX_ScanRuns_StationId_StartedAt multiple 1 StationId BTREE entier
+index ScanRuns IX_ScanRuns_StationId_StartedAt multiple 2 StartedAt BTREE entier
+index ScanRuns PRIMARY unique 1 Id BTREE entier
+index ServerSettings PRIMARY unique 1 Key BTREE entier
+index Stations IX_Stations_Code unique 1 Code BTREE entier
+index Stations PRIMARY unique 1 Id BTREE entier
+index SyncVersions PRIMARY unique 1 StationId BTREE entier
+index SyncVersions PRIMARY unique 2 Domain BTREE entier
+index TriggerBindings IX_TriggerBindings_StationId_Kind multiple 1 StationId BTREE entier
+index TriggerBindings IX_TriggerBindings_StationId_Kind multiple 2 Kind BTREE entier
+index TriggerBindings PRIMARY unique 1 Id BTREE entier
+index UserPermissions IX_UserPermissions_UserId_Pattern_Station unique 1 UserId BTREE entier
+index UserPermissions IX_UserPermissions_UserId_Pattern_Station unique 2 Pattern BTREE entier
+index UserPermissions IX_UserPermissions_UserId_Pattern_Station unique 3 Station BTREE entier
+index UserPermissions PRIMARY unique 1 Id BTREE entier
+index UserRecoveryCodes IX_UserRecoveryCodes_UserId multiple 1 UserId BTREE entier
+index UserRecoveryCodes PRIMARY unique 1 Id BTREE entier
+index UserTotp PRIMARY unique 1 UserId BTREE entier
+index Users IX_Users_Username unique 1 Username BTREE entier
+index Users PRIMARY unique 1 Id BTREE entier
+index VirtualFolderItems IX_VirtualFolderItems_MediaItemId multiple 1 MediaItemId BTREE entier
+index VirtualFolderItems PRIMARY unique 1 VirtualFolderId BTREE entier
+index VirtualFolderItems PRIMARY unique 2 MediaItemId BTREE entier
+index VirtualFolders IX_VirtualFolders_ParentId multiple 1 ParentId BTREE entier
+index VirtualFolders IX_VirtualFolders_StationId_Path unique 1 StationId BTREE entier
+index VirtualFolders IX_VirtualFolders_StationId_Path unique 2 Path BTREE entier
+index VirtualFolders PRIMARY unique 1 Id BTREE entier
+index __EFMigrationsHistory PRIMARY unique 1 MigrationId BTREE entier
+cle AdCampaignSlots FK_AdCampaignSlots_AdCampaigns_AdCampaignId 1 AdCampaignId AdCampaigns Id UPDATE RESTRICT DELETE CASCADE
+cle AdCampaigns FK_AdCampaigns_MediaItems_MediaItemId 1 MediaItemId MediaItems Id UPDATE RESTRICT DELETE CASCADE
+cle ApiSessions FK_ApiSessions_Users_UserId 1 UserId Users Id UPDATE RESTRICT DELETE CASCADE
+cle Categories FK_Categories_Categories_ParentId 1 ParentId Categories Id UPDATE RESTRICT DELETE RESTRICT
+cle Categories FK_Categories_Stations_StationId 1 StationId Stations Id UPDATE RESTRICT DELETE CASCADE
+cle CategoryRules FK_CategoryRules_Categories_CategoryId 1 CategoryId Categories Id UPDATE RESTRICT DELETE CASCADE
+cle ClockSlotBranches FK_ClockSlotBranches_ClockSlots_ClockSlotId 1 ClockSlotId ClockSlots Id UPDATE RESTRICT DELETE CASCADE
+cle ClockSlots FK_ClockSlots_Clocks_ClockId 1 ClockId Clocks Id UPDATE RESTRICT DELETE CASCADE
+cle GridAssignments FK_GridAssignments_Clocks_ClockId 1 ClockId Clocks Id UPDATE RESTRICT DELETE CASCADE
+cle GridExceptions FK_GridExceptions_Clocks_ClockId 1 ClockId Clocks Id UPDATE RESTRICT DELETE CASCADE
+cle LogEntries FK_LogEntries_LogHours_LogHourId 1 LogHourId LogHours Id UPDATE RESTRICT DELETE CASCADE
+cle MediaItemCategories FK_MediaItemCategories_Categories_CategoryId 1 CategoryId Categories Id UPDATE RESTRICT DELETE CASCADE
+cle MediaItemCategories FK_MediaItemCategories_MediaItems_MediaItemId 1 MediaItemId MediaItems Id UPDATE RESTRICT DELETE CASCADE
+cle MediaItems FK_MediaItems_Categories_CategoryId 1 CategoryId Categories Id UPDATE RESTRICT DELETE SET NULL
+cle MediaItems FK_MediaItems_Stations_StationId 1 StationId Stations Id UPDATE RESTRICT DELETE CASCADE
+cle MusicTemplateSlots FK_MusicTemplateSlots_MusicTemplates_MusicTemplateId 1 MusicTemplateId MusicTemplates Id UPDATE RESTRICT DELETE CASCADE
+cle ScanRoots FK_ScanRoots_Stations_StationId 1 StationId Stations Id UPDATE RESTRICT DELETE CASCADE
+cle UserPermissions FK_UserPermissions_Users_UserId 1 UserId Users Id UPDATE RESTRICT DELETE CASCADE
+cle UserRecoveryCodes FK_UserRecoveryCodes_Users_UserId 1 UserId Users Id UPDATE RESTRICT DELETE CASCADE
+cle UserTotp FK_UserTotp_Users_UserId 1 UserId Users Id UPDATE RESTRICT DELETE CASCADE
+cle VirtualFolderItems FK_VirtualFolderItems_MediaItems_MediaItemId 1 MediaItemId MediaItems Id UPDATE RESTRICT DELETE CASCADE
+cle VirtualFolderItems FK_VirtualFolderItems_VirtualFolders_VirtualFolderId 1 VirtualFolderId VirtualFolders Id UPDATE RESTRICT DELETE CASCADE
+cle VirtualFolders FK_VirtualFolders_Stations_StationId 1 StationId Stations Id UPDATE RESTRICT DELETE CASCADE
+cle VirtualFolders FK_VirtualFolders_VirtualFolders_ParentId 1 ParentId VirtualFolders Id UPDATE RESTRICT DELETE RESTRICT
+migration 20260920215843_Initial 8.0.33
+migration 20260920222350_Playout 8.0.33
+migration 20260920230031_Waveform 8.0.33
+migration 20260920232429_Cartwall 8.0.33
+migration 20260921101743_Scheduling 8.0.33
+migration 20260921110158_Events 8.0.33
+migration 20260921112632_Encoders 8.0.33
+migration 20260921131146_Reporting 8.0.33
+migration 20260921134623_Api 8.0.33
+migration 20260921162550_CuesExtended 8.0.33
+migration 20260921171959_GridRotationLists 8.0.33
+migration 20260922154851_MusicSequences 8.0.33
+migration 20260922161923_AdCampaigns 8.0.33
+migration 20260922163257_RotationPenalties 8.0.33
+migration 20260922164900_WeekMask 8.0.33
+migration 20260922171819_HourAuditListeners 8.0.33
+migration 20260925093728_MetadataMount 8.0.33
+migration 20260927144023_PlaylistOrigin 8.0.33
+migration 20260929232109_HourScreens 8.0.33
+migration 20260930155307_ScreenSlots 8.0.33
+migration 20261001181113_VoiceOverlay 8.0.33
+migration 20261003180255_AirResume 8.0.33
+migration 20261003181631_EncoderSignalSource 8.0.33
+migration 20261031163638_Assistant 8.0.33
+migration 20261031192039_AssistantConversations 8.0.33
+migration 20261102125224_VoiceSlots 8.0.33
+migration 20261103154523_SyncVersions 8.0.33
+migration 20261105164816_AlertWebhooks 8.0.33
+migration 20261105174015_RelayFromMount 8.0.33
+migration 20261105203511_PlaylistEntryStationKey 8.0.33
+migration 20261106173052_AircheckArchive 8.0.33
+migration 20261106193753_UserTotp 8.0.33
+migration 20261106202458_Iam 8.0.33
+migration 20261107152753_ApiSessions 8.0.33
+migration 20261107185554_AsRunRightsSnapshot 8.0.33
+migration 20261111143313_LogHourFree 8.0.33
+migration 20261112140902_ClockSlotBranches 8.0.33
+migration 20261117175303_MediaItemCategories 8.0.33
+migration 20261117222902_LogHourLoadedVersion 8.0.33
+migration 20261201001754_MediaItemNoMarkers 8.0.33
+migration 20261201141225_TrendProposals 8.0.33
+migration 20261224204228_RemoveAssistant 8.0.33
