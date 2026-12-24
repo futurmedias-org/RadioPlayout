@@ -13,7 +13,7 @@ while IFS= read -r f; do
   case "$f" in
     # Le client de l'API est aussi celui des tests du serveur.
     src/Client/Radio.Client.Core/*) poste=true; serveur=true ;;
-    *.md|docs/*|LICENSE|.editorconfig|.gitattributes|.gitignore|.gitleaks.toml) ;;
+    rust/*|*.md|docs/*|LICENSE|.editorconfig|.gitattributes|.gitignore|.gitleaks.toml) ;;
     .github/workflows/ci.yml|.github/actions/*) poste=true; serveur=true ;;
     .github/*) ;;
     src/Client/*|tests/Radio.Client.*|native/*|tools/package-*|tools/pack-installer.sh|tools/ffmpeg/*|tools/macos-*) poste=true ;;

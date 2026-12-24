@@ -1,0 +1,30 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.6.0"
+edition = "2024"
+license = "AGPL-3.0-or-later"
+repository = "https://github.com/futurmedias-org/RadioPlayout"
+publish = false
+
+[workspace.dependencies]
+radio-contracts = { path = "crates/radio-contracts" }
+radio-audio = { path = "crates/radio-audio" }
+radio-automation = { path = "crates/radio-automation" }
+radio-ui = { path = "crates/radio-ui" }
+
+[workspace.lints.rust]
+unused_must_use = "deny"
+
+[workspace.lints.clippy]
+undocumented_unsafe_blocks = "warn"
+
+# Le mixage tourne en temps reel, y compris pendant les tests.
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
