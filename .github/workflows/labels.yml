@@ -1,19 +1,41 @@
-# Etiquettes posees d'apres les fichiers touches (.github/labeler.yml). pull_request_target : le code de la pull request n'est ni lu ni execute.
+# Etiquettes posees d'apres les fichiers touches (.github/labeler.yml). GitHub bloque pull_request_target sur les depots publics et une pull request
+# venue d'un fork n'a qu'un jeton en lecture : les etiquettes sont posees toutes les heures, puis a la fusion (les notes de version en dependent).
 name: Étiquettes
 
 on:
-  pull_request_target:
+  schedule:
+    - cron: "17 * * * *"
+  push:
+    branches: [main]
+  workflow_dispatch:
 
 permissions: {}
 
+concurrency:
+  group: etiquettes
+
 jobs:
   etiquettes:
+    name: Étiquettes
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
       contents: read
       pull-requests: write
     steps:
+      - name: Pull requests concernées
+        id: pulls
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            numbers=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" --jq '.[].number')
+          else
+            numbers=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=open&per_page=100" --jq '.[].number')
+          fi
+          { echo 'numbers<<FIN'; echo "$numbers"; echo FIN; } >> "$GITHUB_OUTPUT"
       - uses: actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13 # v7.0.0
+        if: steps.pulls.outputs.numbers != ''
         with:
+          pr-number: ${{ steps.pulls.outputs.numbers }}
           sync-labels: true

@@ -34,5 +34,5 @@ updates:
     directory: /deploy/docker
     schedule: { interval: weekly, day: monday }
     ignore:
-      - dependency-name: "mcr.microsoft.com/dotnet/*"
+      - dependency-name: "dotnet/*"
         update-types: ["version-update:semver-major"]

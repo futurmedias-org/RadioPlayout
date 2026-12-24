@@ -41,7 +41,7 @@ HTTP clair sur 8080 ; mots de passe, jetons et paquets passaient en clair sur le
   (`ClientConfig.TrustedServers` : hôte, port, empreinte, date du premier contact ; validées, aller-retour JSON).
 - **Bascule automatique http → https** (`ConnectViewModel.OpenAsync`) : adresse enregistrée en `http://` → le poste lit `/api/health` ; si `tls.port` est là,
   il retente en `https://hôte:port` en **exigeant que l'empreinte présentée soit celle annoncée** (`ServerCertificatePolicy.Expect`, sinon refus écrit),
-  enregistre la nouvelle adresse dans `ClientConfig.ServerUrl` (le flux de mise à jour dérivé la suit) et écrit « Connexion chiffrée activée (https://…:8443) » ;
+  enregistre la nouvelle adresse dans `ClientConfig.ServerUrl` (le flux de mise à jour dérivé la suit) et écrit « Connexion chiffrée activée (`https://<serveur>:8443`) » ;
   port https injoignable → reste en http et affiche « Connexion NON chiffrée : le serveur annonce TLS sur le port 8443 mais il est injoignable (pare-feu ?) ».
   Serveur ancien (pas de bloc `tls`) ou injoignable : rien ne change, la suite dit l'erreur réelle.
 - **Écrit à l'écran** (règle « jamais une couleur seule ») : écran de connexion, badge **« Chiffré » / « Non chiffré »** sous l'adresse avec le détail (date du
