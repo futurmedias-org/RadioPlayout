@@ -1,8 +1,9 @@
 #!/bin/sh
-# Répartition stable des tests d'un projet sur N parts, pour les jobs répartis en N parts de la CI (.github/workflows/ci.yml).
+# Répartition stable des tests d'un projet sur N parts, pour les tests du poste dans la CI (tools/ci-run-tests.sh).
 #
 #   sh tools/ci-test-parts.sh list      <projet.csproj>                     noms des tests (--list-tests, projet construit en Release)
 #   sh tools/ci-test-parts.sh filter    <liste> <index> <total> [durées]    filtre VSTest de la part <index> (1 à <total>)
+#   sh tools/ci-test-parts.sh part      <liste> <index> <total> [durées]    noms des tests de la part <index>
 #   sh tools/ci-test-parts.sh check     <liste> <total> [durées]            contrôle a priori : chaque test tombe dans une seule part
 #   sh tools/ci-test-parts.sh verify    <liste> <exclus> <trx>...           contrôle a posteriori : chaque test a tourné une seule fois
 #   sh tools/ci-test-parts.sh durations <trx>...                            durées par classe (ms), pour le fichier [durées]
@@ -16,11 +17,11 @@
 #
 # Le filtre retient « FullyQualifiedName~<espace de noms>.<classe>. » : le point final évite qu'une classe en attrape une autre dont le nom la
 # prolonge ; « check » applique cette même règle de sous-chaîne à chaque test et refuse un test pris par zéro ou plusieurs parts. « verify »
-# compare les résultats .trx de toutes les parts à la liste (moins les tests de <exclus>, un filtre « FullyQualifiedName~a|… » comme
+# compare les résultats .trx d'une ou plusieurs parts à la liste de leurs tests (moins les tests de <exclus>, un filtre « FullyQualifiedName~a|… » comme
 # LOAD_SENSITIVE, lancés ailleurs) : ni manque, ni doublon, ni intrus.
 set -eu
 
-usage() { sed -n '4,9p' "$0" >&2; exit 2; }
+usage() { sed -n '4,10p' "$0" >&2; exit 2; }
 
 # Résultats d'un ou plusieurs .trx : lignes « <nom du test><tab><durée hh:mm:ss.fffffff> », entités XML décodées.
 results() {
@@ -62,6 +63,16 @@ case "$cmd" in
       $1 == part { f = f (f == "" ? "" : "|") "FullyQualifiedName~" $2 "." }
       END { if (f == "") { print "part " part " vide" > "/dev/stderr"; exit 1 } print "(" f ")" }
     '
+    ;;
+  part)
+    [ $# -eq 3 ] || [ $# -eq 4 ] || usage
+    classes="$(mktemp)"
+    assign "$1" "$3" "${4:-}" > "$classes"
+    awk -v part="$2" '
+      FILENAME == ARGV[1] { if ($1 == part) mine[$2] = 1; next }
+      { cls = $0; sub(/\(.*/, "", cls); sub(/\.[^.]*$/, "", cls); if (cls in mine) print }
+    ' "$classes" "$1"
+    rm -f "$classes"
     ;;
   check)
     [ $# -eq 2 ] || [ $# -eq 3 ] || usage

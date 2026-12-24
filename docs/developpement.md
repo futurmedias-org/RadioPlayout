@@ -109,10 +109,19 @@ dotnet test tests/<le projet touché> -c Release
 helm lint --strict deploy/helm/radio-server     # si le chart a changé
 ```
 
-La CI (`.github/workflows/ci.yml`) refait tout cela, sur Linux, Windows et macOS pour la construction, et lance toutes les suites avec une vraie MariaDB. Une seule
-vérification est exigée pour fusionner, « CI », qui attend toutes les autres.
+La CI (`.github/workflows/ci.yml`) refait tout cela avec une vraie MariaDB, et ne lance que ce que le changement concerne (`tools/ci-scope.sh`) :
 
-Les tests du poste sont répartis en trois parts. Quand l'une devient nettement plus longue que les autres, refaire les durées à partir des fichiers `.trx` du passage :
+| Changement | Ce qui tourne |
+|---|---|
+| Documentation | liens, secrets, scripts, chart |
+| Poste | en plus : construction Linux et Windows, tests du poste |
+| Serveur, déploiement | en plus : construction Linux, tests du moteur et du serveur, image Docker démarrée avec Compose |
+| Code partagé, solution, CI | tout |
+
+Une seule vérification est exigée pour fusionner, « CI », qui attend toutes les autres. macOS est vérifié après la fusion (`macos.yml`), car GitHub manque souvent de
+machines macOS ; pour un changement de l'audio natif ou des paquets macOS, un mainteneur le lance à la main sur la branche.
+
+Les tests du poste sont répartis en quatre parts, deux par job. Quand l'une devient nettement plus longue que les autres, refaire les durées à partir des fichiers `.trx` du passage (artefacts `tests-poste-*`) :
 
 ```bash
 sh tools/ci-test-parts.sh durations *.trx > tests/Radio.Client.Desktop.Tests/ci-durees.txt

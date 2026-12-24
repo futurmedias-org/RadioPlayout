@@ -2,58 +2,41 @@
 # Un job de tests de la CI (.github/workflows/ci.yml) : construit un projet de tests en Release, le lance, relance une fois en cas d'échec.
 #
 #   sh tools/ci-run-tests.sh [options] <projet.csproj>
-#     --build <sln|csproj>   ce qui est construit (défaut : le projet de tests)
-#     --sans-charge          écarte les tests de LOAD_SENSITIVE (filtre NOT_LOAD_SENSITIVE)
-#     --charge-ensuite       puis lance les tests de LOAD_SENSITIVE, seuls, avec leur propre relance
+#     --deja-construit   ne construit pas : le projet l'est déjà en Release
+#     --sans-charge      écarte les tests de LOAD_SENSITIVE
+#     --charge-ensuite   écarte les tests de LOAD_SENSITIVE, puis les lance seuls, avec leur propre relance
+#     --parts <i,j>/<n>  répartit les tests en <n> parts (tools/ci-test-parts.sh) et lance ensemble les parts <i> et <j>
 #
-# Réparti en N parts (CI_NODE_TOTAL > 1, posé avec CI_NODE_INDEX par la matrice du workflow), le job ne lance que sa part CI_NODE_INDEX des tests (tools/ci-test-parts.sh) après avoir
-# contrôlé que la répartition prend chaque test exactement une fois ; la liste et le .trx de la part vont dans ci-results/ pour le job de
-# contrôle (verify). Les parts équilibrent les durées par classe de <dossier du projet>/ci-durees.txt s'il existe (à régénérer avec
-# « ci-test-parts.sh durations » sur les .trx d'un run quand les parts se déséquilibrent).
-# Variables : LOAD_SENSITIVE, NOT_LOAD_SENSITIVE (.github/workflows/ci.yml), BUILD_FLAGS (ex. -warnaserror).
+# Les parts servent aux tests du poste : un processus n'a qu'un fil d'interface et n'occupe que deux cœurs environ, un runner en a quatre. Le
+# script contrôle avant que la répartition prend chaque test exactement une fois, et après que chaque test de ses parts a tourné. La
+# répartition ne dépend que du code : ces contrôles, faits dans chaque job, couvrent toute la suite. Les parts équilibrent les durées par classe de
+# <dossier du projet>/ci-durees.txt s'il existe ; pour le régénérer : « ci-test-parts.sh durations » sur les .trx d'un passage (ci-results/).
+# Variables : LOAD_SENSITIVE (.github/workflows/ci.yml), un filtre « FullyQualifiedName~a|FullyQualifiedName~b » ; BUILD_FLAGS (ex. -warnaserror).
 set -eu
 
-build=""; sans_charge=0; charge_ensuite=0
+construire=1; sans_charge=0; charge_ensuite=0; parts=""
 while [ $# -gt 1 ]; do
   case "$1" in
-    --build) build="$2"; shift 2 ;;
+    --deja-construit) construire=0; shift ;;
     --sans-charge) sans_charge=1; shift ;;
-    --charge-ensuite) charge_ensuite=1; shift ;;
+    --charge-ensuite) sans_charge=1; charge_ensuite=1; shift ;;
+    --parts) parts="$2"; shift 2 ;;
     *) echo "option inconnue : $1" >&2; exit 2 ;;
   esac
 done
 [ $# -eq 1 ] || { sed -n '4,8p' "$0" >&2; exit 2; }
-proj="$1"; name="$(basename "$proj" .csproj)"; build="${build:-$proj}"
-index="${CI_NODE_INDEX:-1}"; total="${CI_NODE_TOTAL:-1}"
+proj="$1"; name="$(basename "$proj" .csproj)"
 here="$(cd "$(dirname "$0")" && pwd)"
-if [ "$total" -gt 1 ] && [ "$charge_ensuite" -eq 1 ]; then
-  echo "--charge-ensuite et parallel : les tests sensibles à la charge tourneraient dans chaque part" >&2; exit 2
+
+if [ "$construire" -eq 1 ]; then
+  # shellcheck disable=SC2086
+  dotnet build "$proj" -c Release ${BUILD_FLAGS:-} --verbosity quiet
 fi
 
-git log -1 --format='%h %s'
-dotnet --version
-dotnet restore "$build" --verbosity quiet
-# shellcheck disable=SC2086
-dotnet build "$build" -c Release --no-restore ${BUILD_FLAGS:-} --verbosity quiet
-
 filter=""
-if [ "$sans_charge" -eq 1 ]; then filter="$NOT_LOAD_SENSITIVE"; fi
-logger=""
-if [ "$total" -gt 1 ]; then
-  mkdir -p ci-results
-  list="ci-results/$name-$index.tests"
-  sh "$here/ci-test-parts.sh" list "$proj" > "$list"
-  [ -s "$list" ] || { echo "aucun test listé dans $proj" >&2; exit 1; }
-  # Durées par classe mesurées (facultatif) : parts de durées voisines.
-  durees="$(dirname "$proj")/ci-durees.txt"
-  [ -f "$durees" ] || durees=""
-  sh "$here/ci-test-parts.sh" check "$list" "$total" $durees
-  part="$(sh "$here/ci-test-parts.sh" filter "$list" "$index" "$total" $durees)"
-  filter="$part${filter:+&$filter}"
-  logger="trx;LogFileName=$PWD/ci-results/$name-$index.trx"
-  echo "== $name, part $index/$total"
-else
-  echo "== $name"
+if [ "$sans_charge" -eq 1 ]; then
+  # Le contraire de LOAD_SENSITIVE : « A~x|A~y » devient « A!~x&A!~y ».
+  filter="$(printf '%s' "$LOAD_SENSITIVE" | sed -e 's/~/!~/g' -e 's/|/\&/g')"
 fi
 
 # Un échec est relancé une fois : des tests temps réel échouent sous charge. L'échec reste visible dans le journal ; seul un échec à la
@@ -62,8 +45,38 @@ run() {
   set -- dotnet test "$proj" -c Release --no-build --logger "console;verbosity=minimal" "$@"
   "$@" || { echo "Relance de $name"; "$@"; }
 }
-if [ -n "$logger" ]; then set -- --logger "$logger"; else set --; fi
-if [ -n "$filter" ]; then run --filter "$filter" "$@"; else run "$@"; fi
+
+if [ -n "$parts" ]; then
+  total="${parts#*/}"; miennes="$(printf '%s' "${parts%/*}" | tr ',' ' ')"
+  out="$PWD/ci-results"; rm -rf "$out"; mkdir -p "$out"
+  list="$out/$name.tests"
+  sh "$here/ci-test-parts.sh" list "$proj" > "$list"
+  [ -s "$list" ] || { echo "aucun test listé dans $proj" >&2; exit 1; }
+  durees="$(dirname "$proj")/ci-durees.txt"
+  [ -f "$durees" ] || durees=""
+  # shellcheck disable=SC2086
+  sh "$here/ci-test-parts.sh" check "$list" "$total" $durees
+  pids=""
+  for i in $miennes; do
+    # shellcheck disable=SC2086
+    part="$(sh "$here/ci-test-parts.sh" filter "$list" "$i" "$total" $durees)"
+    # shellcheck disable=SC2086
+    sh "$here/ci-test-parts.sh" part "$list" "$i" "$total" $durees >> "$out/attendus"
+    run --filter "$part${filter:+&$filter}" --logger "trx;LogFileName=$out/$name-$i.trx" > "$out/part-$i.log" 2>&1 &
+    pids="$pids $i:$!"
+  done
+  status=0
+  for p in $pids; do
+    wait "${p#*:}" || status=1
+    echo "== $name, part ${p%:*}/$total"; cat "$out/part-${p%:*}.log"
+  done
+  [ "$status" -eq 0 ] || exit 1
+  exclus=""; [ "$sans_charge" -eq 0 ] || exclus="$LOAD_SENSITIVE"
+  sh "$here/ci-test-parts.sh" verify "$out/attendus" "$exclus" "$out/$name"-*.trx
+else
+  echo "== $name"
+  if [ -n "$filter" ]; then run --filter "$filter"; else run; fi
+fi
 
 # Tests sensibles à la charge, seuls, une relance.
 if [ "$charge_ensuite" -eq 1 ]; then

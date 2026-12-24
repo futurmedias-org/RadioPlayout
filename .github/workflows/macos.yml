@@ -1,0 +1,36 @@
+# Le poste sous macOS, apres coup sur main : GitHub manque souvent de runners macOS, une pull request ne doit pas les attendre. Un mainteneur
+# le lance a la main sur une branche qui touche a l'audio natif ou aux paquets macOS.
+name: macOS
+
+on:
+  push:
+    branches: [main]
+    paths: ["src/Client/**", "src/Shared/**", "native/**", "tests/Radio.Client*/**", "Directory.Build.props", "global.json", ".github/workflows/macos.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: macos-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+  NUGET_XMLDOC_MODE: skip
+
+jobs:
+  poste:
+    name: Poste (macOS)
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: dotnet build RadioPlayout.sln -c Release -warnaserror
+      - run: dotnet test tests/Radio.Client.NativeAudio.Tests -c Release --no-build
+      - run: dotnet test tests/Radio.Client.Tests -c Release --no-build
+      - uses: ./.github/actions/save-nuget

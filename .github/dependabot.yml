@@ -1,32 +1,20 @@
+# Une pull request groupee par famille et par semaine. Les versions majeures se decident a la main : elles suivent souvent un .NET plus recent
+# que le notre (.NET 8). Les correctifs de securite arrivent quand meme, majeurs compris.
 version: 2
 updates:
   - package-ecosystem: nuget
     directory: /
     schedule: { interval: weekly, day: monday }
-    open-pull-requests-limit: 5
     groups:
-      avalonia: { patterns: ["Avalonia*"] }
-      ef-core: { patterns: ["Microsoft.EntityFrameworkCore*", "Pomelo.*", "MySqlConnector", "dotnet-ef"] }
-      microsoft-extensions: { patterns: ["Microsoft.Extensions.*", "System.*"] }
-      serilog: { patterns: ["Serilog*"] }
-      tests: { patterns: ["xunit*", "Xunit*", "FluentAssertions", "Microsoft.NET.Test.Sdk", "Testcontainers*"] }
+      nuget: { patterns: ["*"] }
     ignore:
-      # .NET 8 : les paquets de la plateforme restent en 8.x jusqu'au changement de version de .NET.
-      - dependency-name: "Microsoft.EntityFrameworkCore*"
+      - dependency-name: "*"
         update-types: ["version-update:semver-major"]
-      - dependency-name: "Microsoft.Extensions.*"
-        update-types: ["version-update:semver-major"]
-      - dependency-name: "System.*"
-        update-types: ["version-update:semver-major"]
-      - dependency-name: "Pomelo.*"
-        update-types: ["version-update:semver-major"]
-      - dependency-name: "dotnet-ef"
-        update-types: ["version-update:semver-major"]
-      # FluentAssertions 8 n'est plus sous licence libre.
-      - dependency-name: "FluentAssertions"
-        update-types: ["version-update:semver-major"]
+      # AWSSDK 4.1 demande System.IO.Hashing 11, sans .NET 8.
+      - dependency-name: "AWSSDK.S3"
+        versions: [">=4.1.0"]
   - package-ecosystem: github-actions
-    directories: ["/", "/.github/actions/setup"]
+    directories: ["/", "/.github/actions/*"]
     schedule: { interval: weekly, day: monday }
     groups:
       actions: { patterns: ["*"] }

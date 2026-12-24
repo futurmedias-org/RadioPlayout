@@ -1,10 +1,10 @@
 # Etiquettes posees d'apres les fichiers touches (.github/labeler.yml). GitHub bloque pull_request_target sur les depots publics et une pull request
-# venue d'un fork n'a qu'un jeton en lecture : les etiquettes sont posees toutes les heures, puis a la fusion (les notes de version en dependent).
+# venue d'un fork n'a qu'un jeton en lecture : les etiquettes sont posees toutes les six heures, puis a la fusion (les notes de version en dependent).
 name: Étiquettes
 
 on:
   schedule:
-    - cron: "17 * * * *"
+    - cron: "17 */6 * * *"
   push:
     branches: [main]
   workflow_dispatch:

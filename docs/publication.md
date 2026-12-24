@@ -13,7 +13,7 @@ Pour les mainteneurs. Le serveur, le poste, l'image et le chart portent le même
 1. Dans une pull request, mettre `X.Y.Z` dans `Directory.Build.props` et dans `deploy/helm/radio-server/Chart.yaml`, et dater la section du
    [journal des versions](../CHANGELOG.md).
 2. Facultatif : lancer le workflow **Publication** à la main sur la branche. Il construit tout sans rien publier.
-3. Une fois la pull request fusionnée et la CI de `main` verte, poser le tag :
+3. Une fois la pull request fusionnée, la CI et le workflow **macOS** de `main` verts, poser le tag :
 
    ```bash
    git switch main && git pull
@@ -21,7 +21,7 @@ Pour les mainteneurs. Le serveur, le poste, l'image et le chart portent le même
    git push origin vX.Y.Z
    ```
 
-Le workflow refuse un tag qui n'est pas sur `main`. Il produit :
+Le workflow refuse un tag qui n'est pas sur `main`. S'il échoue faute de machine macOS (« job not acquired »), relancer les jobs en échec. Il produit :
 
 | Quoi | Où |
 |---|---|

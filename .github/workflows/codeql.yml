@@ -2,10 +2,16 @@ name: CodeQL
 
 on:
   pull_request:
+    paths: &sources ["**.cs", "**.cshtml", "**.js", "**.csproj", ".github/workflows/**", ".github/actions/**"]
   push:
     branches: [main]
+    paths: *sources
   schedule:
     - cron: "23 4 * * 1"
+
+concurrency:
+  group: codeql-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read

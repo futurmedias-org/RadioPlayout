@@ -1,5 +1,9 @@
 # Verification de chaque pull request et de chaque push sur main. Rien n'est publie ici : voir release.yml.
 # Le seul controle a exiger dans les regles de la branche est « CI » (dernier job) : il attend tous les autres.
+#
+# Peu de jobs, bien remplis : l'attente d'un runner coute plus que le travail. Le premier job dit ce que le changement concerne
+# (tools/ci-scope.sh) : la documentation seule ne construit rien, un changement du poste ne relance pas le serveur, et inversement.
+# macOS est a part (macos.yml) : ces runners manquent souvent, une pull request ne doit pas les attendre.
 name: CI
 
 on:
@@ -10,8 +14,8 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
-  # Un nouveau commit sur une pull request remplace le passage en cours ; sur main, chaque commit garde son resultat.
+  group: ci-${{ github.ref }}
+  # Un nouveau commit sur une pull request remplace le passage en cours. Sur main, le passage en cours va au bout ; seul le dernier attend.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
@@ -20,64 +24,158 @@ permissions:
 env:
   DOTNET_NOLOGO: "true"
   DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+  NUGET_XMLDOC_MODE: skip
   BUILD_FLAGS: "-warnaserror"
   # Tests chronometres, qui passent seuls mais echouent par moments sous la charge de toute la suite : lances a part, une relance permise
-  # (tools/ci-run-tests.sh). Les deux listes disent la meme chose, l'une retient, l'autre ecarte.
+  # (tools/ci-run-tests.sh).
   LOAD_SENSITIVE: "FullyQualifiedName~AircheckApiTests|FullyQualifiedName~CartwallEngineTests|FullyQualifiedName~RestartResumeServerTests|FullyQualifiedName~TokenRenewalEndToEndTests|FullyQualifiedName~Generating_24_hours|FullyQualifiedName~Render_path_allocates_zero_bytes_including_a_crossfade|FullyQualifiedName~Metadata_is_sent_immediately_or_after_the_configured_delay|FullyQualifiedName~Missing_file_is_skipped_with_an_incident|FullyQualifiedName~Auto_chains_the_playlist_at_segue_points"
-  NOT_LOAD_SENSITIVE: "FullyQualifiedName!~AircheckApiTests&FullyQualifiedName!~CartwallEngineTests&FullyQualifiedName!~RestartResumeServerTests&FullyQualifiedName!~TokenRenewalEndToEndTests&FullyQualifiedName!~Generating_24_hours&FullyQualifiedName!~Render_path_allocates_zero_bytes_including_a_crossfade&FullyQualifiedName!~Metadata_is_sent_immediately_or_after_the_configured_delay&FullyQualifiedName!~Missing_file_is_skipped_with_an_incident&FullyQualifiedName!~Auto_chains_the_playlist_at_segue_points"
 
 jobs:
-  format:
-    name: Mise en forme
+  verifications:
+    name: Vérifications rapides
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 10
+    outputs:
+      poste: ${{ steps.portee.outputs.poste }}
+      serveur: ${{ steps.portee.outputs.serveur }}
+    env:
+      ACTIONLINT_VERSION: 1.7.12
+      GITLEAKS_VERSION: 8.30.1
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0
           persist-credentials: false
-      - uses: ./.github/actions/setup
-      - run: dotnet restore RadioPlayout.sln
-      - name: dotnet format (corriger avec « dotnet format whitespace RadioPlayout.sln »)
-        run: dotnet format whitespace RadioPlayout.sln --no-restore --verify-no-changes
+      - name: Portée du changement
+        id: portee
+        env:
+          AVANT: ${{ github.event.before }}
+        run: |
+          case "$GITHUB_EVENT_NAME" in
+            # Le commit de fusion de la pull request : son premier parent est la branche visee.
+            pull_request) base=HEAD^1 ;;
+            push) base="$AVANT" ;;
+            *) base="" ;;
+          esac
+          if [ -n "$base" ] && git cat-file -e "$base^{commit}" 2> /dev/null; then
+            git diff --name-only --no-renames "$base" HEAD > "$RUNNER_TEMP/fichiers"
+            sh tools/ci-scope.sh < "$RUNNER_TEMP/fichiers" | tee -a "$GITHUB_OUTPUT"
+          else
+            printf 'poste=true\nserveur=true\n' | tee -a "$GITHUB_OUTPUT"
+          fi
+      # Chaque controle tourne meme si le precedent echoue : une seule passe montre tout ce qu'il faut corriger.
+      - name: Outils
+        if: ${{ !cancelled() }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/outils" && cd "$RUNNER_TEMP/outils"
+          installer() { # <depot> <version> <archive> <sommes> <binaire>
+            curl -fsSLO --retry 3 "https://github.com/$1/releases/download/v$2/$3"
+            curl -fsSL --retry 3 "https://github.com/$1/releases/download/v$2/$4" | grep " $3\$" | sha256sum -c -
+            tar -xzf "$3" "$5"
+          }
+          installer rhysd/actionlint "$ACTIONLINT_VERSION" "actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz" "actionlint_${ACTIONLINT_VERSION}_checksums.txt" actionlint
+          installer gitleaks/gitleaks "$GITLEAKS_VERSION" "gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" "gitleaks_${GITLEAKS_VERSION}_checksums.txt" gitleaks
+          echo "$PWD" >> "$GITHUB_PATH"
+      - name: Recherche de secrets
+        if: ${{ !cancelled() }}
+        run: gitleaks git --no-banner --redact --verbose .
+      - name: Scripts
+        if: ${{ !cancelled() }}
+        run: git ls-files '*.sh' | xargs shellcheck -S warning
+      - name: Workflows
+        if: ${{ !cancelled() }}
+        run: actionlint -color
+      # Liens internes seulement : un site exterieur en panne ne bloque pas une contribution.
+      - name: Liens de la documentation
+        if: ${{ !cancelled() }}
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: --offline --include-fragments --no-progress './**/*.md'
+      - name: Chart Helm, avec chaque jeu de valeurs d'exemple
+        if: ${{ !cancelled() }}
+        run: |
+          chart=deploy/helm/radio-server
+          helm lint --strict "$chart"
+          helm template radio-server "$chart" > /dev/null
+          for values in "$chart"/ci/*-values.yaml; do
+            echo "== $values"
+            helm lint --strict "$chart" -f "$values"
+            helm template radio-server "$chart" -n radio -f "$values" > /dev/null
+          done
+      - name: Docker Compose
+        if: ${{ !cancelled() }}
+        run: |
+          docker compose -f deploy/docker/docker-compose.yml --env-file deploy/docker/.env.example config -q
+          docker compose -f deploy/docker/docker-compose.yml --env-file deploy/docker/.env.example --profile icecast config -q
+      - name: Dépendances ajoutées
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: high
 
-  construction:
-    name: Construction (${{ matrix.nom }})
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { nom: Linux, os: ubuntu-24.04 }
-          - { nom: Windows, os: windows-2025 }
-          - { nom: macOS, os: macos-15 }
+  linux:
+    name: Construction (Linux)
+    needs: [verifications]
+    if: ${{ !cancelled() && (needs.verifications.outputs.poste == 'true' || needs.verifications.outputs.serveur == 'true') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
+        with:
+          ffmpeg: "true"
       - name: Construction, un avertissement est une erreur
         run: dotnet build RadioPlayout.sln -c Release -warnaserror
-      # Les suites completes tournent sous Linux ; ici, celles qui touchent a ce que chaque systeme a de propre.
-      - name: Audio natif du systeme
-        run: dotnet test tests/Radio.Client.NativeAudio.Tests -c Release --no-build
-      - name: ViewModels du poste
-        run: dotnet test tests/Radio.Client.Tests -c Release --no-build
+      - name: Mise en forme (corriger avec « dotnet format whitespace RadioPlayout.sln »)
+        if: ${{ !cancelled() }}
+        run: dotnet format whitespace RadioPlayout.sln --no-restore --verify-no-changes
+      - name: Tests courts
+        run: |
+          for projet in Radio.Client.NativeAudio.Tests Radio.Client.Tests Radio.Integration.Tests; do
+            sh tools/ci-run-tests.sh --deja-construit "tests/$projet/$projet.csproj"
+          done
+      - uses: ./.github/actions/save-nuget
 
-  tests:
-    name: Tests (${{ matrix.nom }})
+  # Ce que Windows a de propre : la construction, la sortie audio native et les ViewModels du poste.
+  windows:
+    name: Construction (Windows)
+    needs: [verifications]
+    if: ${{ !cancelled() && needs.verifications.outputs.poste == 'true' }}
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: dotnet build RadioPlayout.sln -c Release -warnaserror
+      - run: dotnet test tests/Radio.Client.NativeAudio.Tests -c Release --no-build
+      - run: dotnet test tests/Radio.Client.Tests -c Release --no-build
+      - uses: ./.github/actions/save-nuget
+
+  moteur:
+    name: Tests (moteur)
+    needs: [verifications]
+    if: ${{ !cancelled() && needs.verifications.outputs.serveur == 'true' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - nom: moteur
-            args: --sans-charge --charge-ensuite tests/Radio.Tests/Radio.Tests.csproj
-          - nom: serveur
-            args: --sans-charge --charge-ensuite tests/Radio.Server.Tests/Radio.Server.Tests.csproj
-          - nom: integration
-            args: --sans-charge tests/Radio.Integration.Tests/Radio.Integration.Tests.csproj
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          ffmpeg: "true"
+      - run: sh tools/ci-run-tests.sh --charge-ensuite tests/Radio.Tests/Radio.Tests.csproj
+
+  serveur:
+    name: Tests (serveur)
+    needs: [verifications]
+    if: ${{ !cancelled() && needs.verifications.outputs.serveur == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
     services:
       mariadb:
         image: mariadb:10.11
@@ -98,20 +196,21 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           ffmpeg: "true"
-      - run: sh tools/ci-run-tests.sh ${{ matrix.args }}
+      - run: sh tools/ci-run-tests.sh --charge-ensuite tests/Radio.Server.Tests/Radio.Server.Tests.csproj
 
-  # Le poste sans affichage (Avalonia headless) : un seul fil d'interface par processus, donc reparti en parts de classes entieres.
-  tests-poste:
-    name: Tests (poste ${{ matrix.part }}/3)
+  # Le poste sans affichage (Avalonia headless) : un seul fil d'interface par processus, donc quatre parts de classes entieres, deux par job.
+  poste:
+    name: Tests (poste ${{ matrix.job }}/2)
+    needs: [verifications]
+    if: ${{ !cancelled() && needs.verifications.outputs.poste == 'true' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3]
-    env:
-      CI_NODE_INDEX: ${{ matrix.part }}
-      CI_NODE_TOTAL: 3
+        include:
+          - { job: 1, parts: "1,2/4" }
+          - { job: 2, parts: "3,4/4" }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -119,62 +218,21 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           ffmpeg: "true"
-      - run: sh tools/ci-run-tests.sh --sans-charge tests/Radio.Client.Desktop.Tests/Radio.Client.Desktop.Tests.csproj
+      - run: sh tools/ci-run-tests.sh --sans-charge --parts ${{ matrix.parts }} tests/Radio.Client.Desktop.Tests/Radio.Client.Desktop.Tests.csproj
+      # Pour comprendre un echec, et pour regenerer ci-durees.txt.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
+        if: ${{ !cancelled() }}
         with:
-          name: tests-poste-${{ matrix.part }}
+          name: tests-poste-${{ matrix.job }}
           path: ci-results/
           retention-days: 7
 
-  # Chaque test du poste a tourne une fois et une seule, toutes parts reunies.
-  tests-poste-controle:
-    name: Tests (poste, contrôle des parts)
-    needs: [tests-poste]
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          pattern: tests-poste-*
-          path: ci-results
-          merge-multiple: true
-      - run: |
-          set -- ci-results/Radio.Client.Desktop.Tests-*.tests
-          for l in "$@"; do cmp "$1" "$l"; done
-          sh tools/ci-test-parts.sh verify "$1" "$LOAD_SENSITIVE" ci-results/Radio.Client.Desktop.Tests-*.trx
-
-  deploiement:
-    name: Déploiement (chart, Compose)
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Chart Helm, avec chaque jeu de valeurs d'exemple
-        run: |
-          helm version --short
-          chart=deploy/helm/radio-server
-          helm lint --strict "$chart"
-          helm template radio-server "$chart" > /dev/null
-          for values in "$chart"/ci/*-values.yaml; do
-            echo "== $values"
-            helm lint --strict "$chart" -f "$values"
-            helm template radio-server "$chart" -n radio -f "$values" > /dev/null
-          done
-      - name: Docker Compose
-        run: |
-          docker compose -f deploy/docker/docker-compose.yml --env-file deploy/docker/.env.example config -q
-          docker compose -f deploy/docker/docker-compose.yml --env-file deploy/docker/.env.example --profile icecast config -q
-
   image:
     name: Image du serveur
+    needs: [verifications]
+    if: ${{ !cancelled() && needs.verifications.outputs.serveur == 'true' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -187,7 +245,8 @@ jobs:
           load: true
           tags: radio-server:ci
           cache-from: type=gha
-          cache-to: type=gha,mode=max
+          # Le cache n'est ecrit que par main : dix Go pour tout le depot, et une pull request ne partage pas le sien.
+          cache-to: ${{ github.ref == 'refs/heads/main' && 'type=gha,mode=max' || '' }}
       # Le chemin d'un nouvel utilisateur : base, schema, station, antenne, sonde de sante.
       - name: Démarrage complet avec Docker Compose
         working-directory: deploy/docker
@@ -201,81 +260,10 @@ jobs:
           docker compose exec -T radio-server radio-server station list
           docker compose down -v
 
-  scripts:
-    name: Scripts et workflows
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    env:
-      ACTIONLINT_VERSION: 1.7.12
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: shellcheck
-        run: git ls-files '*.sh' | xargs shellcheck -S warning
-      - name: actionlint
-        run: |
-          cd "$RUNNER_TEMP"
-          base="https://github.com/rhysd/actionlint/releases/download/v$ACTIONLINT_VERSION"
-          file="actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
-          curl -fsSLO "$base/$file"
-          curl -fsSL "$base/actionlint_${ACTIONLINT_VERSION}_checksums.txt" | grep " $file\$" | sha256sum -c -
-          tar -xzf "$file" actionlint
-          cd "$GITHUB_WORKSPACE"
-          "$RUNNER_TEMP/actionlint" -color
-
-  documentation:
-    name: Liens de la documentation
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      # Liens internes seulement : un site exterieur en panne ne bloque pas une contribution.
-      - uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
-        with:
-          args: --offline --include-fragments --no-progress './**/*.md'
-
-  secrets:
-    name: Recherche de secrets
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    env:
-      GITLEAKS_VERSION: 8.30.1
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - name: gitleaks
-        run: |
-          cd "$RUNNER_TEMP"
-          base="https://github.com/gitleaks/gitleaks/releases/download/v$GITLEAKS_VERSION"
-          file="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
-          curl -fsSLO "$base/$file"
-          curl -fsSL "$base/gitleaks_${GITLEAKS_VERSION}_checksums.txt" | grep " $file\$" | sha256sum -c -
-          tar -xzf "$file" gitleaks
-          cd "$GITHUB_WORKSPACE"
-          "$RUNNER_TEMP/gitleaks" git --no-banner --redact --verbose .
-
-  dependances:
-    name: Dépendances ajoutées
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
-        with:
-          fail-on-severity: high
-
   ci:
     name: CI
     if: always()
-    needs: [format, construction, tests, tests-poste, tests-poste-controle, deploiement, image, scripts, documentation, secrets, dependances]
+    needs: [verifications, linux, windows, moteur, serveur, poste, image]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:

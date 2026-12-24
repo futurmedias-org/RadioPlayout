@@ -26,7 +26,7 @@ qui ne pourra pas être repris.
 
 5. Ouvrir la pull request vers `main`. Son titre dit l'effet pour l'utilisateur : « La playlist garde sa position après une reconnexion ».
 
-La CI refait la construction sous Linux, Windows et macOS et lance toutes les suites. Le contrôle **CI** doit être vert et un mainteneur doit relire avant la fusion. Les
+La CI construit et teste ce que votre changement concerne. Le contrôle **CI** doit être vert et un mainteneur doit relire avant la fusion. Les
 commits d'une pull request sont fusionnés en un seul.
 
 ## Ce qui est attendu du code

@@ -1,5 +1,5 @@
 name: Préparation
-description: SDK .NET, cache NuGet et, sur demande, FFmpeg
+description: SDK .NET, paquets NuGet en cache et, sur demande, FFmpeg
 inputs:
   ffmpeg:
     description: Installe FFmpeg (Linux seulement)
@@ -10,15 +10,26 @@ runs:
     - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
       with:
         global-json-file: global.json
-    - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+    # Lecture seule : seuls les jobs qui restaurent toute la solution l'ecrivent, sur main (.github/actions/save-nuget).
+    - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      id: nuget
       with:
         path: ~/.nuget/packages
         key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'Directory.Build.props') }}
         restore-keys: nuget-${{ runner.os }}-
+    - shell: bash
+      run: |
+        echo "NUGET_CACHE_HIT=$HIT" >> "$GITHUB_ENV"
+        echo "NUGET_CACHE_KEY=$KEY" >> "$GITHUB_ENV"
+      env:
+        HIT: ${{ steps.nuget.outputs.cache-hit }}
+        KEY: ${{ steps.nuget.outputs.cache-primary-key }}
     - if: inputs.ffmpeg == 'true'
       shell: bash
       run: |
-        sudo apt-get update -q
-        sudo apt-get install -y -q --no-install-recommends ffmpeg
+        # Les pages de manuel, inutiles ici, prennent le plus clair de l'installation.
+        sudo rm -f /var/lib/man-db/auto-update
+        installer() { sudo apt-get install -y -q --no-install-recommends ffmpeg; }
+        installer || { sudo apt-get update -q; installer; }
         ffmpeg -version | sed -n 1p
         echo "RADIO_FFMPEG=$(command -v ffmpeg)" >> "$GITHUB_ENV"
