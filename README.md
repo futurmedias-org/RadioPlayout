@@ -1,47 +1,66 @@
 <div align="center">
 
-# Radio Playout
+<img src="docs/images/banniere.png" alt="Radio Playout" width="100%">
 
-**L'automation radio libre, du studio à l'antenne.**
+### L'automation radio libre, du studio à l'antenne
 
-Un serveur tient l'antenne 24 h sur 24. Des postes, sous Windows et macOS, la pilotent ou la jouent en direct.
+Un serveur tient l'antenne 24 h sur 24.<br>Des postes, sous Windows et macOS, la pilotent ou la jouent en direct.
 
-[![CI](https://github.com/futurmedias-org/RadioPlayout/actions/workflows/ci.yml/badge.svg)](https://github.com/futurmedias-org/RadioPlayout/actions/workflows/ci.yml)
-[![CodeQL](https://github.com/futurmedias-org/RadioPlayout/actions/workflows/codeql.yml/badge.svg)](https://github.com/futurmedias-org/RadioPlayout/actions/workflows/codeql.yml)
-[![Licence : AGPL v3](https://img.shields.io/badge/licence-AGPL--3.0-blue)](LICENSE)
-[![.NET 8](https://img.shields.io/badge/.NET-8-512bd4)](global.json)
+[![CI](https://img.shields.io/github/actions/workflow/status/futurmedias-org/RadioPlayout/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/futurmedias-org/RadioPlayout/actions/workflows/ci.yml)
+[![Licence : AGPL v3](https://img.shields.io/badge/licence-AGPL--3.0-22c3e6?style=flat-square)](LICENSE)
+[![.NET 8](https://img.shields.io/badge/.NET-8-512bd4?style=flat-square)](global.json)
+[![Contributions bienvenues](https://img.shields.io/badge/contributions-bienvenues-2ea043?style=flat-square)](CONTRIBUTING.md)
 
-[English](README.en.md) · [Documentation](docs/README.md) · [Contribuer](CONTRIBUTING.md) · [Versions](https://github.com/futurmedias-org/RadioPlayout/releases)
+**Français** · [English](README.en.md)
 
-<img src="docs/images/antenne.png" alt="L'écran Antenne du poste : playlist, titre à l'antenne et titre suivant avec leurs formes d'onde" width="900">
+[Essayer](#essayer-en-deux-minutes) · [Installer](#installer-un-serveur) · [Documentation](docs/README.md) · [Contribuer](#contribuer) · [Versions](https://github.com/futurmedias-org/RadioPlayout/releases)
 
 </div>
 
-## Ce qu'il fait
+<br>
 
-- **Antenne** : trois modes, AUTO, ASSIST et LIVE ; enchaînements au point de mix, heures fixes à la seconde, écrans publicitaires, reprise du titre à sa position après un
-  redémarrage.
-- **Programmation** : horloges, grille de la semaine, séquences, règles de rotation, campagnes avec preuve de passage, génération automatique des jours à venir.
-- **Studio** : playlist, cartoucheur, pré-écoute au casque, éditeurs de points de cue et d'enchaînement, voice tracking, micro à l'antenne, console DHD.
-- **Médiathèque** : scan des dossiers, analyse automatique (sonie, points d'entrée et de sortie), recherche instantanée, ajout de fichiers depuis les postes.
-- **Diffusion** : Icecast et SHOUTcast en MP3, AAC, Opus ou FLAC, métadonnées, piges, relevés de droits (SACEM, SABAM, SUISA).
-- **Exploitation** : plusieurs stations par serveur, administration web, droits par compte, double authentification, métriques Prometheus, alertes Discord,
-  import depuis mAirList.
+<img src="docs/images/antenne.png" alt="L'écran Antenne du poste : playlist, titre à l'antenne et titre suivant avec leurs formes d'onde">
+
+## Trois façons de tenir l'antenne
+
+On change de mode à chaud, sans coupure.
+
+| Mode | Qui lance le titre suivant | Pour |
+|---|---|---|
+| **AUTO** | l'automation, au point de mix | la nuit, le week-end, toute tranche sans animateur |
+| **ASSIST** | l'animateur, sur une playlist préparée | une émission animée |
+| **LIVE** | l'animateur, dans l'ordre qu'il veut | un direct, une interview |
+
+## Fonctionnalités
+
+| | |
+|---|---|
+| **Antenne** | Heures fixes à la seconde, écrans publicitaires, reprise du titre à sa position après un redémarrage |
+| **Programmation** | Horloges, grille de la semaine, règles de rotation, campagnes avec preuve de passage, génération automatique des jours à venir |
+| **Studio** | Playlist, cartoucheur, pré-écoute au casque, éditeurs de cue et d'enchaînement, voice tracking, micro, console DHD |
+| **Médiathèque** | Scan des dossiers, analyse de la sonie et des points de cue, recherche instantanée, ajout de fichiers depuis les postes |
+| **Diffusion** | Icecast et SHOUTcast en MP3, AAC, Opus ou FLAC, métadonnées, piges, relevés SACEM, SABAM et SUISA |
+| **Exploitation** | Plusieurs stations par serveur, administration web, droits par compte, double authentification, Prometheus, alertes Discord |
+
+Vous venez de mAirList ? [L'import est prévu](docs/migration-mairlist.md).
+
+## En images
 
 <table>
 <tr>
-<td width="50%"><img src="docs/images/programmation.png" alt="Programmation : le déroulé d'une journée, heure par heure"><br><sub>Programmation</sub></td>
-<td width="50%"><img src="docs/images/mediatheque.png" alt="Médiathèque : dossiers, titres et fiche"><br><sub>Médiathèque</sub></td>
+<td width="50%"><img src="docs/images/programmation.png" alt="Programmation : le déroulé d'une journée, heure par heure"><p align="center"><b>Programmation</b></p></td>
+<td width="50%"><img src="docs/images/mediatheque.png" alt="Médiathèque : dossiers, titres et fiche"><p align="center"><b>Médiathèque</b></p></td>
 </tr>
 <tr>
-<td><img src="docs/images/cue.png" alt="Éditeur de cue : forme d'onde et marqueurs"><br><sub>Éditeur de cue</sub></td>
-<td><img src="docs/images/cartoucheur.png" alt="Cartoucheur : cases de sons à lancer"><br><sub>Cartoucheur</sub></td>
+<td><img src="docs/images/cue.png" alt="Éditeur de cue : forme d'onde et marqueurs"><p align="center"><b>Éditeur de cue</b></p></td>
+<td><img src="docs/images/cartoucheur.png" alt="Cartoucheur : cases de sons à lancer"><p align="center"><b>Cartoucheur</b></p></td>
 </tr>
 </table>
 
-## Essayer le poste, sans serveur
+## Essayer en deux minutes
 
-Avec le [SDK .NET 8](https://dotnet.microsoft.com/download/dotnet/8.0) et [FFmpeg](https://ffmpeg.org/download.html) :
+Le mode démonstration ouvre le poste sans serveur. Il faut le [SDK .NET 8](https://dotnet.microsoft.com/download/dotnet/8.0) et
+[FFmpeg](https://ffmpeg.org/download.html).
 
 ```bash
 git clone https://github.com/futurmedias-org/RadioPlayout.git
@@ -53,7 +72,7 @@ L'antenne est simulée ; la pré-écoute et le cartoucheur jouent de vrais sons.
 
 ## Installer un serveur
 
-Sur une machine avec Docker :
+Sur une machine avec Docker, depuis le dépôt cloné :
 
 ```bash
 cd deploy/docker
@@ -61,14 +80,15 @@ cp .env.example .env          # mots de passe, nom de la station, dossier audio
 docker compose up -d --build
 ```
 
-Ouvrir ensuite `https://<machine>:8443/admin` et se connecter avec le compte `admin`. Le certificat est auto-signé : l'avertissement du navigateur est attendu.
+Ouvrez `https://<machine>:8443/admin` et connectez-vous avec le compte `admin`. Le certificat est auto-signé : l'avertissement du navigateur est attendu.
 
-La suite est dans la documentation :
+Ensuite :
 
-1. [Installer le serveur](docs/guide/administration/installation-serveur.md), ou le [déployer sur Kubernetes](docs/kubernetes.md) avec le chart Helm
-2. [Remplir la médiathèque](docs/guide/administration/mediatheque-serveur.md)
-3. [Installer les postes](docs/guide/antenne/installation-poste.md)
-4. [Mettre à l'antenne](docs/guide/administration/mise-en-antenne.md) : la liste de contrôle complète
+1. [Remplir la médiathèque](docs/guide/administration/mediatheque-serveur.md)
+2. [Installer les postes](docs/guide/antenne/installation-poste.md)
+3. [Mettre à l'antenne](docs/guide/administration/mise-en-antenne.md), avec la liste de contrôle complète
+
+Voir aussi l'[installation détaillée](docs/guide/administration/installation-serveur.md) et le [déploiement sur Kubernetes](docs/kubernetes.md) avec le chart Helm.
 
 ## Comment c'est fait
 
@@ -80,7 +100,12 @@ flowchart LR
   S -->|FFmpeg| I["Icecast, SHOUTcast"] --> A["Auditeurs"]
 ```
 
-Le serveur et le poste sont en C# et partagent le même moteur audio : l'antenne passe de l'un à l'autre sans changer de règles.
+Le serveur et le poste sont en C# et partagent le même moteur audio : l'antenne passe de l'un à l'autre sans changer de règles. L'[architecture](docs/architecture.md)
+détaille le tout.
+
+<details>
+<summary><b>Organisation du dépôt</b></summary>
+<br>
 
 | Dossier | Contenu |
 |---|---|
@@ -92,24 +117,27 @@ Le serveur et le poste sont en C# et partagent le même moteur audio : l'antenne
 | [`deploy`](deploy) | image Docker, Compose, chart Helm, tableau de bord Grafana |
 | [`docs`](docs/README.md) | guide, référence, décisions d'architecture |
 
-Pour aller plus loin : [l'architecture](docs/architecture.md).
+</details>
 
-## Où en est le projet
+## À savoir avant de se lancer
 
-Le projet est en version 0.x : il tient de vraies antennes, mais une version mineure peut encore demander une adaptation. À savoir avant de se lancer :
+> [!IMPORTANT]
+> Le projet est en version 0.x : une version mineure peut encore demander une adaptation.
 
-- l'interface et la documentation sont en français ;
-- le poste existe pour Windows x64 et macOS Apple Silicon ;
-- ses installateurs ne sont pas signés : le système avertit au premier lancement ;
-- une seule instance du serveur tient une station : une mise à jour coupe l'antenne quelques secondes ;
+- L'interface et la documentation sont en français.
+- Le poste existe pour Windows x64 et macOS Apple Silicon. Ses installateurs ne sont pas signés : le système avertit au premier lancement.
+- Une seule instance du serveur tient une station : une mise à jour coupe l'antenne quelques secondes.
 - Stereo Tool, s'il est utilisé, est un logiciel propriétaire à acquérir à part.
 
 ## Contribuer
 
-Les corrections, les idées et les retours d'antenne sont bienvenus. Le [guide de contribution](CONTRIBUTING.md) explique comment proposer un changement ; pour une
-question, voir [où demander de l'aide](SUPPORT.md). Une faille de sécurité se signale [en privé](SECURITY.md).
+Corrections, idées et retours d'antenne sont bienvenus.
+
+- **Proposer un changement** : le [guide de contribution](CONTRIBUTING.md)
+- **Poser une question** : [où demander de l'aide](SUPPORT.md)
+- **Signaler une faille** : [en privé](SECURITY.md), jamais dans un ticket public
 
 ## Licence
 
-[GNU Affero General Public License v3.0](LICENSE) ou ultérieure. Vous pouvez utiliser, modifier et redistribuer Radio Playout ; si vous en proposez une version modifiée à
-d'autres, même par le réseau, vous devez en publier les sources. Les composants tiers gardent leur licence : [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+[GNU AGPL v3.0](LICENSE) ou ultérieure. Vous pouvez utiliser, modifier et redistribuer Radio Playout ; si vous en proposez une version modifiée à d'autres, même par le
+réseau, vous devez en publier les sources. Les composants tiers gardent [leur licence](THIRD-PARTY-NOTICES.md).
