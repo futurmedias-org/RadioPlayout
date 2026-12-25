@@ -10,4 +10,26 @@ publish.workspace = true
 [lints]
 workspace = true
 
+[features]
+# Points d'entree des tests (membres « internal » de la version C#), pour les tests de ce crate et de ceux qui s'appuient dessus.
+testing = []
+
 [dependencies]
+base64 = "0.22"
+chrono.workspace = true
+radio-audio.workspace = true
+radio-contracts.workspace = true
+# HTTP/1.1 seul, comme le HttpClient de .NET par defaut ; ring et les racines du systeme, comme sqlx dans radio-server-data.
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls-native-roots"] }
+sha2 = "0.11"
+tokio = { version = "1", features = ["io-util", "macros", "net", "process", "rt", "sync", "time"] }
+tokio-util = { version = "0.7", default-features = false }
+tracing = "0.1"
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[dev-dependencies]
+radio-server-encoders = { path = ".", features = ["testing"] }
+tokio = { version = "1", features = ["rt-multi-thread"] }
+tracing-subscriber = { version = "0.3", default-features = false, features = ["registry", "std"] }

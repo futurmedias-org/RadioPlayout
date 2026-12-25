@@ -22,7 +22,7 @@ Réécriture du serveur et du poste en Rust, sur la branche `rust`. La version C
 | `radio-ui` | Avalonia (la partie utilisée par le poste) | en cours : [architecture](crates/radio-ui/ARCHITECTURE.md) |
 | `radio-automation` | `Radio.Automation` | en cours |
 | `radio-server-data` | `Radio.Server.Data` | fait |
-| `radio-server-encoders` | `Radio.Server.Encoders` | en cours |
+| `radio-server-encoders` | `Radio.Server.Encoders` | fait |
 | `radio-server-*` | `Radio.Server.Core`, `Api`, `Host` | à faire |
 | `radio-client-*` | `Radio.Client.Core`, `NativeAudio`, `Audio`, `Presentation`, `Desktop` | à faire |
 
@@ -33,6 +33,7 @@ Réécriture du serveur et du poste en Rust, sur la branche `rust`. La version C
 | `tools/reference-contracts` | le JSON et les résultats de fonctions de `Radio.Contracts` (`crates/radio-contracts/tests/golden`), comparés octet par octet |
 | `tools/reference-audio` | le mixage, les fondus et les mesures de `Radio.Audio` (`crates/radio-audio/tests/golden`), comparés échantillon par échantillon |
 | `tools/reference-data` | la base (SQLite et MariaDB) remplie puis relue par le C#, et les étiquettes des fichiers audio (`crates/radio-server-data/tests/golden`) |
+| `tools/reference-encoders` | requêtes Icecast / SHOUTcast, arguments FFmpeg, now-playing, piges, chaîne Stereo Tool simulée (`crates/radio-server-encoders/tests/golden`) |
 | `tools/reference-ui` | la capture et la mise en page d'un écran rendu par le vrai poste |
 
 ## Règles entre crates
@@ -42,6 +43,7 @@ Réécriture du serveur et du poste en Rust, sur la branche `rust`. La version C
 - **Dates** : `radio_contracts::DateTime`, qui garde la distinction UTC / non précisé du C# (elle décide du `Z` final).
 - **Audio** : un `Arc<AudioEngine>` partagé ; chaque consommateur appelle `subscribe_events()` pour lui-même. Rendre un player par `release_player`. Durées en `radio_audio::TimeSpan` (troncature de .NET). Pas de `panic = "abort"` : le moteur isole un player fautif avec `catch_unwind`.
 - **Base** : voir l'exemple et la table « EF Core → ici » en tête de `radio-server-data`. Une opération, un `db.context()`. Le bloc de `transaction!` peut être rejoué : il relit ses données. `update` et `delete` en masse n'incrémentent pas les versions de synchronisation : appeler `mark_changed`.
+- **Encodeurs** : règles en tête de `radio-server-encoders`. Objets à créer dans un runtime tokio multi-thread ; `spawn_blocking` pour `AudioLogger::rotate`, `StereoToolEngine::dispose` et `SignalRouter::dispose`.
 
 ## Tests C# pas encore portés
 
@@ -55,6 +57,8 @@ Réécriture du serveur et du poste en Rust, sur la branche `rust`. La version C
 | `Codec_drives_extension_content_type_and_download_name` (lignes `AircheckCatalog`) | `radio-server-core` |
 | `Settings_without_the_quality_field_read_as_the_default…` (ligne `ServerSettingsStore`) | `radio-server-core` |
 | `MariaDbTests` : `Two_stations…`, `Media_pages…`, `Moving_items…`, `A_condition_slot…`, `A_rewrite_by_an_old_poste…` ; `PlaylistStore`, `DurableWriter`, `MediaLibraryService`, `Scheduling/*` | `radio-server-core` |
+| Reste de `RelayTests`, `OutputHealthTests`, `EncoderProfileServiceTests`, `SecoursEndToEndTests`, `AircheckArchive*Tests`, `AircheckRemoteListenTests`, `AircheckS3BoundariesTests`, `StationPathsTests` | `radio-server-core` |
+| Reste de `StereoToolApiTests`, `AircheckApiTests`, `PigesS3AdminPageTests`, `AdminWebStationTests` | `radio-server-api` |
 | `SessionRulesTests` : délai de revérification, désactivation, valeurs hors limites, « rester connecté » | `radio-server-api` |
 | `Screen_header_text_is_the_name_in_capitals…` (lignes du modèle de vue) | `radio-client-presentation` |
 | `The_generated_json_context_alone_handles_the_second_factor_messages` (contexte JSON du poste) | `radio-client-core` |
@@ -77,6 +81,20 @@ Réécriture du serveur et du poste en Rust, sur la branche `rust`. La version C
 | `load()` pendant le bloc où un élément commence ou se termine : le player peut rester bloqué | le nouvel élément est gardé et partira |
 | Manque de données audio : jamais signalé (`Underrun`), donc aucun incident « sous-alimentation du player » | signalé, une fois par seconde de lecture au plus |
 | Résumé des rapports : titres et artistes les plus diffusés vides (`{}`) dans l'API | `{"artist","title","plays"}` et `{"artist","plays"}` |
+| Titres rapprochés : exports now-playing écrits en même temps, un ancien titre peut rester affiché | exports dans l'ordre, les périmés sont sautés |
+| Pige : si le fichier de l'heure ne s'ouvre pas, plus rien n'est enregistré jusqu'à l'heure suivante, sans aucun message | nouvel essai toutes les 10 s, avec un avertissement puis une ligne de reprise |
+| Webhook now-playing trop lent : échec jamais journalisé | journalisé |
+| Test de connexion SHOUTcast, point de montage 0 ou négatif : mauvais port essayé | même port que la diffusion |
+| Titre envoyé à un encodeur arrêté : exception | ignoré |
+| Processeur externe impossible à démarrer : FFmpeg reste lancé | il est arrêté |
+
+## Comportements gardés, à trancher
+
+Ils changeraient des fichiers ou ce que voient les auditeurs.
+
+- **Passage à l'heure d'hiver** : `01.mp3` contient deux heures (01 h et la première 02 h), `02.mp3` seulement la seconde 02 h.
+- **Modèles de titre** : `{duration}` perd les heures (1 h 01 min 05 s donne `1:05`) ; un `{title}` écrit dans un nom d'artiste est remplacé aussi.
+- **Webhooks rapprochés** : ils peuvent arriver dans le désordre.
 
 ## Vérifier
 

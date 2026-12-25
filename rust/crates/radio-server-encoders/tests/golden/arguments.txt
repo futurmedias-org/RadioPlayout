@@ -1,0 +1,87 @@
+encoder 0 44100 1 = -hide_banner -loglevel error -nostdin -probesize 32 -f f32le -ar 44100 -ac 1 -i pipe:0 -vn -c:a libmp3lame -b:a 192k -f mp3 -write_xing 0 -id3v2_version 0 -flush_packets 1 pipe:1
+encoder 0 44100 2 = -hide_banner -loglevel error -nostdin -probesize 32 -f f32le -ar 44100 -ac 2 -i pipe:0 -vn -c:a libmp3lame -b:a 192k -f mp3 -write_xing 0 -id3v2_version 0 -flush_packets 1 pipe:1
+encoder 0 48000 1 = -hide_banner -loglevel error -nostdin -probesize 32 -f f32le -ar 48000 -ac 1 -i pipe:0 -vn -c:a libmp3lame -b:a 192k -f mp3 -write_xing 0 -id3v2_version 0 -flush_packets 1 pipe:1
+encoder 0 48000 2 = -hide_banner -loglevel error -nostdin -probesize 32 -f f32le -ar 48000 -ac 2 -i pipe:0 -vn -c:a libmp3lame -b:a 192k -f mp3 -write_xing 0 -id3v2_version 0 -flush_packets 1 pipe:1
+encoder 0 extra <> = -hide_banner -loglevel error -nostdin -probesize 32 -f f32le -ar 48000 -ac 2 -i pipe:0 -vn -c:a libmp3lame -b:a 96k -f mp3 -write_xing 0 -id3v2_version 0 -flush_packets 1 pipe:1
+encoder 0 extra <  > = -hide_banner -loglevel error -nostdin -probesize 32 -f f32le -ar 48000 -ac 2 -i pipe:0 -vn -c:a libmp3lame -b:a 96k -f mp3 -write_xing 0 -id3v2_version 0 -flush_packets 1 pipe:1
+encoder 0 extra <-af volume=0.5> = -hide_banner -loglevel error -nostdin -probesize 32 -f f32le -ar 48000 -ac 2 -i pipe:0 -vn -c:a libmp3lame -b:a 96k -f mp3 -write_xing 0 -id3v2_version 0 -af volume=0.5 -flush_packets 1 pipe:1
+encoder 0 extra < -metadata title="Ma radio" > = -hide_banner -loglevel error -nostdin -probesize 32 -f f32le -ar 48000 -ac 2 -i pipe:0 -vn -c:a libmp3lame -b:a 96k -f mp3 -write_xing 0 -id3v2_version 0  -metadata title="Ma radio"  -flush_packets 1 pipe:1
+relay 0 = -hide_banner -loglevel error -nostdin -user_agent RadioPlayout-relais/1.0 -icy 0 -probesize 16384 -analyzeduration 0 -i http://127.0.0.1:8000/radio -vn -map 0:a:0 -c copy -f mp3 -write_xing 0 -id3v2_version 0 -flush_packets 1 pipe:1
+content-type 0 = audio/mpeg
+lossless 0 = False
+describe 0 = MP3 128 kb/s
+nominal 0 = 320
+encoder 1 44100 1 = -hide_banner -loglevel error -nostdin -probesize 32 -f f32le -ar 44100 -ac 1 -i pipe:0 -vn -c:a aac -b:a 192k -f adts -flush_packets 1 pipe:1
+encoder 1 44100 2 = -hide_banner -loglevel error -nostdin -probesize 32 -f f32le -ar 44100 -ac 2 -i pipe:0 -vn -c:a aac -b:a 192k -f adts -flush_packets 1 pipe:1
+encoder 1 48000 1 = -hide_banner -loglevel error -nostdin -probesize 32 -f f32le -ar 48000 -ac 1 -i pipe:0 -vn -c:a aac -b:a 192k -f adts -flush_packets 1 pipe:1
+encoder 1 48000 2 = -hide_banner -loglevel error -nostdin -probesize 32 -f f32le -ar 48000 -ac 2 -i pipe:0 -vn -c:a aac -b:a 192k -f adts -flush_packets 1 pipe:1
+encoder 1 extra <> = -hide_banner -loglevel error -nostdin -probesize 32 -f f32le -ar 48000 -ac 2 -i pipe:0 -vn -c:a aac -b:a 96k -f adts -flush_packets 1 pipe:1
+encoder 1 extra <  > = -hide_banner -loglevel error -nostdin -probesize 32 -f f32le -ar 48000 -ac 2 -i pipe:0 -vn -c:a aac -b:a 96k -f adts -flush_packets 1 pipe:1
+encoder 1 extra <-af volume=0.5> = -hide_banner -loglevel error -nostdin -probesize 32 -f f32le -ar 48000 -ac 2 -i pipe:0 -vn -c:a aac -b:a 96k -f adts -af volume=0.5 -flush_packets 1 pipe:1
+encoder 1 extra < -metadata title="Ma radio" > = -hide_banner -loglevel error -nostdin -probesize 32 -f f32le -ar 48000 -ac 2 -i pipe:0 -vn -c:a aac -b:a 96k -f adts  -metadata title="Ma radio"  -flush_packets 1 pipe:1
+relay 1 = -hide_banner -loglevel error -nostdin -user_agent RadioPlayout-relais/1.0 -icy 0 -probesize 16384 -analyzeduration 0 -i http://127.0.0.1:8000/radio -vn -map 0:a:0 -c copy -f adts -flush_packets 1 pipe:1
+content-type 1 = audio/aac
+lossless 1 = False
+describe 1 = AAC 128 kb/s
+nominal 1 = 320
+encoder 2 44100 1 = -hide_banner -loglevel error -nostdin -probesize 32 -f f32le -ar 44100 -ac 1 -i pipe:0 -vn -c:a libopus -b:a 192k -vbr on -application audio -f ogg -flush_packets 1 pipe:1
+encoder 2 44100 2 = -hide_banner -loglevel error -nostdin -probesize 32 -f f32le -ar 44100 -ac 2 -i pipe:0 -vn -c:a libopus -b:a 192k -vbr on -application audio -f ogg -flush_packets 1 pipe:1
+encoder 2 48000 1 = -hide_banner -loglevel error -nostdin -probesize 32 -f f32le -ar 48000 -ac 1 -i pipe:0 -vn -c:a libopus -b:a 192k -vbr on -application audio -f ogg -flush_packets 1 pipe:1
+encoder 2 48000 2 = -hide_banner -loglevel error -nostdin -probesize 32 -f f32le -ar 48000 -ac 2 -i pipe:0 -vn -c:a libopus -b:a 192k -vbr on -application audio -f ogg -flush_packets 1 pipe:1
+encoder 2 extra <> = -hide_banner -loglevel error -nostdin -probesize 32 -f f32le -ar 48000 -ac 2 -i pipe:0 -vn -c:a libopus -b:a 96k -vbr on -application audio -f ogg -flush_packets 1 pipe:1
+encoder 2 extra <  > = -hide_banner -loglevel error -nostdin -probesize 32 -f f32le -ar 48000 -ac 2 -i pipe:0 -vn -c:a libopus -b:a 96k -vbr on -application audio -f ogg -flush_packets 1 pipe:1
+encoder 2 extra <-af volume=0.5> = -hide_banner -loglevel error -nostdin -probesize 32 -f f32le -ar 48000 -ac 2 -i pipe:0 -vn -c:a libopus -b:a 96k -vbr on -application audio -f ogg -af volume=0.5 -flush_packets 1 pipe:1
+encoder 2 extra < -metadata title="Ma radio" > = -hide_banner -loglevel error -nostdin -probesize 32 -f f32le -ar 48000 -ac 2 -i pipe:0 -vn -c:a libopus -b:a 96k -vbr on -application audio -f ogg  -metadata title="Ma radio"  -flush_packets 1 pipe:1
+relay 2 = !ArgumentOutOfRangeException: le relais ne prend que MP3 et AAC (Parameter 'codec')
+content-type 2 = audio/ogg
+lossless 2 = False
+describe 2 = OPUS 128 kb/s
+nominal 2 = 320
+encoder 3 44100 1 = -hide_banner -loglevel error -nostdin -probesize 32 -f f32le -ar 44100 -ac 1 -i pipe:0 -vn -c:a flac -sample_fmt s32 -f ogg -flush_packets 1 pipe:1
+encoder 3 44100 2 = -hide_banner -loglevel error -nostdin -probesize 32 -f f32le -ar 44100 -ac 2 -i pipe:0 -vn -c:a flac -sample_fmt s32 -f ogg -flush_packets 1 pipe:1
+encoder 3 48000 1 = -hide_banner -loglevel error -nostdin -probesize 32 -f f32le -ar 48000 -ac 1 -i pipe:0 -vn -c:a flac -sample_fmt s32 -f ogg -flush_packets 1 pipe:1
+encoder 3 48000 2 = -hide_banner -loglevel error -nostdin -probesize 32 -f f32le -ar 48000 -ac 2 -i pipe:0 -vn -c:a flac -sample_fmt s32 -f ogg -flush_packets 1 pipe:1
+encoder 3 extra <> = -hide_banner -loglevel error -nostdin -probesize 32 -f f32le -ar 48000 -ac 2 -i pipe:0 -vn -c:a flac -sample_fmt s32 -f ogg -flush_packets 1 pipe:1
+encoder 3 extra <  > = -hide_banner -loglevel error -nostdin -probesize 32 -f f32le -ar 48000 -ac 2 -i pipe:0 -vn -c:a flac -sample_fmt s32 -f ogg -flush_packets 1 pipe:1
+encoder 3 extra <-af volume=0.5> = -hide_banner -loglevel error -nostdin -probesize 32 -f f32le -ar 48000 -ac 2 -i pipe:0 -vn -c:a flac -sample_fmt s32 -f ogg -af volume=0.5 -flush_packets 1 pipe:1
+encoder 3 extra < -metadata title="Ma radio" > = -hide_banner -loglevel error -nostdin -probesize 32 -f f32le -ar 48000 -ac 2 -i pipe:0 -vn -c:a flac -sample_fmt s32 -f ogg  -metadata title="Ma radio"  -flush_packets 1 pipe:1
+relay 3 = !ArgumentOutOfRangeException: le relais ne prend que MP3 et AAC (Parameter 'codec')
+content-type 3 = audio/ogg
+lossless 3 = True
+describe 3 = FLAC sans perte
+nominal 3 = 2304
+encoder 9 44100 1 = !ArgumentOutOfRangeException: Specified argument was out of the range of valid values. (Parameter 'codec')
+encoder 9 44100 2 = !ArgumentOutOfRangeException: Specified argument was out of the range of valid values. (Parameter 'codec')
+encoder 9 48000 1 = !ArgumentOutOfRangeException: Specified argument was out of the range of valid values. (Parameter 'codec')
+encoder 9 48000 2 = !ArgumentOutOfRangeException: Specified argument was out of the range of valid values. (Parameter 'codec')
+encoder 9 extra <> = !ArgumentOutOfRangeException: Specified argument was out of the range of valid values. (Parameter 'codec')
+encoder 9 extra <  > = !ArgumentOutOfRangeException: Specified argument was out of the range of valid values. (Parameter 'codec')
+encoder 9 extra <-af volume=0.5> = !ArgumentOutOfRangeException: Specified argument was out of the range of valid values. (Parameter 'codec')
+encoder 9 extra < -metadata title="Ma radio" > = !ArgumentOutOfRangeException: Specified argument was out of the range of valid values. (Parameter 'codec')
+relay 9 = !ArgumentOutOfRangeException: le relais ne prend que MP3 et AAC (Parameter 'codec')
+content-type 9 = audio/mpeg
+lossless 9 = False
+describe 9 = 9 128 kb/s
+nominal 9 = 320
+codec <null> = !ArgumentException: Codec inconnu : «  » (mp3, aac, opus ou flac).
+codec <> = !ArgumentException: Codec inconnu : «  » (mp3, aac, opus ou flac).
+codec <mp3> = Mp3
+codec < MP3 > = Mp3
+codec <Flac> = Flac
+codec <opus> = Opus
+codec <AAC> = Aac
+codec <0> = !ArgumentException: Codec inconnu : « 0 » (mp3, aac, opus ou flac).
+codec <1> = !ArgumentException: Codec inconnu : « 1 » (mp3, aac, opus ou flac).
+codec <-1> = !ArgumentException: Codec inconnu : « -1 » (mp3, aac, opus ou flac).
+codec <+1> = Aac
+codec <ogg> = !ArgumentException: Codec inconnu : « ogg » (mp3, aac, opus ou flac).
+codec <mp3,aac> = Aac
+codec <mp3, opus> = Opus
+codec <aac,flac> = Flac
+split-command <stereo_tool> = <stereo_tool> <>
+split-command <  a  b  c > = <a> <b  c>
+split-command <"C:\\Program Files\\x.exe" -a  "b c"> = <C:\\Program Files\\x.exe> <-a  "b c">
+split-command <"sans fin> = <sans fin> <>
+split-command <"" a> = <> <a>
+split-command <a\tb c> = <a\tb> <c>
+split-command <x > = <x> <>

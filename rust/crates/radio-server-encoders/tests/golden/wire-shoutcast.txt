@@ -1,0 +1,18 @@
+v1 cible = shoutcast://127.0.0.1:PORT
+v1 = p@ss:?\r\nicy-name:Radio ÃtÃ©\r\nicy-genre:Pop\r\nicy-url:https://example.test/?a=b&c\r\nicy-pub:1\r\nicy-br:128\r\ncontent-type:audio/mpeg\r\n\r\n
+v1 titre = GET /admin.cgi?pass=p%40ss%3A%C3%A9&mode=updinfo&song=Beyonc%C3%A9+%26+Co HTTP/1.0\r\nHost: 127.0.0.1\r\nUser-Agent: Mozilla/5.0 (compatible; RadioPlayout/1.0)\r\nConnection: close\r\n\r\n
+v2 cible = shoutcast://127.0.0.1:PORT/#3
+v2 = p@ss:?:#3\r\nicy-name:Radio ÃtÃ©\r\nicy-genre:Pop\r\nicy-url:https://example.test/?a=b&c\r\nicy-pub:1\r\nicy-br:128\r\ncontent-type:audio/mpeg\r\n\r\n
+v2 titre = GET /admin.cgi?pass=p%40ss%3A%C3%A9&mode=updinfo&song=Beyonc%C3%A9+%26+Co&sid=3 HTTP/1.0\r\nHost: 127.0.0.1\r\nUser-Agent: Mozilla/5.0 (compatible; RadioPlayout/1.0)\r\nConnection: close\r\n\r\n
+v2 diese cible = shoutcast://127.0.0.1:PORT/#12
+v2 diese = p@ss:?:#12\r\nicy-name:Radio\r\nicy-genre:\r\nicy-url:\r\nicy-pub:0\r\nicy-br:0\r\ncontent-type:audio/mpeg\r\n\r\n
+v2 diese titre = GET /admin.cgi?pass=p%40ss%3A%C3%A9&mode=updinfo&song=Beyonc%C3%A9+%26+Co&sid=12 HTTP/1.0\r\nHost: 127.0.0.1\r\nUser-Agent: Mozilla/5.0 (compatible; RadioPlayout/1.0)\r\nConnection: close\r\n\r\n
+mount zero cible = shoutcast://127.0.0.1:PORT
+mount zero = p@ss:?\r\nicy-name:Radio ÃtÃ©\r\nicy-genre:Pop\r\nicy-url:https://example.test/?a=b&c\r\nicy-pub:1\r\nicy-br:128\r\ncontent-type:audio/mpeg\r\n\r\n
+mount zero titre = GET /admin.cgi?pass=p%40ss%3A%C3%A9&mode=updinfo&song=Beyonc%C3%A9+%26+Co HTTP/1.0\r\nHost: 127.0.0.1\r\nUser-Agent: Mozilla/5.0 (compatible; RadioPlayout/1.0)\r\nConnection: close\r\n\r\n
+mount texte cible = shoutcast://127.0.0.1:PORT
+mount texte = p@ss:?\r\nicy-name:Radio ÃtÃ©\r\nicy-genre:Pop\r\nicy-url:https://example.test/?a=b&c\r\nicy-pub:1\r\nicy-br:128\r\ncontent-type:audio/mpeg\r\n\r\n
+mount texte titre = GET /admin.cgi?pass=p%40ss%3A%C3%A9&mode=updinfo&song=Beyonc%C3%A9+%26+Co HTTP/1.0\r\nHost: 127.0.0.1\r\nUser-Agent: Mozilla/5.0 (compatible; RadioPlayout/1.0)\r\nConnection: close\r\n\r\n
+mount espace cible = shoutcast://127.0.0.1:PORT/#7
+mount espace = p@ss:?:#7\r\nicy-name:Radio ÃtÃ©\r\nicy-genre:Pop\r\nicy-url:https://example.test/?a=b&c\r\nicy-pub:1\r\nicy-br:128\r\ncontent-type:audio/mpeg\r\n\r\n
+mount espace titre = GET /admin.cgi?pass=p%40ss%3A%C3%A9&mode=updinfo&song=Beyonc%C3%A9+%26+Co&sid=7 HTTP/1.0\r\nHost: 127.0.0.1\r\nUser-Agent: Mozilla/5.0 (compatible; RadioPlayout/1.0)\r\nConnection: close\r\n\r\n

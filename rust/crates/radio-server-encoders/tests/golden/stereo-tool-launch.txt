@@ -1,0 +1,36 @@
+minimal arguments = -|-|-b|32f|-r|48000|-q
+minimal texte = /opt/st/stereo_tool_cmd - - -b 32f -r 48000 -q
+minimal signature = /opt/st/stereo_tool_cmd|||||0|0|48000|||
+minimal commande = /opt/st/stereo_tool_cmd|-|-|-b|32f|-r|48000|-q
+complet arguments = -|-|-b|32f|-r|44100|-s|/var/lib/a b.sts|-k|<ABCD EFGH 1234>|-w|8091|-l|2048|-q
+complet texte = /opt/st/stereo tool - - -b 32f -r 44100 -s "/var/lib/a b.sts" -k <…1234> -w 8091 -l 2048 -q
+complet signature = /opt/st/stereo tool|x y z|/var/lib/a b.sts|ABCDEF|955C9730062040CFA59F06AB748FFD03F66AD33312EEBF9F36A58228B169E84D|8091|2048|44100|5|/var/lib/st|A=1,b=2,é=3
+complet commande = /usr/bin/prlimit|--rtprio=0:0|--|/usr/bin/nice|-n|5|/opt/st/stereo tool|x|y z|-|-|-b|32f|-r|44100|-s|/var/lib/a b.sts|-k|<ABCD EFGH 1234>|-w|8091|-l|2048|-q
+blancs arguments = -|-|-b|32f|-r|48000|-l|32|-q
+blancs texte = st - - -b 32f -r 48000 -l 32 -q
+blancs signature = st|| ||E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855|-1|1|48000|||
+blancs commande = st|-|-|-b|32f|-r|48000|-l|32|-q
+grand arguments = -|-|-b|32f|-r|48000|-s|p.sts|-k|<12>|-w|1|-l|32768|-q
+grand texte = st - - -b 32f -r 48000 -s p.sts -k <…12> -w 1 -l 32768 -q
+grand signature = st||p.sts||DEE3C184D094EC950BCB37BA64F7DD5789696FF12E8A240150F3747B06BDB30D|1|100000|48000|-20||
+grand commande = /usr/bin/prlimit|--rtprio=0:0|--|st|-|-|-b|32f|-r|48000|-s|p.sts|-k|<12>|-w|1|-l|32768|-q
+nice arguments = -|-|-b|32f|-r|48000|-k|abcdefgh|-q
+nice texte = st - - -b 32f -r 48000 -k <…efgh> -q
+nice signature = st||||9C56CC51B374C3BA189210D5B6D4BF57790D351C96C47C02190ECF1E430635AB|0|0|48000|19||
+nice commande = /usr/bin/prlimit|--rtprio=0:0|--|/usr/bin/nice|-n|19|st|-|-|-b|32f|-r|48000|-k|abcdefgh|-q
+cle espace arguments = -|-|-b|32f|-r|48000|-s|abcd|-k|abcd|-q
+cle espace texte = st - - -b 32f -r 48000 -s <…abcd> -k <…abcd> -q
+cle espace signature = st||abcd||88D4266FD4E6338D13B845FCF289579D209C897823B9217DA3E161936F031589|0|0|48000|||
+cle espace commande = st|-|-|-b|32f|-r|48000|-s|abcd|-k|abcd|-q
+cle [<ABCD-1234>] = <…1234>
+cle [1234] = <…1234>
+cle [<123>] = <…123>
+cle [<<1] = <…1>
+cle [] = <…>
+cle [  ] = <…>
+cle [>>>] = <…>
+cle [abc de>] = <…c de>
+cle [éàùç€] = <…àùç€>
+lancement absent = /nexiste/st : An error occurred trying to start process '/nexiste/st' with working directory 'DOSSIER'. No such file or directory
+lancement dossier = /nexiste/st : An error occurred trying to start process '/nexiste/st' with working directory 'MAISON'. No such file or directory
+lancement non exécutable = /etc/passwd : An error occurred trying to start process '/etc/passwd' with working directory 'DOSSIER'. Permission denied
