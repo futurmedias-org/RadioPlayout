@@ -128,8 +128,11 @@ fn tree_is_flattened_with_levels_and_every_page_is_loaded_automatically() {
     );
     assert!(vm.is_complete());
     assert!(!vm.has_more());
-    // « Tout » choisi lance deja une recherche, que celle de l'ouverture remplace : comme le C# face a un vrai serveur.
-    let queries = &store.queries()[1..];
+    // « Tout » choisi lance deja une recherche, que celle de l'ouverture remplace : comme le C# face a un vrai serveur. Selon le moment, le magasin ne la voit pas.
+    let queries = store.queries();
+    let opening = queries.iter().rposition(|query| query.skip == 0).unwrap();
+    assert!(opening <= 1, "une seule recherche remplacee");
+    let queries = &queries[opening..];
     assert_eq!(queries.len() as i32, (vm.total.get() + 9) / 10);
     assert_eq!(queries[0].take, PAGE_SIZE, "la premiere page est courte pour s'afficher vite");
     assert_eq!(queries[1].take, BULK_PAGE_SIZE);
