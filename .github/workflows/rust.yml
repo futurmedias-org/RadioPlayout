@@ -4,9 +4,9 @@ name: Rust
 on:
   push:
     branches: [main]
-    paths: ["rust/**", "deploy/docker/**", "tools/*windows.sh", "tools/pack-installer.sh", ".github/workflows/rust.yml"]
+    paths: ["rust/**", "deploy/docker/**", "tools/**windows.sh", "tools/pack-installer.sh", ".github/workflows/rust.yml"]
   pull_request:
-    paths: ["rust/**", "deploy/docker/**", "tools/*windows.sh", "tools/pack-installer.sh", ".github/workflows/rust.yml"]
+    paths: ["rust/**", "deploy/docker/**", "tools/**windows.sh", "tools/pack-installer.sh", ".github/workflows/rust.yml"]
   workflow_dispatch:
 
 concurrency:
