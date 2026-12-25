@@ -263,6 +263,12 @@ cargo build -p radio-server-host
 RADIO_RUST_SERVER=$PWD/target/debug/radio-server cargo test -p radio-client-core --test live_server -- --ignored --test-threads=3
 ```
 
+Après un changement de dépendance, réécrire la liste des bibliothèques livrées ([THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)) :
+
+```bash
+python3 tools/notices.py
+```
+
 L'image Docker du serveur Rust, à la place de l'image C#, avec les mêmes réglages et la même base (depuis la racine du dépôt). Sauvegarder la base avant de l'essayer sur une vraie installation :
 
 ```bash

@@ -12,6 +12,8 @@ WORKDIR /src
 COPY . .
 WORKDIR /src/rust
 RUN cargo build --release --locked -p radio-server-host
+# Textes de licence des bibliothèques liées au programme : ils l'accompagnent dans l'image.
+RUN apt-get update && apt-get install -y --no-install-recommends python3 && python3 tools/notices.py --texts /src/LICENCES-TIERS.txt
 
 # Étage 2 : exécution. ffmpeg de Debian (décodage, encodeurs, logger d'antenne), tzdata (fuseau des stations), certificats racine (S3, webhooks) ;
 # prlimit (util-linux) et nice (coreutils), présents dans l'image de base, servent au lancement de Stereo Tool (ADR-0041).
@@ -25,7 +27,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
     && chown -R radio:radio /var/lib/radio-server /var/log/radio-server \
     && chmod 0700 /var/lib/radio-server/tls /var/lib/radio-server/stereotool
 WORKDIR /app
-COPY --from=build /src/rust/target/release/radio-server ./
+COPY --from=build /src/rust/target/release/radio-server /src/LICENCES-TIERS.txt /src/LICENSE ./
 # Valeurs par défaut des dossiers et ports (référence : docs/configuration.md) ; tout se surcharge par l'environnement.
 ENV RADIO_DB_PROVIDER=mariadb \
     RADIO_API_PORT=8080 \

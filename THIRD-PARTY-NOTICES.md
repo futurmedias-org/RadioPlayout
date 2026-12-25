@@ -54,7 +54,11 @@ dynamiquement, et peut être remplacé par une version compatible sans recompile
 |---|---|---|
 | **miniaudio** (David Reid) | Domaine public ou MIT-0, au choix | Compilé dans `radioaudio` (`native/radioaudio`), texte joint : [LICENSE-miniaudio.txt](native/radioaudio/LICENSE-miniaudio.txt). |
 
-## Code repris dans la version Rust (branche `rust`)
+## Version Rust
+
+Les bibliothèques Rust livrées avec le serveur et le poste ont leur propre liste : [rust/THIRD-PARTY-NOTICES.md](rust/THIRD-PARTY-NOTICES.md).
+
+Code repris d'autres projets et porté en Rust :
 
 | Origine | Licence | Emploi |
 |---|---|---|

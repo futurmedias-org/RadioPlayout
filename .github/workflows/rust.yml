@@ -39,6 +39,7 @@ jobs:
           key: rust-${{ runner.os }}-${{ hashFiles('rust/Cargo.lock', 'rust/rust-toolchain.toml') }}
           restore-keys: rust-${{ runner.os }}-
       - run: cargo fmt --check
+      - run: python3 tools/notices.py --check
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       # Skia choisit ses calculs selon le processeur : le noter aide a lire un ecart d'image.
       - run: lscpu | grep -E 'Model name|Flags' | grep -oE 'Model name.*|avx2|avx512[a-z]+' | sort -u
