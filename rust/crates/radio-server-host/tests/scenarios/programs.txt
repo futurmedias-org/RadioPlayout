@@ -1,0 +1,17 @@
+# L'aide, les commandes inconnues ou incompletes, une base absente.
+$ --help
+$ inconnue
+$ station
+$ station add RADIO
+$ program clocks
+$ user
+$ user set
+$ report summary RADIO 2026-01-01
+$ station list
+$ migrate
+$ migrate
+$ station list
+$ scan RADIO
+$ program inconnue RADIO
+$ media trash RADIO 1
+$ tls inconnue

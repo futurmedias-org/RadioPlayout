@@ -1,0 +1,130 @@
+{% extends "admin/layout.html" %}
+{% block content %}
+<p class="lede">Sorties de diffusion de la station : serveurs Icecast ou SHOUTcast, chez vous ou chez un hébergeur de flux. Les mots de passe sont en écriture seule : ils ne sont jamais réaffichés.</p>
+
+{% if let Some(of) = &of %}
+    {% let st = &of.st %}
+    {% let titles = &of.titles %}
+    {% if !of.hosted %}
+        <div class="flash flash-info">{{ ui::icon("server", 18) }}<div>La station <strong>{{ st.code }}</strong> n'est pas tenue par ce serveur : ses sorties se règlent ici, l'état des flux se lit sur le serveur qui la tient (il relit les réglages toutes les 60 s).</div></div>
+    {% endif %}
+    {% if let Some(secours) = &of.secours && let Some(secours_problem) = &secours.problem %}
+        <div class="flash flash-warning" role="status">{{ ui::icon("triangle-alert", 18) }}<div><strong>Flux de secours sans source.</strong> {{ secours_problem }} Si le serveur s'arrête, les auditeurs n'entendront rien.</div></div>
+    {% endif %}
+    <section class="card">
+        <div class="card-head">
+            <h2>Sorties de {{ st.name }}</h2>
+            <a class="btn btn-primary btn-small" href="/admin/diffusion/sortie?station={{ self::escape(st.code) }}">{{ ui::icon("plus", 16) }} Ajouter une sortie</a>
+        </div>
+        {% if of.outputs.is_empty() %}
+            <div class="empty">
+                <p class="empty-title">Aucune sortie : cette station ne diffuse encore nulle part.</p>
+                <p>Ajoutez le serveur de flux de la station (hôte, port, point de montage, identifiants).</p>
+            </div>
+        {% else %}
+            <div class="table-wrap">
+                <table class="table table-stack">
+                    <thead><tr><th>Nom</th><th>État</th><th>Serveur</th><th>Format</th><th>Signal</th><th>Titres</th><th>Mot de passe</th><th class="actions"><span class="sr-only">Actions</span></th></tr></thead>
+                    <tbody>
+                    {% for output in &of.outputs %}
+                        {% let o = &output.o %}
+                        <tr class="{{ output.row_class() }}">
+                            <td class="is-title">{{ o.name }}</td>
+                            <td data-label="État">
+                                <span class="row">
+                                    {% if !o.is_enabled %}{{ ui::pill("DÉSACTIVÉE", "neutral") }}{% else if let Some(mount) = &output.relayed_from %}{{ ui::pill(&format!("RELAIS {mount}"), "neutral") }}{% else if let Some(status) = &o.status %}{{ ui::encoder(status) }}{% else %}{% if of.hosted %}{{ ui::pill("EN ATTENTE", "neutral") }}{% else %}{{ ui::pill("ACTIVE", "neutral") }}{% endif %}{% endif %}
+                                    {%- if of.feeds_secours(o.id) %}{{ ui::pill("ALIMENTE LE SECOURS", "info") }}{% else if of.fails_secours(o.id) %}{{ ui::pill("SECOURS SANS SOURCE", "warning") }}{% endif %}
+                                </span>
+                            </td>
+                            <td data-label="Serveur">
+                                {% if let Some(listen) = &output.listen_url %}
+                                    <span>Icecast du serveur <a class="mono" href="{{ listen }}" rel="noopener noreferrer">{{ listen }}</a></span>
+                                {% else %}
+                                    <span>{% if output.is_icecast() %}Icecast{% else %}SHOUTcast{% endif %} <span class="mono">{{ output.target() }}</span></span>
+                                {% endif %}
+                            </td>
+                            <td data-label="Format">{{ output.format() }}, {% if o.channels == 1 %}mono{% else %}stéréo{% endif %}</td>
+                            <td data-label="Signal">{{ output.signal() }}</td>
+                            <td data-label="Titres">{{ output.titles() }}</td>
+                            <td data-label="Mot de passe"><span>{% if o.password_set %}{{ ui::pill("ENREGISTRÉ", "ok") }}{% else %}{{ ui::pill("AUCUN", "warning") }}{% endif %}</span></td>
+                            <td class="actions">
+                                {% if output.disabling_loses_secours %}
+                                    <a class="btn btn-small btn-ghost" href="/admin/diffusion/sortie?station={{ self::escape(st.code) }}&id={{ o.id }}#desactiver">Désactiver…</a>
+                                {% else %}
+                                    <form method="post" class="inline-form" action="{{ p.url("Toggle", [("station", st.code.as_str())]) }}">
+                                        <input type="hidden" name="OutputId" value="{{ o.id }}">
+                                        <input type="hidden" name="Enable" value="{% if o.is_enabled %}false{% else %}true{% endif %}">
+                                        <button type="submit" class="btn btn-small{% if o.is_enabled %} btn-ghost{% endif %}">{% if o.is_enabled %}Désactiver{% else %}Activer{% endif %}</button>
+                                    {{ p.token }}</form>
+                                {% endif %}
+                                <a class="btn btn-small" href="/admin/diffusion/sortie?station={{ self::escape(st.code) }}&id={{ o.id }}">Modifier</a>
+                            </td>
+                        </tr>
+                        {% if let Some((last_error, retry)) = output.failure() %}
+                            <tr class="row-note"><td colspan="8">Dernière erreur : {{ last_error }}{{ retry }}</td></tr>
+                        {% endif %}
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </section>
+
+    <section class="card" id="titrage">
+        <div class="card-head">
+            <h2>Titrage</h2>
+            {% if of.titles_are_default %}{{ ui::pill("PAR DÉFAUT", "neutral") }}{% else %}{{ ui::pill(&self::kinds_badge(titles.kinds), "info") }}{% endif %}
+        </div>
+        <form method="post" autocomplete="off" action="{{ p.url("Titles", [("station", st.code.as_str())]) }}">
+            <div class="form-section">
+                <div class="form-section-head"><h2>Titre envoyé aux sorties</h2><p>Ce que les lecteurs affichent quand un élément prend l'antenne, sur toutes les sorties de la station et sur le flux de secours. Un changement vaut à partir du prochain élément.</p></div>
+                <div class="form">
+                    <div class="form-grid">
+                        <div class="field">
+                            <label for="tformat">Format du titre</label>
+                            <input id="tformat" name="TitleSettings.Format" type="text" value="{{ titles.title_format }}" maxlength="128" spellcheck="false" required{{ ui::flag("disabled", !of.can_edit_titles) }}>
+                            <span class="hint">Variables : <span class="mono">{{ "{artist}" }}</span> <span class="mono">{{ "{title}" }}</span> <span class="mono">{{ "{station}" }}</span> <span class="mono">{{ "{kind}" }}</span> <span class="mono">{{ "{duration}" }}</span> <span class="mono">{{ "{started}" }}</span>. Sans artiste, le « - » en trop disparaît.</span>
+                        </div>
+                        <div class="field">
+                            <label for="tdefault">Texte par défaut</label>
+                            <input id="tdefault" name="TitleSettings.DefaultDisplay" type="text" value="{{ of.default_display }}" maxlength="128" placeholder="{{ st.code }}"{{ ui::flag("disabled", !of.can_edit_titles) }}>
+                            <span class="hint">Affiché quand le titre d'un élément est vide, ou sur un élément non titré si vous le choisissez ci-dessous. Vide : le code de la station.</span>
+                        </div>
+                    </div>
+                    <fieldset class="field">
+                        <legend>Éléments qui mettent à jour le titre</legend>
+                        <div class="checks">
+                            {% for k in TITLE_KINDS %}
+                                <label class="check"><input type="checkbox" name="TitleSettings.Kinds" value="{{ k.name().unwrap_or_default() }}"{{ ui::flag("checked", titles.kinds.contains(k)) }}{{ ui::flag("disabled", !of.can_edit_titles) }}> <span>{{ ui::kind_label(*k) }}</span></label>
+                            {% endfor %}
+                        </div>
+                        <span class="hint">Les émissions et fichiers placés dans une heure libre sont souvent de nature « Autre » : cochez-la pour qu'ils soient titrés.</span>
+                    </fieldset>
+                    <fieldset class="field">
+                        <legend>Éléments non cochés</legend>
+                        <label class="check"><input type="radio" name="TitleSettings.ResetOnOtherKinds" value="false"{{ ui::flag("checked", !titles.reset_on_other_kinds) }}{{ ui::flag("disabled", !of.can_edit_titles) }}> <span>Garder le titre précédent</span></label>
+                        <label class="check"><input type="radio" name="TitleSettings.ResetOnOtherKinds" value="true"{{ ui::flag("checked", titles.reset_on_other_kinds) }}{{ ui::flag("disabled", !of.can_edit_titles) }}> <span>Afficher le texte par défaut</span></label>
+                    </fieldset>
+                    {% if let Some(preview) = &of.preview %}
+                        <p class="hint">À l'antenne : {{ preview.kind }} « {{ preview.shown_as }} ».
+                            {% if let Some(shown) = &preview.display %} Avec les réglages enregistrés, un élément comme celui-ci est titré <strong>« {{ shown }} »</strong> (à partir du prochain élément, au rythme d'envoi de chaque sortie). {% else %} Avec les réglages enregistrés, un élément comme celui-ci n'est pas titré{% if titles.reset_on_other_kinds %} : le texte par défaut s'affiche{% else %} : le titre précédent reste{% endif %}. {% endif %}
+                        </p>
+                    {% endif %}
+                </div>
+            </div>
+            {% if of.can_edit_titles %}
+                <div class="card-foot">
+                    <button type="submit" class="btn btn-primary">Enregistrer le titrage</button>
+                    <button type="submit" name="TitleSettings.Preset" value="all" class="btn">Tout titrer</button>
+                    <button type="submit" name="TitleSettings.Preset" value="music" class="btn btn-ghost">Musique seule</button>
+                    <span class="hint">Les deux raccourcis enregistrent tout de suite, avec le format et le texte ci-dessus.</span>
+                </div>
+            {% else %}
+                <div class="card-foot"><span class="hint">Lecture seule : modifier le titrage demande le droit « Modifier les encodeurs ».</span></div>
+            {% endif %}
+        {{ p.token }}</form>
+    </section>
+{% else %}
+    <section class="card"><div class="empty"><p class="empty-title">Aucune station visible pour ce compte.</p></div></section>
+{% endif %}
+{% endblock %}

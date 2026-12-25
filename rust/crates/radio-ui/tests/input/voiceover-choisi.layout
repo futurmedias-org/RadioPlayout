@@ -1,0 +1,26 @@
+0 Window - 0 0 400 300 :pointerover
+1 Panel - 0 0 400 300 :pointerover
+2 Border PART_TransparencyFallback 0 0 400 300
+2 Border - 0 0 400 300
+2 Panel - 0 0 400 300
+2 VisualLayerManager - 0 0 400 300 :pointerover
+3 ChromeOverlayLayer - 0 0 400 300
+4 TitleBar - cache
+3 ContentPresenter PART_ContentPresenter 0 0 400 300 :pointerover
+4 UserControl - 0 0 400 300 :pointerover
+5 ContentPresenter PART_ContentPresenter 0 0 400 300 :pointerover
+6 Canvas - 0 0 400 300 :pointerover
+7 VoiceOverTimeline Voix 0 0 400 190 :pointerover
+8 Waveform - 92 0 308 81
+8 Waveform - 92 87 308 81
+8 LayerControl - 0 0 400 190
+7 VoiceOverTimeline Vide 0 195 195 90
+8 Waveform - 92 0 103 31
+8 Waveform - 92 37 103 31
+8 LayerControl - 0 0 195 90
+7 VoiceTrackTimeline - 205 195 195 30
+8 Waveform - 0 0 0 0
+8 Waveform - 0 0 0 0
+8 Waveform - 0 0 0 0
+8 LayerControl - 0 0 195 30
+7 TextBlock Journal 205 227 76 24

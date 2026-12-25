@@ -1,0 +1,31 @@
+[package]
+name = "radio-automation"
+description = "Automation : playlist, enchaînements, heures fixes, modes"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+async-trait = "0.1"
+chrono.workspace = true
+radio-audio.workspace = true
+radio-contracts.workspace = true
+regex = "1"
+roxmltree = "0.21.3"
+serde.workspace = true
+serde_json.workspace = true
+# Boitiers GPIO serie ; sans udev : le port est donne par son nom, jamais cherche.
+serialport = { version = "4.10", default-features = false }
+socket2 = "0.6"
+tokio = { version = "1", default-features = false, features = ["rt", "sync", "time"] }
+tracing = "0.1"
+uuid = { workspace = true, features = ["v4"] }
+
+[dev-dependencies]
+radio-audio = { workspace = true, features = ["testing"] }
+tokio = { version = "1", default-features = false, features = ["macros", "rt-multi-thread"] }

@@ -1,0 +1,200 @@
+0000 Unknown Wave Format
+0001 PCM Audio
+0002 Microsoft Adaptive PCM Audio
+0003 PCM Audio in IEEE floating-point format
+0004 Compaq VSELP Audio
+0005 IBM CVSD Audio
+0006 Microsoft ALAW Audio
+0007 Microsoft MULAW Audio
+0008 Microsoft DTS Audio
+0009 Microsoft DRM Encrypted Audio
+000A Microsoft Speech Audio
+000B Microsoft Windows Media RT Voice Audio
+0010 OKI ADPCM Audio
+0011 Intel ADPCM Audio
+0012 VideoLogic ADPCM Audio
+0013 Sierra ADPCM Audio
+0014 Antex ADPCM Audio
+0015 DSP DIGISTD Audio
+0016 DSP DIGIFIX Audio
+0017 Dialogic OKI ADPCM Audio
+0018 Media Vision ADPCM Audio for Jazz 16
+0019 Hewlett-Packard CU Audio
+001A Hewlett-Packard Dynamic Voice Audio
+0020 Yamaha ADPCM Audio
+0021 Speech Compression Audio
+0022 DSP Group True Speech Audio
+0023 Echo Speech Audio
+0024 Ahead AF36 Audio
+0025 Audio Processing Technology Audio
+0026 Ahead AF10 Audio
+0027 Aculab Prosody CTI Speech Card Audio
+0028 Merging Technologies LRC Audio
+0030 Dolby AC2 Audio
+0031 Microsoft GSM6.10 Audio
+0032 Microsoft MSN Audio
+0033 Antex ADPCME Audio
+0034 Control Resources VQLPC
+0035 DSP REAL Audio
+0036 DSP ADPCM Audio
+0037 Control Resources CR10 Audio
+0038 Natural MicroSystems VBXADPCM Audio
+0039 Roland RDAC Proprietary Audio Format
+003A Echo Speech Proprietary Audio Compression Format
+003B Rockwell ADPCM Audio
+003C Rockwell DIGITALK Audio
+003D Xebec Proprietary Audio Compression Format
+0040 Antex G721 ADPCM Audio
+0041 Antex G728 CELP Audio
+0042 Microsoft MSG723 Audio
+0043 Microsoft MSG723.1 Audio
+0044 Microsoft MSG729 Audio
+0045 Microsoft SPG726 Audio
+0050 Microsoft MPEG Audio
+0052 InSoft RT24 Audio
+0053 InSoft PAC Audio
+0055 ISO/MPEG Layer 3 Audio
+0059 Lucent G723 Audio
+0060 Cirrus Logic Audio
+0061 ESS Technology PCM Audio
+0062 Voxware Audio
+0063 Canopus ATRAC Audio
+0064 APICOM G726 ADPCM Audio
+0065 APICOM G722 ADPCM Audio
+0067 Microsoft DSAT Display Audio
+0069 Voxware Byte Aligned Audio
+0070 Voxware AC8 Audio
+0071 Voxware AC10 Audio
+0072 Voxware AC16 Audio
+0073 Voxware AC20 Audio
+0074 Voxware RT24 Audio
+0075 Voxware RT29 Audio
+0076 Voxware RT29HW Audio
+0077 Voxware VR12 Audio
+0078 Voxware VR18 Audio
+0079 Voxware TQ40 Audio
+007A Voxware SC3 Audio
+007B Voxware SC3 Audio
+0080 SoftSound Audio
+0081 Voxware TQ60 Audio
+0082 Microsoft RT24 Audio
+0083 AT&T G729A Audio
+0084 Motion Pixels MVI2 Audio
+0085 Datafusion Systems G726 Audio
+0086 Datafusion Systems G610 Audio
+0088 Iterated Systems Audio
+0089 OnLive! Audio
+008A Multitude FT SX20 Audio
+008B InfoCom ITS ACM G721 Audio
+008C Convedia G729 Audio
+008D Congruency Audio
+0091 Siemens Business Communications 24 Audio
+0092 Sonic Foundary Dolby AC3 Audio
+0093 MediaSonic G723 Audio
+0094 Aculab Prosody CTI Speech Card Audio
+0097 ZyXEL ADPCM
+0098 Philips Speech Processing LPCBB Audio
+0099 Studer Professional PACKED Audio
+00A0 Malden Electronics Phony Talk Audio
+00A1 Racal Recorder GSM Audio
+00A2 Racal Recorder G720.a Audio
+00A3 Racal G723.1 Audio
+00A4 Racal Tetra ACELP Audio
+00B0 NEC AAC Audio
+0100 Rhetorex ADPCM Audio
+0101 BeCubed IRAT Audio
+0111 Vivo G723 Audio
+0112 Vivo Siren Audio
+0120 Philips Speach Processing CELP Audio
+0121 Philips Speach Processing GRUNDIG Audio
+0123 Digital Equipment Corporation G723 Audio
+0125 Sanyo LD-ADPCM Audio
+0130 Sipro Lab ACELPNET Audio
+0131 Sipro Lab ACELP4800 Audio
+0132 Sipro Lab ACELP8v3 Audio
+0133 Sipro Lab G729 Audio
+0134 Sipro Lab G729A Audio
+0135 Sipro Lab KELVIN Audio
+0136 VoiceAge AMR Audio
+0140 Dictaphone G726 ADPCM Audio
+0141 Dictaphone CELP68 Audio
+0142 Dictaphone CELP54 Audio
+0150 QUALCOMM Pure Voice Audio
+0151 QUALCOMM Half Rate Audio
+0155 Ring Zero TUBGSM Audio
+0160 Microsoft WMA1 Audio
+0161 Microsoft WMA2 Audio
+0162 Microsoft Multichannel WMA Audio
+0163 Microsoft Lossless WMA Audio
+0170 Unisys NAP ADPCM Audio
+0171 Unisys NAP ULAW Audio
+0172 Unisys NAP ALAW Audio
+0173 Unisys NAP 16K Audio
+0174 SysCom ACM SYC008 Audio
+0175 SysCom ACM SYC701 G726L Audio
+0176 SysCom ACM SYC701 CELP54 Audio
+0177 SysCom ACM SYC701 CELP68 Audio
+0178 Knowledge Adventure ADPCM Audio
+0180 MPEG2 AAC Audio
+0190 Digital Theater Systems DTS DS Audio
+0200 Creative ADPCM Audio
+0202 Creative FastSpeech8 Audio
+0203 Creative FastSpeech10 Audio
+0210 UHER ADPCM Audio
+0220 Quarterdeck Audio
+0230 I-Link VC Audio
+0240 Aureal RAW SPORT Audio
+0250 Interactive Prodcuts HSX Audio
+0251 Interactive Products RPELP Audio
+0260 Consistens Software CS2 Audio
+0270 Sony SCX Audio
+0271 Sony SCY Audio
+0272 Sony ATRAC3 Audio
+0273 Sony SPC Audio
+0280 Telum Audio
+0281 Telum IA Audio
+0285 Norcom Voice Systems ADPCM Audio
+0300 Fujitsu FM TOWNS SND Audio
+0301 Unknown Fujitsu Audio
+0302 Unknown Fujitsu Audio
+0303 Unknown Fujitsu Audio
+0304 Unknown Fujitsu Audio
+0305 Unknown Fujitsu Audio
+0306 Unknown Fujitsu Audio
+0307 Unknown Fujitsu Audio
+0308 Unknown Fujitsu Audio
+0350 Micronas Semiconductors Development Audio
+0351 Micronas Semiconductors CELP833 Audio
+0400 Brooktree Digital Audio
+0450 QDesign Audio
+0680 AT&T VME VMPCM Audio
+0681 AT&T TPC Audio
+1000 Ing. C. Olivetti & C., S.p.A. GSM Audio
+1001 Ing. C. Olivetti & C., S.p.A. ADPCM Audio
+1002 Ing. C. Olivetti & C., S.p.A. CELP Audio
+1003 Ing. C. Olivetti & C., S.p.A. SBC Audio
+1004 Ing. C. Olivetti & C., S.p.A. OPR Audio
+1100 Lernout & Hauspie Audio
+1101 Lernout & Hauspie CELP Audio
+1102 Lernout & Hauspie SB8 Audio
+1103 Lernout & Hauspie SB12 Audio
+1104 Lernout & Hauspie SB16 Audio
+1400 Norris Audio
+1500 AT&T Soundspace Musicompress Audio
+1971 Sonic Foundry Lossless Audio
+1979 Innings ADPCM Audio
+2000 FAST Multimedia DVM Audio
+4143 Divio AAC
+4201 Nokia Adaptive Multirate Audio
+4243 Divio G726 Audio
+7000 3Com NBX Audio
+7A21 Microsoft Adaptive Multirate Audio
+7A22 Microsoft Adaptive Multirate Audio with silence detection
+A100 Comverse Infosys G723 1 Audio
+A101 Comverse Infosys AVQSBC Audio
+A102 Comverse Infosys OLDSBC Audio
+A103 Symbol Technology G729A Audio
+A104 VoiceAge AMR WB Audio
+A105 Ingenient G726 Audio
+A106 ISO/MPEG-4 Advanced Audio Coding
+A107 Encore G726 Audio

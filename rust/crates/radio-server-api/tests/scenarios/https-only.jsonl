@@ -1,0 +1,3 @@
+# HTTP en clair éteint.
+{"tls":"auto","http":"off"}
+{"GET":"/api/health","tls":true}

@@ -1,0 +1,9 @@
+vide	web	{"kind":0,"onceLocal":null,"daysMask":0,"hoursMask":0,"minutes":"","second":0,"fromDate":null,"toDate":null,"leadSeconds":0}
+plein	web	{"kind":1,"onceLocal":"2026-02-05T11:57:41.012","daysMask":269679,"hoursMask":1283557,"minutes":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022","second":2814261,"fromDate":"2026-04-03","toDate":"2026-04-24","leadSeconds":2045932}
+plein	http	{"kind":1,"onceLocal":"2026-02-05T11:57:41.012","daysMask":269679,"hoursMask":1283557,"minutes":"ligne 1\nligne 2\t\"cité\"","second":2814261,"fromDate":"2026-04-03","toDate":"2026-04-24","leadSeconds":2045932}
+plein	noms	{"kind":"Daily","onceLocal":"2026-02-05T11:57:41.012","daysMask":269679,"hoursMask":1283557,"minutes":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022","second":2814261,"fromDate":"2026-04-03","toDate":"2026-04-24","leadSeconds":2045932}
+plein	defaut	{"Kind":1,"OnceLocal":"2026-02-05T11:57:41.012","DaysMask":269679,"HoursMask":1283557,"Minutes":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022","Second":2814261,"FromDate":"2026-04-03","ToDate":"2026-04-24","LeadSeconds":2045932}
+nuls	web	{"kind":1,"onceLocal":null,"daysMask":-2061,"hoursMask":2105012,"minutes":"\u0001\u007F\u00A0","second":1096933,"fromDate":null,"toDate":null,"leadSeconds":3049322}
+mixte1	web	{"kind":1,"onceLocal":null,"daysMask":259764,"hoursMask":3490735,"minutes":"\u0001\u007F\u00A0","second":2300654,"fromDate":"2027-06-07","toDate":"2026-02-05","leadSeconds":-2314}
+mixte2	web	{"kind":1,"onceLocal":null,"daysMask":1390962,"hoursMask":348335,"minutes":"\u2116 7 \u2014 \u0153uvre","second":94966,"fromDate":null,"toDate":"2026-05-02","leadSeconds":1058824}
+mixte3	web	{"kind":1,"onceLocal":"2026-05-11T18:42:56","daysMask":3513685,"hoursMask":1889279,"minutes":"C:\\sons\\a\u002Bb.wav","second":-2609,"fromDate":"2026-10-15","toDate":null,"leadSeconds":1844290}

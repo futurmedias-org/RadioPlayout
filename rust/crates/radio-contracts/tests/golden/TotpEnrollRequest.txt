@@ -1,0 +1,9 @@
+vide	web	{"challenge":""}
+plein	web	{"challenge":"\u0001\u007F\u00A0"}
+plein	http	{"challenge":"\u0001\u007F\u00A0"}
+plein	noms	{"challenge":"\u0001\u007F\u00A0"}
+plein	defaut	{"Challenge":"\u0001\u007F\u00A0"}
+nuls	web	{"challenge":"\u0001\u007F\u00A0"}
+mixte1	web	{"challenge":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022"}
+mixte2	web	{"challenge":""}
+mixte3	web	{"challenge":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E"}

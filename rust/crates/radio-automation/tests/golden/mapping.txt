@@ -1,0 +1,2207 @@
+
+  
+Console : trame de relâchement illisible pour « (sans libellé) »
+  ✓ appris (2 états) | STOP | 110 | 0 - - 1 0A 00 -
+  Touche ON du fader 2 | Deck B : PFL (impulsion) | 100 | 3 - 15 0 - -
+  – à apprendre | FADE | 000 | -
+  r2 r1
+
+  
+Console : trame de relâchement illisible pour « Météo » / Console : règle « Météo » en double (identifiant r1) / Console : « Météo » : le déclencheur « Fader à l'antenne (ouvert et ON) » demande un numéro de fader entre 1 et 16 (bouton Écouter)
+  Fader 15 à l'antenne | Cartwall : case 13 (suivi) | 111 | 1 15 - 1 - -
+  – fader à choisir | Deck B : PFL (impulsion) | 000 | -
+  Touche ON du fader 5 | Mode LIVE | 110 | 3 - 301 0 - -
+  r1
+Console : l'adresse IP de la console est obligatoire (visible dans RM2200D.exe)
+  – à apprendre | Deck A : PLAY (impulsion) | 000 | -
+  
+
+  
+Console : « Fader 1 » : le déclencheur « Touche ON du fader » demande un numéro de fader entre 1 et 16 (bouton Écouter) / Console : règle « Fader 1 » en double (identifiant r1) / Console : « Fader 1 » : le déclencheur « Touche ON du fader » demande un numéro de fader entre 1 et 16 (bouton Écouter)
+  – fader à choisir | Deck B : PFL (impulsion) | 000 | -
+  – fader à choisir | STOP | 000 | -
+  
+Console : « Météo » : le déclencheur « Fader à l'antenne (ouvert et ON) » demande un numéro de fader entre 1 et 16 (bouton Écouter)
+  – fader à choisir | PLAY NEXT | 010 | -
+  
+Console : trame de relâchement illisible pour « (sans libellé) » / Console : « (sans libellé) » : le déclencheur « Touche ON du fader » demande un numéro de fader entre 1 et 16 (bouton Écouter)
+  – à apprendre | Cartwall : case 88 (impulsion) | 010 | -
+  – fader à choisir | Mode AUTO | 010 | -
+  
+Console : adresse « console lan » illisible (attendu une adresse IP ou un nom d'hôte)
+  Touche 0x1234 | FADE | 110 | 3 - 4660 0 - -
+  Fader 7 à l'antenne | Deck A : PLAY (impulsion) | 100 | 1 7 - 0 - -
+  r1
+Console : adresse « console lan » illisible (attendu une adresse IP ou un nom d'hôte)
+  
+Console : trame de relâchement illisible pour « Fader 1 » / Console : règle « Météo » en double (identifiant r0) / Console : « Météo » : identifiant de touche entre 0x0000 et 0xFFFF / Console : « Météo » : numéro de fader entre 1 et 64
+  Fader 2 à l'antenne | Deck A : PFL (suivi) | 111 | 1 2 - 1 - -
+  Touche 0x12345 | Mode LIVE | 100 | 3 - 74565 0 - -
+  r0 r0
+Console : trame d'activation illisible pour « (sans libellé) » / Console : trame d'activation illisible pour « (sans libellé) »
+  Fader 12 ON | Deck B : PLAY (impulsion) | 100 | 2 12 - 0 - -
+  ✓ appris | PLAY NEXT | 100 | -
+  r0
+Console : trame d'activation illisible pour « (sans libellé) »
+  Fader 16 à l'antenne | Mode AUTO | 110 | 1 16 - 0 - -
+  r1
+Console : adresse « console lan » illisible (attendu une adresse IP ou un nom d'hôte)
+  
+Console : adresse « console lan » illisible (attendu une adresse IP ou un nom d'hôte) / Console : règle « Météo » en double (identifiant r1)
+  ✓ appris | FADE | 100 | 0 - - 1 0A 01 -
+  Fader 2 ON | Deck B : PLAY (impulsion) | 110 | 2 2 - 0 - -
+  r1 r1
+
+  Fader 16 ON | Mode LIVE | 110 | 2 16 - 0 - -
+  r2
+
+  Fader 4 ON | Mode AUTO | 110 | 2 4 - 0 - -
+  r2
+
+  
+Console : « Météo » : le déclencheur « Touche ON du fader » demande un numéro de fader entre 1 et 16 (bouton Écouter)
+  – fader à choisir | Deck A : PFL (impulsion) | 000 | -
+  
+
+  
+Console : adresse « console lan » illisible (attendu une adresse IP ou un nom d'hôte) / Console : règle « Fader 1 » en double (identifiant r2) / Console : trame d'activation illisible pour « Fader 1 » / Console : « Fader 1 » : la clé du déclencheur serveur est obligatoire
+  Fader 6 ON | Mode AUTO | 110 | 2 6 - 0 - -
+  Fader 2 ON | Déclencheur serveur «  » (impulsion) | 110 | 2 2 - 0 - -
+  r2 r2
+Console : adresse « console lan » illisible (attendu une adresse IP ou un nom d'hôte)
+  
+Console : « (sans libellé) » : identifiant de touche entre 0x0000 et 0xFFFF / Console : règle « Fader 1 » en double (identifiant r2) / Console : trame d'activation illisible pour « Fader 1 »
+  Touche 0xFFFFFFFF | Deck A : PLAY (impulsion) | 100 | 3 - -1 0 - -
+  Fader 16 ON | Mode LIVE | 110 | 2 16 - 0 - -
+  
+Console : « Météo » : la clé du déclencheur serveur est obligatoire
+  Fader 10 ON | Déclencheur serveur «  » (impulsion) | 100 | 2 10 - 0 - -
+  Fader 14 ON | Deck A : PFL (impulsion) | 100 | 2 14 - 0 - -
+  r2 r0
+Console : adresse « console lan » illisible (attendu une adresse IP ou un nom d'hôte)
+  
+Console : l'adresse IP de la console est obligatoire (visible dans RM2200D.exe)
+  Touche 0x0028 | STOP | 100 | 3 - 40 0 - -
+  r2
+Console : trame d'activation illisible pour « (sans libellé) » / Console : trame de relâchement illisible pour « (sans libellé) »
+  Touche 0x0028 | Cartwall : case 2 (suivi) | 101 | 3 - 40 1 - -
+  ✓ appris (2 états) | STOP | 110 | -
+  r0
+Console : trame d'activation illisible pour « (sans libellé) » / Console : trame de relâchement illisible pour « (sans libellé) »
+  Touche 0x1234 | FADE | 110 | 3 - 4660 0 - -
+  r0
+Console : port entre 1 et 65535 (2200 pour le RM2200D)
+  
+Console : trame de relâchement illisible pour « (sans libellé) » / Console : « (sans libellé) » : le déclencheur « Fader à l'antenne (ouvert et ON) » demande un numéro de fader entre 1 et 16 (bouton Écouter) / Console : règle « Fader 1 » en double (identifiant r0) / Console : trame de relâchement illisible pour « Fader 1 » / Console : « Fader 1 » : le déclencheur « Touche ON du fader » demande un numéro de fader entre 1 et 16 (bouton Écouter)
+  – fader à choisir | Deck A : PFL (suivi) | 011 | -
+  – fader à choisir | Deck B : PLAY (suivi, FADE à la fermeture) | 011 | -
+  
+Console : l'adresse IP de la console est obligatoire (visible dans RM2200D.exe)
+  
+
+  
+
+  Fader 1 ON | STOP | 100 | 2 1 - 0 - -
+  – à apprendre | Mode ASSIST | 000 | -
+  
+Console : adresse « console lan » illisible (attendu une adresse IP ou un nom d'hôte) / Console : trame d'activation illisible pour « Fader 1 »
+  ✓ appris (2 états) | PLAY NEXT | 110 | -
+  
+Console : l'adresse IP de la console est obligatoire (visible dans RM2200D.exe) / Console : trame de relâchement illisible pour « (sans libellé) » / Console : « (sans libellé) » : le déclencheur « Fader à l'antenne (ouvert et ON) » demande un numéro de fader entre 1 et 16 (bouton Écouter)
+  – fader à choisir | Deck B : PFL (impulsion) | 010 | -
+  
+Console : « (sans libellé) » : numéro de fader entre 1 et 64 / Console : règle « Fader 1 » en double (identifiant r2)
+  ✓ appris (2 états) | Deck A : PFL (suivi) | 111 | 0 - - 1 0A 01 0A 00
+  ✓ appris (2 états) | FADE | 110 | 0 - - 1 FD 04 47 00 05 01 FD 04 47 00 05 01
+  r2 r2
+
+  
+
+  
+
+  
+Console : adresse « console lan » illisible (attendu une adresse IP ou un nom d'hôte)
+  Fader 6 ON | Mode ASSIST | 110 | 2 6 - 0 - -
+  r2
+Console : l'adresse IP de la console est obligatoire (visible dans RM2200D.exe) / Console : trame de relâchement illisible pour « Météo »
+  Fader 2 ON | Deck A : PFL (suivi) | 111 | 2 2 - 1 - -
+  r0
+Console : l'adresse IP de la console est obligatoire (visible dans RM2200D.exe) / Console : trame de relâchement illisible pour « Fader 1 » / Console : « Fader 1 » : le déclencheur « Touche » demande l'identifiant de la touche (bouton Écouter la touche)
+  – touche à écouter | STOP | 010 | -
+  
+Console : l'adresse IP de la console est obligatoire (visible dans RM2200D.exe) / Console : règle « Fader 1 » en double (identifiant r1)
+  – à apprendre | Mode AUTO | 000 | -
+  ✓ appris | STOP | 100 | 0 - - 1 FD 04 47 00 05 01 -
+  ✓ appris | PLAY NEXT | 100 | 0 - - 1 FD 04 47 00 05 01 -
+  r1
+Console : adresse « console lan » illisible (attendu une adresse IP ou un nom d'hôte) / Console : trame d'activation illisible pour « Fader 1 » / Console : règle « (sans libellé) » en double (identifiant r2)
+  ✓ appris | Deck A : PLAY (impulsion) | 100 | -
+  ✓ appris (2 états) | Deck B : PFL (suivi) | 111 | 0 - - 1 FD 04 47 00 05 01 0A 00
+  – à apprendre | PLAY NEXT | 000 | -
+  r2
+Console : l'adresse IP de la console est obligatoire (visible dans RM2200D.exe)
+  ✓ appris | Deck A : PLAY (impulsion) | 100 | 0 - - 1 0A 01 -
+  Fader 16 à l'antenne | Deck B : PFL (suivi) | 111 | 1 16 - 1 - -
+  r2 r1
+
+  
+
+  – à apprendre | Deck B : PLAY (suivi, STOP à la fermeture) | 001 | -
+  Fader 12 à l'antenne | Deck B : PFL (impulsion) | 100 | 1 12 - 0 - -
+  
+Console : l'adresse IP de la console est obligatoire (visible dans RM2200D.exe)
+  
+Console : trame d'activation illisible pour « Fader 1 »
+  Fader 4 ON | Deck A : PLAY (suivi, FADE à la fermeture) | 111 | 2 4 - 1 - -
+  ✓ appris | FADE | 100 | -
+  
+Console : adresse « console lan » illisible (attendu une adresse IP ou un nom d'hôte) / Console : trame d'activation illisible pour « Fader 1 »
+  – à apprendre | FADE | 010 | -
+  Fader 9 ON | FADE | 110 | 2 9 - 0 - -
+  Fader 13 ON | Deck B : PLAY (suivi, STOP à la fermeture) | 111 | 2 13 - 1 - -
+  r0 r1
+Console : « Météo » : le déclencheur « Touche » demande l'identifiant de la touche (bouton Écouter la touche)
+  Fader 11 ON | STOP | 100 | 2 11 - 0 - -
+  Touche ON du fader 2 | Deck B : PFL (suivi) | 101 | 3 - 15 1 - -
+  – touche à écouter | Deck B : PLAY (suivi, FADE à la fermeture) | 011 | -
+  r1 r0
+
+  – à apprendre | Mode ASSIST | 010 | -
+  
+Console : l'adresse IP de la console est obligatoire (visible dans RM2200D.exe)
+  Touche 0x0028 | PLAY NEXT | 110 | 3 - 40 0 - -
+  r0
+Console : trame d'activation illisible pour « (sans libellé) »
+  ✓ appris | Mode AUTO | 100 | -
+  
+
+  
+Console : l'adresse IP de la console est obligatoire (visible dans RM2200D.exe)
+  
+Console : « Météo » : le déclencheur « Touche ON du fader » demande un numéro de fader entre 1 et 16 (bouton Écouter)
+  – fader à choisir | Deck A : PLAY (impulsion) | 010 | -
+  
+Console : « Météo » : le déclencheur « Fader à l'antenne (ouvert et ON) » demande un numéro de fader entre 1 et 16 (bouton Écouter)
+  – fader à choisir | PLAY NEXT | 010 | -
+  
+
+  ✓ appris (2 états) | Mode ASSIST | 110 | 0 - - 1 FD 04 47 00 05 01 0A 00
+  r0
+
+  
+Console : adresse « console lan » illisible (attendu une adresse IP ou un nom d'hôte)
+  
+Console : trame d'activation illisible pour « Météo » / Console : règle « Météo » en double (identifiant r1) / Console : trame d'activation illisible pour « Météo »
+  ✓ appris (2 états) | Mode LIVE | 110 | -
+  Fader 4 à l'antenne | Deck B : PLAY (suivi, STOP à la fermeture) | 111 | 1 4 - 1 - -
+  r1
+Console : adresse « console lan » illisible (attendu une adresse IP ou un nom d'hôte)
+  Fader 9 ON | Déclencheur serveur « direct » (suivi) | 111 | 2 9 - 1 - -
+  r2
+
+  
+
+  
+
+  
+Console : trame d'activation illisible pour « (sans libellé) » / Console : trame de relâchement illisible pour « (sans libellé) » / Console : règle « Météo » en double (identifiant r1) / Console : trame de relâchement illisible pour « Météo »
+  Fader 14 à l'antenne | Mode ASSIST | 110 | 1 14 - 0 - -
+  – à apprendre | Deck B : PFL (suivi) | 011 | -
+  
+
+  
+Console : adresse « console lan » illisible (attendu une adresse IP ou un nom d'hôte) / Console : règle « Fader 1 » en double (identifiant r0)
+  Touche ON du fader 5 | PLAY NEXT | 110 | 3 - 301 0 - -
+  ✓ appris (2 états) | STOP | 110 | 0 - - 1 FD 04 47 00 05 01 0A 01
+  r0
+Console : « Météo » : le déclencheur « Touche ON du fader » demande un numéro de fader entre 1 et 16 (bouton Écouter) / Console : règle « Météo » en double (identifiant r0) / Console : trame d'activation illisible pour « Météo » / Console : « Météo » : le déclencheur « Fader à l'antenne (ouvert et ON) » demande un numéro de fader entre 1 et 16 (bouton Écouter)
+  – fader à choisir | Mode AUTO | 010 | -
+  ✓ appris | Cartwall : case 91 (suivi) | 101 | 0 - - 1 0A 01 -
+  – fader à choisir | Mode ASSIST | 010 | -
+  
+
+  
+
+  Fader 12 ON | Deck A : PFL (impulsion) | 110 | 2 12 - 0 - -
+  r2
+
+  Fader 9 à l'antenne | Cartwall : case 18 (suivi) | 111 | 1 9 - 1 - -
+  
+Console : « Fader 1 » : le déclencheur « Touche ON du fader » demande un numéro de fader entre 1 et 16 (bouton Écouter) / Console : « (sans libellé) » : numéro de fader entre 1 et 64
+  – fader à choisir | Mode AUTO | 000 | -
+  Touche ON du fader 5 | Mode AUTO | 110 | 3 - 301 0 - -
+  Fader 2 ON | Deck A : PFL (suivi) | 101 | 2 2 - 1 - -
+  r1 r2
+Console : adresse « console lan » illisible (attendu une adresse IP ou un nom d'hôte)
+  
+Console : trame d'activation illisible pour « (sans libellé) » / Console : règle « Météo » en double (identifiant r0) / Console : trame d'activation illisible pour « Météo » / Console : trame de relâchement illisible pour « Météo » / Console : « Météo » : le déclencheur « Fader à l'antenne (ouvert et ON) » demande un numéro de fader entre 1 et 16 (bouton Écouter) / Console : règle « Météo » en double (identifiant r0) / Console : « Météo » : le déclencheur « Touche ON du fader » demande un numéro de fader entre 1 et 16 (bouton Écouter)
+  ✓ appris (2 états) | Mode AUTO | 110 | -
+  – fader à choisir | Cartwall : case 38 (suivi) | 011 | -
+  – fader à choisir | Cartwall : case 42 (suivi) | 001 | -
+  
+Console : règle « Fader 1 » en double (identifiant r2) / Console : trame de relâchement illisible pour « Fader 1 » / Console : « Fader 1 » : identifiant de touche entre 0x0000 et 0xFFFF
+  Fader 2 à l'antenne | Mode LIVE | 110 | 1 2 - 0 - -
+  Touche 0x12345 | Deck B : PFL (impulsion) | 110 | 3 - 74565 0 - -
+  
+
+  
+Console : trame d'activation illisible pour « Fader 1 » / Console : règle « Météo » en double (identifiant r1) / Console : trame de relâchement illisible pour « Météo »
+  ✓ appris | FADE | 100 | -
+  ✓ appris (2 états) | Deck A : PFL (impulsion) | 110 | 0 - - 1 FD 04 47 00 05 01 -
+  Fader 3 ON | Mode LIVE | 110 | 2 3 - 0 - -
+  r1 r0
+
+  
+Console : adresse « console lan » illisible (attendu une adresse IP ou un nom d'hôte) / Console : « Fader 1 » : le déclencheur « Fader à l'antenne (ouvert et ON) » demande un numéro de fader entre 1 et 16 (bouton Écouter) / Console : règle « Fader 1 » en double (identifiant r2) / Console : trame d'activation illisible pour « Fader 1 » / Console : trame de relâchement illisible pour « Fader 1 »
+  – fader à choisir | Deck B : PFL (impulsion) | 010 | -
+  Fader 10 à l'antenne | Mode ASSIST | 110 | 1 10 - 0 - -
+  
+Console : l'adresse IP de la console est obligatoire (visible dans RM2200D.exe) / Console : trame de relâchement illisible pour « Météo » / Console : « Météo » : identifiant de touche entre 0x0000 et 0xFFFF
+  Fader 15 ON | Deck A : PLAY (suivi, STOP à la fermeture) | 111 | 2 15 - 1 - -
+  Touche 0x12345 | Mode ASSIST | 110 | 3 - 74565 0 - -
+  Touche ON du fader 5 | Mode AUTO | 110 | 3 - 301 0 - -
+  r0 r1 r2
+Console : trame de relâchement illisible pour « Météo » / Console : trame d'activation illisible pour « (sans libellé) » / Console : trame de relâchement illisible pour « (sans libellé) » / Console : « (sans libellé) » : numéro de fader entre 1 et 64
+  Fader 11 à l'antenne | Deck B : PLAY (impulsion) | 110 | 1 11 - 0 - -
+  Touche ON du fader 5 | Deck A : PFL (suivi) | 111 | 3 - 301 1 - -
+  r1 r0
+Console : l'adresse IP de la console est obligatoire (visible dans RM2200D.exe) / Console : trame de relâchement illisible pour « Météo »
+  Fader 14 à l'antenne | PLAY NEXT | 110 | 1 14 - 0 - -
+  r1
+Console : adresse « console lan » illisible (attendu une adresse IP ou un nom d'hôte) / Console : trame d'activation illisible pour « (sans libellé) » / Console : trame d'activation illisible pour « Fader 1 »
+  Fader 5 à l'antenne | Mode ASSIST | 110 | 1 5 - 0 - -
+  Fader 13 à l'antenne | STOP | 110 | 1 13 - 0 - -
+  r0
+Console : adresse « console lan » illisible (attendu une adresse IP ou un nom d'hôte) / Console : port entre 1 et 65535 (2200 pour le RM2200D) / Console : trame d'activation illisible pour « Météo » / Console : trame de relâchement illisible pour « Météo » / Console : « Météo » : le déclencheur « Touche ON du fader » demande un numéro de fader entre 1 et 16 (bouton Écouter) / Console : « Météo » : identifiant de touche entre 0x0000 et 0xFFFF / Console : trame de relâchement illisible pour « Fader 1 » / Console : « Fader 1 » : le déclencheur « Fader à l'antenne (ouvert et ON) » demande un numéro de fader entre 1 et 16 (bouton Écouter)
+  – fader à choisir | STOP | 010 | -
+  Touche 0x12345 | PLAY NEXT | 100 | 3 - 74565 0 - -
+  – fader à choisir | Deck B : PFL (suivi) | 011 | -
+  r1
+Console : trame de relâchement illisible pour « Météo » / Console : trame de relâchement illisible pour « Fader 1 » / Console : règle « (sans libellé) » en double (identifiant r0)
+  – à apprendre | PLAY NEXT | 010 | -
+  Fader 15 ON | Mode LIVE | 110 | 2 15 - 0 - -
+  Fader 5 à l'antenne | Mode LIVE | 110 | 1 5 - 0 - -
+  r1 r0
+
+  ✓ appris (2 états) | Mode AUTO | 110 | 0 - - 1 FD 04 47 00 05 01 FD 04 47 00 05 01
+  r0
+Console : règle « Météo » en double (identifiant r2) / Console : trame d'activation illisible pour « Météo » / Console : « Météo » : le déclencheur « Touche ON du fader » demande un numéro de fader entre 1 et 16 (bouton Écouter) / Console : trame d'activation illisible pour « Météo »
+  ✓ appris (2 états) | Deck B : PLAY (impulsion) | 110 | 0 - - 1 FD 04 47 00 05 01 FD 04 47 00 05 01
+  – fader à choisir | Mode ASSIST | 010 | -
+  Fader 13 ON | Deck A : PLAY (impulsion) | 100 | 2 13 - 0 - -
+  r2
+Console : adresse « console lan » illisible (attendu une adresse IP ou un nom d'hôte)
+  
+Console : règle « Météo » en double (identifiant r0) / Console : trame d'activation illisible pour « Météo » / Console : « Météo » : la clé du déclencheur serveur est obligatoire / Console : trame d'activation illisible pour « Météo » / Console : trame de relâchement illisible pour « Météo »
+  ✓ appris (2 états) | Deck A : PFL (suivi) | 111 | 0 - - 1 0A 00 0A 00
+  ✓ appris | Déclencheur serveur «  » (suivi) | 101 | -
+  Touche ON du fader 1 | Deck B : PFL (impulsion) | 110 | 3 - 5 0 - -
+  r0
+Console : adresse « console lan » illisible (attendu une adresse IP ou un nom d'hôte) / Console : trame d'activation illisible pour « Fader 1 » / Console : « Météo » : le déclencheur « Touche ON du fader » demande un numéro de fader entre 1 et 16 (bouton Écouter)
+  Fader 12 à l'antenne | Déclencheur serveur « direct » (impulsion) | 100 | 1 12 - 0 - -
+  – fader à choisir | Mode LIVE | 010 | -
+  r1
+Console : adresse « console lan » illisible (attendu une adresse IP ou un nom d'hôte) / Console : trame de relâchement illisible pour « (sans libellé) »
+  ✓ appris (2 états) | Deck A : PFL (impulsion) | 110 | 0 - - 1 0A 00 0A 00
+  ✓ appris (2 états) | Cartwall : case 89 (impulsion) | 110 | 0 - - 1 FD 04 47 00 05 01 0A 00
+  Fader 8 ON | STOP | 110 | 2 8 - 0 - -
+  r1 r0 r2
+Console : adresse « console lan » illisible (attendu une adresse IP ou un nom d'hôte) / Console : trame d'activation illisible pour « Fader 1 » / Console : « Fader 1 » : identifiant de touche entre 0x0000 et 0xFFFF
+  Touche 0xFFFFFFFF | Deck A : PFL (suivi) | 111 | 3 - -1 1 - -
+  r0
+
+  
+Console : adresse « console lan » illisible (attendu une adresse IP ou un nom d'hôte)
+  
+Console : trame de relâchement illisible pour « Météo »
+  – à apprendre | Mode ASSIST | 010 | -
+  
+
+  
+Console : l'adresse IP de la console est obligatoire (visible dans RM2200D.exe) / Console : trame d'activation illisible pour « Météo »
+  ✓ appris (2 états) | Cartwall : case 61 (suivi) | 111 | -
+  
+
+  
+
+  
+Console : règle « Météo » en double (identifiant r0) / Console : trame d'activation illisible pour « Météo » / Console : « Météo » : le déclencheur « Touche ON du fader » demande un numéro de fader entre 1 et 16 (bouton Écouter)
+  Touche ON du fader 5 | Cartwall : case 71 (impulsion) | 100 | 3 - 301 0 - -
+  Fader 13 à l'antenne | Mode LIVE | 110 | 1 13 - 0 - -
+  – fader à choisir | Cartwall : case 25 (impulsion) | 010 | -
+  r0 r1
+
+  ✓ appris | Cartwall : case 84 (impulsion) | 100 | 0 - - 1 0A 01 -
+  
+Console : trame d'activation illisible pour « Météo » / Console : « Météo » : identifiant de touche entre 0x0000 et 0xFFFF
+  Fader 11 ON | Mode AUTO | 100 | 2 11 - 0 - -
+  Touche 0xFFFFFFFF | Mode AUTO | 110 | 3 - -1 0 - -
+  r2
+Console : adresse « console lan » illisible (attendu une adresse IP ou un nom d'hôte) / Console : trame de relâchement illisible pour « (sans libellé) » / Console : « (sans libellé) » : identifiant de touche entre 0x0000 et 0xFFFF
+  Fader 16 ON | Deck B : PLAY (suivi, STOP à la fermeture) | 101 | 2 16 - 1 - -
+  Touche 0xFFFFFFFF | FADE | 110 | 3 - -1 0 - -
+  r1 r2
+Console : trame d'activation illisible pour « Météo » / Console : règle « Météo » en double (identifiant r1) / Console : règle « (sans libellé) » en double (identifiant r1) / Console : trame d'activation illisible pour « (sans libellé) » / Console : trame de relâchement illisible pour « (sans libellé) » / Console : « (sans libellé) » : le déclencheur « Fader à l'antenne (ouvert et ON) » demande un numéro de fader entre 1 et 16 (bouton Écouter)
+  Fader 7 à l'antenne | Deck A : PLAY (suivi, STOP à la fermeture) | 111 | 1 7 - 1 - -
+  ✓ appris (2 états) | Deck A : PFL (impulsion) | 110 | 0 - - 1 0A 00 FD 04 47 00 05 01
+  – fader à choisir | Deck A : PLAY (impulsion) | 010 | -
+  r1 r1
+Console : trame d'activation illisible pour « Météo » / Console : trame de relâchement illisible pour « Météo » / Console : « Météo » : le déclencheur « Touche ON du fader » demande un numéro de fader entre 1 et 16 (bouton Écouter) / Console : trame de relâchement illisible pour « Météo »
+  – fader à choisir | Deck B : PFL (suivi) | 011 | -
+  Fader 4 à l'antenne | PLAY NEXT | 110 | 1 4 - 0 - -
+  r1
+Console : « Météo » : identifiant de touche entre 0x0000 et 0xFFFF / Console : trame d'activation illisible pour « Fader 1 » / Console : trame de relâchement illisible pour « Fader 1 »
+  Touche 0x12345 | Deck B : PLAY (suivi, STOP à la fermeture) | 111 | 3 - 74565 1 - -
+  ✓ appris (2 états) | Mode AUTO | 110 | -
+  r1
+Console : l'adresse IP de la console est obligatoire (visible dans RM2200D.exe) / Console : trame de relâchement illisible pour « Fader 1 »
+  – à apprendre | Mode AUTO | 010 | -
+  ✓ appris (2 états) | Deck B : PLAY (suivi, FADE à la fermeture) | 111 | 0 - - 1 0A 00 / FF00 0A 00
+  r2
+Console : trame de relâchement illisible pour « Météo » / Console : « Météo » : la clé du déclencheur serveur est obligatoire / Console : « Météo » : le déclencheur « Touche ON du fader » demande un numéro de fader entre 1 et 16 (bouton Écouter) / Console : trame de relâchement illisible pour « (sans libellé) » / Console : règle « (sans libellé) » en double (identifiant r2)
+  – fader à choisir | Déclencheur serveur «  » (impulsion) | 010 | -
+  – à apprendre | PLAY NEXT | 010 | -
+  Fader 12 ON | Mode LIVE | 100 | 2 12 - 0 - -
+  r2
+Console : trame de relâchement illisible pour « Météo »
+  Touche ON du fader 2 | Mode LIVE | 110 | 3 - 15 0 - -
+  r0
+Console : trame d'activation illisible pour « Fader 1 » / Console : règle « Météo » en double (identifiant r1)
+  ✓ appris | STOP | 100 | -
+  Fader 4 ON | STOP | 100 | 2 4 - 0 - -
+  r1
+Console : « (sans libellé) » : le déclencheur « Touche » demande l'identifiant de la touche (bouton Écouter la touche)
+  ✓ appris (2 états) | FADE | 110 | 0 - - 1 FD 04 47 00 05 01 0A 00
+  – touche à écouter | Deck A : PLAY (suivi, STOP à la fermeture) | 011 | -
+  Fader 13 ON | Mode AUTO | 100 | 2 13 - 0 - -
+  r1
+
+  
+Console : trame d'activation illisible pour « Météo » / Console : « Météo » : le déclencheur « Touche ON du fader » demande un numéro de fader entre 1 et 16 (bouton Écouter) / Console : règle « (sans libellé) » en double (identifiant r1) / Console : trame d'activation illisible pour « (sans libellé) » / Console : « (sans libellé) » : la clé du déclencheur serveur est obligatoire
+  – fader à choisir | Cartwall : case 85 (impulsion) | 010 | -
+  Fader 3 ON | Deck B : PFL (suivi) | 111 | 2 3 - 1 - -
+  Touche 0x1234 | Déclencheur serveur «  » (suivi) | 101 | 3 - 4660 1 - -
+  r1 r0
+Console : adresse « console lan » illisible (attendu une adresse IP ou un nom d'hôte)
+  
+Console : trame d'activation illisible pour « Météo » / Console : trame de relâchement illisible pour « Météo » / Console : « (sans libellé) » : le déclencheur « Fader à l'antenne (ouvert et ON) » demande un numéro de fader entre 1 et 16 (bouton Écouter)
+  ✓ appris (2 états) | Mode ASSIST | 110 | -
+  – fader à choisir | Deck B : PFL (impulsion) | 000 | -
+  
+
+  
+
+  ✓ appris (2 états) | Deck A : PLAY (impulsion) | 110 | 0 - - 1 0A 01 0A 00
+  – à apprendre | Deck A : PFL (impulsion) | 010 | -
+  
+Console : l'adresse IP de la console est obligatoire (visible dans RM2200D.exe) / Console : trame de relâchement illisible pour « Météo » / Console : « Météo » : identifiant de touche entre 0x0000 et 0xFFFF / Console : règle « (sans libellé) » en double (identifiant r0)
+  ✓ appris | Deck A : PFL (suivi) | 101 | 0 - - 1 FD 04 47 00 05 01 -
+  Touche 0xFFFFFFFF | Deck A : PLAY (impulsion) | 110 | 3 - -1 0 - -
+  Touche 0x0028 | Déclencheur serveur « direct » (impulsion) | 110 | 3 - 40 0 - -
+  r0 r1
+Console : l'adresse IP de la console est obligatoire (visible dans RM2200D.exe)
+  
+Console : règle « Fader 1 » en double (identifiant r1) / Console : trame de relâchement illisible pour « Fader 1 » / Console : « Fader 1 » : le déclencheur « Fader à l'antenne (ouvert et ON) » demande un numéro de fader entre 1 et 16 (bouton Écouter)
+  Fader 11 ON | Mode AUTO | 110 | 2 11 - 0 - -
+  Fader 11 ON | Mode ASSIST | 110 | 2 11 - 0 - -
+  – fader à choisir | Cartwall : case 50 (impulsion) | 010 | -
+  
+Console : trame de relâchement illisible pour « (sans libellé) » / Console : « (sans libellé) » : identifiant de touche entre 0x0000 et 0xFFFF / Console : règle « Météo » en double (identifiant r0) / Console : règle « Fader 1 » en double (identifiant r0)
+  Touche 0xFFFFFFFF | PLAY NEXT | 110 | 3 - -1 0 - -
+  Fader 9 à l'antenne | Deck B : PFL (impulsion) | 110 | 1 9 - 0 - -
+  – à apprendre | PLAY NEXT | 010 | -
+  r0 r0
+
+  
+
+  
+Console : trame de relâchement illisible pour « (sans libellé) » / Console : trame d'activation illisible pour « Fader 1 » / Console : trame de relâchement illisible pour « Fader 1 » / Console : « Fader 1 » : le déclencheur « Touche ON du fader » demande un numéro de fader entre 1 et 16 (bouton Écouter)
+  Fader 9 à l'antenne | Mode LIVE | 110 | 1 9 - 0 - -
+  – fader à choisir | Deck A : PLAY (impulsion) | 010 | -
+  
+Console : adresse « console lan » illisible (attendu une adresse IP ou un nom d'hôte)
+  
+Console : adresse « console lan » illisible (attendu une adresse IP ou un nom d'hôte) / Console : trame de relâchement illisible pour « (sans libellé) »
+  Touche ON du fader 5 | Deck B : PFL (suivi) | 111 | 3 - 301 1 - -
+  r0
+Console : trame d'activation illisible pour « Fader 1 » / Console : règle « Météo » en double (identifiant r1)
+  Fader 8 ON | Deck A : PFL (impulsion) | 110 | 2 8 - 0 - -
+  Fader 12 ON | Deck B : PFL (suivi) | 111 | 2 12 - 1 - -
+  Fader 14 à l'antenne | Mode LIVE | 110 | 1 14 - 0 - -
+  r2
+Console : adresse « console lan » illisible (attendu une adresse IP ou un nom d'hôte) / Console : trame d'activation illisible pour « Météo » / Console : trame de relâchement illisible pour « Météo » / Console : « Météo » : le déclencheur « Fader à l'antenne (ouvert et ON) » demande un numéro de fader entre 1 et 16 (bouton Écouter) / Console : règle « (sans libellé) » en double (identifiant r0)
+  – fader à choisir | Deck A : PFL (impulsion) | 010 | -
+  Fader 5 ON | Mode AUTO | 110 | 2 5 - 0 - -
+  r0
+Console : adresse « console lan » illisible (attendu une adresse IP ou un nom d'hôte)
+  
+Console : trame de relâchement illisible pour « (sans libellé) » / Console : règle « (sans libellé) » en double (identifiant r2) / Console : trame de relâchement illisible pour « (sans libellé) »
+  Touche ON du fader 2 | Mode AUTO | 110 | 3 - 15 0 - -
+  ✓ appris (2 états) | Deck B : PFL (suivi) | 111 | 0 - - 1 0A 00 -
+  Fader 14 à l'antenne | Deck A : PFL (suivi) | 111 | 1 14 - 1 - -
+  r2 r1 r2
+
+  
+Console : l'adresse IP de la console est obligatoire (visible dans RM2200D.exe)
+  
+Console : trame de relâchement illisible pour « Fader 1 » / Console : « Fader 1 » : le déclencheur « Touche ON du fader » demande un numéro de fader entre 1 et 16 (bouton Écouter) / Console : règle « (sans libellé) » en double (identifiant r0) / Console : trame de relâchement illisible pour « (sans libellé) »
+  – fader à choisir | Mode AUTO | 010 | -
+  Touche ON du fader 2 | FADE | 110 | 3 - 15 0 - -
+  r0
+
+  
+Console : l'adresse IP de la console est obligatoire (visible dans RM2200D.exe)
+  ✓ appris (2 états) | Cartwall : case 95 (impulsion) | 110 | 0 - - 1 0A 00 0A 00
+  
+Console : trame d'activation illisible pour « (sans libellé) » / Console : trame de relâchement illisible pour « (sans libellé) » / Console : « Météo » : le déclencheur « Touche » demande l'identifiant de la touche (bouton Écouter la touche)
+  ✓ appris | Mode LIVE | 100 | 0 - - 1 0A 00 -
+  ✓ appris (2 états) | Deck B : PFL (suivi) | 111 | -
+  – touche à écouter | Deck A : PFL (suivi) | 001 | -
+  r0
+Console : adresse « console lan » illisible (attendu une adresse IP ou un nom d'hôte) / Console : trame de relâchement illisible pour « Fader 1 »
+  ✓ appris (2 états) | Deck B : PFL (impulsion) | 110 | 0 - - 1 FD 04 47 00 05 01 -
+  r1
+
+  ✓ appris (2 états) | Cartwall : case 50 (impulsion) | 110 | 0 - - 1 0A 01 0A 01
+  r0
+
+  – à apprendre | PLAY NEXT | 010 | -
+  
+
+  ✓ appris | Deck A : PFL (impulsion) | 100 | 0 - - 1 0A 01 -
+  
+Console : l'adresse IP de la console est obligatoire (visible dans RM2200D.exe) / Console : trame de relâchement illisible pour « Météo » / Console : « Météo » : le déclencheur « Touche » demande l'identifiant de la touche (bouton Écouter la touche)
+  – touche à écouter | Mode AUTO | 010 | -
+  
+
+  – à apprendre | Mode AUTO | 010 | -
+  
+Console : trame de relâchement illisible pour « Fader 1 » / Console : règle « Météo » en double (identifiant r1) / Console : trame d'activation illisible pour « Météo »
+  Touche 0x0028 | STOP | 110 | 3 - 40 0 - -
+  – à apprendre | Deck B : PFL (impulsion) | 010 | -
+  ✓ appris | Mode AUTO | 100 | -
+  
+Console : trame d'activation illisible pour « Météo »
+  Touche ON du fader 1 | Mode AUTO | 110 | 3 - 5 0 - -
+  r2
+
+  
+
+  ✓ appris | Mode AUTO | 100 | 0 - - 1 FD 04 47 00 05 01 -
+  r1
+Console : adresse « console lan » illisible (attendu une adresse IP ou un nom d'hôte) / Console : trame de relâchement illisible pour « Météo » / Console : « Météo » : le déclencheur « Fader à l'antenne (ouvert et ON) » demande un numéro de fader entre 1 et 16 (bouton Écouter)
+  – fader à choisir | PLAY NEXT | 010 | -
+  
+
+  
+
+  
+Console : « Météo » : le déclencheur « Touche » demande l'identifiant de la touche (bouton Écouter la touche)
+  – touche à écouter | Deck B : PLAY (impulsion) | 010 | -
+  
+Console : « (sans libellé) » : la clé du déclencheur serveur est obligatoire / Console : règle « (sans libellé) » en double (identifiant r1) / Console : « (sans libellé) » : identifiant de touche entre 0x0000 et 0xFFFF / Console : « (sans libellé) » : numéro de fader entre 1 et 64 / Console : règle « Fader 1 » en double (identifiant r1) / Console : « Fader 1 » : identifiant de touche entre 0x0000 et 0xFFFF
+  Touche 0x1234 | Déclencheur serveur «  » (suivi) | 111 | 3 - 4660 1 - -
+  Touche 0xFFFFFFFF | Cartwall : case 5 (suivi) | 101 | 3 - -1 1 - -
+  Touche 0x12345 | Deck B : PFL (suivi) | 101 | 3 - 74565 1 - -
+  r1 r1 r1
+Console : trame de relâchement illisible pour « Fader 1 » / Console : règle « Météo » en double (identifiant r0) / Console : trame d'activation illisible pour « Météo »
+  Touche ON du fader 1 | Déclencheur serveur « direct » (suivi) | 111 | 3 - 5 1 - -
+  Fader 14 ON | Deck B : PLAY (suivi, FADE à la fermeture) | 111 | 2 14 - 1 - -
+  r0
+
+  
+
+  
+
+  
+
+  ✓ appris | Deck B : PFL (impulsion) | 100 | 0 - - 1 0A 00 -
+  Fader 1 à l'antenne | PLAY NEXT | 110 | 1 1 - 0 - -
+  r0 r1
+Console : « Météo » : identifiant de touche entre 0x0000 et 0xFFFF / Console : « (sans libellé) » : la clé du déclencheur serveur est obligatoire / Console : « (sans libellé) » : le déclencheur « Touche ON du fader » demande un numéro de fader entre 1 et 16 (bouton Écouter)
+  Touche 0xFFFFFFFF | Mode ASSIST | 100 | 3 - -1 0 - -
+  ✓ appris (2 états) | Mode LIVE | 110 | 0 - - 1 0A 01 0A 00
+  – fader à choisir | Déclencheur serveur «  » (suivi) | 011 | -
+  r1 r0
+
+  
+Console : « Météo » : la clé du déclencheur serveur est obligatoire / Console : « Météo » : le déclencheur « Touche ON du fader » demande un numéro de fader entre 1 et 16 (bouton Écouter) / Console : trame de relâchement illisible pour « Fader 1 » / Console : « Fader 1 » : numéro de fader entre 1 et 64
+  – fader à choisir | Déclencheur serveur «  » (impulsion) | 010 | -
+  ✓ appris (2 états) | Deck A : PFL (suivi) | 111 | 0 - - 1 0A 00 FD 04 47 00 05 01
+  Touche 0x0028 | Deck A : PFL (impulsion) | 110 | 3 - 40 0 - -
+  r0
+Console : adresse « console lan » illisible (attendu une adresse IP ou un nom d'hôte)
+  Fader 7 à l'antenne | Deck B : PFL (suivi) | 101 | 1 7 - 1 - -
+  Fader 11 à l'antenne | Deck B : PFL (impulsion) | 110 | 1 11 - 0 - -
+  r0 r2
+Console : adresse « console lan » illisible (attendu une adresse IP ou un nom d'hôte) / Console : règle « Fader 1 » en double (identifiant r1) / Console : « Fader 1 » : identifiant de touche entre 0x0000 et 0xFFFF / Console : « Fader 1 » : identifiant de touche entre 0x0000 et 0xFFFF
+  ✓ appris (2 états) | Deck B : PFL (impulsion) | 110 | 0 - - 1 FD 04 47 00 05 01 0A 01
+  Touche 0x12345 | FADE | 110 | 3 - 74565 0 - -
+  Touche 0x12345 | Deck B : PLAY (impulsion) | 100 | 3 - 74565 0 - -
+  r1 r1
+Console : règle « (sans libellé) » en double (identifiant r1)
+  Fader 11 ON | Deck B : PFL (suivi) | 111 | 2 11 - 1 - -
+  Fader 9 ON | Deck B : PLAY (impulsion) | 100 | 2 9 - 0 - -
+  Fader 2 à l'antenne | Deck B : PFL (impulsion) | 100 | 1 2 - 0 - -
+  r1 r1
+Console : l'adresse IP de la console est obligatoire (visible dans RM2200D.exe) / Console : trame de relâchement illisible pour « (sans libellé) » / Console : trame d'activation illisible pour « Météo » / Console : trame de relâchement illisible pour « Météo »
+  – à apprendre | FADE | 010 | -
+  Touche 0x1234 | Mode ASSIST | 110 | 3 - 4660 0 - -
+  r1
+Console : l'adresse IP de la console est obligatoire (visible dans RM2200D.exe) / Console : trame d'activation illisible pour « Météo »
+  Fader 6 ON | Cartwall : case 18 (suivi) | 101 | 2 6 - 1 - -
+  r2
+Console : l'adresse IP de la console est obligatoire (visible dans RM2200D.exe)
+  
+Console : trame d'activation illisible pour « (sans libellé) »
+  Touche ON du fader 1 | Deck A : PFL (impulsion) | 110 | 3 - 5 0 - -
+  r1
+Console : trame de relâchement illisible pour « Fader 1 » / Console : « Fader 1 » : identifiant de touche entre 0x0000 et 0xFFFF / Console : règle « Météo » en double (identifiant r0)
+  Touche 0xFFFFFFFF | Deck A : PFL (suivi) | 111 | 3 - -1 1 - -
+  – à apprendre | PLAY NEXT | 010 | -
+  Fader 16 à l'antenne | Mode LIVE | 100 | 1 16 - 0 - -
+  r2 r0
+Console : « (sans libellé) » : le déclencheur « Touche » demande l'identifiant de la touche (bouton Écouter la touche) / Console : règle « (sans libellé) » en double (identifiant r0) / Console : « (sans libellé) » : identifiant de touche entre 0x0000 et 0xFFFF
+  – touche à écouter | Mode ASSIST | 010 | -
+  Touche 0xFFFFFFFF | Mode LIVE | 110 | 3 - -1 0 - -
+  ✓ appris (2 états) | Deck B : PFL (impulsion) | 110 | 0 - - 1 0A 00 / FF00 FD 04 47 00 05 01
+  r0 r2
+Console : l'adresse IP de la console est obligatoire (visible dans RM2200D.exe) / Console : « Fader 1 » : le déclencheur « Fader à l'antenne (ouvert et ON) » demande un numéro de fader entre 1 et 16 (bouton Écouter) / Console : trame d'activation illisible pour « Météo »
+  – fader à choisir | Deck B : PLAY (impulsion) | 000 | -
+  Fader 7 à l'antenne | FADE | 100 | 1 7 - 0 - -
+  
+Console : règle « Météo » en double (identifiant r1) / Console : trame d'activation illisible pour « Météo » / Console : « Météo » : le déclencheur « Touche ON du fader » demande un numéro de fader entre 1 et 16 (bouton Écouter)
+  Fader 16 à l'antenne | PLAY NEXT | 110 | 1 16 - 0 - -
+  – fader à choisir | Deck B : PLAY (impulsion) | 000 | -
+  r1
+
+  
+Console : adresse « console lan » illisible (attendu une adresse IP ou un nom d'hôte)
+  Touche 0x1234 | STOP | 110 | 3 - 4660 0 - -
+  r1
+Console : adresse « console lan » illisible (attendu une adresse IP ou un nom d'hôte)
+  
+Console : l'adresse IP de la console est obligatoire (visible dans RM2200D.exe) / Console : « (sans libellé) » : le déclencheur « Touche ON du fader » demande un numéro de fader entre 1 et 16 (bouton Écouter) / Console : trame d'activation illisible pour « Fader 1 » / Console : trame de relâchement illisible pour « Fader 1 »
+  – fader à choisir | Deck A : PFL (suivi) | 001 | -
+  Fader 14 à l'antenne | Deck B : PLAY (suivi, STOP à la fermeture) | 111 | 1 14 - 1 - -
+  
+
+  Touche 0x0028 | Déclencheur serveur « direct » (suivi) | 101 | 3 - 40 1 - -
+  r1
+Console : adresse « console lan » illisible (attendu une adresse IP ou un nom d'hôte) / Console : trame d'activation illisible pour « (sans libellé) » / Console : trame de relâchement illisible pour « (sans libellé) » / Console : règle « Météo » en double (identifiant r0) / Console : trame de relâchement illisible pour « Météo »
+  ✓ appris | Deck A : PLAY (suivi, STOP à la fermeture) | 101 | 0 - - 1 0A 01 -
+  Touche 0x0028 | Deck B : PFL (suivi) | 111 | 3 - 40 1 - -
+  Fader 16 à l'antenne | Deck B : PFL (suivi) | 111 | 1 16 - 1 - -
+  r1 r0
+Console : trame de relâchement illisible pour « Fader 1 » / Console : « Fader 1 » : le déclencheur « Fader à l'antenne (ouvert et ON) » demande un numéro de fader entre 1 et 16 (bouton Écouter) / Console : « Météo » : le déclencheur « Touche ON du fader » demande un numéro de fader entre 1 et 16 (bouton Écouter)
+  – fader à choisir | FADE | 010 | -
+  – fader à choisir | FADE | 000 | -
+  
+Console : trame de relâchement illisible pour « (sans libellé) » / Console : « (sans libellé) » : le déclencheur « Touche » demande l'identifiant de la touche (bouton Écouter la touche)
+  – touche à écouter | STOP | 010 | -
+  Fader 5 ON | STOP | 100 | 2 5 - 0 - -
+  – à apprendre | STOP | 010 | -
+  r2
+Console : trame de relâchement illisible pour « (sans libellé) » / Console : trame d'activation illisible pour « Fader 1 » / Console : trame d'activation illisible pour « Météo »
+  Fader 11 à l'antenne | Deck A : PLAY (suivi, FADE à la fermeture) | 111 | 1 11 - 1 - -
+  Fader 1 à l'antenne | Mode LIVE | 110 | 1 1 - 0 - -
+  ✓ appris | FADE | 100 | -
+  r2 r1
+Console : l'adresse IP de la console est obligatoire (visible dans RM2200D.exe) / Console : règle « Fader 1 » en double (identifiant r0) / Console : « Fader 1 » : numéro de fader entre 1 et 64
+  Fader 10 ON | Deck B : PLAY (impulsion) | 100 | 2 10 - 0 - -
+  ✓ appris | Mode LIVE | 100 | 0 - - 1 0A 01 -
+  Touche 0x0028 | PLAY NEXT | 110 | 3 - 40 0 - -
+  r0 r2 r0
+
+  
+
+  Fader 10 à l'antenne | FADE | 100 | 1 10 - 0 - -
+  r1
+Console : trame de relâchement illisible pour « Fader 1 » / Console : « Fader 1 » : le déclencheur « Fader à l'antenne (ouvert et ON) » demande un numéro de fader entre 1 et 16 (bouton Écouter)
+  – fader à choisir | Deck A : PFL (suivi) | 011 | -
+  
+Console : l'adresse IP de la console est obligatoire (visible dans RM2200D.exe) / Console : trame de relâchement illisible pour « Fader 1 » / Console : règle « Météo » en double (identifiant r2) / Console : règle « (sans libellé) » en double (identifiant r2) / Console : trame de relâchement illisible pour « (sans libellé) »
+  ✓ appris (2 états) | Mode AUTO | 110 | 0 - - 1 0A 00 -
+  ✓ appris | Cartwall : case 55 (suivi) | 101 | 0 - - 1 0A 00 -
+  ✓ appris (2 états) | STOP | 110 | 0 - - 1 0A 01 -
+  r2 r2
+Console : trame de relâchement illisible pour « Fader 1 »
+  – à apprendre | PLAY NEXT | 010 | -
+  
+Console : trame d'activation illisible pour « Météo » / Console : trame de relâchement illisible pour « Météo » / Console : « Météo » : le déclencheur « Fader à l'antenne (ouvert et ON) » demande un numéro de fader entre 1 et 16 (bouton Écouter) / Console : trame d'activation illisible pour « Météo » / Console : trame de relâchement illisible pour « Météo »
+  – fader à choisir | Deck B : PLAY (suivi, FADE à la fermeture) | 011 | -
+  Touche ON du fader 1 | Deck A : PFL (impulsion) | 110 | 3 - 5 0 - -
+  r1
+Console : « (sans libellé) » : le déclencheur « Touche ON du fader » demande un numéro de fader entre 1 et 16 (bouton Écouter) / Console : règle « Fader 1 » en double (identifiant r2) / Console : trame d'activation illisible pour « Fader 1 » / Console : trame de relâchement illisible pour « Fader 1 » / Console : « Fader 1 » : identifiant de touche entre 0x0000 et 0xFFFF
+  – fader à choisir | Mode ASSIST | 010 | -
+  Fader 7 ON | Mode ASSIST | 110 | 2 7 - 0 - -
+  Touche 0xFFFFFFFF | PLAY NEXT | 110 | 3 - -1 0 - -
+  r2 r1
+
+  
+Console : trame de relâchement illisible pour « (sans libellé) » / Console : « (sans libellé) » : le déclencheur « Fader à l'antenne (ouvert et ON) » demande un numéro de fader entre 1 et 16 (bouton Écouter)
+  – à apprendre | Deck B : PLAY (impulsion) | 010 | -
+  – fader à choisir | Deck A : PLAY (suivi, FADE à la fermeture) | 011 | -
+  
+
+  Fader 13 à l'antenne | Mode AUTO | 100 | 1 13 - 0 - -
+  r1
+Console : l'adresse IP de la console est obligatoire (visible dans RM2200D.exe) / Console : « (sans libellé) » : le déclencheur « Touche » demande l'identifiant de la touche (bouton Écouter la touche)
+  – touche à écouter | Cartwall : case 23 (impulsion) | 000 | -
+  
+Console : trame d'activation illisible pour « Météo » / Console : « Météo » : le déclencheur « Fader à l'antenne (ouvert et ON) » demande un numéro de fader entre 1 et 16 (bouton Écouter) / Console : règle « (sans libellé) » en double (identifiant r2) / Console : trame de relâchement illisible pour « (sans libellé) » / Console : règle « Météo » en double (identifiant r2) / Console : trame de relâchement illisible pour « Météo » / Console : « Météo » : le déclencheur « Fader à l'antenne (ouvert et ON) » demande un numéro de fader entre 1 et 16 (bouton Écouter)
+  – fader à choisir | Deck A : PLAY (impulsion) | 010 | -
+  Fader 12 à l'antenne | Cartwall : case 16 (suivi) | 111 | 1 12 - 1 - -
+  – fader à choisir | Deck B : PFL (impulsion) | 010 | -
+  r2
+Console : adresse « console lan » illisible (attendu une adresse IP ou un nom d'hôte) / Console : « (sans libellé) » : identifiant de touche entre 0x0000 et 0xFFFF / Console : trame de relâchement illisible pour « Fader 1 » / Console : « Fader 1 » : le déclencheur « Fader à l'antenne (ouvert et ON) » demande un numéro de fader entre 1 et 16 (bouton Écouter) / Console : règle « (sans libellé) » en double (identifiant r2) / Console : « (sans libellé) » : le déclencheur « Fader à l'antenne (ouvert et ON) » demande un numéro de fader entre 1 et 16 (bouton Écouter)
+  Touche 0xFFFFFFFF | STOP | 110 | 3 - -1 0 - -
+  – fader à choisir | Deck A : PLAY (impulsion) | 010 | -
+  – fader à choisir | Deck B : PLAY (impulsion) | 010 | -
+  r2
+Console : trame de relâchement illisible pour « (sans libellé) » / Console : « Météo » : le déclencheur « Touche » demande l'identifiant de la touche (bouton Écouter la touche)
+  Fader 12 à l'antenne | Deck B : PLAY (impulsion) | 110 | 1 12 - 0 - -
+  – touche à écouter | Deck A : PFL (impulsion) | 010 | -
+  r1
+Console : « (sans libellé) » : le déclencheur « Touche ON du fader » demande un numéro de fader entre 1 et 16 (bouton Écouter)
+  – à apprendre | FADE | 010 | -
+  – fader à choisir | Deck B : PFL (impulsion) | 010 | -
+  
+
+  
+Console : règle « Météo » en double (identifiant r1) / Console : « Météo » : identifiant de touche entre 0x0000 et 0xFFFF
+  Fader 2 à l'antenne | Mode ASSIST | 110 | 1 2 - 0 - -
+  Touche 0xFFFFFFFF | Mode AUTO | 100 | 3 - -1 0 - -
+  Fader 15 ON | Mode LIVE | 110 | 2 15 - 0 - -
+  r1 r2
+hote	localhost	ok
+hote	console.lan	ok
+hote	192.168.1.50	ok
+hote	192.168.1.500	ok
+hote	1.2.3	ok
+hote	1.2	ok
+hote	1	ok
+hote	0x10.1	ok
+hote	::1	ok
+hote	[::1]	ok
+hote	fe80::1%eth0	ok
+hote	a_b	ok
+hote	-a	non
+hote	a-	ok
+hote	a..b	non
+hote	.a	non
+hote	a.	ok
+hote	été.fr	ok
+hote	a b	non
+hote	a/b	non
+hote	a:80	non
+hote	1:2:3:4:5:6:7:8	ok
+hote	1:2:3:4:5:6:7	non
+hote	::ffff:1.2.3.4	ok
+hote	::ffff:1.2.3.400	non
+hote	aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa	ok
+hote	aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa	non
+hote	aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa	ok
+hote	%	non
+hote	a%b	non
+hote	日本	ok
+hote	[9[Fab[9	non
+hote	[	non
+hote	2%2:09	non
+hote	Fb[b]..	non
+hote	béé	ok
+hote	122F%_] _	non
+hote	éFa/a	non
+hote	2b0xa_x.[	non
+hote	aF9-]0	non
+hote	/aéaF-	non
+hote	x	ok
+hote	%.1	non
+hote	_x-	non
+hote	]	non
+hote	xbx1	ok
+hote	92:-:-	non
+hote	éx%[:.[-	non
+hote	_292]éF[	non
+hote	é:-	non
+hote	a91é0 é	non
+hote	[]%x	non
+hote	-]	non
+hote	[0xéb /	non
+hote	].a0]/:	non
+hote	[bb -% F-	non
+hote	F 	ok
+hote	2:F	non
+hote	.	non
+hote	2_	ok
+hote	 	vide
+hote	0:Fé :	non
+hote	.bFx_ /b:	non
+hote	[.[[a_1x	non
+hote	é-.-	non
+hote	9/[a	non
+hote	_a	non
+hote	F._2é	non
+hote	-F0aF2	non
+hote	xb .x	non
+hote	 0/:Fé:éb	non
+hote	b]-%b]b	non
+hote	_[  ]	non
+hote	xb_9%:2/	non
+hote	..%-é é]é	non
+hote	] é9	non
+hote	Fx0-b-F_	ok
+hote	a2:éa9-/_	non
+hote	.a::2-_	non
+hote	].:b1bF	non
+hote	a é x.]b:	non
+hote	02 _]a	non
+hote	2[: %[	non
+hote	[/aéa	non
+hote	]/	non
+hote	/é.abF2	non
+hote	/	non
+hote	:2	non
+hote	ba	ok
+hote	9	ok
+hote	290:9F	non
+hote	F-][x29F1	non
+hote	2_ 9%	non
+hote	 219b	ok
+hote	bxF9][	non
+hote	%:a22	non
+hote	Fbé-b /b	non
+hote	2x[]9éx1	non
+hote	 .]%-0	non
+hote	[a_2-_a	non
+hote	-ax:_F	non
+hote	2a_	ok
+hote	%/_	non
+hote	1x-/.:éa9	non
+hote	/1[é9[a	non
+hote	]é9.]/9	non
+hote	F-/9 ]x	non
+hote	xx.92b.	ok
+hote	11	ok
+hote	/%	non
+hote	[éxF	non
+hote	/ 1x: ]_]	non
+hote	9F	ok
+hote	]0.x2	non
+hote	2_1..	non
+hote	2	ok
+hote	é	ok
+hote	%%bé]	non
+hote	F .é2] 1_	non
+hote	b	ok
+hote	a./2]2xF2	non
+hote	 	vide
+hote	a0[	non
+hote	:_/- 0	non
+hote	x1:b	non
+hote	0x1F:b1[ 	non
+hote	_:0: 0:a9	non
+hote	aF[Fé-	non
+hote	2[é2	non
+hote	é[ 0F	non
+hote	:	non
+hote	 :F12 -0	non
+hote	bb %][	non
+hote	[2[[//	non
+hote	.%aé9]-0-	non
+hote	0xF][[	non
+hote	2	ok
+hote	%0.9/]].	non
+hote	9b%:[	non
+hote	9bF	ok
+hote	]b2x	non
+hote	]1éb21 b	non
+hote	aé1]	non
+hote	[	non
+hote	1é_	ok
+hote	]2211a:2	non
+hote	_%b 2 	non
+hote	:F	non
+hote	::xé%é	non
+hote	éa/.bx[b]	non
+hote	_-/	non
+hote	[	non
+hote	:/-/0éé]%	non
+hote	1-] b 	non
+hote	_Fb]é]2	non
+hote	b:/ 	non
+hote	F:-	non
+hote	9a1_2	ok
+hote	b09bbé	ok
+hote	é]éé2a.-é	non
+hote	%F	non
+hote	:: xx_-]0	non
+hote	[9é	non
+hote	1	ok
+hote	%_0b:a]a	non
+hote	2:909]x	non
+hote	_1x.a/-.	non
+hote	é	ok
+hote	F%	non
+hote	é/_/	non
+hote	[éx01	non
+hote	%2%%2_	non
+hote	/ _/.[	non
+hote	9[x	non
+hote	  1_	ok
+hote	.1 12	non
+hote	1%2]a0é]a	non
+hote	:bF[%	non
+hote	%2]1axx	non
+hote	91x/	non
+hote	]%.	non
+hote	:]9%%é0	non
+hote	x]..x[/b	non
+hote	F2]	non
+hote	x92F	ok
+hote	0:29.:	non
+hote	x%	non
+hote	F[_a	non
+hote	a%:9x_	non
+hote	2[.x	non
+hote	-9[	non
+hote	.b1b]]9	non
+hote	 éF_:/	non
+hote	]	non
+hote	 - /	non
+hote	 x29[	non
+hote	1_[/-_	non
+hote	x:[21a	non
+hote	9	ok
+hote	]	non
+hote	0xxx/	non
+hote	_	non
+hote	.x[%.x	non
+hote	%./	non
+hote	]-FF_a	non
+hote	01	ok
+hote	 _[	non
+hote	F	ok
+hote	:aa ]	non
+hote	 	vide
+hote	é	ok
+hote	0	ok
+hote	.F F92 ]_	non
+hote	_	non
+hote	F%	non
+hote	F2	ok
+hote	b	ok
+hote	_	non
+hote	a90:]9	non
+hote	 -:/:-é 	non
+hote	 9 [bé	non
+hote	0bé-]	non
+hote	ba%%%abF1	non
+hote	xx%:xF-%[	non
+hote	%/9[_:	non
+hote	_[.	non
+hote	xa]]é/9	non
+hote	%F 1a%[_	non
+hote	x:x:F	non
+hote	]/ F_9:[ 	non
+hote	x/] %2a	non
+hote	1ééF0F	ok
+hote	FéF]%/]	non
+hote	0%	non
+hote	:F.aa_]	non
+hote	x:é 	non
+hote	9[0xF9.b	non
+hote	é2.:/91-F	non
+hote	éa]a_19%	non
+hote	 .	non
+hote	_	non
+hote	_	non
+hote	-%__a9	non
+hote	b]bb._	non
+hote	-- -9	non
+hote	x:99_	non
+hote	b0.]1	non
+hote	/_é..-	non
+hote	bé.-	non
+hote	19x0b_	ok
+hote	[-[/9:[:	non
+hote	2a._ 	non
+hote	:]_29:	non
+hote	[1/:--1é	non
+hote	b2a_1	ok
+hote	 /2a-]:/	non
+hote	.Fba-	non
+hote	[b	non
+hote	/ 1- 2x9	non
+hote	_.] 1a2[9	non
+hote	:%/	non
+hote	[	non
+hote	]:_1.éa	non
+hote	é/xbF_ab	non
+hote	2%F%bé/ 9	non
+hote	:bx-/	non
+hote	]	non
+hote	][[2.2 9	non
+hote	--_ ]:..-	non
+hote	_ ]/	non
+hote	/]x9/	non
+hote	x]é	non
+hote	b.[2	non
+hote	_	non
+hote	[2%a. a%x	non
+hote	é	ok
+hote	.F:20	non
+hote	_é0%[2 ]	non
+hote	9é]] _F	non
+hote	.[/é]x0[:	non
+hote	 .b	non
+hote	a%F	non
+hote	1:1b-092	non
+hote	0/a%é [é/	non
+hote	2.é	ok
+hote	abb2	ok
+hote	/.b	non
+hote	199-:[F_1	non
+hote	9x-9-a%	non
+hote	x[1a:	non
+hote	1b%é[:-	non
+hote	12_]1	non
+hote	/]2	non
+hote	a 2]é[x	non
+hote	9]:é%	non
+hote	F:-2	non
+hote	F	ok
+hote	%._é:2a91	non
+hote	a2%2	non
+hote	/. .	non
+hote	2b2 2a]	non
+hote	é-_._9	non
+hote	F--Fé2%	non
+hote	2-]	non
+hote	a/ x.%F]	non
+hote	-929/	non
+hote	F[x.2	non
+hote	9b_ 	ok
+hote	:a00x1_a	non
+hote	2%bF	non
+hote	-x	non
+hote	]%x-.%xé	non
+hote	9F 	ok
+hote	2b a 	non
+hote	b._	non
+hote	FF[xb9	non
+hote	9_a b	non
+hote	b1[- 0a	non
+hote	F2%[2a	non
+hote	]9 	non
+hote	F_F/x	non
+hote	1-%119xa.	non
+hote	x9/%[	non
+hote	x %	non
+hote	999	ok
+hote	F9.0-a.]%	non
+hote	-_	non
+hote	_/b1b:22-	non
+hote	bFF0b-	ok
+hote	-bé[ F2b	non
+hote	é	ok
+hote	-0/	non
+hote	.0%2	non
+hote	]][%1F0	non
+hote	-- -	non
+hote	9x	ok
+hote	_[0	non
+hote	:2%x 	non
+hote	a/]b/1F	non
+hote	%F2%-F[	non
+hote	1[b.--	non
+hote	b	ok
+hote	-%0[ .0	non
+hote	a	ok
+hote	b1 [ 	non
+hote	x91x	ok
+hote	2-9 	ok
+hote	%9F:a/:-	non
+hote	0a]Fx/	non
+hote	-%_F%F	non
+hote	F2%-%	non
+hote	0]	non
+hote	1[_/	non
+hote	é0b.é/9[	non
+hote	xF_xa[	non
+hote	%[a-/19 	non
+hote	-2	non
+hote	]é9%_1F	non
+hote	[aF-]_ ]	non
+hote	Fab:9éF:	non
+hote	[%/b [0é 	non
+hote	[_F]:]	non
+hote	_	non
+hote	0 éé/[9	non
+hote	F	ok
+hote	] 2	non
+hote	[_ F1é	non
+hote	._/-é 11	non
+hote	22[1]	non
+hote	:0x	non
+hote	2-aa[:-	non
+hote	:-[-	non
+hote	-Fb-Fb0	non
+hote	/ F-%_b:F	non
+hote	a1:	non
+hote	%0F%-	non
+hote	bé	ok
+hote	F 	ok
+hote	b[.	non
+hote	]F[./	non
+hote	[_]	non
+hote	é]-b :11.	non
+hote	1	ok
+hote	_2a	non
+hote	bb/	non
+hote	21éF/.. ]	non
+hote	x2[x1] 	non
+hote	x	ok
+hote	F:0	non
+hote	%.a	non
+hote	0x-0[é-- 	non
+hote	aFx	ok
+hote	..	non
+hote	1a/	non
+hote	-19F0é[	non
+hote	 	vide
+hote	éé.é]a:	non
+hote	0_:_[/b	non
+hote	:_x	non
+hote	[a/x.	non
+hote	Fx 2é	non
+hote	]/F.%2x	non
+hote	[_é2:90	non
+hote	F	ok
+hote	/1a	non
+hote	9F1F[	non
+hote	__é	non
+hote	 a99	ok
+hote	///b1F1é	non
+hote	.] [0F19]	non
+hote	_a_	non
+hote	_	non
+hote	[éé20.:éx	non
+hote	% 2bbb1	non
+hote	21:bF	non
+hote	 b111_b	ok
+hote	[aF21:%	non
+hote	_]a[	non
+hote	é1]/b_aF	non
+hote	_]9]_é%2	non
+hote	:a	non
+hote	0[.1éé9[a	non
+hote	1Fb1-_	ok
+hote	b% _	non
+hote	aa0]	non
+hote	9	ok
+hote	/aa1	non
+hote	[	non
+hote	1%[ -	non
+hote	9-	ok
+hote	1	ok
+hote	F/_:]x2	non
+hote	119/:	non
+hote	.é1	non
+hote	xé2211[	non
+hote	abF1	ok
+hote	:]Fx[/%x]	non
+hote	-_é	non
+hote	1]b0	non
+hote	1]:-F.20	non
+hote	b[é	non
+hote	Fab-1F2:0	non
+hote	.é%1[F 	non
+hote	]	non
+hote	].	non
+hote	 é%1_:F/	non
+hote	-/é[	non
+hote	éF_a12/	non
+hote	:b	non
+hote	-_[b9	non
+hote	0:_é	non
+hote	1/	non
+hote	.aé%F	non
+hote	90_:é.	non
+hote	é	ok
+hote	.	non
+hote	/-	non
+hote	-	non
+hote	_/].%1	non
+hote	%:%[b1_:	non
+hote	0/	non
+hote	é/	non
+hote	xa:_1	non
+hote	0[b	non
+hote	]:9%11	non
+hote	. 	non
+hote	%]x 	non
+hote	F[x.	non
+hote	21	ok
+hote	20  _b-]	non
+hote	.xbxF1.	non
+hote	:F/ [ %é	non
+hote	/%	non
+hote	b	ok
+hote	bx[.[1 	non
+hote	 	vide
+hote	x[:a	non
+hote	2x%]0.02	non
+hote	%9	non
+hote	_[	non
+hote	éa2-a	ok
+hote	a-[.2x2	non
+hote	.	non
+hote	_-F9b:	non
+hote	[0b%1b_F	non
+hote	0 -/. 	non
+hote	b:% 	non
+hote	F  :%]	non
+hote	]	non
+hote	 F	ok
+hote	0_9[é: [	non
+hote	a.x 1	non
+hote	2.b/a0	non
+hote	%]b[--0F	non
+hote	.1[ _	non
+hote	1	ok
+hote	 F  	ok
+hote	%/ 	non
+hote	9x[é10	non
+hote	1é:%/	non
+hote	9]/1	non
+hote	Fx9F.:F-%	non
+hote	1..2 0	non
+hote	1[19[.2 	non
+hote	._	non
+hote	é0-	ok
+hote	é:_2xx	non
+hote	0	ok
+hote	12	ok
+hote	[ 	non
+hote	][ab	non
+hote	.a	non
+hote	%	non
+hote	9]%.a]12-	non
+hote	bF%	non
+hote	/:F9]	non
+hote	a/1é	non
+hote	2%9b2 :_	non
+hote	x[9:	non
+hote	.:[.	non
+hote	.-x9.	non
+hote	2FF	ok
+hote	9éxa]- 0	non
+hote	_	non
+hote	0_0é0	ok
+hote	:a:	non
+hote	]]é	non
+hote	F	ok
+hote	09 9%_aFa	non
+hote	1	ok
+hote	xx:2-0% 0	non
+hote	/90][:	non
+hote	12]:]	non
+hote	bx	ok
+hote	aa	ok
+hote	.1	non
+hote	::[	non
+hote	..]/F9%._	non
+hote	a19a	ok
+hote	 :01a 0	non
+hote	/x_x]:	non
+hote	-2]21b]	non
+hote	9-./	non
+hote	0a	ok
+hote	-9%10b0 :	non
+hote	1a-:0	non
+hote	a2 a9.b	non
+hote	x_	ok
+hote	[2 -%	non
+hote	/é %a%b	non
+hote	_2	non
+hote	a	ok
+hote	]%1	non
+hote	20F1-	ok
+hote	-.9%// 	non
+hote	9 b[.:0	non
+hote	:[F	non
+hote	x_b0	ok
+hote	.ééb.	non
+hote	9[00_	non
+hote	1	ok
+hote	b1_F	ok
+hote	ax-é/.2 	non
+hote	-::	non
+hote	11_2aé	ok
+hote	0%-]a. -0	non
+hote	b:b%0_0][	non
+hote	 	vide
+hote	a%é 10x	non
+hote	a[9--[%%	non
+hote	.%a  b	non
+hote	900	ok
+hote	é]__[	non
+hote	x2	ok
+hote	]]_Fé-	non
+hote	Fé.- x	non
+hote	 _%a	non
+hote	a[[F:%1a1	non
+hote	xF	ok
+hote	:F]]	non
+hote	 [x9]	non
+hote	]1	non
+hote	F	ok
+hote	%b]	non
+hote	_	non
+hote	9:	non
+hote	F[/	non
+hote	-b1.é2:	non
+hote	[-	non
+hote	2x	ok
+hote	 a	ok
+hote	:[[1é [a:	non
+hote	a-..2	non
+hote	a	ok
+hote	11	ok
+hote	0/a	non
+hote	/F1a1a	non
+hote	.	non
+hote	:22	non
+hote	-éFx%-	non
+hote	9]9b2	non
+hote	2	ok
+hote	é]_é1x2_	non
+hote	/	non
+hote	.-	non
+hote	.x	non
+hote	2.%	non
+hote	]	non
+hote	[[2_%é[]	non
+hote	F	ok
+hote	1[20	non
+hote	-F0]é	non
+hote	 /]1%2F	non
+hote	Fé 0x]F	non
+hote	a1:xabF	non
+hote	/[	non
+hote	0:/0_//_	non
+hote	]-2]1:0%	non
+hote	. 	non
+hote	2	ok
+hote	.ax-é	non
+hote	]é9F/	non
+hote	1aF91	ok
+hote	a	ok
+hote	22_:	non
+hote	:_: /é_:	non
+hote	-0  :	non
+hote	%	non
+hote	-9b:bF..F	non
+hote	 .-	non
+hote	.9_2_	non
+hote	%2:1]bb	non
+hote	aéa._F	non
+hote	2b-9_F-	ok
+hote	éxbF[2-F]	non
+hote	]	non
+hote	é[ab%	non
+hote	]b2%a	non
+hote	1/0	non
+hote	909-%9	non
+hote	:é11	non
+hote	F9	ok
+hote	x.a //2	non
+hote	[	non
+hote	]]][1:	non
+hote	_	non
+hote	]a09[	non
+hote	[a2_01 	non
+hote	]_:12	non
+hote	[  b-	non
+hote	-[9/x9	non
+hote	-[10]0-F[	non
+hote	]é%a]b	non
+hote	:09/%[2/	non
+hote	:012-:9é	non
+hote	:b2 :9[/	non
+hote	:	non
+hote	0[%0 /x	non
+hote	0a_1 %:	non
+hote	-	non
+hote	 	vide
+hote	b -9:9%	non
+hote	0- 1é-a9	non
+hote	-/ _0xé	non
+hote	-2F19	non
+hote	x-é-/0___	non
+hote	1ba%0/x	non
+hote	aé xFé	non
+hote	/9-%9	non
+hote	é2 F-b:	non
+hote	1b19	ok
+hote	2%9	non
+hote	99%.[_-[/	non
+hote	b2b1.	ok
+hote	_Fx_	non
+hote	x0	ok
+hote	F0é	ok
+hote	Fax%92a_ 	non
+hote	F%:-	non
+hote	0b-%[1	non
+hote	F éx/_:2	non
+hote	FF_2x:2]	non
+hote	x2é1]%1	non
+hote	]11é_:é	non
+hote	 ]xxF[ F	non
+hote	é_	ok
+hote	]b]9é 0	non
+hote	12	ok
+hote	.%:xx b-	non
+hote	Fa.-a/a_	non
+hote	x	ok
+hote	F[	non
+hote	b%F0	non
+hote	1_1	ok
+hote	/9	non
+hote	ax19-abx.	ok
+hote	9.b. %:0é	non
+hote	/b-_a9/	non
+hote	29xx.%	non
+hote	[-	non
+hote	[b][]2/	non
+hote	]Fa1 1-é/	non
+hote	[0/a2._	non
+hote	0x0-%1	non
+hote	/F./	non
+hote	./%	non
+hote	F _/F	non
+hote	:1b	non
+hote	x92	ok
+hote	.ba0:	non
+hote	x/_9bx. 	non
+hote	[:x[F	non
+hote	0F[	non
+hote	_[b	non
+hote	9] -: : 	non
+hote	[ 	non
+hote	/%	non
+hote	[:2	non
+hote	_é%b9% 	non
+hote	2.[_[/_	non
+hote	1	ok
+hote	%x 00	non
+hote	 0_	ok
+hote	_	non
+hote	2x	ok
+hote	:29 	non
+hote	0.1	ok
+hote	-é]-	non
+hote	20	ok
+hote	]112.0b	non
+hote	].%_%:	non
+hote	[	non
+hote	 0:[	non
+hote	[92	non
+hote	é_FF0 0	non
+hote	0]%%.	non
+hote	9 	ok
+hote	/	non
+hote	9:%x1	non
+hote	]/x	non
+hote	1a%:é_ x/	non
+hote	%0x	non
+hote	--2a x	non
+hote	x -_: / a	non
+hote	.:a9	non
+hote	99]/a 	non
+hote	2Fa.é0	ok
+hote	/.xé%	non
+hote	F0	ok
+hote	1/é[_ax	non
+hote	a-]%a-9]	non
+hote	12	ok
+hote	1/-  9[	non
+hote	]9.	non
+hote	xa]b1	non
+hote	F2.]	non
+hote	000é /919	non
+hote	:9]aéé]:%	non
+hote	b:.20[ ]_	non
+hote	0__99%	non
+hote	[]	non
+hote	9-a[	non
+hote	:-9]b	non
+hote	 /%é[é/[.	non
+hote	9a	ok
+hote	2	ok
+hote	a%b%	non
+hote	9F%/	non
+hote	é%	non
+hote	 b	ok
+hote	[9.[2b	non
+hote	bb.]b]	non
+hote	a/é%9%[	non
+hote	0]b9	non
+hote	x%- /_F	non
+hote	2  b[.1é	non
+hote	2% a2	non
+hote	-	non
+hote	x:0a	non
+hote	0:10:	non
+hote	1x	ok
+hote	éébb_	ok
+hote	2	ok
+hote	92b:[Fxb/	non
+hote	9 xéF 	non
+hote	]	non
+hote	9:.F[%	non
+hote	]aF	non
+hote	%900é-%	non
+hote	[:[2aé	non
+hote	[ 	non
+hote	é%[	non
+hote	[9021	non
+hote	x%9_	non
+hote	0%Fé ]9	non
+hote	 	vide
+hote	]1b]%F	non
+hote	_x	non
+hote	[[[]0	non
+hote	a0_-b1x0 	ok
+hote	]:2_0/	non
+hote	0/	non
+hote	]	non
+hote	x.é [	non
+hote	[a[9xbaa	non
+hote	:%a%_F]F[	non
+hote	]é	non
+hote	aé	ok
+hote	11b.-	non
+hote	 F-a..1_-	non
+hote	21xF[-]F2	non
+hote	 _2%_:	non
+hote	:2]xx 	non
+hote	:F% :%	non
+hote	.	non
+hote	F_0F. a	non
+hote	200: %:1é	non
+hote	b-0/x]	non
+hote	bF1é12F	ok
+hote	9  	ok
+hote	[-bF	non
+hote	-a0[	non
+hote	[1_a[%:.-	non
+hote	b229	ok
+hote	 2_/b	non
+hote	]0]	non
+hote	%]xé1	non
+hote	.9.b	non
+hote	]é.]	non
+hote	-2a	non
+hote	xé%[ F:]/	non
+hote	/éa]	non
+hote	1F9a_2/	non
+hote	-:_bFé[	non
+hote	éx-91	ok
+hote	F 0]-FF	non
+hote	0	ok
+hote	/1% ]./1a	non
+hote	:20b902	non
+hote	F: x%/]é	non
+hote	[22_-x0/é	non
+hote	a -.[F-	non
+hote	9	ok
+hote	22F	ok
+hote	b0_9	ok
+hote	0x1_ -.1	non
+hote	9a-.F.	ok
+hote	]9	non
+hote	é	ok
+hote	2	ok
+hote	.	non
+hote	xF2/.	non
+hote	/] 	non
+hote	b[-	non
+hote	[-a0%]bbb	non
+hote	2:0b]-%	non
+hote	2%F2  	non
+hote	.:	non
+hote	é[	non
+hote	%_xb-	non
+hote	/F/	non
+hote	2é0/	non
+hote	9[12]é	non
+hote	_é]a1	non
+hote	[]]90	non
+hote	ba]9	non
+hote	a	ok
+hote	_/]1:[9F	non
+hote	:	non
+hote	[é[99	non
+hote	 9	ok
+hote	%-9/02:	non
+hote	%%_9	non
+hote	é129é0[	non
+hote	1:a:FF	non
+hote	9//[%	non
+hote	/éx-	non
+hote	x.b//0%]a	non
+hote	2	ok
+hote	]F	non
+hote	[%]09[é[:	non
+hote	 %x% 2	non
+hote	]é	non
+hote	.-	non
+hote	/._10	non
+hote	0[0 .	non
+hote	é2% [	non
+hote	0909a_a0	ok
+hote	.[-F.:- 	non
+hote	a]_ b]	non
+hote	-9	non
+hote	_19[02	non
+hote	é	ok
+hote	x[:1	non
+hote	aa9/-%-_	non
+hote	%-:2_9	non
+hote	a-2.] -F%	non
+hote	-a_/:::.9	non
+hote	 2b	ok
+hote	a9 ]b	non
+hote	_/	non
+hote	 9F%b	non
+hote	%.0é0F0	non
+hote	[/2%F	non
+hote	/1a1: //	non
+hote	x_/Fb :	non
+hote	]%b_.1_1	non
+hote	%	non
+hote	%é x	non
+hote	9:[ -2/-	non
+hote	b	ok
+hote	0F	ok
+hote	é%:9-	non
+hote	 //[-%	non
+hote	_-1	non
+hote	0b-F 9	non
+hote	0a%%	non
+hote	_]0:a.21	non
+hote	2F-]	non
+hote	 :1_	non
+hote	_919_[[_	non
+hote	x	ok
+hote	]9 .b/	non
+hote	1x::_--	non
+hote	é	ok
+hote	F /	non
+hote	0[__//	non
+hote	Fxba-	ok
+hote	2 1]]1	non
+hote	%[	non
+hote	:	non
+hote	é9:ax2a	non
+hote	/b2]%[é	non
+hote	_-[a%-%_	non
+hote	9-]	non
+hote	0_%1-x]	non
+hote	2x1	ok
+hote	.b%::1é[	non
+hote	:bx1b0	non
+hote	-]é0: 	non
+hote	-a/_%b1	non
+hote	%[-	non
+hote	[F0[	non
+hote	[-90 	non
+hote	._]	non
+hote	2x_F-1	ok
+hote	a[[]:- 0	non
+hote	-	non
+hote	:x/	non
+hote	[%]a:F	non
+hote	%2éx_:[	non
+hote	-.%a	non
+hote	0.9_	ok
+hote	9 2	non
+hote	9_2_]	non
+hote	///%	non
+hote	912%F	non
+hote	Fé]a111	non
+hote	bF:2b	non
+hote	9]]]b].	non
+hote	]a-:a_	non
+hote	/[]x	non
+hote	21-x1[b	non
+hote	922	ok
+hote	21b]F0[[	non
+hote	2x02bF/	non
+hote	9:]0 F.aa	non
+hote	]1é]x1:.	non
+hote	-é_a/	non
+hote	_b%.aFa	non
+hote	xxx219	ok
+hote	Fb :12[	non
+hote	2aa	ok
+hote	92b2-	ok
+hote	%0éaé%9%	non
+hote	aFéF-	ok
+hote	-	non
+hote	1_]x .	non
+hote	9	ok
+hote	1	ok
+hote	:.x:_0.1	non
+hote	1-a]é-F	non
+hote	%/	non
+hote	/:é_0F]	non
+hote	-1]9	non
+hote	]_ %]/.	non
+hote	.9_[	non
+hote	x2 .[/]é1	non
+hote	:1_:a	non
+hote	1xF]bb[	non
+hote	%1a---	non
+hote	_[%%]]1[ 	non
+hote	é]:	non
+hote	22%F1[%/	non
+hote	é	ok
+hote	F%1xx[b	non
+hote	Fx 1%a	non
+hote	2é2%[	non
+hote	1bF/	non
+hote	:x.a:ba]x	non
+hote	2/1/b	non
+hote	béé 	ok
+hote	[F -	non
+hote	2]:	non
+hote	9é[é	non
+hote	0é%0.	non
+hote	.ba	non
+hote	_10	non
+hote	é  _.:%1	non
+hote	b_	ok
+hote	91_ 0	non
+hote	:2]	non
+hote	]F29_F_xF	non
+hote	2aé	ok
+hote	2bF0:é2aa	non
+hote	 :x/1_- 1	non
+hote	/- 9é1[::	non
+hote	aé222a	ok
+hote	aé0	ok
+hote	%]	non
+hote	 9_x-	ok
+hote	b1.22/1 é	non
+hote	a]-	non
+hote	_	non
+hote	%b1[b 1	non
+hote	b9_/22/é]	non
+hote	abx	ok
+hote	]1a _F]	non
+hote	a%b	non
+hote	%aax éF/[	non
+hote	1[b/%a	non
+hote	.:Fa/9-	non
+hote	b]F	non
+hote	/	non
+hote	-x	non
+hote	9a 	ok
+hote	%xF0é:.9b	non
+hote	x bb2	non
+hote	_]_x	non
+hote	:299	non
+hote	90F_F	ok
+hote	x/F_	non
+hote	]:1F/	non
+hote	b01. .é 	non
+hote	910xé[	non
+hote	_0	non
+hote	aF2 aF	non
+hote	/19 .	non
+hote	:2	non
+hote	F 	ok
+hote	 F[	non
+hote	1x-_x.	ok
+hote	0%é0aé	non
+hote	bxxb:a:.1	non
+hote	9xb%_%	non
+hote	2xx	ok
+hote	F 0F	non
+hote	10]912	non
+hote	9 /]	non
+hote	b20é%	non
+hote	._	non
+hote	 ].a1Fx_:	non
+hote	_F	non
+hote	9% ]	non
+hote	--b]9	non
+hote	a/	non
+hote	x9 %	non
+hote	F_	ok
+hote	. 9:1x0	non
+hote	[]	non
+hote	F/ 1[ [a	non
+hote	2%F]_0	non
+hote	_/_éb%1:-	non
+hote	/11_[.	non
+hote	[:_22b9	non
+hote	[2/ éb	non
+hote	a	ok
+hote	-	non
+hote	22x 12	non
+hote	]:bé:11%b	non
+hote	_F0/9 	non
+hote	bF	ok
+hote	2%2[%FF/	non
+hote	éF-:[1	non
+hote	[[_-%]-:]	non
+hote	[	non
+hote	%	non
+hote	1]22[	non
+hote	0 0]	non
+hote	9%x1	non
+hote	F]/%a[.]]	non
+hote	é	ok
+hote	a. 	ok
+hote	a]1axx	non
+hote	a00-b]a].	non
+hote	9F	ok
+hote	-	non
+hote	xéx	ok
+hote	[aa2]_:19	non
+hote	- 19-_	non
+hote	-0F1é 2 	non
+hote	/2	non
+hote	020%-	non
+hote	ax 0[_%	non
+hote	xb	ok
+hote	[2F1xx-.é	non
+hote	 	vide
+hote	::1[/ -1:	non
+hote	.:0_F:F_F	non
+hote	x[F.:	non
+hote	1-_b	ok
+hote	b2b2	ok
+hote	/	non
+hote	0::.-]	non
+hote	% 	non
+hote	_a]F é	non
+hote	/9%1]0	non
+hote	[axé.a	non
+hote	]]é	non
+hote	2%b[F1]b_	non
+hote	é]]]	non
+hote	]]_	non
+hote	a1x9é9	ok
+hote	.	non
+hote	b	ok
+hote	_2/0[]bé/	non
+hote	12é	ok
+hote	]	non
+hote	[a:é0é	non
+hote	2_ a%99_[	non
+hote	]9xé /x:-	non
+hote	.:12	non
+hote	aF%00	non
+hote	x1-_	ok
+hote	:	non
+hote	1/	non
+hote	[ _aFéx	non
+hote	Fb-x	ok
+hote	.b-2:.	non
+hote	F	ok
+hote	_]F0	non
+hote	F.]:2	non
+hote	.é9é	non
+hote	2/]xb	non
+hote	[9x]9.F/1	non
+hote	[/b:	non
+hote	 ]_ _	non
+hote	%[-bbFx ]	non
+hote	F.	ok
+hote	é_[/b	non
+hote	].1	non
+hote	1_F-:2[.	non
+hote	bé 0a1- 9	non
+hote	.b[/:x90	non
+hote	2é_/	non
+hote	x]é9 b_	non
+hote	aa/F	non
+hote	2bF0	ok
+hote	/.[[b_é	non
+hote	/:	non
+hote	a	ok
+hote	_	non
+hote	_[	non
+hote	 %a::a%/	non
+hote	1 %2b.bFb	non
+hote	9	ok
+hote	F9a	ok
+hote	9.%	non
+hote	F-1	ok
+hote	[0]	non
+hote	x 91/b	non
+hote	:.2/é	non
+hote	1__:.F1:	non
+hote	/Fb- [	non
+hote	2%%22Fb	non
+hote	_b21bx/::	non
+hote	-:F]	non
+hote	a]-	non
+hote	-	non
+hote	%:	non
+hote	]0%	non
+hote	10:0[-	non
+hote	2_%	non
+hote	/%.]x_é	non
+hote	1/.	non
+hote	:x	non
+hote	é]é 9[é	non
+hote	__[ 11[	non
+hote	%/_%:20x0	non
+hote	/9[é. a	non
+hote	F]é%2 _é	non
+hote	x21..x1	non
+hote	1F/[	non
+hote	_./2 [1	non
+hote	%%%1]é	non
+hote	:b]:/	non
+hote	091%é	non
+hote	1]F	non
+hote	 x-	ok
+hote	x	ok
+hote	.ab2	non
+hote	.xéF	non
+hote	/9]F[F [-	non
+hote	aa 9	non
+hote	F_: :.-b	non
+hote	b::_2:9	non
+hote	F/b.11:	non
+hote	2 	ok
+hote	a_- F:%	non
+hote	/]:%_:-	non
+hote	b	ok
+hote	_%2-	non
+hote	b1/9_	non
+hote	0.:_[	non
+hote	9	ok
+hote	_-/	non
+hote	bF 0[	non
+hote	9a. _	non
+hote	:	non
+hote	.9/	non
+hote	2]	non
+hote	%%x..19]	non
+hote	-/0:2_.[]	non
+hote	-	non
+hote	-2[b91-%	non
+hote	b[0_x[-é	non
+hote	bxa bF0	non
+hote	 9--.[2b	non
+hote	] a/b	non
+hote	a/[x99	non
+hote	0:b1é ] é	non
+hote	_1b%	non
+hote	2_:9	non
+hote	é]]10	non
+hote	0a02]1:	non
+hote	:b-	non
+hote	0]_/2]	non
+hote	1%1b 0	non
+hote	%]019[a[	non
+hote	FF:b/]9.	non
+hote	x  _bé	non
+hote	.a%	non
+hote	.	non
+hote	%é109	non
+hote	%:2]9é1éx	non
+hote	0__/	non
+hote	1/	non
+hote	/[1	non
+hote	1-%é	non
+hote	[x/x	non
+hote	b-1a99]1.	non
+hote	a/]0	non
+hote	-.b2% /:2	non
+hote	.	non
+hote	-1 	non
+hote	/9/1F	non
+hote	[[-0 2-]	non
+hote	-_:  1/	non
+hote	[.F:	non
+hote	b_[[-b	non
+hote	éFF0	ok
+hote	b.é b/	non
+hote	x9]x%]Fb	non
+hote	ba9]:_09]	non
+hote	/%_]0	non
+hote	2F	ok
+hote	 -.0	non
+hote	a1x1b]%	non
+hote	--é[[2:99	non
+hote	__	non
+hote	é	ok
+hote	a.9: 	non
+hote	00]é % 	non
+hote	00	ok
+hote	b1.aFé	ok
+hote	[%	non
+hote	10_é	ok
+hote	/%:ba	non
+hote	.1é2:_é	non
+hote	/	non
+hote	_[	non
+hote	0_-é	ok
+hote	-a0x20	non
+hote	bé_./.9	non
+hote	% 1	non
+hote	0%b]%0	non
+hote	xé/a2a/.	non
+hote	aa	ok
+hote	1a::é%	non
+hote	b2[	non
+hote	/	non
+hote	1[F%9/x%1	non
+hote	x:é[0b	non
+hote	0é:F	non
+hote	é9_1F_	ok
+hote	[FF1x	non
+hote	-2a%	non
+hote	/2/:_]	non
+hote	20-92	ok
+hote	é/-	non
+hote	00x]1	non
+hote	1_: 9a 21	non
+hote	 	vide
+hote	]F00-[-	non
+hote	0aa	ok
+hote	]F0xé	non
+hote	a_b2]b/	non
+hote	/	non
+hote	0x.F	ok
+hote	90	ok
+hote	%a91.0	non
+hote	_	non
+hote	éx.F.[	non
+hote	2-	ok
+hote	.]-a0b	non
+hote	F-a:/-	non
+hote	. b-	non
+hote	 ::b1%_..	ok
+hote	_.	non
+hote	-x9 9]	non
+hote	a29]x	non
+hote	F]/[-	non
+hote	9%] 91F[.	non
+hote	%%x-	non
+hote	Fa-Fé]é	non
+hote	x%	non
+hote	:-F::	non
+hote	0]91é:	non
+hote	:/_éxaF-%	non
+hote	a229-]%02	non
+hote	[	non
+hote	.900_%]bé	non
+hote	a9.1	ok
+hote	[	non
+hote	]%-%	non
+hote	92:	non
+hote	éx190]-/:	non
+hote	-F:x]_	non
+hote	b	ok
+hote	xé	ok
+hote	-	non
+hote	 	vide
+hote	:	non
+hote	F 9F1_]	non
+hote	1.__9	non
+hote	 é-_xa9	ok
+hote	.%%a%] 1]	non
+hote	 éx% bb	non
+hote	 bFF[b-	non
+hote	2b9x[0	non
+hote	F%0	non
+hote	/::% /[2a	non
+hote	%-_	non
+hote	:]]/.9[/	non
+hote	[Fxb:Fbx-	non
+hote	x%.]	non
+hote	x.[é	non
+hote	_:b]]a-é	non
+hote	a	ok
+hote	2b]x:x9- 	non
+hote	9_	ok
+hote	9é/xxx	non
+hote	:--.F.	non
+hote	a-0]xx	non
+hote	b.F ]_	non
+hote	x 1[	non
+hote	é.a	ok
+hote	9F:F/	non
+hote	9-a0[b0	non
+hote	0].1]1 	non
+hote	./	non
+hote	2aa_b0.	ok
+hote	][[-[xé	non
+hote	é:9F:2[  	non
+hote	-2aééb%	non
+hote	é.	ok
+hote	b9]: %]	non
+hote	1[	non
+hote	%/: :2]é	non
+hote	1/:09	non
+hote	[bé]9é	non
+hote	1F00%--F	non
+hote	01-F0_:bé	non
+hote	]/ -_é0é	non
+hote	-x.	non
+hote	:éb.91.xé	non
+hote	-.é	non
+hote	_9%b9]:.a	non
+hote	x  _:é	non
+hote	é	ok
+hote	9FF_ /[é	non
+hote	]:b-	non
+hote	[ [.	non
+hote	_	non
+hote	220[a0_a2	non
+hote	 9Fééx-2F	ok
+hote	0	ok
+hote	1..a.	non
+hote	_	non
+hote	0	ok
+hote	0	ok
+hote	1 x 	non
+hote	9_[%xé.F%	non
+hote	é.9F0]%-	non
+hote	:	non
+hote	a21b0[	non
+hote	:/a0:	non
+hote	::éaa	non
+hote	é	ok
+hote	2%1	non
+hote	%1	non
+hote	-b0 ]b	non
+hote	:b/%2[	non
+hote	1[ é	non
+hote	:]0] F 	non
+hote	.	non
+hote	:%	non
+hote	_.x	non
+hote	FFa _]_	non
+hote	%/9]b	non
+hote	.%F	non
+hote	]9x/_9 	non
+hote	Fx:9:]92	non
+hote	x--]	non
+hote	_ab	non
+hote	92-%a[x	non
+hote	%22]x	non
+hote	b_.]9b	non
+hote	a..- 1	non
+hote	1:-a/9 :9	non
+hote	F	ok
+hote	_:F%-_	non
+hote	a[ _ b	non
+hote	%bb	non
+hote	.  	non
+hote	]0F/%	non
+hote	/19é.a	non
+hote	FF]x.a	non
+hote	2:02/	non
+hote	-9x[:é:x	non
+hote	9.0	ok
+hote	-b	non
+hote	0::2[[x	non
+hote	b_0[é	non
+hote	_[[[F:é-	non
+hote	1[]/F1	non
+hote	a]	non
+hote	:]-éFx1	non
+hote	2-] 	non
+hote	/b	non
+hote	 	vide
+hote	éF	ok
+hote	]/F[ .-[	non
+hote	-:F.]2-]9	non
+hote	0é%[.2:1F	non
+hote	0_Fé	ok
+hote	x22 ]	non
+hote	[F :2[2	non
+hote	/x -1_é	non
+hote	/[x9	non
+hote	_é/_[F	non
+hote	_/1[b_:/0	non
+hote	Féb	ok
+hote	é_ é0é	non
+hote	9aé%/é01/	non
+hote	2%	non
+hote	a /é./__	non
+hote	a:/:	non
+hote	19-.:0b2	non
+hote	_2-F %é]x	non
+hote	.a1-b0a2 	non
+hote	é	ok
+hote	0%b0	non
+hote	/é][	non
+hote	1--]b	non
+hote	-a[ .9 	non
+hote	/[ baé  1	non
+hote	0	ok
+hote	%200 %F	non
+hote	1_-1:[	non
+hote	.]9	non
+hote	0é][F9	non
+hote	x9.a	ok
+hote	0]-2.:9.	non
+hote	a0bFx	ok
+hote	0a_%%	non
+hote	b2	ok
+hote	922	ok
+hote	x.- 2F9[1	non
+hote	a	ok
+hote	2[	non
+hote	 -0a[ [21	non
+hote	10	ok
+hote	/-0:1[1	non
+hote	.é/é%/.22	non
+hote	--x0x/	non
+hote	x 	ok
+hote	9-0	ok
+hote	9_2%a:a	non
+hote	1_]%.:	non
+hote	]a-/	non
+hote	bF	ok
+hote	]x[é_-	non
+hote	/1é]:2F	non
+hote	9./:_02] 	non
+hote	-_22/.[].	non
+hote	[:2_ /x-x	non
+hote	é--a:_b9_	non
+hote	2/1-%[	non
+hote	éF2/x	non
+hote	29-F	ok
+hote	9%b/0aé]	non
+hote	[b2Fb910-	non
+hote	_]%	non
+hote	2é2-	ok
+hote	x	ok
+hote	 	vide
+hote	_1aab-	non
+hote	/. .	non
+hote	b	ok
+hote	F 1[1-	non
+hote	a9%b%%-	non
+hote	: 	non
+hote	[9]1bé	non
+hote	-F9/ b 	non
+hote	bb	ok
+hote	/ab--x[	non
+hote	[bé]] 	non
+hote	9/[.xFé:-	non
+hote	a-0:éax9	non
+hote	0	ok

@@ -1,0 +1,10 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:Radio.Client.Desktop.Controls" Width="400" Height="300">
+  <UniformGrid Columns="3" Background="#101418">
+    <Border Margin="6" Background="#2A3140"><c:FitTextBlock Name="Court" Tag="instrument" Text="Jingle" MaxFontSize="22" MinFontSize="10" MaxLines="3" TextTrimming="CharacterEllipsis" VerticalAlignment="Top" /></Border>
+    <Border Margin="6" Background="#2A3140"><c:FitTextBlock Name="Long" Tag="instrument" Text="Jingle du matin avec les invités de la semaine" MaxFontSize="22" MinFontSize="10" MaxLines="3" TextTrimming="CharacterEllipsis" VerticalAlignment="Top" FontWeight="SemiBold" /></Border>
+    <Border Margin="6" Background="#2A3140"><c:FitTextBlock Name="Mot" Tag="instrument" Text="Anticonstitutionnellement" MaxFontSize="18" MinFontSize="10" MaxLines="3" TextTrimming="CharacterEllipsis" VerticalAlignment="Top" /></Border>
+    <Border Margin="6" Background="#2A3140" Width="60"><c:FitTextBlock Name="Etroit" Tag="instrument" Text="Anticonstitutionnellement parlant" MaxFontSize="14" MinFontSize="10" MaxLines="3" TextTrimming="CharacterEllipsis" VerticalAlignment="Top" /></Border>
+    <Border Margin="6" Background="#2A3140" Height="30"><c:FitTextBlock Name="Bas" Tag="instrument" Text="Une annonce plutôt longue qui ne tiendra jamais dans si peu de hauteur, même toute petite" MaxFontSize="14" MinFontSize="10" MaxLines="3" TextTrimming="CharacterEllipsis" VerticalAlignment="Top" /></Border>
+    <Border Margin="6" Background="#2A3140"><c:FitTextBlock Name="Vide" Tag="instrument" MaxFontSize="14" /></Border>
+  </UniformGrid>
+</UserControl>

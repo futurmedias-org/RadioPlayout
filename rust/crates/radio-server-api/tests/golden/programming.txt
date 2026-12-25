@@ -1,0 +1,497 @@
+== POST /api/auth/login
+200
+content-type: application/json; charset=utf-8
+{"token":"<admin>","expiresUtc":"<now+720min>","user":{"id":1,"username":"admin","displayName":"Admin","role":3,"isEnabled":true,"allowedStations":[],"lastLoginUtc":"<now>","isSuperAdmin":true,"rules":[]},"stations":[{"id":1,"code":"DEMO","name":"Démo","timeZone":"Europe/Paris","isEnabled":true,"mediaCount":0,"hosted":false,"state":"stopped","stateReason":"ce processus ne fait tourner aucune antenne (données seules)","streamUrl":null},{"id":2,"code":"NORD","name":"Nord","timeZone":"Europe/Paris","isEnabled":true,"mediaCount":0,"hosted":false,"state":"stopped","stateReason":"ce processus ne fait tourner aucune antenne (données seules)","streamUrl":null}],"serverContract":"1.39","serverVersion":"test","recoveryCodesLeft":null,"renewalToken":null,"secondFactorDueUtc":null,"secondFactorMinutes":null}
+
+== POST /api/auth/login
+200
+content-type: application/json; charset=utf-8
+{"token":"<prog>","expiresUtc":"<now+720min>","user":{"id":2,"username":"prog","displayName":"Prog","role":2,"isEnabled":true,"allowedStations":["DEMO"],"lastLoginUtc":"<now>","isSuperAdmin":false,"rules":[{"pattern":"applications.*","station":null,"deny":false},{"pattern":"antenne.voir","station":"DEMO","deny":false},{"pattern":"mediatheque.voir","station":"DEMO","deny":false},{"pattern":"mediatheque.ecouter","station":"DEMO","deny":false},{"pattern":"programmation.voir","station":"DEMO","deny":false},{"pattern":"voix.voir","station":"DEMO","deny":false},{"pattern":"cartwall.voir","station":"DEMO","deny":false},{"pattern":"diffusion.voir","station":"DEMO","deny":false},{"pattern":"traitement.voir","station":"DEMO","deny":false},{"pattern":"antenne.piloter","station":"DEMO","deny":false},{"pattern":"antenne.playlist","station":"DEMO","deny":false},{"pattern":"antenne.studio","station":"DEMO","deny":false},{"pattern":"antenne.declencher","station":"DEMO","deny":false},{"pattern":"mediatheque.marqueurs","station":"DEMO","deny":false},{"pattern":"voix.enregistrer","station":"DEMO","deny":false},{"pattern":"cartwall.modifier","station":"DEMO","deny":false},{"pattern":"piges.voir","station":"DEMO","deny":false},{"pattern":"piges.ecouter","station":"DEMO","deny":false},{"pattern":"piges.telecharger","station":"DEMO","deny":false},{"pattern":"antenne.heures","station":"DEMO","deny":false},{"pattern":"mediatheque.ajouter","station":"DEMO","deny":false},{"pattern":"mediatheque.modifier","station":"DEMO","deny":false},{"pattern":"mediatheque.classer","station":"DEMO","deny":false},{"pattern":"mediatheque.supprimer","station":"DEMO","deny":false},{"pattern":"mediatheque.sources","station":"DEMO","deny":false},{"pattern":"programmation.log","station":"DEMO","deny":false},{"pattern":"programmation.generer","station":"DEMO","deny":false},{"pattern":"programmation.horloges","station":"DEMO","deny":false},{"pattern":"programmation.grille","station":"DEMO","deny":false},{"pattern":"programmation.regles","station":"DEMO","deny":false},{"pattern":"programmation.campagnes","station":"DEMO","deny":false},{"pattern":"programmation.evenements","station":"DEMO","deny":false},{"pattern":"piges.regler","station":"DEMO","deny":false},{"pattern":"rapports.voir","station":"DEMO","deny":false},{"pattern":"rapports.exporter","station":"DEMO","deny":false},{"pattern":"diffusion.encodeurs","station":"DEMO","deny":false}]},"stations":[{"id":1,"code":"DEMO","name":"Démo","timeZone":"Europe/Paris","isEnabled":true,"mediaCount":0,"hosted":false,"state":"stopped","stateReason":"ce processus ne fait tourner aucune antenne (données seules)","streamUrl":null}],"serverContract":"1.39","serverVersion":"test","recoveryCodesLeft":null,"renewalToken":null,"secondFactorDueUtc":null,"secondFactorMinutes":null}
+
+== POST /api/auth/login
+200
+content-type: application/json; charset=utf-8
+{"token":"<vue>","expiresUtc":"<now+720min>","user":{"id":3,"username":"vue","displayName":"Vue","role":0,"isEnabled":true,"allowedStations":["DEMO"],"lastLoginUtc":"<now>","isSuperAdmin":false,"rules":[{"pattern":"applications.*","station":null,"deny":false},{"pattern":"antenne.voir","station":"DEMO","deny":false},{"pattern":"mediatheque.voir","station":"DEMO","deny":false},{"pattern":"mediatheque.ecouter","station":"DEMO","deny":false},{"pattern":"programmation.voir","station":"DEMO","deny":false},{"pattern":"voix.voir","station":"DEMO","deny":false},{"pattern":"cartwall.voir","station":"DEMO","deny":false},{"pattern":"diffusion.voir","station":"DEMO","deny":false},{"pattern":"traitement.voir","station":"DEMO","deny":false}]},"stations":[{"id":1,"code":"DEMO","name":"Démo","timeZone":"Europe/Paris","isEnabled":true,"mediaCount":0,"hosted":false,"state":"stopped","stateReason":"ce processus ne fait tourner aucune antenne (données seules)","streamUrl":null}],"serverContract":"1.39","serverVersion":"test","recoveryCodesLeft":null,"renewalToken":null,"secondFactorDueUtc":null,"secondFactorMinutes":null}
+
+== POST /api/stations/DEMO/categories
+200
+content-type: application/json; charset=utf-8
+{"id":1,"stationId":1,"code":"TUBES","name":"TUBES","kind":0,"color":null,"parentId":null,"deleteBlockers":null}
+
+== POST /api/stations/DEMO/categories
+200
+content-type: application/json; charset=utf-8
+{"id":2,"stationId":1,"code":"PUB","name":"PUB","kind":4,"color":null,"parentId":null,"deleteBlockers":null}
+
+== POST /api/stations/NORD/categories
+200
+content-type: application/json; charset=utf-8
+{"id":3,"stationId":2,"code":"NORD","name":"NORD","kind":0,"color":null,"parentId":null,"deleteBlockers":null}
+
+== POST /api/stations/DEMO/media/upload?categoryId=2&fileName=Marque%20-%20Spot.wav
+200
+content-type: application/json; charset=utf-8
+{"item":{"id":1,"stationId":1,"kind":4,"categoryId":2,"categoryName":"PUB","title":"Spot","artist":"Marque","album":null,"albumArtist":null,"year":null,"genre":null,"label":null,"publisher":null,"author":null,"composer":null,"isrc":null,"language":null,"bpm":null,"mood":null,"energy":null,"comment":"…","isEnabled":true,"isMissing":false,"startDate":null,"endDate":null,"daypartHoursMask":0,"daypartDaysMask":0,"gainOverrideDb":null,"filePath":"<dir>/media/Marque - Spot.wav","fileSize":384044,"durationMs":2000,"sampleRate":48000,"channels":2,"bitrateKbps":1536,"codec":"PCM Audio","loudnessLufs":-9.15,"loudnessRangeLu":0,"truePeakDbtp":-10.29,"replayGainDb":-8.85,"analyzedAt":"<now>","cues":{"cueInMs":0,"cueOutMs":2000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"addedAt":"<now>","updatedAt":"…","lastPlayedAt":null,"playCount":0,"folders":[],"weekMask":null,"secondaryCategoryIds":[]},"created":true,"storedPath":"<dir>/media/Marque - Spot.wav","warning":null}
+
+== GET /api/stations/DEMO/templates
+200
+content-type: application/json; charset=utf-8
+[]
+
+== PUT /api/stations/DEMO/templates
+200
+content-type: application/json; charset=utf-8
+{"id":1,"stationId":1,"code":"MOD","name":"Modèle","notes":"n","slots":[{"id":1,"position":0,"label":"A","source":{"categoryId":1,"virtualFolderId":null,"yearFrom":null,"yearTo":null,"energyMin":null,"energyMax":null,"genre":null,"mood":null},"block":1},{"id":2,"position":1,"label":null,"source":{"categoryId":1,"virtualFolderId":null,"yearFrom":1980,"yearTo":1989,"energyMin":null,"energyMax":null,"genre":null,"mood":null},"block":2}],"deleteBlockers":[]}
+
+== PUT /api/stations/DEMO/templates
+400
+content-type: application/json; charset=utf-8
+{"error":"requête invalide","detail":"Une séquence musicale doit avoir au moins un créneau.","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== PUT /api/stations/DEMO/templates
+400
+content-type: application/json; charset=utf-8
+{"error":"requête invalide","detail":"Une séquence musicale doit avoir au moins un créneau.","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== PUT /api/stations/DEMO/templates
+409
+content-type: application/json; charset=utf-8
+{"error":"opération refusée","detail":"La séquence Z (n° 99) n'existe plus dans cette station : elle a été supprimée. Pour la garder, enregistrez-la comme une nouvelle séquence (Dupliquer).","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== PUT /api/stations/DEMO/templates
+200
+content-type: application/json; charset=utf-8
+{"id":2,"stationId":1,"code":"AIL","name":"Ailleurs","notes":null,"slots":[{"id":3,"position":0,"label":null,"source":{"categoryId":3,"virtualFolderId":null,"yearFrom":null,"yearTo":null,"energyMin":null,"energyMax":null,"genre":null,"mood":null},"block":1}],"deleteBlockers":[]}
+
+== PUT /api/stations/DEMO/templates
+403
+content-type: application/json; charset=utf-8
+{"error":"accès refusé","detail":"votre compte n'a pas le droit « Modifier les horloges » sur DEMO","serverContract":null,"code":"permission_denied","challenge":null,"permission":"programmation.horloges"}
+
+== GET /api/stations/DEMO/templates
+200
+content-type: application/json; charset=utf-8
+[{"id":2,"stationId":1,"code":"AIL","name":"Ailleurs","notes":null,"slots":[{"id":3,"position":0,"label":null,"source":{"categoryId":3,"virtualFolderId":null,"yearFrom":null,"yearTo":null,"energyMin":null,"energyMax":null,"genre":null,"mood":null},"block":1}],"deleteBlockers":[]},{"id":1,"stationId":1,"code":"MOD","name":"Modèle","notes":"n","slots":[{"id":1,"position":0,"label":"A","source":{"categoryId":1,"virtualFolderId":null,"yearFrom":null,"yearTo":null,"energyMin":null,"energyMax":null,"genre":null,"mood":null},"block":1},{"id":2,"position":1,"label":null,"source":{"categoryId":1,"virtualFolderId":null,"yearFrom":1980,"yearTo":1989,"energyMin":null,"energyMax":null,"genre":null,"mood":null},"block":2}],"deleteBlockers":[]}]
+
+== PUT /api/stations/DEMO/clocks
+200
+content-type: application/json; charset=utf-8
+{"id":1,"stationId":1,"code":"H1","name":"Heure","color":"#112233","notes":null,"slots":[{"id":1,"position":0,"kind":0,"label":"Un","offsetMs":0,"timing":0,"mediaItemId":null,"musicTemplateId":null,"source":{"categoryId":1,"virtualFolderId":null,"yearFrom":null,"yearTo":null,"energyMin":null,"energyMax":null,"genre":null,"mood":null},"fillUntilMs":null,"maxItems":null,"block":1,"logListId":null,"durationMs":null,"branches":null},{"id":2,"position":1,"kind":1,"label":null,"offsetMs":600000,"timing":1,"mediaItemId":1,"musicTemplateId":null,"source":{"categoryId":null,"virtualFolderId":null,"yearFrom":null,"yearTo":null,"energyMin":null,"energyMax":null,"genre":null,"mood":null},"fillUntilMs":null,"maxItems":null,"block":1,"logListId":null,"durationMs":null,"branches":null},{"id":3,"position":2,"kind":2,"label":null,"offsetMs":0,"timing":0,"mediaItemId":null,"musicTemplateId":1,"source":{"categoryId":null,"virtualFolderId":null,"yearFrom":null,"yearTo":null,"energyMin":null,"energyMax":null,"genre":null,"mood":null},"fillUntilMs":null,"maxItems":null,"block":1,"logListId":null,"durationMs":null,"branches":null},{"id":4,"position":3,"kind":4,"label":null,"offsetMs":0,"timing":0,"mediaItemId":null,"musicTemplateId":null,"source":{"categoryId":1,"virtualFolderId":null,"yearFrom":null,"yearTo":null,"energyMin":null,"energyMax":null,"genre":null,"mood":null},"fillUntilMs":3600000,"maxItems":5,"block":1,"logListId":null,"durationMs":null,"branches":null}],"logListId":0}
+
+== PUT /api/stations/DEMO/clocks
+200
+content-type: application/json; charset=utf-8
+{"id":2,"stationId":1,"code":"HD","name":"Autre","color":null,"notes":null,"slots":[],"logListId":0}
+
+== PUT /api/stations/DEMO/clocks
+200
+content-type: application/json; charset=utf-8
+{"id":3,"stationId":1,"code":"H2","name":"Vide","color":null,"notes":null,"slots":[],"logListId":0}
+
+== PUT /api/stations/DEMO/clocks
+400
+content-type: application/json; charset=utf-8
+{"error":"requête invalide","detail":"Créneau 1 : décalage hors de l'heure (-5 ms).","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== PUT /api/stations/DEMO/clocks
+200
+content-type: application/json; charset=utf-8
+{"id":4,"stationId":1,"code":"H4","name":"Inconnue","color":null,"notes":null,"slots":[],"logListId":0}
+
+== PUT /api/stations/DEMO/clocks
+403
+content-type: application/json; charset=utf-8
+{"error":"accès refusé","detail":"votre compte n'a pas le droit « Modifier les horloges » sur DEMO","serverContract":null,"code":"permission_denied","challenge":null,"permission":"programmation.horloges"}
+
+== PUT /api/stations/DEMO/clocks
+400
+
+== PUT /api/stations/DEMO/clocks
+403
+content-type: application/json; charset=utf-8
+{"error":"accès refusé","detail":"cette route n'a pas de décision d'accès","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== GET /api/stations/DEMO/clocks
+200
+content-type: application/json; charset=utf-8
+[{"id":1,"stationId":1,"code":"H1","name":"Heure","color":"#112233","notes":null,"slots":[{"id":1,"position":0,"kind":0,"label":"Un","offsetMs":0,"timing":0,"mediaItemId":null,"musicTemplateId":null,"source":{"categoryId":1,"virtualFolderId":null,"yearFrom":null,"yearTo":null,"energyMin":null,"energyMax":null,"genre":null,"mood":null},"fillUntilMs":null,"maxItems":null,"block":1,"logListId":null,"durationMs":null,"branches":null},{"id":2,"position":1,"kind":1,"label":null,"offsetMs":600000,"timing":1,"mediaItemId":1,"musicTemplateId":null,"source":{"categoryId":null,"virtualFolderId":null,"yearFrom":null,"yearTo":null,"energyMin":null,"energyMax":null,"genre":null,"mood":null},"fillUntilMs":null,"maxItems":null,"block":1,"logListId":null,"durationMs":null,"branches":null},{"id":3,"position":2,"kind":2,"label":null,"offsetMs":0,"timing":0,"mediaItemId":null,"musicTemplateId":1,"source":{"categoryId":null,"virtualFolderId":null,"yearFrom":null,"yearTo":null,"energyMin":null,"energyMax":null,"genre":null,"mood":null},"fillUntilMs":null,"maxItems":null,"block":1,"logListId":null,"durationMs":null,"branches":null},{"id":4,"position":3,"kind":4,"label":null,"offsetMs":0,"timing":0,"mediaItemId":null,"musicTemplateId":null,"source":{"categoryId":1,"virtualFolderId":null,"yearFrom":null,"yearTo":null,"energyMin":null,"energyMax":null,"genre":null,"mood":null},"fillUntilMs":3600000,"maxItems":5,"block":1,"logListId":null,"durationMs":null,"branches":null}],"logListId":0},{"id":3,"stationId":1,"code":"H2","name":"Vide","color":null,"notes":null,"slots":[],"logListId":0},{"id":4,"stationId":1,"code":"H4","name":"Inconnue","color":null,"notes":null,"slots":[],"logListId":0},{"id":2,"stationId":1,"code":"HD","name":"Autre","color":null,"notes":null,"slots":[],"logListId":0}]
+
+== DELETE /api/stations/DEMO/templates/1   (utilise)
+409
+content-type: application/json; charset=utf-8
+{"error":"opération refusée","detail":"La séquence MOD sert dans les horloges H1 : changez ces créneaux d'abord.","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== DELETE /api/stations/DEMO/categories/1   (utilisee)
+409
+content-type: application/json; charset=utf-8
+{"error":"opération refusée","detail":"La catégorie TUBES sert dans les horloges H1 : changez ces créneaux d'abord.","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== GET /api/stations/DEMO/grid
+200
+content-type: application/json; charset=utf-8
+[]
+
+== PUT /api/stations/DEMO/grid
+200
+content-type: application/json; charset=utf-8
+true
+
+== PUT /api/stations/DEMO/grid
+400
+content-type: application/json; charset=utf-8
+{"error":"requête invalide","detail":"Case de grille invalide : jour 9, heure 25","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== PUT /api/stations/DEMO/grid
+400
+content-type: application/json; charset=utf-8
+{"error":"requête invalide","detail":"Horloge #99 inconnue pour cette station","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== PUT /api/stations/DEMO/grid
+403
+content-type: application/json; charset=utf-8
+{"error":"accès refusé","detail":"votre compte n'a pas le droit « Modifier la grille » sur DEMO","serverContract":null,"code":"permission_denied","challenge":null,"permission":"programmation.grille"}
+
+== POST /api/stations/DEMO/grid/copy-day
+200
+content-type: application/json; charset=utf-8
+true
+
+== POST /api/stations/DEMO/grid/copy-day
+400
+content-type: application/json; charset=utf-8
+{"error":"requête invalide","detail":"Jour de semaine invalide","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== GET /api/stations/DEMO/grid
+200
+content-type: application/json; charset=utf-8
+[{"dayOfWeek":1,"hour":8,"clockId":1,"rotation":"default","logListId":0,"musicTemplateId":null},{"dayOfWeek":1,"hour":9,"clockId":2,"rotation":"month-first","logListId":0,"musicTemplateId":1},{"dayOfWeek":2,"hour":8,"clockId":1,"rotation":"default","logListId":0,"musicTemplateId":null},{"dayOfWeek":2,"hour":9,"clockId":2,"rotation":"month-first","logListId":0,"musicTemplateId":1}]
+
+== GET /api/stations/DEMO/grid?list=5
+200
+content-type: application/json; charset=utf-8
+[]
+
+== POST /api/stations/DEMO/grid/exceptions
+200
+content-type: application/json; charset=utf-8
+{"id":1,"date":"2030-06-04","hour":10,"clockId":1,"note":"Fête","logListId":0,"musicTemplateId":null}
+
+== POST /api/stations/DEMO/grid/exceptions
+200
+content-type: application/json; charset=utf-8
+{"id":2,"date":"2030-06-05","hour":null,"clockId":2,"note":null,"logListId":0,"musicTemplateId":null}
+
+== POST /api/stations/DEMO/grid/exceptions
+400
+content-type: application/json; charset=utf-8
+{"error":"requête invalide","detail":"Horloge #99 inconnue pour cette station","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/stations/DEMO/grid/exceptions
+400
+
+== GET /api/stations/DEMO/grid/exceptions
+200
+content-type: application/json; charset=utf-8
+[{"id":1,"date":"2030-06-04","hour":10,"clockId":1,"note":"Fête","logListId":0,"musicTemplateId":null},{"id":2,"date":"2030-06-05","hour":null,"clockId":2,"note":null,"logListId":0,"musicTemplateId":null}]
+
+== DELETE /api/stations/DEMO/grid/exceptions/2
+200
+content-type: application/json; charset=utf-8
+true
+
+== DELETE /api/stations/DEMO/grid/exceptions/2
+200
+content-type: application/json; charset=utf-8
+false
+
+== DELETE /api/stations/DEMO/clocks/1   (dans la grille)
+200
+content-type: application/json; charset=utf-8
+true
+
+== DELETE /api/stations/DEMO/clocks/99
+200
+content-type: application/json; charset=utf-8
+false
+
+== GET /api/stations/DEMO/rules
+200
+content-type: application/json; charset=utf-8
+{"artistSeparationMin":60,"titleSeparationMin":180,"albumSeparationMin":30,"noConsecutiveSlow":true,"slowEnergyMax":3,"randomWindowPercent":15,"hourToleranceSec":30,"trackSeparationMin":180,"maxPenalty":0,"trackPenalty":100,"titlePenalty":80,"artistPenalty":50,"albumPenalty":20,"energyPenalty":10}
+
+== PUT /api/stations/DEMO/rules
+204
+
+== PUT /api/stations/DEMO/rules
+400
+
+== PUT /api/stations/DEMO/rules
+403
+content-type: application/json; charset=utf-8
+{"error":"accès refusé","detail":"votre compte n'a pas le droit « Modifier les règles » sur DEMO","serverContract":null,"code":"permission_denied","challenge":null,"permission":"programmation.regles"}
+
+== GET /api/stations/DEMO/rules
+200
+content-type: application/json; charset=utf-8
+{"artistSeparationMin":45,"titleSeparationMin":200,"albumSeparationMin":60,"noConsecutiveSlow":true,"slowEnergyMax":2,"randomWindowPercent":25,"hourToleranceSec":30,"trackSeparationMin":180,"maxPenalty":0,"trackPenalty":100,"titlePenalty":80,"artistPenalty":50,"albumPenalty":20,"energyPenalty":10}
+
+== PUT /api/stations/DEMO/rules/categories
+200
+content-type: application/json; charset=utf-8
+{"value":true,"statusCode":200}
+
+== GET /api/stations/DEMO/rules/categories
+200
+content-type: application/json; charset=utf-8
+[{"categoryId":1,"titleSeparationMin":10,"artistSeparationMin":null,"maxPerHour":4,"trackSeparationMin":null,"albumSeparationMin":null,"maxPenalty":null,"isEmpty":false}]
+
+== PUT /api/stations/DEMO/rules/categories
+200
+content-type: application/json; charset=utf-8
+{"value":true,"statusCode":200}
+
+== GET /api/stations/DEMO/rules/categories
+200
+content-type: application/json; charset=utf-8
+[]
+
+== PUT /api/stations/DEMO/campaigns
+200
+content-type: application/json; charset=utf-8
+{"id":1,"stationId":1,"name":"Rentrée","advertiser":"Marque","mediaItemId":1,"startDate":"2030-06-01","endDate":"2030-06-30","priority":5,"isActive":true,"notes":null,"slots":[{"dayOfWeek":1,"hour":8,"logListId":0,"count":2}],"mediaTitle":"Spot","mediaDurationMs":2000,"weeklyBookings":2}
+
+== PUT /api/stations/DEMO/campaigns
+400
+content-type: application/json; charset=utf-8
+{"error":"requête invalide","detail":"Nom de campagne obligatoire.","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== PUT /api/stations/DEMO/campaigns
+400
+content-type: application/json; charset=utf-8
+{"error":"requête invalide","detail":"Spot #99 introuvable dans la médiathèque de la station.","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== PUT /api/stations/DEMO/campaigns
+200
+content-type: application/json; charset=utf-8
+{"id":2,"stationId":1,"name":"Inconnue","advertiser":null,"mediaItemId":1,"startDate":"2030-06-01","endDate":"2030-06-30","priority":5,"isActive":true,"notes":null,"slots":[],"mediaTitle":"Spot","mediaDurationMs":2000,"weeklyBookings":0}
+
+== GET /api/stations/DEMO/campaigns
+200
+content-type: application/json; charset=utf-8
+[{"id":2,"stationId":1,"name":"Inconnue","advertiser":null,"mediaItemId":1,"startDate":"2030-06-01","endDate":"2030-06-30","priority":5,"isActive":true,"notes":null,"slots":[],"mediaTitle":"Spot","mediaDurationMs":2000,"weeklyBookings":0},{"id":1,"stationId":1,"name":"Rentrée","advertiser":"Marque","mediaItemId":1,"startDate":"2030-06-01","endDate":"2030-06-30","priority":5,"isActive":true,"notes":null,"slots":[{"dayOfWeek":1,"hour":8,"logListId":0,"count":2}],"mediaTitle":"Spot","mediaDurationMs":2000,"weeklyBookings":2}]
+
+== GET /api/stations/DEMO/campaigns/1/report?from=2030-06-01T00:00:00Z&to=2030-06-30T00:00:00Z
+200
+content-type: application/json; charset=utf-8
+{"campaignId":1,"name":"Rentrée","mediaItemId":1,"mediaTitle":"Spot","fromUtc":"2030-06-01T00:00:00Z","toUtc":"2030-06-30T00:00:00Z","booked":8,"played":0,"plays":[]}
+
+== GET /api/stations/DEMO/campaigns/9/report?from=2030-06-01T00:00:00Z&to=2030-06-30T00:00:00Z
+400
+content-type: application/json; charset=utf-8
+{"error":"requête invalide","detail":"Campagne #9 inconnue","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== GET /api/stations/DEMO/campaigns/1/report
+400
+
+== DELETE /api/stations/DEMO/media/1
+403
+content-type: application/json; charset=utf-8
+{"error":"accès refusé","detail":"votre compte n'a pas le droit « Supprimer des sons » sur DEMO","serverContract":null,"code":"permission_denied","challenge":null,"permission":"mediatheque.supprimer"}
+
+== POST /api/stations/DEMO/media/delete   (spot reserve)
+200
+content-type: application/json; charset=utf-8
+{"applied":false,"deletable":0,"ignored":0,"refused":[{"id":1,"label":"Marque — Spot","reason":"est le spot de des campagnes « Rentrée », « Inconnue » : changez son spot ou supprimez la campagne d'abord (sa preuve de passage en dépend)"}],"deleted":[],"futureLines":0,"linesReplaced":0,"linesRemoved":0,"notes":null,"confirmQuestion":null,"confirmDetail":null}
+
+== DELETE /api/stations/DEMO/campaigns/1
+200
+content-type: application/json; charset=utf-8
+true
+
+== DELETE /api/stations/DEMO/campaigns/1
+200
+content-type: application/json; charset=utf-8
+false
+
+== GET /api/stations/DEMO/log/lists
+200
+content-type: application/json; charset=utf-8
+[{"id":0,"stationId":1,"code":"MAIN","name":"Liste principale","insertOffsetMin":null,"sortOrder":-1,"targetMs":null,"isMain":true}]
+
+== PUT /api/stations/DEMO/log/lists
+200
+content-type: application/json; charset=utf-8
+{"id":1,"stationId":1,"code":"ECRAN1","name":"Écran 1","insertOffsetMin":15,"sortOrder":1,"targetMs":120000,"isMain":false}
+
+== PUT /api/stations/DEMO/log/lists
+400
+content-type: application/json; charset=utf-8
+{"error":"requête invalide","detail":"La minute d'insertion doit être entre 0 et 59.","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== PUT /api/stations/DEMO/log/lists
+400
+content-type: application/json; charset=utf-8
+{"error":"requête invalide","detail":"Code de liste obligatoire (32 caractères max).","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== GET /api/stations/DEMO/log/lists
+200
+content-type: application/json; charset=utf-8
+[{"id":0,"stationId":1,"code":"MAIN","name":"Liste principale","insertOffsetMin":null,"sortOrder":-1,"targetMs":null,"isMain":true},{"id":1,"stationId":1,"code":"ECRAN1","name":"Écran 1","insertOffsetMin":15,"sortOrder":1,"targetMs":120000,"isMain":false}]
+
+== DELETE /api/stations/DEMO/log/lists/9
+200
+content-type: application/json; charset=utf-8
+false
+
+== DELETE /api/stations/DEMO/log/lists/1
+200
+content-type: application/json; charset=utf-8
+true
+
+== PUT /api/stations/DEMO/actionlists
+200
+content-type: application/json; charset=utf-8
+{"id":1,"stationId":1,"name":"Habillage","xml":"<ActionList version=\"1\" name=\"Habillage\">\n  <PlayNext />\n</ActionList>"}
+
+== PUT /api/stations/DEMO/actionlists
+400
+content-type: application/json; charset=utf-8
+{"error":"requête invalide","detail":"…","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== PUT /api/stations/DEMO/actionlists
+400
+content-type: application/json; charset=utf-8
+{"error":"requête invalide","detail":"Nom de liste obligatoire.","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== GET /api/stations/DEMO/actionlists
+200
+content-type: application/json; charset=utf-8
+[{"id":1,"stationId":1,"name":"Habillage","xml":"<ActionList version=\"1\" name=\"Habillage\">\n  <PlayNext />\n</ActionList>"}]
+
+== PUT /api/stations/DEMO/events
+200
+content-type: application/json; charset=utf-8
+{"id":1,"stationId":1,"name":"Flash","isEnabled":true,"schedule":{"kind":1,"onceLocal":null,"daysMask":127,"hoursMask":256,"minutes":"0,30","second":0,"fromDate":"2030-01-01","toDate":null,"leadSeconds":0},"actionsXml":"<ActionList version=\"1\">\n  <InsertMedia mediaItemId=\"1\" position=\"Next\" timing=\"Hard\" />\n</ActionList>","lastFiredUtc":null,"nextUtc":"…"}
+
+== PUT /api/stations/DEMO/events
+400
+content-type: application/json; charset=utf-8
+{"error":"format invalide","detail":"Minute invalide : 99","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== PUT /api/stations/DEMO/bindings
+200
+content-type: application/json; charset=utf-8
+{"id":1,"stationId":1,"kind":1,"key":"F1","name":"Jingle","isEnabled":true,"actionsXml":"<ActionList version=\"1\">\n  <PlayNext />\n</ActionList>"}
+
+== PUT /api/stations/DEMO/bindings
+400
+content-type: application/json; charset=utf-8
+{"error":"requête invalide","detail":"Actions de «  » invalides : Root element is missing.","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== PUT /api/stations/DEMO/bindings
+403
+content-type: application/json; charset=utf-8
+{"error":"accès refusé","detail":"votre compte n'a pas le droit « Modifier les événements » sur DEMO","serverContract":null,"code":"permission_denied","challenge":null,"permission":"programmation.evenements"}
+
+== GET /api/stations/DEMO/events
+200
+content-type: application/json; charset=utf-8
+[{"id":1,"stationId":1,"name":"Flash","isEnabled":true,"schedule":{"kind":1,"onceLocal":null,"daysMask":127,"hoursMask":256,"minutes":"0,30","second":0,"fromDate":"2030-01-01","toDate":null,"leadSeconds":0},"actionsXml":"<ActionList version=\"1\">\n  <InsertMedia mediaItemId=\"1\" position=\"Next\" timing=\"Hard\" />\n</ActionList>","lastFiredUtc":null,"nextUtc":"…"}]
+
+== GET /api/stations/DEMO/bindings
+200
+content-type: application/json; charset=utf-8
+[{"id":1,"stationId":1,"kind":1,"key":"F1","name":"Jingle","isEnabled":true,"actionsXml":"<ActionList version=\"1\">\n  <PlayNext />\n</ActionList>"}]
+
+== GET /api/stations/DEMO/events/export
+200
+content-type: application/xml
+<RadioEvents version="1" station="DEMO" exportedUtc="<now>">
+  <Event name="Flash" enabled="true" kind="Daily" days="127" hours="256" minutes="0,30" from="2030-01-01">
+    <ActionList version="1">
+      <InsertMedia mediaItemId="1" position="Next" timing="Hard" />
+    </ActionList>
+  </Event>
+  <Binding kind="Button" key="F1" enabled="true" name="Jingle">
+    <ActionList version="1">
+      <PlayNext />
+    </ActionList>
+  </Binding>
+  <List name="Habillage">
+    <ActionList version="1" name="Habillage">
+      <PlayNext />
+    </ActionList>
+  </List>
+</RadioEvents>
+
+== GET /api/stations/DEMO/events/export
+403
+content-type: application/json; charset=utf-8
+{"error":"accès refusé","detail":"votre compte n'a pas le droit « Modifier les événements » sur DEMO","serverContract":null,"code":"permission_denied","challenge":null,"permission":"programmation.evenements"}
+
+== POST /api/stations/DEMO/events/import
+400
+content-type: application/json; charset=utf-8
+{"error":"format invalide","detail":"Racine attendue : RadioEvents","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/stations/DEMO/events/import
+400
+content-type: application/json; charset=utf-8
+{"error":"format invalide","detail":"Version d'export 9 non prise en charge","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/stations/DEMO/events/import?replace=peut-etre
+400
+
+== DELETE /api/stations/DEMO/events/Flash
+200
+content-type: application/json; charset=utf-8
+true
+
+== DELETE /api/stations/DEMO/events/Flash
+200
+content-type: application/json; charset=utf-8
+false
+
+== DELETE /api/stations/DEMO/bindings/1
+200
+content-type: application/json; charset=utf-8
+true
+
+== DELETE /api/stations/DEMO/bindings/1
+200
+content-type: application/json; charset=utf-8
+false
+
+== DELETE /api/stations/DEMO/actionlists/Habillage
+200
+content-type: application/json; charset=utf-8
+true
+
+== DELETE /api/stations/DEMO/actionlists/Habillage
+200
+content-type: application/json; charset=utf-8
+false
+
+== GET /api/stations/DEMO/sync
+200
+content-type: application/json; charset=utf-8
+{"stationId":1,"stationCode":"DEMO","versions":{"categories":2,"media":2,"clocks":6,"grid":6,"sequences":2,"rules":3,"lists":2,"campaigns":3,"log":1,"voice":1,"settings":0},"full":true,"atUtc":"<now>"}
+
+| 1 | admin | login | <null> | poste | 1
+| 2 | prog | login | <null> | poste | 1
+| 3 | vue | login | <null> | poste | 1
+| 4 | prog | category.create | 1 | TUBES « TUBES » (Music) par l'API | 1
+| 5 | prog | category.create | 1 | PUB « PUB » (Ad) par l'API | 1
+| 6 | admin | category.create | 2 | NORD « NORD » (Music) par l'API | 1
+| 7 | prog | media.upload | 1 | #1 Marque – Spot (créé) <dir>/media/Marque - Spot.wav | 1
+| 8 | prog | sequence.delete | 1 | MOD « Modèle » par l'API | 0
+| 9 | prog | category.delete | 1 | TUBES « TUBES » par l'API | 0
+| 10 | prog | events.import | 1 | replace=False | 1
+| 11 | prog | events.import | 1 | replace=False | 1
+
+
+| 2 | 1 | 1 | 9 | 2 | 0 | 1 | month-first
+| 4 | 1 | 2 | 9 | 2 | 0 | 1 | month-first
+
+| 1 | 20 | 60 | 50 | 45 | 10 | 30 | 0 | 1 | 25 | 2 | 80 | 200 | 100 | 180
+

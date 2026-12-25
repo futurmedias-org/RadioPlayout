@@ -1,0 +1,156 @@
+# Une station a l'antenne : etat, WebSocket, battement, prise et reprise de l'antenne, commandes, declencheurs, passages, incidents, piges, hebergement.
+{"air":"DEMO","logger":true,"media":true,"hide":["comment","filePath","lastSaveUtc","currentRemainingMs","currentPositionMs","offsetMs","uptime","bytesWritten","freeDiskBytes","usedBytes","currentFile"]}
+{"station":{"code":"DEMO","name":"Démo"}}
+{"station":{"code":"NORD","name":"Nord"}}
+{"user":{"username":"admin","displayName":"Admin","password":"motdepasse1","role":3,"isEnabled":true}}
+{"user":{"username":"julie","displayName":"Julie","password":"motdepasse2","role":1,"isEnabled":true,"allowedStations":["DEMO"]}}
+{"user":{"username":"vue","displayName":"Vue","password":"motdepasse3","role":0,"isEnabled":true,"allowedStations":["DEMO"]}}
+{"POST":"/api/auth/login","body":{"username":"admin","password":"motdepasse1","clientName":"poste"},"keep":{"admin":"token"}}
+{"POST":"/api/auth/login","body":{"username":"julie","password":"motdepasse2","clientName":"poste"},"keep":{"julie":"token"}}
+{"POST":"/api/auth/login","body":{"username":"vue","password":"motdepasse3","clientName":"poste"},"keep":{"vue":"token"}}
+# --- lectures
+{"GET":"/api/hosting","as":"{admin}"}
+{"GET":"/api/hosting","as":"{julie}"}
+{"GET":"/api/stations/DEMO/state","as":"{vue}"}
+{"GET":"/api/stations/NORD/state","as":"{admin}"}
+{"GET":"/api/stations/NORD/state","as":"{vue}"}
+{"GET":"/api/stations/RIEN/state","as":"{admin}"}
+{"GET":"/api/stations/DEMO/health","as":"{vue}","hide":["message"]}
+{"GET":"/api/stations/DEMO/silence","as":"{vue}"}
+{"GET":"/api/stations/DEMO/logger","as":"{vue}"}
+{"GET":"/api/stations/DEMO/encoders/status","as":"{vue}"}
+{"GET":"/api/stations/DEMO/stereotool","as":"{vue}"}
+# --- mediatheque
+{"file":"un.wav","seconds":60}
+{"file":"deux.wav","seconds":65}
+{"file":"trois.wav","seconds":70}
+{"file":"media/lisez.txt","text":"le dossier existe"}
+{"sql":"INSERT INTO ScanRoots (StationId,Path,`Recursive`,IsEnabled,Watch,DefaultKind) VALUES (1,'{dir}/media',1,1,1,0)"}
+{"POST":"/api/stations/DEMO/categories","as":"{admin}","body":{"code":"TUBES","kind":0}}
+{"POST":"/api/stations/DEMO/media/upload?categoryId=1&fileName=Ana%20-%20Un.wav","as":"{admin}","send":"un.wav"}
+{"POST":"/api/stations/DEMO/media/upload?categoryId=1&fileName=Bob%20-%20Deux.wav","as":"{admin}","send":"deux.wav"}
+{"POST":"/api/stations/DEMO/media/upload?categoryId=1&fileName=Eve%20-%20Trois.wav","as":"{admin}","send":"trois.wav"}
+# --- commandes du serveur a l'antenne
+{"POST":"/api/stations/DEMO/air/commands","as":"{julie}","body":{"kind":"Insert","mediaItemId":1,"position":0}}
+{"wait":1000}
+{"POST":"/api/stations/DEMO/air/commands","as":"{julie}","body":{"kind":"Insert","mediaItemId":2,"position":1}}
+{"wait":1000}
+{"POST":"/api/stations/DEMO/air/commands","as":"{julie}","body":{"kind":"Insert","mediaItemId":3,"position":2}}
+{"wait":1000}
+{"POST":"/api/stations/DEMO/air/commands","as":"{julie}","body":{"kind":"Insert","mediaItemId":99,"position":2}}
+{"POST":"/api/stations/DEMO/air/commands","as":"{julie}","body":{"kind":"SetMode","mode":1}}
+{"POST":"/api/stations/DEMO/air/commands","as":"{julie}","body":{"kind":"PlayNext"}}
+{"wait":5000}
+{"GET":"/api/stations/DEMO/state","as":"{vue}"}
+{"ws":"/ws/stations/DEMO?contract=1.39&access_token={vue}","name":"a"}
+{"read":"a","until":"state"}
+{"read":"a","until":"sync"}
+{"read":"a","until":"access"}
+{"read":"a","until":"levels","hide":["peakLeft","peakRight","rmsLeft","rmsRight","currentLeft","currentRight","momentary","shortTerm","integrated"]}
+{"POST":"/api/stations/DEMO/air/commands","as":"{julie}","body":{"kind":"Move","entryId":3,"position":1}}
+{"wait":1000}
+{"POST":"/api/stations/DEMO/air/commands","as":"{julie}","body":{"kind":"Move","entryId":99,"position":1}}
+{"POST":"/api/stations/DEMO/air/commands","as":"{julie}","body":{"kind":"Remove","entryId":2}}
+{"wait":1000}
+{"POST":"/api/stations/DEMO/air/commands","as":"{julie}","body":{"kind":"Pause"}}
+{"wait":1000}
+{"POST":"/api/stations/DEMO/air/commands","as":"{julie}","body":{"kind":"Unpause"}}
+{"wait":1000}
+{"POST":"/api/stations/DEMO/air/commands","as":"{julie}","body":{"kind":"MakeNext","entryId":3}}
+{"wait":1000}
+{"POST":"/api/stations/DEMO/air/commands","as":"{julie}","body":{"kind":"Danser"}}
+{"POST":"/api/stations/DEMO/air/commands","as":"{julie}","body":{}}
+{"POST":"/api/stations/DEMO/air/commands","as":"{vue}","body":{"kind":"PlayNext"}}
+{"POST":"/api/stations/DEMO/air/commands","as":"{julie}","body":{"kind":"SetOverlay","entryId":3}}
+{"POST":"/api/stations/DEMO/air/commands","as":"{julie}","body":{"kind":"SetOverlay","entryId":3,"overlay":{"mediaItemId":1,"filePath":"/etc/passwd","title":"","durationMs":0,"cueInMs":0,"cueOutMs":0,"offsetMs":0}}}
+{"POST":"/api/stations/DEMO/air/commands","as":"{julie}","body":{"kind":"SetMode","mode":0}}
+{"wait":1000}
+{"POST":"/api/stations/DEMO/air/commands","as":"{julie}","body":{"kind":"PlayNext"},"note":"refuse en AUTO"}
+{"POST":"/api/stations/NORD/air/commands","as":"{admin}","body":{"kind":"PlayNext"}}
+# --- battement et prise d'antenne
+{"POST":"/api/stations/DEMO/heartbeat","as":"{julie}","body":{"stationId":1,"clientId":"poste-1","clientName":"Studio","holdsAir":false,"lockToken":null,"contractMajor":1}}
+{"POST":"/api/stations/DEMO/heartbeat","as":"{vue}","body":{"stationId":1,"clientId":"poste-1","clientName":"Studio","holdsAir":false,"contractMajor":1}}
+{"POST":"/api/stations/DEMO/heartbeat","as":"{julie}","body":{"stationId":1,"clientId":"poste-1","clientName":"Studio","holdsAir":true,"lockToken":"00000000-0000-0000-0000-000000000001","contractMajor":1}}
+{"POST":"/api/stations/DEMO/heartbeat","as":"{julie}","body":{"clientId":"poste-1","contractMajor":9}}
+{"POST":"/api/stations/DEMO/heartbeat","as":"{julie}"}
+{"POST":"/api/stations/DEMO/control/request","as":"{vue}","body":{"clientId":"poste-1","clientName":"Studio","force":false}}
+{"POST":"/api/stations/DEMO/control/request","as":"{julie}","body":{"clientId":"poste-1","clientName":"Studio","force":false},"keep":{"bail":"token"}}
+{"POST":"/api/stations/DEMO/heartbeat","as":"{julie}","body":{"stationId":1,"clientId":"poste-1","clientName":"Studio","holdsAir":true,"lockToken":"{bail}","contractMajor":1}}
+{"GET":"/api/stations/DEMO/state","as":"{vue}"}
+{"POST":"/api/stations/DEMO/air/commands","as":"{admin}","body":{"kind":"PlayNext"},"note":"le studio tient l'antenne"}
+{"POST":"/api/stations/DEMO/control/request","as":"{admin}","body":{"clientId":"poste-2","clientName":"Régie","force":false}}
+{"POST":"/api/stations/DEMO/control/request","as":"{julie}","body":{"clientId":"poste-2","clientName":"Régie","force":true}}
+{"POST":"/api/stations/DEMO/control/request","as":"{admin}","body":{"clientId":"poste-2","clientName":"Régie","force":true},"keep":{"bail2":"token"}}
+{"POST":"/api/stations/DEMO/heartbeat","as":"{julie}","body":{"stationId":1,"clientId":"poste-1","clientName":"Studio","holdsAir":true,"lockToken":"{bail}","contractMajor":1},"note":"bail perdu"}
+{"POST":"/api/stations/DEMO/control/release","as":"{julie}","body":{"clientId":"poste-1","token":"{bail}"}}
+{"POST":"/api/stations/DEMO/control/release","as":"{vue}","body":{"clientId":"poste-2","token":"{bail}"}}
+{"POST":"/api/stations/DEMO/control/release","as":"{admin}","body":{"clientId":"poste-2","token":"{bail2}"}}
+{"wait":4000}
+{"GET":"/api/stations/DEMO/state","as":"{vue}"}
+# --- passages, incidents, declencheurs
+{"POST":"/api/stations/DEMO/asrun","as":"{julie}","body":[{"clientKey":"c1","mediaItemId":1,"playlistEntryId":null,"kind":0,"title":"Un","artist":"Ana","startedAtUtc":"2025-01-01T10:00:00Z","endedAtUtc":"2025-01-01T10:00:20Z","playedMs":20000,"source":"studio","holderName":"Studio","note":null}]}
+{"POST":"/api/stations/DEMO/asrun","as":"{julie}","body":[{"clientKey":"c1","mediaItemId":1,"playlistEntryId":null,"kind":0,"title":"Un","artist":"Ana","startedAtUtc":"2025-01-01T10:00:00Z","endedAtUtc":"2025-01-01T10:00:20Z","playedMs":20000,"source":"studio","holderName":"Studio","note":null}],"note":"rejoue"}
+{"POST":"/api/stations/DEMO/asrun","as":"{julie}","body":[]}
+{"POST":"/api/stations/DEMO/asrun","as":"{vue}","body":[]}
+{"POST":"/api/stations/DEMO/incidents","as":"{julie}","body":{"atUtc":"2025-01-01T10:00:00Z","kind":"Essai","message":"Un incident du poste","entryId":null,"source":"moi"}}
+{"read":"a","until":"incident","holding":"Essai"}
+{"POST":"/api/stations/DEMO/triggers/Rest/salut","as":"{julie}"}
+{"POST":"/api/stations/DEMO/triggers/Time/salut","as":"{admin}"}
+{"POST":"/api/stations/DEMO/triggers/Rien/salut","as":"{admin}"}
+{"PUT":"/api/stations/DEMO/bindings","as":"{admin}","body":{"id":0,"stationId":0,"kind":4,"key":"mode","name":"Mode","isEnabled":true,"actionsXml":"<ActionList version=\"1\"><SetMode mode=\"Assist\" /></ActionList>"}}
+{"POST":"/api/stations/DEMO/triggers/rest/mode","as":"{admin}"}
+{"POST":"/api/stations/DEMO/triggers/Button/mode","as":"{vue}"}
+# --- piges
+{"GET":"/api/stations/DEMO/airchecks/settings","as":"{admin}","hide":["freeBytes","totalBytes","diskFreeBytes","sizeBytes"]}
+{"PUT":"/api/stations/DEMO/airchecks/settings","as":"{admin}","body":{"retentionDays":45,"bitrateKbps":160},"hide":["freeBytes","totalBytes","diskFreeBytes","sizeBytes"]}
+{"PUT":"/api/stations/DEMO/airchecks/settings","as":"{admin}","body":{"retentionDays":0}}
+{"PUT":"/api/stations/DEMO/airchecks/settings","as":"{admin}","body":{"retentionDays":30,"bitrateKbps":7}}
+{"PUT":"/api/stations/DEMO/airchecks/settings","as":"{vue}","body":{"retentionDays":30}}
+{"file":"logger/DEMO/2025-03-03/2025-03-03_08h.mp3","text":"0123456789"}
+{"GET":"/api/stations/DEMO/airchecks?from=2025-03-01&to=2025-03-05","as":"{admin}"}
+{"GET":"/api/stations/DEMO/airchecks?from=2025-03-05&to=2025-03-01","as":"{admin}"}
+{"GET":"/api/stations/DEMO/airchecks?from=mars","as":"{admin}"}
+{"GET":"/api/stations/DEMO/airchecks/2025-03-03/8","as":"{admin}","hide":["last-modified","etag"]}
+{"GET":"/api/stations/DEMO/airchecks/2025-03-03/8?ecoute=true","as":"{admin}","headers":{"Range":"bytes=2-4"},"hide":["last-modified","etag"]}
+{"GET":"/api/stations/DEMO/airchecks/2025-03-03/8","as":"{admin}","headers":{"Range":"bytes=20-"},"hide":["last-modified","etag"]}
+{"GET":"/api/stations/DEMO/airchecks/2025-03-03/9","as":"{admin}"}
+{"GET":"/api/stations/DEMO/airchecks/2025-03-03/24","as":"{admin}"}
+{"GET":"/api/stations/DEMO/airchecks/2025-03-03/huit","as":"{admin}"}
+{"GET":"/api/stations/DEMO/airchecks/2025-13-03/8","as":"{admin}"}
+{"GET":"/api/stations/DEMO/airchecks/2025-03-03/8","as":"{vue}"}
+# --- stations
+{"POST":"/api/stations","as":"{admin}","body":{"code":"SUD","name":"Sud","timeZone":"Europe/Paris"}}
+{"POST":"/api/stations","as":"{admin}","body":{"code":"SUD"}}
+{"POST":"/api/stations","as":"{admin}","body":{"code":"pas bon !"}}
+{"POST":"/api/stations","as":"{admin}","body":{"code":"EST","timeZone":"Mars/Olympus"}}
+{"POST":"/api/stations","as":"{julie}","body":{"code":"EST"}}
+{"PUT":"/api/stations/SUD","as":"{admin}","body":{"name":"Grand Sud"}}
+{"PUT":"/api/stations/SUD","as":"{admin}","body":{"isEnabled":false}}
+{"PUT":"/api/stations/SUD","as":"{admin}","body":{}}
+{"PUT":"/api/stations/SUD","as":"{admin}","body":{"name":"","timeZone":"Nulle/Part"}}
+{"PUT":"/api/stations/RIEN","as":"{admin}","body":{"name":"x"}}
+{"PUT":"/api/stations/DEMO","as":"{julie}","body":{"name":"x"}}
+{"POST":"/api/stations/SUD/retry","as":"{admin}"}
+{"POST":"/api/stations/RIEN/retry","as":"{admin}"}
+{"DELETE":"/api/stations/SUD","as":"{admin}"}
+{"DELETE":"/api/stations/SUD?confirm=sud","as":"{admin}"}
+{"DELETE":"/api/stations/SUD?confirm=SUD","as":"{admin}"}
+{"DELETE":"/api/stations/DEMO?confirm=DEMO","as":"{admin}"}
+{"DELETE":"/api/stations/RIEN?confirm=RIEN","as":"{admin}"}
+# --- WebSocket refuse, puis ferme par le serveur
+{"GET":"/ws/stations/DEMO"}
+{"GET":"/ws/stations/DEMO?contract=1.39","as":"{vue}"}
+{"GET":"/ws/stations/DEMO?contract=2.0&access_token={vue}"}
+{"GET":"/ws/stations/NORD?contract=1.39&access_token={vue}"}
+{"GET":"/ws/stations/RIEN?contract=1.39&access_token={vue}"}
+{"GET":"/ws/stations/NORD?contract=1.39&access_token={admin}"}
+{"GET":"/ws/stations/DEMO?contract=1.39&access_token=faux"}
+{"ws":"/ws/stations/DEMO?contract=1.39&access_token={julie}","name":"b"}
+{"read":"b","until":"access"}
+{"POST":"/api/auth/logout","as":"{vue}"}
+{"read":"a","until":"close"}
+{"wait":3000}
+{"dump":"SELECT Id,`User`,Action,StationId,Details,Success FROM Audit ORDER BY Id"}
+{"dump":"SELECT StationId,MediaItemId,Kind,Title,Artist,Source,HolderName,Note FROM AsRun WHERE Source='studio'"}
+{"dump":"SELECT Kind,Message,Source FROM Incidents WHERE Kind='Essai'"}
+{"dump":"SELECT Id,Code,Name,TimeZone,IsEnabled FROM Stations ORDER BY Id"}

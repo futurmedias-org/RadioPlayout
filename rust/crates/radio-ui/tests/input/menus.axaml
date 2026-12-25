@@ -1,0 +1,30 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Width="420" Height="320">
+  <StackPanel Margin="12" Spacing="10">
+    <Border x:Name="Zone" Background="#304050" Width="200" Height="80" HorizontalAlignment="Left">
+      <Border.ContextMenu>
+        <ContextMenu>
+          <MenuItem Header="Ouvrir" InputGesture="Ctrl+O" />
+          <MenuItem Header="Couper" IsEnabled="False" />
+          <Separator />
+          <MenuItem Header="Plus">
+            <MenuItem Header="Premier" /><MenuItem Header="Second" InputGesture="Ctrl+Shift+E" />
+            <MenuItem Header="Encore"><MenuItem Header="Fond" /></MenuItem>
+          </MenuItem>
+          <MenuItem Header="Coche" ToggleType="CheckBox" IsChecked="True" />
+        </ContextMenu>
+      </Border.ContextMenu>
+    </Border>
+    <Button x:Name="WithMenu" Content="Menu">
+      <Button.Flyout>
+        <MenuFlyout Placement="BottomEdgeAlignedLeft">
+          <MenuItem Header="Alpha" /><MenuItem Header="Bravo"><MenuItem Header="Sous" /></MenuItem><MenuItem Header="Charlie" />
+        </MenuFlyout>
+      </Button.Flyout>
+    </Button>
+    <Button x:Name="WithFlyout" Content="Panneau">
+      <Button.Flyout>
+        <Flyout><StackPanel Spacing="6"><TextBlock Text="Dans le panneau" /><Button Content="Un" /><Button Content="Deux" /></StackPanel></Flyout>
+      </Button.Flyout>
+    </Button>
+  </StackPanel>
+</Window>

@@ -1,0 +1,103 @@
+0 Window - 0 0 420 260 :focus-within :pointerover
+1 Panel - 0 0 420 260 :focus-within :pointerover
+2 Border PART_TransparencyFallback 0 0 420 260
+2 Border - 0 0 420 260
+2 Panel - 0 0 420 260
+2 VisualLayerManager - 0 0 420 260 :focus-within :pointerover
+3 ChromeOverlayLayer - 0 0 420 260
+4 TitleBar - cache
+3 ContentPresenter PART_ContentPresenter 0 0 420 260 :focus-within :pointerover
+4 StackPanel - 12 12 396 236 :focus-within :pointerover
+5 StackPanel - 0 0 396 32
+6 Button First 0 0 74 32
+7 ContentPresenter PART_ContentPresenter 0 0 74 32
+8 AccessText - 13 8 48 16
+6 Button Second 82 0 74 32
+7 ContentPresenter PART_ContentPresenter 0 0 74 32
+8 AccessText - 13 8 48 16
+6 Button Off 164 0 59 32 :disabled
+7 ContentPresenter PART_ContentPresenter 0 0 59 32 :disabled
+8 AccessText - 13 8 33 16 :disabled
+6 Button Ghost 231 0 71 32
+7 ContentPresenter PART_ContentPresenter 0 0 71 32
+8 AccessText - 13 8 45 16
+6 Button Danger 310 0 72 32
+7 ContentPresenter PART_ContentPresenter 0 0 72 32
+8 AccessText - 13 8 46 16
+5 StackPanel - 0 40 396 32
+6 CheckBox Check 0 0 90 32 :checked
+7 Grid RootGrid 0 0 90 32
+8 Border PART_Border 0 0 90 32
+8 Grid - 0 0 20 32
+9 Border NormalRectangle 0 6 20 20
+9 Viewbox - 0 6 20 20
+10 ViewboxContainer - 0 0 16 16
+11 Panel - 0 0 16 16
+12 Panel - 0 0 16 16
+12 Path CheckGlyph 3.5 4.6557 9 6.6887
+8 ContentPresenter PART_ContentPresenter 28 8 62 16
+9 AccessText - 0 0 62 16
+6 CheckBox Three 102 0 82 32 :indeterminate
+7 Grid RootGrid 0 0 82 32
+8 Border PART_Border 0 0 82 32
+8 Grid - 0 0 20 32
+9 Border NormalRectangle 0 6 20 20
+9 Viewbox - 0 6 20 20
+10 ViewboxContainer - 0 0 16 16
+11 Panel - 0 0 16 16
+12 Panel - 0 0 16 16
+12 Path CheckGlyph 4.5 4.5 7 7
+8 ContentPresenter PART_ContentPresenter 28 8 54 16
+9 AccessText - 0 0 54 16
+6 ToggleSwitch Switch 196 0 78 32 :checked
+7 Grid - 0 0 78 32
+8 ContentPresenter PART_ContentPresenter 0 0 78 0 :empty
+8 Grid - 0 0 78 32
+9 Grid SwitchAreaGrid 0 5 78 22
+9 ContentPresenter PART_OffContentPresenter 52 8 26 16
+10 TextBlock - 0 0 26 16
+9 ContentPresenter PART_OnContentPresenter 52 8 21 16
+10 TextBlock - 0 0 21 16
+9 Border OuterBorder 0 6 40 20
+9 Border SwitchKnobBounds 0 6 40 20
+9 Canvas PART_SwitchKnob 0 6 20 20
+10 Grid PART_MovingKnobs 20 0 20 20
+11 Ellipse SwitchKnobOn 5 5 10 10
+11 Ellipse SwitchKnobOff 5 5 10 10
+5 StackPanel - 0 80 396 32 :focus-within :pointerover
+6 RadioButton A 0 0 37 32 :unchecked
+7 Border RootBorder 0 0 37 32
+8 Grid - 0 0 37 32
+9 Grid - 0 0 20 32
+10 Ellipse OuterEllipse 0 6 20 20
+10 Ellipse CheckOuterEllipse 0 6 20 20
+10 Ellipse CheckGlyph 6 12 8 8
+9 ContentPresenter PART_ContentPresenter 28 8 9 16
+10 AccessText - 0 0 9 16
+6 RadioButton B 49 0 37 32 :checked
+7 Border RootBorder 0 0 37 32
+8 Grid - 0 0 37 32
+9 Grid - 0 0 20 32
+10 Ellipse OuterEllipse 0 6 20 20
+10 Ellipse CheckOuterEllipse 0 6 20 20
+10 Ellipse CheckGlyph 6 12 8 8
+9 ContentPresenter PART_ContentPresenter 28 8 9 16
+10 AccessText - 0 0 9 16
+6 RadioButton C 98 0 38 32 :unchecked
+7 Border RootBorder 0 0 38 32
+8 Grid - 0 0 38 32
+9 Grid - 0 0 20 32
+10 Ellipse OuterEllipse 0 6 20 20
+10 Ellipse CheckOuterEllipse 0 6 20 20
+10 Ellipse CheckGlyph 6 12 8 8
+9 ContentPresenter PART_ContentPresenter 28 8 10 16
+10 AccessText - 0 0 10 16
+6 ToggleButton Toggle 148 0 69 32 :focus :focus-within :pointerover :unchecked
+7 ContentPresenter PART_ContentPresenter 0 0 69 32 :pointerover
+8 AccessText - 13 8 43 16 :pointerover
+5 StackPanel - 0 120 396 16
+6 TextBlock - 0 0 28 16
+6 TextBlock - 40 0 0 16
+6 TextBlock - 52 0 28 16
+6 TextBlock - 92 0 28 16
+6 TextBlock - 132 0 33 16

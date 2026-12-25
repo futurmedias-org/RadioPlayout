@@ -1,0 +1,56 @@
+click 60 50 right
+shot ouvert
+on 1
+move 40 20
+state survol
+move 40 85
+wait 500
+shot sous-menu
+on 2
+move 40 20
+state sous-survol
+click 40 20
+on 0
+shot choisi
+click 60 50 right
+key Down
+state bas
+key Down
+state bas2
+key Right
+state droite
+key Down
+key Down
+key Right
+state droite2
+key Left
+state gauche
+key Escape
+key Escape
+key Escape
+state ferme
+click 60 50 right
+on 1
+click 40 115
+on 0
+click 60 50 right
+state decoche
+on 0
+click 400 300
+state dehors
+click 40 118
+shot menu-bouton
+key Down
+key Down
+key Right
+state menu-clavier
+key Escape
+key Escape
+key Escape
+state menu-ferme
+click 40 160
+shot panneau
+key Tab
+state panneau-tab
+key Escape
+state panneau-ferme

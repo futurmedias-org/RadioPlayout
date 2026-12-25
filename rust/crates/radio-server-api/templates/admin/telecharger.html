@@ -1,0 +1,31 @@
+{% extends "admin/layout.html" %}
+{% block content %}
+<p class="lede">Installez le poste Radio Playout sur votre ordinateur. Vous n'aurez à le faire qu'une fois : il se met ensuite à jour tout seul, jamais pendant l'antenne.</p>
+
+{% if channels.is_empty() %}
+    <div class="flash flash-info">{{ ui::icon("server", 18) }}<div>Ce serveur ne propose pas encore le poste au téléchargement. Demandez à la personne qui gère ce serveur.</div></div>
+{% else %}
+    {% for (c, file) in &channels %}
+        <section class="card">
+            <div class="card-head">
+                <h2>{{ self::system_label(&c.channel) }}</h2>
+                <a class="btn btn-primary btn-small" href="/updates/{{ self::escape(file) }}">{{ ui::icon("download", 16) }} Télécharger</a>
+            </div>
+            <p class="muted">{{ self::requirements(&c.channel) }} · version <span class="mono">{{ c.served_version.as_deref().unwrap_or_default() }}</span></p>
+            <ol>
+                {% for step in self::steps(&c.channel) %}
+                    <li>{{ step }}</li>
+                {% endfor %}
+            </ol>
+        </section>
+    {% endfor %}
+    <section class="card">
+        <div class="card-head"><h2>Ensuite</h2></div>
+        <ol>
+            <li>Au premier lancement, le poste demande l'adresse du serveur : <span class="mono">{{ server_address }}</span></li>
+            <li>Connectez-vous avec le même compte qu'ici.</li>
+            <li>Choisissez votre antenne, puis ouvrez-la.</li>
+        </ol>
+    </section>
+{% endif %}
+{% endblock %}

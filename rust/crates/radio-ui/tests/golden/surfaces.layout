@@ -1,0 +1,202 @@
+0 Window - 0 0 900 640
+1 Panel - 0 0 900 640
+2 Border PART_TransparencyFallback 0 0 900 640
+2 Border - 0 0 900 640
+2 Panel - 0 0 900 640
+2 VisualLayerManager - 0 0 900 640
+3 ChromeOverlayLayer - 0 0 900 640
+4 TitleBar - cache
+3 ContentPresenter PART_ContentPresenter 0 0 900 640
+4 Grid - 12 12 876 616
+5 StackPanel - 0 0 284 616
+6 TextBlock - 0 0 284 16
+6 TextBlock - 0 20 284 37
+6 TextBlock - 0 61 284 25
+6 TextBlock - 0 90 284 19
+6 TextBlock - 0 113 284 19
+6 TextBlock - 0 136 284 16
+6 TextBlock - 0 156 284 16
+6 TextBlock - 0 176 284 15
+6 TextBlock - 0 195 284 14
+6 TextBlock - 0 213 284 13
+6 TextBlock - 0 230 284 18
+6 TextBlock - 0 252 284 18
+6 TextBlock - 0 274 284 40
+6 TextBlock - 0 318 284 18
+6 TextBlock - 0 340 284 16
+6 TextBlock - 0 360 284 16
+6 TextBlock - 0 380 284 16
+6 TextBlock - 0 400 284 16
+6 TextBlock - 0 420 284 16
+6 TextBlock - 0 440 284 16
+6 TextBlock - 0 460 284 16
+6 TextBlock - 0 480 284 15
+6 TextBlock - 0 499 284 54
+6 SelectableTextBlock - 0 557 284 16
+5 StackPanel - 296 0 284 616
+6 Border - 0 0 284 42
+7 TextBlock - 13 13 258 16
+6 Border - 0 50 284 42
+7 TextBlock - 13 13 258 16
+6 Border - 0 100 284 42
+7 TextBlock - 13 13 258 16
+6 Border - 0 150 284 41
+7 TextBlock - 12 13 260 16
+6 Border - 0 199 284 1
+6 StackPanel - 0 208 284 24
+7 Border - 0 0 39 24
+8 TextBlock - 6 2 27 19
+7 Border - 47 0 1 24
+7 Border - 56 0 19 24
+8 TextBlock - 6 2 7 19
+6 Border - 0 240 284 30
+6 Skeleton - 0 278 160 14
+6 Skeleton - 0 300 284 30
+6 EmptyState - 18 338 247 141
+7 StackPanel - 0 0 247 141
+8 Border - 96 0 56 56
+9 Icon - 16 16 24 24
+8 TextBlock - 97 66 53 19
+8 TextBlock - 0 95 247 30
+8 ContentPresenter - 124 141 0 0
+6 EmptyState - 88 487 107 158
+7 StackPanel - 0 0 107 158
+8 Border - 26 0 56 56
+9 Icon - 16 16 24 24
+8 TextBlock - 0 66 107 19
+8 TextBlock - 54 95 0 15
+8 ContentPresenter - 18 126 71 32
+9 Button - 0 0 71 32
+10 ContentPresenter PART_ContentPresenter 0 0 71 32
+11 AccessText - 13 8 45 16
+5 StackPanel - 592 0 284 616
+6 WrapPanel - 0 0 284 130
+7 Pill - 0 0 54 20
+8 Border - 0 0 54 20
+9 StackPanel - 8 4 38 13
+10 Icon - cache
+10 TextBlock - 0 0 38 13
+7 Pill - 60 0 63 20
+8 Border - 0 0 63 20
+9 StackPanel - 8 4 47 13
+10 Icon - cache
+10 TextBlock - 0 0 47 13
+7 Pill - 129 0 50 20
+8 Border - 0 0 50 20
+9 StackPanel - 8 4 34 13
+10 Icon - cache
+10 TextBlock - 0 0 34 13
+7 Pill - 185 0 39 20
+8 Border - 0 0 39 20
+9 StackPanel - 8 4 23 13
+10 Icon - cache
+10 TextBlock - 0 0 23 13
+7 Pill - 230 0 38 20
+8 Border - 0 0 38 20
+9 StackPanel - 8 4 22 13
+10 Icon - cache
+10 TextBlock - 0 0 22 13
+7 Pill - 0 26 43 20
+8 Border - 0 0 43 20
+9 StackPanel - 8 4 27 13
+10 Icon - cache
+10 TextBlock - 0 0 27 13
+7 Pill - 49 26 58 20
+8 Border - 0 0 58 20
+9 StackPanel - 8 4 42 13
+10 Icon - cache
+10 TextBlock - 0 0 42 13
+7 Pill - 113 26 68 20
+8 Border - 0 0 68 20
+9 StackPanel - 8 4 52 13
+10 Icon - cache
+10 TextBlock - 0 0 52 13
+7 Pill - 187 26 51 20
+8 Border - 0 0 51 20
+9 StackPanel - 8 4 35 13
+10 Icon - cache
+10 TextBlock - 0 0 35 13
+7 Pill - 244 26 38 20
+8 Border - 0 0 38 20
+9 StackPanel - 8 4 22 13
+10 Icon - cache
+10 TextBlock - 0 0 22 13
+7 Pill - 0 52 31 20
+8 Border - 0 0 31 20
+9 StackPanel - 8 4 15 13
+10 Icon - cache
+10 TextBlock - 0 0 15 13
+7 Pill - 37 52 63 20
+8 Border - 0 0 63 20
+9 StackPanel - 8 4 47 13
+10 Icon - cache
+10 TextBlock - 0 0 47 13
+7 Pill - 106 52 50 20
+8 Border - 0 0 50 20
+9 StackPanel - 8 4 34 13
+10 Icon - cache
+10 TextBlock - 0 0 34 13
+7 Pill - 162 52 39 20
+8 Border - 0 0 39 20
+9 StackPanel - 8 4 23 13
+10 Icon - cache
+10 TextBlock - 0 0 23 13
+7 Pill - 207 52 38 20
+8 Border - 0 0 38 20
+9 StackPanel - 8 4 22 13
+10 Icon - cache
+10 TextBlock - 0 0 22 13
+7 Pill - 0 78 43 20
+8 Border - 0 0 43 20
+9 StackPanel - 8 4 27 13
+10 Icon - cache
+10 TextBlock - 0 0 27 13
+7 Pill - 49 78 58 20
+8 Border - 0 0 58 20
+9 StackPanel - 8 4 42 13
+10 Icon - cache
+10 TextBlock - 0 0 42 13
+7 Pill - 113 78 68 20
+8 Border - 0 0 68 20
+9 StackPanel - 8 4 52 13
+10 Icon - cache
+10 TextBlock - 0 0 52 13
+7 Pill - 187 78 51 20
+8 Border - 0 0 51 20
+9 StackPanel - 8 4 35 13
+10 Icon - cache
+10 TextBlock - 0 0 35 13
+7 Pill - 0 104 66 26
+8 Border - 0 0 66 26
+9 StackPanel - 11 6 44 14
+10 Icon - cache
+10 TextBlock - 0 0 44 14
+7 Pill - 72 107 64 20
+8 Border - 0 0 64 20
+9 StackPanel - 8 4 48 13
+10 Icon - 0 1 11 11
+10 TextBlock - 16 0 32 13
+7 Pill - 142 104 72 26
+8 Border - 0 0 72 26
+9 StackPanel - 11 6 50 14
+10 Icon - 0 2 11 11
+10 TextBlock - 16 0 34 14
+6 BigTime - 0 138 284 101
+7 StackPanel - 0 0 284 101
+8 TextBlock - cache
+8 TextBlock PART_Time -3 -6 287 111
+8 TextBlock - cache
+6 BigTime - 0 247 284 116
+7 StackPanel - 0 0 284 116
+8 TextBlock - 0 0 284 13
+8 TextBlock PART_Time -3 9 287 111
+8 TextBlock - cache
+6 BigTime - 0 371 284 119
+7 StackPanel - 0 0 284 119
+8 TextBlock - cache
+8 TextBlock PART_Time -3 -6 287 111
+8 TextBlock - 0 103 284 16
+6 VolumeBars - 0 498 90 20
+6 VolumeBars - 0 526 60 14
+6 VolumeBars - 0 548 60 14
+6 FitTextBlock - 0 570 284 40

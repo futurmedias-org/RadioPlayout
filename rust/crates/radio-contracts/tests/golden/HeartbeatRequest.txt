@@ -1,0 +1,9 @@
+vide	web	{"stationId":0,"clientId":"","clientName":"","holdsAir":false,"lockToken":null,"contractMajor":0}
+plein	web	{"stationId":-4046,"clientId":"\u2116 7 \u2014 \u0153uvre","clientName":"emoji \uD83D\uDE00 et \u0060 fin","holdsAir":true,"lockToken":"0097686a-5f39-305c-0102-030405067f08","contractMajor":2127289}
+plein	http	{"stationId":-4046,"clientId":"№ 7 — œuvre","clientName":"emoji \uD83D\uDE00 et ` fin","holdsAir":true,"lockToken":"0097686a-5f39-305c-0102-030405067f08","contractMajor":2127289}
+plein	noms	{"stationId":-4046,"clientId":"\u2116 7 \u2014 \u0153uvre","clientName":"emoji \uD83D\uDE00 et \u0060 fin","holdsAir":true,"lockToken":"0097686a-5f39-305c-0102-030405067f08","contractMajor":2127289}
+plein	defaut	{"StationId":-4046,"ClientId":"\u2116 7 \u2014 \u0153uvre","ClientName":"emoji \uD83D\uDE00 et \u0060 fin","HoldsAir":true,"LockToken":"0097686a-5f39-305c-0102-030405067f08","ContractMajor":2127289}
+nuls	web	{"stationId":-4046,"clientId":"\u2116 7 \u2014 \u0153uvre","clientName":"emoji \uD83D\uDE00 et \u0060 fin","holdsAir":true,"lockToken":null,"contractMajor":1312380}
+mixte1	web	{"stationId":1219498,"clientId":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E","clientName":"C:\\sons\\a\u002Bb.wav","holdsAir":false,"lockToken":"005d9b73-53eb-512b-0102-030405065608","contractMajor":-1141}
+mixte2	web	{"stationId":1834950,"clientId":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022","clientName":"\u0001\u007F\u00A0","holdsAir":true,"lockToken":null,"contractMajor":1567384}
+mixte3	web	{"stationId":3227618,"clientId":"","clientName":"","holdsAir":true,"lockToken":null,"contractMajor":110500}

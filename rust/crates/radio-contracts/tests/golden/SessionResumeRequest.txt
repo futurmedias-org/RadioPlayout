@@ -1,0 +1,9 @@
+vide	web	{"renewalToken":"","clientName":null}
+plein	web	{"renewalToken":"\u2116 7 \u2014 \u0153uvre","clientName":"simple","code":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022"}
+plein	http	{"renewalToken":"№ 7 — œuvre","clientName":"simple","code":"ligne 1\nligne 2\t\"cité\""}
+plein	noms	{"renewalToken":"\u2116 7 \u2014 \u0153uvre","clientName":"simple","code":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022"}
+plein	defaut	{"RenewalToken":"\u2116 7 \u2014 \u0153uvre","ClientName":"simple","Code":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022"}
+nuls	web	{"renewalToken":"\u2116 7 \u2014 \u0153uvre","clientName":null}
+mixte1	web	{"renewalToken":"C:\\sons\\a\u002Bb.wav","clientName":"simple","code":"emoji \uD83D\uDE00 et \u0060 fin"}
+mixte2	web	{"renewalToken":"simple","clientName":null}
+mixte3	web	{"renewalToken":"\u0001\u007F\u00A0","clientName":"C:\\sons\\a\u002Bb.wav","code":"C:\\sons\\a\u002Bb.wav"}

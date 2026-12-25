@@ -1,0 +1,253 @@
+{% extends "admin/layout.html" %}
+{% block content %}
+<p class="lede">Catégories et racines de scan de la station, et indexation des fichiers. Un scan ajoute les nouveaux fichiers, met à jour ceux qui ont changé et marque les absents ; il tourne en tâche de fond, sans toucher à l'antenne.</p>
+
+{% if let Some(o) = &of %}
+{% let st = &o.st %}
+    <section class="card">
+        <div class="card-head">
+            <h2>Scan</h2>
+            {% if let Some(scan) = &o.scan %}
+                {% if scan.running() %} {{ ui::pill("EN COURS", "info") }} {% else if scan.error.is_some() %} {{ ui::pill("INTERROMPU", "error") }} {% else if scan.cancelled %} {{ ui::pill("ARRÊTÉ", "warning") }} {% else %} {{ ui::pill("TERMINÉ", "ok") }} {% endif %}
+            {% else %} {{ ui::pill("AUCUN SCAN LANCÉ ICI", "neutral") }} {% endif %}
+            {% if o.can_sources && o.running() %}
+                <form method="post" class="inline-form" action="{{ p.url("CancelScan", [("station", st.code.as_str())]) }}"><button type="submit" class="btn btn-warning btn-small">Arrêter le scan</button>{{ p.token }}</form>
+            {% else if o.can_sources %}
+                <form method="post" class="inline-form" action="{{ p.url("Scan", [("station", st.code.as_str())]) }}"><button type="submit" class="btn btn-primary btn-small"{{ ui::flag("disabled", o.nothing_to_scan()) }}>{{ ui::icon("refresh-cw", 16) }} Lancer un scan</button>{{ p.token }}</form>
+            {% endif %}
+        </div>
+        <div class="card-body stack">
+            {% if let Some(j) = &o.scan %}
+                <dl class="kv">
+                    <dt>Lancé</dt><dd>le {{ ui::local(j.started_utc) }} par {{ j.started_by }}{% if !j.analyze %}, sans analyse (FFmpeg introuvable){% endif %}</dd>
+                    <dt>Racines</dt><dd>{{ j.roots_done }} / {{ j.roots_total }}{% if let Some(cr) = &j.current_root %} <span class="mono muted"> {{ cr }}</span> {% endif %}</dd>
+                    <dt>Fichiers</dt><dd>{{ ui::number(j.seen) }} vus, {{ ui::number(j.added) }} ajoutés, {{ ui::number(j.updated) }} mis à jour, {{ ui::number(j.duplicates) }} doublons, {{ ui::number(j.errors) }} erreurs</dd>
+                    {% if let Some(cf) = &j.current_file %} <dt>En cours</dt><dd class="mono small">{{ cf }}</dd> {% endif %}
+                    {% if let Some(f) = &j.finished_utc %} <dt>Fin</dt><dd>{{ ui::local(f) }}</dd> {% endif %}
+                    {% if let Some(e) = &j.error %} <dt>Erreur</dt><dd class="secondary">{{ e }}</dd> {% endif %}
+                </dl>
+                {% if j.running() && following %}
+                    <div class="form-actions">
+                        <span class="hint">Suivi en direct : la page se recharge toutes les 5 secondes. Les réglages sont masqués pour qu'aucune saisie ne soit perdue ; ils reviennent à la fin du scan.</span>
+                        <a class="btn btn-small" href="{{ o.here }}">Retour aux réglages</a>
+                    </div>
+                {% else if j.running() %}
+                    <div class="form-actions">
+                        <span class="hint">Scan en cours. Cette page ne se recharge pas seule, pour ne pas effacer une saisie.</span>
+                        <a class="btn btn-small" href="{{ o.here }}">{{ ui::icon("refresh-cw", 14) }} Actualiser</a>
+                        <a class="btn btn-small" href="{{ o.here }}&suivi=true">Suivre le scan</a>
+                    </div>
+                {% endif %}
+            {% else %}
+                <p class="muted">Le scan parcourt les racines actives ci-dessous{% if can_analyze %} et analyse chaque nouveau fichier (sonie, marqueurs, forme d'onde){% else %} (sans analyse : FFmpeg introuvable sur ce serveur){% endif %}.</p>
+            {% endif %}
+        </div>
+        {% if !o.runs.is_empty() %}
+            <div class="card-sub"><div class="section-title"><h3>Derniers passages</h3></div></div>
+            <div class="table-wrap">
+                <table class="table table-stack">
+                    <thead><tr><th>Début</th><th>Fin</th><th>Racine</th><th class="right">Vus</th><th class="right">Ajoutés</th><th class="right">Mis à jour</th><th class="right">Manquants</th><th class="right">Erreurs</th></tr></thead>
+                    <tbody>
+                    {% for r in &o.runs %}
+                        <tr>
+                            <td class="mono" data-label="Début">{{ ui::local_minutes(r.started_at_utc) }}</td>
+                            <td class="mono" data-label="Fin">{% if let Some(fin) = &r.finished_at_utc %}{{ ui::local_minutes(fin) }}{% else %}en cours{% endif %}</td>
+                            <td class="mono small" data-label="Racine"><span class="path">{{ o.root_label(r.scan_root_id) }}</span></td>
+                            <td class="right" data-label="Vus">{{ ui::number(r.files_seen) }}</td>
+                            <td class="right" data-label="Ajoutés">{{ ui::number(r.added) }}</td>
+                            <td class="right" data-label="Mis à jour">{{ ui::number(r.updated) }}</td>
+                            <td class="right" data-label="Manquants">{{ ui::number(r.missing) }}</td>
+                            <td class="right" data-label="Erreurs"><span>{% if r.errors > 0 %}{{ ui::pill(&r.errors.to_string(), "error") }}{% else %}{{ ui::pill("0", "neutral") }}{% endif %}</span></td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </section>
+
+    {% if !following %}
+        {% if o.can_sources %}
+        <section class="card">
+            <div class="card-head"><h2>Racines de scan</h2><span class="card-note">{% if let Some(root) = &media_root %}sous {{ root }}{% else %}RADIO_MEDIA_ROOT non défini{% endif %}</span></div>
+            {% if o.roots.is_empty() %}
+                <div class="empty"><p class="empty-title">Aucune racine : le scan n'a rien à parcourir.</p><p>Ajoutez le dossier de la musique, des jingles…</p></div>
+            {% else %}
+                <div class="table-wrap">
+                    <table class="table table-stack">
+                        <thead><tr><th>Dossier</th><th>Nature</th><th>Catégorie</th><th>Sous-dossiers</th><th>État</th><th>Dernier scan</th><th class="actions"><span class="sr-only">Actions</span></th></tr></thead>
+                        <tbody>
+                        {% for r in &o.roots %}
+                            <tr class="{% if !r.is_enabled %}is-off{% endif %}">
+                                <td class="mono is-title"><span class="path">{{ r.path }}</span></td>
+                                <td data-label="Nature">{{ ui::kind_label(r.default_kind) }}</td>
+                                <td data-label="Catégorie">{{ r.default_category_code.as_deref().unwrap_or("—") }}</td>
+                                <td data-label="Sous-dossiers">{% if r.recursive %}oui{% else %}non{% endif %}</td>
+                                <td data-label="État"><span>{{ ui::enabled(r.is_enabled) }}</span></td>
+                                <td class="mono" data-label="Dernier scan">{{ ui::local_minutes(r.last_scan_at_utc) }}</td>
+                                <td class="actions">
+                                    <form method="post" class="inline-form" action="{{ p.url("ToggleRoot", [("station", st.code.as_str())]) }}">
+                                        <input type="hidden" name="RootId" value="{{ r.id }}"><input type="hidden" name="Enable" value="{% if r.is_enabled %}false{% else %}true{% endif %}">
+                                        <button type="submit" class="btn btn-small{% if r.is_enabled %} btn-ghost{% endif %}">{% if r.is_enabled %}Désactiver{% else %}Activer{% endif %}</button>
+                                    {{ p.token }}</form>
+                                    <details class="confirm">
+                                        <summary class="btn btn-small btn-danger">Retirer</summary>
+                                        <div class="confirm-box">
+                                            <span class="small">Retirée de la liste ; les éléments déjà indexés restent.</span>
+                                            <form method="post" class="inline-form" action="{{ p.url("RemoveRoot", [("station", st.code.as_str())]) }}">
+                                                <input type="hidden" name="RootId" value="{{ r.id }}">
+                                                <button type="submit" class="btn btn-small btn-danger">Confirmer le retrait</button>
+                                            {{ p.token }}</form>
+                                        </div>
+                                    </details>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endif %}
+            <div class="card-foot">
+                {% if media_root.is_none() %}
+                    <p class="muted">Sur ce serveur, RADIO_MEDIA_ROOT n'est pas défini : une racine s'ajoute en ligne de commande (<span class="mono">radio-server root add {{ st.code }} /chemin</span>). Le chart Helm et Docker Compose le posent sur le point de montage de la médiathèque.</p>
+                {% endif %}
+                {% if let Some(root) = &media_root %}
+                    <details class="more add-form"{{ ui::flag("open", o.roots.is_empty() || root_path.is_some()) }}>
+                        <summary>Ajouter une racine</summary>
+                        <form method="post" class="form" action="{{ p.url("AddRoot", [("station", st.code.as_str())]) }}">
+                            <div class="form-grid">
+                                <div class="field">
+                                    <label for="rp">Dossier</label>
+                                    <input id="rp" name="RootPath" type="text" value="{{ root_path.as_deref().unwrap_or_default() }}" maxlength="1024" spellcheck="false" placeholder="musique (sous {{ root }})" required>
+                                    <span class="hint">Relatif à {{ root }}, ou chemin complet dessous.</span>
+                                </div>
+                                <div class="field">
+                                    <label for="rk">Nature par défaut</label>
+                                    <select id="rk" name="RootKind">
+                                        {% for k in ItemKind::ALL %}
+                                            <option value="{{ self::kind_name(*k) }}"{{ ui::flag("selected", *k == root_kind) }}>{{ ui::kind_label(*k) }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="field">
+                                    <label for="rc">Catégorie par défaut</label>
+                                    <select id="rc" name="RootCategory">
+                                        <option value="">(aucune)</option>
+                                        {% for c in &o.categories %}
+                                            <option value="{{ c.code }}"{{ ui::flag("selected", c.code == root_category) }}>{{ c.code }} — {{ c.name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="field">
+                                    <span class="label">Sous-dossiers</span>
+                                    <label class="check"><input type="checkbox" name="RootRecursive" value="true"{{ ui::flag("checked", root_recursive) }}> <span>Parcourir les sous-dossiers</span></label>
+                                    <input type="hidden" name="RootRecursive" value="false">
+                                </div>
+                            </div>
+                            <div class="form-actions"><button type="submit" class="btn btn-primary">{{ ui::icon("plus", 16) }} Ajouter la racine</button></div>
+                        {{ p.token }}</form>
+                    </details>
+                {% endif %}
+            </div>
+        </section>
+        {% endif %}
+    
+        {% if o.can_sort %}
+        <section class="card">
+            <div class="card-head"><h2>Catégories</h2><span class="card-note">{{ o.categories.len() }} catégorie(s)</span></div>
+            {% if let Some(ec) = &o.edited %}
+                <div class="card-body">
+                    <form method="post" class="form" action="{{ p.url("UpdateCategory", [("station", st.code.as_str())]) }}">
+                        <input type="hidden" name="CategoryId" value="{{ ec.id }}">
+                        <h3>Modifier <span class="mono">{{ ec.code }}</span></h3>
+                        <div class="form-grid">
+                            <div class="field"><label for="ecn">Nom</label><input id="ecn" name="CategoryName" type="text" value="{{ ec.name }}" maxlength="128" required></div>
+                            <div class="field">
+                                <label for="eck">Nature</label>
+                                <select id="eck" name="CategoryKind">
+                                    {% for k in ItemKind::ALL %}
+                                        <option value="{{ self::kind_name(*k) }}"{{ ui::flag("selected", *k == ec.kind) }}>{{ ui::kind_label(*k) }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="field"><label for="ecc">Couleur</label><input id="ecc" name="CategoryColor" type="text" value="{{ ec.color.as_deref().unwrap_or_default() }}" maxlength="7" pattern="#[0-9A-Fa-f]{6}" placeholder="#6C9CFF" spellcheck="false"></div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">Enregistrer</button>
+                            <a class="btn btn-ghost" href="{{ o.here }}">Annuler</a>
+                        </div>
+                    {{ p.token }}</form>
+                    {% if let Some(why) = o.blockers_of(ec.id) %}
+                        <p class="hint">Suppression impossible pour l'instant :</p>
+                        <ul class="hint">
+                            {% for w in why %}
+                                <li>{{ w }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                </div>
+            {% endif %}
+            {% if !o.categories.is_empty() %}
+                <div class="table-wrap">
+                    <table class="table table-stack">
+                        <thead><tr><th>Code</th><th>Nom</th><th>Nature</th><th class="right">Éléments</th><th class="actions"><span class="sr-only">Actions</span></th></tr></thead>
+                        <tbody>
+                        {% for c in &o.categories %}
+                            <tr>
+                                <td class="mono is-title">{{ ui::swatch(c.color.as_deref()) }} {{ c.code }}</td>
+                                <td data-label="Nom">{{ c.name }}</td>
+                                <td data-label="Nature">{{ ui::kind_label(c.kind) }}</td>
+                                <td class="right" data-label="Éléments">{{ ui::number(c.item_count) }}</td>
+                                <td class="actions">
+                                    <a class="btn btn-small" href="{{ o.here }}&categorie={{ c.id }}">Modifier</a>
+                                    {% if let Some(why) = o.blockers_of(c.id) %}
+                                        <button type="button" class="btn btn-small btn-danger" disabled title="{{ why.join(" ") }}" aria-label="Supprimer {{ c.code }} (impossible : {{ why.join(" ") }})">Supprimer</button>
+                                    {% else %}
+                                        <details class="confirm">
+                                            <summary class="btn btn-small btn-danger">Supprimer</summary>
+                                            <div class="confirm-box">
+                                                <span class="small">Catégorie vide et inutilisée : elle disparaît, avec ses règles de séparation propres.</span>
+                                                <form method="post" class="inline-form" action="{{ p.url("DeleteCategory", [("station", st.code.as_str())]) }}">
+                                                    <input type="hidden" name="CategoryId" value="{{ c.id }}"><input type="hidden" name="ConfirmDelete" value="true">
+                                                    <button type="submit" class="btn btn-small btn-danger">Confirmer la suppression</button>
+                                                {{ p.token }}</form>
+                                            </div>
+                                        </details>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty"><p class="empty-title">Aucune catégorie.</p><p>La programmation et le classement de la médiathèque s'appuient sur elles : créez-en une ci-dessous.</p></div>
+            {% endif %}
+            <div class="card-foot">
+                <details class="more add-form"{{ ui::flag("open", o.categories.is_empty() || category_code.is_some()) }}>
+                    <summary>Créer une catégorie</summary>
+                    <form method="post" class="form" action="{{ p.url("CreateCategory", [("station", st.code.as_str())]) }}">
+                        <div class="form-grid">
+                            <div class="field"><label for="cc">Code</label><input id="cc" name="CategoryCode" type="text" value="{{ category_code.as_deref().unwrap_or_default() }}" maxlength="32" spellcheck="false" placeholder="GOLD" required></div>
+                            <div class="field"><label for="cn">Nom</label><input id="cn" name="CategoryName" type="text" value="{{ category_name }}" maxlength="128" placeholder="Classiques"></div>
+                            <div class="field">
+                                <label for="ck">Nature</label>
+                                <select id="ck" name="CategoryKind">
+                                    {% for k in ItemKind::ALL %}
+                                        <option value="{{ self::kind_name(*k) }}"{{ ui::flag("selected", *k == category_kind) }}>{{ ui::kind_label(*k) }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="field"><label for="ccol">Couleur</label><input id="ccol" name="CategoryColor" type="text" value="{{ category_color }}" maxlength="7" pattern="#[0-9A-Fa-f]{6}" placeholder="#6C9CFF" spellcheck="false"></div>
+                        </div>
+                        <div class="form-actions"><button type="submit" class="btn btn-primary">{{ ui::icon("plus", 16) }} Créer la catégorie</button></div>
+                    {{ p.token }}</form>
+                </details>
+            </div>
+        </section>
+        {% endif %}
+    {% endif %}
+{% else %}
+    <section class="card"><div class="empty"><p class="empty-title">Aucune station visible pour ce compte.</p></div></section>
+{% endif %}
+{% endblock %}

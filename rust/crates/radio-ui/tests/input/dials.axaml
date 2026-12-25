@@ -1,0 +1,11 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:Radio.Client.Desktop.Controls" Width="400" Height="300">
+  <Canvas Background="#101418">
+    <c:ClockWheel Name="Horloge" Tag="instrument" Width="230" Height="230" />
+    <c:QrCodeView Name="Code" Tag="instrument" Canvas.Left="240" Canvas.Top="5" Width="70" Height="66" />
+    <c:LevelMeter Name="Niveau" Tag="instrument" Canvas.Left="320" Canvas.Top="5" Width="34" Height="150" ShowScale="True" />
+    <c:LevelMeter Name="Fin" Tag="instrument" Canvas.Left="365" Canvas.Top="5" Width="14" Height="150" />
+    <c:LevelMeter Name="Large" Tag="instrument" Canvas.Left="240" Canvas.Top="165" Width="150" Height="30" ShowScale="True" Orientation="Horizontal" />
+    <c:PigeTimeline Name="Pige" Tag="instrument" Canvas.Left="240" Canvas.Top="200" Width="155" />
+    <TextBlock Name="Journal" Canvas.Left="10" Canvas.Top="232" FontSize="9" LineHeight="12" />
+  </Canvas>
+</UserControl>

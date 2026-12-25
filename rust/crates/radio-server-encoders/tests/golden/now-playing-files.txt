@@ -1,0 +1,22 @@
+simple np.txt = Édith Piaf - Non, je ne regrette rien
+simple np.json = {\n  "stationId": 7,\n  "stationCode": "RADIO",\n  "startedAtUtc": "2026-11-05T07:08:09Z",\n  "kind": 0,\n  "title": "Non, je ne regrette rien",\n  "artist": "\\u00C9dith Piaf",\n  "durationMs": 142000,\n  "display": "\\u00C9dith Piaf - Non, je ne regrette rien"\n}
+simple np.xml = <nowplaying station="RADIO" startedUtc="2026-11-05 07:08:09Z">\n  <kind>Music</kind>\n  <artist>Édith Piaf</artist>\n  <title>Non, je ne regrette rien</title>\n  <durationMs>142000</durationMs>\n  <display>Édith Piaf - Non, je ne regrette rien</display>\n</nowplaying>
+simple fichiers = np.json np.txt np.xml
+simple journal = 
+special np.txt = € 🎵 a b
+special np.json = {\n  "stationId": -1,\n  "stationCode": "R\\u0026\\u0022D\\u0022\\t\\n\\r\\u003C\\u00E9\\u003E\\u0027",\n  "startedAtUtc": "2026-11-05T07:08:09.1234567Z",\n  "kind": 1,\n  "title": "a\\u003Cb\\u003E\\u0026\\u0022c\\u0022\\u0027d\\u0027\\r\\ne\\nf\\tg]]\\u003E\\rh",\n  "artist": "",\n  "durationMs": 0,\n  "display": "\\u20AC \\uD83C\\uDFB5 a\\u2028b"\n}
+special np.xml = <nowplaying station="R&amp;&quot;D&quot;&#x9;&#xA;&#xD;&lt;é&gt;'" startedUtc="2026-11-05 07:08:09Z">\n  <kind>Jingle</kind>\n  <artist></artist>\n  <title>a&lt;b&gt;&amp;"c"'d'\ne\nf\tg]]&gt;\nh</title>\n  <durationMs>0</durationMs>\n  <display>€ 🎵 a b</display>\n</nowplaying>
+special fichiers = np.json np.txt np.xml
+special journal = 
+controle np.txt = Édith Piaf - Non, je ne regrette rien
+controle np.json = {\n  "stationId": 7,\n  "stationCode": "RADIO",\n  "startedAtUtc": "2026-11-05T07:08:09Z",\n  "kind": 0,\n  "title": "x\\u0001y",\n  "artist": "\\u00C9dith Piaf",\n  "durationMs": 142000,\n  "display": "\\u00C9dith Piaf - Non, je ne regrette rien"\n}
+controle np.xml = <null>
+controle fichiers = np.json np.txt
+controle journal = Warning Export now-playing : '\x01', hexadecimal value 0x01, is an invalid character.
+controle code np.txt = Édith Piaf - Non, je ne regrette rien
+controle code np.json = {\n  "stationId": 7,\n  "stationCode": "x\\u001Fy",\n  "startedAtUtc": "2026-11-05T07:08:09Z",\n  "kind": 0,\n  "title": "Non, je ne regrette rien",\n  "artist": "\\u00C9dith Piaf",\n  "durationMs": 142000,\n  "display": "\\u00C9dith Piaf - Non, je ne regrette rien"\n}
+controle code np.xml = <null>
+controle code fichiers = np.json np.txt
+controle code journal = Warning Export now-playing : '\x1f', hexadecimal value 0x1F, is an invalid character.
+dossier impossible journal = Warning Export now-playing : The file 'RACINE/fichier' already exists.
+destination dossier journal = Warning Export now-playing : Is a directory : 'RACINE/dossier'

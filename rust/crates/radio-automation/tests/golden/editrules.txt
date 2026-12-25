@@ -1,0 +1,3500 @@
+6 2 4 4 - - -
+4 5 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+5 1 5 5 - - -
+5 5 - - - -
+5 2 1 1 - - -
+1 5 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+5 1 0 0 - - -
+0 5 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+4 1 6 6 - - -
+6 5 - - - -
+1 1 4 4 - - -
+4 5 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - élément introuvable ou déjà joué 1 1:3 2:2 3:2 4:5 5:5
+5 - - - 100 2 1:3 2:2 3:2 4:5 5:5 100:0
+9 3 12 -1 - - -
+12 11 - - - -
+8 0 3 -1 - - -
+3 3 - - - -
+6 2 3 -1 - - « A 25 » est calé à heure fixe : c'est son heure qui décide de sa place, il ne se déplace pas.
+3 3 - - - -
+2 0 10 10 - - -
+10 10 - - - -
+2 3 7 7 - - -
+7 7 - - - -
+6 1 9 -1 - - « A 25 » est calé à heure fixe : c'est son heure qui décide de sa place, il ne se déplace pas.
+9 9 - - - -
+-1 - - élément introuvable ou déjà joué 1 1:3 2:3 3:2 4:1 5:0 6:0 7:0 8:0 9:0 10:0 11:0
+7 - - - 100 2 1:3 2:3 3:2 4:1 5:0 6:0 7:0 100:0 8:0 9:0 10:0 11:0
+4 0 5 5 - - -
+5 5 - - - -
+4 2 2 2 - - -
+2 5 - placé après « Titre 🎵 long 882 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+10 0 0 -1 - - -
+0 5 - placé après « Titre 🎵 long 882 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 3 12 12 - - -
+12 11 - - - -
+12 3 3 3 - - -
+3 5 - placé après « Titre 🎵 long 882 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+11 3 9 -1 - - -
+9 9 - - - -
+-1 - - élément introuvable ou déjà joué 1 1:3 2:5 3:4 4:2 5:0 6:0 7:0 8:0 9:0 10:0 11:0
+8 Écran pub H15 placé après l'écran « Écran pub H15 » : un écran ne se coupe pas - 100 2 1:3 2:5 3:4 4:2 5:0 6:0 7:0 8:0 100:0 9:0 10:0 11:0
+8 2 4 4 - - -
+4 4 - - - -
+7 3 4 -1 - - -
+4 4 - - - -
+3 2 0 1 - - -
+0 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+6 0 5 -1 - - -
+5 5 - - - -
+8 2 -1 -1 - - -
+-1 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+6 3 -1 -1 - - -
+-1 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - - 1 1:2 2:0 3:0 4:0 5:0 6:0 7:0
+3 - - - 100 2 1:2 2:0 3:0 100:0 4:0 5:0 6:0 7:0
+1 3 1 1 - - -
+1 3 - placé après « News 12h 673 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 0 2 2 - - -
+2 3 - placé après « News 12h 673 », qui part dans moins de 20 secondes - « News 12h 673 » part dans moins de 20 secondes : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+4 1 3 3 - - -
+3 3 - - - -
+4 2 4 4 - - -
+4 3 - - - -
+2 2 3 3 - - -
+3 3 - - - -
+3 0 3 -1 - - « News 12h 673 » part dans moins de 20 secondes : il ne peut plus être retiré.
+3 3 - - - -
+-1 - - élément introuvable ou déjà joué 1 1:5 2:5 3:1
+3 - - - 100 2 1:5 2:5 3:1 100:0
+9 2 0 4 Écran pub H15 - -
+0 4 - placé après « Été indien 705 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 0 1 1 - - -
+1 4 - placé après « Été indien 705 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+12 3 12 12 - - -
+12 11 - - - -
+6 0 5 -1 - - -
+5 5 - - - -
+3 1 12 12 - - -
+12 11 - - - -
+11 3 -1 -1 - - -
+-1 4 - placé après « Été indien 705 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+4 Écran pub H15 - - 2 1:5 2:5 3:3 4:0 9:0 5:0 6:0 7:0 8:0 10:0 11:0
+5 - - - 100 3 1:5 2:5 3:3 4:0 9:0 100:0 5:0 6:0 7:0 8:0 10:0 11:0
+4 2 0 0 - - -
+0 4 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+5 0 2 2 - - -
+2 4 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+4 2 5 5 - - -
+5 4 - - - -
+2 0 0 0 - - -
+0 4 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 2 5 5 - - -
+5 4 - - - -
+4 1 4 4 - - -
+4 4 - - - -
+-1 - - élément introuvable ou déjà joué 1 1:2 2:2 3:2 4:3
+4 - - - 100 2 1:2 2:2 3:2 4:3 100:0
+1 3 -1 -1 - - -
+-1 2 Écran pub H45 placé après l'écran « Écran pub H45 » : un écran ne se coupe pas - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 2 0 0 - - -
+0 2 Écran pub H45 placé après l'écran « Écran pub H45 » : un écran ne se coupe pas - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 1 4 2 - - -
+4 3 - - - -
+1 0 4 4 - - -
+4 3 - - - -
+3 3 2 -1 - - -
+2 2 - - - -
+1 2 0 0 - - -
+0 2 Écran pub H45 placé après l'écran « Écran pub H45 » : un écran ne se coupe pas - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - élément introuvable ou déjà joué 1 1:3 2:0 3:0
+2 Écran pub H45 placé après l'écran « Écran pub H45 » : un écran ne se coupe pas - 100 2 1:3 2:0 100:0 3:0
+10 3 3 3 - - -
+3 4 - placé après « A 982 », qui part dans moins de 20 secondes - « A 982 » part dans moins de 20 secondes : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+9 2 8 -1 - - « A 982 » part dans moins de 20 secondes : plus rien ne peut passer avant lui.
+8 8 - - - -
+10 3 4 4 - - -
+4 4 - - - -
+6 2 5 -1 - - « Titre 🎵 long 469 » est calé à heure fixe : c'est son heure qui décide de sa place, il ne se déplace pas.
+5 5 - - - -
+10 2 4 4 - - -
+4 4 - - - -
+7 3 8 -1 - - -
+8 8 - - - -
+-1 - - « A 982 » part dans moins de 20 secondes : plus rien ne peut passer avant lui. 1 1:4 2:4 3:2 4:0 5:0 6:0 7:0 8:0 9:0
+4 - placé après « A 982 », qui part dans moins de 20 secondes - 100 2 1:4 2:4 3:2 4:0 100:0 5:0 6:0 7:0 8:0 9:0
+5 3 3 -1 - - -
+3 4 Écran pub H45 placé après l'écran « Écran pub H45 » : un écran ne se coupe pas - Le voice track tomberait au milieu de l'écran « Écran pub H45 » : un écran ne se coupe pas.
+6 1 1 1 - - -
+1 4 Écran pub H45 placé après l'écran « Écran pub H45 » : un écran ne se coupe pas - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+6 2 1 1 - - -
+1 4 Écran pub H45 placé après l'écran « Écran pub H45 » : un écran ne se coupe pas - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 3 -1 -1 - - -
+-1 4 Écran pub H45 placé après l'écran « Écran pub H45 » : un écran ne se coupe pas - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+4 0 1 -1 - - -
+1 4 Écran pub H45 placé après l'écran « Écran pub H45 » : un écran ne se coupe pas - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+6 3 0 0 - - -
+0 4 Écran pub H45 placé après l'écran « Écran pub H45 » : un écran ne se coupe pas - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - élément introuvable ou déjà joué 1 1:3 2:2 3:0 4:0 5:0
+4 Écran pub H45 placé après l'écran « Écran pub H45 » : un écran ne se coupe pas - 100 2 1:3 2:2 3:0 4:0 100:0 5:0
+3 0 10 10 - - -
+10 10 - - - -
+1 2 -1 -1 - - -
+-1 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+10 2 9 3 - - -
+9 9 - - - -
+5 3 11 -1 - - -
+11 11 - - - -
+1 0 0 0 - - -
+0 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+11 0 12 -1 - - -
+12 11 - - - -
+-1 - - - 2 1:4 2:3 3:5 4:1 5:0 6:0 7:0 8:0 10:0 11:0
+3 - - - 100 3 1:4 2:3 3:5 100:0 4:1 5:0 6:0 7:0 8:0 10:0 11:0
+9 1 9 9 - - -
+9 9 - - - -
+1 1 8 8 - - -
+8 8 - - - -
+10 1 2 -1 - - « A 827 » part dans moins de 20 secondes : plus rien ne peut passer avant lui.
+2 5 - placé après « Titre 🎵 long 147 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+4 2 -1 3 - - -
+-1 5 - placé après « Titre 🎵 long 147 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+9 1 4 -1 - - « Titre 🎵 long 147 » part dans moins de 20 secondes : plus rien ne peut passer avant lui.
+4 5 - placé après « Titre 🎵 long 147 », qui part dans moins de 20 secondes - « Titre 🎵 long 147 » part dans moins de 20 secondes : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+1 3 5 5 - - -
+5 5 - - - -
+-1 - - élément introuvable ou déjà joué 1 1:4 2:3 3:2 4:1 5:0 6:0 7:0 8:0 9:0 10:0
+5 - placé après « Titre 🎵 long 147 », qui part dans moins de 20 secondes - 100 2 1:4 2:3 3:2 4:1 5:0 100:0 6:0 7:0 8:0 9:0 10:0
+1 0 8 8 - - -
+8 7 - - - -
+6 3 4 -1 - - -
+4 5 - placé après « « Citation » 692 », qui est déjà en train de partir à l'antenne - « « Citation » 692 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+7 3 -1 -1 - - -
+-1 5 - placé après « « Citation » 692 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+8 1 -1 -1 - - -
+-1 5 - placé après « « Citation » 692 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+6 3 8 -1 - - -
+8 7 - - - -
+4 3 5 -1 - - -
+5 5 - - - -
+-1 - - élément introuvable ou déjà joué 1 1:5 2:1 3:0 4:0 5:0 6:0 7:0
+6 - - - 100 2 1:5 2:1 3:0 4:0 5:0 6:0 100:0 7:0
+10 0 6 6 - - -
+6 6 - - - -
+6 3 11 11 - - -
+11 11 - - - -
+3 2 11 11 - - -
+11 11 - - - -
+11 0 9 9 - - -
+9 9 - - - -
+8 2 4 4 - - -
+4 6 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+6 3 4 4 - - -
+4 6 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - élément introuvable ou déjà joué 1 1:4 2:3 3:5 4:3 5:5 6:2 7:1 8:2 9:5 10:4 11:5
+6 - - - 100 2 1:4 2:3 3:5 4:3 5:5 6:2 100:0 7:1 8:2 9:5 10:4 11:5
+2 1 2 2 - - -
+2 1 - - - -
+1 2 2 0 - - -
+2 1 - - - -
+2 0 1 1 - - -
+1 1 - - - -
+1 3 0 -1 - - -
+0 0 - - - -
+1 2 -1 0 - - -
+-1 0 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 3 0 0 - - -
+0 0 - - - -
+-1 - - élément introuvable ou déjà joué 1 1:1
+1 - - - 100 2 1:1 100:0
+5 0 8 -1 - - -
+8 8 - - - -
+3 1 2 2 - - -
+2 4 - placé après « Été indien 477 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+6 3 6 -1 - - -
+6 6 - - - -
+2 2 9 9 - - -
+9 8 - - - -
+5 0 8 -1 - - -
+8 8 - - - -
+5 2 1 -1 - - « Été indien 477 » part dans moins de 20 secondes : plus rien ne peut passer avant lui.
+1 4 - placé après « Été indien 477 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+7 - - - 2 1:3 2:3 3:3 4:0 5:0 6:0 8:0 7:0
+4 - placé après « Été indien 477 », qui part dans moins de 20 secondes - 100 3 1:3 2:3 3:3 4:0 100:0 5:0 6:0 8:0 7:0
+1 3 0 0 - - -
+0 0 - - - -
+1 1 1 1 - - -
+1 0 - - - -
+1 2 1 1 - - -
+1 0 - - - -
+1 0 0 0 - - -
+0 0 - - - -
+1 3 -1 -1 - - -
+-1 0 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 0 1 1 - - -
+1 0 - - - -
+-1 - - élément introuvable ou déjà joué 1 
+0 - - - 100 2 100:0
+3 3 2 -1 - - -
+2 2 - - - -
+3 2 1 0 - - -
+1 1 - - - -
+4 0 0 0 - - -
+0 0 - - - -
+4 2 -1 -1 - - -
+-1 0 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+3 1 5 3 - - -
+5 4 - - - -
+2 2 -1 -1 - - -
+-1 0 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 - - - 2 1:0 2:3 3:1 4:5
+4 - - - 100 3 1:0 2:3 3:1 4:5 100:0
+2 0 1 1 - - -
+1 1 - - - -
+2 3 0 0 - - -
+0 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 2 1 1 - - -
+1 1 - - - -
+1 3 0 0 - - -
+0 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 3 -1 -1 - - -
+-1 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 1 -1 -1 - - -
+-1 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - élément introuvable ou déjà joué 1 1:2
+1 - - - 100 2 1:2 100:0
+8 1 10 -1 - - « Été indien 274 » est calé à heure fixe : c'est son heure qui décide de sa place, il ne se déplace pas.
+10 10 - - - -
+2 3 -1 -1 - - -
+-1 5 - placé après « « Citation » 825 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+10 3 2 -1 - - -
+2 5 - placé après « « Citation » 825 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+11 3 8 8 - - -
+8 8 - - - -
+2 3 8 8 - - -
+8 8 - - - -
+11 0 7 7 - - -
+7 7 - - - -
+-1 - - - 1 1:5 2:5 3:2 4:1 5:0 6:0 7:0 8:0 9:0 10:0
+6 - - - 100 2 1:5 2:5 3:2 4:1 5:0 6:0 100:0 7:0 8:0 9:0 10:0
+6 3 7 -1 - - -
+7 7 - - - -
+9 1 2 -1 - - L'heure fixe « News 12h 252 » part dans moins de 45 secondes : plus rien ne peut se glisser juste avant elle.
+2 3 - placé après l'heure fixe « News 12h 252 », qui part dans moins de 45 secondes - L'heure fixe « News 12h 252 » part dans moins de 45 secondes : plus rien ne peut se glisser juste avant elle.
+9 1 8 8 - - -
+8 9 Écran pub H15 placé après l'écran « Écran pub H15 » : un écran ne se coupe pas - Le voice track tomberait au milieu de l'écran « Écran pub H15 » : un écran ne se coupe pas.
+11 1 5 5 - - -
+5 6 - placé après l'heure fixe « A 534 », qui part dans moins de 45 secondes - L'heure fixe « A 534 » part dans moins de 45 secondes : plus rien ne peut se glisser juste avant elle.
+6 0 7 -1 - - -
+7 7 - - - -
+9 1 9 9 - - -
+9 9 - - - -
+-1 - - L'heure fixe « News 12h 252 » part dans moins de 45 secondes : plus rien ne peut se glisser juste avant elle. 1 1:5 2:2 3:1 4:0 5:0 6:0 7:0 8:0 9:0 10:0
+10 - - - 100 2 1:5 2:2 3:1 4:0 5:0 6:0 7:0 8:0 9:0 10:0 100:0
+2 3 3 3 - - -
+3 5 - placé après « « Citation » 565 », qui est déjà en train de partir à l'antenne - « « Citation » 565 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+3 3 5 5 - - -
+5 5 - - - -
+4 1 5 5 - - -
+5 5 - - - -
+3 1 1 1 - - -
+1 5 - placé après « « Citation » 565 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 1 4 4 - - -
+4 5 - placé après « « Citation » 565 », qui est déjà en train de partir à l'antenne - « « Citation » 565 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+2 2 2 2 - - -
+2 5 - placé après « « Citation » 565 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - - 1 1:5 2:3 3:3 4:1 5:0 6:0
+5 - placé après « « Citation » 565 », qui est déjà en train de partir à l'antenne - 100 2 1:5 2:3 3:3 4:1 5:0 100:0 6:0
+3 3 7 7 - - -
+7 7 - - - -
+1 2 2 2 - - -
+2 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+9 2 5 3 - - -
+5 5 - - - -
+6 0 1 -1 - - -
+1 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 1 4 4 - - -
+4 4 - - - -
+3 0 7 7 - - -
+7 7 - - - -
+-1 - - - 1 1:3 2:5 3:2 4:1 5:0 6:0 7:0 8:0 9:0
+4 - - - 100 2 1:3 2:5 3:2 4:1 100:0 5:0 6:0 7:0 8:0 9:0
+6 1 5 5 - - -
+5 5 - - - -
+4 1 1 3 - - -
+1 5 - placé après « Été indien 370 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+4 2 0 3 - - -
+0 5 - placé après « Été indien 370 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+7 2 8 -1 - - « Été indien 370 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui.
+8 8 - - - -
+8 2 9 -1 - - « Été indien 370 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui.
+9 9 - - - -
+8 3 3 -1 - - -
+3 5 - placé après « Été indien 370 », qui est déjà en train de partir à l'antenne - « Été indien 370 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+-1 - - élément introuvable ou déjà joué 1 1:3 2:3 3:2 4:0 5:0 6:0 7:0 8:0 9:0
+9 - - - 100 2 1:3 2:3 3:2 4:0 5:0 6:0 7:0 8:0 9:0 100:0
+2 3 2 -1 - - « Été indien 746 » part dans moins de 20 secondes : il ne peut plus être sauté.
+2 2 - - - -
+4 2 3 3 - - -
+3 3 - - - -
+4 2 2 2 - - -
+2 2 - - - -
+3 2 1 -1 - - « A 788 » est calé à heure fixe : c'est son heure qui décide de sa place, il ne se déplace pas.
+1 2 - placé après « Été indien 746 », qui part dans moins de 20 secondes - « Été indien 746 » part dans moins de 20 secondes : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+4 0 0 0 - - -
+0 2 - placé après « Été indien 746 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+4 3 3 3 - - -
+3 3 - - - -
+1 - - - 2 1:2 2:0 3:0
+2 - placé après « Été indien 746 », qui part dans moins de 20 secondes - 100 3 1:2 2:0 100:0 3:0
+3 3 4 -1 - - -
+4 5 - placé après « Titre 🎵 long 761 », qui part dans moins de 20 secondes - « Titre 🎵 long 761 » part dans moins de 20 secondes : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+3 1 6 -1 - - « A 57 » est calé à heure fixe : c'est son heure qui décide de sa place, il ne se déplace pas.
+6 6 - - - -
+5 3 7 -1 - - « Titre 🎵 long 761 » part dans moins de 20 secondes : il ne peut plus être sauté.
+7 7 - - - -
+2 2 6 1 - - -
+6 6 - - - -
+3 1 0 -1 - - « A 57 » est calé à heure fixe : c'est son heure qui décide de sa place, il ne se déplace pas.
+0 5 - placé après « Titre 🎵 long 761 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+3 2 6 -1 - - « A 57 » est calé à heure fixe : c'est son heure qui décide de sa place, il ne se déplace pas.
+6 6 - - - -
+-1 - - « Titre 🎵 long 761 » part dans moins de 20 secondes : plus rien ne peut passer avant lui. 1 1:2 2:0 3:0 4:0 5:0 6:0 7:0
+5 - placé après « Titre 🎵 long 761 », qui part dans moins de 20 secondes - 100 2 1:2 2:0 3:0 4:0 5:0 100:0 6:0 7:0
+2 2 6 6 - - -
+6 5 - - - -
+3 1 6 6 - - -
+6 5 - - - -
+4 0 2 -1 - - -
+2 5 - placé après « Titre 🎵 long 995 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 0 -1 -1 - - -
+-1 5 - placé après « Titre 🎵 long 995 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+3 2 1 1 - - -
+1 5 - placé après « Titre 🎵 long 995 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+5 3 5 -1 - - « Titre 🎵 long 995 » est déjà en train de partir à l'antenne : il ne peut plus être sauté.
+5 5 - - - -
+-1 - - « Titre 🎵 long 995 » est déjà en train de partir à l'antenne : il ne peut plus être retiré. 1 1:3 2:4 3:4 4:0 5:0
+5 - placé après « Titre 🎵 long 995 », qui est déjà en train de partir à l'antenne - 100 2 1:3 2:4 3:4 4:0 5:0 100:0
+8 1 6 6 - - -
+6 6 - - - -
+4 2 -1 -1 - - « Été indien 808 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui.
+-1 5 - placé après « Été indien 808 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+3 0 2 -1 - - -
+2 5 - placé après « Été indien 808 », qui est déjà en train de partir à l'antenne - « Été indien 808 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+6 2 2 -1 - - « Été indien 808 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui.
+2 5 - placé après « Été indien 808 », qui est déjà en train de partir à l'antenne - « Été indien 808 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+7 2 2 -1 - - « Été indien 808 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui.
+2 5 - placé après « Été indien 808 », qui est déjà en train de partir à l'antenne - « Été indien 808 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+3 1 2 2 - - -
+2 5 - placé après « Été indien 808 », qui est déjà en train de partir à l'antenne - « Été indien 808 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+-1 - - élément introuvable ou déjà joué 1 1:2 2:0 3:0 4:0 5:0 6:0 7:0 8:0
+5 - placé après « Été indien 808 », qui est déjà en train de partir à l'antenne - 100 2 1:2 2:0 3:0 4:0 5:0 100:0 6:0 7:0 8:0
+3 1 2 2 - - -
+2 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+7 3 2 -1 - - -
+2 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 1 5 5 - - -
+5 5 - - - -
+7 0 8 -1 - - -
+8 7 - - - -
+1 3 8 8 - - -
+8 7 - - - -
+3 2 4 4 - - -
+4 5 Écran pub H45 placé après l'écran « Écran pub H45 » : un écran ne se coupe pas - Le voice track tomberait au milieu de l'écran « Écran pub H45 » : un écran ne se coupe pas.
+-1 - - « Titre 🎵 long 358 » est calé à heure fixe : c'est son heure qui décide de sa place, il ne se déplace pas. 1 1:4 2:5 3:2 4:1 5:0 6:0 7:0
+7 - - - 100 2 1:4 2:5 3:2 4:1 5:0 6:0 7:0 100:0
+8 0 7 -1 - - -
+7 7 - - - -
+9 3 3 -1 - - -
+3 3 - - - -
+7 0 2 -1 - - -
+2 2 - - - -
+7 3 8 -1 - - -
+8 8 - - - -
+10 1 6 6 - - -
+6 6 - - - -
+6 1 4 4 - - -
+4 4 - - - -
+-1 - - - 1 1:2 2:0 3:0 4:0 5:0 6:0 7:0 8:0 9:0
+1 - - - 100 2 1:2 100:0 2:0 3:0 4:0 5:0 6:0 7:0 8:0 9:0
+4 1 1 1 - - -
+1 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 0 -1 -1 - - -
+-1 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 3 1 1 - - -
+1 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 0 0 0 - - -
+0 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+3 3 1 1 - - -
+1 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 2 3 3 - - -
+3 3 - - - -
+-1 - - élément introuvable ou déjà joué 1 1:5 2:3 3:2
+3 - - - 100 2 1:5 2:3 3:2 100:0
+2 0 -1 -1 - - -
+-1 2 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 3 3 3 - - -
+3 2 - - - -
+2 3 -1 -1 - - -
+-1 2 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+3 0 0 0 - - -
+0 2 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+3 1 -1 -1 - - -
+-1 2 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 2 -1 -1 - - -
+-1 2 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - élément introuvable ou déjà joué 1 1:5 2:2
+2 - - - 100 2 1:5 2:2 100:0
+12 2 4 4 - - -
+4 4 - - - -
+6 1 5 5 - - -
+5 5 - - - -
+6 3 3 -1 - - -
+3 4 - placé après « Été indien 537 », qui part dans moins de 20 secondes - « Été indien 537 » part dans moins de 20 secondes : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+12 2 1 1 - - -
+1 4 - placé après « Été indien 537 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+10 1 8 8 - - -
+8 8 - - - -
+11 1 0 -1 - - « Été indien 537 » part dans moins de 20 secondes : plus rien ne peut passer avant lui.
+0 4 - placé après « Été indien 537 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - - 1 1:5 2:3 3:2 4:1 5:0 6:0 7:0 8:0 9:0 10:0 11:0
+4 - placé après « Été indien 537 », qui part dans moins de 20 secondes - 100 2 1:5 2:3 3:2 4:1 100:0 5:0 6:0 7:0 8:0 9:0 10:0 11:0
+2 3 7 7 - - -
+7 7 - - - -
+11 1 7 7 - - -
+7 7 - - - -
+4 1 11 9 - - -
+11 10 - - - -
+4 2 2 3 - - -
+2 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+7 0 7 -1 - - -
+7 7 - - - -
+11 3 6 6 - - -
+6 6 - - - -
+-1 - - élément introuvable ou déjà joué 1 1:3 2:5 3:2 4:0 5:0 6:0 7:0 8:0 9:0 10:0
+3 - - - 100 2 1:3 2:5 3:2 100:0 4:0 5:0 6:0 7:0 8:0 9:0 10:0
+2 0 4 -1 - - -
+4 5 Écran pub H15 placé après l'écran « Écran pub H15 » : un écran ne se coupe pas - Le voice track tomberait au milieu de l'écran « Écran pub H15 » : un écran ne se coupe pas.
+1 2 0 0 - - -
+0 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 0 6 6 - - -
+6 5 - - - -
+6 0 4 4 - - -
+4 5 Écran pub H15 placé après l'écran « Écran pub H15 » : un écran ne se coupe pas - Le voice track tomberait au milieu de l'écran « Écran pub H15 » : un écran ne se coupe pas.
+2 0 0 -1 - - -
+0 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 1 4 4 - - -
+4 5 Écran pub H15 placé après l'écran « Écran pub H15 » : un écran ne se coupe pas - Le voice track tomberait au milieu de l'écran « Écran pub H15 » : un écran ne se coupe pas.
+-1 - - élément introuvable ou déjà joué 1 1:2 2:1 3:0 4:0 5:0
+1 - - - 100 2 1:2 100:0 2:1 3:0 4:0 5:0
+2 3 1 1 - - -
+1 2 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 1 0 0 - - -
+0 2 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+3 3 3 3 - - -
+3 2 - - - -
+1 1 -1 -1 - - -
+-1 2 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 3 1 1 - - -
+1 2 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 3 1 1 - - -
+1 2 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - élément introuvable ou déjà joué 1 1:3 2:3
+2 - - - 100 2 1:3 2:3 100:0
+1 2 0 0 - - -
+0 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 0 -1 -1 - - -
+-1 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 3 1 1 - - -
+1 1 - - - -
+2 3 -1 -1 - - -
+-1 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 2 1 1 - - -
+1 1 - - - -
+2 1 -1 -1 - - -
+-1 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - élément introuvable ou déjà joué 1 1:2
+1 - - - 100 2 1:2 100:0
+8 2 6 -1 - - « Titre 🎵 long 716 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui.
+6 6 - - - -
+8 0 1 -1 - - -
+1 5 - placé après « Titre 🎵 long 716 », qui est déjà en train de partir à l'antenne - « Titre 🎵 long 716 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+9 3 8 8 - - -
+8 8 - - - -
+5 0 9 -1 - - « Titre 🎵 long 716 » est déjà en train de partir à l'antenne : il ne peut plus être retiré.
+9 8 - - - -
+9 2 0 0 - - -
+0 5 - placé après « Titre 🎵 long 716 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+5 0 1 -1 - - « Titre 🎵 long 716 » est déjà en train de partir à l'antenne : il ne peut plus être retiré.
+1 5 - placé après « Titre 🎵 long 716 », qui est déjà en train de partir à l'antenne - « Titre 🎵 long 716 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+-1 - - - 1 1:2 2:0 3:0 4:0 5:0 6:0 7:0 8:0
+6 - - - 100 2 1:2 2:0 3:0 4:0 5:0 6:0 100:0 7:0 8:0
+4 3 1 1 - - -
+1 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 0 2 2 - - -
+2 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 3 4 4 - - -
+4 3 - - - -
+3 0 0 0 - - -
+0 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 2 1 1 - - -
+1 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 2 0 0 - - -
+0 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - élément introuvable ou déjà joué 1 1:5 2:3 3:2
+3 - - - 100 2 1:5 2:3 3:2 100:0
+3 0 0 -1 - - -
+0 0 - - - -
+1 3 4 -1 - - -
+4 3 - - - -
+3 2 3 0 - - -
+3 3 - - - -
+3 1 2 2 - - -
+2 2 - - - -
+1 3 3 -1 - - -
+3 3 - - - -
+3 0 0 -1 - - -
+0 0 - - - -
+-1 - - - 1 1:0 2:0 3:0
+3 - - - 100 2 1:0 2:0 3:0 100:0
+2 3 8 8 - - -
+8 7 - - - -
+3 0 3 -1 - - -
+3 3 - - - -
+4 0 7 -1 - - -
+7 7 - - - -
+8 2 0 0 - - -
+0 2 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+8 2 8 8 - - -
+8 7 - - - -
+1 0 7 7 - - -
+7 7 - - - -
+2 - - - 2 1:4 2:5 4:0 3:0 5:0 6:0 7:0
+3 - placé après « News 12h 139 », qui part dans moins de 20 secondes - 100 3 1:4 2:5 4:0 100:0 3:0 5:0 6:0 7:0
+2 1 3 3 - - -
+3 3 - - - -
+3 0 2 -1 - - -
+2 2 - - - -
+3 3 0 -1 - - -
+0 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 0 5 5 - - -
+5 4 - - - -
+3 2 5 1 - - -
+5 4 - - - -
+5 3 4 4 - - -
+4 4 - - - -
+-1 - - élément introuvable ou déjà joué 1 1:2 2:0 3:0 4:0
+1 - - - 100 2 1:2 100:0 2:0 3:0 4:0
+2 3 1 1 - - -
+1 4 - placé après « Titre 🎵 long 56 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+7 0 0 -1 - - -
+0 4 - placé après « Titre 🎵 long 56 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+4 0 2 -1 - - « Titre 🎵 long 56 » part dans moins de 20 secondes : il ne peut plus être retiré.
+2 4 - placé après « Titre 🎵 long 56 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+9 0 5 5 - - -
+5 5 - - - -
+3 0 3 3 - - -
+3 4 - placé après « Titre 🎵 long 56 », qui part dans moins de 20 secondes - « Titre 🎵 long 56 » part dans moins de 20 secondes : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+2 1 8 8 - - -
+8 8 - - - -
+-1 - - élément introuvable ou déjà joué 1 1:4 2:3 3:3 4:0 5:0 6:0 7:0 8:0
+8 - - - 100 2 1:4 2:3 3:3 4:0 5:0 6:0 7:0 8:0 100:0
+3 0 9 -1 - - -
+9 9 - - - -
+8 0 4 -1 - - -
+4 5 - placé après « Été indien 429 », qui est déjà en train de partir à l'antenne - « Été indien 429 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+2 2 1 1 - - -
+1 5 - placé après « Été indien 429 », qui est déjà en train de partir à l'antenne - « Été indien 429 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+5 2 6 -1 - - « Été indien 429 » est déjà en train de partir à l'antenne : il ne peut plus être déplacé.
+6 6 - - - -
+4 0 5 -1 - - -
+5 5 - - - -
+7 2 -1 -1 - - « News 12h 703 » est calé à heure fixe : c'est son heure qui décide de sa place, il ne se déplace pas.
+-1 5 - placé après « Été indien 429 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - élément introuvable ou déjà joué 1 1:3 2:1 3:0 4:0 5:0 6:0 7:0 8:0 9:0
+5 - placé après « Été indien 429 », qui est déjà en train de partir à l'antenne - 100 2 1:3 2:1 3:0 4:0 5:0 100:0 6:0 7:0 8:0 9:0
+5 0 0 -1 - - -
+0 4 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 3 4 4 - - -
+4 4 - - - -
+11 1 4 4 - - -
+4 4 - - - -
+3 1 7 7 - - -
+7 7 - - - -
+10 2 10 4 - - -
+10 10 - - - -
+5 3 7 -1 - - -
+7 7 - - - -
+-1 - - élément introuvable ou déjà joué 1 1:5 2:5 3:3 4:2 5:1 6:0 7:0 8:0 9:0 10:0
+4 - - - 100 2 1:5 2:5 3:3 4:2 100:0 5:1 6:0 7:0 8:0 9:0 10:0
+3 1 2 2 - - -
+2 2 - - - -
+1 2 3 3 - - -
+3 2 - - - -
+1 2 -1 -1 - - -
+-1 2 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 1 -1 -1 - - -
+-1 2 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 0 0 0 - - -
+0 2 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 2 3 3 - - -
+3 2 - - - -
+-1 - - élément introuvable ou déjà joué 1 1:4 2:2
+2 - - - 100 2 1:4 2:2 100:0
+8 3 8 8 - - -
+8 8 - - - -
+2 2 5 5 - - -
+5 5 - - - -
+8 0 7 7 - - -
+7 7 - - - -
+1 0 2 2 - - -
+2 5 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 0 0 0 - - -
+0 5 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+8 1 9 9 - - -
+9 9 - - - -
+-1 - - élément introuvable ou déjà joué 1 1:4 2:2 3:5 4:2 5:5 6:0 7:0 8:3 9:4
+5 - - - 100 2 1:4 2:2 3:5 4:2 5:5 100:0 6:0 7:0 8:3 9:4
+2 1 -1 -1 - - -
+-1 9 Écran pub H45 placé après l'écran « Écran pub H45 » : un écran ne se coupe pas - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 0 7 7 - - -
+7 9 Écran pub H45 placé après l'écran « Écran pub H45 » : un écran ne se coupe pas - Le voice track tomberait au milieu de l'écran « Écran pub H45 » : un écran ne se coupe pas.
+8 0 2 -1 - - -
+2 9 Écran pub H45 placé après l'écran « Écran pub H45 » : un écran ne se coupe pas - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+3 2 1 1 - - -
+1 9 Écran pub H45 placé après l'écran « Écran pub H45 » : un écran ne se coupe pas - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+6 1 11 -1 - - « News 12h 450 » part dans moins de 20 secondes : il ne peut plus être déplacé.
+11 10 - - - -
+6 0 11 -1 - - « News 12h 450 » part dans moins de 20 secondes : il ne peut plus être retiré.
+11 10 - - - -
+-1 - - élément introuvable ou déjà joué 1 1:3 2:5 3:3 4:2 5:0 6:0 7:0 8:0 9:0 10:0
+9 - - - 100 2 1:3 2:5 3:3 4:2 5:0 6:0 7:0 8:0 9:0 100:0 10:0
+5 3 7 -1 - - « Titre 🎵 long 974 » est déjà en train de partir à l'antenne : il ne peut plus être sauté.
+7 6 - - - -
+7 0 6 6 - - -
+6 6 - - - -
+5 0 0 -1 - - « Titre 🎵 long 974 » est déjà en train de partir à l'antenne : il ne peut plus être retiré.
+0 5 - placé après « Titre 🎵 long 974 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+4 2 3 -1 - - « Titre 🎵 long 974 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui.
+3 5 - placé après « Titre 🎵 long 974 », qui est déjà en train de partir à l'antenne - « Titre 🎵 long 974 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+1 0 4 4 - - -
+4 5 - placé après « Titre 🎵 long 974 », qui est déjà en train de partir à l'antenne - « Titre 🎵 long 974 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+2 2 7 7 - - -
+7 6 - - - -
+-1 - - « Titre 🎵 long 974 » est déjà en train de partir à l'antenne : il ne peut plus être retiré. 1 1:3 2:4 3:1 4:0 5:0 6:0
+5 - placé après « Titre 🎵 long 974 », qui est déjà en train de partir à l'antenne - 100 2 1:3 2:4 3:1 4:0 5:0 100:0 6:0
+4 0 1 -1 - - -
+1 1 - - - -
+1 3 2 2 - - -
+2 2 - - - -
+2 3 6 -1 - - -
+6 5 - - - -
+4 3 2 -1 - - -
+2 2 - - - -
+3 2 0 1 - - -
+0 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+3 1 5 4 - - -
+5 5 - - - -
+-1 - - - 1 1:3 2:0 3:0 4:0 5:0
+5 - - - 100 2 1:3 2:0 3:0 4:0 5:0 100:0
+6 3 -1 -1 - - -
+-1 5 - placé après « « Citation » 664 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 0 2 2 - - -
+2 5 - placé après « « Citation » 664 », qui est déjà en train de partir à l'antenne - « « Citation » 664 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+5 1 0 -1 - - « « Citation » 664 » est déjà en train de partir à l'antenne : il ne peut plus être déplacé.
+0 5 - placé après « « Citation » 664 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 3 5 5 - - -
+5 5 - - - -
+9 2 -1 -1 - - -
+-1 5 - placé après « « Citation » 664 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+3 0 9 -1 - - -
+9 8 - - - -
+-1 - - - 1 1:4 2:2 3:0 4:0 5:0 6:0 7:0 8:0
+8 - - - 100 2 1:4 2:2 3:0 4:0 5:0 6:0 7:0 8:0 100:0
+4 2 0 0 - - -
+0 2 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 2 4 4 - - -
+4 3 - - - -
+1 0 4 4 - - -
+4 3 - - - -
+1 1 0 0 - - -
+0 2 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 1 3 3 - - -
+3 3 - - - -
+4 1 4 4 - - -
+4 3 - - - -
+-1 - - élément introuvable ou déjà joué 1 1:3 2:2 3:1
+2 - - - 100 2 1:3 2:2 100:0 3:1
+4 1 7 7 - - -
+7 7 - - - -
+6 3 -1 -1 - - -
+-1 5 - placé après « « Citation » 146 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 0 6 6 - - -
+6 6 - - - -
+1 2 3 3 - - -
+3 5 - placé après « « Citation » 146 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+6 1 5 5 - - -
+5 5 - - - -
+6 3 8 -1 - - -
+8 7 - - - -
+-1 - - élément introuvable ou déjà joué 1 1:5 2:3 3:3 4:2 5:0 6:0 7:0
+5 - - - 100 2 1:5 2:3 3:3 4:2 5:0 100:0 6:0 7:0
+2 1 5 5 - - -
+5 5 - - - -
+1 2 0 0 - - -
+0 4 - placé après « Été indien 67 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+5 0 7 7 - - -
+7 6 - - - -
+2 2 6 6 - - -
+6 6 - - - -
+7 3 3 3 - - -
+3 4 - placé après « Été indien 67 », qui part dans moins de 20 secondes - « Été indien 67 » part dans moins de 20 secondes : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+6 2 5 5 - - -
+5 5 - - - -
+-1 - - élément introuvable ou déjà joué 1 1:3 2:5 3:2 4:1 5:3 6:5
+6 - - - 100 2 1:3 2:5 3:2 4:1 5:3 6:5 100:0
+1 1 -1 -1 - - -
+-1 4 - placé après « Titre 🎵 long 929 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 2 3 3 - - -
+3 4 - placé après « Titre 🎵 long 929 », qui part dans moins de 20 secondes - « Titre 🎵 long 929 » part dans moins de 20 secondes : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+3 2 -1 -1 - - -
+-1 4 - placé après « Titre 🎵 long 929 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 1 2 2 - - -
+2 4 - placé après « Titre 🎵 long 929 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+3 2 0 0 - - -
+0 4 - placé après « Titre 🎵 long 929 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+3 3 1 1 - - -
+1 4 - placé après « Titre 🎵 long 929 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - élément introuvable ou déjà joué 1 1:5 2:3 3:2 4:0
+4 - - - 100 2 1:5 2:3 3:2 4:0 100:0
+1 0 4 4 - - -
+4 3 - - - -
+1 3 4 4 - - -
+4 3 - - - -
+2 2 -1 1 - - -
+-1 2 - placé après « Titre 🎵 long 762 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+3 3 2 -1 - - -
+2 2 - - - -
+2 0 1 -1 - - « Titre 🎵 long 762 » part dans moins de 20 secondes : il ne peut plus être retiré.
+1 2 - placé après « Titre 🎵 long 762 », qui part dans moins de 20 secondes - « Titre 🎵 long 762 » part dans moins de 20 secondes : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+2 0 3 -1 - - « Titre 🎵 long 762 » part dans moins de 20 secondes : il ne peut plus être retiré.
+3 3 - - - -
+-1 - - « Titre 🎵 long 762 » part dans moins de 20 secondes : il ne peut plus être retiré. 1 1:3 2:1 3:0
+2 - placé après « Titre 🎵 long 762 », qui part dans moins de 20 secondes - 100 2 1:3 2:1 100:0 3:0
+7 1 1 -1 - - « « Citation » 431 » part dans moins de 20 secondes : plus rien ne peut passer avant lui.
+1 2 - placé après « « Citation » 431 », qui part dans moins de 20 secondes - « « Citation » 431 » part dans moins de 20 secondes : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+7 1 8 6 - - -
+8 7 - - - -
+2 0 7 -1 - - « « Citation » 431 » part dans moins de 20 secondes : il ne peut plus être retiré.
+7 7 - - - -
+7 3 7 -1 - - -
+7 7 - - - -
+5 3 7 -1 - - -
+7 7 - - - -
+2 0 -1 -1 - - « « Citation » 431 » part dans moins de 20 secondes : il ne peut plus être retiré.
+-1 2 - placé après « « Citation » 431 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - élément introuvable ou déjà joué 1 1:2 2:1 3:0 4:0 5:0 6:0 7:0
+6 - - - 100 2 1:2 2:1 3:0 4:0 5:0 6:0 100:0 7:0
+5 1 4 4 - - -
+4 4 - - - -
+2 0 2 2 - - -
+2 2 - - - -
+1 3 2 2 - - -
+2 2 - - - -
+3 2 3 2 - - -
+3 3 - - - -
+3 0 0 -1 - - -
+0 2 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+5 3 2 2 - - -
+2 2 - - - -
+-1 - - - 2 1:3 2:2 4:0
+2 - - - 100 3 1:3 2:2 100:0 4:0
+1 1 -1 -1 - - -
+-1 0 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 2 0 0 - - -
+0 0 - - - -
+1 0 1 1 - - -
+1 0 - - - -
+1 3 1 1 - - -
+1 0 - - - -
+1 3 0 0 - - -
+0 0 - - - -
+1 0 -1 -1 - - -
+-1 0 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - élément introuvable ou déjà joué 1 
+0 - - - 100 2 100:0
+4 0 1 -1 - - -
+1 1 - - - -
+4 3 6 -1 - - -
+6 5 - - - -
+6 0 4 4 - - -
+4 4 - - - -
+6 0 1 1 - - -
+1 1 - - - -
+2 3 -1 -1 - - -
+-1 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+3 1 1 1 - - -
+1 1 - - - -
+-1 - - - 2 1:3 2:1 4:0 5:0
+1 - - - 100 3 1:3 100:0 2:1 4:0 5:0
+1 2 -1 -1 - - -
+-1 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 0 4 4 - - -
+4 3 - - - -
+1 0 0 0 - - -
+0 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 2 -1 -1 - - -
+-1 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+3 3 1 1 - - -
+1 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 1 -1 -1 - - -
+-1 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - élément introuvable ou déjà joué 1 1:3 2:5 3:2
+3 - - - 100 2 1:3 2:5 3:2 100:0
+1 3 2 2 - - -
+2 2 - - - -
+2 1 3 3 - - -
+3 3 - - - -
+10 0 -1 -1 - - -
+-1 2 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+3 1 4 4 - - -
+4 4 - - - -
+9 1 4 4 - - -
+4 4 - - - -
+10 1 7 7 - - -
+7 7 - - - -
+2 - - - 2 1:3 2:2 9:0 3:1 4:0 5:0 6:0 7:0 8:0 10:0
+2 - - - 100 3 1:3 2:2 100:0 9:0 3:1 4:0 5:0 6:0 7:0 8:0 10:0
+2 0 4 4 - - -
+4 3 - - - -
+1 3 3 3 - - -
+3 3 - - - -
+4 0 -1 -1 - - -
+-1 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+4 0 2 2 - - -
+2 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 0 4 4 - - -
+4 3 - - - -
+4 3 4 4 - - -
+4 3 - - - -
+-1 - - élément introuvable ou déjà joué 1 1:3 2:3 3:2
+3 - - - 100 2 1:3 2:3 3:2 100:0
+4 0 4 4 - - -
+4 4 - - - -
+2 2 1 1 - - -
+1 4 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+4 2 4 4 - - -
+4 4 - - - -
+4 1 0 0 - - -
+0 4 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 0 6 6 - - -
+6 6 - - - -
+6 3 6 -1 - - -
+6 6 - - - -
+-1 - - élément introuvable ou déjà joué 1 1:4 2:5 3:3 4:2 5:1 6:0
+4 - - - 100 2 1:4 2:5 3:3 4:2 100:0 5:1 6:0
+1 0 5 5 - - -
+5 4 - - - -
+4 2 3 -1 - - « « Citation » 888 » est calé à heure fixe : c'est son heure qui décide de sa place, il ne se déplace pas.
+3 3 - - - -
+1 2 -1 -1 - - -
+-1 2 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 3 3 3 - - -
+3 3 - - - -
+3 3 1 -1 - - -
+1 2 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 0 4 4 - - -
+4 4 - - - -
+-1 - - « « Citation » 888 » est calé à heure fixe : c'est son heure qui décide de sa place, il ne se déplace pas. 1 1:3 2:2 3:1 4:0
+2 - - - 100 2 1:3 2:2 100:0 3:1 4:0
+2 1 1 1 - - -
+1 1 - - - -
+2 2 -1 1 - - -
+-1 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 3 3 3 - - -
+3 2 - - - -
+1 3 -1 -1 - - -
+-1 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 2 -1 -1 - - -
+-1 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 2 0 0 - - -
+0 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - élément introuvable ou déjà joué 1 1:3 2:1
+2 - - - 100 2 1:3 2:1 100:0
+5 1 1 1 - - -
+1 4 - placé après « Titre 🎵 long 834 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+4 2 0 3 - - -
+0 4 - placé après « Titre 🎵 long 834 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+5 1 3 3 - - -
+3 4 - placé après « Titre 🎵 long 834 », qui part dans moins de 20 secondes - « Titre 🎵 long 834 » part dans moins de 20 secondes : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+4 1 -1 3 - - -
+-1 4 - placé après « Titre 🎵 long 834 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+3 2 4 4 - - -
+4 4 - - - -
+2 0 -1 -1 - - -
+-1 4 - placé après « Titre 🎵 long 834 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - « Titre 🎵 long 834 » part dans moins de 20 secondes : il ne peut plus être sauté. 1 1:3 2:2 3:5 4:0
+4 - - - 100 2 1:3 2:2 3:5 4:0 100:0
+1 2 -1 -1 - - -
+-1 2 - placé après « News 12h 637 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+3 3 3 3 - - -
+3 2 - - - -
+1 3 2 2 - - -
+2 2 - - - -
+3 3 0 0 - - -
+0 2 - placé après « News 12h 637 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 1 3 1 - - -
+3 2 - - - -
+1 3 1 1 - - -
+1 2 - placé après « News 12h 637 », qui part dans moins de 20 secondes - « News 12h 637 » part dans moins de 20 secondes : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+-1 - - « News 12h 637 » part dans moins de 20 secondes : il ne peut plus être sauté. 1 1:3 2:0
+2 - placé après « News 12h 637 », qui part dans moins de 20 secondes - 100 2 1:3 2:0 100:0
+4 2 3 3 - - -
+3 3 - - - -
+2 0 2 -1 - - « Été indien 454 » part dans moins de 20 secondes : il ne peut plus être retiré.
+2 2 - - - -
+2 1 4 -1 - - « Été indien 454 » part dans moins de 20 secondes : il ne peut plus être déplacé.
+4 3 - - - -
+1 1 3 3 - - -
+3 3 - - - -
+2 3 1 -1 - - « Été indien 454 » part dans moins de 20 secondes : il ne peut plus être sauté.
+1 2 - placé après « Été indien 454 », qui part dans moins de 20 secondes - « Été indien 454 » part dans moins de 20 secondes : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+3 2 0 0 - - -
+0 2 - placé après « Été indien 454 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - élément introuvable ou déjà joué 1 1:2 2:0 3:4
+3 - - - 100 2 1:2 2:0 3:4 100:0
+9 2 6 6 - - -
+6 6 - - - -
+7 0 4 -1 - - -
+4 5 - placé après « Titre 🎵 long 588 », qui est déjà en train de partir à l'antenne - « Titre 🎵 long 588 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+1 0 3 3 - - -
+3 5 - placé après « Titre 🎵 long 588 », qui est déjà en train de partir à l'antenne - « News 12h 35 » part dans moins de 20 secondes : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+6 2 7 -1 - - « Été indien 135 » est calé à heure fixe : c'est son heure qui décide de sa place, il ne se déplace pas.
+7 7 - - - -
+3 2 3 3 - - -
+3 5 - placé après « Titre 🎵 long 588 », qui est déjà en train de partir à l'antenne - « News 12h 35 » part dans moins de 20 secondes : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+3 3 4 4 - - -
+4 5 - placé après « Titre 🎵 long 588 », qui est déjà en train de partir à l'antenne - « Titre 🎵 long 588 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+-1 - - élément introuvable ou déjà joué 1 1:4 2:5 3:2 4:1 5:0 6:0 7:0 8:0
+5 - placé après « Titre 🎵 long 588 », qui est déjà en train de partir à l'antenne - 100 2 1:4 2:5 3:2 4:1 5:0 100:0 6:0 7:0 8:0
+1 0 7 7 - - -
+7 7 - - - -
+3 2 6 -1 - - « « Citation » 189 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui.
+6 6 - - - -
+4 2 1 -1 - - « « Citation » 189 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui.
+1 5 - placé après « « Citation » 189 », qui est déjà en train de partir à l'antenne - « « Citation » 189 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+6 3 9 -1 - - -
+9 8 - - - -
+7 0 2 -1 - - -
+2 5 - placé après « « Citation » 189 », qui est déjà en train de partir à l'antenne - « « Citation » 189 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+6 2 8 -1 - - « « Citation » 189 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui.
+8 8 - - - -
+-1 - - « Titre 🎵 long 33 » est calé à heure fixe : c'est son heure qui décide de sa place, il ne se déplace pas. 1 1:2 2:0 3:0 4:0 5:0 6:0 7:0 8:0
+5 - placé après « « Citation » 189 », qui est déjà en train de partir à l'antenne - 100 2 1:2 2:0 3:0 4:0 5:0 100:0 6:0 7:0 8:0
+3 1 -1 -1 - - -
+-1 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+4 1 1 1 - - -
+1 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+4 1 1 1 - - -
+1 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 3 4 4 - - -
+4 3 - - - -
+4 2 3 3 - - -
+3 3 - - - -
+3 3 0 0 - - -
+0 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - élément introuvable ou déjà joué 1 1:3 2:5 3:4
+3 - - - 100 2 1:3 2:5 3:4 100:0
+2 3 -1 -1 - - -
+-1 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+4 2 3 3 - - -
+3 3 - - - -
+3 0 3 3 - - -
+3 3 - - - -
+3 2 4 4 - - -
+4 3 - - - -
+3 0 0 0 - - -
+0 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+3 0 2 2 - - -
+2 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - élément introuvable ou déjà joué 1 1:4 2:3 3:4
+3 - - - 100 2 1:4 2:3 3:4 100:0
+6 3 5 5 - - -
+5 5 - - - -
+4 1 3 3 - - -
+3 3 - - - -
+2 3 -1 -1 - - -
+-1 2 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 3 3 3 - - -
+3 3 - - - -
+3 1 3 3 - - -
+3 3 - - - -
+2 2 0 0 - - -
+0 2 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - élément introuvable ou déjà joué 1 1:3 2:2 3:0 4:0 5:0
+5 - - - 100 2 1:3 2:2 3:0 4:0 5:0 100:0
+5 2 2 -1 - - « A 860 » est déjà en train de partir à l'antenne : il ne peut plus être déplacé.
+2 5 - placé après « A 860 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+3 2 1 1 - - -
+1 5 - placé après « A 860 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+4 0 6 -1 - - « Été indien 776 » part dans moins de 20 secondes : il ne peut plus être retiré.
+6 5 - - - -
+4 3 4 -1 - - « Été indien 776 » part dans moins de 20 secondes : il ne peut plus être sauté.
+4 5 - placé après « A 860 », qui est déjà en train de partir à l'antenne - « A 860 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+2 3 4 4 - - -
+4 5 - placé après « A 860 », qui est déjà en train de partir à l'antenne - « A 860 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+3 1 3 3 - - -
+3 5 - placé après « A 860 », qui est déjà en train de partir à l'antenne - « Été indien 776 » part dans moins de 20 secondes : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+-1 - - élément introuvable ou déjà joué 1 1:3 2:5 3:2 4:1 5:0
+5 - placé après « A 860 », qui est déjà en train de partir à l'antenne - 100 2 1:3 2:5 3:2 4:1 5:0 100:0
+4 2 1 -1 - - « Titre 🎵 long 235 » est calé à heure souple : c'est son heure qui décide de sa place, il ne se déplace pas.
+1 1 - - - -
+9 0 5 5 - - -
+5 5 - - - -
+3 2 3 0 - - -
+3 3 - - - -
+6 1 2 -1 - - « « Citation » 122 » est calé à heure souple : c'est son heure qui décide de sa place, il ne se déplace pas.
+2 2 - - - -
+7 1 1 1 - - -
+1 1 - - - -
+6 1 0 -1 - - « « Citation » 122 » est calé à heure souple : c'est son heure qui décide de sa place, il ne se déplace pas.
+0 0 - - - -
+-1 - - - 1 1:1 2:0 3:0 4:0 5:0 6:0 7:0 8:0
+8 - - - 100 2 1:1 2:0 3:0 4:0 5:0 6:0 7:0 8:0 100:0
+7 1 9 9 - - -
+9 10 - placé après « News 12h 203 », qui est déjà en train de partir à l'antenne - « News 12h 203 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+2 2 6 6 - - -
+6 10 - placé après « News 12h 203 », qui est déjà en train de partir à l'antenne - « News 12h 203 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+8 2 1 -1 - - « Titre 🎵 long 111 » est calé à heure fixe : c'est son heure qui décide de sa place, il ne se déplace pas.
+1 10 - placé après « News 12h 203 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+4 0 4 -1 - - -
+4 10 - placé après « News 12h 203 », qui est déjà en train de partir à l'antenne - « Été indien 157 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+8 0 5 -1 - - -
+5 10 - placé après « News 12h 203 », qui est déjà en train de partir à l'antenne - « News 12h 203 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+3 3 8 8 - - -
+8 10 - placé après « News 12h 203 », qui est déjà en train de partir à l'antenne - « News 12h 203 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+-1 - - « News 12h 195 » est calé à heure fixe : c'est son heure qui décide de sa place, il ne se déplace pas. 1 1:5 2:3 3:2 4:1 5:0 6:0 7:0 8:0 9:0 10:0
+10 - placé après « News 12h 203 », qui est déjà en train de partir à l'antenne - 100 2 1:5 2:3 3:2 4:1 5:0 6:0 7:0 8:0 9:0 10:0 100:0
+6 2 0 0 - - -
+0 5 - placé après « « Citation » 343 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+5 1 2 4 - - -
+2 5 - placé après « « Citation » 343 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+5 0 0 -1 - - « « Citation » 343 » est déjà en train de partir à l'antenne : il ne peut plus être retiré.
+0 5 - placé après « « Citation » 343 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+4 2 1 1 - - -
+1 5 - placé après « « Citation » 343 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 0 5 5 - - -
+5 5 - - - -
+5 0 1 -1 - - « « Citation » 343 » est déjà en train de partir à l'antenne : il ne peut plus être retiré.
+1 5 - placé après « « Citation » 343 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+4 - - - 2 1:4 2:5 3:3 4:4 5:1
+5 - placé après « « Citation » 343 », qui est déjà en train de partir à l'antenne - 100 3 1:4 2:5 3:3 4:4 5:1 100:0
+3 1 4 4 - - -
+4 5 - placé après « Titre 🎵 long 741 », qui est déjà en train de partir à l'antenne - « Titre 🎵 long 741 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+5 2 3 4 - - -
+3 5 - placé après « Titre 🎵 long 741 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+3 2 8 8 - - -
+8 8 - - - -
+6 1 5 5 - - -
+5 5 - - - -
+8 2 4 -1 - - « Titre 🎵 long 741 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui.
+4 5 - placé après « Titre 🎵 long 741 », qui est déjà en train de partir à l'antenne - « Titre 🎵 long 741 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+4 2 8 8 - - -
+8 8 - - - -
+-1 - - « Titre 🎵 long 741 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui. 1 1:4 2:3 3:5 4:2 5:1 6:0 7:0 8:0
+5 - placé après « Titre 🎵 long 741 », qui est déjà en train de partir à l'antenne - 100 2 1:4 2:3 3:5 4:2 5:1 100:0 6:0 7:0 8:0
+9 2 11 5 Écran pub H15 - -
+11 11 - - - -
+6 0 6 -1 - - -
+6 6 - - - -
+12 1 3 3 - - -
+3 5 Écran pub H15 placé après l'écran « Écran pub H15 » : un écran ne se coupe pas - « Titre 🎵 long 691 » part dans moins de 20 secondes : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+5 2 12 -1 - - « « Citation » 367 » est calé à heure fixe : c'est son heure qui décide de sa place, il ne se déplace pas.
+12 11 - - - -
+2 1 7 7 - - -
+7 7 - - - -
+6 2 0 -1 - - « « Citation » 650 » est calé à heure fixe : c'est son heure qui décide de sa place, il ne se déplace pas.
+0 5 Écran pub H15 placé après l'écran « Écran pub H15 » : un écran ne se coupe pas - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+10 - - - 2 1:3 2:5 3:2 4:1 5:0 6:0 7:0 9:0 10:0 11:0 8:0
+5 Écran pub H15 placé après l'écran « Écran pub H15 » : un écran ne se coupe pas - 100 3 1:3 2:5 3:2 4:1 5:0 100:0 6:0 7:0 9:0 10:0 11:0 8:0
+1 1 4 4 - - -
+4 4 - - - -
+3 2 2 2 - - -
+2 4 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 0 0 0 - - -
+0 4 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+5 2 4 4 - - -
+4 4 - - - -
+3 0 1 1 - - -
+1 4 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 0 5 5 - - -
+5 4 - - - -
+-1 - - élément introuvable ou déjà joué 1 1:4 2:3 3:2 4:5
+4 - - - 100 2 1:4 2:3 3:2 4:5 100:0
+1 0 -1 -1 - - -
+-1 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+3 3 3 3 - - -
+3 3 - - - -
+2 3 3 3 - - -
+3 3 - - - -
+2 1 -1 -1 - - -
+-1 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 0 1 1 - - -
+1 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+3 0 4 4 - - -
+4 3 - - - -
+-1 - - élément introuvable ou déjà joué 1 1:4 2:3 3:2
+3 - - - 100 2 1:4 2:3 3:2 100:0
+1 1 3 3 - - -
+3 4 - placé après « News 12h 460 », qui part dans moins de 20 secondes - « News 12h 460 » part dans moins de 20 secondes : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+4 1 1 3 - - -
+1 4 - placé après « News 12h 460 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+5 0 0 0 - - -
+0 4 - placé après « News 12h 460 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+5 3 2 2 - - -
+2 4 - placé après « News 12h 460 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+4 3 2 -1 - - « News 12h 460 » part dans moins de 20 secondes : il ne peut plus être sauté.
+2 4 - placé après « News 12h 460 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+3 2 5 5 - - -
+5 4 - - - -
+-1 - - élément introuvable ou déjà joué 1 1:3 2:5 3:2 4:1
+4 - placé après « News 12h 460 », qui part dans moins de 20 secondes - 100 2 1:3 2:5 3:2 4:1 100:0
+4 3 3 3 - - -
+3 3 - - - -
+3 0 -1 -1 - - « Été indien 249 » part dans moins de 20 secondes : il ne peut plus être retiré.
+-1 3 - placé après « Été indien 249 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 0 -1 -1 - - -
+-1 3 - placé après « Été indien 249 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 2 2 2 - - -
+2 3 - placé après « Été indien 249 », qui part dans moins de 20 secondes - « Été indien 249 » part dans moins de 20 secondes : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+3 0 4 -1 - - « Été indien 249 » part dans moins de 20 secondes : il ne peut plus être retiré.
+4 3 - - - -
+4 1 3 3 - - -
+3 3 - - - -
+-1 - - élément introuvable ou déjà joué 1 1:3 2:3 3:1
+3 - - - 100 2 1:3 2:3 3:1 100:0
+2 3 4 4 - - -
+4 4 - - - -
+5 2 4 4 - - -
+4 4 - - - -
+2 2 3 3 - - -
+3 4 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+5 1 2 2 - - -
+2 4 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 2 3 3 - - -
+3 4 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 3 0 0 - - -
+0 4 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - élément introuvable ou déjà joué 1 1:3 2:4 3:3 4:2
+4 - - - 100 2 1:3 2:4 3:3 4:2 100:0
+7 2 -1 -1 - - « A 809 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui.
+-1 5 - placé après « A 809 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+10 3 4 4 - - -
+4 5 - placé après « A 809 », qui est déjà en train de partir à l'antenne - « A 809 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+1 0 5 5 - - -
+5 5 - - - -
+5 3 3 -1 - - « A 809 » est déjà en train de partir à l'antenne : il ne peut plus être sauté.
+3 5 - placé après « A 809 », qui est déjà en train de partir à l'antenne - « A 809 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+9 2 0 -1 - - « A 764 » est calé à heure fixe : c'est son heure qui décide de sa place, il ne se déplace pas.
+0 5 - placé après « A 809 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+5 1 2 -1 - - « A 809 » est déjà en train de partir à l'antenne : il ne peut plus être déplacé.
+2 5 - placé après « A 809 », qui est déjà en train de partir à l'antenne - « A 809 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+-1 - - « A 809 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui. 1 1:2 2:0 3:0 4:0 5:0 6:0 7:0 8:0 9:0
+9 - - - 100 2 1:2 2:0 3:0 4:0 5:0 6:0 7:0 8:0 9:0 100:0
+6 0 13 -1 - - -
+13 12 - - - -
+9 2 6 -1 - - « News 12h 271 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui.
+6 10 - placé après « Été indien 224 », qui est déjà en train de partir à l'antenne - « Été indien 940 » part dans moins de 20 secondes : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+7 0 8 -1 - - « Été indien 940 » part dans moins de 20 secondes : il ne peut plus être retiré.
+8 10 - placé après « Été indien 224 », qui est déjà en train de partir à l'antenne - « Été indien 224 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+12 2 13 -1 - - « News 12h 271 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui.
+13 12 - - - -
+2 0 6 6 - - -
+6 10 - placé après « Été indien 224 », qui est déjà en train de partir à l'antenne - « Été indien 940 » part dans moins de 20 secondes : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+7 1 2 -1 - - « Été indien 940 » part dans moins de 20 secondes : il ne peut plus être déplacé.
+2 10 - placé après « Été indien 224 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - « News 12h 271 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui. 1 1:3 2:4 3:4 4:2 5:0 6:0 7:0 8:0 9:0 10:0 11:0 12:0
+12 - - - 100 2 1:3 2:4 3:4 4:2 5:0 6:0 7:0 8:0 9:0 10:0 11:0 12:0 100:0
+3 0 7 -1 - - -
+7 6 - - - -
+5 1 0 -1 - - « « Citation » 992 » est calé à heure souple : c'est son heure qui décide de sa place, il ne se déplace pas.
+0 2 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 1 -1 -1 - - -
+-1 2 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+6 0 4 -1 - - -
+4 4 - - - -
+7 2 3 3 - - -
+3 3 - - - -
+4 3 0 -1 - - -
+0 2 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - - 2 1:3 2:5 4:0 5:1 6:1
+4 - - - 100 3 1:3 2:5 4:0 5:1 100:0 6:1
+4 1 4 4 - - -
+4 4 - - - -
+1 2 7 7 - - -
+7 6 - - - -
+3 0 3 -1 - - -
+3 3 - - - -
+6 3 6 -1 - - -
+6 6 - - - -
+4 2 7 1 - - -
+7 6 - - - -
+5 0 1 -1 - - -
+1 1 - - - -
+1 - - - 2 1:2 4:0 2:0 3:0 5:0 6:0
+6 - - - 100 3 1:2 4:0 2:0 3:0 5:0 6:0 100:0
+8 3 5 5 - - -
+5 5 - - - -
+2 0 6 6 - - -
+6 6 - - - -
+8 1 2 2 - - -
+2 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+4 3 6 -1 - - -
+6 6 - - - -
+2 0 8 8 - - -
+8 7 - - - -
+2 1 2 2 - - -
+2 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+3 - - - 2 1:3 2:4 3:4 5:0 4:1 6:0 7:0
+3 - - - 100 3 1:3 2:4 3:4 100:0 5:0 4:1 6:0 7:0
+3 0 0 -1 - - -
+0 2 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 1 -1 -1 - - -
+-1 2 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+3 3 3 -1 - - -
+3 3 - - - -
+3 0 2 -1 - - -
+2 2 - - - -
+2 1 4 4 - - -
+4 3 - - - -
+3 1 4 2 - - -
+4 3 - - - -
+-1 - - élément introuvable ou déjà joué 1 1:5 2:2 3:1
+2 - - - 100 2 1:5 2:2 100:0 3:1
+5 3 5 -1 - - « « Citation » 437 » est déjà en train de partir à l'antenne : il ne peut plus être sauté.
+5 5 - - - -
+3 0 8 8 - - -
+8 8 - - - -
+1 2 6 6 - - -
+6 6 - - - -
+9 2 9 9 - - -
+9 8 - - - -
+3 1 5 5 - - -
+5 5 - - - -
+5 0 8 -1 - - « « Citation » 437 » est déjà en train de partir à l'antenne : il ne peut plus être retiré.
+8 8 - - - -
+-1 - - « Été indien 366 » est calé à heure fixe : c'est son heure qui décide de sa place, il ne se déplace pas. 1 1:3 2:5 3:2 4:1 5:0 6:0 7:0 8:0
+5 - - - 100 2 1:3 2:5 3:2 4:1 5:0 100:0 6:0 7:0 8:0
+4 0 0 -1 - - -
+0 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 0 1 1 - - -
+1 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+5 2 1 -1 - - « « Citation » 123 » est calé à heure souple : c'est son heure qui décide de sa place, il ne se déplace pas.
+1 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 2 5 5 - - -
+5 5 - - - -
+4 2 5 3 - - -
+5 5 - - - -
+3 0 -1 -1 - - -
+-1 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - élément introuvable ou déjà joué 1 1:5 2:3 3:4 4:0 5:0 6:0
+4 - - - 100 2 1:5 2:3 3:4 4:0 100:0 5:0 6:0
+7 3 3 3 - - -
+3 5 - placé après « A 67 », qui est déjà en train de partir à l'antenne - « A 67 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+7 0 6 6 - - -
+6 6 - - - -
+2 1 1 1 - - -
+1 5 - placé après « A 67 », qui est déjà en train de partir à l'antenne - « A 810 » part dans moins de 20 secondes : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+4 0 5 -1 - - -
+5 5 - - - -
+5 2 7 -1 - - « A 67 » est déjà en train de partir à l'antenne : il ne peut plus être déplacé.
+7 6 - - - -
+2 1 1 1 - - -
+1 5 - placé après « A 67 », qui est déjà en train de partir à l'antenne - « A 810 » part dans moins de 20 secondes : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+-1 - - « A 67 » est déjà en train de partir à l'antenne : il ne peut plus être déplacé. 1 1:2 2:1 3:0 4:0 5:0 6:0
+5 - placé après « A 67 », qui est déjà en train de partir à l'antenne - 100 2 1:2 2:1 3:0 4:0 5:0 100:0 6:0
+2 2 5 5 - - -
+5 5 - - - -
+3 3 10 10 - - -
+10 10 - - - -
+13 1 9 9 - - -
+9 9 - - - -
+12 2 -1 -1 - - « Titre 🎵 long 435 » part dans moins de 20 secondes : plus rien ne peut passer avant lui.
+-1 5 - placé après « Titre 🎵 long 435 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+11 3 12 -1 - - -
+12 12 - - - -
+13 2 3 3 - - -
+3 5 - placé après « Titre 🎵 long 435 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - élément introuvable ou déjà joué 1 1:3 2:4 3:3 4:2 5:0 6:0 7:0 8:0 9:0 10:0 11:0 12:0
+5 - - - 100 2 1:3 2:4 3:3 4:2 5:0 100:0 6:0 7:0 8:0 9:0 10:0 11:0 12:0
+1 2 4 4 - - -
+4 4 - - - -
+6 2 4 4 - - -
+4 4 - - - -
+4 3 2 2 - - -
+2 2 - - - -
+3 3 6 -1 - - -
+6 5 - - - -
+4 1 4 4 - - -
+4 4 - - - -
+5 1 6 6 - - -
+6 5 - - - -
+-1 - - élément introuvable ou déjà joué 1 1:3 2:3 3:1 4:2 5:2
+5 - - - 100 2 1:3 2:3 3:1 4:2 5:2 100:0
+4 0 7 -1 - - -
+7 6 - - - -
+2 3 6 -1 - - -
+6 6 - - - -
+6 2 5 -1 - - « « Citation » 286 » est calé à heure souple : c'est son heure qui décide de sa place, il ne se déplace pas.
+5 5 - - - -
+1 2 0 0 - - -
+0 3 - placé après « News 12h 709 », qui part dans moins de 20 secondes - « News 12h 709 » part dans moins de 20 secondes : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+4 3 0 -1 - - -
+0 3 - placé après « News 12h 709 », qui part dans moins de 20 secondes - « News 12h 709 » part dans moins de 20 secondes : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+7 3 5 5 - - -
+5 5 - - - -
+-1 - - - 2 1:1 2:0 3:0 4:0 5:0
+5 - - - 100 3 1:1 2:0 3:0 4:0 5:0 100:0
+3 2 -1 2 - - -
+-1 3 - placé après « News 12h 372 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 2 0 0 - - -
+0 3 - placé après « News 12h 372 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 0 0 0 - - -
+0 3 - placé après « News 12h 372 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 3 3 3 - - -
+3 3 - - - -
+1 3 3 3 - - -
+3 3 - - - -
+3 3 1 -1 - - « News 12h 372 » part dans moins de 20 secondes : il ne peut plus être sauté.
+1 3 - placé après « News 12h 372 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - élément introuvable ou déjà joué 1 1:4 2:3 3:1
+3 - placé après « News 12h 372 », qui part dans moins de 20 secondes - 100 2 1:4 2:3 3:1 100:0
+9 3 6 -1 - - -
+6 10 - placé après « « Citation » 623 », qui est déjà en train de partir à l'antenne - « « Citation » 623 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+1 2 8 8 - - -
+8 10 - placé après « « Citation » 623 », qui est déjà en train de partir à l'antenne - « « Citation » 623 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+9 2 5 -1 - - « News 12h 41 » est calé à heure fixe : c'est son heure qui décide de sa place, il ne se déplace pas.
+5 10 - placé après « « Citation » 623 », qui est déjà en train de partir à l'antenne - « « Citation » 623 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+11 3 7 -1 - - -
+7 10 - placé après « « Citation » 623 », qui est déjà en train de partir à l'antenne - « « Citation » 623 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+4 3 11 -1 - - -
+11 11 - - - -
+11 2 12 -1 - - « Été indien 229 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui.
+12 11 - - - -
+-1 - - élément introuvable ou déjà joué 1 1:3 2:3 3:5 4:0 5:0 6:0 7:0 8:0 9:0 10:0 11:0
+10 - placé après « « Citation » 623 », qui est déjà en train de partir à l'antenne - 100 2 1:3 2:3 3:5 4:0 5:0 6:0 7:0 8:0 9:0 10:0 100:0 11:0
+3 1 2 2 - - -
+2 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 2 5 5 - - -
+5 4 - - - -
+4 0 2 -1 - - -
+2 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+4 2 3 3 - - -
+3 3 - - - -
+2 2 -1 -1 - - -
+-1 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+5 0 4 4 - - -
+4 4 - - - -
+-1 - - - 2 1:5 2:3 3:2
+3 - - - 100 3 1:5 2:3 3:2 100:0
+3 1 5 3 - - -
+5 4 - - - -
+1 2 0 0 - - -
+0 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 1 4 3 - - -
+4 4 - - - -
+2 0 -1 -1 - - -
+-1 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+4 3 -1 -1 - - -
+-1 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+3 2 0 1 - - -
+0 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - élément introuvable ou déjà joué 1 1:2 2:0 3:0 4:0
+3 - - - 100 2 1:2 2:0 3:0 100:0 4:0
+6 3 4 4 - - -
+4 4 - - - -
+2 1 3 3 - - -
+3 4 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 1 6 6 - - -
+6 5 - - - -
+3 3 6 6 - - -
+6 5 - - - -
+1 3 4 4 - - -
+4 4 - - - -
+1 3 4 4 - - -
+4 4 - - - -
+4 - - - 2 1:4 2:4 3:3 4:2 5:0
+5 - - - 100 3 1:4 2:4 3:3 4:2 5:0 100:0
+1 2 2 2 - - -
+2 4 - placé après « A 236 », qui part dans moins de 20 secondes - « Été indien 591 » part dans moins de 20 secondes : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+1 3 0 0 - - -
+0 4 - placé après « A 236 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 1 0 0 - - -
+0 4 - placé après « A 236 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 3 0 0 - - -
+0 4 - placé après « A 236 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+3 0 0 -1 - - « Été indien 591 » part dans moins de 20 secondes : il ne peut plus être retiré.
+0 4 - placé après « A 236 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+3 0 -1 -1 - - « Été indien 591 » part dans moins de 20 secondes : il ne peut plus être retiré.
+-1 4 - placé après « A 236 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - « A 236 » part dans moins de 20 secondes : il ne peut plus être déplacé. 1 1:5 2:2 3:1 4:0
+4 - placé après « A 236 », qui part dans moins de 20 secondes - 100 2 1:5 2:2 3:1 4:0 100:0
+1 0 4 4 - - -
+4 4 - - - -
+3 0 4 -1 - - -
+4 4 - - - -
+2 0 2 2 - - -
+2 3 Écran pub H15 placé après l'écran « Écran pub H15 » : un écran ne se coupe pas - Le voice track tomberait au milieu de l'écran « Écran pub H15 » : un écran ne se coupe pas.
+1 1 5 5 - - -
+5 4 - - - -
+2 0 2 2 - - -
+2 3 Écran pub H15 placé après l'écran « Écran pub H15 » : un écran ne se coupe pas - Le voice track tomberait au milieu de l'écran « Écran pub H15 » : un écran ne se coupe pas.
+5 1 1 1 - - -
+1 3 Écran pub H15 placé après l'écran « Écran pub H15 » : un écran ne se coupe pas - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - élément introuvable ou déjà joué 1 1:3 2:2 3:0 4:0
+4 - - - 100 2 1:3 2:2 3:0 4:0 100:0
+1 0 6 6 - - -
+6 6 - - - -
+8 2 -1 -1 - - « Été indien 537 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui.
+-1 5 - placé après « Été indien 537 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 0 -1 -1 - - -
+-1 5 - placé après « Été indien 537 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+5 3 0 -1 - - « Été indien 537 » est déjà en train de partir à l'antenne : il ne peut plus être sauté.
+0 5 - placé après « Été indien 537 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+5 3 3 -1 - - « Été indien 537 » est déjà en train de partir à l'antenne : il ne peut plus être sauté.
+3 5 - placé après « Été indien 537 », qui est déjà en train de partir à l'antenne - « Été indien 537 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+8 0 -1 -1 - - -
+-1 5 - placé après « Été indien 537 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - élément introuvable ou déjà joué 1 1:4 2:2 3:0 4:0 5:0 6:0 7:0 8:0
+8 - - - 100 2 1:4 2:2 3:0 4:0 5:0 6:0 7:0 8:0 100:0
+10 2 6 -1 - - « News 12h 948 » est déjà en train de partir à l'antenne : il ne peut plus être déplacé.
+6 10 - placé après « News 12h 948 », qui est déjà en train de partir à l'antenne - « News 12h 948 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+4 2 0 3 - - -
+0 10 - placé après « News 12h 948 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+9 3 2 -1 - - -
+2 10 - placé après « News 12h 948 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+9 3 9 -1 - - -
+9 10 - placé après « News 12h 948 », qui est déjà en train de partir à l'antenne - « News 12h 948 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+5 3 9 -1 - - « News 12h 108 » est déjà en train de partir à l'antenne : il ne peut plus être sauté.
+9 10 - placé après « News 12h 948 », qui est déjà en train de partir à l'antenne - « News 12h 948 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+4 1 -1 3 - - -
+-1 10 - placé après « News 12h 948 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - élément introuvable ou déjà joué 1 1:4 2:3 3:4 4:0 5:0 6:0 7:0 8:0 9:0 10:0
+10 - placé après « News 12h 948 », qui est déjà en train de partir à l'antenne - 100 2 1:4 2:3 3:4 4:0 5:0 6:0 7:0 8:0 9:0 10:0 100:0
+2 2 3 3 - - -
+3 3 - - - -
+6 0 1 -1 - - -
+1 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 1 7 7 - - -
+7 7 - - - -
+4 2 3 3 - - -
+3 3 - - - -
+4 2 -1 3 - - -
+-1 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+3 1 0 0 - - -
+0 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+3 - - - 2 1:5 2:5 3:2 7:0 4:0 5:0 6:0
+7 - - - 100 3 1:5 2:5 3:2 7:0 4:0 5:0 6:0 100:0
+1 0 7 7 - - -
+7 6 - - - -
+4 3 1 -1 - - -
+1 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+7 1 5 5 - - -
+5 5 - - - -
+7 1 4 4 - - -
+4 4 - - - -
+6 2 6 6 - - -
+6 6 - - - -
+4 2 7 3 - - -
+7 6 - - - -
+-1 - - élément introuvable ou déjà joué 1 1:2 2:2 3:5 4:1 5:0 6:2
+6 - - - 100 2 1:2 2:2 3:5 4:1 5:0 6:2 100:0
+1 3 0 0 - - -
+0 5 - placé après « Été indien 444 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+3 1 5 5 - - -
+5 5 - - - -
+1 2 6 6 - - -
+6 6 - - - -
+4 0 -1 -1 - - -
+-1 5 - placé après « Été indien 444 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+5 2 6 4 - - -
+6 6 - - - -
+3 3 0 0 - - -
+0 5 - placé après « Été indien 444 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - élément introuvable ou déjà joué 1 1:3 2:3 3:5 4:2 5:0 6:0
+6 - - - 100 2 1:3 2:3 3:5 4:2 5:0 6:0 100:0
+9 0 10 -1 - - -
+10 10 - - - -
+3 0 10 -1 - - « « Citation » 45 » part dans moins de 20 secondes : il ne peut plus être retiré.
+10 10 - - - -
+3 2 10 2 - - -
+10 10 - - - -
+9 2 3 -1 - - « News 12h 510 » est calé à heure fixe : c'est son heure qui décide de sa place, il ne se déplace pas.
+3 6 - placé après l'heure fixe « « Citation » 81 », qui part dans moins de 45 secondes - « Titre 🎵 long 679 » part dans moins de 20 secondes : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+6 2 3 -1 - - « « Citation » 81 » est calé à heure fixe : c'est son heure qui décide de sa place, il ne se déplace pas.
+3 6 - placé après l'heure fixe « « Citation » 81 », qui part dans moins de 45 secondes - « Titre 🎵 long 679 » part dans moins de 20 secondes : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+4 2 1 -1 - - « Été indien 241 » est calé à heure souple : c'est son heure qui décide de sa place, il ne se déplace pas.
+1 6 - placé après l'heure fixe « « Citation » 81 », qui part dans moins de 45 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - - 1 1:4 2:2 3:0 4:0 5:0 6:0 7:0 8:0 9:0 10:0
+6 - placé après l'heure fixe « « Citation » 81 », qui part dans moins de 45 secondes - 100 2 1:4 2:2 3:0 4:0 5:0 6:0 100:0 7:0 8:0 9:0 10:0
+5 0 6 -1 - - -
+6 5 - - - -
+6 3 2 2 - - -
+2 2 - - - -
+6 0 6 6 - - -
+6 5 - - - -
+5 3 3 -1 - - -
+3 3 - - - -
+6 0 -1 -1 - - -
+-1 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 0 2 2 - - -
+2 2 - - - -
+-1 - - - 1 1:2 2:0 3:0 4:0 5:0
+2 - - - 100 2 1:2 2:0 100:0 3:0 4:0 5:0
+2 1 0 1 - - -
+0 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 3 0 0 - - -
+0 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+3 1 -1 -1 - - -
+-1 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+3 1 1 1 - - -
+1 1 - - - -
+2 0 0 -1 - - -
+0 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 2 1 1 - - -
+1 1 - - - -
+-1 - - élément introuvable ou déjà joué 1 1:3 2:0
+1 - - - 100 2 1:3 100:0 2:0
+5 0 1 -1 - - -
+1 1 - - - -
+3 0 3 -1 - - -
+3 3 - - - -
+4 1 -1 1 - - -
+-1 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+4 3 2 -1 - - -
+2 2 - - - -
+6 3 3 3 - - -
+3 3 - - - -
+2 1 -1 1 - - -
+-1 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - - 2 1:4 2:0 3:0 4:0
+4 - - - 100 3 1:4 2:0 3:0 4:0 100:0
+4 1 9 9 - - -
+9 8 - - - -
+1 0 5 5 - - -
+5 5 - - - -
+9 0 4 4 - - -
+4 4 - - - -
+6 1 7 7 - - -
+7 7 - - - -
+6 3 6 6 - - -
+6 6 - - - -
+6 1 -1 -1 - - -
+-1 4 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - élément introuvable ou déjà joué 1 1:5 2:5 3:2 4:2 5:1 6:2 7:0 8:4
+8 - - - 100 2 1:5 2:5 3:2 4:2 5:1 6:2 7:0 8:4 100:0
+2 3 5 5 - - -
+5 4 - - - -
+1 3 3 3 - - -
+3 3 - - - -
+3 3 0 0 - - -
+0 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 0 4 4 - - -
+4 4 - - - -
+5 1 3 3 - - -
+3 3 - - - -
+3 2 5 5 - - -
+5 4 - - - -
+-1 - - élément introuvable ou déjà joué 1 1:3 2:3 3:2 4:0
+3 - - - 100 2 1:3 2:3 3:2 100:0 4:0
+2 3 -1 -1 - - -
+-1 2 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 1 2 2 - - -
+2 2 - - - -
+1 1 -1 -1 - - -
+-1 2 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+3 1 0 0 - - -
+0 2 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+3 3 -1 -1 - - -
+-1 2 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+3 3 2 2 - - -
+2 2 - - - -
+-1 - - élément introuvable ou déjà joué 1 1:3 2:2
+2 - - - 100 2 1:3 2:2 100:0
+1 2 3 3 - - -
+3 2 - - - -
+1 3 0 0 - - -
+0 2 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+3 2 0 0 - - -
+0 2 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 0 1 1 - - -
+1 2 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 3 2 2 - - -
+2 2 - - - -
+3 0 -1 -1 - - -
+-1 2 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - élément introuvable ou déjà joué 1 1:3 2:2
+2 - - - 100 2 1:3 2:2 100:0
+1 2 5 5 - - -
+5 5 - - - -
+2 2 4 4 - - -
+4 4 - - - -
+5 2 -1 -1 - - -
+-1 2 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+3 3 0 -1 - - -
+0 2 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 1 0 0 - - -
+0 2 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+7 2 1 1 - - -
+1 2 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - - 2 1:3 2:2 4:0 5:4 6:2
+3 - placé après « Été indien 668 », qui part dans moins de 20 secondes - 100 3 1:3 2:2 4:0 100:0 5:4 6:2
+1 2 5 0 - - -
+5 7 - placé après l'heure fixe « News 12h 371 », qui part dans moins de 45 secondes - « A 297 » part dans moins de 20 secondes : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+2 1 7 -1 - - « A 753 » est calé à heure souple : c'est son heure qui décide de sa place, il ne se déplace pas.
+7 7 - - - -
+8 0 3 3 - - -
+3 7 - placé après l'heure fixe « News 12h 371 », qui part dans moins de 45 secondes - « A 297 » part dans moins de 20 secondes : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+2 1 7 -1 - - « A 753 » est calé à heure souple : c'est son heure qui décide de sa place, il ne se déplace pas.
+7 7 - - - -
+6 1 6 -1 - - « A 297 » part dans moins de 20 secondes : il ne peut plus être déplacé.
+6 7 - placé après l'heure fixe « News 12h 371 », qui part dans moins de 45 secondes - L'heure fixe « News 12h 371 » part dans moins de 45 secondes : plus rien ne peut se glisser juste avant elle.
+2 2 3 -1 - - « A 753 » est calé à heure souple : c'est son heure qui décide de sa place, il ne se déplace pas.
+3 7 - placé après l'heure fixe « News 12h 371 », qui part dans moins de 45 secondes - « A 297 » part dans moins de 20 secondes : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+-1 - - - 2 1:0 2:0 3:0 4:0 5:0 6:0
+6 - - - 100 3 1:0 2:0 3:0 4:0 5:0 6:0 100:0
+4 0 4 4 - - -
+4 5 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 1 -1 -1 - - -
+-1 5 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+3 3 2 2 - - -
+2 5 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+6 2 6 6 - - -
+6 5 - - - -
+5 1 3 3 - - -
+3 5 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 0 0 0 - - -
+0 5 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - élément introuvable ou déjà joué 1 1:3 2:3 3:2 4:3 5:5
+5 - - - 100 2 1:3 2:3 3:2 4:3 5:5 100:0
+5 1 -1 -1 - - « Été indien 679 » est déjà en train de partir à l'antenne : il ne peut plus être déplacé.
+-1 5 - placé après « Été indien 679 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+4 2 -1 -1 - - « Été indien 679 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui.
+-1 5 - placé après « Été indien 679 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 3 6 -1 - - -
+6 5 - - - -
+6 0 -1 -1 - - -
+-1 5 - placé après « Été indien 679 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+3 3 6 -1 - - -
+6 5 - - - -
+5 2 5 -1 - - « Été indien 679 » est déjà en train de partir à l'antenne : il ne peut plus être déplacé.
+5 5 - - - -
+-1 - - - 2 1:3 2:1 4:0 5:0
+4 - placé après « Été indien 679 », qui est déjà en train de partir à l'antenne - 100 3 1:3 2:1 4:0 5:0 100:0
+6 3 4 -1 - - -
+4 5 - placé après « Titre 🎵 long 632 », qui est déjà en train de partir à l'antenne - « Titre 🎵 long 632 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+5 0 6 -1 - - « Titre 🎵 long 632 » est déjà en train de partir à l'antenne : il ne peut plus être retiré.
+6 6 - - - -
+7 3 -1 -1 - - -
+-1 5 - placé après « Titre 🎵 long 632 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+3 1 1 -1 - - « Titre 🎵 long 632 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui.
+1 5 - placé après « Titre 🎵 long 632 », qui est déjà en train de partir à l'antenne - « Titre 🎵 long 632 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+4 0 7 -1 - - -
+7 7 - - - -
+6 3 1 -1 - - -
+1 5 - placé après « Titre 🎵 long 632 », qui est déjà en train de partir à l'antenne - « Titre 🎵 long 632 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+-1 - - - 1 1:2 2:0 3:0 4:0 5:0 6:0 7:0
+5 - - - 100 2 1:2 2:0 3:0 4:0 5:0 100:0 6:0 7:0
+6 3 2 -1 - - -
+2 2 - - - -
+9 3 0 -1 - - -
+0 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+5 3 4 -1 - - -
+4 4 - - - -
+2 1 6 6 - - -
+6 6 - - - -
+10 3 10 10 - - -
+10 9 - - - -
+3 2 0 1 - - -
+0 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - élément introuvable ou déjà joué 1 1:3 2:1 3:0 4:0 5:0 6:0 7:0 8:0 9:0
+1 - - - 100 2 1:3 100:0 2:1 3:0 4:0 5:0 6:0 7:0 8:0 9:0
+3 2 0 0 - - -
+0 2 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 1 3 3 - - -
+3 2 - - - -
+2 1 1 1 - - -
+1 2 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 1 -1 -1 - - -
+-1 2 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 0 1 1 - - -
+1 2 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 1 0 0 - - -
+0 2 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - élément introuvable ou déjà joué 1 1:5 2:2
+2 - - - 100 2 1:5 2:2 100:0
+1 1 2 2 - - -
+2 2 - - - -
+2 3 0 -1 - - -
+0 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 1 0 0 - - -
+0 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 3 0 -1 - - -
+0 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+4 2 -1 -1 - - -
+-1 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+3 1 1 -1 - - « Été indien 607 » est calé à heure fixe : c'est son heure qui décide de sa place, il ne se déplace pas.
+1 1 - - - -
+-1 - - - 2 1:3 2:0
+1 - - - 100 3 1:3 100:0 2:0
+2 2 -1 1 - - -
+-1 3 - placé après « A 548 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 0 0 0 - - -
+0 3 - placé après « A 548 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 0 2 2 - - -
+2 3 - placé après « A 548 », qui part dans moins de 20 secondes - « A 548 » part dans moins de 20 secondes : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+3 1 2 2 - - -
+2 3 - placé après « A 548 », qui part dans moins de 20 secondes - « A 548 » part dans moins de 20 secondes : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+4 0 0 0 - - -
+0 3 - placé après « A 548 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 1 -1 1 - - -
+-1 3 - placé après « A 548 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - élément introuvable ou déjà joué 1 1:2 2:0 3:0
+3 - - - 100 2 1:2 2:0 3:0 100:0
+1 0 3 -1 - - -
+3 3 - - - -
+5 1 7 6 - - -
+7 7 - - - -
+1 0 3 -1 - - -
+3 3 - - - -
+1 3 -1 -1 - - -
+-1 0 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 1 2 2 - - -
+2 2 - - - -
+4 1 1 1 - - -
+1 1 - - - -
+-1 - - - 1 1:0 2:0 3:0 4:0 5:0 6:0 7:0
+1 - - - 100 2 1:0 100:0 2:0 3:0 4:0 5:0 6:0 7:0
+6 0 8 8 - - -
+8 8 - - - -
+10 2 4 4 - - -
+4 5 - placé après « « Citation » 919 », qui est déjà en train de partir à l'antenne - « « Citation » 919 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+9 0 3 3 - - -
+3 5 - placé après « « Citation » 919 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 3 7 7 - - -
+7 7 - - - -
+6 1 10 10 - - -
+10 9 - - - -
+4 0 5 5 - - -
+5 5 - - - -
+-1 - - élément introuvable ou déjà joué 1 1:4 2:5 3:3 4:5 5:0 6:5 7:4 8:3 9:4
+5 - placé après « « Citation » 919 », qui est déjà en train de partir à l'antenne - 100 2 1:4 2:5 3:3 4:5 5:0 100:0 6:5 7:4 8:3 9:4
+4 2 4 1 - - -
+4 4 - - - -
+2 2 3 1 - - -
+3 3 - - - -
+3 3 3 -1 - - -
+3 3 - - - -
+3 0 0 -1 - - -
+0 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+3 2 0 1 - - -
+0 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 0 2 -1 - - -
+2 2 - - - -
+-1 - - élément introuvable ou déjà joué 1 1:5 2:0 3:0 4:0
+3 - - - 100 2 1:5 2:0 3:0 100:0 4:0
+1 2 1 1 - - -
+1 5 - placé après « « Citation » 593 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+4 2 4 3 - - -
+4 5 - placé après « « Citation » 593 », qui est déjà en train de partir à l'antenne - « « Citation » 593 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+4 2 2 3 - - -
+2 5 - placé après « « Citation » 593 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+3 1 -1 -1 - - -
+-1 5 - placé après « « Citation » 593 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+6 3 4 4 - - -
+4 5 - placé après « « Citation » 593 », qui est déjà en train de partir à l'antenne - « « Citation » 593 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+4 1 2 3 - - -
+2 5 - placé après « « Citation » 593 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - élément introuvable ou déjà joué 1 1:4 2:5 3:2 4:0 5:0
+5 - - - 100 2 1:4 2:5 3:2 4:0 5:0 100:0
+2 2 4 4 - - -
+4 5 - placé après « News 12h 893 », qui part dans moins de 20 secondes - « News 12h 893 » part dans moins de 20 secondes : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+4 2 6 6 - - -
+6 6 - - - -
+2 2 2 2 - - -
+2 5 - placé après « News 12h 893 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+8 1 7 7 - - -
+7 7 - - - -
+4 2 -1 -1 - - -
+-1 5 - placé après « News 12h 893 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 2 2 2 - - -
+2 5 - placé après « News 12h 893 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - - 1 1:4 2:3 3:3 4:2 5:0 6:0 7:0 8:0
+6 - - - 100 2 1:4 2:3 3:3 4:2 5:0 6:0 100:0 7:0 8:0
+8 0 0 -1 - - « Titre 🎵 long 861 » part dans moins de 20 secondes : il ne peut plus être retiré.
+0 10 - placé après « Été indien 301 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+7 2 0 -1 - - « Titre 🎵 long 808 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui.
+0 10 - placé après « Été indien 301 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+4 2 5 -1 - - « Été indien 786 » est calé à heure fixe : c'est son heure qui décide de sa place, il ne se déplace pas.
+5 10 - placé après « Été indien 301 », qui est déjà en train de partir à l'antenne - « Titre 🎵 long 861 » part dans moins de 20 secondes : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+2 3 5 5 - - -
+5 10 - placé après « Été indien 301 », qui est déjà en train de partir à l'antenne - « Titre 🎵 long 861 » part dans moins de 20 secondes : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+5 1 4 4 - - -
+4 10 - placé après « Été indien 301 », qui est déjà en train de partir à l'antenne - « Titre 🎵 long 808 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+10 0 9 -1 - - « Été indien 301 » est déjà en train de partir à l'antenne : il ne peut plus être retiré.
+9 10 - placé après « Été indien 301 », qui est déjà en train de partir à l'antenne - « Été indien 301 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+-1 - - - 1 1:3 2:2 3:0 4:0 5:0 6:0 7:0 8:0 9:0 10:0
+10 - placé après « Été indien 301 », qui est déjà en train de partir à l'antenne - 100 2 1:3 2:2 3:0 4:0 5:0 6:0 7:0 8:0 9:0 10:0 100:0
+5 0 -1 -1 - - -
+-1 3 - placé après « Titre 🎵 long 316 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 3 1 1 - - -
+1 3 - placé après « Titre 🎵 long 316 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+5 3 1 1 - - -
+1 3 - placé après « Titre 🎵 long 316 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 3 3 3 - - -
+3 3 - - - -
+2 1 0 0 - - -
+0 3 - placé après « Titre 🎵 long 316 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 2 3 3 - - -
+3 3 - - - -
+-1 - - « Titre 🎵 long 316 » part dans moins de 20 secondes : il ne peut plus être sauté. 1 1:3 2:2 3:1 4:0
+4 - - - 100 2 1:3 2:2 3:1 4:0 100:0
+7 2 0 1 - - -
+0 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+6 3 6 -1 - - -
+6 6 - - - -
+1 2 0 0 - - -
+0 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+4 1 0 -1 - - « Été indien 498 » est calé à heure fixe : c'est son heure qui décide de sa place, il ne se déplace pas.
+0 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+7 3 0 -1 - - -
+0 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 0 5 -1 - - -
+5 5 - - - -
+-1 - - élément introuvable ou déjà joué 1 1:2 2:1 3:0 4:0 5:0 6:0 7:0
+1 - - - 100 2 1:2 100:0 2:1 3:0 4:0 5:0 6:0 7:0
+4 2 4 -1 - - « A 28 » part dans moins de 20 secondes : plus rien ne peut passer avant lui.
+4 4 - - - -
+5 1 1 -1 - - « A 28 » part dans moins de 20 secondes : plus rien ne peut passer avant lui.
+1 2 - placé après « A 28 », qui part dans moins de 20 secondes - « A 28 » part dans moins de 20 secondes : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+4 0 7 -1 - - -
+7 7 - - - -
+3 2 2 -1 - - « A 28 » part dans moins de 20 secondes : plus rien ne peut passer avant lui.
+2 2 - - - -
+5 2 7 -1 - - « A 28 » part dans moins de 20 secondes : plus rien ne peut passer avant lui.
+7 7 - - - -
+7 1 3 3 - - -
+3 3 - - - -
+-1 - - élément introuvable ou déjà joué 1 1:2 2:0 3:0 4:0 5:0 6:0 7:0
+2 - placé après « A 28 », qui part dans moins de 20 secondes - 100 2 1:2 2:0 100:0 3:0 4:0 5:0 6:0 7:0
+8 2 4 4 - - -
+4 6 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+7 3 6 -1 - - -
+6 6 - - - -
+4 0 4 4 - - -
+4 6 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+7 1 8 7 - - -
+8 8 - - - -
+4 3 3 3 - - -
+3 6 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+6 2 5 5 - - -
+5 6 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - élément introuvable ou déjà joué 1 1:3 2:3 3:2 4:3 5:4 6:3 7:0 8:5
+6 - - - 100 2 1:3 2:3 3:2 4:3 5:4 6:3 100:0 7:0 8:5
+9 3 1 -1 - - -
+1 5 - placé après « A 983 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 3 10 10 - - -
+10 10 - - - -
+8 1 8 8 - - -
+8 8 - - - -
+9 1 1 -1 - - « A 983 » part dans moins de 20 secondes : plus rien ne peut passer avant lui.
+1 5 - placé après « A 983 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+5 2 9 4 - - -
+9 9 - - - -
+5 0 11 -1 - - « A 983 » part dans moins de 20 secondes : il ne peut plus être retiré.
+11 10 - - - -
+-1 - - élément introuvable ou déjà joué 1 1:4 2:3 3:5 4:2 5:1 6:0 7:0 8:0 9:0 10:0
+5 - placé après « A 983 », qui part dans moins de 20 secondes - 100 2 1:4 2:3 3:5 4:2 5:1 100:0 6:0 7:0 8:0 9:0 10:0
+1 0 3 3 - - -
+3 3 - - - -
+6 1 5 5 - - -
+5 5 - - - -
+6 1 2 2 - - -
+2 3 - placé après « Titre 🎵 long 491 », qui part dans moins de 20 secondes - « Titre 🎵 long 491 » part dans moins de 20 secondes : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+1 1 3 3 - - -
+3 3 - - - -
+5 3 5 -1 - - -
+5 5 - - - -
+1 2 4 4 - - -
+4 5 - placé après l'heure fixe « Été indien 472 », qui part dans moins de 45 secondes - L'heure fixe « Été indien 472 » part dans moins de 45 secondes : plus rien ne peut se glisser juste avant elle.
+-1 - - élément introuvable ou déjà joué 1 1:5 2:2 3:0 4:0 5:0
+5 - - - 100 2 1:5 2:2 3:0 4:0 5:0 100:0
+6 1 7 -1 - - « Titre 🎵 long 426 » est calé à heure fixe : c'est son heure qui décide de sa place, il ne se déplace pas.
+7 7 - - - -
+5 2 8 3 - - -
+8 8 - - - -
+3 3 6 6 - - -
+6 6 - - - -
+2 1 8 8 - - -
+8 8 - - - -
+2 0 2 2 - - -
+2 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+3 0 7 7 - - -
+7 7 - - - -
+3 - - - 2 1:3 2:5 3:5 5:0 4:1 6:0 7:0 8:0
+4 - - - 100 3 1:3 2:5 3:5 5:0 100:0 4:1 6:0 7:0 8:0
+1 3 -1 -1 - - -
+-1 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 2 0 0 - - -
+0 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 3 0 0 - - -
+0 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 2 2 2 - - -
+2 1 - - - -
+2 1 1 1 - - -
+1 1 - - - -
+1 1 2 2 - - -
+2 1 - - - -
+-1 - - élément introuvable ou déjà joué 1 1:5
+1 - - - 100 2 1:5 100:0
+2 3 6 6 - - -
+6 6 - - - -
+6 3 6 -1 - - -
+6 6 - - - -
+4 3 2 2 - - -
+2 5 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+3 3 7 7 - - -
+7 6 - - - -
+1 2 7 7 - - -
+7 6 - - - -
+4 0 1 1 - - -
+1 5 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - - 2 1:4 2:4 3:2 4:3 5:5
+5 - - - 100 3 1:4 2:4 3:2 4:3 5:5 100:0
+2 3 5 -1 - - -
+5 5 - - - -
+8 3 -1 -1 - - -
+-1 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 2 7 7 - - -
+7 7 - - - -
+1 3 0 0 - - -
+0 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+4 3 6 -1 - - -
+6 6 - - - -
+9 0 7 7 - - -
+7 7 - - - -
+-1 - - - 1 1:2 2:1 3:0 4:0 5:0 6:0 7:0 8:0
+1 - - - 100 2 1:2 100:0 2:1 3:0 4:0 5:0 6:0 7:0 8:0
+5 3 2 2 - - -
+2 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 3 -1 -1 - - -
+-1 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+4 0 1 -1 - - -
+1 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+5 1 3 3 - - -
+3 3 - - - -
+1 3 5 5 - - -
+5 4 - - - -
+5 2 3 3 - - -
+3 3 - - - -
+-1 - - élément introuvable ou déjà joué 1 1:4 2:3 3:3 4:0
+3 - - - 100 2 1:4 2:3 3:3 100:0 4:0
+4 0 2 -1 - - -
+2 2 - - - -
+1 0 1 1 - - -
+1 2 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 0 4 4 - - -
+4 4 - - - -
+1 3 1 1 - - -
+1 2 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 1 5 5 - - -
+5 4 - - - -
+1 0 5 5 - - -
+5 4 - - - -
+3 - - - 2 1:3 2:2 4:0 3:1
+2 - - - 100 3 1:3 2:2 100:0 4:0 3:1
+11 2 5 5 - - -
+5 5 - - - -
+1 1 0 0 - - -
+0 5 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+7 2 9 9 - - -
+9 9 - - - -
+11 0 8 8 - - -
+8 8 - - - -
+8 1 6 6 - - -
+6 6 - - - -
+12 3 7 7 - - -
+7 7 - - - -
+-1 - - élément introuvable ou déjà joué 1 1:4 2:3 3:5 4:3 5:3 6:1 7:4 8:1 9:5 10:5 11:4
+8 - - - 100 2 1:4 2:3 3:5 4:3 5:3 6:1 7:4 8:1 100:0 9:5 10:5 11:4
+3 2 3 2 - - -
+3 3 - - - -
+3 1 3 2 - - -
+3 3 - - - -
+3 0 0 -1 - - -
+0 2 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 3 1 1 - - -
+1 2 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+4 1 4 4 - - -
+4 3 - - - -
+4 1 2 2 - - -
+2 2 - - - -
+-1 - - élément introuvable ou déjà joué 1 1:5 2:2 3:1
+2 - - - 100 2 1:5 2:2 100:0 3:1
+4 3 4 -1 - - -
+4 4 - - - -
+3 2 0 2 - - -
+0 2 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+3 3 -1 -1 - - -
+-1 2 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+6 0 0 -1 - - -
+0 2 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+7 1 5 5 - - -
+5 5 - - - -
+7 1 0 0 - - -
+0 2 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - élément introuvable ou déjà joué 1 1:3 2:2 3:0 4:0 5:0 6:0
+4 - - - 100 2 1:3 2:2 3:0 4:0 100:0 5:0 6:0
+2 3 2 -1 - - -
+2 2 - - - -
+9 0 1 1 - - -
+1 1 - - - -
+2 2 -1 0 - - -
+-1 0 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+6 1 8 7 - - -
+8 8 - - - -
+6 3 6 -1 - - -
+6 6 - - - -
+6 1 -1 0 - - -
+-1 0 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+3 - - - 2 1:0 3:0 4:0 2:0 5:0 6:0 7:0 8:0
+4 - - - 100 3 1:0 3:0 4:0 2:0 100:0 5:0 6:0 7:0 8:0
+6 3 3 3 - - -
+3 5 - placé après « « Citation » 686 », qui est déjà en train de partir à l'antenne - « « Citation » 686 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+1 2 -1 -1 - - -
+-1 5 - placé après « « Citation » 686 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+5 1 4 4 - - -
+4 5 - placé après « « Citation » 686 », qui est déjà en train de partir à l'antenne - « « Citation » 686 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+4 3 -1 -1 - - -
+-1 5 - placé après « « Citation » 686 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+5 0 6 -1 - - « « Citation » 686 » est déjà en train de partir à l'antenne : il ne peut plus être retiré.
+6 5 - - - -
+3 1 -1 -1 - - -
+-1 5 - placé après « « Citation » 686 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - élément introuvable ou déjà joué 1 1:4 2:3 3:2 4:1 5:0
+5 - placé après « « Citation » 686 », qui est déjà en train de partir à l'antenne - 100 2 1:4 2:3 3:2 4:1 5:0 100:0
+2 3 3 3 - - -
+3 2 - - - -
+2 2 0 0 - - -
+0 2 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 0 -1 -1 - - -
+-1 2 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 0 3 3 - - -
+3 2 - - - -
+3 0 0 0 - - -
+0 2 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 2 1 1 - - -
+1 2 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - élément introuvable ou déjà joué 1 1:4 2:5
+2 - - - 100 2 1:4 2:5 100:0
+3 3 4 4 - - -
+4 4 - - - -
+4 3 4 -1 - - -
+4 4 - - - -
+5 3 6 -1 - - -
+6 5 - - - -
+2 1 0 0 - - -
+0 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+4 2 4 3 - - -
+4 4 - - - -
+6 0 3 3 - - -
+3 3 - - - -
+-1 - - élément introuvable ou déjà joué 1 1:3 2:3 3:2 4:0 5:0
+5 - - - 100 2 1:3 2:3 3:2 4:0 5:0 100:0
+4 1 2 2 - - -
+2 2 - - - -
+5 1 3 3 - - -
+3 3 - - - -
+2 1 0 1 - - -
+0 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+5 3 4 4 - - -
+4 4 - - - -
+4 3 5 -1 - - -
+5 4 - - - -
+2 1 5 3 - - -
+5 4 - - - -
+-1 - - élément introuvable ou déjà joué 1 1:2 2:0 3:0 4:0
+1 - - - 100 2 1:2 100:0 2:0 3:0 4:0
+2 3 7 7 - - -
+7 7 - - - -
+1 0 8 8 - - -
+8 7 - - - -
+5 3 8 -1 - - -
+8 7 - - - -
+5 1 0 6 - - -
+0 4 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+6 3 5 5 - - -
+5 5 - - - -
+1 1 -1 -1 - - -
+-1 4 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - élément introuvable ou déjà joué 1 1:5 2:5 3:2 4:5 5:1 6:3 7:3
+4 - - - 100 2 1:5 2:5 3:2 4:5 100:0 5:1 6:3 7:3
+2 1 2 2 - - -
+2 2 - - - -
+6 2 7 7 - - -
+7 7 - - - -
+1 2 3 3 - - -
+3 3 - - - -
+1 1 3 3 - - -
+3 3 - - - -
+2 2 3 3 - - -
+3 3 - - - -
+4 0 3 3 - - -
+3 3 - - - -
+-1 - - élément introuvable ou déjà joué 1 1:4 2:3 3:0 4:5 5:4 6:3 7:5
+4 - - - 100 2 1:4 2:3 3:0 4:5 100:0 5:4 6:3 7:5
+9 3 1 -1 - - -
+1 4 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+12 3 3 3 - - -
+3 4 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+10 0 8 -1 - - -
+8 8 - - - -
+7 2 5 4 - - -
+5 5 - - - -
+9 3 11 -1 - - -
+11 11 - - - -
+10 1 9 9 - - -
+9 9 - - - -
+8 - - - 2 1:3 2:3 3:5 4:2 6:0 7:0 8:0 9:0 5:0 10:0 11:0
+9 - - - 100 3 1:3 2:3 3:5 4:2 6:0 7:0 8:0 9:0 5:0 100:0 10:0 11:0
+8 2 7 7 - - -
+7 7 - - - -
+3 0 1 -1 - - -
+1 5 - placé après « Été indien 50 », qui est déjà en train de partir à l'antenne - « Été indien 50 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+4 0 -1 -1 - - -
+-1 5 - placé après « Été indien 50 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+4 1 5 5 - - -
+5 5 - - - -
+2 2 -1 -1 - - « Été indien 745 » part dans moins de 20 secondes : plus rien ne peut passer avant lui.
+-1 5 - placé après « Été indien 50 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+6 0 -1 -1 - - -
+-1 5 - placé après « Été indien 50 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - « Été indien 50 » est déjà en train de partir à l'antenne : il ne peut plus être déplacé. 1 1:1 2:0 3:0 4:0 5:0 6:0 7:0
+5 - placé après « Été indien 50 », qui est déjà en train de partir à l'antenne - 100 2 1:1 2:0 3:0 4:0 5:0 100:0 6:0 7:0
+1 1 7 7 - - -
+7 7 - - - -
+6 1 -1 -1 - - « Été indien 676 » part dans moins de 20 secondes : plus rien ne peut passer avant lui.
+-1 4 - placé après « Été indien 676 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+6 3 8 -1 - - -
+8 8 - - - -
+4 0 4 -1 - - « Été indien 676 » part dans moins de 20 secondes : il ne peut plus être retiré.
+4 4 - - - -
+3 0 4 -1 - - -
+4 4 - - - -
+5 1 5 5 - - -
+5 5 - - - -
+-1 - - « Été indien 676 » part dans moins de 20 secondes : plus rien ne peut passer avant lui. 1 1:3 2:1 3:0 4:0 5:0 6:0 7:0 8:0
+5 - - - 100 2 1:3 2:1 3:0 4:0 5:0 100:0 6:0 7:0 8:0
+3 0 -1 -1 - - -
+-1 4 - placé après « « Citation » 628 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+5 0 0 0 - - -
+0 4 - placé après « « Citation » 628 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 1 -1 -1 - - -
+-1 4 - placé après « « Citation » 628 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 0 -1 -1 - - -
+-1 4 - placé après « « Citation » 628 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 1 -1 -1 - - -
+-1 4 - placé après « « Citation » 628 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 3 5 5 - - -
+5 4 - - - -
+-1 - - élément introuvable ou déjà joué 1 1:4 2:3 3:2 4:0
+4 - placé après « « Citation » 628 », qui part dans moins de 20 secondes - 100 2 1:4 2:3 3:2 4:0 100:0
+4 0 5 -1 - - -
+5 4 - - - -
+2 0 0 0 - - -
+0 3 - placé après « Été indien 891 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+4 0 3 -1 - - -
+3 3 - - - -
+1 2 1 1 - - -
+1 3 - placé après « Été indien 891 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+4 0 5 -1 - - -
+5 4 - - - -
+5 2 4 4 - - -
+4 4 - - - -
+-1 - - - 1 1:4 2:2 3:0 4:0
+3 - - - 100 2 1:4 2:2 3:0 100:0 4:0
+6 1 3 3 - - -
+3 3 - - - -
+6 0 4 4 - - -
+4 4 - - - -
+5 1 0 3 - - -
+0 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+6 3 1 1 - - -
+1 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 2 5 5 - - -
+5 5 - - - -
+3 0 5 5 - - -
+5 5 - - - -
+-1 - - élément introuvable ou déjà joué 1 1:4 2:5 3:2 4:0 5:0
+4 - - - 100 2 1:4 2:5 3:2 4:0 100:0 5:0
+7 1 0 -1 - - « A 797 » est calé à heure souple : c'est son heure qui décide de sa place, il ne se déplace pas.
+0 5 - placé après « News 12h 799 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+5 2 7 4 - - -
+7 7 - - - -
+9 2 5 -1 - - « News 12h 585 » est calé à heure souple : c'est son heure qui décide de sa place, il ne se déplace pas.
+5 5 - - - -
+9 0 7 -1 - - -
+7 7 - - - -
+7 3 10 -1 - - -
+10 9 - - - -
+3 2 4 4 - - -
+4 5 - placé après « News 12h 799 », qui est déjà en train de partir à l'antenne - « News 12h 799 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+-1 - - « « Citation » 762 » est calé à heure souple : c'est son heure qui décide de sa place, il ne se déplace pas. 1 1:3 2:3 3:5 4:2 5:1 6:0 7:0 8:0 9:0
+5 - - - 100 2 1:3 2:3 3:5 4:2 5:1 100:0 6:0 7:0 8:0 9:0
+13 1 2 2 - - -
+2 4 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+11 1 6 -1 - - « Été indien 614 » est calé à heure fixe : c'est son heure qui décide de sa place, il ne se déplace pas.
+6 6 - - - -
+5 2 1 4 - - -
+1 4 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+4 0 0 0 - - -
+0 4 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+8 3 10 -1 - - -
+10 10 - - - -
+12 2 1 -1 - - « Titre 🎵 long 450 » est calé à heure fixe : c'est son heure qui décide de sa place, il ne se déplace pas.
+1 4 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - - 2 1:3 2:5 3:3 4:2 5:1 6:0 8:0 9:0 10:0 11:0 12:0
+11 - - - 100 3 1:3 2:5 3:3 4:2 5:1 6:0 8:0 9:0 10:0 11:0 12:0 100:0
+5 2 3 3 - - -
+3 3 - - - -
+8 0 4 4 - - -
+4 4 - - - -
+1 1 6 6 - - -
+6 6 - - - -
+4 3 3 -1 - - -
+3 3 - - - -
+6 0 2 -1 - - -
+2 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+8 2 5 5 - - -
+5 5 - - - -
+-1 - - élément introuvable ou déjà joué 1 1:4 2:3 3:3 4:0 5:0 6:0 7:0
+7 - - - 100 2 1:4 2:3 3:3 4:0 5:0 6:0 7:0 100:0
+5 1 6 -1 - - « News 12h 251 » est déjà en train de partir à l'antenne : il ne peut plus être déplacé.
+6 6 - - - -
+3 2 2 2 - - -
+2 6 - placé après l'heure fixe « News 12h 179 », qui part dans moins de 45 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+8 2 9 9 - - -
+9 9 - - - -
+3 3 -1 -1 - - -
+-1 6 - placé après l'heure fixe « News 12h 179 », qui part dans moins de 45 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 2 5 5 - - -
+5 6 - placé après l'heure fixe « News 12h 179 », qui part dans moins de 45 secondes - L'heure fixe « News 12h 179 » part dans moins de 45 secondes : plus rien ne peut se glisser juste avant elle.
+7 3 -1 -1 - - -
+-1 6 - placé après l'heure fixe « News 12h 179 », qui part dans moins de 45 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - « Titre 🎵 long 994 » part dans moins de 20 secondes : il ne peut plus être déplacé. 1 1:2 2:5 3:5 4:0 5:1 6:1 7:0 8:5 9:1
+6 - placé après l'heure fixe « News 12h 179 », qui part dans moins de 45 secondes - 100 2 1:2 2:5 3:5 4:0 5:1 6:1 100:0 7:0 8:5 9:1
+7 0 -1 -1 - - -
+-1 4 - placé après « Titre 🎵 long 301 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+7 3 7 -1 - - -
+7 7 - - - -
+6 3 2 -1 - - -
+2 4 - placé après « Titre 🎵 long 301 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+5 1 4 4 - - -
+4 4 - - - -
+8 3 0 0 - - -
+0 4 - placé après « Titre 🎵 long 301 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+7 1 6 6 - - -
+6 6 - - - -
+-1 - - élément introuvable ou déjà joué 1 1:4 2:5 3:2 4:0 5:0 6:0 7:0
+4 - placé après « Titre 🎵 long 301 », qui part dans moins de 20 secondes - 100 2 1:4 2:5 3:2 4:0 100:0 5:0 6:0 7:0
+8 1 -1 -1 - - « « Citation » 426 » est calé à heure fixe : c'est son heure qui décide de sa place, il ne se déplace pas.
+-1 4 - placé après « « Citation » 745 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+8 1 8 7 - - -
+8 8 - - - -
+3 2 8 8 - - -
+8 8 - - - -
+7 2 3 -1 - - « « Citation » 745 » part dans moins de 20 secondes : plus rien ne peut passer avant lui.
+3 4 - placé après « « Citation » 745 », qui part dans moins de 20 secondes - « « Citation » 745 » part dans moins de 20 secondes : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+9 2 0 0 - - -
+0 4 - placé après « « Citation » 745 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+9 0 0 0 - - -
+0 4 - placé après « « Citation » 745 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - « « Citation » 745 » part dans moins de 20 secondes : il ne peut plus être retiré. 1 1:3 2:4 3:2 4:1 5:0 6:0 7:0 8:0
+8 - - - 100 2 1:3 2:4 3:2 4:1 5:0 6:0 7:0 8:0 100:0
+2 1 1 1 - - -
+1 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 3 3 3 - - -
+3 3 - - - -
+1 0 -1 -1 - - -
+-1 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 1 4 4 - - -
+4 3 - - - -
+3 2 2 2 - - -
+2 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 2 1 1 - - -
+1 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - élément introuvable ou déjà joué 1 1:3 2:3 3:2
+3 - - - 100 2 1:3 2:3 3:2 100:0
+1 1 9 9 - - -
+9 10 - placé après « « Citation » 717 », qui est déjà en train de partir à l'antenne - « « Citation » 717 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+1 1 6 6 - - -
+6 10 - placé après « « Citation » 717 », qui est déjà en train de partir à l'antenne - « « Citation » 717 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+8 2 9 -1 - - « Titre 🎵 long 770 » est calé à heure fixe : c'est son heure qui décide de sa place, il ne se déplace pas.
+9 10 - placé après « « Citation » 717 », qui est déjà en train de partir à l'antenne - « « Citation » 717 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+4 0 7 -1 - - -
+7 10 - placé après « « Citation » 717 », qui est déjà en train de partir à l'antenne - « « Citation » 717 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+2 0 0 0 - - -
+0 10 - placé après « « Citation » 717 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+5 2 10 -1 - - « « Citation » 214 » est déjà en train de partir à l'antenne : il ne peut plus être déplacé.
+10 10 - - - -
+-1 - - élément introuvable ou déjà joué 1 1:5 2:3 3:0 4:0 5:0 6:0 7:0 8:0 9:0 10:0
+10 - - - 100 2 1:5 2:3 3:0 4:0 5:0 6:0 7:0 8:0 9:0 10:0 100:0
+8 0 6 -1 - - -
+6 6 - - - -
+8 3 6 -1 - - -
+6 6 - - - -
+10 1 7 7 - - -
+7 7 - - - -
+2 1 -1 -1 - - -
+-1 2 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+11 0 3 3 - - -
+3 3 - - - -
+9 1 9 9 - - -
+9 9 - - - -
+9 - - - 2 1:5 2:2 3:1 4:0 5:0 6:0 7:0 9:0 10:0 8:0
+5 - - - 100 3 1:5 2:2 3:1 4:0 5:0 100:0 6:0 7:0 9:0 10:0 8:0
+3 2 -1 2 - - -
+-1 2 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+3 2 -1 2 - - -
+-1 2 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+4 3 2 2 - - -
+2 2 - - - -
+2 3 1 1 - - -
+1 2 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+4 2 -1 -1 - - -
+-1 2 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 1 -1 -1 - - -
+-1 2 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - élément introuvable ou déjà joué 1 1:3 2:2 3:1
+2 - - - 100 2 1:3 2:2 100:0 3:1
+1 0 4 4 - - -
+4 4 - - - -
+2 2 0 0 - - -
+0 3 - placé après « Titre 🎵 long 221 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+5 1 0 0 - - -
+0 3 - placé après « Titre 🎵 long 221 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 1 5 5 - - -
+5 4 - - - -
+2 1 -1 -1 - - -
+-1 3 - placé après « Titre 🎵 long 221 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 1 1 1 - - -
+1 3 - placé après « Titre 🎵 long 221 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - élément introuvable ou déjà joué 1 1:4 2:5 3:0 4:0
+3 - placé après « Titre 🎵 long 221 », qui part dans moins de 20 secondes - 100 2 1:4 2:5 3:0 100:0 4:0
+1 1 1 1 - - -
+1 0 - - - -
+1 2 0 0 - - -
+0 0 - - - -
+1 2 0 0 - - -
+0 0 - - - -
+1 2 1 1 - - -
+1 0 - - - -
+1 3 1 1 - - -
+1 0 - - - -
+1 2 0 0 - - -
+0 0 - - - -
+-1 - - élément introuvable ou déjà joué 1 
+0 - - - 100 2 100:0
+2 0 4 4 - - -
+4 5 - placé après « A 603 », qui est déjà en train de partir à l'antenne - « A 603 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+3 2 4 2 - - -
+4 5 - placé après « A 603 », qui est déjà en train de partir à l'antenne - « A 603 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+6 1 5 5 - - -
+5 5 - - - -
+6 0 6 6 - - -
+6 5 - - - -
+2 2 2 2 - - -
+2 5 - placé après « A 603 », qui est déjà en train de partir à l'antenne - « A 603 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+1 3 0 0 - - -
+0 5 - placé après « A 603 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 - - - 2 1:4 2:2 3:1 4:0 5:0
+5 - placé après « A 603 », qui est déjà en train de partir à l'antenne - 100 3 1:4 2:2 3:1 4:0 5:0 100:0
+4 1 0 0 - - -
+0 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 0 2 -1 - - -
+2 2 - - - -
+3 3 0 -1 - - -
+0 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+4 3 2 2 - - -
+2 2 - - - -
+4 3 0 0 - - -
+0 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+4 2 4 4 - - -
+4 3 - - - -
+-1 - - - 1 1:5 2:0 3:0
+3 - - - 100 2 1:5 2:0 3:0 100:0
+4 0 1 1 - - -
+1 4 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 2 4 4 - - -
+4 4 - - - -
+5 1 4 4 - - -
+4 4 - - - -
+1 1 3 3 - - -
+3 4 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 1 -1 -1 - - -
+-1 4 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 0 4 4 - - -
+4 4 - - - -
+-1 - - élément introuvable ou déjà joué 1 1:5 2:3 3:3 4:2
+4 - - - 100 2 1:5 2:3 3:3 4:2 100:0
+1 3 1 1 - - -
+1 1 - - - -
+2 3 0 0 - - -
+0 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 2 0 0 - - -
+0 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 3 2 2 - - -
+2 1 - - - -
+1 0 2 2 - - -
+2 1 - - - -
+1 0 0 0 - - -
+0 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - élément introuvable ou déjà joué 1 1:3
+1 - - - 100 2 1:3 100:0
+7 3 2 2 - - -
+2 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 2 7 7 - - -
+7 6 - - - -
+4 0 0 -1 - - -
+0 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+6 0 4 -1 - - -
+4 4 - - - -
+7 0 5 5 - - -
+5 6 Écran pub H15 placé après l'écran « Écran pub H15 » : un écran ne se coupe pas - Le voice track tomberait au milieu de l'écran « Écran pub H15 » : un écran ne se coupe pas.
+7 3 7 7 - - -
+7 6 - - - -
+-1 - - - 1 1:4 2:4 3:2 4:1 5:0 6:0
+4 - - - 100 2 1:4 2:4 3:2 4:1 100:0 5:0 6:0
+9 3 -1 -1 - - -
+-1 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 3 5 -1 - - -
+5 5 - - - -
+6 1 -1 1 - - -
+-1 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+10 2 -1 -1 - - -
+-1 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+9 0 4 4 - - -
+4 4 - - - -
+2 0 9 -1 - - -
+9 9 - - - -
+-1 - - élément introuvable ou déjà joué 1 1:2 2:1 3:3 4:3 5:3 6:1 7:2 8:5 9:3
+2 - - - 100 2 1:2 2:1 100:0 3:3 4:3 5:3 6:1 7:2 8:5 9:3
+6 3 9 9 - - -
+9 9 - - - -
+6 2 3 3 - - -
+3 5 - placé après « Titre 🎵 long 76 », qui est déjà en train de partir à l'antenne - « Titre 🎵 long 76 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+10 0 10 10 - - -
+10 9 - - - -
+4 3 5 -1 - - -
+5 5 - - - -
+5 2 4 -1 - - « Titre 🎵 long 76 » est déjà en train de partir à l'antenne : il ne peut plus être déplacé.
+4 5 - placé après « Titre 🎵 long 76 », qui est déjà en train de partir à l'antenne - « Titre 🎵 long 76 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+10 1 9 9 - - -
+9 9 - - - -
+-1 - - élément introuvable ou déjà joué 1 1:3 2:2 3:2 4:1 5:1 6:5 7:2 8:4 9:5
+6 - - - 100 2 1:3 2:2 3:2 4:1 5:1 6:5 100:0 7:2 8:4 9:5
+7 1 7 7 - - -
+7 6 - - - -
+5 2 1 1 - - -
+1 6 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+3 2 3 3 - - -
+3 6 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+6 1 -1 -1 - - -
+-1 6 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 2 2 2 - - -
+2 6 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 3 2 2 - - -
+2 6 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - élément introuvable ou déjà joué 1 1:3 2:3 3:3 4:3 5:4 6:4
+6 - - - 100 2 1:3 2:3 3:3 4:3 5:4 6:4 100:0
+5 1 5 5 - - -
+5 5 - - - -
+9 3 5 -1 - - -
+5 5 - - - -
+11 2 10 10 - - -
+10 10 - - - -
+5 2 9 2 - - -
+9 9 - - - -
+4 2 -1 -1 - - « A 798 » est calé à heure fixe : c'est son heure qui décide de sa place, il ne se déplace pas.
+-1 2 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+6 0 2 -1 - - -
+2 2 - - - -
+-1 - - élément introuvable ou déjà joué 1 1:3 2:2 3:0 4:0 5:0 6:0 7:0 8:0 9:0 10:0
+10 - - - 100 2 1:3 2:2 3:0 4:0 5:0 6:0 7:0 8:0 9:0 10:0 100:0
+4 1 7 7 - - -
+7 7 - - - -
+1 2 8 8 - - -
+8 8 - - - -
+2 1 -1 1 - - -
+-1 2 - placé après « A 818 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+6 2 1 -1 - - « A 818 » part dans moins de 20 secondes : plus rien ne peut passer avant lui.
+1 2 - placé après « A 818 », qui part dans moins de 20 secondes - « A 818 » part dans moins de 20 secondes : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+7 0 8 -1 - - -
+8 8 - - - -
+9 0 2 2 - - -
+2 2 - - - -
+-1 - - « A 818 » part dans moins de 20 secondes : plus rien ne peut passer avant lui. 1 1:2 2:1 3:0 4:0 5:0 6:0 7:0 8:0
+7 - - - 100 2 1:2 2:1 3:0 4:0 5:0 6:0 7:0 100:0 8:0
+3 1 2 2 - - -
+2 2 - - - -
+1 0 2 -1 - - « Titre 🎵 long 287 » part dans moins de 20 secondes : il ne peut plus être retiré.
+2 2 - - - -
+2 3 1 -1 - - -
+1 1 - - - -
+3 3 -1 -1 - - -
+-1 1 - placé après « Titre 🎵 long 287 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+3 2 -1 -1 - - -
+-1 1 - placé après « Titre 🎵 long 287 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+3 1 2 2 - - -
+2 2 - - - -
+-1 - - « Titre 🎵 long 287 » part dans moins de 20 secondes : il ne peut plus être sauté. 1 1:0 2:0
+2 - - - 100 2 1:0 2:0 100:0
+6 3 4 4 - - -
+4 5 Écran pub H15 placé après l'écran « Écran pub H15 » : un écran ne se coupe pas - Le voice track tomberait au milieu de l'écran « Écran pub H15 » : un écran ne se coupe pas.
+2 2 -1 -1 - - -
+-1 5 Écran pub H15 placé après l'écran « Écran pub H15 » : un écran ne se coupe pas - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 1 2 2 - - -
+2 5 Écran pub H15 placé après l'écran « Écran pub H15 » : un écran ne se coupe pas - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 2 6 6 - - -
+6 5 - - - -
+3 2 5 5 - - -
+5 5 - - - -
+5 2 2 -1 - - « Été indien 694 » part dans moins de 20 secondes : plus rien ne peut passer avant lui.
+2 5 Écran pub H15 placé après l'écran « Écran pub H15 » : un écran ne se coupe pas - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - élément introuvable ou déjà joué 1 1:4 2:3 3:5 4:0 5:0
+5 Écran pub H15 placé après l'écran « Écran pub H15 » : un écran ne se coupe pas - 100 2 1:4 2:3 3:5 4:0 5:0 100:0
+1 2 8 8 - - -
+8 8 - - - -
+10 1 3 -1 - - « Titre 🎵 long 679 » est calé à heure fixe : c'est son heure qui décide de sa place, il ne se déplace pas.
+3 4 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+9 3 6 6 - - -
+6 6 - - - -
+6 1 1 4 - - -
+1 4 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+11 1 5 5 - - -
+5 5 - - - -
+3 0 4 4 - - -
+4 4 - - - -
+-1 - - élément introuvable ou déjà joué 1 1:3 2:4 3:2 4:4 5:1 6:1 7:5 8:0 9:4 10:1 11:3
+10 - - - 100 2 1:3 2:4 3:2 4:4 5:1 6:1 7:5 8:0 9:4 10:1 100:0 11:3
+1 1 9 9 - - -
+9 10 - placé après « « Citation » 318 », qui est déjà en train de partir à l'antenne - « « Citation » 318 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+8 0 11 -1 - - -
+11 11 - - - -
+3 0 8 8 - - -
+8 10 - placé après « « Citation » 318 », qui est déjà en train de partir à l'antenne - « « Citation » 318 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+1 1 1 1 - - -
+1 10 - placé après « « Citation » 318 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+8 1 3 -1 - - « « Citation » 648 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui.
+3 10 - placé après « « Citation » 318 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+10 3 3 -1 - - « « Citation » 318 » est déjà en train de partir à l'antenne : il ne peut plus être sauté.
+3 10 - placé après « « Citation » 318 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - élément introuvable ou déjà joué 1 1:5 2:3 3:3 4:2 5:1 6:0 7:0 8:0 9:0 10:0 11:0
+11 - - - 100 2 1:5 2:3 3:3 4:2 5:1 6:0 7:0 8:0 9:0 10:0 11:0 100:0
+1 1 2 2 - - -
+2 5 - placé après « A 713 », qui est déjà en train de partir à l'antenne - « A 713 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+7 1 7 7 - - -
+7 6 - - - -
+2 0 5 5 - - -
+5 5 - - - -
+7 0 6 6 - - -
+6 6 - - - -
+7 2 1 1 - - -
+1 5 - placé après « A 713 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+7 1 5 5 - - -
+5 5 - - - -
+-1 - - « A 713 » est déjà en train de partir à l'antenne : il ne peut plus être déplacé. 1 1:4 2:5 3:1 4:0 5:0 6:0
+5 - placé après « A 713 », qui est déjà en train de partir à l'antenne - 100 2 1:4 2:5 3:1 4:0 5:0 100:0 6:0
+6 3 1 1 - - -
+1 5 - placé après « Titre 🎵 long 922 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+5 2 3 -1 - - « Titre 🎵 long 922 » est déjà en train de partir à l'antenne : il ne peut plus être déplacé.
+3 5 - placé après « Titre 🎵 long 922 », qui est déjà en train de partir à l'antenne - « Été indien 635 » part dans moins de 20 secondes : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+3 3 4 4 - - -
+4 5 - placé après « Titre 🎵 long 922 », qui est déjà en train de partir à l'antenne - « Titre 🎵 long 922 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+5 1 4 4 - - -
+4 5 - placé après « Titre 🎵 long 922 », qui est déjà en train de partir à l'antenne - « Titre 🎵 long 922 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+4 2 4 3 - - -
+4 5 - placé après « Titre 🎵 long 922 », qui est déjà en train de partir à l'antenne - « Titre 🎵 long 922 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+2 3 5 5 - - -
+5 5 - - - -
+-1 - - élément introuvable ou déjà joué 1 1:4 2:4 3:2 4:1 5:0
+5 - - - 100 2 1:4 2:4 3:2 4:1 5:0 100:0
+9 3 3 -1 - - -
+3 10 - placé après « Été indien 869 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+11 0 6 -1 - - -
+6 10 - placé après « Été indien 869 », qui part dans moins de 20 secondes - « Été indien 869 » part dans moins de 20 secondes : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+2 0 4 4 - - -
+4 10 - placé après « Été indien 869 », qui part dans moins de 20 secondes - « Été indien 869 » part dans moins de 20 secondes : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+12 1 8 -1 - - « Titre 🎵 long 650 » est calé à heure fixe : c'est son heure qui décide de sa place, il ne se déplace pas.
+8 10 - placé après « Été indien 869 », qui part dans moins de 20 secondes - « Été indien 869 » part dans moins de 20 secondes : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+13 1 8 8 - - -
+8 10 - placé après « Été indien 869 », qui part dans moins de 20 secondes - « Été indien 869 » part dans moins de 20 secondes : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+5 3 11 -1 - - -
+11 11 - - - -
+-1 - - « Titre 🎵 long 650 » est calé à heure fixe : c'est son heure qui décide de sa place, il ne se déplace pas. 1 1:4 2:4 3:3 4:2 5:1 6:0 7:0 8:0 9:0 10:0 11:0 12:0
+10 - placé après « Été indien 869 », qui part dans moins de 20 secondes - 100 2 1:4 2:4 3:3 4:2 5:1 6:0 7:0 8:0 9:0 10:0 100:0 11:0 12:0
+1 0 0 0 - - -
+0 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 2 0 0 - - -
+0 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 0 1 1 - - -
+1 1 - - - -
+2 1 2 2 - - -
+2 1 - - - -
+1 2 1 1 - - -
+1 1 - - - -
+1 3 -1 -1 - - -
+-1 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - élément introuvable ou déjà joué 1 1:2
+1 - - - 100 2 1:2 100:0
+1 2 4 4 - - -
+4 3 - - - -
+3 3 1 1 - - -
+1 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 0 -1 -1 - - -
+-1 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+3 1 3 3 - - -
+3 3 - - - -
+4 2 0 0 - - -
+0 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 1 -1 -1 - - -
+-1 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - élément introuvable ou déjà joué 1 1:5 2:4 3:2
+3 - - - 100 2 1:5 2:4 3:2 100:0
+1 2 6 6 - - -
+6 6 - - - -
+7 2 -1 2 - - -
+-1 2 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+8 2 0 0 - - -
+0 2 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+5 2 0 2 - - -
+0 2 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+3 0 8 -1 - - -
+8 7 - - - -
+3 2 5 2 - - -
+5 5 - - - -
+2 - - - 2 1:3 2:2 5:0 3:0 4:0 6:0 7:0
+7 - - - 100 3 1:3 2:2 5:0 3:0 4:0 6:0 7:0 100:0
+2 2 10 10 - - -
+10 9 - - - -
+8 1 1 -1 - - « Titre 🎵 long 147 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui.
+1 5 - placé après « Titre 🎵 long 147 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+5 3 2 -1 - - « Titre 🎵 long 147 » est déjà en train de partir à l'antenne : il ne peut plus être sauté.
+2 5 - placé après « Titre 🎵 long 147 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+10 2 -1 -1 - - -
+-1 5 - placé après « Titre 🎵 long 147 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 3 0 0 - - -
+0 5 - placé après « Titre 🎵 long 147 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+10 3 3 3 - - -
+3 5 - placé après « Titre 🎵 long 147 », qui est déjà en train de partir à l'antenne - « Titre 🎵 long 147 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+-1 - - - 1 1:3 2:3 3:2 4:1 5:0 6:0 7:0 8:0 9:0
+5 - placé après « Titre 🎵 long 147 », qui est déjà en train de partir à l'antenne - 100 2 1:3 2:3 3:2 4:1 5:0 100:0 6:0 7:0 8:0 9:0
+6 1 5 5 - - -
+5 5 - - - -
+4 2 4 1 - - -
+4 4 - - - -
+4 2 4 1 - - -
+4 4 - - - -
+2 1 6 4 - - -
+6 5 - - - -
+3 1 0 1 - - -
+0 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 2 3 3 - - -
+3 3 - - - -
+1 - - - 2 1:2 3:0 2:0 4:0 5:0
+1 - - - 100 3 1:2 100:0 3:0 2:0 4:0 5:0
+3 1 3 3 - - -
+3 2 - - - -
+1 2 2 2 - - -
+2 2 - - - -
+3 1 0 0 - - -
+0 2 - placé après « Titre 🎵 long 178 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 3 -1 -1 - - -
+-1 2 - placé après « Titre 🎵 long 178 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 0 0 -1 - - « Titre 🎵 long 178 » part dans moins de 20 secondes : il ne peut plus être retiré.
+0 2 - placé après « Titre 🎵 long 178 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 2 3 1 - - -
+3 2 - - - -
+1 - - - 2 1:4 2:1
+2 - - - 100 3 1:4 2:1 100:0
+1 2 4 4 - - -
+4 3 - - - -
+4 0 4 4 - - -
+4 3 - - - -
+2 0 0 0 - - -
+0 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+3 2 2 2 - - -
+2 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+3 1 -1 -1 - - -
+-1 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 3 0 0 - - -
+0 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - élément introuvable ou déjà joué 1 1:3 2:3 3:2
+3 - - - 100 2 1:3 2:3 3:2 100:0
+1 1 2 2 - - -
+2 4 - placé après « Été indien 411 », qui part dans moins de 20 secondes - « Été indien 411 » part dans moins de 20 secondes : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+3 0 -1 -1 - - -
+-1 4 - placé après « Été indien 411 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 1 2 2 - - -
+2 4 - placé après « Été indien 411 », qui part dans moins de 20 secondes - « Été indien 411 » part dans moins de 20 secondes : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+2 3 4 4 - - -
+4 4 - - - -
+1 1 -1 -1 - - -
+-1 4 - placé après « Été indien 411 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 1 1 1 - - -
+1 4 - placé après « Été indien 411 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - élément introuvable ou déjà joué 1 1:3 2:2 3:0 4:0
+4 - placé après « Été indien 411 », qui part dans moins de 20 secondes - 100 2 1:3 2:2 3:0 4:0 100:0
+6 1 9 9 - - -
+9 9 - - - -
+3 2 3 3 - - -
+3 4 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+8 1 2 4 - - -
+2 4 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+8 1 10 10 - - -
+10 10 - - - -
+12 2 0 4 - - -
+0 4 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+4 1 2 2 - - -
+2 4 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - élément introuvable ou déjà joué 1 1:5 2:3 3:3 4:2 5:1 6:0 7:0 8:0 9:0 10:0 11:0 12:0
+4 - - - 100 2 1:5 2:3 3:3 4:2 100:0 5:1 6:0 7:0 8:0 9:0 10:0 11:0 12:0
+6 3 9 -1 - - -
+9 8 - - - -
+1 0 3 3 - - -
+3 4 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+6 1 9 7 - - -
+9 8 - - - -
+7 0 7 -1 - - -
+7 7 - - - -
+9 0 4 4 - - -
+4 4 - - - -
+4 1 0 0 - - -
+0 4 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - élément introuvable ou déjà joué 1 1:4 2:3 3:3 4:2 5:1 6:0 7:0 8:0
+4 - - - 100 2 1:4 2:3 3:3 4:2 100:0 5:1 6:0 7:0 8:0
+1 2 1 1 - - -
+1 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 1 3 3 - - -
+3 3 - - - -
+3 3 3 3 - - -
+3 3 - - - -
+3 2 0 0 - - -
+0 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+3 2 2 2 - - -
+2 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+3 0 1 1 - - -
+1 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - élément introuvable ou déjà joué 1 1:2 2:3 3:5
+3 - - - 100 2 1:2 2:3 3:5 100:0
+2 0 2 2 - - -
+2 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 2 2 2 - - -
+2 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+5 1 2 2 - - -
+2 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 3 5 5 - - -
+5 4 - - - -
+5 3 2 2 - - -
+2 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+5 2 5 5 - - -
+5 4 - - - -
+-1 - - élément introuvable ou déjà joué 1 1:3 2:5 3:2 4:1
+3 - - - 100 2 1:3 2:5 3:2 100:0 4:1
+2 3 0 0 - - -
+0 2 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+3 2 2 3 - - -
+2 2 - - - -
+5 1 3 3 - - -
+3 3 - - - -
+5 0 -1 -1 - - -
+-1 2 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+4 2 5 5 - - -
+5 4 - - - -
+1 2 3 3 - - -
+3 3 - - - -
+-1 - - élément introuvable ou déjà joué 1 1:4 2:4 3:0 4:3
+3 - - - 100 2 1:4 2:4 3:0 100:0 4:3
+7 0 6 6 - - -
+6 6 - - - -
+1 1 -1 -1 - - -
+-1 5 - placé après « Titre 🎵 long 831 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+5 0 1 -1 - - « Titre 🎵 long 831 » est déjà en train de partir à l'antenne : il ne peut plus être retiré.
+1 5 - placé après « Titre 🎵 long 831 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+4 3 4 -1 - - -
+4 5 - placé après « Titre 🎵 long 831 », qui est déjà en train de partir à l'antenne - « Titre 🎵 long 831 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+6 1 2 -1 - - « Titre 🎵 long 831 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui.
+2 5 - placé après « Titre 🎵 long 831 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+3 1 2 2 - - -
+2 5 - placé après « Titre 🎵 long 831 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - « Titre 🎵 long 831 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui. 1 1:4 2:5 3:2 4:1 5:0 6:0
+5 - placé après « Titre 🎵 long 831 », qui est déjà en train de partir à l'antenne - 100 2 1:4 2:5 3:2 4:1 5:0 100:0 6:0
+8 2 8 3 - - -
+8 8 - - - -
+6 0 0 -1 - - -
+0 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+9 2 5 5 - - -
+5 5 - - - -
+6 0 2 -1 - - -
+2 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+9 0 9 9 - - -
+9 8 - - - -
+1 2 7 7 - - -
+7 7 - - - -
+-1 - - élément introuvable ou déjà joué 1 1:4 2:5 3:2 4:1 5:0 6:0 7:0 8:0
+3 - - - 100 2 1:4 2:5 3:2 100:0 4:1 5:0 6:0 7:0 8:0
+1 2 3 0 - - -
+3 3 - - - -
+3 3 -1 -1 - - -
+-1 0 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 1 4 2 - - -
+4 3 - - - -
+4 2 3 3 - - -
+3 3 - - - -
+3 3 1 -1 - - -
+1 1 - - - -
+3 1 0 0 - - -
+0 0 - - - -
+0 - - - 2 2:0 1:0 3:0
+0 - - - 100 3 100:0 2:0 1:0 3:0
+2 1 -1 -1 - - -
+-1 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 2 -1 -1 - - -
+-1 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 0 2 2 - - -
+2 1 - - - -
+2 1 2 2 - - -
+2 1 - - - -
+2 3 -1 -1 - - -
+-1 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 2 1 1 - - -
+1 1 - - - -
+-1 - - élément introuvable ou déjà joué 1 1:2
+1 - - - 100 2 1:2 100:0
+2 3 1 1 - - -
+1 3 Écran pub H45 placé après l'écran « Écran pub H45 » : un écran ne se coupe pas - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+3 3 2 -1 - - -
+2 3 Écran pub H45 placé après l'écran « Écran pub H45 » : un écran ne se coupe pas - Le voice track tomberait au milieu de l'écran « Écran pub H45 » : un écran ne se coupe pas.
+2 3 5 5 - - -
+5 4 - - - -
+5 0 5 5 - - -
+5 4 - - - -
+4 1 4 3 - - -
+4 4 - - - -
+1 3 1 1 - - -
+1 3 Écran pub H45 placé après l'écran « Écran pub H45 » : un écran ne se coupe pas - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - - 1 1:3 2:2 3:0 4:0
+4 - - - 100 2 1:3 2:2 3:0 4:0 100:0
+3 1 2 2 - - -
+2 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+4 3 1 1 - - -
+1 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 0 -1 -1 - - -
+-1 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+3 0 -1 -1 - - -
+-1 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 1 3 3 - - -
+3 3 - - - -
+4 2 4 4 - - -
+4 3 - - - -
+-1 - - élément introuvable ou déjà joué 1 1:4 2:3 3:2
+3 - - - 100 2 1:4 2:3 3:2 100:0
+2 3 4 -1 - - -
+4 5 - placé après « A 600 », qui est déjà en train de partir à l'antenne - « A 600 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+1 1 2 -1 - - « A 600 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui.
+2 5 - placé après « A 600 », qui est déjà en train de partir à l'antenne - « A 600 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+1 3 2 -1 - - -
+2 5 - placé après « A 600 », qui est déjà en train de partir à l'antenne - « A 600 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+4 0 6 -1 - - -
+6 6 - - - -
+7 3 0 0 - - -
+0 5 - placé après « A 600 », qui est déjà en train de partir à l'antenne - « A 600 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+4 1 7 5 - - -
+7 6 - - - -
+5 - - - 2 1:1 3:0 4:0 5:0 6:0 2:0
+6 - - - 100 3 1:1 3:0 4:0 5:0 6:0 2:0 100:0
+5 3 3 -1 - - « Été indien 446 » est déjà en train de partir à l'antenne : il ne peut plus être sauté.
+3 5 - placé après « Été indien 446 », qui est déjà en train de partir à l'antenne - « A 271 » part dans moins de 20 secondes : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+1 3 0 0 - - -
+0 5 - placé après « Été indien 446 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 0 0 0 - - -
+0 5 - placé après « Été indien 446 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+3 0 3 3 - - -
+3 5 - placé après « Été indien 446 », qui est déjà en train de partir à l'antenne - « A 271 » part dans moins de 20 secondes : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+5 3 8 -1 - - « Été indien 446 » est déjà en train de partir à l'antenne : il ne peut plus être sauté.
+8 7 - - - -
+6 2 2 -1 - - « News 12h 351 » est calé à heure fixe : c'est son heure qui décide de sa place, il ne se déplace pas.
+2 5 - placé après « Été indien 446 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+6 - - - 2 1:5 2:3 3:2 4:1 5:0 6:0 7:0
+7 - - - 100 3 1:5 2:3 3:2 4:1 5:0 6:0 7:0 100:0
+7 1 4 4 - - -
+4 4 - - - -
+7 3 6 6 - - -
+6 6 - - - -
+3 3 1 -1 - - -
+1 1 - - - -
+1 0 4 -1 - - -
+4 4 - - - -
+4 0 3 -1 - - -
+3 3 - - - -
+5 3 3 -1 - - -
+3 3 - - - -
+0 - - - 2 2:0 1:0 3:0 4:0 5:0 6:0
+5 - - - 100 3 2:0 1:0 3:0 4:0 5:0 100:0 6:0
+7 3 1 -1 - - -
+1 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+7 0 2 -1 - - -
+2 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 1 5 5 - - -
+5 5 - - - -
+4 0 1 -1 - - -
+1 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+9 2 0 0 - - -
+0 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+4 0 2 -1 - - -
+2 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+3 - - - 2 1:3 2:5 3:5 5:0 4:0 6:0 7:0 8:0
+8 - - - 100 3 1:3 2:5 3:5 5:0 4:0 6:0 7:0 8:0 100:0
+2 0 2 2 - - -
+2 5 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+5 0 2 2 - - -
+2 5 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 3 6 6 - - -
+6 5 - - - -
+2 0 2 2 - - -
+2 5 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+5 3 6 6 - - -
+6 5 - - - -
+6 2 1 1 - - -
+1 5 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - élément introuvable ou déjà joué 1 1:3 2:3 3:4 4:4 5:4
+5 - - - 100 2 1:3 2:3 3:4 4:4 5:4 100:0
+10 0 5 5 - - -
+5 5 - - - -
+2 0 8 8 - - -
+8 8 - - - -
+2 2 4 4 - - -
+4 5 - placé après « A 420 », qui est déjà en train de partir à l'antenne - « A 420 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+8 3 8 -1 - - -
+8 8 - - - -
+3 0 4 -1 - - -
+4 5 - placé après « A 420 », qui est déjà en train de partir à l'antenne - « A 420 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+10 1 -1 -1 - - -
+-1 5 - placé après « A 420 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - « A 420 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui. 1 1:4 2:2 3:1 4:0 5:0 6:0 7:0 8:0 9:0
+9 - - - 100 2 1:4 2:2 3:1 4:0 5:0 6:0 7:0 8:0 9:0 100:0
+1 3 -1 -1 - - -
+-1 0 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 3 -1 -1 - - -
+-1 0 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 0 -1 -1 - - -
+-1 0 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 0 0 0 - - -
+0 0 - - - -
+1 2 1 1 - - -
+1 0 - - - -
+1 2 -1 -1 - - -
+-1 0 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - élément introuvable ou déjà joué 1 
+0 - - - 100 2 100:0
+2 2 5 1 - - -
+5 4 - - - -
+5 3 3 3 - - -
+3 3 - - - -
+2 2 1 1 - - -
+1 1 - - - -
+5 3 1 1 - - -
+1 1 - - - -
+1 3 4 4 - - -
+4 4 - - - -
+1 3 1 1 - - -
+1 1 - - - -
+-1 - - - 2 1:3 2:1 4:0
+2 - - - 100 3 1:3 2:1 100:0 4:0
+3 1 8 6 - - -
+8 7 - - - -
+1 2 8 8 - - -
+8 7 - - - -
+6 1 6 6 - - -
+6 6 - - - -
+7 0 0 -1 - - -
+0 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+3 0 8 -1 - - -
+8 7 - - - -
+6 1 0 1 - - -
+0 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - - 1 1:2 2:0 3:0 4:0 5:0 6:0 7:0
+2 - - - 100 2 1:2 2:0 100:0 3:0 4:0 5:0 6:0 7:0
+1 1 0 0 - - -
+0 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+7 0 4 4 - - -
+4 4 - - - -
+4 1 1 3 - - -
+1 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+4 3 4 -1 - - -
+4 4 - - - -
+6 1 4 4 - - -
+4 4 - - - -
+5 0 2 -1 - - -
+2 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - élément introuvable ou déjà joué 1 1:3 2:2 3:2 4:1 5:0 6:1
+3 - - - 100 2 1:3 2:2 3:2 100:0 4:1 5:0 6:1
+3 3 4 4 - - -
+4 4 - - - -
+3 2 3 3 - - -
+3 4 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 0 4 4 - - -
+4 4 - - - -
+3 0 2 2 - - -
+2 4 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 3 4 4 - - -
+4 4 - - - -
+5 2 4 4 - - -
+4 4 - - - -
+-1 - - élément introuvable ou déjà joué 1 1:5 2:5 3:3 4:2 5:0
+4 - - - 100 2 1:5 2:5 3:3 4:2 100:0 5:0
+1 0 3 -1 - - -
+3 3 - - - -
+2 1 3 2 - - -
+3 3 - - - -
+2 0 2 -1 - - -
+2 2 - - - -
+1 1 4 2 - - -
+4 3 - - - -
+4 0 4 4 - - -
+4 3 - - - -
+4 1 4 4 - - -
+4 3 - - - -
+0 - - - 2 1:1 2:0 3:0
+0 - - - 100 3 100:0 1:1 2:0 3:0
+9 0 5 5 - - -
+5 5 - - - -
+4 1 8 -1 - - « « Citation » 191 » part dans moins de 20 secondes : il ne peut plus être déplacé.
+8 8 - - - -
+1 1 4 4 - - -
+4 4 - - - -
+3 2 8 8 - - -
+8 8 - - - -
+7 1 9 7 - - -
+9 8 - - - -
+1 1 9 9 - - -
+9 8 - - - -
+7 - - - 2 1:4 2:3 3:4 4:0 5:0 6:0 8:0 7:0
+8 - - - 100 3 1:4 2:3 3:4 4:0 5:0 6:0 8:0 7:0 100:0
+8 3 8 8 - - -
+8 7 - - - -
+1 1 6 6 - - -
+6 6 - - - -
+2 3 2 2 - - -
+2 3 - placé après « Titre 🎵 long 358 », qui part dans moins de 20 secondes - « Titre 🎵 long 358 » part dans moins de 20 secondes : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+7 3 6 6 - - -
+6 6 - - - -
+3 1 3 -1 - - « Titre 🎵 long 358 » part dans moins de 20 secondes : il ne peut plus être déplacé.
+3 3 - - - -
+3 2 1 -1 - - « Titre 🎵 long 358 » part dans moins de 20 secondes : il ne peut plus être déplacé.
+1 3 - placé après « Titre 🎵 long 358 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - « Titre 🎵 long 358 » part dans moins de 20 secondes : il ne peut plus être sauté. 1 1:3 2:4 3:1 4:3 5:4 6:4 7:2
+7 - - - 100 2 1:3 2:4 3:1 4:3 5:4 6:4 7:2 100:0
+10 3 8 8 - - -
+8 8 - - - -
+9 2 3 3 - - -
+3 3 - - - -
+4 1 9 -1 - - « Été indien 79 » est calé à heure fixe : c'est son heure qui décide de sa place, il ne se déplace pas.
+9 9 - - - -
+3 1 -1 -1 - - -
+-1 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+9 1 1 3 - - -
+1 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+7 1 6 6 - - -
+6 6 - - - -
+-1 - - - 1 1:3 2:4 3:2 4:0 5:0 6:0 7:0 8:0 9:0
+5 - - - 100 2 1:3 2:4 3:2 4:0 5:0 100:0 6:0 7:0 8:0 9:0
+1 0 -1 -1 - - -
+-1 0 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 0 1 1 - - -
+1 0 - - - -
+1 1 -1 -1 - - -
+-1 0 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 3 1 1 - - -
+1 0 - - - -
+1 0 0 0 - - -
+0 0 - - - -
+1 2 0 0 - - -
+0 0 - - - -
+-1 - - élément introuvable ou déjà joué 1 
+0 - - - 100 2 100:0
+6 3 6 6 - - -
+6 5 - - - -
+3 1 5 5 - - -
+5 5 - - - -
+2 3 -1 -1 - - -
+-1 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+4 3 -1 -1 - - -
+-1 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+4 1 1 3 - - -
+1 3 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+4 2 3 3 - - -
+3 3 - - - -
+-1 - - élément introuvable ou déjà joué 1 1:5 2:4 3:2 4:0 5:1
+5 - - - 100 2 1:5 2:4 3:2 4:0 5:1 100:0
+3 0 -1 -1 - - -
+-1 2 - placé après l'heure fixe « News 12h 211 », qui part dans moins de 45 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 1 -1 1 - - -
+-1 2 - placé après l'heure fixe « News 12h 211 », qui part dans moins de 45 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+4 0 5 5 - - -
+5 4 - - - -
+2 1 3 -1 - - « News 12h 211 » est calé à heure fixe : c'est son heure qui décide de sa place, il ne se déplace pas.
+3 3 - - - -
+3 2 1 -1 - - L'heure fixe « News 12h 211 » part dans moins de 45 secondes : plus rien ne peut se glisser juste avant elle.
+1 2 - placé après l'heure fixe « News 12h 211 », qui part dans moins de 45 secondes - L'heure fixe « News 12h 211 » part dans moins de 45 secondes : plus rien ne peut se glisser juste avant elle.
+2 1 4 -1 - - « News 12h 211 » est calé à heure fixe : c'est son heure qui décide de sa place, il ne se déplace pas.
+4 4 - - - -
+1 - - - 2 1:2 2:0 3:1 4:5
+2 - placé après l'heure fixe « News 12h 211 », qui part dans moins de 45 secondes - 100 3 1:2 2:0 100:0 3:1 4:5
+5 2 3 3 - - -
+3 3 - - - -
+1 1 4 4 - - -
+4 4 - - - -
+1 0 3 3 - - -
+3 3 - - - -
+2 2 2 2 - - -
+2 3 - placé après « Été indien 910 », qui part dans moins de 20 secondes - « Été indien 910 » part dans moins de 20 secondes : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+1 3 -1 -1 - - -
+-1 3 - placé après « Été indien 910 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 1 2 2 - - -
+2 3 - placé après « Été indien 910 », qui part dans moins de 20 secondes - « Été indien 910 » part dans moins de 20 secondes : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+-1 - - élément introuvable ou déjà joué 1 1:3 2:3 3:1 4:0
+3 - - - 100 2 1:3 2:3 3:1 100:0 4:0
+5 2 6 4 - - -
+6 6 - - - -
+3 1 4 4 - - -
+4 5 - placé après « « Citation » 602 », qui est déjà en train de partir à l'antenne - « « Citation » 602 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+5 0 6 -1 - - « « Citation » 602 » est déjà en train de partir à l'antenne : il ne peut plus être retiré.
+6 6 - - - -
+5 2 4 4 - - -
+4 5 - placé après « « Citation » 602 », qui est déjà en train de partir à l'antenne - « « Citation » 602 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+5 1 4 4 - - -
+4 5 - placé après « « Citation » 602 », qui est déjà en train de partir à l'antenne - « « Citation » 602 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+1 2 0 0 - - -
+0 5 - placé après « « Citation » 602 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - élément introuvable ou déjà joué 1 1:3 2:4 3:3 4:2 5:1 6:0 7:0 8:0
+6 - - - 100 2 1:3 2:4 3:3 4:2 5:1 6:0 100:0 7:0 8:0
+6 0 4 -1 - - -
+4 4 - - - -
+6 3 8 -1 - - -
+8 8 - - - -
+2 3 3 3 - - -
+3 3 - - - -
+9 0 5 5 - - -
+5 5 - - - -
+5 2 3 2 - - -
+3 3 - - - -
+4 0 0 -1 - - -
+0 2 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - élément introuvable ou déjà joué 1 1:4 2:2 3:1 4:0 5:0 6:0 7:0 8:0
+8 - - - 100 2 1:4 2:2 3:1 4:0 5:0 6:0 7:0 8:0 100:0
+4 3 7 -1 - - -
+7 7 - - - -
+7 2 7 -1 - - « Été indien 511 » est calé à heure souple : c'est son heure qui décide de sa place, il ne se déplace pas.
+7 7 - - - -
+2 3 3 -1 - - -
+3 3 - - - -
+6 2 4 -1 - - « Été indien 60 » est calé à heure fixe : c'est son heure qui décide de sa place, il ne se déplace pas.
+4 4 - - - -
+8 0 2 2 - - -
+2 2 - - - -
+3 3 2 -1 - - -
+2 2 - - - -
+-1 - - élément introuvable ou déjà joué 1 1:1 2:0 3:0 4:0 5:0 6:0 7:0
+0 - - - 100 2 100:0 1:1 2:0 3:0 4:0 5:0 6:0 7:0
+11 1 7 -1 - - « News 12h 925 » est calé à heure fixe : c'est son heure qui décide de sa place, il ne se déplace pas.
+7 7 - - - -
+8 2 5 -1 - - « « Citation » 59 » est calé à heure fixe : c'est son heure qui décide de sa place, il ne se déplace pas.
+5 5 - - - -
+6 2 10 3 - - -
+10 10 - - - -
+9 1 3 3 - - -
+3 3 - - - -
+3 3 6 6 - - -
+6 6 - - - -
+10 2 9 3 - - -
+9 10 Écran pub H45 placé après l'écran « Écran pub H45 » : un écran ne se coupe pas - Le voice track tomberait au milieu de l'écran « Écran pub H45 » : un écran ne se coupe pas.
+-1 - - - 1 1:3 2:4 3:2 4:1 5:0 6:0 7:0 8:0 9:0 10:0 11:0
+11 - - - 100 2 1:3 2:4 3:2 4:1 5:0 6:0 7:0 8:0 9:0 10:0 11:0 100:0
+2 2 -1 -1 - - -
+-1 4 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+10 1 2 4 - - -
+2 4 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+12 3 6 6 - - -
+6 6 - - - -
+7 2 0 4 - - -
+0 4 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+6 3 4 -1 - - -
+4 4 - - - -
+9 3 12 -1 - - -
+12 11 - - - -
+4 - - - 2 1:3 2:3 3:3 4:2 5:0 6:0 7:0 8:0 9:0 10:0 11:0
+5 - - - 100 3 1:3 2:3 3:3 4:2 5:0 100:0 6:0 7:0 8:0 9:0 10:0 11:0
+13 2 8 8 - - -
+8 8 - - - -
+10 0 1 1 - - -
+1 6 - placé après l'heure fixe « News 12h 322 », qui part dans moins de 45 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+9 3 4 4 - - -
+4 6 - placé après l'heure fixe « News 12h 322 », qui part dans moins de 45 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+7 0 2 -1 - - -
+2 6 - placé après l'heure fixe « News 12h 322 », qui part dans moins de 45 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 0 -1 -1 - - -
+-1 6 - placé après l'heure fixe « News 12h 322 », qui part dans moins de 45 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+3 3 1 1 - - -
+1 6 - placé après l'heure fixe « News 12h 322 », qui part dans moins de 45 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - élément introuvable ou déjà joué 1 1:3 2:3 3:3 4:2 5:2 6:1 7:1 8:0 9:3 10:3 11:4 12:1
+12 - - - 100 2 1:3 2:3 3:3 4:2 5:2 6:1 7:1 8:0 9:3 10:3 11:4 12:1 100:0
+1 1 0 0 - - -
+0 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 1 -1 -1 - - -
+-1 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 3 1 1 - - -
+1 1 - - - -
+1 3 -1 -1 - - -
+-1 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 1 1 1 - - -
+1 1 - - - -
+1 0 2 2 - - -
+2 1 - - - -
+-1 - - élément introuvable ou déjà joué 1 1:4
+1 - - - 100 2 1:4 100:0
+4 0 6 -1 - - -
+6 6 - - - -
+2 2 2 2 - - -
+2 2 - - - -
+6 2 6 1 - - -
+6 6 - - - -
+4 3 0 -1 - - -
+0 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 1 4 4 - - -
+4 4 - - - -
+1 1 6 6 - - -
+6 6 - - - -
+-1 - - - 2 1:4 2:1 3:4 4:1 5:5
+4 - - - 100 3 1:4 2:1 3:4 4:1 100:0 5:5
+7 3 8 -1 - - -
+8 8 - - - -
+6 1 5 5 - - -
+5 5 - - - -
+1 3 2 2 - - -
+2 5 - placé après « A 142 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 0 9 9 - - -
+9 8 - - - -
+8 1 1 -1 - - « Titre 🎵 long 779 » est calé à heure fixe : c'est son heure qui décide de sa place, il ne se déplace pas.
+1 5 - placé après « A 142 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+8 3 3 -1 - - -
+3 5 - placé après « A 142 », qui est déjà en train de partir à l'antenne - « A 142 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+-1 - - « A 142 » est déjà en train de partir à l'antenne : il ne peut plus être déplacé. 1 1:3 2:3 3:2 4:0 5:0 6:0 7:0 8:0
+5 - placé après « A 142 », qui est déjà en train de partir à l'antenne - 100 2 1:3 2:3 3:2 4:0 5:0 100:0 6:0 7:0 8:0
+5 2 -1 4 - - -
+-1 4 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+5 0 7 -1 - - -
+7 7 - - - -
+8 3 1 -1 - - -
+1 4 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+8 3 2 -1 - - -
+2 4 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+4 3 8 8 - - -
+8 8 - - - -
+10 2 2 2 - - -
+2 4 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - élément introuvable ou déjà joué 1 1:3 2:5 3:4 4:2 5:1 6:0 7:0 8:0 9:0
+4 - - - 100 2 1:3 2:5 3:4 4:2 100:0 5:1 6:0 7:0 8:0 9:0
+5 2 1 4 - - -
+1 10 - placé après « News 12h 798 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+12 0 6 -1 - - -
+6 10 - placé après « News 12h 798 », qui part dans moins de 20 secondes - « News 12h 798 » part dans moins de 20 secondes : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+5 2 2 4 - - -
+2 10 - placé après « News 12h 798 », qui part dans moins de 20 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+6 1 10 10 - - -
+10 10 - - - -
+3 2 12 12 - - -
+12 12 - - - -
+7 1 11 -1 - - « A 101 » est calé à heure fixe : c'est son heure qui décide de sa place, il ne se déplace pas.
+11 11 - - - -
+-1 - - « Été indien 241 » est calé à heure fixe : c'est son heure qui décide de sa place, il ne se déplace pas. 1 1:4 2:3 3:3 4:2 5:0 6:0 7:0 8:0 9:0 10:0 11:0 12:0
+10 - placé après « News 12h 798 », qui part dans moins de 20 secondes - 100 2 1:4 2:3 3:3 4:2 5:0 6:0 7:0 8:0 9:0 10:0 100:0 11:0 12:0
+1 2 0 0 - - -
+0 5 - placé après « « Citation » 601 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+4 3 -1 -1 - - -
+-1 5 - placé après « « Citation » 601 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 2 8 8 - - -
+8 8 - - - -
+2 2 9 9 - - -
+9 9 - - - -
+8 1 0 -1 - - « « Citation » 601 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui.
+0 5 - placé après « « Citation » 601 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+10 0 5 5 - - -
+5 5 - - - -
+-1 - - - 2 1:4 2:3 3:4 4:2 5:0 6:0 8:0 9:0
+5 - placé après « « Citation » 601 », qui est déjà en train de partir à l'antenne - 100 3 1:4 2:3 3:4 4:2 5:0 100:0 6:0 8:0 9:0
+3 2 4 -1 - - « « Citation » 31 » part dans moins de 20 secondes : plus rien ne peut passer avant lui.
+4 3 - - - -
+4 0 0 0 - - -
+0 2 - placé après l'heure fixe « News 12h 54 », qui part dans moins de 45 secondes - « « Citation » 31 » part dans moins de 20 secondes : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+4 1 2 2 - - -
+2 2 - - - -
+4 3 1 1 - - -
+1 2 - placé après l'heure fixe « News 12h 54 », qui part dans moins de 45 secondes - L'heure fixe « News 12h 54 » part dans moins de 45 secondes : plus rien ne peut se glisser juste avant elle.
+3 3 -1 -1 - - -
+-1 2 - placé après l'heure fixe « News 12h 54 », qui part dans moins de 45 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+3 3 3 -1 - - -
+3 3 - - - -
+-1 - - élément introuvable ou déjà joué 1 1:0 2:0 3:0
+2 - placé après l'heure fixe « News 12h 54 », qui part dans moins de 45 secondes - 100 2 1:0 2:0 100:0 3:0
+6 1 4 -1 - - « Été indien 263 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui.
+4 10 - placé après « News 12h 326 », qui est déjà en train de partir à l'antenne - « Été indien 263 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+4 3 3 -1 - - -
+3 10 - placé après « News 12h 326 », qui est déjà en train de partir à l'antenne - « Été indien 263 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+1 0 10 10 - - -
+10 10 - - - -
+10 1 9 9 - - -
+9 10 - placé après « News 12h 326 », qui est déjà en train de partir à l'antenne - « News 12h 326 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+11 2 9 9 - - -
+9 10 - placé après « News 12h 326 », qui est déjà en train de partir à l'antenne - « News 12h 326 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+9 2 4 -1 - - « Été indien 263 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui.
+4 10 - placé après « News 12h 326 », qui est déjà en train de partir à l'antenne - « Été indien 263 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+-1 - - « News 12h 326 » est déjà en train de partir à l'antenne : il ne peut plus être déplacé. 1 1:3 2:4 3:2 4:1 5:0 6:0 7:0 8:0 9:0 10:0
+10 - placé après « News 12h 326 », qui est déjà en train de partir à l'antenne - 100 2 1:3 2:4 3:2 4:1 5:0 6:0 7:0 8:0 9:0 10:0 100:0
+6 1 -1 -1 - - « A 639 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui.
+-1 5 - placé après « A 639 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+6 2 4 -1 - - « A 639 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui.
+4 5 - placé après « A 639 », qui est déjà en train de partir à l'antenne - « A 639 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+6 2 5 -1 - - « A 639 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui.
+5 5 - - - -
+2 3 3 3 - - -
+3 5 - placé après « A 639 », qui est déjà en train de partir à l'antenne - « A 639 » est déjà en train de partir à l'antenne : plus rien ne peut passer avant lui, le voice track n'est pas posé.
+3 0 -1 -1 - - -
+-1 5 - placé après « A 639 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 0 0 0 - - -
+0 5 - placé après « A 639 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - « A 639 » est déjà en train de partir à l'antenne : il ne peut plus être déplacé. 1 1:5 2:4 3:2 4:0 5:0 6:0
+5 - - - 100 2 1:5 2:4 3:2 4:0 5:0 100:0 6:0
+1 1 1 1 - - -
+1 1 - - - -
+4 3 1 1 - - -
+1 1 - - - -
+3 0 2 -1 - - -
+2 2 - - - -
+2 2 0 1 - - -
+0 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+3 1 -1 1 - - -
+-1 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+3 3 4 -1 - - -
+4 3 - - - -
+-1 - - élément introuvable ou déjà joué 1 1:2 2:1 3:0
+2 - - - 100 2 1:2 2:1 100:0 3:0
+4 0 -1 -1 - - -
+-1 5 - placé après « News 12h 98 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 0 5 5 - - -
+5 5 - - - -
+1 0 6 6 - - -
+6 6 - - - -
+4 1 -1 -1 - - -
+-1 5 - placé après « News 12h 98 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+7 0 -1 -1 - - -
+-1 5 - placé après « News 12h 98 », qui est déjà en train de partir à l'antenne - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+4 1 8 8 - - -
+8 8 - - - -
+-1 - - « News 12h 98 » est déjà en train de partir à l'antenne : il ne peut plus être retiré. 1 1:3 2:4 3:5 4:2 5:0 6:0 7:0 8:0 9:0
+5 - - - 100 2 1:3 2:4 3:5 4:2 5:0 100:0 6:0 7:0 8:0 9:0
+4 1 0 -1 - - L'heure fixe « Été indien 366 » part dans moins de 45 secondes : plus rien ne peut se glisser juste avant elle.
+0 3 - placé après l'heure fixe « Été indien 366 », qui part dans moins de 45 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 0 4 4 - - -
+4 4 - - - -
+1 2 2 2 - - -
+2 3 - placé après l'heure fixe « Été indien 366 », qui part dans moins de 45 secondes - L'heure fixe « Été indien 366 » part dans moins de 45 secondes : plus rien ne peut se glisser juste avant elle.
+4 0 3 -1 - - -
+3 3 - - - -
+5 1 5 4 - - -
+5 5 - - - -
+2 0 6 6 - - -
+6 5 - - - -
+-1 - - élément introuvable ou déjà joué 1 1:4 2:2 3:0 4:0 5:0
+3 - placé après l'heure fixe « Été indien 366 », qui part dans moins de 45 secondes - 100 2 1:4 2:2 3:0 100:0 4:0 5:0
+2 3 7 7 - - -
+7 7 - - - -
+7 3 4 -1 - - -
+4 4 - - - -
+5 3 -1 -1 - - -
+-1 4 - placé après l'heure fixe « A 227 », qui part dans moins de 45 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+4 0 10 -1 - - -
+10 9 - - - -
+9 0 3 -1 - - -
+3 4 - placé après l'heure fixe « A 227 », qui part dans moins de 45 secondes - L'heure fixe « A 227 » part dans moins de 45 secondes : plus rien ne peut se glisser juste avant elle.
+8 2 0 -1 - - « Titre 🎵 long 632 » part dans moins de 20 secondes : plus rien ne peut passer avant lui.
+0 4 - placé après l'heure fixe « A 227 », qui part dans moins de 45 secondes - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - « A 616 » est calé à heure souple : c'est son heure qui décide de sa place, il ne se déplace pas. 1 1:3 2:2 3:1 4:0 5:0 6:0 7:0 8:0 9:0
+4 - placé après l'heure fixe « A 227 », qui part dans moins de 45 secondes - 100 2 1:3 2:2 3:1 4:0 100:0 5:0 6:0 7:0 8:0 9:0
+9 0 9 9 - - -
+9 8 - - - -
+4 2 -1 -1 - - -
+-1 5 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 3 8 8 - - -
+8 8 - - - -
+1 3 1 1 - - -
+1 5 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+4 3 5 5 - - -
+5 5 - - - -
+5 0 1 1 - - -
+1 5 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - élément introuvable ou déjà joué 1 1:3 2:4 3:5 4:3 5:5 6:0 7:5 8:4
+5 - - - 100 2 1:3 2:4 3:5 4:3 5:5 100:0 6:0 7:5 8:4
+2 1 -1 -1 - - -
+-1 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 2 -1 -1 - - -
+-1 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+2 0 2 2 - - -
+2 1 - - - -
+1 0 2 2 - - -
+2 1 - - - -
+1 0 1 1 - - -
+1 1 - - - -
+2 3 0 0 - - -
+0 1 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+-1 - - élément introuvable ou déjà joué 1 1:2
+1 - - - 100 2 1:2 100:0
+8 3 2 2 - - -
+2 2 - - - -
+7 2 2 2 - - -
+2 2 - - - -
+1 2 1 1 - - -
+1 2 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+4 3 3 -1 - - -
+3 4 Écran pub H15 placé après l'écran « Écran pub H15 » : un écran ne se coupe pas - Le voice track tomberait au milieu de l'écran « Écran pub H15 » : un écran ne se coupe pas.
+5 0 5 -1 - - -
+5 5 - - - -
+7 0 4 4 - - -
+4 4 - - - -
+-1 - - élément introuvable ou déjà joué 1 1:4 2:2 3:1 4:0 5:0 6:4 7:5 8:4 9:2
+2 - - - 100 2 1:4 2:2 100:0 3:1 4:0 5:0 6:4 7:5 8:4 9:2
+9 1 8 8 - - -
+8 8 - - - -
+6 0 2 2 - - -
+2 7 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+9 3 5 -1 - - -
+5 7 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+12 0 4 4 - - -
+4 7 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+6 0 6 6 - - -
+6 7 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+1 1 3 3 - - -
+3 7 - - - La ligne voisine est déjà passée : le voice track ne peut plus être posé là.
+7 - - - 2 1:3 2:3 3:3 4:5 5:3 6:3 7:5 9:0 8:0 10:3 11:0
+11 - - - 100 3 1:3 2:3 3:3 4:5 5:3 6:3 7:5 9:0 8:0 10:3 11:0 100:0

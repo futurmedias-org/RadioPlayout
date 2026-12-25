@@ -8,9 +8,19 @@ id = "generic-api-key"
   # Jetons inventes des tests : la regle generique seulement ; les cles d'un service connu restent cherchees partout.
   [[rules.allowlists]]
   description = "Valeurs d'essai"
-  paths = ['''^tests/''', '''/tests/''']
+  paths = ['''^tests/''', '''/tests/''', '''^rust/tools/reference-''']
 
   # « …Key = nameof(…) » et cles de couleur : ce sont des noms, pas des secrets.
   [[rules.allowlists]]
   description = "Cles de couleur du poste"
   paths = ['''src/Client/Radio\.Client\.Presentation/ViewModels/VoiceTrackViewModel\.cs$''']
+
+  # Nom d'une variable d'environnement dans un test de la bibliotheque, repris tel quel.
+  [[rules.allowlists]]
+  description = "Test de velopack"
+  paths = ['''^rust/vendor/velopack/src/process_win\.rs$''']
+
+# Une installation d'essai complete, creee par rust/tools/reference-server-api : ses cles et ses jetons n'ont jamais servi ailleurs.
+[[allowlists]]
+description = "Installation d'essai de l'API Rust"
+paths = ['''^rust/crates/radio-server-api/tests/golden/installation\.json$''']

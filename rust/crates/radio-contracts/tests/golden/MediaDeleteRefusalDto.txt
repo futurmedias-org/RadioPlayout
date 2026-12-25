@@ -1,0 +1,9 @@
+vide	web	{"id":0,"label":"","reason":""}
+plein	web	{"id":3976181,"label":"C:\\sons\\a\u002Bb.wav","reason":"simple"}
+plein	http	{"id":3976181,"label":"C:\\sons\\a+b.wav","reason":"simple"}
+plein	noms	{"id":3976181,"label":"C:\\sons\\a\u002Bb.wav","reason":"simple"}
+plein	defaut	{"Id":3976181,"Label":"C:\\sons\\a\u002Bb.wav","Reason":"simple"}
+nuls	web	{"id":3976181,"label":"C:\\sons\\a\u002Bb.wav","reason":"simple"}
+mixte1	web	{"id":9007199254741026,"label":"simple","reason":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022"}
+mixte2	web	{"id":1207085,"label":"\u2116 7 \u2014 \u0153uvre","reason":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E"}
+mixte3	web	{"id":1822537,"label":"C:\\sons\\a\u002Bb.wav","reason":"\u2116 7 \u2014 \u0153uvre"}

@@ -1,0 +1,28 @@
+$ migrate
+$ station add RADIO "Ma radio" --tz Europe/Paris
+$ encoder list RADIO
+$ encoder add RADIO principal --host 127.0.0.1 --port 8000 --mount /radio --password secret --codec mp3 --bitrate 192
+$ encoder add RADIO principal --bitrate 128 --metadata delayed --delay 8
+$ encoder add RADIO mobile --kind shoutcast --host 127.0.0.1 --port 8010 --password secret --codec aac --bitrate 64 --mono --disabled
+$ encoder add RADIO brut --host 127.0.0.1 --port 8000 --mount /brut --password secret --codec flac --metadata-mount /radio --source brut --processor "sox - -"
+$ encoder add RADIO casse --host 127.0.0.1 --port 8000 --mount /x --password secret --codec wav
+$ encoder add RADIO vide
+$ encoder list RADIO
+? EncoderProfiles
+$ encoder relay RADIO principal /radio-secours
+$ encoder relay RADIO absent /radio-secours
+$ encoder list RADIO
+$ encoder relay RADIO principal off
+$ encoder disable RADIO principal
+$ encoder enable RADIO principal
+$ encoder enable RADIO absent
+$ encoder remove RADIO mobile
+$ encoder remove RADIO mobile
+$ encoder test RADIO absent
+$ encoder inconnue RADIO
+$ nowplaying RADIO
+$ nowplaying RADIO --format "{title} / {artist}" --kinds Music,news --text {DIR}/titre.txt --webhook https://exemple.test/titre --reset
+$ nowplaying RADIO
+$ nowplaying RADIO --kinds Musique
+$ nowplaying ABSENTE
+? SELECT * FROM NowPlayingSettings

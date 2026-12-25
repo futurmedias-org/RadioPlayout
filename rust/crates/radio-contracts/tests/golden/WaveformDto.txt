@@ -1,0 +1,9 @@
+vide	web	{"durationMs":0,"msPerColumn":0,"peaks":""}
+plein	web	{"durationMs":1298967,"msPerColumn":1797798,"peaks":"/+i1zL99UQ=="}
+plein	http	{"durationMs":1298967,"msPerColumn":1797798,"peaks":"/+i1zL99UQ=="}
+plein	noms	{"durationMs":1298967,"msPerColumn":1797798,"peaks":"/+i1zL99UQ=="}
+plein	defaut	{"DurationMs":1298967,"MsPerColumn":1797798,"Peaks":"/+i1zL99UQ=="}
+nuls	web	{"durationMs":1298967,"msPerColumn":1797798,"peaks":"/+i1zL99UQ=="}
+mixte1	web	{"durationMs":1914419,"msPerColumn":-1212,"peaks":"//nbmas="}
+mixte2	web	{"durationMs":-4871,"msPerColumn":837410,"peaks":"/+Gzrvc="}
+mixte3	web	{"durationMs":3145323,"msPerColumn":1968608,"peaks":"/+LZxuNG"}

@@ -1,0 +1,261 @@
+== POST /api/auth/login
+426
+content-type: application/json; charset=utf-8
+{"error":"version de client incompatible","detail":"ce compte demande un code à 6 chiffres, ce client (contrat 1.19) ne sait pas le saisir : mettez à jour le client","serverContract":"1.39","code":null,"challenge":null,"permission":null}
+
+== POST /api/auth/login
+403
+content-type: application/json; charset=utf-8
+{"error":"enrôlement requis","detail":"reliez une appli de votre téléphone à ce compte avant d'entrer","serverContract":"1.39","code":"totp_enrollment_required","challenge":"<etape>","permission":null}
+
+{"p":"enroll","sub":1,"st":"<20>","n":"<22>","exp":2267353210}
+
+== GET /api/auth/me   (le jeton court n'ouvre rien)
+401
+content-type: application/json; charset=utf-8
+www-authenticate: Bearer realm="radio"
+{"error":"non authentifié","detail":"jeton absent, invalide ou expiré","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/auth/totp/verify   (mauvaise étape)
+401
+content-type: application/json; charset=utf-8
+{"error":"étape expirée","detail":"Cette étape a expiré. Reconnectez-vous avec votre mot de passe.","serverContract":null,"code":"totp_challenge_expired","challenge":null,"permission":null}
+
+== POST /api/auth/totp/enroll
+401
+content-type: application/json; charset=utf-8
+{"error":"étape expirée","detail":"Cette étape a expiré. Reconnectez-vous avec votre mot de passe.","serverContract":null,"code":"totp_challenge_expired","challenge":null,"permission":null}
+
+== POST /api/auth/totp/enroll
+401
+content-type: application/json; charset=utf-8
+{"error":"étape expirée","detail":"Cette étape a expiré. Reconnectez-vous avec votre mot de passe.","serverContract":null,"code":"totp_challenge_expired","challenge":null,"permission":null}
+
+== POST /api/auth/totp/enroll/confirm   (avant l'enrôlement)
+401
+content-type: application/json; charset=utf-8
+{"error":"étape expirée","detail":"Cette étape a expiré. Reconnectez-vous avec votre mot de passe.","serverContract":null,"code":"totp_challenge_expired","challenge":null,"permission":null}
+
+== POST /api/auth/totp/enroll
+200
+content-type: application/json; charset=utf-8
+{"issuer":"Radio Playout","account":"julie","secret":"<cle>","otpAuthUri":"otpauth://totp/Radio%20Playout:julie?secret=<cle>&issuer=Radio%20Playout","qrRows":[],"digits":6,"periodSeconds":30}
+
+== POST /api/auth/totp/enroll/confirm
+401
+content-type: application/json; charset=utf-8
+{"error":"code refusé","detail":"Ce code n'est pas le bon. Recopiez celui affiché en ce moment. Si le refus continue, mettez l'heure de votre téléphone en automatique.","serverContract":null,"code":"totp_invalid","challenge":null,"permission":null}
+
+== POST /api/auth/totp/enroll/confirm
+401
+content-type: application/json; charset=utf-8
+{"error":"code refusé","detail":"Ce code n'est pas le bon. Recopiez celui affiché en ce moment. Si le refus continue, mettez l'heure de votre téléphone en automatique.","serverContract":null,"code":"totp_invalid","challenge":null,"permission":null}
+
+== POST /api/auth/totp/enroll/confirm
+200
+content-type: application/json; charset=utf-8
+{"login":{"token":"<jeton>","expiresUtc":"<now+720min>","user":{"id":1,"username":"julie","displayName":"Julie","role":1,"isEnabled":true,"allowedStations":["DEMO"],"lastLoginUtc":"<now>","isSuperAdmin":false,"rules":[{"pattern":"applications.*","station":null,"deny":false},{"pattern":"antenne.voir","station":"DEMO","deny":false},{"pattern":"mediatheque.voir","station":"DEMO","deny":false},{"pattern":"mediatheque.ecouter","station":"DEMO","deny":false},{"pattern":"programmation.voir","station":"DEMO","deny":false},{"pattern":"voix.voir","station":"DEMO","deny":false},{"pattern":"cartwall.voir","station":"DEMO","deny":false},{"pattern":"diffusion.voir","station":"DEMO","deny":false},{"pattern":"traitement.voir","station":"DEMO","deny":false},{"pattern":"antenne.piloter","station":"DEMO","deny":false},{"pattern":"antenne.playlist","station":"DEMO","deny":false},{"pattern":"antenne.studio","station":"DEMO","deny":false},{"pattern":"antenne.declencher","station":"DEMO","deny":false},{"pattern":"mediatheque.marqueurs","station":"DEMO","deny":false},{"pattern":"voix.enregistrer","station":"DEMO","deny":false},{"pattern":"cartwall.modifier","station":"DEMO","deny":false},{"pattern":"piges.voir","station":"DEMO","deny":false},{"pattern":"piges.ecouter","station":"DEMO","deny":false},{"pattern":"piges.telecharger","station":"DEMO","deny":false}]},"stations":[{"id":1,"code":"DEMO","name":"Radio de démonstration","timeZone":"Europe/Paris","isEnabled":true,"mediaCount":0,"hosted":false,"state":"stopped","stateReason":"ce processus ne fait tourner aucune antenne (données seules)","streamUrl":null}],"serverContract":"1.39","serverVersion":"test","recoveryCodesLeft":null,"renewalToken":null,"secondFactorDueUtc":null,"secondFactorMinutes":null},"recoveryCodes":["<r0>","<r1>","<r2>","<r3>","<r4>","<r5>","<r6>","<r7>","<r8>","<r9>"]}
+
+== POST /api/auth/totp/enroll/confirm   (deux fois)
+401
+content-type: application/json; charset=utf-8
+{"error":"étape expirée","detail":"Cette étape a expiré. Reconnectez-vous avec votre mot de passe.","serverContract":null,"code":"totp_challenge_expired","challenge":null,"permission":null}
+
+== POST /api/auth/totp/enroll
+401
+content-type: application/json; charset=utf-8
+{"error":"étape expirée","detail":"Cette étape a expiré. Reconnectez-vous avec votre mot de passe.","serverContract":null,"code":"totp_challenge_expired","challenge":null,"permission":null}
+
+== GET /api/auth/me
+200
+content-type: application/json; charset=utf-8
+{"user":{"id":1,"username":"julie","displayName":"Julie","role":1,"isEnabled":true,"allowedStations":["DEMO"],"lastLoginUtc":"<now>","isSuperAdmin":false,"rules":[{"pattern":"applications.*","station":null,"deny":false},{"pattern":"antenne.voir","station":"DEMO","deny":false},{"pattern":"mediatheque.voir","station":"DEMO","deny":false},{"pattern":"mediatheque.ecouter","station":"DEMO","deny":false},{"pattern":"programmation.voir","station":"DEMO","deny":false},{"pattern":"voix.voir","station":"DEMO","deny":false},{"pattern":"cartwall.voir","station":"DEMO","deny":false},{"pattern":"diffusion.voir","station":"DEMO","deny":false},{"pattern":"traitement.voir","station":"DEMO","deny":false},{"pattern":"antenne.piloter","station":"DEMO","deny":false},{"pattern":"antenne.playlist","station":"DEMO","deny":false},{"pattern":"antenne.studio","station":"DEMO","deny":false},{"pattern":"antenne.declencher","station":"DEMO","deny":false},{"pattern":"mediatheque.marqueurs","station":"DEMO","deny":false},{"pattern":"voix.enregistrer","station":"DEMO","deny":false},{"pattern":"cartwall.modifier","station":"DEMO","deny":false},{"pattern":"piges.voir","station":"DEMO","deny":false},{"pattern":"piges.ecouter","station":"DEMO","deny":false},{"pattern":"piges.telecharger","station":"DEMO","deny":false}]},"stations":[{"id":1,"code":"DEMO","name":"Radio de démonstration","timeZone":"Europe/Paris","isEnabled":true,"mediaCount":0,"hosted":false,"state":"stopped","stateReason":"ce processus ne fait tourner aucune antenne (données seules)","streamUrl":null}]}
+
+== POST /api/auth/login
+403
+content-type: application/json; charset=utf-8
+{"error":"code requis","detail":"saisissez le code à 6 chiffres de votre appli, ou un code de secours","serverContract":"1.39","code":"totp_required","challenge":"<etape_2>","permission":null}
+
+{"p":"verify","sub":1,"st":"<20>","n":"<22>","exp":2267352310}
+
+== POST /api/auth/totp/verify   (code de l'enrôlement déjà utilisé)
+401
+content-type: application/json; charset=utf-8
+{"error":"code déjà utilisé","detail":"Ce code vient déjà de servir. Attendez le suivant, 30 secondes au plus, puis saisissez-le.","serverContract":null,"code":"totp_replayed","challenge":null,"permission":null}
+
+== POST /api/auth/totp/verify
+401
+content-type: application/json; charset=utf-8
+{"error":"code refusé","detail":"Ce code n'est pas le bon. Recopiez celui affiché en ce moment, ou un code de secours. Si le refus continue, mettez l'heure de votre téléphone en automatique.","serverContract":null,"code":"totp_invalid","challenge":null,"permission":null}
+
+== POST /api/auth/totp/verify
+401
+content-type: application/json; charset=utf-8
+{"error":"code refusé","detail":"Ce code n'est pas le bon. Recopiez celui affiché en ce moment, ou un code de secours. Si le refus continue, mettez l'heure de votre téléphone en automatique.","serverContract":null,"code":"totp_invalid","challenge":null,"permission":null}
+
+== POST /api/auth/totp/verify
+401
+content-type: application/json; charset=utf-8
+{"error":"code refusé","detail":"Ce code n'est pas le bon. Recopiez celui affiché en ce moment, ou un code de secours. Si le refus continue, mettez l'heure de votre téléphone en automatique.","serverContract":null,"code":"totp_invalid","challenge":null,"permission":null}
+
+== POST /api/auth/totp/verify   (un pas d'avance)
+200
+content-type: application/json; charset=utf-8
+{"token":"<jeton_2>","expiresUtc":"<now+720min>","user":{"id":1,"username":"julie","displayName":"Julie","role":1,"isEnabled":true,"allowedStations":["DEMO"],"lastLoginUtc":"<now>","isSuperAdmin":false,"rules":[{"pattern":"applications.*","station":null,"deny":false},{"pattern":"antenne.voir","station":"DEMO","deny":false},{"pattern":"mediatheque.voir","station":"DEMO","deny":false},{"pattern":"mediatheque.ecouter","station":"DEMO","deny":false},{"pattern":"programmation.voir","station":"DEMO","deny":false},{"pattern":"voix.voir","station":"DEMO","deny":false},{"pattern":"cartwall.voir","station":"DEMO","deny":false},{"pattern":"diffusion.voir","station":"DEMO","deny":false},{"pattern":"traitement.voir","station":"DEMO","deny":false},{"pattern":"antenne.piloter","station":"DEMO","deny":false},{"pattern":"antenne.playlist","station":"DEMO","deny":false},{"pattern":"antenne.studio","station":"DEMO","deny":false},{"pattern":"antenne.declencher","station":"DEMO","deny":false},{"pattern":"mediatheque.marqueurs","station":"DEMO","deny":false},{"pattern":"voix.enregistrer","station":"DEMO","deny":false},{"pattern":"cartwall.modifier","station":"DEMO","deny":false},{"pattern":"piges.voir","station":"DEMO","deny":false},{"pattern":"piges.ecouter","station":"DEMO","deny":false},{"pattern":"piges.telecharger","station":"DEMO","deny":false}]},"stations":[{"id":1,"code":"DEMO","name":"Radio de démonstration","timeZone":"Europe/Paris","isEnabled":true,"mediaCount":0,"hosted":false,"state":"stopped","stateReason":"ce processus ne fait tourner aucune antenne (données seules)","streamUrl":null}],"serverContract":"1.39","serverVersion":"test","recoveryCodesLeft":null,"renewalToken":null,"secondFactorDueUtc":null,"secondFactorMinutes":null}
+
+== POST /api/auth/totp/verify   (un pas plus vieux que le dernier)
+401
+content-type: application/json; charset=utf-8
+{"error":"code déjà utilisé","detail":"Ce code vient déjà de servir. Attendez le suivant, 30 secondes au plus, puis saisissez-le.","serverContract":null,"code":"totp_replayed","challenge":null,"permission":null}
+
+== POST /api/auth/totp/verify   (code de secours)
+200
+content-type: application/json; charset=utf-8
+{"token":"<jeton_3>","expiresUtc":"<now+720min>","user":{"id":1,"username":"julie","displayName":"Julie","role":1,"isEnabled":true,"allowedStations":["DEMO"],"lastLoginUtc":"<now>","isSuperAdmin":false,"rules":[{"pattern":"applications.*","station":null,"deny":false},{"pattern":"antenne.voir","station":"DEMO","deny":false},{"pattern":"mediatheque.voir","station":"DEMO","deny":false},{"pattern":"mediatheque.ecouter","station":"DEMO","deny":false},{"pattern":"programmation.voir","station":"DEMO","deny":false},{"pattern":"voix.voir","station":"DEMO","deny":false},{"pattern":"cartwall.voir","station":"DEMO","deny":false},{"pattern":"diffusion.voir","station":"DEMO","deny":false},{"pattern":"traitement.voir","station":"DEMO","deny":false},{"pattern":"antenne.piloter","station":"DEMO","deny":false},{"pattern":"antenne.playlist","station":"DEMO","deny":false},{"pattern":"antenne.studio","station":"DEMO","deny":false},{"pattern":"antenne.declencher","station":"DEMO","deny":false},{"pattern":"mediatheque.marqueurs","station":"DEMO","deny":false},{"pattern":"voix.enregistrer","station":"DEMO","deny":false},{"pattern":"cartwall.modifier","station":"DEMO","deny":false},{"pattern":"piges.voir","station":"DEMO","deny":false},{"pattern":"piges.ecouter","station":"DEMO","deny":false},{"pattern":"piges.telecharger","station":"DEMO","deny":false}]},"stations":[{"id":1,"code":"DEMO","name":"Radio de démonstration","timeZone":"Europe/Paris","isEnabled":true,"mediaCount":0,"hosted":false,"state":"stopped","stateReason":"ce processus ne fait tourner aucune antenne (données seules)","streamUrl":null}],"serverContract":"1.39","serverVersion":"test","recoveryCodesLeft":9,"renewalToken":null,"secondFactorDueUtc":null,"secondFactorMinutes":null}
+
+== POST /api/auth/totp/verify   (une seule fois)
+401
+content-type: application/json; charset=utf-8
+{"error":"code refusé","detail":"Ce code n'est pas le bon. Recopiez celui affiché en ce moment, ou un code de secours. Si le refus continue, mettez l'heure de votre téléphone en automatique.","serverContract":null,"code":"totp_invalid","challenge":null,"permission":null}
+
+== POST /api/auth/totp/verify
+401
+content-type: application/json; charset=utf-8
+{"error":"code refusé","detail":"Ce code n'est pas le bon. Recopiez celui affiché en ce moment, ou un code de secours. Si le refus continue, mettez l'heure de votre téléphone en automatique.","serverContract":null,"code":"totp_invalid","challenge":null,"permission":null}
+
+== POST /api/auth/totp/enroll
+401
+content-type: application/json; charset=utf-8
+{"error":"étape expirée","detail":"Cette étape a expiré. Reconnectez-vous avec votre mot de passe.","serverContract":null,"code":"totp_challenge_expired","challenge":null,"permission":null}
+
+== POST /api/auth/totp/verify   (étape expirée)
+401
+content-type: application/json; charset=utf-8
+{"error":"étape expirée","detail":"Cette étape a expiré. Reconnectez-vous avec votre mot de passe.","serverContract":null,"code":"totp_challenge_expired","challenge":null,"permission":null}
+
+== POST /api/auth/login
+426
+content-type: application/json; charset=utf-8
+{"error":"version de client incompatible","detail":"ce compte demande un code à 6 chiffres, ce client (contrat 1.19) ne sait pas le saisir : mettez à jour le client","serverContract":"1.39","code":null,"challenge":null,"permission":null}
+
+== POST /api/auth/refresh   (une session ouverte continue)
+200
+content-type: application/json; charset=utf-8
+{"token":"<jeton_3>","expiresUtc":"<now+720min>","user":{"id":1,"username":"julie","displayName":"Julie","role":1,"isEnabled":true,"allowedStations":["DEMO"],"lastLoginUtc":"<now>","isSuperAdmin":false,"rules":[{"pattern":"applications.*","station":null,"deny":false},{"pattern":"antenne.voir","station":"DEMO","deny":false},{"pattern":"mediatheque.voir","station":"DEMO","deny":false},{"pattern":"mediatheque.ecouter","station":"DEMO","deny":false},{"pattern":"programmation.voir","station":"DEMO","deny":false},{"pattern":"voix.voir","station":"DEMO","deny":false},{"pattern":"cartwall.voir","station":"DEMO","deny":false},{"pattern":"diffusion.voir","station":"DEMO","deny":false},{"pattern":"traitement.voir","station":"DEMO","deny":false},{"pattern":"antenne.piloter","station":"DEMO","deny":false},{"pattern":"antenne.playlist","station":"DEMO","deny":false},{"pattern":"antenne.studio","station":"DEMO","deny":false},{"pattern":"antenne.declencher","station":"DEMO","deny":false},{"pattern":"mediatheque.marqueurs","station":"DEMO","deny":false},{"pattern":"voix.enregistrer","station":"DEMO","deny":false},{"pattern":"cartwall.modifier","station":"DEMO","deny":false},{"pattern":"piges.voir","station":"DEMO","deny":false},{"pattern":"piges.ecouter","station":"DEMO","deny":false},{"pattern":"piges.telecharger","station":"DEMO","deny":false}]},"stations":[{"id":1,"code":"DEMO","name":"Radio de démonstration","timeZone":"Europe/Paris","isEnabled":true,"mediaCount":0,"hosted":false,"state":"stopped","stateReason":"ce processus ne fait tourner aucune antenne (données seules)","streamUrl":null}],"serverContract":"1.39","serverVersion":"test","recoveryCodesLeft":null,"renewalToken":null,"secondFactorDueUtc":null,"secondFactorMinutes":null}
+
+== POST /api/auth/login
+403
+content-type: application/json; charset=utf-8
+{"error":"code requis","detail":"saisissez le code à 6 chiffres de votre appli, ou un code de secours","serverContract":"1.39","code":"totp_required","challenge":"<etape_3>","permission":null}
+
+== PUT /api/users
+403
+content-type: application/json; charset=utf-8
+{"error":"accès refusé","detail":"votre compte n'a pas le droit « Créer un compte »","serverContract":null,"code":"permission_denied","challenge":null,"permission":"comptes.creer"}
+
+== POST /api/auth/totp/verify   (compte désactivé entre-temps)
+401
+content-type: application/json; charset=utf-8
+{"error":"étape expirée","detail":"Cette étape a expiré. Reconnectez-vous avec votre mot de passe.","serverContract":null,"code":"totp_challenge_expired","challenge":null,"permission":null}
+
+== POST /api/auth/totp/verify
+401
+content-type: application/json; charset=utf-8
+{"error":"code refusé","detail":"Ce code n'est pas le bon. Recopiez celui affiché en ce moment, ou un code de secours. Si le refus continue, mettez l'heure de votre téléphone en automatique.","serverContract":null,"code":"totp_invalid","challenge":null,"permission":null}
+
+== POST /api/auth/totp/verify
+401
+content-type: application/json; charset=utf-8
+{"error":"code refusé","detail":"Ce code n'est pas le bon. Recopiez celui affiché en ce moment, ou un code de secours. Si le refus continue, mettez l'heure de votre téléphone en automatique.","serverContract":null,"code":"totp_invalid","challenge":null,"permission":null}
+
+== POST /api/auth/totp/verify
+401
+content-type: application/json; charset=utf-8
+{"error":"code refusé","detail":"Ce code n'est pas le bon. Recopiez celui affiché en ce moment, ou un code de secours. Si le refus continue, mettez l'heure de votre téléphone en automatique.","serverContract":null,"code":"totp_invalid","challenge":null,"permission":null}
+
+== POST /api/auth/totp/verify
+429
+content-type: application/json; charset=utf-8
+retry-after: 900
+{"error":"trop de tentatives","detail":"trop d'échecs de connexion depuis cette adresse : réessayez dans 15 min","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/auth/totp/verify
+429
+content-type: application/json; charset=utf-8
+retry-after: 900
+{"error":"trop de tentatives","detail":"trop d'échecs de connexion depuis cette adresse : réessayez dans 15 min","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/auth/totp/verify   (trop d'essais)
+429
+content-type: application/json; charset=utf-8
+retry-after: 900
+{"error":"trop de tentatives","detail":"trop d'échecs de connexion depuis cette adresse : réessayez dans 15 min","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/auth/login   (la connexion aussi)
+429
+content-type: application/json; charset=utf-8
+retry-after: 900
+{"error":"trop de tentatives","detail":"trop d'échecs de connexion depuis cette adresse : réessayez dans 15 min","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/auth/login
+403
+content-type: application/json; charset=utf-8
+{"error":"enrôlement requis","detail":"reliez une appli de votre téléphone à ce compte avant d'entrer","serverContract":"1.39","code":"totp_enrollment_required","challenge":"<etape_4>","permission":null}
+
+== POST /api/auth/totp/enroll
+200
+content-type: application/json; charset=utf-8
+{"issuer":"Radio Playout","account":"admin","secret":"<cle_4>","otpAuthUri":"otpauth://totp/Radio%20Playout:admin?secret=<cle_4>&issuer=Radio%20Playout","qrRows":[],"digits":6,"periodSeconds":30}
+
+== POST /api/auth/totp/enroll/confirm
+200
+content-type: application/json; charset=utf-8
+{"login":{"token":"<admin>","expiresUtc":"<now+720min>","user":{"id":2,"username":"admin","displayName":"Admin","role":3,"isEnabled":true,"allowedStations":[],"lastLoginUtc":"<now>","isSuperAdmin":true,"rules":[]},"stations":[{"id":1,"code":"DEMO","name":"Radio de démonstration","timeZone":"Europe/Paris","isEnabled":true,"mediaCount":0,"hosted":false,"state":"stopped","stateReason":"ce processus ne fait tourner aucune antenne (données seules)","streamUrl":null}],"serverContract":"1.39","serverVersion":"test","recoveryCodesLeft":null,"renewalToken":null,"secondFactorDueUtc":null,"secondFactorMinutes":null},"recoveryCodes":["<a0>","<a1>","<a2>","<a3>","<a4>","<a5>","<a6>","<a7>","<a8>","<a9>"]}
+
+== POST /api/auth/login
+403
+content-type: application/json; charset=utf-8
+{"error":"code requis","detail":"saisissez le code à 6 chiffres de votre appli, ou un code de secours","serverContract":"1.39","code":"totp_required","challenge":"<etape_5>","permission":null}
+
+== POST /api/auth/totp/verify
+409
+content-type: application/json; charset=utf-8
+{"error":"second facteur illisible","detail":"Le serveur ne peut plus lire le lien avec votre téléphone. Saisissez un code de secours, ou demandez à un administrateur de réinitialiser votre compte.","serverContract":null,"code":"totp_unreadable","challenge":null,"permission":null}
+
+== GET /api/audit?user=julie
+200
+content-type: application/json; charset=utf-8
+[{"id":25,"atUtc":"<now>","user":"julie","action":"login","stationId":null,"details":" : refusé, trop de tentatives","remoteAddress":"127.0.0.1","success":false},{"id":24,"atUtc":"<now>","user":"julie","action":"login.totp","stationId":null,"details":" : refusé, trop de tentatives","remoteAddress":"127.0.0.1","success":false},{"id":23,"atUtc":"<now>","user":"julie","action":"login.totp","stationId":null,"details":" : refusé, trop de tentatives","remoteAddress":"127.0.0.1","success":false},{"id":22,"atUtc":"<now>","user":"julie","action":"login.totp","stationId":null,"details":" : refusé, trop de tentatives","remoteAddress":"127.0.0.1","success":false},{"id":21,"atUtc":"<now>","user":"julie","action":"login.totp","stationId":null,"details":" : trop d'échecs de code, essais bloqués depuis cette adresse","remoteAddress":"127.0.0.1","success":false},{"id":20,"atUtc":"<now>","user":"julie","action":"login.totp","stationId":null,"details":" : code refusé","remoteAddress":"127.0.0.1","success":false},{"id":19,"atUtc":"<now>","user":"julie","action":"login.totp","stationId":null,"details":" : code refusé","remoteAddress":"127.0.0.1","success":false},{"id":18,"atUtc":"<now>","user":"julie","action":"login.totp","stationId":null,"details":" : code refusé","remoteAddress":"127.0.0.1","success":false},{"id":17,"atUtc":"<now>","user":"julie","action":"refresh","stationId":null,"details":"jeton renouvelé jusqu'au <now+720min> UTC","remoteAddress":"127.0.0.1","success":true},{"id":16,"atUtc":"<now>","user":"julie","action":"login","stationId":null,"details":" : poste trop ancien pour la double authentification (contrat 1.19)","remoteAddress":"127.0.0.1","success":false},{"id":15,"atUtc":"<now>","user":"julie","action":"login.totp","stationId":null,"details":" : code refusé","remoteAddress":"127.0.0.1","success":false},{"id":14,"atUtc":"<now>","user":"julie","action":"login.totp","stationId":null,"details":" : code de secours refusé","remoteAddress":"127.0.0.1","success":false},{"id":13,"atUtc":"<now>","user":"julie","action":"login","stationId":null,"details":null,"remoteAddress":"127.0.0.1","success":true},{"id":12,"atUtc":"<now>","user":"julie","action":"login.recovery","stationId":null,"details":" : code de secours utilisé, 9 restant(s)","remoteAddress":"127.0.0.1","success":true},{"id":11,"atUtc":"<now>","user":"julie","action":"login.totp","stationId":null,"details":" : code déjà utilisé","remoteAddress":"127.0.0.1","success":false},{"id":10,"atUtc":"<now>","user":"julie","action":"login","stationId":null,"details":"poste","remoteAddress":"127.0.0.1","success":true},{"id":9,"atUtc":"<now>","user":"julie","action":"login.totp","stationId":null,"details":" : code refusé","remoteAddress":"127.0.0.1","success":false},{"id":8,"atUtc":"<now>","user":"julie","action":"login.totp","stationId":null,"details":" : code refusé","remoteAddress":"127.0.0.1","success":false},{"id":7,"atUtc":"<now>","user":"julie","action":"login.totp","stationId":null,"details":" : code refusé","remoteAddress":"127.0.0.1","success":false},{"id":6,"atUtc":"<now>","user":"julie","action":"login.totp","stationId":null,"details":"poste : code déjà utilisé","remoteAddress":"127.0.0.1","success":false},{"id":5,"atUtc":"<now>","user":"julie","action":"login","stationId":null,"details":"poste","remoteAddress":"127.0.0.1","success":true},{"id":4,"atUtc":"<now>","user":"julie","action":"totp.enroll","stationId":null,"details":"poste : appli reliée, 10 codes de secours tirés","remoteAddress":"127.0.0.1","success":true},{"id":3,"atUtc":"<now>","user":"julie","action":"login.totp","stationId":null,"details":"poste : enrôlement : code refusé","remoteAddress":"127.0.0.1","success":false},{"id":2,"atUtc":"<now>","user":"julie","action":"login.totp","stationId":null,"details":" : enrôlement : code refusé","remoteAddress":"127.0.0.1","success":false},{"id":1,"atUtc":"<now>","user":"julie","action":"login","stationId":null,"details":"vieux : poste trop ancien pour la double authentification (contrat 1.19)","remoteAddress":"127.0.0.1","success":false}]
+
+| 1 | 2041-11-06 12:00:10 | 75578402
+| 2 | 2041-11-06 12:06:40 | 75578413
+
+| julie | login | <null> | vieux : poste trop ancien pour la double authentification (contrat 1.19) | 127.0.0.1 | 0
+| julie | login.totp | <null> |  : enrôlement : code refusé | 127.0.0.1 | 0
+| julie | login.totp | <null> | poste : enrôlement : code refusé | 127.0.0.1 | 0
+| julie | totp.enroll | <null> | poste : appli reliée, 10 codes de secours tirés | 127.0.0.1 | 1
+| julie | login | <null> | poste | 127.0.0.1 | 1
+| julie | login.totp | <null> | poste : code déjà utilisé | 127.0.0.1 | 0
+| julie | login.totp | <null> |  : code refusé | 127.0.0.1 | 0
+| julie | login.totp | <null> |  : code refusé | 127.0.0.1 | 0
+| julie | login.totp | <null> |  : code refusé | 127.0.0.1 | 0
+| julie | login | <null> | poste | 127.0.0.1 | 1
+| julie | login.totp | <null> |  : code déjà utilisé | 127.0.0.1 | 0
+| julie | login.recovery | <null> |  : code de secours utilisé, 9 restant(s) | 127.0.0.1 | 1
+| julie | login | <null> | <null> | 127.0.0.1 | 1
+| julie | login.totp | <null> |  : code de secours refusé | 127.0.0.1 | 0
+| julie | login.totp | <null> |  : code refusé | 127.0.0.1 | 0
+| julie | login | <null> |  : poste trop ancien pour la double authentification (contrat 1.19) | 127.0.0.1 | 0
+| julie | refresh | <null> | jeton renouvelé jusqu'au <now+720min> UTC | 127.0.0.1 | 1
+| julie | login.totp | <null> |  : code refusé | 127.0.0.1 | 0
+| julie | login.totp | <null> |  : code refusé | 127.0.0.1 | 0
+| julie | login.totp | <null> |  : code refusé | 127.0.0.1 | 0
+| julie | login.totp | <null> |  : trop d'échecs de code, essais bloqués depuis cette adresse | 127.0.0.1 | 0
+| julie | login.totp | <null> |  : refusé, trop de tentatives | 127.0.0.1 | 0
+| julie | login.totp | <null> |  : refusé, trop de tentatives | 127.0.0.1 | 0
+| julie | login.totp | <null> |  : refusé, trop de tentatives | 127.0.0.1 | 0
+| julie | login | <null> |  : refusé, trop de tentatives | 127.0.0.1 | 0
+| admin | totp.enroll | <null> |  : appli reliée, 10 codes de secours tirés | 127.0.0.1 | 1
+| admin | login | <null> | <null> | 127.0.0.1 | 1
+| admin | login.totp | <null> |  : secret illisible, clé de chiffrement perdue ou changée ? | 127.0.0.1 | 0
+

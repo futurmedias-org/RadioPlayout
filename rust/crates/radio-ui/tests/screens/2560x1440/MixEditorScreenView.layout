@@ -1,0 +1,46 @@
+0 Window - 0 0 2560 1440
+1 Panel - 0 0 2560 1440
+2 Border PART_TransparencyFallback 0 0 2560 1440
+2 Border - 0 0 2560 1440
+2 Panel - 0 0 2560 1440
+2 VisualLayerManager - 0 0 2560 1440
+3 ChromeOverlayLayer - 0 0 2560 1440
+4 TitleBar - cache
+3 ContentPresenter PART_ContentPresenter 0 0 2560 1440
+4 MixEditorScreenView - 0 0 2560 1440
+5 ContentPresenter PART_ContentPresenter 0 0 2560 1440
+6 Grid - 0 0 2560 1440
+7 EmptyState - 1052 634 456 173
+8 StackPanel - 0 0 456 173
+9 Border - 200 0 56 56
+10 Icon - 16 16 24 24
+9 TextBlock - 86 66 284 19
+9 TextBlock - 0 95 456 30
+9 ContentPresenter - 164 141 127 32
+10 Button - 0 0 127 32
+11 ContentPresenter PART_ContentPresenter 0 0 127 32
+12 AccessText - 13 8 101 16
+7 Grid EditorRoot cache
+7 EditorKeysPanel Self 0 0 2560 1440
+8 ContentPresenter PART_ContentPresenter 0 0 2560 1440
+9 Grid - 0 0 2560 1440
+10 Border - 0 0 2560 1440
+10 Border - 2026 12 520 1416
+11 DockPanel - 1 1 518 1414
+12 Grid - 18 14 490 32
+13 Icon - 0 8 16 16
+13 TextBlock - 26 6 432 19
+13 Button - 458 0 32 32
+14 ContentPresenter PART_ContentPresenter 0 0 32 32
+15 Icon - 9 9 15 15
+12 Border - 0 54 518 1
+12 ScrollViewer - 0 55 518 1359
+13 Grid - 0 0 518 1359
+14 ScrollContentPresenter PART_ContentPresenter 0 0 518 1359
+15 ItemsControl - 12 8 494 1339
+16 Border - 0 0 494 1339
+17 ItemsPresenter PART_ItemsPresenter 0 0 494 1339
+18 StackPanel - 0 0 494 1339
+14 ScrollBar PART_HorizontalScrollBar cache
+14 ScrollBar PART_VerticalScrollBar cache
+14 Panel PART_ScrollBarsSeparator 518 1359 0 0

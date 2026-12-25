@@ -1,0 +1,11 @@
+$ migrate
+$ station add RADIO "Ma radio" --tz Europe/Paris
+$ report summary RADIO 2026-01-01 2026-02-01
+$ report export RADIO 2026-01-01 2026-02-01 --out {DIR}/exports
+& exports/RADIO-csv-20260101-20260131.csv
+$ report export RADIO 2026-01-01 2026-02-01 --out {DIR}/exports --format xml
+$ report export RADIO 2026-01-01 2026-02-01 --out {DIR}/exports --format sacem
+$ report export RADIO 2026-01-01 2026-02-01 --out {DIR}/exports --format inconnu
+$ report summary RADIO janvier 2026-02-01
+$ report summary RADIO 2026-1-1 2026-02-01
+$ report inconnue RADIO 2026-01-01 2026-02-01

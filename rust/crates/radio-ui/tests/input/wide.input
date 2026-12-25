@@ -1,0 +1,46 @@
+# Une grille plus large que sa place : barre horizontale, cellule montree au clavier, en-tete tire au-dela du bord.
+shot debut
+click 100 90
+key Right
+shot droite
+key Right
+shot bout
+key Left
+key Left
+state gauche
+key End
+key Home
+shot origine
+wheel -1 0
+state roue-droite
+wheel 1 0
+state roue-gauche
+hold Shift
+wheel 0 -1
+state roue-maj
+wheel 0 1
+hold
+move 330 204
+wait 600
+shot barre
+click 330 204
+shot page
+move 60 204
+down
+move 90 204
+state tiree
+up
+move 200 26
+wheel 0 -1
+wheel 0 1
+state sur-entete
+key Ctrl+Home
+move 100 26
+down
+move 120 26
+move 395 26
+shot entete-dehors
+move 396 26
+state encore
+up
+shot entete-rendu

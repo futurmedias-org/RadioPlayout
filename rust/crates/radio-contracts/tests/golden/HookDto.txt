@@ -1,0 +1,9 @@
+vide	web	{"mediaItemId":0,"hookInMs":0,"hookOutMs":0,"hookFadeMs":0,"isManual":false,"lengthMs":0}
+plein	web	{"mediaItemId":9007199254741020,"hookInMs":46191,"hookOutMs":2882150,"hookFadeMs":3239305,"isManual":true,"lengthMs":2835959}
+plein	http	{"mediaItemId":9007199254741020,"hookInMs":46191,"hookOutMs":2882150,"hookFadeMs":3239305,"isManual":true,"lengthMs":2835959}
+plein	noms	{"mediaItemId":9007199254741020,"hookInMs":46191,"hookOutMs":2882150,"hookFadeMs":3239305,"isManual":true,"lengthMs":2835959}
+plein	defaut	{"MediaItemId":9007199254741020,"HookInMs":46191,"HookOutMs":2882150,"HookFadeMs":3239305,"IsManual":true,"LengthMs":2835959}
+nuls	web	{"mediaItemId":9007199254741020,"hookInMs":46191,"hookOutMs":2882150,"hookFadeMs":3239305,"isManual":false,"lengthMs":2835959}
+mixte1	web	{"mediaItemId":257779,"hookInMs":1954605,"hookOutMs":2962534,"hookFadeMs":1005206,"isManual":false,"lengthMs":1007929}
+mixte2	web	{"mediaItemId":1650447,"hookInMs":3085803,"hookOutMs":-134,"hookFadeMs":3548322,"isManual":true,"lengthMs":-3085937}
+mixte3	web	{"mediaItemId":2265899,"hookInMs":-4217,"hookOutMs":3900518,"hookFadeMs":1314223,"isManual":true,"lengthMs":3904735}

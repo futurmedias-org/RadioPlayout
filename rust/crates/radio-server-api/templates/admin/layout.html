@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="fr"{{ ui::attribute("data-theme", *p.theme) }}>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="color-scheme" content="{{ p.theme.unwrap_or("light dark") }}">
+    <meta name="theme-color" content="#14171B">
+    {% if let Some(refresh) = p.head.refresh %}
+        <meta http-equiv="refresh" content="{{ refresh }}">
+    {% endif %}
+    <title>{{ p.head.title }} · Administration · Radio Playout</title>
+    <link rel="stylesheet" href="{{ p.style }}">
+</head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+<header class="bridge">
+    <button type="button" class="icon-btn bridge-menu" popovertarget="nav" aria-label="Ouvrir le menu">{{ ui::icon("menu", 20) }}</button>
+    <a class="brand" href="/admin"><span class="brand-mark">{{ ui::icon("radio-tower", 20) }}</span><span>Radio Playout</span></a>
+    {% if !p.signals.is_empty() %}
+        <nav class="presets" aria-label="Stations">
+            {% for s in &p.signals %}
+                <a class="preset {{ s.attention_class() }}" href="{{ p.station_link(&s.station.code) }}"{{ ui::attribute("aria-current", p.is_current(&s.station.code).then_some("true")) }} title="{{ s.station.name }} : {{ s.label }}{% if s.problems > 0 %}, {{ s.problems }} à regarder{% endif %}">
+                    <span class="lamp lamp-{{ s.tone }}"></span>
+                    <span class="preset-code">{{ s.station.code }}</span>
+                    <span class="preset-state">{{ s.short_label }}{% if s.problems > 0 %}
+                        <span class="preset-alert">{{ ui::icon("triangle-alert", 12) }}</span><span class="sr-only">, {{ s.problems }} à regarder</span>
+                    {% endif %}</span>
+                </a>
+            {% endfor %}
+        </nav>
+    {% endif %}
+    <div class="bridge-tools">
+        {% include "admin/theme_switch.html" %}
+        <a class="who" href="/admin/mon-compte"><strong>{{ p.display_name }}</strong>{% if p.rights.is_super_admin %} <span class="who-role">Super administrateur</span> {% endif %}</a>
+        <form method="post" action="/admin/logout" class="inline-form">
+            <button type="submit" class="icon-btn" title="Se déconnecter" aria-label="Se déconnecter">{{ ui::icon("log-out", 18) }}</button>
+        {{ p.token }}</form>
+    </div>
+</header>
+<div class="shell">
+    <nav id="nav" class="rail" popover aria-label="Navigation">
+        <button type="button" class="icon-btn rail-close" popovertarget="nav" popovertargetaction="hide" aria-label="Fermer le menu">{{ ui::icon("x", 20) }}</button>
+        <a href="{{ p.nav_href("/admin") }}"{{ p.aria_current("dashboard") }}>{{ ui::icon("gauge", 18) }} Tableau de bord</a>
+        {% if p.can_any([perm::DIFFUSION_SORTIES, perm::TRAITEMENT_REGLER, perm::TRAITEMENT_BYPASS, perm::TRAITEMENT_LICENCE, perm::PIGES_REGLER]) %}
+            <div class="nav-group">Antenne</div>
+            {% if p.can(perm::DIFFUSION_SORTIES) %} <a href="{{ p.nav_href("/admin/diffusion") }}"{{ p.aria_current("diffusion") }}>{{ ui::icon("radio", 18) }} Diffusion</a> {% endif %}
+            {% if p.can_any([perm::TRAITEMENT_REGLER, perm::TRAITEMENT_BYPASS, perm::TRAITEMENT_LICENCE]) %} <a href="{{ p.nav_href("/admin/stereotool") }}"{{ p.aria_current("stereotool") }}>{{ ui::icon("sliders", 18) }} Stereo Tool</a> {% endif %}
+            {% if p.can(perm::PIGES_REGLER) %} <a href="{{ p.nav_href("/admin/piges") }}"{{ p.aria_current("piges") }}>{{ ui::icon("file-audio", 18) }} Piges</a> {% endif %}
+        {% endif %}
+        {% if p.can_any([perm::MEDIATHEQUE_SOURCES, perm::MEDIATHEQUE_CLASSER, perm::VOIX_VOIR]) %}
+            <div class="nav-group">Programmation</div>
+            {% if p.can_any([perm::MEDIATHEQUE_SOURCES, perm::MEDIATHEQUE_CLASSER]) %} <a href="{{ p.nav_href("/admin/mediatheque") }}"{{ p.aria_current("mediatheque") }}>{{ ui::icon("library", 18) }} Médiathèque</a> {% endif %}
+            {% if p.can(perm::VOIX_VOIR) %} <a href="{{ p.nav_href("/admin/voicetracks") }}"{{ p.aria_current("voicetracks") }}>{{ ui::icon("mic", 18) }} Voice tracks</a> {% endif %}
+        {% endif %}
+        {% if p.can_any([perm::STATIONS_VOIR, perm::COMPTES_VOIR, perm::SERVEUR_ALERTES, perm::SERVEUR_STOCKAGE, perm::SERVEUR_POSTES, perm::SERVEUR_JOURNAL]) %}
+            <div class="nav-group">Tout le serveur</div>
+            {% if p.can(perm::STATIONS_VOIR) %} <a href="/admin/stations"{{ p.aria_current("stations") }}>{{ ui::icon("radio-tower", 18) }} Stations</a> {% endif %}
+            {% if p.can(perm::COMPTES_VOIR) %} <a href="/admin/comptes"{{ p.aria_current("comptes") }}>{{ ui::icon("user-round", 18) }} Comptes</a> {% endif %}
+            {% if p.can(perm::SERVEUR_ALERTES) %} <a href="/admin/alertes"{{ p.aria_current("alertes") }}>{{ ui::icon("bell", 18) }} Alertes</a> {% endif %}
+            {% if p.can(perm::SERVEUR_STOCKAGE) %} <a href="/admin/piges/s3"{{ p.aria_current("piges-s3") }}>{{ ui::icon("server", 18) }} Stockage S3 des piges</a> {% endif %}
+            {% if p.can(perm::SERVEUR_POSTES) %} <a href="/admin/postes"{{ p.aria_current("postes") }}>{{ ui::icon("monitor", 18) }} Postes</a> {% endif %}
+            {% if p.can(perm::SERVEUR_JOURNAL) %} <a href="/admin/journal"{{ p.aria_current("journal") }}>{{ ui::icon("history", 18) }} Journal d'audit</a> {% endif %}
+        {% endif %}
+        {% if !p.applications.is_empty() %}
+            <div class="nav-group">Applications</div>
+            {% for application in &p.applications %}
+                <a href="{{ application.url }}" target="_blank" rel="noopener noreferrer">{{ ui::icon("external-link", 18) }} {{ application.label }}</a>
+            {% endfor %}
+        {% endif %}
+        <div class="nav-group">Moi</div>
+        <a href="/admin/mon-compte"{{ p.aria_current("compte") }}>{{ ui::icon("key-round", 18) }} Mon compte</a>
+        <a href="/admin/telecharger"{{ p.aria_current("telecharger") }}>{{ ui::icon("download", 18) }} Télécharger le poste</a>
+        <div class="rail-foot">
+            <div>Serveur <span class="mono">{{ p.server_version }}</span>, contrat <span class="mono">{{ p.contract }}</span></div>
+            <div>Heures affichées : heure du serveur</div>
+        </div>
+    </nav>
+    <div class="main">
+        <main class="content" id="contenu">
+            {% if let Some(flash) = &p.flash %}
+                <div class="flash flash-{{ flash.kind }}" role="{% if flash.kind == "error" %}alert{% else %}status{% endif %}">
+                    {% if flash.kind == "ok" %}{{ ui::icon("circle-check", 18) }}{% else %}{{ ui::icon("triangle-alert", 18) }}{% endif %}
+                    <div>{{ flash.message }}</div>
+                </div>
+            {% endif %}
+            {% if let Some(error) = &p.head.error %}
+                <div class="flash flash-error" role="alert">{{ ui::icon("triangle-alert", 18) }}<div>{{ error }}</div></div>
+            {% endif %}
+            {% if !p.head.own_heading %}
+                <div class="page-head">
+                    {% if let Some((url, label)) = &p.head.back %}
+                        <a class="crumb" href="{{ url }}">{{ ui::icon("arrow-left", 16) }} {{ label }}</a>
+                    {% endif %}
+                    <h1>{{ p.head.title }}</h1>
+                    {% if let Some(cs) = p.current_signal() %}
+                        <div class="page-station">
+                            <span><strong>{{ cs.station.name }}</strong> <span class="code">{{ cs.station.code }}</span></span>
+                            {{ ui::pill(cs.label, cs.tone) }}
+                            {% if cs.hosted %}
+                                {{ ui::pill("TENUE ICI", "cue") }}
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                </div>
+            {% endif %}
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</div>
+</body>
+</html>
+

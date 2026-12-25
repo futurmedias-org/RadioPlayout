@@ -1,0 +1,45 @@
+move 60 40
+shot survol
+down
+state presse
+up
+shot clic
+key Down
+state bas
+key Down
+state bas2
+key Down
+state bas3
+key End
+shot fin
+key Home
+state debut
+key PageDown
+state page
+key Tab
+state autre
+click 260 30
+hold Shift
+click 260 150
+hold
+shot plage
+hold Ctrl
+click 260 100
+hold
+shot ctrl
+key Down
+state bas4
+key Shift+Down
+state maj-bas
+key Ctrl+A
+state tout
+key Escape
+state echap
+hold Ctrl
+click 260 30 
+hold
+state ctrl2
+click 260 70 right
+state droit
+click 100 160
+state desactive

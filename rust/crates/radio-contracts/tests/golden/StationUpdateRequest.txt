@@ -1,0 +1,9 @@
+vide	web	{"name":null,"timeZone":null,"isEnabled":null}
+plein	web	{"name":"simple","timeZone":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022","isEnabled":true}
+plein	http	{"name":"simple","timeZone":"ligne 1\nligne 2\t\"cité\"","isEnabled":true}
+plein	noms	{"name":"simple","timeZone":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022","isEnabled":true}
+plein	defaut	{"Name":"simple","TimeZone":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022","IsEnabled":true}
+nuls	web	{"name":null,"timeZone":null,"isEnabled":null}
+mixte1	web	{"name":"\u2116 7 \u2014 \u0153uvre","timeZone":"","isEnabled":false}
+mixte2	web	{"name":"emoji \uD83D\uDE00 et \u0060 fin","timeZone":null,"isEnabled":true}
+mixte3	web	{"name":"\u0001\u007F\u00A0","timeZone":null,"isEnabled":true}

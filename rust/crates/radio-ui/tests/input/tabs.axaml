@@ -1,0 +1,8 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Width="420" Height="260">
+  <TabControl x:Name="Tabs">
+    <TabItem Header="Un"><StackPanel><Button Content="Dans un" /></StackPanel></TabItem>
+    <TabItem Header="Deux"><StackPanel><Button Content="Dans deux" /><CheckBox Content="Coche" /></StackPanel></TabItem>
+    <TabItem Header="Eteint" IsEnabled="False"><TextBlock Text="Rien" /></TabItem>
+    <TabItem Header="Quatre"><Expander Header="Plus" x:Name="More"><TextBlock Text="Contenu deplie" /></Expander></TabItem>
+  </TabControl>
+</Window>

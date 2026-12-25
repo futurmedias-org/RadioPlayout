@@ -1,0 +1,15 @@
+0 Window - 0 0 2560 1440
+1 Panel - 0 0 2560 1440
+2 Border PART_TransparencyFallback 0 0 2560 1440
+2 Border - 0 0 2560 1440
+2 Panel - 0 0 2560 1440
+2 VisualLayerManager - 0 0 2560 1440
+3 ChromeOverlayLayer - 0 0 2560 1440
+4 TitleBar - cache
+3 ContentPresenter PART_ContentPresenter 0 0 2560 1440
+4 ToastLayer - 0 0 2560 1440
+5 ContentPresenter PART_ContentPresenter 0 0 2560 1440
+6 ItemsControl - 0 0 2560 1440
+7 Border - 0 0 2560 1440
+8 ItemsPresenter PART_ItemsPresenter 0 0 2560 1440
+9 StackPanel - 0 0 2560 1440

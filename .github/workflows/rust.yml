@@ -1,0 +1,212 @@
+# Portage en Rust (dossier rust/, branche rust).
+name: Rust
+
+on:
+  push:
+    branches: [main]
+    paths: ["rust/**", "deploy/docker/**", "tools/*.sh", "tools/ffmpeg/**", "native/**", ".github/workflows/rust.yml"]
+  pull_request:
+    paths: ["rust/**", "deploy/docker/**", "tools/*.sh", "tools/ffmpeg/**", "native/**", ".github/workflows/rust.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: rust-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  rust:
+    name: Rust
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: rust
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install
+      # Skia (interface) se lie aux polices du systeme ; FFmpeg decode l'audio des tests.
+      - run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends libfontconfig-dev libfreetype-dev ffmpeg xvfb xauth libxkbcommon-x11-0
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            rust/target
+          key: rust-${{ runner.os }}-${{ hashFiles('rust/Cargo.lock', 'rust/rust-toolchain.toml') }}
+          restore-keys: rust-${{ runner.os }}-
+      - run: cargo fmt --check
+      - run: python3 tools/notices.py --check
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      # Skia choisit ses calculs selon le processeur : le noter aide a lire un ecart d'image.
+      - run: lscpu | grep -E 'Model name|Flags' | grep -oE 'Model name.*|avx2|avx512[a-z]+' | sort -u
+      # Un ecran virtuel : un test ouvre la vraie fenetre du poste.
+      - run: xvfb-run -a cargo test --workspace --locked --no-fail-fast
+
+  image:
+    name: Image du serveur Rust
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: rust/Dockerfile
+          load: true
+          tags: radio-server-rust:ci
+      # Meme chemin qu'avec l'image C# : base, schema, station, antenne, sonde de sante ; puis un redemarrage sur la meme base.
+      - name: Démarrage complet avec Docker Compose
+        working-directory: deploy/docker
+        env:
+          SERVER_IMAGE: radio-server-rust:ci
+        run: |
+          mkdir -p "$RUNNER_TEMP/audio"
+          sed -e "s|^MEDIA_DIR=.*|MEDIA_DIR=$RUNNER_TEMP/audio|" -e 's|^RADIO_ADMIN_PASSWORD=.*|RADIO_ADMIN_PASSWORD=un-mot-de-passe-de-ci|' .env.example > .env
+          demarre() { docker compose up -d --no-build --wait --wait-timeout 180 || { docker compose ps -a; docker compose logs; exit 1; }; }
+          demarre
+          curl -fsS http://127.0.0.1:8080/api/health
+          docker compose exec -T radio-server radio-server station list
+          docker compose stop radio-server
+          demarre
+          curl -fsS http://127.0.0.1:8080/api/health
+          docker image ls radio-server-rust:ci
+          docker compose down -v
+
+  # Le code propre a Windows et a macOS (sorties son). Les runners n'ont pas de carte son : les essais sur du vrai materiel restent a la main.
+  poste:
+    name: Son du poste (${{ matrix.nom }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { nom: Windows, os: windows-2025 }
+          - { nom: macOS, os: macos-15, facultatif: true } # GitHub manque souvent de machines macOS
+    runs-on: ${{ matrix.os }}
+    continue-on-error: ${{ matrix.facultatif == true }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: rust
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            rust/target
+          key: rust-${{ runner.os }}-${{ hashFiles('rust/Cargo.lock', 'rust/rust-toolchain.toml') }}
+          restore-keys: rust-${{ runner.os }}-
+      - run: cargo test --locked -p radio-contracts -p radio-audio -p radio-client-audio -p radio-client-native-audio -p radio-client-core
+      # Media Foundation, le decodeur de repli de Windows.
+      - if: runner.os == 'Windows'
+        run: |
+          for f in la440.mp3 la440.m4a; do
+            RADIO_TEST_MEDIA="$(cygpath -w "$PWD/crates/radio-client-audio/tests/media/$f")" \
+              cargo test -p radio-client-audio --locked media_foundation -- --ignored --nocapture
+          done
+
+  # Le poste entier sous Windows et macOS : construit, lance en demonstration, photographie. Le son s'essaie sur du vrai materiel.
+  fenetre:
+    name: Poste (${{ matrix.nom }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { nom: Windows, os: windows-2025, cible: x86_64-pc-windows-msvc }
+          - { nom: macOS, os: macos-15, cible: aarch64-apple-darwin, facultatif: true }
+    runs-on: ${{ matrix.os }}
+    continue-on-error: ${{ matrix.facultatif == true }}
+    timeout-minutes: 75
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "12.0" # comme tools/package-macos.sh : une autre valeur recompilerait Skia (20 min)
+    defaults:
+      run:
+        shell: bash
+        working-directory: rust
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install && rustup target add ${{ matrix.cible }}
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            rust/target
+          key: poste-${{ matrix.cible }}-${{ hashFiles('rust/Cargo.lock', 'rust/rust-toolchain.toml') }}
+          restore-keys: poste-${{ matrix.cible }}-
+      # Skia se compile ici depuis ses sources (rust/vendor/README.md) : ses regles appellent « python ».
+      - if: runner.os == 'macOS'
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin" && ln -sf "$(command -v python3)" "$RUNNER_TEMP/bin/python"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+          PATH="$RUNNER_TEMP/bin:$PATH" cargo test --locked --release -p skia-bindings --target ${{ matrix.cible }}
+      - if: runner.os == 'macOS'
+        id: ffmpeg
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: tools/ffmpeg/osx-arm64
+          key: ffmpeg-osx-arm64-${{ hashFiles('tools/ffmpeg/build-macos.sh') }}
+      - if: runner.os == 'macOS'
+        name: Installateur et mise à jour depuis le poste C# (macOS)
+        working-directory: .
+        env:
+          RADIO_CLIENT_VERSION: 0.6.1
+          RADIO_POSTE: rust
+        run: |
+          [ -x tools/ffmpeg/osx-arm64/ffmpeg ] || sh tools/ffmpeg/build-macos.sh
+          sh tools/package-macos.sh "$PWD/artifacts/poste"
+          sh tools/pack-installer.sh macos "$PWD/artifacts/poste/Radio Playout.app" "$PWD/artifacts/flux"
+          sh tools/essai-installateur-macos.sh "$PWD/artifacts/flux" "$RADIO_CLIENT_VERSION" 0.6.0
+      # Le vrai installateur : par-dessus le poste C# publie, qui se met a jour vers celui-ci, puis tout seul.
+      - if: runner.os == 'Windows'
+        name: Installateur et mise à jour depuis le poste C#
+        working-directory: .
+        env:
+          RADIO_CLIENT_VERSION: 0.6.1 # plus recente que la version C# de depart ; rien n'est publie
+        run: |
+          sh tools/ffmpeg/fetch-windows.sh
+          sh tools/package-post-windows.sh "$PWD/artifacts/poste"
+          sh tools/pack-installer.sh windows "$PWD/artifacts/poste/Radio Playout" "$PWD/artifacts/flux"
+          sh tools/essai-installateur-windows.sh "$PWD/artifacts/flux" "$RADIO_CLIENT_VERSION" 0.6.0
+      - name: Lancement en démonstration
+        run: |
+          poste="/Applications/Radio Playout.app/Contents/MacOS/Radio.Client.Desktop"
+          [ "$RUNNER_OS" != Windows ] || poste="$(cygpath -u "$LOCALAPPDATA")/RadioPlayoutPoste/current/Radio.Client.Desktop.exe"
+          "$poste" --demo --settings-dir "$RUNNER_TEMP/reglages" > "$RUNNER_TEMP/poste.log" 2>&1 &
+          pid=$!
+          sleep 25
+          if [ "$RUNNER_OS" = Windows ]; then
+            # shellcheck disable=SC2016 # $b et $i sont a PowerShell
+            powershell -NoProfile -Command 'Add-Type -AssemblyName System.Windows.Forms,System.Drawing; $b=[Windows.Forms.Screen]::PrimaryScreen.Bounds; $i=New-Object Drawing.Bitmap $b.Width,$b.Height; [Drawing.Graphics]::FromImage($i).CopyFromScreen($b.Location,[Drawing.Point]::Empty,$b.Size); $i.Save("$env:RUNNER_TEMP\ecran.png")'
+          else
+            screencapture -x "$RUNNER_TEMP/ecran.png"
+          fi
+          cat "$RUNNER_TEMP/poste.log"
+          kill -0 "$pid" || { echo "::error::le poste s'est arrêté tout seul"; exit 1; }
+          kill "$pid"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: ecran-${{ matrix.nom }}
+          path: |
+            ${{ runner.temp }}/ecran.png
+            ${{ runner.temp }}/poste.log
+            ${{ runner.temp }}/reglages/**/*.log
+          retention-days: 7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: installateur-${{ matrix.nom }}-essai
+          path: artifacts/flux/RadioPlayoutPoste-*-Setup.*
+          retention-days: 7

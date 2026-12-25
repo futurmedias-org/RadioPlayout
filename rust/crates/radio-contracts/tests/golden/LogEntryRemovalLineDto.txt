@@ -1,0 +1,9 @@
+vide	web	{"entryId":0,"hourStartUtc":null,"artist":"","title":"","reason":null}
+plein	web	{"entryId":1869148,"hourStartUtc":"2026-04-28T09:40:54Z","artist":"\u2116 7 \u2014 \u0153uvre","title":"\u2116 7 \u2014 \u0153uvre","reason":"C:\\sons\\a\u002Bb.wav"}
+plein	http	{"entryId":1869148,"hourStartUtc":"2026-04-28T09:40:54Z","artist":"№ 7 — œuvre","title":"№ 7 — œuvre","reason":"C:\\sons\\a+b.wav"}
+plein	noms	{"entryId":1869148,"hourStartUtc":"2026-04-28T09:40:54Z","artist":"\u2116 7 \u2014 \u0153uvre","title":"\u2116 7 \u2014 \u0153uvre","reason":"C:\\sons\\a\u002Bb.wav"}
+plein	defaut	{"EntryId":1869148,"HourStartUtc":"2026-04-28T09:40:54Z","Artist":"\u2116 7 \u2014 \u0153uvre","Title":"\u2116 7 \u2014 \u0153uvre","Reason":"C:\\sons\\a\u002Bb.wav"}
+nuls	web	{"entryId":1869148,"hourStartUtc":null,"artist":"","title":"\u2116 7 \u2014 \u0153uvre","reason":null}
+mixte1	web	{"entryId":3261816,"hourStartUtc":"2026-04-13T19:32:16.252583","artist":"\u2116 7 \u2014 \u0153uvre","title":"","reason":null}
+mixte2	web	{"entryId":3877268,"hourStartUtc":"2026-02-04T07:29:47.6125309Z","artist":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022","title":"\u2116 7 \u2014 \u0153uvre","reason":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E"}
+mixte3	web	{"entryId":492720,"hourStartUtc":"2026-06-09T23:47:34.572","artist":"\u0001\u007F\u00A0","title":"\u2116 7 \u2014 \u0153uvre","reason":null}

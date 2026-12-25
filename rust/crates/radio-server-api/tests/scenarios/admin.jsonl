@@ -1,0 +1,43 @@
+# Administration web : transport chiffré, en-têtes, fichiers, session par cookie, authentification externe d'un ingress. Derrière un mandataire de confiance.
+{"trusted":"127.0.0.1"}
+{"station":{"code":"DEMO","name":"Radio de démonstration"}}
+{"station":{"code":"NORD","name":"Nord"}}
+{"user":{"username":"admin","displayName":"Admin","password":"motdepasse1","role":3,"isEnabled":true}}
+{"user":{"username":"julie","displayName":"Julie","password":"motdepasse2","role":1,"isEnabled":true,"allowedStations":["DEMO"]}}
+{"GET":"/admin/","headers":{"X-Forwarded-For":"203.0.113.7"},"note":"en clair"}
+{"GET":"/admin/","headers":{"X-Forwarded-For":"203.0.113.7","X-Forwarded-Proto":"http","Cookie":"radio_theme=light"}}
+{"GET":"/admin/login","headers":{"X-Forwarded-For":"203.0.113.7","Cookie":"radio_theme=dark"}}
+{"POST":"/admin/login","headers":{"X-Forwarded-For":"203.0.113.7"}}
+{"GET":"/admin/assets/admin.css","headers":{"X-Forwarded-For":"203.0.113.7"},"keep":{"etag":"header:etag"}}
+{"GET":"/admin/assets/admin.css","headers":{"If-None-Match":"{etag}"}}
+{"GET":"/admin/assets/admin.css","headers":{"If-None-Match":"\"autre\", {etag}"}}
+{"GET":"/admin/assets/admin.css","headers":{"If-None-Match":"\"autre\""}}
+{"GET":"/admin/assets/admin.css","headers":{"Accept-Encoding":"br"}}
+{"GET":"/admin/assets/absent.css"}
+{"GET":"/admin/assets/..%2fadmin.css"}
+{"HEAD":"/admin/assets/admin.css"}
+{"GET":"/admin/assets/Inter-Regular.ttf"}
+{"GET":"/admin/assets/OFL-Inter.txt"}
+{"GET":"/administration"}
+# --- authentification externe
+{"GET":"/api/admin/auth-check","headers":{"X-Radio-Contract":null}}
+{"HEAD":"/api/admin/auth-check","headers":{"X-Radio-Contract":null}}
+{"POST":"/api/admin/auth-check","headers":{"X-Radio-Contract":null}}
+{"GET":"/api/admin/auth-check","cookie":"n'importe quoi"}
+{"login":"admin","password":"motdepasse1","as":"admin"}
+{"login":"julie","password":"motdepasse2","as":"julie"}
+{"GET":"/api/admin/auth-check","cookie":"{admin}"}
+{"HEAD":"/api/admin/auth-check","cookie":"{admin}"}
+{"GET":"/api/admin/auth-check","cookie":"{julie}"}
+{"GET":"/api/admin/auth-check","cookie":"{admin}x"}
+{"GET":"/api/admin/auth-check","as":"{admin}","note":"le cookie seulement"}
+{"GET":"/api/auth/me","cookie":"{admin}","note":"un cookie n'ouvre pas l'API"}
+{"GET":"/api/admin/auth-check","headers":{"Cookie":"autre=1; radio_admin={admin}; x=y"}}
+{"GET":"/api/admin/auth-check","headers":{"Cookie":"radio_admin={admin}","X-Forwarded-For":"203.0.113.7"},"note":"en clair"}
+{"sql":"UPDATE `Users` SET `IsEnabled` = 0"}
+{"GET":"/api/admin/auth-check","cookie":"{admin}"}
+{"sql":"UPDATE `Users` SET `IsEnabled` = 1"}
+{"GET":"/api/admin/auth-check","cookie":"{admin}"}
+{"user":{"username":"admin","displayName":"Admin","password":"motdepasse9","role":3,"isEnabled":true}}
+{"GET":"/api/admin/auth-check","cookie":"{admin}","note":"mot de passe changé"}
+{"dump":"SELECT `User`, `Action`, `StationId`, `Details`, `RemoteAddress`, `Success` FROM `Audit` ORDER BY `Id`"}

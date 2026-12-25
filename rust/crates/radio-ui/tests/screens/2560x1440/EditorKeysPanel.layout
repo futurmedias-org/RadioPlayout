@@ -1,0 +1,32 @@
+0 Window - 0 0 2560 1440
+1 Panel - 0 0 2560 1440
+2 Border PART_TransparencyFallback 0 0 2560 1440
+2 Border - 0 0 2560 1440
+2 Panel - 0 0 2560 1440
+2 VisualLayerManager - 0 0 2560 1440
+3 ChromeOverlayLayer - 0 0 2560 1440
+4 TitleBar - cache
+3 ContentPresenter PART_ContentPresenter 0 0 2560 1440
+4 EditorKeysPanel Self 0 0 2560 1440
+5 ContentPresenter PART_ContentPresenter 0 0 2560 1440
+6 Grid - 0 0 2560 1440
+7 Border - 0 0 2560 1440
+7 Border - 2026 12 520 1416
+8 DockPanel - 1 1 518 1414
+9 Grid - 18 14 490 32
+10 Icon - 0 8 16 16
+10 TextBlock - 26 6 432 19
+10 Button - 458 0 32 32
+11 ContentPresenter PART_ContentPresenter 0 0 32 32
+12 Icon - 9 9 15 15
+9 Border - 0 54 518 1
+9 ScrollViewer - 0 55 518 1359
+10 Grid - 0 0 518 1359
+11 ScrollContentPresenter PART_ContentPresenter 0 0 518 1359
+12 ItemsControl - 12 8 494 1339
+13 Border - 0 0 494 1339
+14 ItemsPresenter PART_ItemsPresenter 0 0 494 1339
+15 StackPanel - 0 0 494 1339
+11 ScrollBar PART_HorizontalScrollBar cache
+11 ScrollBar PART_VerticalScrollBar cache
+11 Panel PART_ScrollBarsSeparator 518 1359 0 0

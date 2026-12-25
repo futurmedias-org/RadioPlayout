@@ -1,0 +1,26 @@
+key Tab
+shot premier
+key Tab
+shot second
+key Tab
+state trois
+key Tab
+shot sans-cadre
+key Tab
+shot a
+key Tab
+key Tab
+shot c
+key Tab
+shot d
+wheel 0 1
+state molette-dehors
+move 40 90
+wheel 0 1
+shot molette
+key Tab
+shot tourne
+key Shift+Tab
+state retour
+click 60 28
+shot clic

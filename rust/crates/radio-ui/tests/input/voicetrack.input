@@ -1,0 +1,56 @@
+shot voix-seule
+set Voix.HasPrevious True
+set Voix.PreviousPeaks onde 9000 7
+set Voix.PreviousOffsetMs 160000
+set Voix.PreviousCueInMs 500
+set Voix.PreviousCueOutMs 166000
+set Voix.PreviousSegueMs 160000
+set Voix.HasNext True
+set Voix.NextCueInMs 1000
+set Voix.NextCueOutMs 180000
+set Voix.NextIntroEndMs 13000
+set Voix.NextPeaks onde 9000 3
+shot avant
+set Voix.NextGhostMs 8000
+set Voix.PlayheadMs 4000
+shot fantome
+# La prise : l'onde s'ecrit en direct
+set Voix.IsRecordingLive True
+set Voix.VoicePeaks onde 2000 5
+set Voix.VoiceGate silences 2000 37
+set Voix.VoiceStartMs -2000
+set Voix.VoiceColumns 300
+set Voix.IsDucking True
+set Voix.PreviousFadeStartMs 157000
+shot prise
+set Voix.VoiceColumns 500
+set Voix.VoiceVersion 2
+set Voix.PlayheadMs 8000
+shot prise-longue
+# Apres le STOP
+set Voix.IsRecordingLive False
+set Voix.IsDucking False
+set Voix.VoiceTrimInMs 700
+set Voix.VoiceTrimOutMs 9200
+set Voix.NextStartMs 6000
+set Voix.CanMoveVoice True
+set Voix.CanMoveNext True
+set Voix.PlayheadMs null
+shot fini
+move 250 110
+shot survol-voix
+down
+move 262 110
+shot tire-voix
+up
+move 330 180
+shot survol-suivant
+down
+move 300 180
+up
+shot suivant
+move 280 40
+shot ailleurs
+# A seul
+set Voix.HasNext False
+shot deux-pistes

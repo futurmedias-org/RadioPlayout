@@ -1,0 +1,9 @@
+vide	web	{"trigger":0,"key":"","listName":null,"firedUtc":"0001-01-01T00:00:00","executed":0,"errors":[]}
+plein	web	{"trigger":4,"key":"\u2116 7 \u2014 \u0153uvre","listName":"simple","firedUtc":"2026-02-06T09:37:41","executed":2687542,"errors":["C:\\sons\\a\u002Bb.wav",""]}
+plein	http	{"trigger":4,"key":"№ 7 — œuvre","listName":"simple","firedUtc":"2026-02-06T09:37:41","executed":2687542,"errors":["C:\\sons\\a+b.wav",""]}
+plein	noms	{"trigger":"Rest","key":"\u2116 7 \u2014 \u0153uvre","listName":"simple","firedUtc":"2026-02-06T09:37:41","executed":2687542,"errors":["C:\\sons\\a\u002Bb.wav",""]}
+plein	defaut	{"Trigger":4,"Key":"\u2116 7 \u2014 \u0153uvre","ListName":"simple","FiredUtc":"2026-02-06T09:37:41","Executed":2687542,"Errors":["C:\\sons\\a\u002Bb.wav",""]}
+nuls	web	{"trigger":4,"key":"\u2116 7 \u2014 \u0153uvre","listName":null,"firedUtc":"2026-01-17T01:51:56.9060897","executed":2687542,"errors":["C:\\sons\\a\u002Bb.wav",""]}
+mixte1	web	{"trigger":3,"key":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022","listName":"C:\\sons\\a\u002Bb.wav","firedUtc":"2026-01-14T05:01:21.4453443","executed":3535546,"errors":["ligne 1\nligne 2\t\u0022cit\u00E9\u0022","\u0001\u007F\u00A0"]}
+mixte2	web	{"trigger":2,"key":"\u2116 7 \u2014 \u0153uvre","listName":null,"firedUtc":"2026-04-04T13:52:59.8958172Z","executed":3524938,"errors":["\u0001\u007F\u00A0","emoji \uD83D\uDE00 et \u0060 fin"]}
+mixte3	web	{"trigger":1,"key":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022","listName":null,"firedUtc":"2026-01-26T01:50:31.5780435Z","executed":-2035,"errors":["simple","simple"]}

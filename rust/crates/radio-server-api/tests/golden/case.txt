@@ -1,0 +1,47 @@
+== POST /api/auth/login
+401
+content-type: application/json; charset=utf-8
+{"error":"identifiants refusés","detail":null,"serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/auth/login
+401
+content-type: application/json; charset=utf-8
+{"error":"identifiants refusés","detail":null,"serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/auth/login
+200
+content-type: application/json; charset=utf-8
+{"token":"<admin>","expiresUtc":"<now+720min>","user":{"id":1,"username":"admin","displayName":"Admin","role":3,"isEnabled":true,"allowedStations":[],"lastLoginUtc":"<now>","isSuperAdmin":true,"rules":[]},"stations":[],"serverContract":"1.39","serverVersion":"test","recoveryCodesLeft":null,"renewalToken":null,"secondFactorDueUtc":null,"secondFactorMinutes":null}
+
+== PUT /api/users
+409
+content-type: application/json; charset=utf-8
+{"error":"opération refusée","detail":"Vous ne pouvez pas changer vos propres droits : demandez-le à un autre compte.","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== PUT /api/users
+409
+content-type: application/json; charset=utf-8
+{"error":"opération refusée","detail":"Vous ne pouvez pas désactiver votre propre compte.","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== DELETE /api/users/aDMIN
+200
+content-type: application/json; charset=utf-8
+false
+
+== GET /api/users
+200
+content-type: application/json; charset=utf-8
+[{"id":1,"username":"admin","displayName":"Admin","role":3,"isEnabled":true,"allowedStations":[],"lastLoginUtc":"<now>","isSuperAdmin":true,"rules":[]}]
+
+== GET /api/audit?user=ADMIN
+200
+content-type: application/json; charset=utf-8
+[{"id":1,"atUtc":"<now>","user":"ADMIN","action":"login","stationId":null,"details":null,"remoteAddress":"127.0.0.1","success":false}]
+
+| ADMIN | login | <null> | <null> | 127.0.0.1 | 0
+| admin  | login | <null> | <null> | 127.0.0.1 | 0
+| admin | login | <null> | <null> | 127.0.0.1 | 1
+| admin | user.upsert | <null> | ADMIN actif · mot de passe modifié : Vous ne pouvez pas changer vos propres droits : demandez-le à un autre compte. | 127.0.0.1 | 0
+| admin | user.upsert | <null> | Admin désactivé : Vous ne pouvez pas désactiver votre propre compte. | 127.0.0.1 | 0
+| admin | user.delete | <null> | aDMIN | 127.0.0.1 | 1
+

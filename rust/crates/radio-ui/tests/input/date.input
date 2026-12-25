@@ -1,0 +1,105 @@
+shot debut
+# Le calendrier s'ouvre au mois de la date
+click 156 26
+shot ouvert
+on 1
+# Dans la fenetre surgie : un jour, survole puis choisi
+move 104 146
+state survol
+click 104 146
+on 0
+shot choisi
+click 156 26
+on 1
+# Mois suivants, puis l'annee et la decennie
+click 280 20
+state suivant
+click 60 20
+shot annee
+click 230 200
+shot mois-choisi
+click 60 20
+click 60 20
+state decennie
+click 230 20
+shot decennie-avant
+click 100 100
+state annee-choisie
+click 40 80
+state retour-mois
+wheel 0 1
+state molette
+key Escape
+on 0
+state echap
+click 380 280
+# Saisie
+click 40 26
+key Ctrl+A
+text 25/12/26
+shot tape
+key Enter
+state entree
+key Ctrl+A
+text 31/02/2026
+key Enter
+state illisible
+key Ctrl+A
+text 1/3
+click 40 226
+shot quitte
+# Champ vide
+click 40 66
+text abc
+key Tab
+state garbage
+key Tab
+state suite
+click 156 66
+shot aujourd-hui
+click 380 280
+state ferme
+click 156 106
+on 1
+click 20 100
+on 0
+shot autre-mois
+# Clavier
+key Tab
+state tab
+key Ctrl+Down
+state ctrl-bas
+key Escape
+keydown Alt+Down
+keyup Alt+Down
+state alt-bas
+click 380 280
+key Tab
+keydown Alt+Down
+keyup Alt+Down
+on 1
+move 100 100
+down
+state clavier-jour
+key Right
+state clavier-droite
+key Down
+key PageDown
+key End
+state clavier-fin
+key Ctrl+Up
+key Right
+state clavier-annee
+key Enter
+state clavier-mois
+key Escape
+on 0
+move 380 280
+up
+state clavier-echap
+move 60 146
+wheel 0 1
+state veille
+wheel 0 -1
+wheel 0 -1
+shot lendemain

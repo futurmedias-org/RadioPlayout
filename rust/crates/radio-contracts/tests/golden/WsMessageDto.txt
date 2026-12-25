@@ -1,0 +1,9 @@
+vide	web	{"type":"","atUtc":"0001-01-01T00:00:00","data":null}
+plein	web	{"type":"emoji \uD83D\uDE00 et \u0060 fin","atUtc":"2026-01-02T01:27:28.4394921Z","data":{"cle":"\u00E9","valeur":1.5,"liste":[1,2],"rien":null}}
+plein	http	{"type":"emoji \uD83D\uDE00 et ` fin","atUtc":"2026-01-02T01:27:28.4394921Z","data":{"cle":"é","valeur":1.5,"liste":[1,2],"rien":null}}
+plein	noms	{"type":"emoji \uD83D\uDE00 et \u0060 fin","atUtc":"2026-01-02T01:27:28.4394921Z","data":{"cle":"\u00E9","valeur":1.5,"liste":[1,2],"rien":null}}
+plein	defaut	{"Type":"emoji \uD83D\uDE00 et \u0060 fin","AtUtc":"2026-01-02T01:27:28.4394921Z","Data":{"cle":"\u00E9","valeur":1.5,"liste":[1,2],"rien":null}}
+nuls	web	{"type":"emoji \uD83D\uDE00 et \u0060 fin","atUtc":"2026-01-02T01:27:28.4394921Z","data":null}
+mixte1	web	{"type":"\u2116 7 \u2014 \u0153uvre","atUtc":"2026-03-23T23:25:54Z","data":{"cle":"\u00E9","valeur":1.5,"liste":[1,2],"rien":null}}
+mixte2	web	{"type":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E","atUtc":"2026-06-12T21:24:20.823Z","data":{"cle":"\u00E9","valeur":1.5,"liste":[1,2],"rien":null}}
+mixte3	web	{"type":"emoji \uD83D\uDE00 et \u0060 fin","atUtc":"2026-02-19T15:02:31","data":{"cle":"\u00E9","valeur":1.5,"liste":[1,2],"rien":null}}

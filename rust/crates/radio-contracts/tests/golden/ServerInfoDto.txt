@@ -1,0 +1,9 @@
+vide	web	{"version":"","contract":"","startedUtc":"0001-01-01T00:00:00","stations":[]}
+plein	web	{"version":"emoji \uD83D\uDE00 et \u0060 fin","contract":"simple","startedUtc":"2026-03-14T04:17:20.6711816","stations":["",""]}
+plein	http	{"version":"emoji \uD83D\uDE00 et ` fin","contract":"simple","startedUtc":"2026-03-14T04:17:20.6711816","stations":["",""]}
+plein	noms	{"version":"emoji \uD83D\uDE00 et \u0060 fin","contract":"simple","startedUtc":"2026-03-14T04:17:20.6711816","stations":["",""]}
+plein	defaut	{"Version":"emoji \uD83D\uDE00 et \u0060 fin","Contract":"simple","StartedUtc":"2026-03-14T04:17:20.6711816","Stations":["",""]}
+nuls	web	{"version":"emoji \uD83D\uDE00 et \u0060 fin","contract":"simple","startedUtc":"2026-03-14T04:17:20.6711816","stations":["",""]}
+mixte1	web	{"version":"\u2116 7 \u2014 \u0153uvre","contract":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E","startedUtc":"2026-07-06T20:37:34.416Z","stations":["simple","C:\\sons\\a\u002Bb.wav"]}
+mixte2	web	{"version":"C:\\sons\\a\u002Bb.wav","contract":"simple","startedUtc":"2026-04-18T08:37:32.76498Z","stations":["simple","\u2116 7 \u2014 \u0153uvre"]}
+mixte3	web	{"version":"simple","contract":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E","startedUtc":"2026-01-28T20:37:30.65074","stations":["emoji \uD83D\uDE00 et \u0060 fin","ligne 1\nligne 2\t\u0022cit\u00E9\u0022"]}

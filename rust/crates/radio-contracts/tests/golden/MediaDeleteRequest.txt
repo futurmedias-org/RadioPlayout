@@ -1,0 +1,9 @@
+vide	web	{"ids":[],"confirmed":false}
+plein	web	{"ids":[757437,2364437],"confirmed":true}
+plein	http	{"ids":[757437,2364437],"confirmed":true}
+plein	noms	{"ids":[757437,2364437],"confirmed":true}
+plein	defaut	{"Ids":[757437,2364437],"Confirmed":true}
+nuls	web	{"ids":[757437,2364437],"confirmed":false}
+mixte1	web	{"ids":[9007199254741082,3495635],"confirmed":false}
+mixte2	web	{"ids":[2765557,1404049],"confirmed":true}
+mixte3	web	{"ids":[3381009,2535247],"confirmed":false}

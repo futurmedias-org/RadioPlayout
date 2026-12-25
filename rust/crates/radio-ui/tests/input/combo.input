@@ -1,0 +1,38 @@
+shot debut
+move 60 28
+shot survol
+click 60 28
+shot ouvert
+on 1
+move 40 90
+shot survol-ligne
+click 40 90
+on 0
+shot choisi
+key Down
+state bas
+key Up
+key Up
+state haut
+key F4
+state f4
+key Down
+state bas-ouvert
+key Enter
+state entree
+key Alt+Down
+key Escape
+state echap
+key Tab
+key Space
+shot second
+key Down
+key Down
+key Enter
+shot second-choisi
+click 60 28
+click 380 280
+shot dehors
+move 60 28
+wheel 0 -1
+state molette

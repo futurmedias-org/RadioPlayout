@@ -1,0 +1,182 @@
+
+$ migrate
+INF Fournisseur {BASE}
+INF Schema pret (0 migration(s) en attente)
+= 0
+
+$ station add RADIO "Ma radio" --tz Europe/Paris
+INF Station RADIO creee (id 1, fuseau Europe/Paris)
+= 0
+
+$ stereotool status RADIO
+Traitement integre : desactive
+Binaire           : /opt/stereotool/stereo_tool_cmd
+Interface web     : port 8091 (boucle locale + pare-feu ; ouverte par le poste via l'API)
+Retard de sortie  : 2000 ms
+Faible latence    : non (-l non passe, recommande)
+Bypass demande    : non
+Reduction         : aucune
+Preset actif      : aucun (reglages par defaut de Stereo Tool)
+Licence           : Licence non enregistrée (Stereo Tool ajoute son annonce)
+Etat (serveur)    : aucun etat ecrit (serveur jamais lance avec cette version ?)
+= 0
+
+$ stereotool enable RADIO --cmd /opt/st/stereo_tool --port 8092 --delay 1500 --low-latency 512
+INF Traitement Stereo Tool integre ACTIVE pour RADIO : le serveur en marche demarre Stereo Tool sous 2 s (sorties « traité » d'abord en brut, le temps de calibrer sa latence)
+INF Rappel : l'interface web de Stereo Tool ecoute sur toutes les interfaces sans mot de passe : ne laisser son port joignable que par le serveur (pare-feu, NetworkPolicy du chart Helm)
+= 0
+
+$ stereotool enable RADIO --delay 99999
+INF Traitement Stereo Tool integre ACTIVE pour RADIO : le serveur en marche demarre Stereo Tool sous 2 s (sorties « traité » d'abord en brut, le temps de calibrer sa latence)
+INF Rappel : l'interface web de Stereo Tool ecoute sur toutes les interfaces sans mot de passe : ne laisser son port joignable que par le serveur (pare-feu, NetworkPolicy du chart Helm)
+= 0
+
+$ stereotool status RADIO
+Traitement integre : ACTIVE
+Binaire           : /opt/st/stereo_tool
+Interface web     : port 8092 (boucle locale + pare-feu ; ouverte par le poste via l'API)
+Retard de sortie  : 5000 ms
+Faible latence    : -l 512 (deconseille : Stereo Tool peut ajouter du silence quand son entree arrive en retard)
+Bypass demande    : non
+Reduction         : aucune
+Preset actif      : aucun (reglages par defaut de Stereo Tool)
+Licence           : Licence non enregistrée (Stereo Tool ajoute son annonce)
+Etat (serveur)    : aucun etat ecrit (serveur jamais lance avec cette version ?)
+= 0
+
+$ stereotool enable RADIO --low-latency 0
+INF Traitement Stereo Tool integre ACTIVE pour RADIO : le serveur en marche demarre Stereo Tool sous 2 s (sorties « traité » d'abord en brut, le temps de calibrer sa latence)
+INF Rappel : l'interface web de Stereo Tool ecoute sur toutes les interfaces sans mot de passe : ne laisser son port joignable que par le serveur (pare-feu, NetworkPolicy du chart Helm)
+= 0
+
+$ stereotool bypass RADIO on
+INF Bypass ACTIVE pour RADIO : son brut aligne a l'antenne sous 2 s, Stereo Tool continue de tourner
+= 0
+
+$ stereotool bypass RADIO peut-etre
+{AIDE}
+= 2
+
+$ stereotool reduce RADIO 3,5
+INF Sorties « traité » de RADIO reduites de 3.5 dB, brut de remplacement compris (sorties « brut » inchangees) : applique en fondu par le serveur en marche sous 2 s
+= 0
+
+$ stereotool reduce RADIO 6
+INF Sorties « traité » de RADIO reduites de 6 dB, brut de remplacement compris (sorties « brut » inchangees) : applique en fondu par le serveur en marche sous 2 s
+= 0
+
+$ stereotool reduce RADIO 0
+INF Sorties « traité » de RADIO reduites de -0 dB, brut de remplacement compris (sorties « brut » inchangees) : applique en fondu par le serveur en marche sous 2 s
+= 0
+
+$ stereotool reduce RADIO 99
+INF Sorties « traité » de RADIO reduites de 24 dB, brut de remplacement compris (sorties « brut » inchangees) : applique en fondu par le serveur en marche sous 2 s
+= 0
+
+$ stereotool reduce RADIO beaucoup
+WRN Reduction illisible : beaucoup (dB, de 0 a 24)
+= 2
+
+$ stereotool status RADIO
+Traitement integre : ACTIVE
+Binaire           : /opt/st/stereo_tool
+Interface web     : port 8092 (boucle locale + pare-feu ; ouverte par le poste via l'API)
+Retard de sortie  : 5000 ms
+Faible latence    : non (-l non passe, recommande)
+Bypass demande    : OUI (son brut)
+Reduction         : 24.0 dB sur les sorties traite, brut de remplacement compris (sorties brut inchangees)
+Preset actif      : aucun (reglages par defaut de Stereo Tool)
+Licence           : Licence non enregistrée (Stereo Tool ajoute son annonce)
+Etat (serveur)    : aucun etat ecrit (serveur jamais lance avec cette version ?)
+= 0
+
+$ stereotool bypass RADIO off
+INF Bypass RETIRE pour RADIO : retour au traite sous 2 s
+= 0
+
+? SELECT Key, Value FROM ServerSettings ORDER BY Key
+Key='stereotool.bypass:RADIO' Value='off'
+Key='stereotool.cmd:RADIO' Value='/opt/st/stereo_tool'
+Key='stereotool.delayMs:RADIO' Value='5000'
+Key='stereotool.enabled:RADIO' Value='on'
+Key='stereotool.lowLatency:RADIO' Value='0'
+Key='stereotool.outputGainDb:RADIO' Value='-24.0'
+Key='stereotool.webPort:RADIO' Value='8092'
+
+$ stereotool sts RADIO
+{AIDE}
+= 2
+
+$ stereotool sts RADIO --list
+= 0
+
+$ stereotool sts RADIO --export {DIR}/copie.sts
+FTL Commande en echec
+Panne : Aucun preset actif a exporter.
+= 1
+
+$ stereotool sts RADIO {DIR}/absent.sts
+FTL Commande en echec
+Panne : Fichier introuvable : {DIR}/absent.sts
+= 1
+
+$ stereotool sts RADIO {DIR}/reglage.sts
+INF Preset reglage.sts enregistre et actif (45 octets, sha256 9ba119cd9f7f) : le serveur en marche relance Stereo Tool sans couture sous 2 s
+= 0
+
+$ stereotool sts RADIO {DIR}/autre.sts
+FTL Commande en echec
+Panne : Preset refusé : fichier vide ou tronqué (5 octets).
+= 1
+
+$ stereotool sts RADIO --restore absent.sts
+FTL Commande en echec
+Panne : Preset inconnu : absent.sts.
+= 1
+
+$ stereotool sts RADIO --export {DIR}/copie.sts
+INF Preset actif copie vers {DIR}/copie.sts
+= 0
+
+& copie.sts
+[Stereo Tool]
+Version=1010
+Preset name=Essai
+
+$ stereotool licence RADIO
+FTL Commande en echec
+Panne : Une clé Stereo Tool commence par « < » et finit par « > » : copiez-la en entier, chevrons compris.
+= 1
+
+$ stereotool licence RADIO
+INF Licence enregistrée (se termine par …cdef) : le serveur en marche relance Stereo Tool sans couture sous 2 s
+= 0
+
+$ stereotool licence RADIO --clear
+INF Licence retiree (Stereo Tool ajoutera son annonce au prochain demarrage, sous 2 s)
+= 0
+
+$ stereotool licence RADIO --clear
+INF Aucune licence enregistree
+= 0
+
+$ stereotool disable RADIO
+INF Traitement Stereo Tool integre DESACTIVE pour RADIO (les sorties prennent le bus, au niveau regle)
+= 0
+
+$ stereotool status RADIO
+Traitement integre : desactive
+Binaire           : /opt/st/stereo_tool
+Interface web     : port 8092 (boucle locale + pare-feu ; ouverte par le poste via l'API)
+Retard de sortie  : 5000 ms
+Faible latence    : non (-l non passe, recommande)
+Bypass demande    : non
+Reduction         : 24.0 dB sur les sorties traite, brut de remplacement compris (sorties brut inchangees)
+Preset actif      : reglage.sts (45 octets, depose le {DATE} par root)
+Licence           : Licence non enregistrée (Stereo Tool ajoute son annonce)
+Etat (serveur)    : aucun etat ecrit (serveur jamais lance avec cette version ?)
+= 0
+
+$ stereotool inconnue RADIO
+{AIDE}
+= 2

@@ -1,0 +1,58 @@
+http 01 = PUT piges-test/piges/RADIO/2026-09-23/21.mp3 [1000] content-length: 1000 | content-md5: 3oCf95TpG2j56RorcDC8sA== | content-type: audio/mpeg | expect: 100-continue | host: 127.0.0.1:PORT | x-amz-content-sha256: 89f4ff56a25dd1db06a4ce6033603775d705fb96f30f8693733fef602a1ca532
+http 02 = HEAD piges-test/piges/RADIO/2026-09-23/21.mp3 [0] host: 127.0.0.1:PORT | x-amz-content-sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+http 03 = GET piges-test/piges/RADIO/2026-09-23/21.mp3 [0] host: 127.0.0.1:PORT | range: bytes=5- | x-amz-content-sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+http 04 = GET piges-test/?list-type=2&prefix=piges%2FRADIO%2F [0] host: 127.0.0.1:PORT | x-amz-content-sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+http 05 = GET piges-test/?list-type=2&continuation-token=1&prefix=piges%2FRADIO%2F [0] host: 127.0.0.1:PORT | x-amz-content-sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+http 06 = DELETE piges-test/piges/RADIO/2026-09-23/21.mp3 [0] host: 127.0.0.1:PORT | x-amz-content-sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+http 07 = POST piges-test/piges/RADIO/2026-09-23/21.mp3?uploads [0] content-length: 0 | content-type: audio/mpeg | host: 127.0.0.1:PORT | x-amz-content-sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+http 08 = PUT piges-test/piges/RADIO/2026-09-23/21.mp3?partNumber=1&uploadId=envoi-1 [16777216] content-length: 16777216 | content-md5: 6MnuuiJQmx4+ktPbVyShWg== | content-type: text/plain | expect: 100-continue | host: 127.0.0.1:PORT | x-amz-content-sha256: 32fcd45e7925696bf0a496d80f917757352c457cfe65eda2010f03e0fe53c2b0
+http 09 = PUT piges-test/piges/RADIO/2026-09-23/21.mp3?partNumber=2&uploadId=envoi-1 [16777216] content-length: 16777216 | content-md5: +A/Fgj2CgcYIs7u9R/3qsA== | content-type: text/plain | expect: 100-continue | host: 127.0.0.1:PORT | x-amz-content-sha256: 236957b1cdcf0220de67f9fcb3855185b24e65f7f32261404a070f3cb5c1fd63
+http 10 = PUT piges-test/piges/RADIO/2026-09-23/21.mp3?partNumber=3&uploadId=envoi-1 [16777216] content-length: 16777216 | content-md5: 3eRZMb6SyEpsS/m0Ycch6w== | content-type: text/plain | expect: 100-continue | host: 127.0.0.1:PORT | x-amz-content-sha256: aed7463742c63c6843a8c12c239cd3c18917d465d13c804595e09a31036718f4
+http 11 = PUT piges-test/piges/RADIO/2026-09-23/21.mp3?partNumber=4&uploadId=envoi-1 [16777216] content-length: 16777216 | content-md5: wjMUdEW3+ZpsJfjku0DcwA== | content-type: text/plain | expect: 100-continue | host: 127.0.0.1:PORT | x-amz-content-sha256: 69cf9a4899076f11d8284d398293cbacc1ff40686803120077cef5f343993d24
+http 12 = PUT piges-test/piges/RADIO/2026-09-23/21.mp3?partNumber=5&uploadId=envoi-1 [1000] content-length: 1000 | content-md5: yKsMp9aKbAusuJJR2MDIhQ== | content-type: text/plain | expect: 100-continue | host: 127.0.0.1:PORT | x-amz-content-sha256: ad09b710d94267b55b0c4279098b9a1c54a383b95fc0b27a2637e874435f9213
+http 13 = POST piges-test/piges/RADIO/2026-09-23/21.mp3?uploadId=envoi-1 [529] content-length: 529 | content-md5: weuqTh9ql7crrpIxEtvREQ== | content-type: application/xml | host: 127.0.0.1:PORT | x-amz-api-version: 2006-03-01 | x-amz-content-sha256: 58df1a2e5474e59d9400032dd76c53ae75be87e98c9eedfe308e874cbfc61f8e
+http 14 = GET piges-test/?uploads&prefix=piges%2FRADIO%2F [0] host: 127.0.0.1:PORT | x-amz-content-sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+http 15 = DELETE piges-test/piges/RADIO/2026-01-01/01.mp3?uploadId=ABANDON [0] host: 127.0.0.1:PORT | x-amz-content-sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+http 16 = PUT piges-test/piges/.radio-test/ESSAI.txt [56] content-length: 56 | content-md5: EMPREINTE | content-type: text/plain | expect: 100-continue | host: 127.0.0.1:PORT | x-amz-content-sha256: EMPREINTE
+http 17 = GET piges-test/piges/.radio-test/ESSAI.txt [0] host: 127.0.0.1:PORT | range: bytes=0- | x-amz-content-sha256: EMPREINTE
+http 18 = GET piges-test/?list-type=2&prefix=piges%2F.radio-test%2F [0] host: 127.0.0.1:PORT | x-amz-content-sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+http 19 = DELETE piges-test/piges/.radio-test/ESSAI.txt [0] host: 127.0.0.1:PORT | x-amz-content-sha256: EMPREINTE
+https 01 = PUT piges-test/piges/RADIO/2026-09-23/21.mp3 [1000] content-length: 1000 | content-md5: 3oCf95TpG2j56RorcDC8sA== | content-type: audio/mpeg | expect: 100-continue | host: s3.service.test | x-amz-content-sha256: UNSIGNED-PAYLOAD
+https 02 = HEAD piges-test/piges/RADIO/2026-09-23/21.mp3 [0] host: s3.service.test | x-amz-content-sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+https 03 = GET piges-test/piges/RADIO/2026-09-23/21.mp3 [0] host: s3.service.test | range: bytes=5- | x-amz-content-sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+https 04 = GET piges-test/?list-type=2&prefix=piges%2FRADIO%2F [0] host: s3.service.test | x-amz-content-sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+https 05 = GET piges-test/?list-type=2&continuation-token=1&prefix=piges%2FRADIO%2F [0] host: s3.service.test | x-amz-content-sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+https 06 = DELETE piges-test/piges/RADIO/2026-09-23/21.mp3 [0] host: s3.service.test | x-amz-content-sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+https 07 = POST piges-test/piges/RADIO/2026-09-23/21.mp3?uploads [0] content-length: 0 | content-type: audio/mpeg | host: s3.service.test | x-amz-content-sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+https 08 = PUT piges-test/piges/RADIO/2026-09-23/21.mp3?partNumber=1&uploadId=envoi-1 [16777216] content-length: 16777216 | content-md5: 6MnuuiJQmx4+ktPbVyShWg== | content-type: text/plain | expect: 100-continue | host: s3.service.test | x-amz-content-sha256: UNSIGNED-PAYLOAD
+https 09 = PUT piges-test/piges/RADIO/2026-09-23/21.mp3?partNumber=2&uploadId=envoi-1 [16777216] content-length: 16777216 | content-md5: +A/Fgj2CgcYIs7u9R/3qsA== | content-type: text/plain | expect: 100-continue | host: s3.service.test | x-amz-content-sha256: UNSIGNED-PAYLOAD
+https 10 = PUT piges-test/piges/RADIO/2026-09-23/21.mp3?partNumber=3&uploadId=envoi-1 [16777216] content-length: 16777216 | content-md5: 3eRZMb6SyEpsS/m0Ycch6w== | content-type: text/plain | expect: 100-continue | host: s3.service.test | x-amz-content-sha256: UNSIGNED-PAYLOAD
+https 11 = PUT piges-test/piges/RADIO/2026-09-23/21.mp3?partNumber=4&uploadId=envoi-1 [16777216] content-length: 16777216 | content-md5: wjMUdEW3+ZpsJfjku0DcwA== | content-type: text/plain | expect: 100-continue | host: s3.service.test | x-amz-content-sha256: UNSIGNED-PAYLOAD
+https 12 = PUT piges-test/piges/RADIO/2026-09-23/21.mp3?partNumber=5&uploadId=envoi-1 [1000] content-length: 1000 | content-md5: yKsMp9aKbAusuJJR2MDIhQ== | content-type: text/plain | expect: 100-continue | host: s3.service.test | x-amz-content-sha256: UNSIGNED-PAYLOAD
+https 13 = POST piges-test/piges/RADIO/2026-09-23/21.mp3?uploadId=envoi-1 [529] content-length: 529 | content-md5: weuqTh9ql7crrpIxEtvREQ== | content-type: application/xml | host: s3.service.test | x-amz-api-version: 2006-03-01 | x-amz-content-sha256: 58df1a2e5474e59d9400032dd76c53ae75be87e98c9eedfe308e874cbfc61f8e
+https 14 = GET piges-test/?uploads&prefix=piges%2FRADIO%2F [0] host: s3.service.test | x-amz-content-sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+https 15 = DELETE piges-test/piges/RADIO/2026-01-01/01.mp3?uploadId=ABANDON [0] host: s3.service.test | x-amz-content-sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+https 16 = PUT piges-test/piges/.radio-test/ESSAI.txt [56] content-length: 56 | content-md5: EMPREINTE | content-type: text/plain | expect: 100-continue | host: s3.service.test | x-amz-content-sha256: UNSIGNED-PAYLOAD
+https 17 = GET piges-test/piges/.radio-test/ESSAI.txt [0] host: s3.service.test | range: bytes=0- | x-amz-content-sha256: EMPREINTE
+https 18 = GET piges-test/?list-type=2&prefix=piges%2F.radio-test%2F [0] host: s3.service.test | x-amz-content-sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+https 19 = DELETE piges-test/piges/.radio-test/ESSAI.txt [0] host: s3.service.test | x-amz-content-sha256: EMPREINTE
+adresse http://s3.service.test piges-test chemin = HEAD http://s3.service.test/piges-test/piges/RADIO/2026-09-23/21.mp3
+adresse http://s3.service.test piges-test hote = HEAD http://piges-test.s3.service.test/piges/RADIO/2026-09-23/21.mp3
+adresse http://s3.service.test:9000 piges-test chemin = HEAD http://s3.service.test:9000/piges-test/piges/RADIO/2026-09-23/21.mp3
+adresse http://s3.service.test:9000 piges-test hote = HEAD http://piges-test.s3.service.test:9000/piges/RADIO/2026-09-23/21.mp3
+adresse https://s3.service.test piges-test chemin = HEAD https://s3.service.test/piges-test/piges/RADIO/2026-09-23/21.mp3
+adresse https://s3.service.test piges-test hote = HEAD https://piges-test.s3.service.test/piges/RADIO/2026-09-23/21.mp3
+adresse http://s3.service.test mon.bucket chemin = HEAD http://s3.service.test/mon.bucket/piges/RADIO/2026-09-23/21.mp3
+adresse http://s3.service.test mon.bucket hote = HEAD http://mon.bucket.s3.service.test/piges/RADIO/2026-09-23/21.mp3
+adresse https://s3.service.test mon.bucket chemin = HEAD https://s3.service.test/mon.bucket/piges/RADIO/2026-09-23/21.mp3
+adresse https://s3.service.test mon.bucket hote = HEAD https://s3.service.test/mon.bucket/piges/RADIO/2026-09-23/21.mp3
+adresse http://s3.service.test Mon-Bucket chemin = HEAD http://s3.service.test/Mon-Bucket/piges/RADIO/2026-09-23/21.mp3
+adresse http://s3.service.test Mon-Bucket hote = HEAD http://s3.service.test/Mon-Bucket/piges/RADIO/2026-09-23/21.mp3
+adresse http://s3.service.test mon_bucket chemin = HEAD http://s3.service.test/mon_bucket/piges/RADIO/2026-09-23/21.mp3
+adresse http://s3.service.test mon_bucket hote = HEAD http://s3.service.test/mon_bucket/piges/RADIO/2026-09-23/21.mp3
+adresse http://127.0.0.1:9000 piges-test chemin = HEAD http://127.0.0.1:9000/piges-test/piges/RADIO/2026-09-23/21.mp3
+adresse http://127.0.0.1:9000 piges-test hote = HEAD http://127.0.0.1:9000/piges-test/piges/RADIO/2026-09-23/21.mp3
+adresse http://localhost:9000 piges-test chemin = HEAD http://localhost:9000/piges-test/piges/RADIO/2026-09-23/21.mp3
+adresse http://localhost:9000 piges-test hote = HEAD http://piges-test.localhost:9000/piges/RADIO/2026-09-23/21.mp3
+adresse http://minio piges-test chemin = HEAD http://minio/piges-test/piges/RADIO/2026-09-23/21.mp3
+adresse http://minio piges-test hote = HEAD http://piges-test.minio/piges/RADIO/2026-09-23/21.mp3

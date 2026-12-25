@@ -1,0 +1,9 @@
+vide	web	{"isEnabled":false,"isSuperAdmin":false,"rules":[]}
+plein	web	{"isEnabled":true,"isSuperAdmin":true,"rules":[{"pattern":"\u0001\u007F\u00A0","station":"","deny":true},{"pattern":"\u0001\u007F\u00A0","station":"simple","deny":true}]}
+plein	http	{"isEnabled":true,"isSuperAdmin":true,"rules":[{"pattern":"\u0001\u007F\u00A0","station":"","deny":true},{"pattern":"\u0001\u007F\u00A0","station":"simple","deny":true}]}
+plein	noms	{"isEnabled":true,"isSuperAdmin":true,"rules":[{"pattern":"\u0001\u007F\u00A0","station":"","deny":true},{"pattern":"\u0001\u007F\u00A0","station":"simple","deny":true}]}
+plein	defaut	{"IsEnabled":true,"IsSuperAdmin":true,"Rules":[{"Pattern":"\u0001\u007F\u00A0","Station":"","Deny":true},{"Pattern":"\u0001\u007F\u00A0","Station":"simple","Deny":true}]}
+nuls	web	{"isEnabled":false,"isSuperAdmin":false,"rules":[{"pattern":"\u0001\u007F\u00A0","station":null,"deny":true},{"pattern":"","station":null,"deny":true}]}
+mixte1	web	{"isEnabled":true,"isSuperAdmin":false,"rules":[{"pattern":"C:\\sons\\a\u002Bb.wav","station":null,"deny":true},{"pattern":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022","station":"simple","deny":true}]}
+mixte2	web	{"isEnabled":true,"isSuperAdmin":false,"rules":[{"pattern":"simple","station":"simple","deny":true},{"pattern":"emoji \uD83D\uDE00 et \u0060 fin","station":null,"deny":false}]}
+mixte3	web	{"isEnabled":false,"isSuperAdmin":false,"rules":[{"pattern":"\u2116 7 \u2014 \u0153uvre","station":null,"deny":false},{"pattern":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022","station":null,"deny":false}]}

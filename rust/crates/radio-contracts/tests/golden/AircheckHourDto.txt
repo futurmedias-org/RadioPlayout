@@ -1,0 +1,9 @@
+vide	web	{"hour":0,"sizeBytes":0,"startedUtc":null,"isComplete":false,"isRecording":false,"fileName":""}
+plein	web	{"hour":828073,"sizeBytes":3716714,"startedUtc":"2026-03-13T07:46:09.104Z","isComplete":true,"isRecording":true,"fileName":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022"}
+plein	http	{"hour":828073,"sizeBytes":3716714,"startedUtc":"2026-03-13T07:46:09.104Z","isComplete":true,"isRecording":true,"fileName":"ligne 1\nligne 2\t\"cité\""}
+plein	noms	{"hour":828073,"sizeBytes":3716714,"startedUtc":"2026-03-13T07:46:09.104Z","isComplete":true,"isRecording":true,"fileName":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022"}
+plein	defaut	{"Hour":828073,"SizeBytes":3716714,"StartedUtc":"2026-03-13T07:46:09.104Z","IsComplete":true,"IsRecording":true,"FileName":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022"}
+nuls	web	{"hour":828073,"sizeBytes":3716714,"startedUtc":null,"isComplete":false,"isRecording":false,"fileName":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022"}
+mixte1	web	{"hour":2220741,"sizeBytes":1625127,"startedUtc":"2026-06-12T16:25:46.803Z","isComplete":true,"isRecording":false,"fileName":"\u0001\u007F\u00A0"}
+mixte2	web	{"hour":2836193,"sizeBytes":2756325,"startedUtc":"2026-05-06T21:43:29.899Z","isComplete":true,"isRecording":true,"fileName":"emoji \uD83D\uDE00 et \u0060 fin"}
+mixte3	web	{"hour":-1645,"sizeBytes":664739,"startedUtc":null,"isComplete":true,"isRecording":true,"fileName":"\u2116 7 \u2014 \u0153uvre"}

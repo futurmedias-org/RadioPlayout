@@ -1,0 +1,206 @@
+
+$ --help
+radio-server <commande>      (exemples : station RADIO « Ma radio », medias sous /srv/audio)
+  migrate                                          schema de la base a jour (idempotent ; attend la base jusqu'a RADIO_DB_WAIT secondes)
+  station add <code> <nom> [--tz Europe/Paris] [--if-missing] | station list
+                                                   --tz : fuseau IANA (defaut : TZ s'il est valide, sinon Europe/Paris) ;
+                                                   --if-missing : sort en succes sans rien changer si la station existe (initialisation)
+  station set <code> [--filler-short CODE,CODE|default] [--filler-long CODE,CODE|default] [--emergency-category CODE|default] | station show <code>
+                                                   bouche-trous avant une heure fixe et secours apres un silence, pris en compte a chaud :
+                                                   courts = trous < 60 s (defaut : aucun), longs = defaut « musique de l'heure », secours
+                                                   (--emergency-category de run l'emporte) ; musique seulement, 7 min au plus, rotation respectee
+  station set <code> [--auto-generate on|off] [--auto-generate-at 03:30] [--auto-generate-days 14] [--auto-generate-alert 7]   ("default" = valeur par defaut)
+                                                   generation automatique de la programmation par run (a chaud) : chaque nuit a l'heure locale,
+                                                   toutes les listes de l'heure suivante a J+N sans toucher aux heures existantes, incident sous le seuil
+  category add <station> <code> <nom> [--kind Music|Jingle|Ad|News|Voicetrack|Bed|Sweeper|Id] [--color #hex]
+  root add <station> <dossier> [--kind Music] [--category CODE] [--no-recursive]
+  scan <station> [<dossier>] [--no-analyze] [--force] [--watch] [--parallel N] [--keep-metadata]
+  analyze <fichier>
+  migrate-mairlist <station> --source "<MySQL mAirList>" --root /srv/audio [--prefix "D:\mairlist"] [--mapping correspondance.json] [--screen-prefix ECRAN]
+                   [--dry-run] [--no-asrun] [--asrun-from yyyy-MM-dd] [--no-check-files]
+                                                   migration complete d'une base mAirList (ADR-0032, docs/migration-mairlist.md) ; relancer = mise a jour ;
+                                                   --prefix : dossier commun des stockages mAirList (defaut : deduit de la base) ;
+                                                   --mapping : familles des dossiers, dossiers de rotation, listes d'ecran (defaut : regles par nom)
+  migrate-mairlist <station> --source "<MySQL mAirList>" --print-mapping [--mapping f] [--screen-prefix X]
+                                                   ecrit la correspondance deduite (JSON commente), a corriger puis a passer a --mapping
+  clock screens <station> [--from-mairlist --source "<MySQL mAirList>"] [--mapping correspondance.json] [--screen-prefix ECRAN] [--dry-run]
+                                                   ecrans dans l'heure : ecran pub (AdBreak) de liste principale sans campagne → creneau Ecran
+                                                   vers la liste inseree a la meme minute (heure gardee) ; --from-mairlist : creneaux Ecran aux positions
+                                                   des AllFromSubPlaylist d'origine (horloges sans creneau Ecran) ; --dry-run : rapport sans ecrire
+  search <station> <texte...> [--kind X] [--take N]
+  mask <station> <id> [--allow "lun,mar 6-9"] [--deny "all 0-5"] [--set <168 x 0/1>] [--clear]   masque de diffusion 168 h (ADR-0028)
+  mask import <station> <fichier>                lignes « id;masque168 » (item_restrictions mAirList converties)
+  stream add <station> <nom> <url> [--duration 3600] [--category CODE]        element « Flux » (ADR-0030), relaye par FFmpeg
+  command add <station> <nom> --actions "InsertList list=ECRAN15; PlayNext" [--category CODE]   element « Commande » (ADR-0030)
+  media delete <station> <id>... [--confirm]     suppression definitive de la fiche et de son fichier (complement ADR-0035 du 2026-11-07) ;
+                                                   sans --confirm : apercu (refus, heures a venir touchees), rien n'est ecrit
+  media restore <station> <id>                    remet en diffusion une fiche hors diffusion (ancienne corbeille)
+  stats <station>
+  playlist fill <station> [--count N] [--hard HH:mm] | playlist show <station>
+  program demo <station> [--code STD]              horloge standard + grille complete
+  program clocks <station>                         horloges, grille, exceptions, regles
+  program grid <station> <jour|all> <heure|6-9|all> <horloge|none> [--rotation w1of2|month-first] [--list ECRAN15] [--sequence CODE|none]
+  program sequences <station>                      sequences musicales (couleur par bloc, affectees par case de grille)
+  program sequence set <station> <code> [--name X] --b1 CAT,CAT,... [--b2 ...] [--b3 ...]
+  program sequence import <station> <fichier.csv>  lignes « CODE;Nom;bloc;CAT1,CAT2,... » (modeles mAirList convertis)
+  program lists <station> | program list add <station> <code> [--name X] [--minute 15] [--target 80] | program list remove <station> <code>
+                                                   --target : duree cible d'un ecran en secondes (comblage et conflits calcules dessus)
+  program campaigns <station> [--all]              campagnes pub : spot, periode, priorite, passages reserves par ecran
+  program campaign add <station> <nom> --media ID --from yyyy-MM-dd --to yyyy-MM-dd [--priority 0] [--advertiser X] [--inactive]
+  program campaign book|unbook <station> <id|nom> <jour|all> <heure|6-9|all> [--list ECRAN15] [--count 1]
+  program campaign report <station> <id|nom> [--from yyyy-MM-dd] [--to yyyy-MM-dd]     preuve de passage (as-run)
+  program campaign remove <station> <id|nom> | program campaign import <station> <fichier.csv>
+  program preview <station> <yyyy-MM-dd> [<heures>=24] [--list X]     apercu avant generation
+  program export <station> <yyyy-MM-dd> <heure> [--format xml|m3u] [--out fichier] [--list X]
+  program import <station> <yyyy-MM-dd> <heure> <fichier> [--list X]
+  program exception <station> <yyyy-MM-dd> <heure|day> <horloge> [--note ...]
+  program rules <station> [--artist 60] [--title 180] [--album 30] [--track 180] [--window 15] [--tolerance 30] [--slow on|off]
+                [--max-penalty 0] [--p-track 100] [--p-title 80] [--p-artist 50] [--p-album 20] [--p-energy 10]   tirage par penalites (ADR-0027)
+  program category-rules <station> | program category-rule <station> <CODE> [--title N|none] [--artist N|none] [--track N|none] [--album N|none] [--max-per-hour N|none] [--max-penalty N|none] [--clear]
+  program generate <station> [<yyyy-MM-dd> [<heures>=24]] [--seed N] [--keep] [--keep-manual] [--list X]
+                                                   toutes les listes (ecrans d'abord, puis la principale qui reserve leur place) ; --list X : une seule
+                                                   liste (MAIN = principale seule) ; une seule generation a la fois par station (attend 2 min au plus)
+  program log <station> <yyyy-MM-dd> [<heure>]
+  program vt <station> [--date yyyy-MM-dd] [--days 1]    voix a preparer (14 jours au plus) : emplacements a enregistrer ou enregistres,
+                                                   voix libres et posees, heure par heure, avec le precedent et le suivant
+  program replace <station> <ligne> [--item ID] | program remove <station> <ligne> | program move <station> <ligne> <position>
+  program load <station> [--horizon 15]            charge les heures planifiees dans la playlist (horizon en minutes)
+  event list <station> | event add <station> <nom> (--at HH:mm[:ss] | --hourly 0,20,40 [--hours 6-9] | --once yyyy-MM-ddTHH:mm)
+            [--days lun,mar|we|all] [--from yyyy-MM-dd] [--to yyyy-MM-dd] [--lead 60] [--disabled] --actions "InsertMedia id=12 timing=Hard; PlayNext"
+            actions : InsertMedia, InsertFromSource, InsertList, InsertHook count=3 (extraits a venir, ADR-0029), PlayNext, Fade, Stop, SkipNext, Resume, SetMode, TriggerCart, StopCarts, Log, RunList
+  event remove <station> <nom> | event test <station> <nom> [--count 5] | event export <station> <fichier> | event import <station> <fichier> [--replace]
+  binding add <station> <Button|Hotkey|Gpio|Rest|ItemStart|ItemEnd|Silence|Startup|ModeChanged> <cle> [--name X] --actions "..."
+  binding list <station> | binding remove <station> <id>
+  actionlist add <station> <nom> --actions "..." | actionlist list <station> | actionlist remove <station> <nom>
+  encoder add <station> <nom> [--kind icecast2|shoutcast] --host H --port P [--mount /live] --password X [--user source] [--codec mp3|aac|opus|flac]
+              [--bitrate 128] [--rate 48000] [--mono] [--stream-name ...] [--genre ...] [--url ...] [--public] [--metadata off|immediate|delayed] [--delay 8]
+              [--metadata-mount /live] [--source traite|brut] [--processor "<commande de traitement externe>"] [--disabled]
+              --source : signal pris quand Stereo Tool est integre (ADR-0041) : traite (defaut, sortie de Stereo Tool ou brut pendant un bypass / un secours) ou brut
+              --codec flac : sans perte (Ogg, debit ignore), par exemple vers un mount d'entree lu par un traitement externe ; Icecast ignore les
+              titres d'un mount Ogg : --metadata-mount /live les envoie au mount public (ou --metadata off). « --metadata-mount - » efface le reglage.
+  encoder list <station> | encoder remove <station> <nom> | encoder enable|disable <station> <nom> | encoder test <station> <nom> [--seconds 20]
+  encoder relay <station> <nom> <montage|off>      sortie relayee depuis un montage local par le flux de secours (ADR-0051) : ffmpeg -c copy, format identique exige ; off : le serveur la reprend
+  encoder listen [--port 8000] [--user source] [--password hackme] [--strict [--source-timeout 10]]
+                                                                 mini serveur Icecast de diagnostic (une source par point de montage ; --strict :
+                                                                 source muette deconnectee, titres refuses sans source, comme Icecast)
+  stereotool status <station>                      traitement Stereo Tool integre (ADR-0041) : etat ecrit par le serveur (TRAITÉ, BYPASS, SECOURS BRUT), preset, licence
+  stereotool enable <station> [--cmd /opt/stereotool/stereo_tool_cmd] [--port 8091] [--delay 2000] [--low-latency 0] | stereotool disable <station>
+              --port : interface web de Stereo Tool (fermee au reseau par le pare-feu, ouverte par le poste via l'API ; 0 = aucune) ; --delay : retard commun du traite et du brut (ms, 100 a 5000) ; --low-latency : -l de Stereo Tool (0 = non passe, recommande)
+  stereotool bypass <station> on|off               son brut aligne a l'antenne, Stereo Tool continue de tourner (persiste ; applique en 2 s par le serveur)
+  stereotool reduce <station> <dB>                 baisse le son traite de 0 a 24 dB (0 = tel que Stereo Tool le rend) ; brut inchange, applique en fondu sous 2 s
+  stereotool sts <station> <fichier.sts> | stereotool sts <station> --list | --restore <nom stocke> | --export <fichier>   preset (10 derniers gardes)
+  stereotool licence <station> [--clear]           cle lue sur l'entree standard (jamais en argument) ; stockee 0600, jamais affichee
+  nowplaying <station> [--format "{artist} - {title}"] [--kinds Music,News] [--reset] [--text f] [--json f] [--xml f] [--webhook url]
+  vt list <station> [--days 7] | vt purge <station> [--days 30] | vt register <station> <fichier.wav> [--by nom] [--title titre] [--after-log <ligne> | --before-log <ligne> | --over-log <ligne> --at <s> | --slot <ligne>]
+  vt clear <station> <ligne>                       vide un emplacement voice track (il redevient « a enregistrer »)
+  report summary <station> <yyyy-MM-dd> <yyyy-MM-dd> | report export <station> <de> <a> [--format csv|xml|sacem|sabam|suisa] [--out dossier]
+  user list | user show <login> | user add|set <login> [--password X] [--name "..."] [--allow DROITS] [--deny DROITS] [--clear] [--super|--no-super] [--disabled]
+                                                   DROITS : codes separes par des virgules, joker de categorie ou *, station en option : antenne.*,piges.ecouter@RADIO (ADR-0059). Un compte neuf n'a aucun droit
+                                                   raccourci des anciens scripts : --role admin|programmer|host|observer [--stations RADIO,RADIO2] ecrit les regles de cet ancien role
+  user enable|disable|remove <login>
+  user totp-reset <login>                          telephone perdu : efface le code par telephone et les codes de secours du compte (ADR-0056) ; il en reliera un a sa prochaine connexion ; auditee, ne coupe aucune session
+  tls fingerprint [--dir dossier]                  empreinte SHA-256 du certificat auto-signe de l'API (ADR-0039), genere s'il manque : a communiquer aux studios
+  tls renew [--dir dossier]                        remplace le certificat auto-signe (nouvelle empreinte : les postes devront oublier l'ancienne), puis redemarrer
+  run [<station>] [--minutes N] [--rate 48000] [--no-autoload] [--horizon 15] [--no-actions] [--no-encoders] [--vt-days 30]   serveur a l'antenne (horloge logicielle, AUTO) ; station : RADIO_STATION par defaut
+  run --all [--max-stations 10] [options de run]  toutes les stations actives de la base dans ce processus (ADR-0049), un moteur par station ;
+                                                   creees, activees ou desactivees : demarrees ou arretees a chaud ; au-dela de la limite : en attente
+      ordre : « run <code> », puis --all, puis RADIO_STATIONS non vide (* ou A,B), puis RADIO_STATION (une station) ; --gpio et --console : une station seulement
+      --horizon : minutes d'avance avec lesquelles l'heure suivante est chargee dans la playlist (15 = vers H:45)
+      [--no-autogenerate] : pas de generation automatique pour ce lancement (reglage : station set --auto-generate)
+      [--no-alerts] : pas d'alerte Discord pour ce lancement (RADIO_ALERTS=off ; webhooks : administration web, ADR-0053)
+      [--no-aircheck-s3] : ni envoi ni purge S3 des piges pour ce lancement (RADIO_AIRCHECK_S3=off ; reglages : administration web, ADR-0057) ; indispensable sur une copie de la base
+      [--emergency-category CODE] [--silence-dbfs -50] [--silence-seconds 10] [--no-logger] [--logger-root dossier] [--logger-bitrate 128] [--logger-days 30]
+      --emergency-category : categorie de secours pour ce lancement, l'emporte sur « station set --emergency-category » (reglage en base)
+      --logger-days : retention des piges (30 par defaut) ; ne sert qu'au premier lancement (ou l'emporte pour ce lancement) : ensuite reglable depuis le client (Piges), conservee en base
+      --logger-bitrate : qualite des piges en kb/s (128 par defaut ; 64, 96, 128, 160, 192, 256 ou 320), memes regles que --logger-days ; un changement vaut pour le fichier suivant (heure ronde)
+      [--api-port 8080] [--api-bind 0.0.0.0] [--api-tls auto|off|/chemin/cert.pem] [--api-tls-port 8443] [--api-http public|local|off] [--no-api]
+      --api-tls : HTTPS sur --api-tls-port avec un certificat auto-signe genere au premier demarrage (auto, defaut) ou fourni (PEM + RADIO_API_TLS_KEY, ou .pfx + RADIO_API_TLS_PFX_PASSWORD)
+      --api-http : le HTTP en clair de --api-port reste public (defaut : anciens postes), passe en boucle locale (local) ou s'eteint (off)
+      [--gpio "COM3:9600:pupitre;/dev/ttyUSB0:115200:regie"]
+      [--console dhd:192.168.1.50[:2200][:dhd|:raw|:blocks16]] [--console-mapping console.json]
+      --console : console DHD RM2200D ecoutee en TCP (sens unique), messages « FD LEN charge utile » decodes (ADR-0038) ; declencheurs Gpio :
+                  « dhd:fader:<n>:open|close » (fader ouvert et voie ON : a l'antenne), « dhd:fader:<n>:on|off » (voie ON), « dhd:key:<id hex 4>:down|up »,
+                  « dhd:onkey:<n>:down|up » (touche ON du fader n) et, brut, « dhd:frame:<hex> » pour chaque trame
+      --console-mapping : regles d'un poste (Parametres > Console > Exporter : fader a l'antenne, voie ON, touche, ou trame apprise) -> « dhd:<regle>:up|down »
+  secours [--stations A,B|*] [--gain-db 0] [--rate 48000] [--poll-ms 500] [--return-delay 3] [--probe-port 8082] [--minutes N]
+                                                   flux de secours (ADR-0051), processus a part, jamais une ecriture en base : silence sur /<station>-secours, reprise du titre
+                                                   a la position du serveur quand la source de /<station> disparait, relais des sorties « encoder relay » ; --rate : celui de run
+Variables (liste complete, valeurs par defaut : docs/configuration.md) :
+  base         RADIO_DB (chaine de connexion), RADIO_DB_PROVIDER (mariadb|sqlite), RADIO_DB_WAIT (secondes d'attente de la base)
+  antenne      RADIO_STATION (station de « run » sans argument), RADIO_INSTANCE_ID (identite stable dans le verrou d'antenne), RADIO_ADMIN_PASSWORD
+               (mot de passe du compte admin cree au premier demarrage sans compte), RADIO_FFMPEG
+  stations     RADIO_STATIONS (* = toutes les stations actives, ou A,B ; l'emporte sur RADIO_STATION), RADIO_MAX_STATIONS (10)
+  Icecast      RADIO_ICECAST_HOST, RADIO_ICECAST_PORT (8000), RADIO_ICECAST_SOURCE_PASSWORD, RADIO_ICECAST_SOURCE_USER (source),
+               RADIO_ICECAST_PUBLIC_URL : sortie « web » MP3 128 kb/s vers /<code> creee pour chaque station qui n'en a pas
+  API          RADIO_API_PORT (8080), RADIO_API_BIND, RADIO_API_HTTP (public|local|off), RADIO_API_TLS (auto|off|chemin .pem/.pfx), RADIO_API_TLS_PORT (8443),
+               RADIO_API_TLS_KEY, RADIO_API_TLS_PFX_PASSWORD, RADIO_API_SECRET, RADIO_PROBE_PORT (sondes /healthz/*), RADIO_METRICS_PORT (export Prometheus /metrics), RADIO_TRUSTED_PROXIES (mandataires crus), RADIO_TOTP (on|off : code par telephone aux connexions par mot de passe, ADR-0056),
+               RADIO_TOTP_REVERIFY (2h : code redemande sur une session ouverte ; off), RADIO_SESSION_REMEMBER (30d : « Rester connecté » sans reprise ; off)
+  dossiers     RADIO_VT_ROOT, RADIO_LOGGER_ROOT, RADIO_UPDATES_ROOT, RADIO_TLS_DIR, RADIO_STEREOTOOL_DIR, RADIO_Logging__Directory (off = console seule)
+  journal      RADIO_LOG_FORMAT (json), RADIO_LOG_LEVEL ; Stereo Tool : RADIO_STEREOTOOL_CMD (active le traitement integre ; plusieurs stations : binaire seulement)
+  piges S3     RADIO_SECRETS_KEY (cle de chiffrement de la cle secrete ; absente : fichier secrets.key de RADIO_TLS_DIR), RADIO_AIRCHECK_S3 (off : ni envoi ni purge)
+  applications RADIO_OIDC_CLIENTS (JSON ; vide = aucune route), RADIO_OIDC_ISSUER, RADIO_OIDC_EMAIL_DOMAIN, RADIO_OIDC_ACCESS_TOKEN_MINUTES (5), RADIO_OIDC_PLAIN_BACKCHANNEL (false)
+= 2
+
+$ inconnue
+{AIDE}
+= 2
+
+$ station
+{AIDE}
+= 2
+
+$ station add RADIO
+{AIDE}
+= 2
+
+$ program clocks
+{AIDE}
+= 2
+
+$ user
+{AIDE}
+= 2
+
+$ user set
+{AIDE}
+= 2
+
+$ report summary RADIO 2026-01-01
+{AIDE}
+= 2
+
+$ station list
+FTL Commande en echec
+Panne : no such table: Stations
+= 1
+
+$ migrate
+INF Fournisseur {BASE}
+INF Schema pret (0 migration(s) en attente)
+= 0
+
+$ migrate
+INF Fournisseur {BASE}
+INF Schema pret (0 migration(s) en attente)
+= 0
+
+$ station list
+= 0
+
+$ scan RADIO
+FTL Commande en echec
+Panne : Station inconnue : RADIO
+= 1
+
+$ program inconnue RADIO
+FTL Commande en echec
+Panne : Station inconnue : RADIO
+= 1
+
+$ media trash RADIO 1
+ERR media trash n'existe plus (plus de corbeille) : media delete <station> <id> [--confirm] supprime definitivement la fiche et son fichier
+= 2
+
+$ tls inconnue
+{AIDE}
+= 2

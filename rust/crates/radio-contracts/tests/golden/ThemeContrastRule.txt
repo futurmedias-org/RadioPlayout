@@ -1,0 +1,9 @@
+vide	web	{"foreground":"","background":"","minimum":0}
+plein	web	{"foreground":"\u2116 7 \u2014 \u0153uvre","background":"emoji \uD83D\uDE00 et \u0060 fin","minimum":-0.05}
+plein	http	{"foreground":"№ 7 — œuvre","background":"emoji \uD83D\uDE00 et ` fin","minimum":-0.05}
+plein	noms	{"foreground":"\u2116 7 \u2014 \u0153uvre","background":"emoji \uD83D\uDE00 et \u0060 fin","minimum":-0.05}
+plein	defaut	{"Foreground":"\u2116 7 \u2014 \u0153uvre","Background":"emoji \uD83D\uDE00 et \u0060 fin","Minimum":-0.05}
+nuls	web	{"foreground":"\u2116 7 \u2014 \u0153uvre","background":"emoji \uD83D\uDE00 et \u0060 fin","minimum":-0.05}
+mixte1	web	{"foreground":"C:\\sons\\a\u002Bb.wav","background":"\u0001\u007F\u00A0","minimum":0.1}
+mixte2	web	{"foreground":"simple","background":"emoji \uD83D\uDE00 et \u0060 fin","minimum":123456.789}
+mixte3	web	{"foreground":"\u0001\u007F\u00A0","background":"\u0001\u007F\u00A0","minimum":3.5}

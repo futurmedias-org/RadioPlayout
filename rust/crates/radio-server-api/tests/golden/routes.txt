@@ -1,0 +1,233 @@
+* /api/stations/{code}/ui/stereotool/{**path} OwnCredential
+* /ws/stations/{code} OwnCredential
+DELETE /api/stations/{code} OnServer stations.supprimer
+DELETE /api/stations/{code}/actionlists/{name} OnStation programmation.evenements
+DELETE /api/stations/{code}/bindings/{id:long} OnStation programmation.evenements
+DELETE /api/stations/{code}/campaigns/{id:int} OnStation programmation.campagnes
+DELETE /api/stations/{code}/categories/{id:int} OnStation mediatheque.classer
+DELETE /api/stations/{code}/clocks/{id:int} OnStation programmation.horloges
+DELETE /api/stations/{code}/encoders/{name} OnStation diffusion.encodeurs
+DELETE /api/stations/{code}/events/{name} OnStation programmation.evenements
+DELETE /api/stations/{code}/grid/exceptions/{id:int} OnStation programmation.grille
+DELETE /api/stations/{code}/log/entries/{id:long} OnStation programmation.log
+DELETE /api/stations/{code}/log/entries/{id:long}/overlay OnStation voix.enregistrer
+DELETE /api/stations/{code}/log/entries/{id:long}/voicetrack OnStation voix.enregistrer
+DELETE /api/stations/{code}/log/hours/{hour}/screens/{id:int} OnStation programmation.log
+DELETE /api/stations/{code}/log/hours/{hour}/screens/{listId:int}/entries/{entryId:long} OnStation programmation.log
+DELETE /api/stations/{code}/log/lists/{id:int} OnStation programmation.log
+DELETE /api/stations/{code}/media/folders/{id:int} OnStation mediatheque.classer
+DELETE /api/stations/{code}/media/{id:long} OnStation mediatheque.supprimer
+DELETE /api/stations/{code}/outputs/{id:long} OnStation diffusion.sorties
+DELETE /api/stations/{code}/stereotool/licence OnStation traitement.licence
+DELETE /api/stations/{code}/templates/{id:int} OnStation programmation.horloges
+DELETE /api/users/{name} OnServer comptes.supprimer
+GET /.well-known/openid-configuration Public
+GET /admin/assets/{name} Public
+GET /api/admin/auth-check OwnCredential traitement.regler
+GET /api/audit OnServer serveur.journal
+GET /api/auth/me SignedIn
+GET /api/health Public
+GET /api/hosting OnAnyStation stations.voir
+GET /api/media/{id:long} OnAnyStation mediatheque.voir
+GET /api/media/{id:long}/cues OnAnyStation mediatheque.voir
+GET /api/media/{id:long}/detail OnAnyStation mediatheque.voir
+GET /api/media/{id:long}/file OnAnyStation mediatheque.ecouter
+GET /api/media/{id:long}/history OnAnyStation mediatheque.voir
+GET /api/media/{id:long}/hook OnAnyStation mediatheque.voir
+GET /api/stations SignedIn
+GET /api/stations/{code}/actionlists OnStation programmation.voir
+GET /api/stations/{code}/airchecks OnStation piges.voir
+GET /api/stations/{code}/airchecks/settings OnStation piges.voir
+GET /api/stations/{code}/airchecks/{date}/{hour:int} OnStation piges.ecouter piges.telecharger
+GET /api/stations/{code}/bindings OnStation programmation.voir
+GET /api/stations/{code}/campaigns OnStation programmation.voir
+GET /api/stations/{code}/campaigns/{id:int}/report OnStation programmation.voir
+GET /api/stations/{code}/cartwall OnStation cartwall.voir
+GET /api/stations/{code}/categories OnStation mediatheque.voir
+GET /api/stations/{code}/clocks OnStation programmation.voir
+GET /api/stations/{code}/encoders OnStation diffusion.voir
+GET /api/stations/{code}/encoders/status OnStation antenne.voir
+GET /api/stations/{code}/events OnStation programmation.voir
+GET /api/stations/{code}/events/export OnStation programmation.evenements
+GET /api/stations/{code}/grid OnStation programmation.voir
+GET /api/stations/{code}/grid/exceptions OnStation programmation.voir
+GET /api/stations/{code}/health OnStation antenne.voir
+GET /api/stations/{code}/log/generate/jobs/current OnStation programmation.voir
+GET /api/stations/{code}/log/generate/jobs/{id} OnStation programmation.voir
+GET /api/stations/{code}/log/generate/preview OnStation programmation.voir
+GET /api/stations/{code}/log/hours OnStation programmation.voir
+GET /api/stations/{code}/log/hours/{hour}/export OnStation programmation.voir
+GET /api/stations/{code}/log/lists OnStation programmation.voir
+GET /api/stations/{code}/log/voicetracks OnStation voix.voir
+GET /api/stations/{code}/logger OnStation antenne.voir
+GET /api/stations/{code}/media/page OnStation mediatheque.voir
+GET /api/stations/{code}/media/search OnStation mediatheque.voir
+GET /api/stations/{code}/media/tree OnStation mediatheque.voir
+GET /api/stations/{code}/nowplaying OnStation diffusion.voir
+GET /api/stations/{code}/outputs OnStation diffusion.sorties
+GET /api/stations/{code}/reports/export OnStation rapports.exporter
+GET /api/stations/{code}/reports/summary OnStation rapports.voir
+GET /api/stations/{code}/rules OnStation programmation.voir
+GET /api/stations/{code}/rules/categories OnStation programmation.voir
+GET /api/stations/{code}/silence OnStation antenne.voir
+GET /api/stations/{code}/state OnStation antenne.voir
+GET /api/stations/{code}/stereotool OnStation traitement.voir
+GET /api/stations/{code}/stereotool/sts OnStation traitement.regler
+GET /api/stations/{code}/stereotool/sts/history OnStation traitement.regler
+GET /api/stations/{code}/sync OnStation
+GET /api/stations/{code}/templates OnStation programmation.voir
+GET /api/stations/{code}/voicetracks OnStation voix.voir
+GET /api/users OnServer comptes.voir
+GET /api/version Public
+GET /healthz/live Public
+GET /healthz/ready Public
+GET /oidc/authorize Public
+GET /oidc/jwks Public
+GET /oidc/userinfo OwnCredential
+HEAD /api/admin/auth-check OwnCredential traitement.regler
+PAGE /admin get SignedIn
+PAGE /admin/alertes get Need serveur.alertes
+PAGE /admin/alertes post:test Need serveur.alertes
+PAGE /admin/alertes/webhook get Need serveur.alertes
+PAGE /admin/alertes/webhook post:delete Need serveur.alertes
+PAGE /admin/alertes/webhook post:save Need serveur.alertes
+PAGE /admin/alertes/webhook post:test Need serveur.alertes
+PAGE /admin/comptes get Need comptes.voir
+PAGE /admin/comptes post:create Need comptes.creer
+PAGE /admin/comptes/{username} get Need comptes.voir
+PAGE /admin/comptes/{username} post:copy Need comptes.droits
+PAGE /admin/comptes/{username} post:delete Need comptes.supprimer
+PAGE /admin/comptes/{username} post:password Need comptes.securite
+PAGE /admin/comptes/{username} post:rights Need comptes.droits
+PAGE /admin/comptes/{username} post:save Need comptes.modifier
+PAGE /admin/comptes/{username} post:totpreset Need comptes.securite
+PAGE /admin/diffusion get Need diffusion.sorties
+PAGE /admin/diffusion post:titles Need diffusion.sorties
+PAGE /admin/diffusion post:toggle Need diffusion.sorties
+PAGE /admin/diffusion/sortie get Need diffusion.sorties
+PAGE /admin/diffusion/sortie post:delete Need diffusion.sorties
+PAGE /admin/diffusion/sortie post:disable Need diffusion.sorties
+PAGE /admin/diffusion/sortie post:save Need diffusion.sorties
+PAGE /admin/diffusion/sortie post:test Need diffusion.sorties
+PAGE /admin/journal get Need serveur.journal
+PAGE /admin/login get Public
+PAGE /admin/login post Public
+PAGE /admin/login/code get Public
+PAGE /admin/login/code post Public
+PAGE /admin/login/enrolement get Public
+PAGE /admin/login/enrolement post Public
+PAGE /admin/logout get SignedIn
+PAGE /admin/logout post SignedIn
+PAGE /admin/mediatheque get Need mediatheque.sources mediatheque.classer
+PAGE /admin/mediatheque post:addroot Need mediatheque.sources
+PAGE /admin/mediatheque post:cancelscan Need mediatheque.sources
+PAGE /admin/mediatheque post:createcategory Need mediatheque.classer
+PAGE /admin/mediatheque post:deletecategory Need mediatheque.classer
+PAGE /admin/mediatheque post:removeroot Need mediatheque.sources
+PAGE /admin/mediatheque post:scan Need mediatheque.sources
+PAGE /admin/mediatheque post:toggleroot Need mediatheque.sources
+PAGE /admin/mediatheque post:updatecategory Need mediatheque.classer
+PAGE /admin/mon-compte get SignedIn
+PAGE /admin/mon-compte post SignedIn
+PAGE /admin/mon-compte post:recovery SignedIn
+PAGE /admin/piges get Need piges.regler
+PAGE /admin/piges post Need piges.regler
+PAGE /admin/piges/s3 get Need serveur.stockage
+PAGE /admin/piges/s3 post:remove Need serveur.stockage
+PAGE /admin/piges/s3 post:save Need serveur.stockage
+PAGE /admin/piges/s3 post:test Need serveur.stockage
+PAGE /admin/postes get Need serveur.postes
+PAGE /admin/postes post:check Need serveur.postes
+PAGE /admin/refus get SignedIn
+PAGE /admin/stations get Need stations.voir
+PAGE /admin/stations post:create Need stations.creer
+PAGE /admin/stations post:delete Need stations.supprimer
+PAGE /admin/stations post:retry Need stations.activer
+PAGE /admin/stations post:toggle Need stations.activer
+PAGE /admin/stations post:update Need stations.modifier
+PAGE /admin/stereotool get Need traitement.regler traitement.bypass traitement.licence
+PAGE /admin/stereotool get:download Need traitement.regler
+PAGE /admin/stereotool post:activate Need traitement.regler
+PAGE /admin/stereotool post:bypass Need traitement.bypass
+PAGE /admin/stereotool post:clearlicence Need traitement.licence
+PAGE /admin/stereotool post:enable Need traitement.bypass
+PAGE /admin/stereotool post:licence Need traitement.licence
+PAGE /admin/stereotool post:openui Need traitement.regler
+PAGE /admin/stereotool post:reduction Need traitement.regler
+PAGE /admin/stereotool post:upload Need traitement.regler
+PAGE /admin/telecharger get SignedIn
+PAGE /admin/theme get Public
+PAGE /admin/theme post Public
+PAGE /admin/voicetracks get Need voix.voir
+POST /api/auth/login Public
+POST /api/auth/logout Public
+POST /api/auth/refresh SignedIn
+POST /api/auth/resume Public
+POST /api/auth/totp/enroll Public
+POST /api/auth/totp/enroll/confirm Public
+POST /api/auth/totp/session SignedIn
+POST /api/auth/totp/verify Public
+POST /api/stations OnServer stations.creer
+POST /api/stations/{code}/air/commands InHandler antenne.piloter antenne.playlist antenne.heures
+POST /api/stations/{code}/asrun OnStation antenne.studio
+POST /api/stations/{code}/categories OnStation mediatheque.classer
+POST /api/stations/{code}/control/release InHandler antenne.studio
+POST /api/stations/{code}/control/request OnStation antenne.studio antenne.forcer
+POST /api/stations/{code}/events/import OnStation programmation.evenements
+POST /api/stations/{code}/grid/copy-day OnStation programmation.grille
+POST /api/stations/{code}/grid/exceptions OnStation programmation.grille
+POST /api/stations/{code}/heartbeat InHandler antenne.studio
+POST /api/stations/{code}/incidents OnStation antenne.studio
+POST /api/stations/{code}/log/entries/remove OnStation programmation.log
+POST /api/stations/{code}/log/entries/{id:long}/move OnStation programmation.log
+POST /api/stations/{code}/log/entries/{id:long}/replace OnStation programmation.log
+POST /api/stations/{code}/log/generate OnStation programmation.generer
+POST /api/stations/{code}/log/generate/jobs OnStation programmation.generer
+POST /api/stations/{code}/log/hours/{hour}/entries OnStation programmation.log
+POST /api/stations/{code}/log/hours/{hour}/import OnStation programmation.log
+POST /api/stations/{code}/log/hours/{hour}/regenerate OnStation programmation.generer
+POST /api/stations/{code}/log/hours/{hour}/regenerate-loaded InHandler programmation.generer antenne.heures
+POST /api/stations/{code}/log/hours/{hour}/reload OnStation antenne.heures
+POST /api/stations/{code}/log/hours/{hour}/screens/{listId:int}/move OnStation programmation.log
+POST /api/stations/{code}/log/hours/{hour}/screens/{listId:int}/move/preview OnStation programmation.log
+POST /api/stations/{code}/media/categories OnStation mediatheque.classer
+POST /api/stations/{code}/media/delete OnStation mediatheque.supprimer
+POST /api/stations/{code}/media/folders OnStation mediatheque.classer
+POST /api/stations/{code}/media/folders/{id:int}/move OnStation mediatheque.classer
+POST /api/stations/{code}/media/move OnStation mediatheque.classer
+POST /api/stations/{code}/media/move/undo OnStation mediatheque.classer
+POST /api/stations/{code}/media/upload OnStation mediatheque.ajouter
+POST /api/stations/{code}/media/{id:long}/restore OnStation mediatheque.supprimer
+POST /api/stations/{code}/outputs/test OnStation diffusion.sorties
+POST /api/stations/{code}/retry OnStation stations.activer
+POST /api/stations/{code}/stereotool/bypass OnStation traitement.bypass
+POST /api/stations/{code}/stereotool/sts OnStation traitement.regler
+POST /api/stations/{code}/stereotool/sts/activate OnStation traitement.regler
+POST /api/stations/{code}/stereotool/ui-ticket OnStation traitement.regler
+POST /api/stations/{code}/triggers/{kind}/{key} OnStation antenne.declencher
+POST /api/stations/{code}/voicetracks OnStation voix.enregistrer
+POST /oidc/token OwnCredential
+POST /oidc/userinfo OwnCredential
+PUT /api/media/{id:long} OnAnyStation mediatheque.modifier
+PUT /api/media/{id:long}/cues OnAnyStation mediatheque.marqueurs
+PUT /api/stations/{code} OnStation stations.modifier stations.activer
+PUT /api/stations/{code}/actionlists OnStation programmation.evenements
+PUT /api/stations/{code}/airchecks/settings OnStation piges.regler
+PUT /api/stations/{code}/bindings OnStation programmation.evenements
+PUT /api/stations/{code}/campaigns OnStation programmation.campagnes
+PUT /api/stations/{code}/cartwall OnStation cartwall.modifier
+PUT /api/stations/{code}/clocks OnStation programmation.horloges
+PUT /api/stations/{code}/encoders OnStation diffusion.encodeurs
+PUT /api/stations/{code}/events OnStation programmation.evenements
+PUT /api/stations/{code}/grid OnStation programmation.grille
+PUT /api/stations/{code}/log/entries/{id:long}/overlay OnStation voix.enregistrer
+PUT /api/stations/{code}/log/entries/{id:long}/voicetrack OnStation voix.enregistrer
+PUT /api/stations/{code}/log/hours/{hour}/free OnStation programmation.log
+PUT /api/stations/{code}/log/lists OnStation programmation.log
+PUT /api/stations/{code}/nowplaying OnStation diffusion.encodeurs
+PUT /api/stations/{code}/outputs OnStation diffusion.sorties
+PUT /api/stations/{code}/rules OnStation programmation.regles
+PUT /api/stations/{code}/rules/categories OnStation programmation.regles
+PUT /api/stations/{code}/stereotool/licence OnStation traitement.licence
+PUT /api/stations/{code}/templates OnStation programmation.horloges
+PUT /api/users OnServer comptes.creer comptes.modifier comptes.droits comptes.securite

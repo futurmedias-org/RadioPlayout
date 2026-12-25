@@ -1,0 +1,11 @@
+complet cible = icecast://127.0.0.1:PORT/live
+complet fermeture = le serveur a fermé la connexion source
+complet connecte = False
+complet = SOURCE /live HTTP/1.0\r\nHost: 127.0.0.1:PORT\r\nAuthorization: Basic c291cmNlOnBAc3M6w6k=\r\nUser-Agent: RadioPlayout/1.0\r\nContent-Type: audio/mpeg\r\nice-public: 1\r\nice-name: Radio ÃtÃ©\r\nice-description: Une  description longue\r\nice-genre: Pop\r\nice-url: https://example.test/?a=b&c\r\nice-audio-info: bitrate=128;channels=2;samplerate=48000\r\n\r\n\x01\x02\x03
+nu cible = icecast://127.0.0.1:PORT/live
+nu fermeture = le serveur a fermé la connexion source
+nu connecte = False
+nu = SOURCE /live HTTP/1.0\r\nHost: 127.0.0.1:PORT\r\nAuthorization: Basic c291cmNlOnBAc3M6w6k=\r\nUser-Agent: RadioPlayout/1.0\r\nContent-Type: audio/ogg\r\nice-public: 0\r\nice-audio-info: channels=1;samplerate=44100\r\n\r\n\x01\x02\x03
+titre = GET /admin/metadata?mode=updinfo&mount=%2Flive&song=Beyonc%C3%A9+-+Halo+%26+Co+%2F+100%25+%C2%AB%C3%A9t%C3%A9%C2%BB+~%2A%27%28%29%21_.-%2B%22%F0%9F%8E%B5&charset=UTF-8 HTTP/1.0\r\nHost: 127.0.0.1\r\nAuthorization: Basic c291cmNlOnBAc3M6w6k=\r\nUser-Agent: RadioPlayout/1.0\r\nConnection: close\r\n\r\n
+titre mount = GET /admin/metadata?mode=updinfo&mount=%2Fpublic&song=a+b&charset=UTF-8 HTTP/1.0\r\nHost: 127.0.0.1\r\nAuthorization: Basic c291cmNlOnBAc3M6w6k=\r\nUser-Agent: RadioPlayout/1.0\r\nConnection: close\r\n\r\n
+titre mount vide = GET /admin/metadata?mode=updinfo&mount=%2Fsans-barre+%C3%A9&song=&charset=UTF-8 HTTP/1.0\r\nHost: 127.0.0.1\r\nAuthorization: Basic c291cmNlOnBAc3M6w6k=\r\nUser-Agent: RadioPlayout/1.0\r\nConnection: close\r\n\r\n

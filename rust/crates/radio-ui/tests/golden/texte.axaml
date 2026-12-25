@@ -1,0 +1,10 @@
+<Window xmlns="https://github.com/avaloniaui" Width="400" Height="240" Background="#10141C">
+  <StackPanel Margin="10">
+    <TextBlock FontFamily="avares://Radio.Client.Desktop/Design/Fonts#Inter" FontSize="24" FontWeight="Bold" Foreground="White">Blinding Lights</TextBlock>
+    <TextBlock FontFamily="avares://Radio.Client.Desktop/Design/Fonts#Inter" FontSize="13" Foreground="#C9D0DC">Programmation · été, à l’antenne AV To</TextBlock>
+    <TextBlock FontFamily="avares://Radio.Client.Desktop/Design/Fonts#Inter" FontSize="11" FontWeight="SemiBold" LetterSpacing="1" Foreground="#8A93A3">HEURE FIXE</TextBlock>
+    <TextBlock FontFamily="avares://Radio.Client.Desktop/Design/Fonts#JetBrains Mono" FontSize="64" FontWeight="SemiBold" Foreground="White">-2:26</TextBlock>
+    <Border Background="#D91F32" CornerRadius="6" BorderBrush="#FF3A42" BorderThickness="1" Padding="8,3" HorizontalAlignment="Left"><TextBlock FontFamily="avares://Radio.Client.Desktop/Design/Fonts#Inter" FontSize="11" FontWeight="Bold" Foreground="White">ON AIR</TextBlock></Border>
+    <Button Margin="0,8,0,0" FontFamily="avares://Radio.Client.Desktop/Design/Fonts#Inter">Heure suivante</Button>
+  </StackPanel>
+</Window>

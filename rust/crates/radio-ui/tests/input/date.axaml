@@ -1,0 +1,14 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Width="400" Height="300">
+  <UserControl.Styles>
+    <Style Selector="TextBox">
+      <Setter Property="CaretBlinkInterval" Value="0:0:0" />
+    </Style>
+  </UserControl.Styles>
+  <StackPanel Spacing="8" Margin="10" HorizontalAlignment="Left">
+    <CalendarDatePicker x:Name="Jour" Width="160" SelectedDate="2026-08-14" />
+    <CalendarDatePicker x:Name="Vide" Width="160" />
+    <CalendarDatePicker x:Name="Aide" Width="160" Watermark="sans date" />
+    <CalendarDatePicker x:Name="Long" Width="260" SelectedDateFormat="Long" SelectedDate="2026-02-03" />
+    <Button x:Name="Autre" Content="Autre" />
+  </StackPanel>
+</UserControl>

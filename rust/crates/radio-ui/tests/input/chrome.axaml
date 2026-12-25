@@ -1,0 +1,15 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Width="520" Height="160"
+        ExtendClientAreaToDecorationsHint="True" ExtendClientAreaChromeHints="PreferSystemChrome" ExtendClientAreaTitleBarHeightHint="44"
+        Background="{StaticResource Brush.Bg}">
+  <Panel Margin="{Binding $parent[Window].OffScreenMargin}">
+    <DockPanel>
+      <Border x:Name="DragZone" DockPanel.Dock="Top" Height="44" Background="{StaticResource Brush.Layer1}">
+        <StackPanel Orientation="Horizontal" Spacing="8" Margin="12,0">
+          <TextBlock Text="Radio Playout" VerticalAlignment="Center"/>
+          <Button Content="Profil" VerticalAlignment="Center"/>
+        </StackPanel>
+      </Border>
+      <TextBlock Text="Contenu" Margin="12"/>
+    </DockPanel>
+  </Panel>
+</Window>

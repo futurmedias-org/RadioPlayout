@@ -1,0 +1,67 @@
+$ migrate
+$ station add RADIO "Ma radio" --tz Europe/Paris
+$ station add AUTRE "Autre radio" --tz Europe/Brussels
+$ category add RADIO HIT Hits
+$ category add RADIO FLUX Flux --kind News
+$ scan RADIO
+~ un/Alpha - Premier titre.wav 500 3000
+~ deux/Beta - Été à Paris.wav 0 4000
+~ trois/Sans artiste.wav 0 1500
+$ root add RADIO {DIR}/un --category HIT
+$ root add RADIO {DIR}/deux --kind Jingle
+$ scan RADIO {DIR}/un --no-analyze
+$ scan RADIO {DIR}/deux --no-analyze
+$ scan RADIO {DIR}/trois --no-analyze
+$ scan RADIO {DIR}/un --no-analyze
+$ scan RADIO {DIR}/absent --no-analyze
+$ stats RADIO
+? SELECT Id, StationId, Kind, Title, Artist, FilePath, DurationMs, CategoryId, SearchText, IsEnabled, IsMissing, Codec, SampleRate, AnalyzedAt FROM MediaItems ORDER BY Id
+$ search RADIO alpha
+$ search RADIO ete paris
+$ search RADIO titre --kind Jingle
+$ search RADIO e --take 1
+$ search RADIO rien du tout
+$ analyze "{DIR}/un/Alpha - Premier titre.wav"
+$ stream add RADIO "Journal national" https://exemple.test/journal.mp3 --duration 600 --category FLUX
+$ stream add RADIO "Journal bis" https://exemple.test/journal.mp3
+$ stream add RADIO Fichier /srv/audio/a.wav
+$ stream add RADIO Flux https://exemple.test/a.mp3 --category INCONNUE
+$ command add RADIO "Ecran" --actions "InsertList list=ECRAN15; PlayNext" --category FLUX
+$ command add RADIO "Ecran" --actions "NImporteQuoi x=1"
+$ command add RADIO "Ecran"
+? SELECT Id, Kind, Title, FilePath, DurationMs, AutoCueOutMs, CategoryId, SearchText, IsEnabled, IsMissing FROM MediaItems WHERE Id > 3 ORDER BY Id
+$ mask RADIO 1
+$ mask RADIO 1 --allow "lun,mar 6-9"
+$ mask RADIO 1 --deny "all 0-5"
+$ mask RADIO 1 --deny "sam,dim 6,12,18"
+$ mask RADIO 1 --deny "all all"
+$ mask RADIO 1 --deny lundi
+$ mask RADIO 1 --deny "lundi 3"
+$ mask RADIO 1 --allow "lun a"
+$ mask RADIO 1 --set 0101
+$ mask RADIO 1 --clear
+$ mask RADIO 99
+$ mask RADIO un
+$ mask AUTRE 1
+@ masques.csv
+# id;masque
+1;000000000000000000000000000000001111100000000000000000001111100000000000000000001111100000000000000000001111100000000000000000001111100000000000000000000000000000000000
+99;111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+
+@ casse.csv
+1;0101
+
+$ mask import RADIO {DIR}/masques.csv
+$ mask RADIO 1
+$ mask import RADIO {DIR}/casse.csv
+$ mask import RADIO {DIR}/absent.csv
+$ media delete RADIO 2
+$ media delete RADIO 99
+$ media delete RADIO deux
+$ media delete RADIO 2 99 --confirm
+$ media delete RADIO 1 3 --confirm
+$ stats RADIO
+$ media restore RADIO 4
+$ media restore RADIO 99
+? SELECT Id, Title, FilePath, IsEnabled, IsMissing FROM MediaItems ORDER BY Id
+? SELECT "User", Action, StationId, Details, Success FROM Audit ORDER BY Id

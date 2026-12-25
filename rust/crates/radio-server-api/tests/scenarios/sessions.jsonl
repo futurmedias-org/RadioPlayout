@@ -1,0 +1,57 @@
+# Sessions des postes : « Rester connecté », reprise, code du téléphone redemandé, déconnexion.
+{"totp":true,"reverify":7200,"remember":2592000,"clock":"2041-11-06T12:00:10Z","throttle":{"account":5,"address":50}}
+{"station":{"code":"DEMO","name":"Radio de démonstration"}}
+{"user":{"username":"julie","displayName":"Julie","password":"motdepasse1","role":3,"isEnabled":true}}
+{"user":{"username":"paul","displayName":"Paul","password":"motdepasse2","role":1,"isEnabled":true,"allowedStations":["DEMO"]}}
+{"POST":"/api/auth/login","body":{"username":"julie","password":"motdepasse1","clientName":"poste","remember":true},"keep":{"etape":"challenge"}}
+{"POST":"/api/auth/totp/enroll","body":{"challenge":"{etape}"},"keep":{"cle":"secret"}}
+{"POST":"/api/auth/totp/enroll/confirm","body":{"challenge":"{etape}","code":"{totp:cle}","clientName":"poste","remember":true},"keep":{"jeton":"login.token","suite":"login.renewalToken","r0":"recoveryCodes.0","r1":"recoveryCodes.1","r2":"recoveryCodes.2","r3":"recoveryCodes.3","r4":"recoveryCodes.4","r5":"recoveryCodes.5","r6":"recoveryCodes.6","r7":"recoveryCodes.7","r8":"recoveryCodes.8","r9":"recoveryCodes.9"}}
+{"GET":"/api/users","as":"{jeton}"}
+{"clock":3600}
+# --- reprise
+{"POST":"/api/auth/resume","body":{}}
+{"POST":"/api/auth/resume","body":{"renewalToken":"rs1.inconnue.secret","clientName":"poste"}}
+{"POST":"/api/auth/resume","body":{"renewalToken":"n'importe quoi"}}
+{"POST":"/api/auth/resume","body":{"renewalToken":"{suite}x"}}
+{"POST":"/api/auth/resume","body":{"renewalToken":"{suite}","clientName":"poste 2"},"keep":{"jeton_2":"token"}}
+{"GET":"/api/auth/me","as":"{jeton_2}"}
+{"clock":3601}
+# --- code du téléphone dû
+{"GET":"/api/users","as":"{jeton}","note":"code dû : une lecture de l'administration"}
+{"GET":"/api/users","as":"{jeton}","note":"une seule ligne au journal"}
+{"GET":"/api/stations","as":"{jeton}"}
+{"PUT":"/api/users","as":"{jeton}","body":{"username":"x","displayName":"x","password":"motdepasse9","role":1,"isEnabled":true}}
+{"POST":"/api/auth/refresh","as":"{jeton}","keep":{"jeton_3":"token"}}
+{"POST":"/api/auth/resume","body":{"renewalToken":"{suite}"}}
+{"POST":"/api/auth/resume","body":{"renewalToken":"{suite}","code":" "}}
+{"POST":"/api/auth/resume","body":{"renewalToken":"{suite}","code":"000000"}}
+{"POST":"/api/auth/totp/session","body":{"code":"{totp:cle}"},"note":"sans jeton"}
+{"POST":"/api/auth/totp/session","as":"{jeton}","body":{}}
+{"POST":"/api/auth/totp/session","as":"{jeton}","body":{"code":"000000"}}
+{"POST":"/api/auth/totp/session","as":"{jeton}","body":{"code":"{totp:cle}"},"keep":{"jeton_4":"token"}}
+{"GET":"/api/users","as":"{jeton}","note":"la même session retrouve ses droits"}
+{"POST":"/api/auth/totp/session","as":"{jeton}","body":{"code":"{totp:cle}"}}
+{"clock":7230}
+{"POST":"/api/auth/resume","body":{"renewalToken":"{suite}","code":"{totp:cle}","clientName":"poste 3"},"keep":{"jeton_5":"token"}}
+{"clock":7230}
+{"POST":"/api/auth/resume","body":{"renewalToken":"{suite}","code":"{r4}"},"keep":{"jeton_6":"token"}}
+# --- une session sans « Rester connecté »
+{"POST":"/api/auth/login","body":{"username":"paul","password":"motdepasse2"},"keep":{"etape_2":"challenge"}}
+{"POST":"/api/auth/totp/enroll","body":{"challenge":"{etape_2}"},"keep":{"cle_2":"secret"}}
+{"POST":"/api/auth/totp/enroll/confirm","body":{"challenge":"{etape_2}","code":"{totp:cle_2}"},"keep":{"paul":"login.token","p0":"recoveryCodes.0","p1":"recoveryCodes.1","p2":"recoveryCodes.2","p3":"recoveryCodes.3","p4":"recoveryCodes.4","p5":"recoveryCodes.5","p6":"recoveryCodes.6","p7":"recoveryCodes.7","p8":"recoveryCodes.8","p9":"recoveryCodes.9"}}
+{"POST":"/api/auth/logout","as":"{paul}"}
+{"POST":"/api/auth/logout","as":"{paul}","note":"deux fois"}
+{"GET":"/api/auth/me","as":"{paul}"}
+{"GET":"/api/stations","as":"{paul}"}
+{"POST":"/api/auth/refresh","as":"{paul}"}
+{"POST":"/api/auth/totp/session","as":"{paul}","body":{"code":"{p0}"}}
+# --- sans téléphone relié
+{"sql":"DELETE FROM `UserTotp` WHERE `UserId` = 1"}
+{"clock":7201}
+{"POST":"/api/auth/totp/session","as":"{jeton}","body":{"code":"{totp:cle}"}}
+{"POST":"/api/auth/resume","body":{"renewalToken":"{suite}","code":"{totp:cle}","clientName":"poste"}}
+{"POST":"/api/auth/logout","body":{"renewalToken":"{suite}"}}
+{"POST":"/api/auth/resume","body":{"renewalToken":"{suite}"}}
+{"GET":"/api/users","as":"{jeton}"}
+{"dump":"SELECT `UserId`, `ClientName`, `CreatedAtUtc`, `LastSeenUtc`, `SecondFactorAtUtc`, `RenewalExpiresUtc`, `EndedAtUtc` FROM `ApiSessions` ORDER BY `UserId`, `CreatedAtUtc`"}
+{"dump":"SELECT `User`, `Action`, `StationId`, `Details`, `RemoteAddress`, `Success` FROM `Audit` ORDER BY `Id`"}

@@ -1,0 +1,16 @@
+$ migrate
+$ station add RADIO "Ma radio" --tz Europe/Paris
+$ playlist fill RADIO
+$ playlist show RADIO
+~ un/Alpha - Premier titre.wav 0 3000
+~ deux/Beta - Deuxieme titre.wav 0 4000
+~ trois/Gamma - Troisieme titre.wav 0 125000
+$ scan RADIO {DIR}/un --no-analyze
+$ scan RADIO {DIR}/deux --no-analyze
+$ scan RADIO {DIR}/trois --no-analyze
+$ playlist fill RADIO --count 2
+$ playlist show RADIO
+$ playlist fill RADIO
+$ playlist show RADIO
+$ playlist fill ABSENTE
+? SELECT Id, StationId, Sequence, MediaItemId, Kind, Title, Artist, DurationMs, Status, Timing, FixedTimeUtc, Origin FROM PlaylistEntries ORDER BY Sequence

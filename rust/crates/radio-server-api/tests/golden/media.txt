@@ -1,0 +1,741 @@
+== POST /api/auth/login
+200
+content-type: application/json; charset=utf-8
+{"token":"<admin>","expiresUtc":"<now+720min>","user":{"id":1,"username":"admin","displayName":"Admin","role":3,"isEnabled":true,"allowedStations":[],"lastLoginUtc":"<now>","isSuperAdmin":true,"rules":[]},"stations":[{"id":1,"code":"DEMO","name":"Démo","timeZone":"Europe/Paris","isEnabled":true,"mediaCount":0,"hosted":false,"state":"stopped","stateReason":"ce processus ne fait tourner aucune antenne (données seules)","streamUrl":null},{"id":2,"code":"NORD","name":"Nord","timeZone":"Europe/Paris","isEnabled":true,"mediaCount":0,"hosted":false,"state":"stopped","stateReason":"ce processus ne fait tourner aucune antenne (données seules)","streamUrl":null}],"serverContract":"1.39","serverVersion":"test","recoveryCodesLeft":null,"renewalToken":null,"secondFactorDueUtc":null,"secondFactorMinutes":null}
+
+== POST /api/auth/login
+200
+content-type: application/json; charset=utf-8
+{"token":"<prog>","expiresUtc":"<now+720min>","user":{"id":2,"username":"prog","displayName":"Prog","role":2,"isEnabled":true,"allowedStations":["DEMO"],"lastLoginUtc":"<now>","isSuperAdmin":false,"rules":[{"pattern":"applications.*","station":null,"deny":false},{"pattern":"antenne.voir","station":"DEMO","deny":false},{"pattern":"mediatheque.voir","station":"DEMO","deny":false},{"pattern":"mediatheque.ecouter","station":"DEMO","deny":false},{"pattern":"programmation.voir","station":"DEMO","deny":false},{"pattern":"voix.voir","station":"DEMO","deny":false},{"pattern":"cartwall.voir","station":"DEMO","deny":false},{"pattern":"diffusion.voir","station":"DEMO","deny":false},{"pattern":"traitement.voir","station":"DEMO","deny":false},{"pattern":"antenne.piloter","station":"DEMO","deny":false},{"pattern":"antenne.playlist","station":"DEMO","deny":false},{"pattern":"antenne.studio","station":"DEMO","deny":false},{"pattern":"antenne.declencher","station":"DEMO","deny":false},{"pattern":"mediatheque.marqueurs","station":"DEMO","deny":false},{"pattern":"voix.enregistrer","station":"DEMO","deny":false},{"pattern":"cartwall.modifier","station":"DEMO","deny":false},{"pattern":"piges.voir","station":"DEMO","deny":false},{"pattern":"piges.ecouter","station":"DEMO","deny":false},{"pattern":"piges.telecharger","station":"DEMO","deny":false},{"pattern":"antenne.heures","station":"DEMO","deny":false},{"pattern":"mediatheque.ajouter","station":"DEMO","deny":false},{"pattern":"mediatheque.modifier","station":"DEMO","deny":false},{"pattern":"mediatheque.classer","station":"DEMO","deny":false},{"pattern":"mediatheque.supprimer","station":"DEMO","deny":false},{"pattern":"mediatheque.sources","station":"DEMO","deny":false},{"pattern":"programmation.log","station":"DEMO","deny":false},{"pattern":"programmation.generer","station":"DEMO","deny":false},{"pattern":"programmation.horloges","station":"DEMO","deny":false},{"pattern":"programmation.grille","station":"DEMO","deny":false},{"pattern":"programmation.regles","station":"DEMO","deny":false},{"pattern":"programmation.campagnes","station":"DEMO","deny":false},{"pattern":"programmation.evenements","station":"DEMO","deny":false},{"pattern":"piges.regler","station":"DEMO","deny":false},{"pattern":"rapports.voir","station":"DEMO","deny":false},{"pattern":"rapports.exporter","station":"DEMO","deny":false},{"pattern":"diffusion.encodeurs","station":"DEMO","deny":false}]},"stations":[{"id":1,"code":"DEMO","name":"Démo","timeZone":"Europe/Paris","isEnabled":true,"mediaCount":0,"hosted":false,"state":"stopped","stateReason":"ce processus ne fait tourner aucune antenne (données seules)","streamUrl":null}],"serverContract":"1.39","serverVersion":"test","recoveryCodesLeft":null,"renewalToken":null,"secondFactorDueUtc":null,"secondFactorMinutes":null}
+
+== POST /api/auth/login
+200
+content-type: application/json; charset=utf-8
+{"token":"<vue>","expiresUtc":"<now+720min>","user":{"id":3,"username":"vue","displayName":"Vue","role":0,"isEnabled":true,"allowedStations":["DEMO"],"lastLoginUtc":"<now>","isSuperAdmin":false,"rules":[{"pattern":"applications.*","station":null,"deny":false},{"pattern":"antenne.voir","station":"DEMO","deny":false},{"pattern":"mediatheque.voir","station":"DEMO","deny":false},{"pattern":"mediatheque.ecouter","station":"DEMO","deny":false},{"pattern":"programmation.voir","station":"DEMO","deny":false},{"pattern":"voix.voir","station":"DEMO","deny":false},{"pattern":"cartwall.voir","station":"DEMO","deny":false},{"pattern":"diffusion.voir","station":"DEMO","deny":false},{"pattern":"traitement.voir","station":"DEMO","deny":false}]},"stations":[{"id":1,"code":"DEMO","name":"Démo","timeZone":"Europe/Paris","isEnabled":true,"mediaCount":0,"hosted":false,"state":"stopped","stateReason":"ce processus ne fait tourner aucune antenne (données seules)","streamUrl":null}],"serverContract":"1.39","serverVersion":"test","recoveryCodesLeft":null,"renewalToken":null,"secondFactorDueUtc":null,"secondFactorMinutes":null}
+
+== POST /api/stations/DEMO/categories
+200
+content-type: application/json; charset=utf-8
+{"id":1,"stationId":1,"code":"TUBES","name":"Tubes","kind":0,"color":"#FF0000","parentId":null,"deleteBlockers":null}
+
+== POST /api/stations/DEMO/categories   (code pris)
+409
+content-type: application/json; charset=utf-8
+{"error":"opération refusée","detail":"La catégorie TUBES existe déjà pour cette station.","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/stations/DEMO/categories
+400
+content-type: application/json; charset=utf-8
+{"error":"requête invalide","detail":"Code de catégorie obligatoire.","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/stations/DEMO/categories
+400
+content-type: application/json; charset=utf-8
+{"error":"requête invalide","detail":"Couleur : format #RRGGBB attendu (ex. #6C9CFF).","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/stations/DEMO/categories
+400
+
+== POST /api/stations/DEMO/categories
+400
+
+== POST /api/stations/DEMO/categories
+403
+content-type: application/json; charset=utf-8
+{"error":"accès refusé","detail":"votre compte n'a pas le droit « Classer » sur DEMO","serverContract":null,"code":"permission_denied","challenge":null,"permission":"mediatheque.classer"}
+
+== POST /api/stations/NORD/categories
+403
+content-type: application/json; charset=utf-8
+{"error":"accès refusé","detail":"votre compte n'a pas le droit « Classer » sur NORD","serverContract":null,"code":"permission_denied","challenge":null,"permission":"mediatheque.classer"}
+
+== POST /api/stations/RIEN/categories
+404
+content-type: application/json; charset=utf-8
+{"error":"station inconnue","detail":"RIEN","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/stations/DEMO/categories
+200
+content-type: application/json; charset=utf-8
+{"id":2,"stationId":1,"code":"PUB","name":"Publicités","kind":4,"color":null,"parentId":null,"deleteBlockers":null}
+
+== POST /api/stations/DEMO/categories
+200
+content-type: application/json; charset=utf-8
+{"id":3,"stationId":1,"code":"OR","name":"Vieil âge d'or","kind":0,"color":null,"parentId":null,"deleteBlockers":null}
+
+== POST /api/stations/NORD/categories
+200
+content-type: application/json; charset=utf-8
+{"id":4,"stationId":2,"code":"NORD","name":"NORD","kind":0,"color":null,"parentId":null,"deleteBlockers":null}
+
+== GET /api/stations/DEMO/categories
+200
+content-type: application/json; charset=utf-8
+[{"id":2,"stationId":1,"code":"PUB","name":"Publicités","kind":4,"color":null,"parentId":null,"deleteBlockers":[]},{"id":1,"stationId":1,"code":"TUBES","name":"Tubes","kind":0,"color":"#FF0000","parentId":null,"deleteBlockers":[]},{"id":3,"stationId":1,"code":"OR","name":"Vieil âge d'or","kind":0,"color":null,"parentId":null,"deleteBlockers":[]}]
+
+== POST /api/stations/DEMO/media/upload?categoryId=1&fileName=Artiste%20-%20titre.wav   (aucune racine)
+400
+content-type: application/json; charset=utf-8
+{"error":"requête invalide","detail":"aucune racine de stockage : déclarez un dossier avec « root add » avant d'ajouter des fichiers","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/stations/DEMO/media/upload?categoryId=1&fileName=Artiste%20-%20titre.wav&length=384044
+200
+content-type: application/json; charset=utf-8
+{"item":{"id":1,"stationId":1,"kind":0,"categoryId":1,"categoryName":"Tubes","title":"titre","artist":"Artiste","album":null,"albumArtist":null,"year":null,"genre":null,"label":null,"publisher":null,"author":null,"composer":null,"isrc":null,"language":null,"bpm":null,"mood":null,"energy":null,"comment":"…","isEnabled":true,"isMissing":false,"startDate":null,"endDate":null,"daypartHoursMask":0,"daypartDaysMask":0,"gainOverrideDb":null,"filePath":"<dir>/media/Artiste - titre.wav","fileSize":384044,"durationMs":2000,"sampleRate":48000,"channels":2,"bitrateKbps":1536,"codec":"PCM Audio","loudnessLufs":-9.15,"loudnessRangeLu":0,"truePeakDbtp":-10.29,"replayGainDb":-8.85,"analyzedAt":"<now>","cues":{"cueInMs":0,"cueOutMs":2000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"addedAt":"<now>","updatedAt":"<now>","lastPlayedAt":null,"playCount":0,"folders":[],"weekMask":null,"secondaryCategoryIds":[]},"created":true,"storedPath":"<dir>/media/Artiste - titre.wav","warning":null}
+
+== POST /api/stations/DEMO/media/upload?categoryId=1&fileName=Artiste%20-%20titre.wav   (le meme)
+200
+content-type: application/json; charset=utf-8
+{"item":{"id":1,"stationId":1,"kind":0,"categoryId":1,"categoryName":"Tubes","title":"titre","artist":"Artiste","album":null,"albumArtist":null,"year":null,"genre":null,"label":null,"publisher":null,"author":null,"composer":null,"isrc":null,"language":null,"bpm":null,"mood":null,"energy":null,"comment":"…","isEnabled":true,"isMissing":false,"startDate":null,"endDate":null,"daypartHoursMask":0,"daypartDaysMask":0,"gainOverrideDb":null,"filePath":"<dir>/media/Artiste - titre.wav","fileSize":384044,"durationMs":2000,"sampleRate":48000,"channels":2,"bitrateKbps":1536,"codec":"PCM Audio","loudnessLufs":-9.15,"loudnessRangeLu":0,"truePeakDbtp":-10.29,"replayGainDb":-8.85,"analyzedAt":"<now>","cues":{"cueInMs":0,"cueOutMs":2000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"addedAt":"<now>","updatedAt":"<now>","lastPlayedAt":null,"playCount":0,"folders":[],"weekMask":null,"secondaryCategoryIds":[]},"created":false,"storedPath":"<dir>/media/Artiste - titre.wav","warning":"fichier identique déjà présent : titre"}
+
+== POST /api/stations/DEMO/media/upload?categoryId=1&fileName=Deux.wav&keepFileTags=false&title=Deuxi%C3%A8me&artist=%C3%89lodie
+200
+content-type: application/json; charset=utf-8
+{"item":{"id":2,"stationId":1,"kind":0,"categoryId":1,"categoryName":"Tubes","title":"Deuxième","artist":"Élodie","album":null,"albumArtist":null,"year":null,"genre":null,"label":null,"publisher":null,"author":null,"composer":null,"isrc":null,"language":null,"bpm":null,"mood":null,"energy":null,"comment":"…","isEnabled":true,"isMissing":false,"startDate":null,"endDate":null,"daypartHoursMask":0,"daypartDaysMask":0,"gainOverrideDb":null,"filePath":"<dir>/media/Deux.wav","fileSize":576044,"durationMs":3000,"sampleRate":48000,"channels":2,"bitrateKbps":1536,"codec":"PCM Audio","loudnessLufs":-9.15,"loudnessRangeLu":0,"truePeakDbtp":-10.29,"replayGainDb":-8.85,"analyzedAt":"<now>","cues":{"cueInMs":0,"cueOutMs":3000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"addedAt":"<now>","updatedAt":"<now>","lastPlayedAt":null,"playCount":0,"folders":[],"weekMask":null,"secondaryCategoryIds":[]},"created":true,"storedPath":"<dir>/media/Deux.wav","warning":null}
+
+== POST /api/stations/DEMO/media/upload?categoryId=2&fileName=spot.wav
+200
+content-type: application/json; charset=utf-8
+{"item":{"id":3,"stationId":1,"kind":4,"categoryId":2,"categoryName":"Publicités","title":"spot","artist":"","album":null,"albumArtist":null,"year":null,"genre":null,"label":null,"publisher":null,"author":null,"composer":null,"isrc":null,"language":null,"bpm":null,"mood":null,"energy":null,"comment":"…","isEnabled":true,"isMissing":false,"startDate":null,"endDate":null,"daypartHoursMask":0,"daypartDaysMask":0,"gainOverrideDb":null,"filePath":"<dir>/media/spot.wav","fileSize":192044,"durationMs":1000,"sampleRate":48000,"channels":2,"bitrateKbps":1536,"codec":"PCM Audio","loudnessLufs":-9.16,"loudnessRangeLu":0,"truePeakDbtp":-10.29,"replayGainDb":-8.84,"analyzedAt":"<now>","cues":{"cueInMs":0,"cueOutMs":1000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.84,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"addedAt":"<now>","updatedAt":"<now>","lastPlayedAt":null,"playCount":0,"folders":[],"weekMask":null,"secondaryCategoryIds":[]},"created":true,"storedPath":"<dir>/media/spot.wav","warning":null}
+
+== POST /api/stations/NORD/media/upload?categoryId=4&fileName=nord.wav
+200
+content-type: application/json; charset=utf-8
+{"item":{"id":4,"stationId":2,"kind":0,"categoryId":4,"categoryName":"NORD","title":"nord","artist":"","album":null,"albumArtist":null,"year":null,"genre":null,"label":null,"publisher":null,"author":null,"composer":null,"isrc":null,"language":null,"bpm":null,"mood":null,"energy":null,"comment":"…","isEnabled":true,"isMissing":false,"startDate":null,"endDate":null,"daypartHoursMask":0,"daypartDaysMask":0,"gainOverrideDb":null,"filePath":"<dir>/nord/nord.wav","fileSize":192044,"durationMs":1000,"sampleRate":48000,"channels":2,"bitrateKbps":1536,"codec":"PCM Audio","loudnessLufs":-9.16,"loudnessRangeLu":0,"truePeakDbtp":-10.29,"replayGainDb":-8.84,"analyzedAt":"<now>","cues":{"cueInMs":0,"cueOutMs":1000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.84,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"addedAt":"<now>","updatedAt":"<now>","lastPlayedAt":null,"playCount":0,"folders":[],"weekMask":null,"secondaryCategoryIds":[]},"created":true,"storedPath":"<dir>/nord/nord.wav","warning":null}
+
+== POST /api/stations/DEMO/media/upload?categoryId=4&fileName=a.wav   (categorie d'ailleurs)
+400
+content-type: application/json; charset=utf-8
+{"error":"requête invalide","detail":"Catégorie #4 inconnue pour cette station","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/stations/DEMO/media/upload?categoryId=1&fileName=a.txt
+400
+content-type: application/json; charset=utf-8
+{"error":"requête invalide","detail":"extension non prise en charge : « .txt » (attendu : .aac, .aif, .aiff, .flac, .m4a, .mp3, .mp4, .oga, .ogg, .opus, .wav, .wma)","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/stations/DEMO/media/upload?categoryId=1&fileName=..%2F..%2Fa.wav
+200
+content-type: application/json; charset=utf-8
+{"item":{"id":5,"stationId":1,"kind":0,"categoryId":1,"categoryName":"Tubes","title":"a","artist":"","album":null,"albumArtist":null,"year":null,"genre":null,"label":null,"publisher":null,"author":null,"composer":null,"isrc":null,"language":null,"bpm":null,"mood":null,"energy":null,"comment":"…","isEnabled":true,"isMissing":false,"startDate":null,"endDate":null,"daypartHoursMask":0,"daypartDaysMask":0,"gainOverrideDb":null,"filePath":"<dir>/media/a.wav","fileSize":10,"durationMs":0,"sampleRate":null,"channels":null,"bitrateKbps":null,"codec":null,"loudnessLufs":null,"loudnessRangeLu":null,"truePeakDbtp":null,"replayGainDb":null,"analyzedAt":null,"cues":{"cueInMs":0,"cueOutMs":null,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":0,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"addedAt":"<now>","updatedAt":"<now>","lastPlayedAt":null,"playCount":0,"folders":[],"weekMask":null,"secondaryCategoryIds":[]},"created":true,"storedPath":"<dir>/media/a.wav","warning":"analyse impossible sur le serveur (ffmpeg absent ou fichier illisible) : durée et marqueurs à vérifier"}
+
+== POST /api/stations/DEMO/media/upload?categoryId=1&fileName=a.wav&length=5
+400
+content-type: application/json; charset=utf-8
+{"error":"requête invalide","detail":"taille reçue (10 octets) différente de la taille annoncée (5 octets) : envoi interrompu ?","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/stations/DEMO/media/upload?categoryId=1&fileName=vide.wav
+400
+content-type: application/json; charset=utf-8
+{"error":"requête invalide","detail":"fichier vide","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/stations/DEMO/media/upload?categoryId=x&fileName=a.wav
+400
+
+== POST /api/stations/DEMO/media/upload?fileName=a.wav
+400
+
+== POST /api/stations/DEMO/media/upload?categoryId=1
+400
+
+== POST /api/stations/DEMO/media/upload?categoryId=1&fileName=a.wav
+403
+content-type: application/json; charset=utf-8
+{"error":"accès refusé","detail":"votre compte n'a pas le droit « Ajouter des sons » sur DEMO","serverContract":null,"code":"permission_denied","challenge":null,"permission":"mediatheque.ajouter"}
+
+| 1 | 1 | 1 | 0 | titre | Artiste | <dir>/media/Artiste - titre.wav | 384044 | 2000 | 48000 | 2 | PCM Audio | artiste titre | 1
+| 2 | 1 | 1 | 0 | Deuxième | Élodie | <dir>/media/Deux.wav | 576044 | 3000 | 48000 | 2 | PCM Audio | elodie deuxieme | 1
+| 3 | 1 | 2 | 4 | spot |  | <dir>/media/spot.wav | 192044 | 1000 | 48000 | 2 | PCM Audio | spot | 1
+| 4 | 2 | 4 | 0 | nord |  | <dir>/nord/nord.wav | 192044 | 1000 | 48000 | 2 | PCM Audio | nord | 1
+| 5 | 1 | 1 | 0 | a |  | <dir>/media/a.wav | 10 | 0 | <null> | <null> | <null> | a | 1
+
+== GET /api/stations/DEMO/media/search
+200
+content-type: application/json; charset=utf-8
+[{"id":5,"stationId":1,"kind":0,"categoryId":1,"title":"a","artist":"","album":null,"year":null,"durationMs":0,"cues":{"cueInMs":0,"cueOutMs":null,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":0,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"loudnessLufs":null,"filePath":"<dir>/media/a.wav","isMissing":false,"addedAt":"<now>","lastPlayedAt":null,"playCount":0,"startDate":null,"endDate":null,"secondaryCategoryIds":[]},{"id":3,"stationId":1,"kind":4,"categoryId":2,"title":"spot","artist":"","album":null,"year":null,"durationMs":1000,"cues":{"cueInMs":0,"cueOutMs":1000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.84,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"loudnessLufs":-9.16,"filePath":"<dir>/media/spot.wav","isMissing":false,"addedAt":"<now>","lastPlayedAt":null,"playCount":0,"startDate":null,"endDate":null,"secondaryCategoryIds":[]},{"id":1,"stationId":1,"kind":0,"categoryId":1,"title":"titre","artist":"Artiste","album":null,"year":null,"durationMs":2000,"cues":{"cueInMs":0,"cueOutMs":2000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"loudnessLufs":-9.15,"filePath":"<dir>/media/Artiste - titre.wav","isMissing":false,"addedAt":"<now>","lastPlayedAt":null,"playCount":0,"startDate":null,"endDate":null,"secondaryCategoryIds":[]},{"id":2,"stationId":1,"kind":0,"categoryId":1,"title":"Deuxième","artist":"Élodie","album":null,"year":null,"durationMs":3000,"cues":{"cueInMs":0,"cueOutMs":3000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"loudnessLufs":-9.15,"filePath":"<dir>/media/Deux.wav","isMissing":false,"addedAt":"<now>","lastPlayedAt":null,"playCount":0,"startDate":null,"endDate":null,"secondaryCategoryIds":[]}]
+
+== GET /api/stations/DEMO/media/search?q=elodie&take=1
+200
+content-type: application/json; charset=utf-8
+[{"id":2,"stationId":1,"kind":0,"categoryId":1,"title":"Deuxième","artist":"Élodie","album":null,"year":null,"durationMs":3000,"cues":{"cueInMs":0,"cueOutMs":3000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"loudnessLufs":-9.15,"filePath":"<dir>/media/Deux.wav","isMissing":false,"addedAt":"<now>","lastPlayedAt":null,"playCount":0,"startDate":null,"endDate":null,"secondaryCategoryIds":[]}]
+
+== GET /api/stations/DEMO/media/search?kind=Ad
+200
+content-type: application/json; charset=utf-8
+[{"id":3,"stationId":1,"kind":4,"categoryId":2,"title":"spot","artist":"","album":null,"year":null,"durationMs":1000,"cues":{"cueInMs":0,"cueOutMs":1000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.84,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"loudnessLufs":-9.16,"filePath":"<dir>/media/spot.wav","isMissing":false,"addedAt":"<now>","lastPlayedAt":null,"playCount":0,"startDate":null,"endDate":null,"secondaryCategoryIds":[]}]
+
+== GET /api/stations/DEMO/media/search?kind=nimporte&take=0
+200
+content-type: application/json; charset=utf-8
+[{"id":5,"stationId":1,"kind":0,"categoryId":1,"title":"a","artist":"","album":null,"year":null,"durationMs":0,"cues":{"cueInMs":0,"cueOutMs":null,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":0,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"loudnessLufs":null,"filePath":"<dir>/media/a.wav","isMissing":false,"addedAt":"<now>","lastPlayedAt":null,"playCount":0,"startDate":null,"endDate":null,"secondaryCategoryIds":[]}]
+
+== GET /api/stations/DEMO/media/search?take=abc
+400
+
+== GET /api/stations/DEMO/media/tree
+200
+content-type: application/json; charset=utf-8
+{"stationId":1,"total":4,"nodes":[{"key":"all","parentKey":null,"label":"Tout","count":4,"categoryId":null,"folderId":null,"kind":null,"filter":"live","color":null,"secondaryCount":0},{"key":"categories","parentKey":null,"label":"Catégories","count":4,"categoryId":null,"folderId":null,"kind":null,"filter":null,"color":null,"secondaryCount":0},{"key":"cat:2","parentKey":"categories","label":"PUB · Publicités","count":1,"categoryId":2,"folderId":null,"kind":null,"filter":null,"color":null,"secondaryCount":0},{"key":"cat:1","parentKey":"categories","label":"TUBES · Tubes","count":3,"categoryId":1,"folderId":null,"kind":null,"filter":null,"color":"#FF0000","secondaryCount":0},{"key":"cat:3","parentKey":"categories","label":"OR · Vieil âge d'or","count":0,"categoryId":3,"folderId":null,"kind":null,"filter":null,"color":null,"secondaryCount":0},{"key":"kinds","parentKey":null,"label":"Types","count":4,"categoryId":null,"folderId":null,"kind":null,"filter":null,"color":null,"secondaryCount":0},{"key":"kind:Music","parentKey":"kinds","label":"Musique","count":3,"categoryId":null,"folderId":null,"kind":0,"filter":null,"color":null,"secondaryCount":0},{"key":"kind:Ad","parentKey":"kinds","label":"Publicité","count":1,"categoryId":null,"folderId":null,"kind":4,"filter":null,"color":null,"secondaryCount":0},{"key":"special","parentKey":null,"label":"États","count":4,"categoryId":null,"folderId":null,"kind":null,"filter":null,"color":null,"secondaryCount":0},{"key":"recent","parentKey":"special","label":"Ajoutés depuis 7 jours","count":4,"categoryId":null,"folderId":null,"kind":null,"filter":"recent","color":null,"secondaryCount":0},{"key":"missing","parentKey":"special","label":"Fichiers manquants","count":0,"categoryId":null,"folderId":null,"kind":null,"filter":"missing","color":null,"secondaryCount":0},{"key":"disabled","parentKey":"special","label":"Hors diffusion","count":0,"categoryId":null,"folderId":null,"kind":null,"filter":"disabled","color":null,"secondaryCount":0},{"key":"expired","parentKey":"special","label":"Périmés (date de fin passée)","count":0,"categoryId":null,"folderId":null,"kind":null,"filter":"expired","color":null,"secondaryCount":0},{"key":"trash","parentKey":null,"label":"Hors diffusion (ancienne corbeille)","count":0,"categoryId":null,"folderId":null,"kind":null,"filter":"trash","color":null,"secondaryCount":0}]}
+
+== GET /api/stations/DEMO/media/page?orderBy=title&desc=true&take=2
+200
+content-type: application/json; charset=utf-8
+{"total":4,"skip":0,"items":[{"id":1,"stationId":1,"kind":0,"categoryId":1,"title":"titre","artist":"Artiste","album":null,"year":null,"durationMs":2000,"cues":{"cueInMs":0,"cueOutMs":2000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"loudnessLufs":-9.15,"filePath":"<dir>/media/Artiste - titre.wav","isMissing":false,"addedAt":"<now>","lastPlayedAt":null,"playCount":0,"startDate":null,"endDate":null,"secondaryCategoryIds":[]},{"id":3,"stationId":1,"kind":4,"categoryId":2,"title":"spot","artist":"","album":null,"year":null,"durationMs":1000,"cues":{"cueInMs":0,"cueOutMs":1000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.84,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"loudnessLufs":-9.16,"filePath":"<dir>/media/spot.wav","isMissing":false,"addedAt":"<now>","lastPlayedAt":null,"playCount":0,"startDate":null,"endDate":null,"secondaryCategoryIds":[]}]}
+
+== GET /api/stations/DEMO/media/page?category=1&skip=1
+200
+content-type: application/json; charset=utf-8
+{"total":3,"skip":1,"items":[{"id":1,"stationId":1,"kind":0,"categoryId":1,"title":"titre","artist":"Artiste","album":null,"year":null,"durationMs":2000,"cues":{"cueInMs":0,"cueOutMs":2000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"loudnessLufs":-9.15,"filePath":"<dir>/media/Artiste - titre.wav","isMissing":false,"addedAt":"<now>","lastPlayedAt":null,"playCount":0,"startDate":null,"endDate":null,"secondaryCategoryIds":[]},{"id":2,"stationId":1,"kind":0,"categoryId":1,"title":"Deuxième","artist":"Élodie","album":null,"year":null,"durationMs":3000,"cues":{"cueInMs":0,"cueOutMs":3000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"loudnessLufs":-9.15,"filePath":"<dir>/media/Deux.wav","isMissing":false,"addedAt":"<now>","lastPlayedAt":null,"playCount":0,"startDate":null,"endDate":null,"secondaryCategoryIds":[]}]}
+
+== GET /api/stations/DEMO/media/page?filter=nimporte&orderBy=nimporte
+200
+content-type: application/json; charset=utf-8
+{"total":4,"skip":0,"items":[{"id":5,"stationId":1,"kind":0,"categoryId":1,"title":"a","artist":"","album":null,"year":null,"durationMs":0,"cues":{"cueInMs":0,"cueOutMs":null,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":0,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"loudnessLufs":null,"filePath":"<dir>/media/a.wav","isMissing":false,"addedAt":"<now>","lastPlayedAt":null,"playCount":0,"startDate":null,"endDate":null,"secondaryCategoryIds":[]},{"id":3,"stationId":1,"kind":4,"categoryId":2,"title":"spot","artist":"","album":null,"year":null,"durationMs":1000,"cues":{"cueInMs":0,"cueOutMs":1000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.84,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"loudnessLufs":-9.16,"filePath":"<dir>/media/spot.wav","isMissing":false,"addedAt":"<now>","lastPlayedAt":null,"playCount":0,"startDate":null,"endDate":null,"secondaryCategoryIds":[]},{"id":1,"stationId":1,"kind":0,"categoryId":1,"title":"titre","artist":"Artiste","album":null,"year":null,"durationMs":2000,"cues":{"cueInMs":0,"cueOutMs":2000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"loudnessLufs":-9.15,"filePath":"<dir>/media/Artiste - titre.wav","isMissing":false,"addedAt":"<now>","lastPlayedAt":null,"playCount":0,"startDate":null,"endDate":null,"secondaryCategoryIds":[]},{"id":2,"stationId":1,"kind":0,"categoryId":1,"title":"Deuxième","artist":"Élodie","album":null,"year":null,"durationMs":3000,"cues":{"cueInMs":0,"cueOutMs":3000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"loudnessLufs":-9.15,"filePath":"<dir>/media/Deux.wav","isMissing":false,"addedAt":"<now>","lastPlayedAt":null,"playCount":0,"startDate":null,"endDate":null,"secondaryCategoryIds":[]}]}
+
+== GET /api/stations/DEMO/media/page?desc=oui
+400
+
+== GET /api/stations/DEMO/media/page?secondary=true&folder=99
+200
+content-type: application/json; charset=utf-8
+{"total":0,"skip":0,"items":[]}
+
+== GET /api/media/1
+200
+content-type: application/json; charset=utf-8
+{"id":1,"stationId":1,"kind":0,"categoryId":1,"title":"titre","artist":"Artiste","album":null,"year":null,"durationMs":2000,"cues":{"cueInMs":0,"cueOutMs":2000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"loudnessLufs":-9.15,"filePath":"<dir>/media/Artiste - titre.wav","isMissing":false,"addedAt":"<now>","lastPlayedAt":null,"playCount":0,"startDate":null,"endDate":null,"secondaryCategoryIds":[]}
+
+== GET /api/media/4   (autre station)
+403
+content-type: application/json; charset=utf-8
+{"error":"accès refusé","detail":"votre compte n'a pas le droit « Voir la médiathèque » sur NORD","serverContract":null,"code":"permission_denied","challenge":null,"permission":"mediatheque.voir"}
+
+== GET /api/media/99
+404
+content-type: application/json; charset=utf-8
+{"error":"élément inconnu","detail":"99","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== GET /api/media/abc
+404
+
+== GET /api/media/1/detail
+200
+content-type: application/json; charset=utf-8
+{"id":1,"stationId":1,"kind":0,"categoryId":1,"categoryName":"Tubes","title":"titre","artist":"Artiste","album":null,"albumArtist":null,"year":null,"genre":null,"label":null,"publisher":null,"author":null,"composer":null,"isrc":null,"language":null,"bpm":null,"mood":null,"energy":null,"comment":"…","isEnabled":true,"isMissing":false,"startDate":null,"endDate":null,"daypartHoursMask":0,"daypartDaysMask":0,"gainOverrideDb":null,"filePath":"<dir>/media/Artiste - titre.wav","fileSize":384044,"durationMs":2000,"sampleRate":48000,"channels":2,"bitrateKbps":1536,"codec":"PCM Audio","loudnessLufs":-9.15,"loudnessRangeLu":0,"truePeakDbtp":-10.29,"replayGainDb":-8.85,"analyzedAt":"<now>","cues":{"cueInMs":0,"cueOutMs":2000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"addedAt":"<now>","updatedAt":"<now>","lastPlayedAt":null,"playCount":0,"folders":[],"weekMask":null,"secondaryCategoryIds":[]}
+
+== GET /api/media/1/history
+200
+content-type: application/json; charset=utf-8
+{"mediaItemId":1,"playCount":0,"lastPlayedAtUtc":null,"last7Days":0,"last30Days":0,"entries":[]}
+
+== GET /api/media/1/cues
+200
+content-type: application/json; charset=utf-8
+{"mediaItemId":1,"title":"titre","artist":"Artiste","filePath":"<dir>/media/Artiste - titre.wav","durationMs":2000,"auto":{"cueInMs":0,"cueOutMs":2000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"manual":{"cueInMs":null,"cueOutMs":null,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainOverrideDb":null,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null,"noIntro":false,"noOutro":false,"noSegue":false},"effective":{"cueInMs":0,"cueOutMs":2000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"loudnessLufs":-9.15,"replayGainDb":-8.85,"waveform":{"durationMs":2000,"msPerColumn":20,"peaks":"fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fg=="}}
+
+== GET /api/media/99/cues
+404
+content-type: application/json; charset=utf-8
+{"error":"élément inconnu","detail":"99","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== GET /api/media/3/file
+200
+accept-ranges: bytes
+content-disposition: attachment; filename=spot.wav; filename*=UTF-8''spot.wav
+content-type: audio/wav
+etag: …
+last-modified: …
+<192044 octets, 0E01C8717D9EBF3B>
+
+== GET /api/media/3/file
+206
+accept-ranges: bytes
+content-disposition: attachment; filename=spot.wav; filename*=UTF-8''spot.wav
+content-range: bytes 0-9/192044
+content-type: audio/wav
+etag: …
+last-modified: …
+<10 octets, 5ACB3D1744635505>
+
+== GET /api/media/3/file
+206
+accept-ranges: bytes
+content-disposition: attachment; filename=spot.wav; filename*=UTF-8''spot.wav
+content-range: bytes 192039-192043/192044
+content-type: audio/wav
+etag: …
+last-modified: …
+<5 octets, C5C05C9414B6B530>
+
+== GET /api/media/3/file
+206
+accept-ranges: bytes
+content-disposition: attachment; filename=spot.wav; filename*=UTF-8''spot.wav
+content-range: bytes 192000-192043/192044
+content-type: audio/wav
+etag: …
+last-modified: …
+<44 octets, 585B03A7CA71A5E4>
+
+== GET /api/media/3/file
+416
+accept-ranges: bytes
+content-disposition: attachment; filename=spot.wav; filename*=UTF-8''spot.wav
+content-range: bytes */192044
+content-type: audio/wav
+etag: …
+last-modified: …
+
+== GET /api/media/3/file
+200
+accept-ranges: bytes
+content-disposition: attachment; filename=spot.wav; filename*=UTF-8''spot.wav
+content-type: audio/wav
+etag: …
+last-modified: …
+<192044 octets, 0E01C8717D9EBF3B>
+
+== GET /api/media/3/file
+206
+accept-ranges: bytes
+content-disposition: attachment; filename=spot.wav; filename*=UTF-8''spot.wav
+content-range: bytes 0-1/192044
+content-type: audio/wav
+etag: …
+last-modified: …
+<2 octets, 91D19006C4397461>
+
+== GET /api/media/3/file
+200
+accept-ranges: bytes
+content-disposition: attachment; filename=spot.wav; filename*=UTF-8''spot.wav
+content-type: audio/wav
+etag: …
+last-modified: …
+<192044 octets, 0E01C8717D9EBF3B>
+
+== GET /api/media/3/file
+200
+accept-ranges: bytes
+content-disposition: attachment; filename=spot.wav; filename*=UTF-8''spot.wav
+content-type: audio/wav
+etag: …
+last-modified: …
+<192044 octets, 0E01C8717D9EBF3B>
+
+== GET /api/media/3/file
+206
+accept-ranges: bytes
+content-disposition: attachment; filename=spot.wav; filename*=UTF-8''spot.wav
+content-range: bytes 0-0/192044
+content-type: audio/wav
+etag: …
+last-modified: …
+<1 octets, 8C2574892063F995>
+
+== GET /api/media/3/file
+412
+etag: …
+last-modified: …
+
+== GET /api/media/3/file
+200
+accept-ranges: bytes
+content-disposition: attachment; filename=spot.wav; filename*=UTF-8''spot.wav
+content-type: audio/wav
+etag: …
+last-modified: …
+<192044 octets, 0E01C8717D9EBF3B>
+
+== HEAD /api/media/3/file
+403
+content-type: application/json; charset=utf-8
+
+== GET /api/media/4/file   (fichier absent)
+404
+content-type: application/json; charset=utf-8
+{"error":"fichier absent sur le serveur","detail":"<dir>/absent.wav","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== GET /api/media/99/file
+404
+content-type: application/json; charset=utf-8
+{"error":"élément inconnu","detail":"99","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== GET /api/media/1/hook
+404
+content-type: application/json; charset=utf-8
+{"error":"aucun hook","detail":"ni manuel ni détecté pour cet élément","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== GET /api/media/3/file
+401
+content-type: application/json; charset=utf-8
+www-authenticate: Bearer realm="radio"
+{"error":"non authentifié","detail":"jeton absent, invalide ou expiré","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== PUT /api/media/1/cues
+200
+content-type: application/json; charset=utf-8
+{"mediaItemId":1,"title":"titre","artist":"Artiste","filePath":"<dir>/media/Artiste - titre.wav","durationMs":2000,"auto":{"cueInMs":0,"cueOutMs":2000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"manual":{"cueInMs":100,"cueOutMs":1900,"introEndMs":500,"outroStartMs":null,"segueMs":1800,"fadeInMs":null,"fadeOutMs":null,"gainOverrideDb":-1.5,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null,"noIntro":false,"noOutro":false,"noSegue":false},"effective":{"cueInMs":100,"cueOutMs":1900,"introEndMs":500,"outroStartMs":null,"segueMs":1800,"fadeInMs":null,"fadeOutMs":null,"gainDb":-1.5,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"loudnessLufs":-9.15,"replayGainDb":-8.85,"waveform":{"durationMs":2000,"msPerColumn":20,"peaks":"fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fg=="}}
+
+== PUT /api/media/1/cues
+400
+content-type: application/json; charset=utf-8
+{"error":"marqueurs invalides","detail":"Le cue-out doit etre apres le cue-in.","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== PUT /api/media/1/cues
+400
+content-type: application/json; charset=utf-8
+{"error":"marqueurs invalides","detail":"Le cue-in ne peut pas etre negatif. Le cue-out depasse la fin du fichier.","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== PUT /api/media/1/cues
+403
+content-type: application/json; charset=utf-8
+{"error":"accès refusé","detail":"votre compte n'a pas le droit « Régler les marqueurs »","serverContract":null,"code":"permission_denied","challenge":null,"permission":"mediatheque.marqueurs"}
+
+== PUT /api/media/99/cues
+404
+content-type: application/json; charset=utf-8
+{"error":"élément inconnu","detail":"99","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== GET /api/media/1/cues
+200
+content-type: application/json; charset=utf-8
+{"mediaItemId":1,"title":"titre","artist":"Artiste","filePath":"<dir>/media/Artiste - titre.wav","durationMs":2000,"auto":{"cueInMs":0,"cueOutMs":2000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"manual":{"cueInMs":100,"cueOutMs":1900,"introEndMs":500,"outroStartMs":null,"segueMs":1800,"fadeInMs":null,"fadeOutMs":null,"gainOverrideDb":-1.5,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null,"noIntro":false,"noOutro":false,"noSegue":false},"effective":{"cueInMs":100,"cueOutMs":1900,"introEndMs":500,"outroStartMs":null,"segueMs":1800,"fadeInMs":null,"fadeOutMs":null,"gainDb":-1.5,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"loudnessLufs":-9.15,"replayGainDb":-8.85,"waveform":{"durationMs":2000,"msPerColumn":20,"peaks":"fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fn5+fg=="}}
+
+== PUT /api/media/1
+200
+content-type: application/json; charset=utf-8
+{"id":1,"stationId":1,"kind":0,"categoryId":1,"categoryName":"Tubes","title":"Nouveau titre","artist":"Zoé","album":"Album","albumArtist":null,"year":1984,"genre":"Pop","label":null,"publisher":null,"author":null,"composer":null,"isrc":null,"language":null,"bpm":120,"mood":null,"energy":3,"comment":null,"isEnabled":true,"isMissing":false,"startDate":null,"endDate":null,"daypartHoursMask":16777215,"daypartDaysMask":127,"gainOverrideDb":null,"filePath":"<dir>/media/Artiste - titre.wav","fileSize":384044,"durationMs":2000,"sampleRate":48000,"channels":2,"bitrateKbps":1536,"codec":"PCM Audio","loudnessLufs":-9.15,"loudnessRangeLu":0,"truePeakDbtp":-10.29,"replayGainDb":-8.85,"analyzedAt":"<now>","cues":{"cueInMs":100,"cueOutMs":1900,"introEndMs":500,"outroStartMs":null,"segueMs":1800,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"addedAt":"<now>","updatedAt":"<now>","lastPlayedAt":null,"playCount":0,"folders":[],"weekMask":null,"secondaryCategoryIds":[]}
+
+== PUT /api/media/1
+400
+content-type: application/json; charset=utf-8
+{"error":"requête invalide","detail":"Le titre est obligatoire","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== PUT /api/media/1
+400
+content-type: application/json; charset=utf-8
+{"error":"requête invalide","detail":"La date de fin précède la date de début","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== PUT /api/media/1
+400
+
+== PUT /api/media/99
+404
+content-type: application/json; charset=utf-8
+{"error":"élément inconnu","detail":"99","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== PUT /api/media/1
+403
+content-type: application/json; charset=utf-8
+{"error":"accès refusé","detail":"votre compte n'a pas le droit « Modifier une fiche »","serverContract":null,"code":"permission_denied","challenge":null,"permission":"mediatheque.modifier"}
+
+== GET /api/media/1/detail
+200
+content-type: application/json; charset=utf-8
+{"id":1,"stationId":1,"kind":0,"categoryId":1,"categoryName":"Tubes","title":"Nouveau titre","artist":"Zoé","album":"Album","albumArtist":null,"year":1984,"genre":"Pop","label":null,"publisher":null,"author":null,"composer":null,"isrc":null,"language":null,"bpm":120,"mood":null,"energy":3,"comment":null,"isEnabled":true,"isMissing":false,"startDate":null,"endDate":null,"daypartHoursMask":16777215,"daypartDaysMask":127,"gainOverrideDb":null,"filePath":"<dir>/media/Artiste - titre.wav","fileSize":384044,"durationMs":2000,"sampleRate":48000,"channels":2,"bitrateKbps":1536,"codec":"PCM Audio","loudnessLufs":-9.15,"loudnessRangeLu":0,"truePeakDbtp":-10.29,"replayGainDb":-8.85,"analyzedAt":"<now>","cues":{"cueInMs":100,"cueOutMs":1900,"introEndMs":500,"outroStartMs":null,"segueMs":1800,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"addedAt":"<now>","updatedAt":"<now>","lastPlayedAt":null,"playCount":0,"folders":[],"weekMask":null,"secondaryCategoryIds":[]}
+
+== POST /api/stations/DEMO/media/folders
+200
+content-type: application/json; charset=utf-8
+{"id":1,"stationId":1,"parentId":null,"name":"Vacances d'été","path":"/Vacances d'été"}
+
+== POST /api/stations/DEMO/media/folders
+200
+content-type: application/json; charset=utf-8
+{"id":2,"stationId":1,"parentId":1,"name":"Juillet","path":"/Vacances d'été/Juillet"}
+
+== POST /api/stations/DEMO/media/folders
+409
+content-type: application/json; charset=utf-8
+{"error":"opération refusée","detail":"Le dossier « Vacances d'été » existe déjà.","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/stations/DEMO/media/folders
+400
+content-type: application/json; charset=utf-8
+{"error":"requête invalide","detail":"Nom du dossier obligatoire.","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/stations/DEMO/media/folders
+400
+content-type: application/json; charset=utf-8
+{"error":"requête invalide","detail":"Dossier n° 99 inconnu pour cette station.","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/stations/DEMO/media/folders/1/move
+409
+content-type: application/json; charset=utf-8
+{"error":"opération refusée","detail":"Le dossier « Vacances d'été » ne peut pas aller dans lui-même ni dans un de ses sous-dossiers.","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/stations/DEMO/media/folders/2/move
+200
+content-type: application/json; charset=utf-8
+{"applied":true,"folder":{"id":2,"stationId":1,"parentId":null,"name":"Juillet","path":"/Juillet"},"confirmQuestion":null,"confirmDetail":null}
+
+== POST /api/stations/DEMO/media/folders/99/move
+404
+content-type: application/json; charset=utf-8
+{"error":"dossier inconnu","detail":"Dossier n° 99 inconnu pour cette station.","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/stations/DEMO/media/categories
+200
+content-type: application/json; charset=utf-8
+{"changed":1,"unchanged":0,"ignored":0,"refused":[],"changedIds":[2]}
+
+== POST /api/stations/DEMO/media/categories
+200
+content-type: application/json; charset=utf-8
+{"changed":1,"unchanged":0,"ignored":2,"refused":[{"id":3,"label":"spot","reason":"n'est pas de la même nature que cette catégorie."}],"changedIds":[1]}
+
+== POST /api/stations/DEMO/media/categories
+200
+content-type: application/json; charset=utf-8
+{"changed":1,"unchanged":0,"ignored":0,"refused":[],"changedIds":[1]}
+
+== POST /api/stations/DEMO/media/categories
+400
+content-type: application/json; charset=utf-8
+{"error":"requête invalide","detail":"Catégorie n° 99 inconnue pour cette station.","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== GET /api/stations/DEMO/media/page?category=3&secondary=true
+200
+content-type: application/json; charset=utf-8
+{"total":1,"skip":0,"items":[{"id":2,"stationId":1,"kind":0,"categoryId":1,"title":"Deuxième","artist":"Élodie","album":null,"year":null,"durationMs":3000,"cues":{"cueInMs":0,"cueOutMs":3000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"loudnessLufs":-9.15,"filePath":"<dir>/media/Deux.wav","isMissing":false,"addedAt":"<now>","lastPlayedAt":null,"playCount":0,"startDate":null,"endDate":null,"secondaryCategoryIds":[3]}]}
+
+== POST /api/stations/DEMO/media/move
+200
+content-type: application/json; charset=utf-8
+{"applied":true,"moved":1,"unchanged":0,"ignored":0,"kindChanged":0,"confirmQuestion":null,"confirmDetail":null,"undo":{"categories":[],"folderId":1,"folderAdded":[2],"fromFolderId":null,"folderRemoved":[],"secondaryCategoryId":null,"wasSecondary":null},"secondaryRemoved":0}
+
+== POST /api/stations/DEMO/media/move
+200
+content-type: application/json; charset=utf-8
+{"applied":true,"moved":1,"unchanged":0,"ignored":0,"kindChanged":0,"confirmQuestion":null,"confirmDetail":null,"undo":{"categories":[{"categoryId":1,"kind":0,"ids":[1]}],"folderId":null,"folderAdded":[],"fromFolderId":null,"folderRemoved":[],"secondaryCategoryId":null,"wasSecondary":null},"secondaryRemoved":0}
+
+== POST /api/stations/DEMO/media/move
+200
+content-type: application/json; charset=utf-8
+{"applied":true,"moved":1,"unchanged":0,"ignored":0,"kindChanged":1,"confirmQuestion":null,"confirmDetail":null,"undo":{"categories":[{"categoryId":3,"kind":0,"ids":[1]}],"folderId":null,"folderAdded":[],"fromFolderId":null,"folderRemoved":[],"secondaryCategoryId":null,"wasSecondary":null},"secondaryRemoved":0}
+
+== POST /api/stations/DEMO/media/move
+200
+content-type: application/json; charset=utf-8
+{"applied":true,"moved":0,"unchanged":1,"ignored":0,"kindChanged":0,"confirmQuestion":null,"confirmDetail":null,"undo":null,"secondaryRemoved":0}
+
+== POST /api/stations/DEMO/media/move
+400
+content-type: application/json; charset=utf-8
+{"error":"requête invalide","detail":"Aucun élément à déplacer.","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/stations/DEMO/media/move
+200
+content-type: application/json; charset=utf-8
+{"applied":true,"moved":0,"unchanged":0,"ignored":1,"kindChanged":0,"confirmQuestion":null,"confirmDetail":null,"undo":null,"secondaryRemoved":0}
+
+== POST /api/stations/DEMO/media/move/undo
+200
+content-type: application/json; charset=utf-8
+{"applied":true,"moved":1,"unchanged":0,"ignored":0,"kindChanged":0,"confirmQuestion":null,"confirmDetail":null,"undo":null,"secondaryRemoved":0}
+
+== POST /api/stations/DEMO/media/move
+403
+content-type: application/json; charset=utf-8
+{"error":"accès refusé","detail":"votre compte n'a pas le droit « Classer » sur DEMO","serverContract":null,"code":"permission_denied","challenge":null,"permission":"mediatheque.classer"}
+
+== GET /api/stations/DEMO/media/tree
+200
+content-type: application/json; charset=utf-8
+{"stationId":1,"total":4,"nodes":[{"key":"all","parentKey":null,"label":"Tout","count":4,"categoryId":null,"folderId":null,"kind":null,"filter":"live","color":null,"secondaryCount":0},{"key":"categories","parentKey":null,"label":"Catégories","count":4,"categoryId":null,"folderId":null,"kind":null,"filter":null,"color":null,"secondaryCount":0},{"key":"cat:2","parentKey":"categories","label":"PUB · Publicités","count":1,"categoryId":2,"folderId":null,"kind":null,"filter":null,"color":null,"secondaryCount":0},{"key":"cat:1","parentKey":"categories","label":"TUBES · Tubes","count":3,"categoryId":1,"folderId":null,"kind":null,"filter":null,"color":"#FF0000","secondaryCount":0},{"key":"cat:3","parentKey":"categories","label":"OR · Vieil âge d'or","count":0,"categoryId":3,"folderId":null,"kind":null,"filter":null,"color":null,"secondaryCount":1},{"key":"folders","parentKey":null,"label":"Dossiers","count":1,"categoryId":null,"folderId":null,"kind":null,"filter":null,"color":null,"secondaryCount":0},{"key":"fol:2","parentKey":"folders","label":"Juillet","count":0,"categoryId":null,"folderId":2,"kind":null,"filter":null,"color":null,"secondaryCount":0},{"key":"fol:1","parentKey":"folders","label":"Vacances d'été","count":1,"categoryId":null,"folderId":1,"kind":null,"filter":null,"color":null,"secondaryCount":0},{"key":"kinds","parentKey":null,"label":"Types","count":4,"categoryId":null,"folderId":null,"kind":null,"filter":null,"color":null,"secondaryCount":0},{"key":"kind:Music","parentKey":"kinds","label":"Musique","count":3,"categoryId":null,"folderId":null,"kind":0,"filter":null,"color":null,"secondaryCount":0},{"key":"kind:Ad","parentKey":"kinds","label":"Publicité","count":1,"categoryId":null,"folderId":null,"kind":4,"filter":null,"color":null,"secondaryCount":0},{"key":"special","parentKey":null,"label":"États","count":4,"categoryId":null,"folderId":null,"kind":null,"filter":null,"color":null,"secondaryCount":0},{"key":"recent","parentKey":"special","label":"Ajoutés depuis 7 jours","count":4,"categoryId":null,"folderId":null,"kind":null,"filter":"recent","color":null,"secondaryCount":0},{"key":"missing","parentKey":"special","label":"Fichiers manquants","count":0,"categoryId":null,"folderId":null,"kind":null,"filter":"missing","color":null,"secondaryCount":0},{"key":"disabled","parentKey":"special","label":"Hors diffusion","count":0,"categoryId":null,"folderId":null,"kind":null,"filter":"disabled","color":null,"secondaryCount":0},{"key":"expired","parentKey":"special","label":"Périmés (date de fin passée)","count":0,"categoryId":null,"folderId":null,"kind":null,"filter":"expired","color":null,"secondaryCount":0},{"key":"trash","parentKey":null,"label":"Hors diffusion (ancienne corbeille)","count":0,"categoryId":null,"folderId":null,"kind":null,"filter":"trash","color":null,"secondaryCount":0}]}
+
+== DELETE /api/stations/DEMO/media/folders/1
+200
+content-type: application/json; charset=utf-8
+true
+
+== DELETE /api/stations/DEMO/media/folders/1
+200
+content-type: application/json; charset=utf-8
+false
+
+== DELETE /api/stations/DEMO/media/2
+200
+content-type: application/json; charset=utf-8
+true
+
+== DELETE /api/stations/DEMO/media/4
+403
+content-type: application/json; charset=utf-8
+{"error":"accès refusé","detail":"votre compte n'a pas le droit « Supprimer des sons » sur NORD","serverContract":null,"code":"permission_denied","challenge":null,"permission":"mediatheque.supprimer"}
+
+== DELETE /api/stations/DEMO/media/99
+404
+content-type: application/json; charset=utf-8
+{"error":"élément inconnu","detail":"99","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== DELETE /api/stations/DEMO/media/2
+403
+content-type: application/json; charset=utf-8
+{"error":"accès refusé","detail":"votre compte n'a pas le droit « Supprimer des sons » sur DEMO","serverContract":null,"code":"permission_denied","challenge":null,"permission":"mediatheque.supprimer"}
+
+== POST /api/stations/DEMO/media/2/restore
+200
+content-type: application/json; charset=utf-8
+true
+
+== POST /api/stations/DEMO/media/2/restore
+200
+content-type: application/json; charset=utf-8
+false
+
+== POST /api/stations/DEMO/media/delete
+200
+content-type: application/json; charset=utf-8
+{"applied":false,"deletable":1,"ignored":2,"refused":[],"deleted":[],"futureLines":0,"linesReplaced":0,"linesRemoved":0,"notes":null,"confirmQuestion":"Supprimer « Élodie — Deuxième » ?","confirmDetail":"Suppression définitive : la fiche et son fichier audio disparaissent du serveur, rien ne pourra être annulé. L'historique de diffusion et les relevés gardent le titre et l'artiste."}
+
+== POST /api/stations/DEMO/media/delete
+200
+content-type: application/json; charset=utf-8
+{"applied":true,"deletable":1,"ignored":0,"refused":[],"deleted":[{"id":2,"label":"Élodie — Deuxième","filePath":"<dir>/media/Deux.wav","file":0}],"futureLines":0,"linesReplaced":0,"linesRemoved":0,"notes":[],"confirmQuestion":null,"confirmDetail":null}
+
+== POST /api/stations/DEMO/media/delete
+400
+content-type: application/json; charset=utf-8
+{"error":"requête invalide","detail":"Aucun élément à supprimer.","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== DELETE /api/stations/DEMO/categories/2
+409
+content-type: application/json; charset=utf-8
+{"error":"opération refusée","detail":"La catégorie PUB porte encore 1 élément(s) : déplacez-les ou supprimez-les d'abord.","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== DELETE /api/stations/DEMO/categories/3
+200
+content-type: application/json; charset=utf-8
+{"id":3,"stationId":1,"code":"OR","name":"Vieil âge d'or","kind":0,"color":null,"parentId":null,"deleteBlockers":[]}
+
+== DELETE /api/stations/DEMO/categories/4
+404
+content-type: application/json; charset=utf-8
+{"error":"catégorie inconnue","detail":"n° 4 n'est pas une catégorie de DEMO","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== GET /api/stations/DEMO/categories
+200
+content-type: application/json; charset=utf-8
+[{"id":2,"stationId":1,"code":"PUB","name":"Publicités","kind":4,"color":null,"parentId":null,"deleteBlockers":["La catégorie PUB porte encore 1 élément(s) : déplacez-les ou supprimez-les d'abord."]},{"id":1,"stationId":1,"code":"TUBES","name":"Tubes","kind":0,"color":"#FF0000","parentId":null,"deleteBlockers":["La catégorie TUBES porte encore 2 élément(s) : déplacez-les ou supprimez-les d'abord."]}]
+
+== GET /api/stations/DEMO/cartwall
+200
+content-type: application/json
+{
+  "version": 1,
+  "mode": "Solo",
+  "defaultFadeOutMs": 500,
+  "pages": [
+    {
+      "id":"…",
+      "name": "JINGLES",
+      "columns": 4,
+      "rows": 3,
+      "cells": [],
+      "capacity": 12
+    },
+    {
+      "id":"…",
+      "name": "PAGE 2",
+      "columns": 4,
+      "rows": 3,
+      "cells": [],
+      "capacity": 12
+    }
+  ]
+}
+
+== PUT /api/stations/DEMO/cartwall
+204
+
+== PUT /api/stations/DEMO/cartwall
+400
+content-type: application/json; charset=utf-8
+{"error":"disposition invalide","detail":"…","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== PUT /api/stations/DEMO/cartwall
+400
+content-type: application/json; charset=utf-8
+{"error":"disposition invalide","detail":"…","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== PUT /api/stations/DEMO/cartwall
+403
+content-type: application/json; charset=utf-8
+{"error":"accès refusé","detail":"votre compte n'a pas le droit « Modifier le cartwall » sur DEMO","serverContract":null,"code":"permission_denied","challenge":null,"permission":"cartwall.modifier"}
+
+== GET /api/stations/DEMO/cartwall
+200
+content-type: application/json
+{
+  "version": 1,
+  "mode": "Solo",
+  "defaultFadeOutMs": 500,
+  "pages": []
+}
+
+== GET /api/stations/DEMO/sync
+200
+content-type: application/json; charset=utf-8
+{"stationId":1,"stationCode":"DEMO","versions":{"categories":4,"media":24,"clocks":0,"grid":0,"sequences":0,"rules":0,"lists":0,"campaigns":0,"log":0,"voice":0,"settings":0},"full":true,"atUtc":"<now>"}
+
+== GET /api/stations/NORD/sync
+403
+content-type: application/json; charset=utf-8
+{"error":"accès refusé","detail":"votre compte n'a pas le droit « Voir l'antenne » sur NORD","serverContract":null,"code":"permission_denied","challenge":null,"permission":"antenne.voir"}
+
+| 1 | admin | login | <null> | poste | 1
+| 2 | prog | login | <null> | poste | 1
+| 3 | vue | login | <null> | poste | 1
+| 4 | prog | category.create | 1 | TUBES « Tubes » (Music) par l'API | 1
+| 5 | prog | category.create | 1 | TUBES « TUBES » (Music) par l'API | 0
+| 6 | prog | category.create | 1 |  «  » (Ad) par l'API | 0
+| 7 | prog | category.create | 1 | X « X » (Music) par l'API | 0
+| 8 | prog | category.create | 1 | PUB « Publicités » (Ad) par l'API | 1
+| 9 | prog | category.create | 1 | OR « Vieil âge d'or » (Music) par l'API | 1
+| 10 | admin | category.create | 2 | NORD « NORD » (Music) par l'API | 1
+| 11 | prog | media.upload | 1 | Artiste - titre.wav (0 octets) refusé | 0
+| 12 | prog | media.upload | 1 | #1 Artiste – titre (créé) <dir>/media/Artiste - titre.wav | 1
+| 13 | prog | media.upload | 1 | #1 Artiste – titre (existant) <dir>/media/Artiste - titre.wav : fichier identique déjà présent : titre | 1
+| 14 | prog | media.upload | 1 | #2 Élodie – Deuxième (créé) <dir>/media/Deux.wav | 1
+| 15 | prog | media.upload | 1 | #3  – spot (créé) <dir>/media/spot.wav | 1
+| 16 | admin | media.upload | 2 | #4  – nord (créé) <dir>/nord/nord.wav | 1
+| 17 | prog | media.upload | 1 | a.wav (0 octets) refusé | 0
+| 18 | prog | media.upload | 1 | a.txt (0 octets) refusé | 0
+| 19 | prog | media.upload | 1 | #5  – a (créé) <dir>/media/a.wav : analyse impossible sur le serveur (ffmpeg absent ou fichier illisible) : durée et marqueurs à vérifier | 1
+| 20 | prog | media.upload | 1 | a.wav (5 octets) refusé | 0
+| 21 | prog | media.upload | 1 | vide.wav (0 octets) refusé | 0
+| 22 | prog | cues.save | 1 | #1 Artiste - titre | 1
+| 23 | prog | media.update | 1 | #1 Zoé –  Nouveau titre  | 1
+| 24 | prog | media.update | 1 | #1  –  | 1
+| 25 | prog | media.update | 1 | #1 y – x | 1
+| 26 | prog | folder.create | 1 | « Vacances d'été » | 1
+| 27 | prog | folder.create | 1 | « Juillet » | 1
+| 28 | prog | folder.create | 1 | « Vacances d'été » | 0
+| 29 | prog | folder.create | 1 | «  » | 0
+| 30 | prog | folder.create | 1 | « x » | 0
+| 31 | prog | folder.move | 1 | dossier n° 1 « /Vacances d'été » dans le dossier n° 2 | 0
+| 32 | prog | folder.move | 1 | dossier n° 2 « /Vacances d'été/Juillet » à la racine : « /Juillet » | 1
+| 33 | prog | folder.move | 1 | dossier n° 99 à la racine | 0
+| 34 | prog | media.categories | 1 | 1 éléments ajoutés aussi à la catégorie n° 3 : 1 ajoutés, 0 inchangés, 0 refusés, 0 inconnus (#2) | 1
+| 35 | prog | media.categories | 1 | 4 éléments ajoutés aussi à la catégorie n° 3 : 1 ajoutés, 0 inchangés, 1 refusés, 2 inconnus (#1,3,4,99) | 1
+| 36 | prog | media.categories | 1 | 1 éléments retirés de la catégorie n° 3 : 1 retirés, 0 inchangés, 0 refusés, 0 inconnus (#1) | 1
+| 37 | prog | media.categories | 1 | 1 éléments ajoutés aussi à la catégorie n° 99 : refusé (#1) | 0
+| 38 | prog | media.move | 1 | 1 éléments vers dossier n° 1 : 1 déplacés, 0 déjà en place, 0 inconnus (#2) | 1
+| 39 | prog | media.move | 1 | 1 éléments vers catégorie n° 3 : 1 déplacés, 0 déjà en place, 0 inconnus (#1) | 1
+| 40 | prog | media.move | 1 | 1 éléments vers catégorie n° 2 : 1 déplacés, 0 déjà en place, 0 inconnus (#1) | 1
+| 41 | prog | media.move | 1 | 1 éléments vers catégorie n° 2 : 0 déplacés, 1 déjà en place, 0 inconnus (#1) | 1
+| 42 | prog | media.move | 1 | 0 éléments vers  : refusé (#) | 0
+| 43 | prog | media.move | 1 | 1 éléments vers catégorie n° 1 : 0 déplacés, 0 déjà en place, 1 inconnus (#4) | 1
+| 44 | prog | media.move.undo | 1 | 2 classements remis | 1
+| 45 | prog | folder.delete | 1 | dossier n° 1 | 1
+| 46 | prog | folder.delete | 1 | dossier n° 1 | 1
+| 47 | prog | media.trash | 1 | #2 Élodie – Deuxième : mis hors diffusion, fichier gardé (poste de contrat 1.39) | 1
+| 48 | prog | media.restore | 1 | #2 Élodie – Deuxième : remis en diffusion | 1
+| 49 | prog | media.restore | 1 | #2 Élodie – Deuxième : remis en diffusion | 0
+| 50 | prog | media.delete | 1 | #2 Élodie — Deuxième · <dir>/media/Deux.wav · fichier supprimé | 1
+| 51 | prog | category.delete | 1 | PUB « Publicités » par l'API | 0
+| 52 | prog | category.delete | 1 | OR « Vieil âge d'or » par l'API | 1
+
+

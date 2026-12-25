@@ -1,0 +1,16 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Width="420" Height="320">
+  <Grid RowDefinitions="Auto,Auto,Auto,*" ColumnDefinitions="*,Auto" Margin="12" RowSpacing="8">
+    <Slider x:Name="Plain" Minimum="0" Maximum="100" Value="25" Width="240" HorizontalAlignment="Left" />
+    <TextBlock Grid.Column="1" Text="{Binding #Plain.Value, StringFormat='{}{0:0.00}'}" />
+    <Slider x:Name="Snap" Grid.Row="1" Minimum="0" Maximum="10" Value="3" TickFrequency="2" IsSnapToTickEnabled="True" SmallChange="2" LargeChange="4" Width="240" HorizontalAlignment="Left" />
+    <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding #Snap.Value, StringFormat='{}{0:0.00}'}" />
+    <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="12" Height="120">
+      <Slider x:Name="Tall" Orientation="Vertical" Minimum="-60" Maximum="12" Value="0" Height="110" />
+      <TextBlock Text="{Binding #Tall.Value, StringFormat='{}{0:0.00}'}" />
+      <Slider x:Name="Off" Orientation="Vertical" IsEnabled="False" Maximum="1" Value="0.5" Height="110" />
+    </StackPanel>
+    <ScrollViewer x:Name="Scroll" Grid.Row="3" Grid.ColumnSpan="2" AllowAutoHide="False" HorizontalScrollBarVisibility="Auto">
+      <Border Width="900" Height="400" Background="#304050"><TextBlock Text="Contenu" FontSize="40" /></Border>
+    </ScrollViewer>
+  </Grid>
+</Window>

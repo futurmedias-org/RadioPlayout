@@ -1,0 +1,12 @@
+refus = IOException: connexion à 127.0.0.1:1 : Connection refused
+dns = IOException: connexion à nom-inexistant.invalid:8000 : Name or service not known
+port trop grand = IOException: connexion à 127.0.0.1:70000 : Specified argument was out of the range of valid values. (Parameter 'port')
+port zero = IOException: connexion à 127.0.0.1:0 : Connection refused
+hote vide = IOException: connexion à :8000 : The value cannot be an empty string. (Parameter 'host')
+non connecte = IOException: non connecté
+reponse muette = IOException: réponse du serveur : délai dépassé
+reset fermeture = connexion source interrompue : Unable to read data from the transport connection: Connection reset by peer.
+reset ecriture = IOException: Unable to write data to the transport connection: Broken pipe.
+reset ecriture 2 = IOException: Unable to write data to the transport connection: Broken pipe.
+fin fermeture = le serveur a fermé la connexion source
+fin ecriture 2 = IOException: Unable to write data to the transport connection: Broken pipe.

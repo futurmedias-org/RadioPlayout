@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Fait tourner le vrai Radio.Server.Api pour vérifier crates/radio-server-api, dans les deux sens. Rien n'est écrit dans src/ :
+       dotnet build -c Release (artifacts-path : un dossier de travail), puis « golden », « verify » ou « client » (voir Program.cs). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <!-- Le nom que Radio.Server.Api laisse voir ses membres internes. -->
+    <AssemblyName>Radio.Server.Tests</AssemblyName>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <NoWarn>$(NoWarn);CS8618;CS1591;CS0618;CA5350;SYSLIB0057</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="../../../src/Server/Radio.Server.Api/Radio.Server.Api.csproj" />
+    <ProjectReference Include="../../../src/Client/Radio.Client.Core/Radio.Client.Core.csproj" />
+  </ItemGroup>
+</Project>

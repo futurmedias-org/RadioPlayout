@@ -1,0 +1,73 @@
+{% extends "admin/layout.html" %}
+{% block content %}
+<p class="lede">Les voix prévues dans la programmation des {{ DAYS }} prochains jours, en heure de la station : ce qu'il reste à enregistrer, heure par heure. L'enregistrement se fait au poste, qui a un micro (Programmation, emplacement « à enregistrer ») ; cette page est en lecture seule.</p>
+
+{% if let Some(s) = &schedule %}
+    {% let plan = &s.plan %}
+    <section class="card" aria-label="Résumé">
+        <dl class="facts server-facts">
+            <div><dt>À enregistrer</dt><dd>{{ plan.to_record }} <span class="note">{% if plan.to_record == 0 %}rien en attente{% else %}durée prévue {{ self::seconds(plan.to_record_ms) }}{% endif %}</span></dd></div>
+            <div><dt>Enregistrées</dt><dd>{{ plan.recorded }} <span class="note">emplacements remplis, voix libres et posées</span></dd></div>
+            <div><dt>Prochaine à enregistrer</dt><dd><span class="mono">{% if let Some((at, _)) = &s.next %}{{ at }}{% else %}—{% endif %}</span> <span class="note">{% if let Some((_, day)) = &s.next %}{{ day }}{% else %}aucune{% endif %}</span></dd></div>
+            <div><dt>Jours non générés</dt><dd>{{ s.not_generated }} <span class="note">{% if s.not_generated == 0 %}programmation générée{% else %}leurs voix n'existent pas encore{% endif %}</span></dd></div>
+        </dl>
+    </section>
+
+    <section class="card">
+        <div class="card-head"><h2>Par jour</h2>{% if plan.to_record == 0 %}{{ ui::pill("À JOUR", "ok") }}{% else %}{{ ui::pill(&format!("{} À ENREGISTRER", plan.to_record), "warning") }}{% endif %}</div>
+        <div class="table-wrap">
+            <table class="table table-stack">
+                <thead><tr><th>Jour</th><th class="right">À enregistrer</th><th class="right">Enregistrées</th><th>Par heure (à enregistrer)</th></tr></thead>
+                <tbody>
+                {% for d in &plan.days %}
+                    <tr>
+                        <td class="nowrap is-title">{{ self::day_label(d.date) }}</td>
+                        <td class="right" data-label="À enregistrer">{{ d.to_record }}</td>
+                        <td class="right" data-label="Enregistrées">{{ d.recorded }}</td>
+                        <td data-label="Par heure">
+                            {% if d.generated_hours == 0 %}
+                                <span>{{ ui::pill("NON GÉNÉRÉE", "neutral") }}</span>
+                            {% else if d.to_record == 0 %}
+                                <span class="muted">{% if d.hours.is_empty() %}aucune voix prévue{% else %}tout est enregistré{% endif %}</span>
+                            {% else %}
+                                <span class="mono">{{ self::by_hour(d) }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="card-head"><h2>Emplacements à enregistrer</h2></div>
+        {% if s.pending.is_empty() %}
+            <div class="empty"><p class="empty-title">Aucune voix à enregistrer sur les {{ DAYS }} prochains jours.</p></div>
+        {% else %}
+            <div class="table-wrap">
+                <table class="table table-stack">
+                    <thead><tr><th>Jour</th><th>Départ prévu</th><th>Libellé</th><th class="right">Durée prévue</th><th>Après</th><th>Avant</th><th>État</th></tr></thead>
+                    <tbody>
+                    {% for pending in &s.pending %}
+                        {% let i = &pending.item %}
+                        <tr>
+                            <td class="nowrap is-title">{{ pending.day }}</td>
+                            <td class="mono" data-label="Départ prévu">{{ pending.at }}</td>
+                            <td data-label="Libellé">{{ i.label.as_deref().unwrap_or("—") }}</td>
+                            <td class="right nowrap" data-label="Durée prévue">{{ self::seconds(i.duration_ms) }}</td>
+                            <td class="secondary" data-label="Après">{{ self::neighbour(i.previous) }}</td>
+                            <td class="secondary" data-label="Avant">{{ self::neighbour(i.next) }}</td>
+                            <td data-label="État"><span>{% if i.editable %}{{ ui::pill("À ENREGISTRER", "warning") }}{% else %}{{ ui::pill(&pending.read_only, "error") }}{% endif %}</span></td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div class="card-foot"><span class="hint">Un emplacement encore vide quand son heure est chargée dans la playlist est retiré, jamais diffusé : l'heure enchaîne sans lui et un incident le signale au tableau de bord.</span></div>
+        {% endif %}
+    </section>
+{% else %}
+    <section class="card"><div class="empty"><p class="empty-title">Aucune station visible pour ce compte.</p></div></section>
+{% endif %}
+{% endblock %}

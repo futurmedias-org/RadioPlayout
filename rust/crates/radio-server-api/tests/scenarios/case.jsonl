@@ -1,0 +1,12 @@
+# Casse des noms de compte : SQLite distingue, MariaDB non. Joué sur SQLite seulement.
+{"throttle":{"account":50,"address":500}}
+{"user":{"username":"admin","displayName":"Admin","password":"motdepasse1","role":3,"isEnabled":true}}
+{"POST":"/api/auth/login","body":{"username":"ADMIN","password":"motdepasse1"}}
+{"POST":"/api/auth/login","body":{"username":"admin ","password":"motdepasse1"}}
+{"POST":"/api/auth/login","body":{"username":"admin","password":"motdepasse1"},"keep":{"admin":"token"}}
+{"PUT":"/api/users","as":"{admin}","body":{"username":"ADMIN","displayName":"Autre","password":"motdepasse2","role":0,"isEnabled":true}}
+{"PUT":"/api/users","as":"{admin}","body":{"username":"Admin","displayName":"Autre","role":0,"isEnabled":false}}
+{"DELETE":"/api/users/aDMIN","as":"{admin}"}
+{"GET":"/api/users","as":"{admin}"}
+{"GET":"/api/audit?user=ADMIN","as":"{admin}"}
+{"dump":"SELECT `User`, `Action`, `StationId`, `Details`, `RemoteAddress`, `Success` FROM `Audit` ORDER BY `Id`"}

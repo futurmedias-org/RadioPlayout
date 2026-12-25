@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Écrit les fichiers de référence de crates/radio-audio/tests/golden avec le vrai Radio.Audio :
+       dotnet run -c Release (depuis ce dossier) -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../src/Shared/Radio.Audio/**/*.cs" Exclude="../../../src/Shared/Radio.Audio/obj/**;../../../src/Shared/Radio.Audio/bin/**" LinkBase="ref" />
+  </ItemGroup>
+</Project>

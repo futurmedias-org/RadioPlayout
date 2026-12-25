@@ -1,0 +1,31 @@
+# Les trois boutons de la fenetre, puis la barre dessinee par le poste.
+shot debut
+move 400 10
+state reduire
+move 450 20
+shot survol
+down
+shot presse
+move 250 100
+state sorti
+up
+state annule
+click 450 20
+shot agrandie
+click 450 20
+state rendue
+move 500 15
+shot fermer
+down
+shot fermer-presse
+move 250 100
+up
+# Au bouton d'une barre, un double clic ne change pas la fenetre.
+click 150 22
+click 150 22
+state profil
+wait 600
+click 300 22
+state une-fois
+click 300 22
+shot double-clic

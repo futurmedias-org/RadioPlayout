@@ -1,0 +1,61 @@
+{% extends "admin/bare.html" %}
+{% block title %}{% if recovery_codes.is_none() %}{{ totp_guide::ENROLL_TITLE }}{% else %}{{ totp_guide::RECOVERY_TITLE }}{% endif %}{% endblock %}
+{% block content %}
+<main class="bare-card bare-wide">
+    <div class="brand"><span class="brand-mark">{{ ui::icon("radio-tower", 22) }}</span><span>Radio Playout</span></div>
+    {% if let Some(codes) = &recovery_codes %}
+        <div>
+            <h1>{{ totp_guide::RECOVERY_TITLE }}</h1>
+            <p class="secondary">{{ totp_guide::RECOVERY_INTRO }}</p>
+        </div>
+        {% include "admin/recovery_codes.html" %}
+        <a class="btn btn-primary" href="{{ next_url }}">{{ totp_guide::RECOVERY_CONTINUE }}</a>
+    {% else if let Some(e) = &enrollment %}
+        <div>
+            <h1>{{ totp_guide::ENROLL_TITLE }}</h1>
+            <p class="secondary">{{ totp_guide::ENROLL_INTRO }}</p>
+        </div>
+        <ol class="enrol-steps">
+            <li>
+                <h2>{{ totp_guide::STEP1_TITLE }}</h2>
+                <p>{{ totp_guide::STEP1_TEXT }}</p>
+            </li>
+            <li>
+                <h2>{{ totp_guide::STEP2_TITLE }}</h2>
+                <p>{{ totp_guide::STEP2_TEXT }}</p>
+                <div class="enrol-qr">{{ ui::qr_code(&e.qr_rows, "QR code à scanner avec l'appli du téléphone") }}</div>
+                <p class="hint">{{ totp_guide::STEP2_MANUAL_LABEL }}</p>
+                <p class="enrol-key mono">{{ totp::group_key(&e.secret) }}</p>
+                <p class="hint">{{ totp_guide::STEP2_MANUAL_HINT }} {{ totp_guide::STEP2_DUPLICATE }}</p>
+            </li>
+            <li>
+                <h2>{{ totp_guide::STEP3_TITLE }}</h2>
+                <p>{{ totp_guide::STEP3_TEXT }}</p>
+                {% if let Some(error) = &error %}
+                    <div class="flash flash-error" role="alert">{{ ui::icon("triangle-alert", 18) }}<div>{{ error }}</div></div>
+                {% endif %}
+                <form method="post" class="form" autocomplete="off">
+                    <input type="hidden" name="rd" value="{{ return_path }}">
+                    <div class="field">
+                        <label for="code">Code à 6 chiffres</label>
+                        <input id="code" name="Code" type="text" class="code-input" inputmode="numeric" autocomplete="one-time-code" spellcheck="false" maxlength="7" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">{{ ui::icon("lock", 16) }} Valider et continuer</button>
+                {{ p.token }}</form>
+            </li>
+        </ol>
+        <div class="bare-foot">
+            <a href="/admin/login">Revenir au mot de passe</a>
+            {% include "admin/theme_switch.html" %}
+        </div>
+    {% else %}
+        <div>
+            <h1>{{ totp_guide::ENROLL_TITLE }}</h1>
+        </div>
+        <div class="flash flash-error" role="alert">{{ ui::icon("triangle-alert", 18) }}<div>{{ error.as_deref().unwrap_or_default() }}</div></div>
+        <div class="bare-foot">
+            <a href="/admin/login">Revenir au mot de passe</a>
+        </div>
+    {% endif %}
+</main>
+{% endblock %}

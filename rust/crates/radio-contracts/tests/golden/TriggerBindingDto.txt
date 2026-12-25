@@ -1,0 +1,9 @@
+vide	web	{"id":0,"stationId":0,"kind":0,"key":"","name":null,"isEnabled":false,"actionsXml":""}
+plein	web	{"id":3842005,"stationId":310624,"kind":6,"key":"\u0001\u007F\u00A0","name":"","isEnabled":true,"actionsXml":"simple"}
+plein	http	{"id":3842005,"stationId":310624,"kind":6,"key":"\u0001\u007F\u00A0","name":"","isEnabled":true,"actionsXml":"simple"}
+plein	noms	{"id":3842005,"stationId":310624,"kind":"ItemEnd","key":"\u0001\u007F\u00A0","name":"","isEnabled":true,"actionsXml":"simple"}
+plein	defaut	{"Id":3842005,"StationId":310624,"Kind":6,"Key":"\u0001\u007F\u00A0","Name":"","IsEnabled":true,"ActionsXml":"simple"}
+nuls	web	{"id":3842005,"stationId":310624,"kind":6,"key":"\u0001\u007F\u00A0","name":null,"isEnabled":false,"actionsXml":"simple"}
+mixte1	web	{"id":457457,"stationId":1441822,"kind":3,"key":"\u0001\u007F\u00A0","name":"C:\\sons\\a\u002Bb.wav","isEnabled":false,"actionsXml":"simple"}
+mixte2	web	{"id":1072909,"stationId":-3019,"kind":4,"key":"\u0001\u007F\u00A0","name":"","isEnabled":false,"actionsXml":"C:\\sons\\a\u002Bb.wav"}
+mixte3	web	{"id":9007199254741054,"stationId":481433,"kind":1,"key":"\u0001\u007F\u00A0","name":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022","isEnabled":true,"actionsXml":"\u2116 7 \u2014 \u0153uvre"}

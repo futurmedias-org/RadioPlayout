@@ -1,0 +1,9 @@
+vide	web	{"dayOfWeek":0,"hour":0,"logListId":0,"count":1}
+plein	web	{"dayOfWeek":-4364,"hour":1545958,"logListId":307450,"count":2456204}
+plein	http	{"dayOfWeek":-4364,"hour":1545958,"logListId":307450,"count":2456204}
+plein	noms	{"dayOfWeek":-4364,"hour":1545958,"logListId":307450,"count":2456204}
+plein	defaut	{"DayOfWeek":-4364,"Hour":1545958,"LogListId":307450,"Count":2456204}
+nuls	web	{"dayOfWeek":-4364,"hour":1545958,"logListId":307450,"count":2456204}
+mixte1	web	{"dayOfWeek":2499816,"hour":-2155,"logListId":387834,"count":-2104}
+mixte2	web	{"dayOfWeek":3115268,"hour":585569,"logListId":468218,"count":1988005}
+mixte3	web	{"dayOfWeek":-720,"hour":1716767,"logListId":1325818,"count":531121}

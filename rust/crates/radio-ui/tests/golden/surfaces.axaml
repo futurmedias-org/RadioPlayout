@@ -1,0 +1,37 @@
+<!-- Textes, surfaces, puces et etats vides du systeme de design. -->
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:Radio.Client.Desktop.Controls" Width="900" Height="640" Background="{StaticResource Brush.Bg}">
+  <Grid Margin="12" ColumnDefinitions="*,*,*" ColumnSpacing="12">
+    <StackPanel Spacing="4">
+      <TextBlock Text="Defaut 0123" /><TextBlock Classes="display" Text="Affiche 0123" /><TextBlock Classes="heading" Text="Titre de page" /><TextBlock Classes="title" Text="Titre" /><TextBlock Classes="lg title" Text="Grand titre" /><TextBlock Classes="body" Text="Corps de texte" />
+      <TextBlock Classes="strong" Text="Appuye" /><TextBlock Classes="small" Text="Petit" /><TextBlock Classes="caption" Text="Legende" /><TextBlock Classes="overline" Text="SURTITRE" /><TextBlock Classes="mono" Text="mono 00:12:34" />
+      <TextBlock Classes="time" Text="12:34.5" /><TextBlock Classes="time-lg" Text="12:34" /><TextBlock Classes="time muted" Text="-0:12" /><TextBlock Classes="secondary" Text="Secondaire" /><TextBlock Classes="muted" Text="Attenue" />
+      <TextBlock Classes="onair" Text="A l'antenne" /><TextBlock Classes="ready" Text="Pret" /><TextBlock Classes="cue" Text="Pre-ecoute" /><TextBlock Classes="warning" Text="Attention" /><TextBlock Classes="error" Text="Erreur" />
+      <TextBlock Classes="small" TextTrimming="CharacterEllipsis" Text="Une phrase bien trop longue pour tenir sur une seule ligne de la colonne" />
+      <TextBlock TextWrapping="Wrap"><Run Text="Des " /><Run Text="morceaux" FontWeight="Bold" /><Run Text=" de texte " Foreground="#FFB300" /><Run FontSize="18" Text="qui" /> passent<LineBreak /> a la ligne
+        <Run Text="suite" />
+        <Bold>grasse</Bold> <Italic>inclinee</Italic><LineBreak />
+        <Run Text="fin" />
+      </TextBlock>
+      <SelectableTextBlock Text="Texte copiable" />
+    </StackPanel>
+    <StackPanel Grid.Column="1" Spacing="8">
+      <Border Classes="card" Padding="12"><TextBlock Text="Carte" /></Border><Border Classes="panel" Padding="12"><TextBlock Text="Panneau" /></Border><Border Classes="sunken" Padding="12"><TextBlock Text="Creux" /></Border>
+      <Border Classes="highlight" Padding="12"><TextBlock Text="Accent" /></Border><Border Classes="divider" /><StackPanel Orientation="Horizontal" Height="24" Spacing="8"><Border Classes="kbd"><TextBlock Classes="kbd" Text="Ctrl" /></Border><Border Classes="vdivider" /><Border Classes="kbd"><TextBlock Classes="kbd" Text="K" /></Border></StackPanel>
+      <Border Classes="sunken meterbox" Height="30" />
+      <c:Skeleton Height="14" Width="160" HorizontalAlignment="Left" /><c:Skeleton Height="30" CornerRadius="8" />
+      <c:EmptyState IconKey="Icon.music" Title="Rien ici" Message="Ajoutez un premier titre pour commencer a remplir cette liste." />
+      <c:EmptyState IconKey="Icon.search" Title="Aucun resultat"><Button Content="Effacer" /></c:EmptyState>
+    </StackPanel>
+    <StackPanel Grid.Column="2" Spacing="8">
+      <WrapPanel ItemSpacing="6" LineSpacing="6">
+        <c:Pill Text="Neutre" /><c:Pill Text="Antenne" Tone="onair" /><c:Pill Text="Direct" Tone="live" /><c:Pill Text="Pret" Tone="ready" /><c:Pill Text="Cue" Tone="cue" /><c:Pill Text="Auto" Tone="auto" /><c:Pill Text="Assiste" Tone="assist" />
+        <c:Pill Text="Attention" Tone="warning" /><c:Pill Text="Erreur" Tone="error" /><c:Pill Text="Info" Tone="info" /><c:Pill Text="Ok" Tone="ok" />
+        <c:Pill Text="Antenne" Tone="onair" Solid="True" /><c:Pill Text="Direct" Tone="live" Solid="True" /><c:Pill Text="Pret" Tone="ready" Solid="True" /><c:Pill Text="Cue" Tone="cue" Solid="True" /><c:Pill Text="Auto" Tone="auto" Solid="True" /><c:Pill Text="Assiste" Tone="assist" Solid="True" /><c:Pill Text="Attention" Tone="warning" Solid="True" /><c:Pill Text="Erreur" Tone="error" Solid="True" />
+        <c:Pill Classes="lg" Text="Grande" Tone="onair" Solid="True" /><c:Pill IconKey="Icon.mic" Text="Micro" Tone="live" /><c:Pill Classes="lg" IconKey="Icon.radio" Text="Radio" />
+      </WrapPanel>
+      <c:BigTime Text="12:34" /><c:BigTime Text="0:09" Tone="Warning" Caption="Reste" /><c:BigTime Text="0:03" Tone="Critical" SubText="fin" />
+      <c:VolumeBars Value="60" Width="90" Height="20" HorizontalAlignment="Left" /><c:VolumeBars Value="100" Width="60" Height="14" HorizontalAlignment="Left" /><c:VolumeBars Value="0" Width="60" Height="14" HorizontalAlignment="Left" />
+      <c:FitTextBlock Text="Texte ajuste a la place" Height="40" />
+    </StackPanel>
+  </Grid>
+</Window>

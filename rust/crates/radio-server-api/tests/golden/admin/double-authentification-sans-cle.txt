@@ -1,0 +1,93 @@
+
+== admin GET /admin/login
+200
+cookie radio_af=<…>; httponly; path=/admin; samesite=strict
+en-têtes 0 :
+cache-control: no-cache, no-store
+content-security-policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+content-type: text/html; charset=utf-8
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+pragma: no-cache
+referrer-policy: no-referrer
+x-content-type-options: nosniff
+x-frame-options: DENY
+cadre +0 <!doctype html>
+cadre +1 <html lang="fr">
+cadre +2 <head>
+cadre +3 <meta charset="utf-8">
+cadre +4 <meta content="width=device-width, initial-scale=1" name="viewport">
+cadre +5 <meta content="noindex, nofollow" name="robots">
+cadre +6 <meta content="light dark" name="color-scheme">
+cadre +7 <meta content="#14171B" name="theme-color">
+cadre +8 <title>Connexion · Radio Playout</title>
+cadre +9 <link href="/admin/assets/admin.css?v=<version>" rel="stylesheet"></head>
+cadre +10 <body class="bare">
+cadre +11 </main>
+cadre +12 </body>
+cadre +13 </html>
+vue 0 :
+<main class="bare-card">
+<div class="brand"><span class="brand-mark">[icone 22 0b1a1ea2]</span><span>Radio Playout</span></div>
+<div>
+<h1>Connexion</h1>
+<p class="secondary">Administration du serveur, avec les identifiants du poste.</p>
+</div>
+<form autocomplete="on" class="form" method="post"><input name="rd" type="hidden">
+<div class="field"><label for="username">Identifiant</label> <input autocapitalize="none" autocomplete="username" autofocus="" id="username" maxlength="64" name="Username" required="" spellcheck="false" type="text"></div>
+<div class="field"><label for="password">Mot de passe</label> <input autocomplete="current-password" id="password" maxlength="256" name="Password" required="" type="password"></div>
+<button class="btn btn-primary" type="submit">[icone 16 9cd106dc] Se connecter</button><input name="__af" type="hidden" value="<jeton>"></form>
+<div class="bare-foot"><span>Session fermée après 2 h d'inactivité</span>
+<form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/login">
+<div aria-label="Thème de l'affichage" class="theme" role="group"><button aria-label="Suivre le système" aria-pressed="true" name="mode" title="Suivre le système" type="submit" value="system">[icone 15 5a215dc5]</button> <button aria-label="Toujours clair" aria-pressed="false" name="mode" title="Toujours clair" type="submit" value="light">[icone 15 b486a0e7]</button> <button aria-label="Toujours sombre" aria-pressed="false" name="mode" title="Toujours sombre" type="submit" value="dark">[icone 15 20de3462]</button></div>
+<input name="__af" type="hidden" value="<jeton>"></form>
+</div>
+
+== admin POST /admin/login
+302
+-> /admin/login/enrolement
+cookie radio_2fa=<…>; httponly; max-age=1200; path=/admin/login; samesite=strict
+en-têtes 1 :
+cache-control: no-store
+content-security-policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+referrer-policy: no-referrer
+x-content-type-options: nosniff
+x-frame-options: DENY
+
+== admin GET /admin/login/enrolement
+200
+en-têtes 2 :
+cache-control: no-store
+content-security-policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+content-type: text/html; charset=utf-8
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+referrer-policy: no-referrer
+x-content-type-options: nosniff
+x-frame-options: DENY
+cadre -8 <title>Connexion · Radio Playout</title>
+cadre +8 <title>Protégez votre compte · Radio Playout</title>
+vue 0 :
+<main class="bare-card bare-wide">
+<div class="brand"><span class="brand-mark">[icone 22 0b1a1ea2]</span><span>Radio Playout</span></div>
+<div>
+<h1>Protégez votre compte</h1>
+</div>
+<div class="flash flash-error" role="alert">[icone 18 f4c91d59]
+<div>Le serveur ne peut pas relier de téléphone pour l'instant. Prévenez l'administrateur.</div>
+</div>
+<div class="bare-foot"><a href="/admin/login">Revenir au mot de passe</a></div>
+
+== admin POST /admin/login/enrolement
+302
+-> /admin/login?expire=true
+cookie radio_2fa=; expires=1970; httponly; path=/admin/login; samesite=strict
+en-têtes 1
+
+== `Audit` ORDER BY `Id`
+admin | totp.enroll | <null> | refusé : clé de chiffrement indisponible | <null> | 0

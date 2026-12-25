@@ -1,0 +1,169 @@
+{% extends "admin/layout.html" %}
+{% block content %}
+<div class="grid grid-2">
+    <section class="card">
+        <div class="card-head">
+            <h2>Profil</h2>
+            {{ ui::on_off(a.is_enabled, "ACTIF", "DÉSACTIVÉ") }}
+            {% if is_self %} {{ ui::pill("VOTRE COMPTE", "cue") }} {% endif %}
+        </div>
+        <form method="post" action="{{ p.url("Save", []) }}">
+            <div class="card-body form">
+                <div class="form-grid">
+                    <div class="field">
+                        <span class="label">Identifiant</span>
+                        <span class="mono">{{ a.username }}</span>
+                        <span class="hint">Dernière connexion : {{ ui::local_minutes(a.last_login_utc) }}</span>
+                    </div>
+                    <div class="field">
+                        <label for="dn">Nom affiché</label>
+                        <input id="dn" name="DisplayNameInput" type="text" value="{{ a.display_name }}" maxlength="128"{{ ui::flag("disabled", !can_edit_profile) }}>
+                    </div>
+                    <div class="field">
+                        <span class="label">État</span>
+                        <label class="check"><input type="checkbox" name="EnabledInput" value="true"{{ ui::flag("checked", a.is_enabled) }}{{ ui::flag("disabled", !can_edit_profile || is_self) }}> <span>Compte actif (peut se connecter)</span></label>
+                        {% if is_self %} <span class="hint">Vous ne pouvez pas désactiver votre propre compte.</span> {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% if can_edit_profile %}
+                <div class="card-foot"><button type="submit" class="btn btn-primary">Enregistrer</button></div>
+            {% endif %}
+        {{ p.token }}</form>
+    </section>
+
+    {% include "admin/access_summary.html" %}
+</div>
+
+<section class="card">
+    <div class="card-head"><h2>Droits</h2>{% if is_super_admin %} {{ ui::pill("SUPER ADMINISTRATEUR", "cue") }} {% endif %}</div>
+    {% if let Some(locked) = &rights_locked %}
+        <div class="card-body"><p class="hint">{{ locked }}</p></div>
+    {% else %}
+        <div class="card-body form perm-tools">
+            <form method="post" class="perm-copy" action="{{ p.url("Copy", []) }}">
+                <div class="field">
+                    <label for="copyfrom">Copier les droits d'un autre compte</label>
+                    <select id="copyfrom" name="CopyFrom">
+                        <option value="">Choisir un compte…</option>
+                        {% for other in &copy_sources %}
+                            <option value="{{ other.username }}">{{ other.username }} — {{ other.display_name }}</option>
+                        {% endfor %}
+                    </select>
+                    <span class="hint">Remplace toutes les règles de ce compte. Le drapeau de super administrateur ne se copie pas.</span>
+                </div>
+                <button type="submit" class="btn">Copier</button>
+            {{ p.token }}</form>
+        </div>
+        <form method="post" action="{{ p.url("Rights", []) }}">
+            <div class="card-body form">
+                {% if p.rights.is_super_admin %}
+                    <label class="check"><input type="checkbox" name="SuperInput" value="true"{{ ui::flag("checked", is_super_admin) }}{{ ui::flag("disabled", is_self) }}> <span><strong>Super administrateur</strong> : tous les droits, partout, sans que rien ne puisse les limiter ; seul un super administrateur accorde ce drapeau.</span></label>
+                    {% if is_self && is_super_admin %} <input type="hidden" name="SuperInput" value="true"> {% endif %}
+                {% endif %}
+                <p class="hint">Refusé par défaut. Un refus l'emporte toujours, y compris sur une autorisation donnée pour toutes les stations. Hériter : rien de particulier ici ; sur une station, c'est ce qui vaut pour toutes les stations.</p>
+                {% for block in &blocks %}
+                    <details class="perm-block"{{ ui::flag("open", block.station.is_none() || block.has_rules) }}>
+                        <summary>
+                            <span class="perm-block-title">{% if let Some(station) = &block.station %}{{ station }}{% else %}Toutes les stations{% endif %}</span>
+                            {% if let Some(name) = &block.station_name %} <span class="muted">{{ name }}</span> {% endif %}
+                            {% if block.station.is_some() %} <span class="hint">{% if block.has_rules %}exceptions posées{% else %}aucune exception{% endif %}</span> {% endif %}
+                        </summary>
+                        <div class="perm-cats">
+                            {% for cat in &block.categories %}
+                                <fieldset class="perm-cat">
+                                    <legend>{{ cat.category.label }}</legend>
+                                    <p class="hint perm-cat-help">{{ cat.category.help }}</p>
+                                    <div class="perm-quick" role="radiogroup" aria-label="{{ cat.category.label }}">
+                                        {% if block.station.is_some() %}
+                                            <label class="check"><input type="radio" name="{{ cat.field_name }}" value="{{ form::INHERIT }}"{{ ui::flag("checked", cat.quick == form::INHERIT) }}> <span>Hériter</span></label>
+                                        {% endif %}
+                                        <label class="check"><input type="radio" name="{{ cat.field_name }}" value="{{ form::QUICK_NONE }}"{{ ui::flag("checked", cat.quick == form::QUICK_NONE) }}> <span>Aucun</span></label>
+                                        <label class="check"><input type="radio" name="{{ cat.field_name }}" value="{{ form::QUICK_ALL }}"{{ ui::flag("checked", cat.quick == form::QUICK_ALL) }}{{ ui::flag("disabled", !cat.can_choose_all) }}> <span>Tout</span></label>
+                                        <label class="check"><input type="radio" name="{{ cat.field_name }}" value="{{ form::QUICK_CUSTOM }}"{{ ui::flag("checked", cat.quick == form::QUICK_CUSTOM) }}> <span>Personnalisé</span></label>
+                                    </div>
+                                    <ul class="perm-rows">
+                                        {% for row in &cat.rows %}
+                                            <li>
+                                                <div class="perm-name">
+                                                    <span>{{ row.permission.label }} {% if row.permission.sensitive %} {{ ui::pill("SENSIBLE", "warning") }} {% endif %}</span>
+                                                    <span class="hint">{{ row.permission.help }}</span>
+                                                </div>
+                                                <div class="perm-choice" role="radiogroup" aria-label="{{ row.permission.label }}">
+                                                    <label class="check"><input type="radio" name="{{ row.field_name }}" value="{{ form::ALLOW }}"{{ ui::flag("checked", row.state == form::ALLOW) }}{{ ui::flag("disabled", !row.can_allow) }}> <span>Autoriser</span></label>
+                                                    <label class="check"><input type="radio" name="{{ row.field_name }}" value="{{ form::DENY }}"{{ ui::flag("checked", row.state == form::DENY) }}> <span>Refuser</span></label>
+                                                    <label class="check"><input type="radio" name="{{ row.field_name }}" value="{{ form::INHERIT }}"{{ ui::flag("checked", row.state == form::INHERIT) }}> <span>Hériter</span></label>
+                                                </div>
+                                            </li>
+                                        {% endfor %}
+                                    </ul>
+                                </fieldset>
+                            {% endfor %}
+                        </div>
+                    </details>
+                {% endfor %}
+            </div>
+            <div class="card-foot"><button type="submit" class="btn btn-primary">Enregistrer les droits</button></div>
+        {{ p.token }}</form>
+    {% endif %}
+</section>
+
+<div class="grid grid-2">
+    {% if p.can(perm::COMPTES_SECURITE) %}
+        <section class="card">
+            <div class="card-head"><h2>Réinitialiser le mot de passe</h2></div>
+            <form method="post" autocomplete="off" action="{{ p.url("Password", []) }}">
+                <div class="card-body form">
+                    <div class="form-grid">
+                        <div class="field">
+                            <label for="rp">Nouveau mot de passe</label>
+                            <input id="rp" name="ResetPassword" type="password" minlength="8" maxlength="256" autocomplete="new-password" required>
+                        </div>
+                        <div class="field">
+                            <label for="rc">Encore</label>
+                            <input id="rc" name="ResetConfirm" type="password" minlength="8" maxlength="256" autocomplete="new-password" required>
+                        </div>
+                    </div>
+                    <p class="hint">Le mot de passe actuel n'est jamais affiché. Les sessions web ouvertes de ce compte sont fermées ; ses postes gardent leur jeton jusqu'à sa fin (12 h au plus).</p>
+                </div>
+                <div class="card-foot"><button type="submit" class="btn btn-warning">Réinitialiser</button></div>
+            {{ p.token }}</form>
+        </section>
+
+        {% if totp_required %}
+        <section class="card">
+            <div class="card-head"><h2>Code par téléphone</h2>{{ ui::totp_state(totp.as_ref()) }}</div>
+            <form method="post" action="{{ p.url("TotpReset", []) }}">
+                <div class="card-body form">
+                    {% if let Some(state) = totp && state.confirmed %}
+                        <p class="hint">Relié le {{ ui::local_minutes(state.confirmed_at_utc) }}. Codes de secours restants : {{ state.recovery_codes_left }}.</p>
+                    {% else %}
+                        <p class="hint">Pas d'appli reliée : ce compte en reliera une à sa prochaine connexion par mot de passe.</p>
+                    {% endif %}
+                    <label class="check"><input type="checkbox" name="ConfirmTotpReset" value="true"> <span>Je confirme : téléphone perdu ou changé, il faudra le relier de nouveau</span></label>
+                    <p class="hint">Efface le lien avec le téléphone et les codes de secours. Vérifiez d'abord que la demande vient bien de cette personne. Ses postes déjà ouverts continuent.</p>
+                </div>
+                <div class="card-foot"><button type="submit" class="btn btn-warning">Réinitialiser le téléphone</button></div>
+            {{ p.token }}</form>
+        </section>
+        {% endif %}
+    {% endif %}
+
+    {% if p.can(perm::COMPTES_SUPPRIMER) %}
+        <section class="card card-danger">
+            <div class="card-head"><h2>Supprimer le compte</h2></div>
+            <div class="card-body">
+                {% if is_self %}
+                    <p class="muted">Vous ne pouvez pas supprimer votre propre compte.</p>
+                {% else %}
+                    <form method="post" class="form" action="{{ p.url("Delete", []) }}">
+                        <label class="check"><input type="checkbox" name="ConfirmDelete" value="true"> <span>Je confirme la suppression définitive de « {{ a.username }} »</span></label>
+                        <p class="hint">Pour suspendre un accès sans perdre le compte, décochez plutôt « Compte actif ».</p>
+                        <div class="form-actions"><button type="submit" class="btn btn-danger">{{ ui::icon("trash", 16) }} Supprimer</button></div>
+                    {{ p.token }}</form>
+                {% endif %}
+            </div>
+        </section>
+    {% endif %}
+</div>
+{% endblock %}

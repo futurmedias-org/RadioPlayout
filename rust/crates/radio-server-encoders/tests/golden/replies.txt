@@ -1,0 +1,54 @@
+icecast <> = IOException: le serveur a fermé la connexion sans répondre
+titre <> = MetadataRejected 0 missing=False <> métadonnées refusées (HTTP 0)
+icecast <HTTP/1.0 200 OK\r\n\r\n> = ok
+titre <HTTP/1.0 200 OK\r\n\r\n> = ok
+icecast <HTTP/1.1 200\r\n\r\n> = ok
+titre <HTTP/1.1 200\r\n\r\n> = ok
+icecast <HTTP/1.0 401 Unauthorized\r\nWWW-Authenticate: Basic\r\n\r\n> = IOException: authentification refusée (401) : utilisateur ou mot de passe source
+titre <HTTP/1.0 401 Unauthorized\r\nWWW-Authenticate: Basic\r\n\r\n> = MetadataRejected 401 missing=False <> métadonnées refusées (HTTP 401)
+icecast <HTTP/1.0 403 Forbidden\r\nContent-Type: text/plain\r\n\r\nMountpoint in use> = IOException: refus du serveur (403) : montage occupé, source non autorisée ou format refusé
+titre <HTTP/1.0 403 Forbidden\r\nContent-Type: text/plain\r\n\r\nMountpoint in use> = MetadataRejected 403 missing=False <Mountpoint in use> métadonnées refusées (HTTP 403)
+icecast <HTTP/1.0 403 Mountpoint in use\r\n\r\n> = IOException: refus du serveur (403) : montage occupé, source non autorisée ou format refusé
+titre <HTTP/1.0 403 Mountpoint in use\r\n\r\n> = MetadataRejected 403 missing=False <> métadonnées refusées (HTTP 403)
+icecast <HTTP/1.0 403 Forbidden\r\n\r\nContent-type not supported> = IOException: refus du serveur (403) : montage occupé, source non autorisée ou format refusé
+titre <HTTP/1.0 403 Forbidden\r\n\r\nContent-type not supported> = MetadataRejected 403 missing=False <Content-type not supported> métadonnées refusées (HTTP 403)
+icecast <HTTP/1.0 403 Forbidden\r\n\r\n> = IOException: refus du serveur (403) : montage occupé, source non autorisée ou format refusé
+titre <HTTP/1.0 403 Forbidden\r\n\r\n> = MetadataRejected 403 missing=False <> métadonnées refusées (HTTP 403)
+icecast <HTTP/1.0 404 Not Found\r\n\r\nperdu> = IOException: réponse du serveur : HTTP/1.0 404 Not Found
+titre <HTTP/1.0 404 Not Found\r\n\r\nperdu> = MetadataRejected 404 missing=False <perdu> métadonnées refusées (HTTP 404)
+icecast <HTTP/1.0 500 Erreur é\r\n\r\n  corps é  > = IOException: réponse du serveur : HTTP/1.0 500 Erreur Ã©
+titre <HTTP/1.0 500 Erreur é\r\n\r\n  corps é  > = MetadataRejected 500 missing=False <  corps é  > métadonnées refusées (HTTP 500)
+icecast <HTTP/1.1 100 Continue\r\n\r\n> = IOException: réponse du serveur : HTTP/1.1 100 Continue
+titre <HTTP/1.1 100 Continue\r\n\r\n> = MetadataRejected 100 missing=False <> métadonnées refusées (HTTP 100)
+icecast <ICY 401 Service Unavailable\r\n\r\n> = IOException: authentification refusée (401) : utilisateur ou mot de passe source
+titre <ICY 401 Service Unavailable\r\n\r\n> = MetadataRejected 401 missing=False <> métadonnées refusées (HTTP 401)
+icecast <invalid password\r\n> = IOException: réponse du serveur : invalid password
+titre <invalid password\r\n> = MetadataRejected 0 missing=False <> métadonnées refusées (HTTP 0)
+icecast <HTTP/1.0 200 OK\n\n> = ok
+titre <HTTP/1.0 200 OK\n\n> = ok
+icecast <\r\n\r\n> = IOException: le serveur a fermé la connexion sans répondre
+titre <\r\n\r\n> = MetadataRejected 0 missing=False <> métadonnées refusées (HTTP 0)
+icecast <HTTP/1.0 503 x\r\nServer: SHOUTcast/2\r\n\r\n> = IOException: réponse du serveur : HTTP/1.0 503 x
+titre <HTTP/1.0 503 x\r\nServer: SHOUTcast/2\r\n\r\n> = MetadataRejected 503 missing=False <> métadonnées refusées (HTTP 503)
+icecast <garbage> = IOException: réponse du serveur : garbage
+titre <garbage> = MetadataRejected 0 missing=False <> métadonnées refusées (HTTP 0)
+icecast < 200 > = IOException: réponse du serveur : 200
+titre < 200 > = ok
+icecast <HTTP/1.0  200 OK\r\n\r\n> = ok
+titre <HTTP/1.0  200 OK\r\n\r\n> = MetadataRejected 0 missing=False <> métadonnées refusées (HTTP 0)
+titre corps <Source does not exist> = MetadataRejected 400 missing=True <Source does not exist> métadonnées refusées (HTTP 400)
+titre corps <metadata on non-existent source> = MetadataRejected 400 missing=True <metadata on non-existent source> métadonnées refusées (HTTP 400)
+titre corps <No Such mount> = MetadataRejected 400 missing=True <No Such mount> métadonnées refusées (HTTP 400)
+titre corps <Unknown Mount /x> = MetadataRejected 400 missing=True <Unknown Mount /x> métadonnées refusées (HTTP 400)
+titre corps <autre chose> = MetadataRejected 400 missing=False <autre chose> métadonnées refusées (HTTP 400)
+shoutcast <> = IOException: le serveur a fermé la connexion (mot de passe refusé ?)
+shoutcast <OK2\r\nicy-caps:11\r\n\r\n> = ok
+shoutcast <ok\n> = ok
+shoutcast <invalid password\r\n> = IOException: mot de passe refusé
+shoutcast <Invalid Password (stream 3)\r\n> = IOException: mot de passe refusé
+shoutcast <ERROR stream already in use\r\n> = IOException: réponse du serveur : ERROR stream already in use
+shoutcast <Stream In Use\r\n> = IOException: réponse du serveur : Stream In Use
+shoutcast <HTTP/1.0 200 OK\r\n\r\n> = IOException: réponse du serveur : HTTP/1.0 200 OK
+shoutcast <é\r\n> = IOException: réponse du serveur : Ã©
+shoutcast <OK sans fin> = ok
+shoutcast <\r\n> = IOException: le serveur a fermé la connexion (mot de passe refusé ?)

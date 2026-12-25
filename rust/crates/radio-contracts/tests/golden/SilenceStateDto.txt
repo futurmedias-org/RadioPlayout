@@ -1,0 +1,9 @@
+vide	web	{"isSilent":false,"silentSinceUtc":null,"levelDbfs":0,"thresholdDbfs":0,"triggerSeconds":0,"episodes":0}
+plein	web	{"isSilent":true,"silentSinceUtc":"2026-04-05T00:23:24.4056919Z","levelDbfs":0.1,"thresholdDbfs":3.5,"triggerSeconds":-452,"episodes":2399347}
+plein	http	{"isSilent":true,"silentSinceUtc":"2026-04-05T00:23:24.4056919Z","levelDbfs":0.1,"thresholdDbfs":3.5,"triggerSeconds":-452,"episodes":2399347}
+plein	noms	{"isSilent":true,"silentSinceUtc":"2026-04-05T00:23:24.4056919Z","levelDbfs":0.1,"thresholdDbfs":3.5,"triggerSeconds":-452,"episodes":2399347}
+plein	defaut	{"IsSilent":true,"SilentSinceUtc":"2026-04-05T00:23:24.4056919Z","LevelDbfs":0.1,"ThresholdDbfs":3.5,"TriggerSeconds":-452,"Episodes":2399347}
+nuls	web	{"isSilent":false,"silentSinceUtc":null,"levelDbfs":1234.5678901234,"thresholdDbfs":-0.05,"triggerSeconds":2480339,"episodes":46596}
+mixte1	web	{"isSilent":false,"silentSinceUtc":"2026-06-11T15:15:33.798Z","levelDbfs":3.5,"thresholdDbfs":3.5,"triggerSeconds":-4368,"episodes":3981363}
+mixte2	web	{"isSilent":true,"silentSinceUtc":"2026-03-24T03:15:31.3807182Z","levelDbfs":123456.789,"thresholdDbfs":3.5,"triggerSeconds":-2173,"episodes":-1551}
+mixte3	web	{"isSilent":false,"silentSinceUtc":"2026-01-03T15:15:29","levelDbfs":-200,"thresholdDbfs":0.1,"triggerSeconds":1893845,"episodes":3436625}

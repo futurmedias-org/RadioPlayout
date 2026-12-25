@@ -1,0 +1,9 @@
+vide	web	{"position":0,"expectedVersion":null,"timing":0}
+plein	web	{"position":540741,"expectedVersion":74916,"timing":2}
+plein	http	{"position":540741,"expectedVersion":74916,"timing":2}
+plein	noms	{"position":540741,"expectedVersion":74916,"timing":"MakeSoft"}
+plein	defaut	{"Position":540741,"ExpectedVersion":74916,"Timing":2}
+nuls	web	{"position":540741,"expectedVersion":null,"timing":0}
+mixte1	web	{"position":1156193,"expectedVersion":1920755,"timing":2}
+mixte2	web	{"position":2548861,"expectedVersion":-2207,"timing":2}
+mixte3	web	{"position":-4313,"expectedVersion":2860874,"timing":0}

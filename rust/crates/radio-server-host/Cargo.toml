@@ -1,0 +1,38 @@
+[package]
+name = "radio-server-host"
+description = "Programme radio-server : ligne de commande et serveur d'antenne"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "radio-server"
+path = "src/main.rs"
+
+[dependencies]
+chrono.workspace = true
+hostname = "0.4"
+radio-audio.workspace = true
+radio-automation.workspace = true
+radio-contracts.workspace = true
+radio-server-api.workspace = true
+radio-server-core.workspace = true
+radio-server-data.workspace = true
+radio-server-encoders.workspace = true
+regex = "1"
+serde_json.workspace = true
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "signal", "time"] }
+tokio-util = { version = "0.7", features = ["rt"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", default-features = false, features = ["registry", "std"] }
+
+[target.'cfg(unix)'.dependencies]
+rustix = { version = "1", features = ["termios"] }
+
+[dev-dependencies]
+sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "sqlite"] }

@@ -1,0 +1,84 @@
+{% extends "admin/layout.html" %}
+{% block content %}
+<p class="lede">Chaque action sensible des postes, de l'API et de cette administration laisse une ligne : qui, quoi, sur quelle station, depuis quelle adresse, réussie ou refusée. Les mots de passe et la licence Stereo Tool n'y figurent jamais.</p>
+
+<section class="card">
+    <div class="card-head"><h2>Filtres</h2></div>
+    <form method="get">
+        <div class="card-body">
+            <div class="form-grid">
+                <div class="field"><label for="du">Du</label><input id="du" name="du" type="date" value="{{ from }}"></div>
+                <div class="field"><label for="au">Au (inclus)</label><input id="au" name="au" type="date" value="{{ to }}"></div>
+                <div class="field"><label for="compte">Compte</label><input id="compte" name="compte" type="text" value="{{ account }}" maxlength="64" spellcheck="false" placeholder="tous"></div>
+                <div class="field">
+                    <label for="action">Action</label>
+                    <select id="action" name="action">
+                        <option value="">toutes</option>
+                        {% for group in &groups %}
+                            <option value="{{ group }}"{{ ui::flag("selected", action_filter == *group) }}>{{ group }}* (toutes)</option>
+                        {% endfor %}
+                        {% for a in &actions %}
+                            <option value="{{ a }}"{{ ui::flag("selected", action_filter == *a) }}>{{ a }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="station">Station</label>
+                    <select id="station" name="station">
+                        <option value="">toutes</option>
+                        {% for s in &stations %}
+                            <option value="{{ s.id }}"{{ ui::flag("selected", station_id == Some(*s.id)) }}>{{ s.code }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="issue">Issue</label>
+                    <select id="issue" name="issue">
+                        <option value=""{{ ui::flag("selected", outcome.is_empty()) }}>toutes</option>
+                        <option value="ok"{{ ui::flag("selected", outcome == "ok") }}>réussies</option>
+                        <option value="refus"{{ ui::flag("selected", outcome == "refus") }}>refusées</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="nombre">Lignes</label>
+                    <select id="nombre" name="nombre">
+                        {% for n in TAKE_CHOICES %}
+                            <option value="{{ n }}"{{ ui::flag("selected", n == take) }}>{{ n }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+        </div>
+        <div class="card-foot">
+            <button type="submit" class="btn btn-primary">Filtrer</button>
+            <a class="btn btn-ghost" href="/admin/journal">Réinitialiser</a>
+        </div>
+    </form>
+</section>
+
+<section class="card">
+    <div class="card-head"><h2>Actions</h2><span class="card-note">{{ entries.len() }} ligne(s){% if self.limited() %} (limite atteinte : resserrez les filtres){% else %}{% endif %}</span></div>
+    {% if entries.is_empty() %}
+        <div class="empty"><p class="empty-title">Aucune action sur cette période avec ces filtres.</p><p>Élargissez la période, ou réinitialisez les filtres.</p></div>
+    {% else %}
+        <div class="table-wrap">
+            <table class="table table-stack">
+                <thead><tr><th>Date</th><th>Compte</th><th>Action</th><th>Station</th><th>Détail</th><th>Adresse</th><th>Issue</th></tr></thead>
+                <tbody>
+                {% for e in &entries %}
+                    <tr>
+                        <td class="mono nowrap" data-label="Date">{{ ui::local(e.at_utc) }}</td>
+                        <td class="mono" data-label="Compte">{{ e.user }}</td>
+                        <td class="mono" data-label="Action">{{ e.action }}</td>
+                        <td class="mono" data-label="Station">{{ self.station_label(e.station_id) }}</td>
+                        <td class="small" data-label="Détail">{{ e.details.as_deref().unwrap_or_default() }}</td>
+                        <td class="mono muted small" data-label="Adresse">{{ e.remote_address.as_deref().unwrap_or_default() }}</td>
+                        <td data-label="Issue"><span>{% if e.success %}{{ ui::pill("RÉUSSIE", "ok") }}{% else %}{{ ui::pill("REFUSÉE", "error") }}{% endif %}</span></td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

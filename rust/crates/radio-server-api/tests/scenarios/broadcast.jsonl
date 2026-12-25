@@ -1,0 +1,66 @@
+# Diffusion : encodeurs, titre diffuse, sorties, traitement, journal d'audit, recherche des etats, mises a jour.
+{"air":"DEMO","encoders":true,"hide":["uptimeSeconds","since","sinceUtc","elapsedMs","latencyMs"]}
+{"station":{"code":"DEMO","name":"Démo"}}
+{"station":{"code":"NORD","name":"Nord"}}
+{"user":{"username":"admin","displayName":"Admin","password":"motdepasse1","role":3,"isEnabled":true}}
+{"user":{"username":"vue","displayName":"Vue","password":"motdepasse3","role":0,"isEnabled":true,"allowedStations":["DEMO"]}}
+{"POST":"/api/auth/login","body":{"username":"admin","password":"motdepasse1","clientName":"poste"},"keep":{"admin":"token"}}
+{"POST":"/api/auth/login","body":{"username":"vue","password":"motdepasse3","clientName":"poste"},"keep":{"vue":"token"}}
+# --- encodeurs
+{"GET":"/api/stations/DEMO/encoders","as":"{admin}"}
+{"GET":"/api/stations/DEMO/encoders","as":"{vue}"}
+{"PUT":"/api/stations/DEMO/encoders","as":"{admin}","body":{"id":0,"name":"principal","stationId":0,"isEnabled":false,"serverKind":0,"host":"127.0.0.1","port":9,"mount":"/demo","user":"source","password":"secret-icecast","codec":0,"bitrateKbps":128,"sampleRate":44100,"channels":2,"streamName":"Démo","description":null,"genre":null,"url":null,"isPublic":false,"metadataMode":1,"metadataDelaySeconds":0,"processorCommand":null,"extraFfmpegArgs":null}}
+{"PUT":"/api/stations/DEMO/encoders","as":"{admin}","body":{"id":0,"name":"","stationId":0,"isEnabled":false,"serverKind":0,"host":"127.0.0.1","port":9,"mount":"/demo","user":"source","password":"secret-icecast","codec":0,"bitrateKbps":128,"sampleRate":44100,"channels":2,"streamName":"Démo","description":null,"genre":null,"url":null,"isPublic":false,"metadataMode":1,"metadataDelaySeconds":0,"processorCommand":null,"extraFfmpegArgs":null}}
+{"PUT":"/api/stations/DEMO/encoders","as":"{admin}","body":{"id":0,"name":"autre","stationId":0,"isEnabled":false,"serverKind":0,"host":"127.0.0.1","port":9,"mount":"/demo","user":"source","password":"x","codec":0,"bitrateKbps":7,"sampleRate":44100,"channels":2,"streamName":"Démo","description":null,"genre":null,"url":null,"isPublic":false,"metadataMode":1,"metadataDelaySeconds":0,"processorCommand":null,"extraFfmpegArgs":null}}
+{"PUT":"/api/stations/DEMO/encoders","as":"{admin}","body":{"id":99,"name":"perdu","stationId":0,"isEnabled":false,"serverKind":0,"host":"127.0.0.1","port":9,"mount":"/demo","user":"source","password":"secret-icecast","codec":0,"bitrateKbps":128,"sampleRate":44100,"channels":2,"streamName":"Démo","description":null,"genre":null,"url":null,"isPublic":false,"metadataMode":1,"metadataDelaySeconds":0,"processorCommand":null,"extraFfmpegArgs":null}}
+{"PUT":"/api/stations/DEMO/encoders","as":"{vue}","body":{"id":0,"name":"x","stationId":0,"isEnabled":false,"serverKind":0,"host":"127.0.0.1","port":9,"mount":"/demo","user":"source","password":"y","codec":0,"bitrateKbps":128,"sampleRate":44100,"channels":2,"streamName":"Démo","description":null,"genre":null,"url":null,"isPublic":false,"metadataMode":1,"metadataDelaySeconds":0,"processorCommand":null,"extraFfmpegArgs":null}}
+{"PUT":"/api/stations/DEMO/encoders","as":"{admin}","body":{"id":1,"name":"principal","stationId":0,"isEnabled":false,"serverKind":0,"host":"127.0.0.1","port":9,"mount":"/demo","user":"source","password":"","codec":0,"bitrateKbps":192,"sampleRate":44100,"channels":2,"streamName":"Démo","description":null,"genre":null,"url":null,"isPublic":false,"metadataMode":1,"metadataDelaySeconds":0,"processorCommand":null,"extraFfmpegArgs":null}}
+{"PUT":"/api/stations/DEMO/encoders","as":"{admin}","body":{"id":0,"name":"secours","stationId":0,"isEnabled":false,"serverKind":0,"host":"127.0.0.1","port":9,"mount":"/demo","user":"source","password":"secret-icecast","codec":0,"bitrateKbps":128,"sampleRate":44100,"channels":2,"streamName":"Démo","description":null,"genre":null,"url":null,"isPublic":false,"metadataMode":1,"metadataDelaySeconds":0,"processorCommand":null,"extraFfmpegArgs":null}}
+{"GET":"/api/stations/DEMO/encoders","as":"{admin}"}
+{"GET":"/api/stations/DEMO/encoders/status","as":"{admin}"}
+{"GET":"/api/stations/NORD/encoders/status","as":"{admin}"}
+{"GET":"/api/stations/DEMO/outputs","as":"{admin}"}
+{"GET":"/api/stations/DEMO/outputs","as":"{vue}"}
+{"PUT":"/api/stations/DEMO/outputs","as":"{admin}","body":{}}
+{"PUT": "/api/stations/DEMO/outputs", "as": "{admin}", "body": {"id": 0, "name": "web", "isEnabled": false, "serverKind": 0, "host": "127.0.0.1", "port": 9, "mount": "/sortie", "user": "source", "password": "secret-sortie", "codec": 0, "bitrateKbps": 128, "sampleRate": 44100, "channels": 2, "streamName": "Démo", "isPublic": false, "signalSource": 0, "metadataMode": 1, "metadataDelaySeconds": 0}}
+{"PUT": "/api/stations/DEMO/outputs", "as": "{admin}", "body": {"id": 0, "name": "", "isEnabled": false, "serverKind": 0, "host": "127.0.0.1", "port": 9, "mount": "/sortie", "user": "source", "password": "secret-sortie", "codec": 0, "bitrateKbps": 128, "sampleRate": 44100, "channels": 2, "streamName": "Démo", "isPublic": false, "signalSource": 0, "metadataMode": 1, "metadataDelaySeconds": 0}}
+{"PUT": "/api/stations/DEMO/outputs", "as": "{admin}", "body": {"id": 0, "name": "web", "isEnabled": false, "serverKind": 0, "host": "127.0.0.1", "port": 9, "mount": "/sortie", "user": "source", "password": "secret-sortie", "codec": 0, "bitrateKbps": 128, "sampleRate": 44100, "channels": 2, "streamName": "Démo", "isPublic": false, "signalSource": 0, "metadataMode": 1, "metadataDelaySeconds": 0}}
+{"PUT": "/api/stations/DEMO/outputs", "as": "{admin}", "body": {"id": 0, "name": "mauvais", "isEnabled": false, "serverKind": 0, "host": "127.0.0.1", "port": 9, "mount": "/sortie", "user": "source", "password": "secret-sortie", "codec": 0, "bitrateKbps": 7, "sampleRate": 44100, "channels": 2, "streamName": "Démo", "isPublic": false, "signalSource": 0, "metadataMode": 1, "metadataDelaySeconds": 0}}
+{"PUT": "/api/stations/DEMO/outputs", "as": "{admin}", "body": {"id": 99, "name": "perdu", "isEnabled": false, "serverKind": 0, "host": "127.0.0.1", "port": 9, "mount": "/sortie", "user": "source", "password": "secret-sortie", "codec": 0, "bitrateKbps": 128, "sampleRate": 44100, "channels": 2, "streamName": "Démo", "isPublic": false, "signalSource": 0, "metadataMode": 1, "metadataDelaySeconds": 0}}
+{"PUT": "/api/stations/DEMO/outputs", "as": "{vue}", "body": {"id": 0, "name": "x", "isEnabled": false, "serverKind": 0, "host": "127.0.0.1", "port": 9, "mount": "/sortie", "user": "source", "password": "secret-sortie", "codec": 0, "bitrateKbps": 128, "sampleRate": 44100, "channels": 2, "streamName": "Démo", "isPublic": false, "signalSource": 0, "metadataMode": 1, "metadataDelaySeconds": 0}}
+{"PUT": "/api/stations/DEMO/outputs", "as": "{admin}", "body": {"id": 2, "name": "secours", "isEnabled": false, "serverKind": 0, "host": "127.0.0.1", "port": 9, "mount": "/sortie", "user": "source", "password": null, "codec": 0, "bitrateKbps": 192, "sampleRate": 44100, "channels": 2, "streamName": "Démo", "isPublic": false, "signalSource": 0, "metadataMode": 1, "metadataDelaySeconds": 0}}
+{"PUT": "/api/stations/DEMO/outputs", "as": "{admin}", "body": {"id": 2, "name": "secours", "isEnabled": false, "serverKind": 0, "host": "", "port": 9, "mount": "/sortie", "user": "source", "password": "secret-sortie", "codec": 0, "bitrateKbps": 128, "sampleRate": 44100, "channels": 2, "streamName": "Démo", "isPublic": false, "signalSource": 0, "metadataMode": 1, "metadataDelaySeconds": 0}}
+{"POST": "/api/stations/DEMO/outputs/test", "as": "{admin}", "body": {"id": 0, "name": "essai", "isEnabled": false, "serverKind": 0, "host": "127.0.0.1", "port": 9, "mount": "/sortie", "user": "source", "password": "secret-sortie", "codec": 0, "bitrateKbps": 128, "sampleRate": 44100, "channels": 2, "streamName": "Démo", "isPublic": false, "signalSource": 0, "metadataMode": 1, "metadataDelaySeconds": 0}}
+{"POST": "/api/stations/DEMO/outputs/test", "as": "{admin}", "body": {"id": 0, "name": "essai", "isEnabled": false, "serverKind": 0, "host": "", "port": 9, "mount": "/sortie", "user": "source", "password": "secret-sortie", "codec": 0, "bitrateKbps": 128, "sampleRate": 44100, "channels": 2, "streamName": "Démo", "isPublic": false, "signalSource": 0, "metadataMode": 1, "metadataDelaySeconds": 0}}
+{"GET":"/api/stations/DEMO/outputs","as":"{admin}"}
+{"DELETE":"/api/stations/DEMO/outputs/99","as":"{admin}"}
+{"DELETE":"/api/stations/DEMO/outputs/2","as":"{admin}"}
+{"DELETE":"/api/stations/DEMO/outputs/deux","as":"{admin}"}
+{"DELETE":"/api/stations/DEMO/encoders/inconnu","as":"{admin}"}
+{"DELETE":"/api/stations/DEMO/encoders/principal","as":"{vue}"}
+{"DELETE":"/api/stations/DEMO/encoders/principal","as":"{admin}"}
+{"GET":"/api/stations/DEMO/nowplaying","as":"{admin}"}
+{"PUT":"/api/stations/DEMO/nowplaying","as":"{admin}","body":{}}
+{"PUT":"/api/stations/DEMO/nowplaying","as":"{vue}","body":{}}
+{"GET":"/api/stations/DEMO/nowplaying","as":"{admin}"}
+# --- traitement
+{"GET":"/api/stations/DEMO/stereotool","as":"{admin}"}
+{"GET":"/api/stations/DEMO/stereotool/sts","as":"{admin}"}
+{"GET":"/api/stations/DEMO/stereotool/sts/history","as":"{admin}"}
+{"POST":"/api/stations/DEMO/stereotool/bypass","as":"{admin}","body":{"bypass":true}}
+{"POST":"/api/stations/DEMO/stereotool/ui-ticket","as":"{admin}","hide":["url"]}
+{"POST":"/api/stations/DEMO/stereotool/sts/activate?file=x.sts","as":"{admin}"}
+{"PUT":"/api/stations/DEMO/stereotool/licence","as":"{vue}","body":{"licence":"x"}}
+{"DELETE":"/api/stations/DEMO/stereotool/licence","as":"{admin}"}
+{"GET":"/api/stations/RIEN/stereotool","as":"{admin}"}
+# --- audit et mises a jour
+{"GET":"/api/audit","as":"{admin}"}
+{"GET":"/api/audit?take=2","as":"{admin}"}
+{"GET":"/api/audit?user=vue&take=3","as":"{admin}"}
+{"GET":"/api/audit?take=beaucoup","as":"{admin}"}
+{"GET":"/api/audit","as":"{vue}"}
+{"GET":"/updates/"}
+{"GET":"/updates/releases.win.json"}
+{"GET":"/updates/../radio.db"}
+{"GET":"/api/version"}
+{"dump":"SELECT Id,`User`,Action,StationId,Details,Success FROM Audit ORDER BY Id"}

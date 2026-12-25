@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Écrit les fichiers de référence de crates/radio-client-core/tests/golden avec le vrai Radio.Client.Core :
+       dotnet run -c Release (depuis ce dossier) ; en arguments : dossier de sortie, puis les sections voulues.
+       « dotnet run -c Release coffre lire FICHIER » (ou ecrire) : relit ou écrit un coffre de session, pour le croiser avec le crate. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="8.0.3" />
+    <PackageReference Include="System.IO.Ports" Version="8.0.0" />
+    <Compile Include="../../../src/Shared/Radio.Audio/**/*.cs" Exclude="../../../src/Shared/Radio.Audio/obj/**;../../../src/Shared/Radio.Audio/bin/**" LinkBase="ref/audio" />
+    <Compile Include="../../../src/Shared/Radio.Contracts/**/*.cs" Exclude="../../../src/Shared/Radio.Contracts/obj/**;../../../src/Shared/Radio.Contracts/bin/**" LinkBase="ref/contracts" />
+    <Compile Include="../../../src/Shared/Radio.Automation/**/*.cs" Exclude="../../../src/Shared/Radio.Automation/obj/**;../../../src/Shared/Radio.Automation/bin/**" LinkBase="ref/automation" />
+    <Compile Include="../../../src/Client/Radio.Client.Core/**/*.cs" Exclude="../../../src/Client/Radio.Client.Core/obj/**;../../../src/Client/Radio.Client.Core/bin/**" LinkBase="ref/client" />
+  </ItemGroup>
+</Project>

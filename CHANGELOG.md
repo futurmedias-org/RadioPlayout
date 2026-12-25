@@ -5,6 +5,21 @@ portent le même numéro.
 
 ## [Non publié]
 
+### Ajouté
+
+- Le serveur et le poste réécrits en Rust, dans [`rust/`](rust/README.md), à côté de la version C#. Mêmes écrans, mêmes réglages, même base et mêmes échanges : un poste
+  C# parle au serveur Rust, et inversement. Pas encore publiés : à essayer depuis les sources, après une sauvegarde de la base.
+- Les installateurs Windows et macOS (puces Apple) du poste Rust, essayés par la CI ; ils mettent à jour un poste C# déjà installé.
+- Une image Docker du serveur Rust (`rust/Dockerfile`), à construire soi-même, qui s'utilise à la place de l'image actuelle.
+
+### Modifié (version Rust seulement)
+
+- Les changements décidés listés dans [`rust/README.md`](rust/README.md#changements-décidés).
+
+### Corrigé (version Rust seulement)
+
+- Les défauts de la version C# listés dans [`rust/README.md`](rust/README.md) ; la version C# ne les corrigera pas.
+
 ## [0.6.0] - 2026-12-24
 
 Première version libre. Le serveur et le poste, développés jusqu'ici dans deux dépôts privés, sont réunis dans celui-ci.

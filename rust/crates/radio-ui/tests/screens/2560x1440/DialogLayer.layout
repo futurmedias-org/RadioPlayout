@@ -1,0 +1,27 @@
+0 Window - 0 0 2560 1440
+1 Panel - 0 0 2560 1440
+2 Border PART_TransparencyFallback 0 0 2560 1440
+2 Border - 0 0 2560 1440
+2 Panel - 0 0 2560 1440
+2 VisualLayerManager - 0 0 2560 1440
+3 ChromeOverlayLayer - 0 0 2560 1440
+4 TitleBar - cache
+3 ContentPresenter PART_ContentPresenter 0 0 2560 1440
+4 DialogLayer - 0 0 2560 1440
+5 ContentPresenter PART_ContentPresenter 0 0 2560 1440
+6 Grid - 0 0 2560 1440
+7 Border - 0 0 2560 1440
+7 Border - 1020 642 520 156
+8 StackPanel - 25 23 470 112
+9 StackPanel - 0 0 470 36
+10 Border - 0 0 36 36
+11 Icon - 9 9 18 18
+10 TextBlock - 48 8 0 20
+9 TextBlock - 48 44 422 16
+9 StackPanel - 124 80 346 32
+10 Button SafeButton 0 0 110 32
+11 ContentPresenter PART_ContentPresenter 0 0 110 32
+10 Button VerbButton 118 0 110 32
+11 ContentPresenter PART_ContentPresenter 0 0 110 32
+10 Button DangerButton 236 0 110 32
+11 ContentPresenter PART_ContentPresenter 0 0 110 32

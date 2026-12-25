@@ -1,0 +1,147 @@
+
+$ migrate
+INF Fournisseur {BASE}
+INF Schema pret (0 migration(s) en attente)
+= 0
+
+$ station add RADIO "Ma radio" --tz Europe/Paris
+INF Station RADIO creee (id 1, fuseau Europe/Paris)
+= 0
+
+$ station add RADIO "Ma radio"
+WRN La station RADIO existe déjà.
+= 1
+
+$ station add RADIO "Autre nom" --if-missing
+INF Station RADIO deja presente : rien a creer
+= 0
+
+$ station add deux Station à deux mots
+INF Station deux creee (id 2, fuseau Europe/Paris)
+= 0
+
+$ station add TROIS Troisieme --tz Nulle/Part
+FTL Commande en echec
+Panne : Fuseau horaire inconnu : Nulle/Part (identifiant IANA attendu, ex. Europe/Paris)
+= 1
+
+$ station add "MAL ECRIT" Nom
+FTL Commande en echec
+Panne : Code de station : lettres, chiffres, « - » et « _ » seulement, sans espace (ex. DEMO).
+= 1
+
+$ station list
+  1  RADIO        Ma radio                         Europe/Paris     0 titres
+  2  deux         Station à deux mots              Europe/Paris     0 titres
+= 0
+
+? Stations
+Id=1 Code='RADIO' Name='Ma radio' TimeZone='Europe/Paris' CreatedAt='{DATE}' IsEnabled=1
+Id=2 Code='deux' Name='Station à deux mots' TimeZone='Europe/Paris' CreatedAt='{DATE}' IsEnabled=1
+
+$ station show RADIO
+Station RADIO : bouche-trous et secours (reglages lus a chaque demande, sans redemarrage)
+  courts (trou < 60 s) : aucun (defaut)  [filler.shortCategories:RADIO]
+  longs                : musique de l'heure (defaut)  [filler.longCategories:RADIO]
+  secours              : aucune categorie (defaut : longs, puis toute la musique)  [emergencyCategory:RADIO]
+  regles               : musique seulement (sauf courts configures), 7 min au plus, rotation de la station, jamais « > » ni « Z_ » sauf configure
+Station RADIO : generation automatique de la programmation (lue a chaque tour par run, sans redemarrage)
+  chaque nuit à 03:30 (heure de la station), 14 jours d'avance, alerte sous 7 jours  [scheduling.autoGenerate.enabled:RADIO, .time, .days, .alertDays]
+= 0
+
+$ station show ABSENTE
+FTL Commande en echec
+Panne : Station inconnue : ABSENTE
+= 1
+
+$ category add RADIO hit "Les hits" --color #ff0000
+INF Categorie hit (Music) creee
+= 0
+
+$ category add RADIO HIT Encore
+FTL Commande en echec
+Panne : La catégorie HIT existe déjà pour cette station.
+= 1
+
+$ category add RADIO JC "Jingles courts" --kind Jingle
+INF Categorie JC (Jingle) creee
+= 0
+
+$ category add RADIO GOLD Souvenirs --kind inconnu
+INF Categorie GOLD (Music) creee
+= 0
+
+$ category add ABSENTE GOLD Souvenirs
+FTL Commande en echec
+Panne : Station inconnue : ABSENTE
+= 1
+
+? Categories
+Id=1 StationId=1 ParentId=NULL Code='hit' Name='Les hits' Kind=0 Color='#FF0000' SortOrder=0
+Id=2 StationId=1 ParentId=NULL Code='JC' Name='Jingles courts' Kind=1 Color=NULL SortOrder=0
+Id=3 StationId=1 ParentId=NULL Code='GOLD' Name='Souvenirs' Kind=0 Color=NULL SortOrder=0
+
+$ station set RADIO --filler-short JC --filler-long HIT,GOLD --emergency-category GOLD
+INF filler.shortCategories:RADIO = JC
+INF filler.longCategories:RADIO = hit,GOLD
+INF emergencyCategory:RADIO = GOLD
+Station RADIO : bouche-trous et secours (reglages lus a chaque demande, sans redemarrage)
+  courts (trou < 60 s) : JC « Jingles courts »  [filler.shortCategories:RADIO]
+  longs                : hit « Les hits », GOLD « Souvenirs »  [filler.longCategories:RADIO]
+  secours              : GOLD « Souvenirs »  [emergencyCategory:RADIO]
+  regles               : musique seulement (sauf courts configures), 7 min au plus, rotation de la station, jamais « > » ni « Z_ » sauf configure
+Station RADIO : generation automatique de la programmation (lue a chaque tour par run, sans redemarrage)
+  chaque nuit à 03:30 (heure de la station), 14 jours d'avance, alerte sous 7 jours  [scheduling.autoGenerate.enabled:RADIO, .time, .days, .alertDays]
+= 0
+
+$ station set RADIO --filler-short INCONNUE
+FTL Commande en echec
+Panne : Categorie inconnue pour RADIO : INCONNUE (codes connus : GOLD, hit, JC)
+= 1
+
+$ station set RADIO --filler-short default --filler-long default --emergency-category default
+INF filler.shortCategories:RADIO : valeur par defaut
+INF filler.longCategories:RADIO : valeur par defaut
+INF emergencyCategory:RADIO : valeur par defaut
+Station RADIO : bouche-trous et secours (reglages lus a chaque demande, sans redemarrage)
+  courts (trou < 60 s) : aucun (defaut)  [filler.shortCategories:RADIO]
+  longs                : musique de l'heure (defaut)  [filler.longCategories:RADIO]
+  secours              : aucune categorie (defaut : longs, puis toute la musique)  [emergencyCategory:RADIO]
+  regles               : musique seulement (sauf courts configures), 7 min au plus, rotation de la station, jamais « > » ni « Z_ » sauf configure
+Station RADIO : generation automatique de la programmation (lue a chaque tour par run, sans redemarrage)
+  chaque nuit à 03:30 (heure de la station), 14 jours d'avance, alerte sous 7 jours  [scheduling.autoGenerate.enabled:RADIO, .time, .days, .alertDays]
+= 0
+
+$ station set RADIO
+Station RADIO : bouche-trous et secours (reglages lus a chaque demande, sans redemarrage)
+  courts (trou < 60 s) : aucun (defaut)  [filler.shortCategories:RADIO]
+  longs                : musique de l'heure (defaut)  [filler.longCategories:RADIO]
+  secours              : aucune categorie (defaut : longs, puis toute la musique)  [emergencyCategory:RADIO]
+  regles               : musique seulement (sauf courts configures), 7 min au plus, rotation de la station, jamais « > » ni « Z_ » sauf configure
+Station RADIO : generation automatique de la programmation (lue a chaque tour par run, sans redemarrage)
+  chaque nuit à 03:30 (heure de la station), 14 jours d'avance, alerte sous 7 jours  [scheduling.autoGenerate.enabled:RADIO, .time, .days, .alertDays]
+= 0
+
+? ServerSettings
+
+$ root add RADIO {DIR}/medias --category HIT
+INF Racine {DIR}/medias ajoutee (id 1)
+= 0
+
+$ root add RADIO {DIR}/medias
+FTL Commande en echec
+Panne : La racine {DIR}/medias est déjà déclarée pour cette station.
+= 1
+
+$ root add RADIO {DIR}/absent
+INF Racine {DIR}/absent ajoutee (id 2)
+= 0
+
+$ root add DEUX {DIR}/medias --kind Jingle --no-recursive
+FTL Commande en echec
+Panne : Station inconnue : DEUX
+= 1
+
+? ScanRoots
+Id=1 StationId=1 Path='{DIR}/medias' Recursive=1 IsEnabled=1 Watch=1 DefaultCategoryId=1 DefaultKind=0 LastScanAt=NULL
+Id=2 StationId=1 Path='{DIR}/absent' Recursive=1 IsEnabled=1 Watch=1 DefaultCategoryId=NULL DefaultKind=0 LastScanAt=NULL

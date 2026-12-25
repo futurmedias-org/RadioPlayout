@@ -1,0 +1,28 @@
+$ migrate
+$ station add RADIO "Ma radio" --tz Europe/Paris
+$ station add RADIO "Ma radio"
+$ station add RADIO "Autre nom" --if-missing
+$ station add deux Station à deux mots
+$ station add TROIS Troisieme --tz Nulle/Part
+$ station add "MAL ECRIT" Nom
+$ station list
+? Stations
+$ station show RADIO
+$ station show ABSENTE
+$ category add RADIO hit "Les hits" --color #ff0000
+$ category add RADIO HIT Encore
+$ category add RADIO JC "Jingles courts" --kind Jingle
+$ category add RADIO GOLD Souvenirs --kind inconnu
+$ category add ABSENTE GOLD Souvenirs
+? Categories
+$ station set RADIO --filler-short JC --filler-long HIT,GOLD --emergency-category GOLD
+$ station set RADIO --filler-short INCONNUE
+$ station set RADIO --filler-short default --filler-long default --emergency-category default
+$ station set RADIO
+? ServerSettings
+~ medias/a.wav 0 100
+$ root add RADIO {DIR}/medias --category HIT
+$ root add RADIO {DIR}/medias
+$ root add RADIO {DIR}/absent
+$ root add DEUX {DIR}/medias --kind Jingle --no-recursive
+? ScanRoots

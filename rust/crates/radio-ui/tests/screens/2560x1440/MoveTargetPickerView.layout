@@ -1,0 +1,69 @@
+0 Window - 0 0 2560 1440
+1 Panel - 0 0 2560 1440
+2 Border PART_TransparencyFallback 0 0 2560 1440
+2 Border - 0 0 2560 1440
+2 Panel - 0 0 2560 1440
+2 VisualLayerManager - 0 0 2560 1440
+3 ChromeOverlayLayer - 0 0 2560 1440
+4 TitleBar - cache
+3 ContentPresenter PART_ContentPresenter 0 0 2560 1440
+4 MoveTargetPickerView - 0 0 2560 1440
+5 ContentPresenter PART_ContentPresenter 0 0 2560 1440
+6 Border Card 1000 390 560 660
+7 Grid - 1 1 558 658
+8 TextBlock - 18 16 522 19
+8 Border - 16 45 526 36
+9 Grid - 1 1 524 34
+10 Icon - 10 10 14 14
+10 TextBox FilterBox 32 0 492 34
+11 DataValidationErrors - 0 0 492 34
+12 DockPanel - 0 0 492 34
+13 ContentControl InlineDataValidationContentControl cache
+13 ContentPresenter PART_ContentPresenter 0 0 492 34
+14 Panel - 0 0 492 34
+15 Border PART_BorderElement 0 0 492 34
+15 Border - 0 0 492 34
+16 Grid - 0 0 492 34
+17 ContentPresenter - 0 0 0 34
+17 DockPanel PART_InnerDockPanel 0 4 492 26
+18 TextBlock PART_FloatingWatermark cache
+18 ScrollViewer PART_ScrollViewer 0 0 492 26
+19 Grid - 0 0 492 26
+20 ScrollContentPresenter PART_ContentPresenter 0 0 492 26
+21 Panel - 0 0 492 26
+22 TextBlock PART_Watermark 0 5 492 16
+22 TextPresenter PART_TextPresenter 0 5 492 16
+20 ScrollBar PART_HorizontalScrollBar cache
+20 ScrollBar PART_VerticalScrollBar cache
+20 Panel PART_ScrollBarsSeparator 492 26 0 0
+17 ContentPresenter - 492 0 0 34
+8 Panel - 0 89 558 454
+9 ListBox List 8 0 542 454
+10 Border border 0 0 542 454
+11 ScrollViewer PART_ScrollViewer 0 0 542 454
+12 Grid - 0 0 542 454
+13 ScrollContentPresenter PART_ContentPresenter 0 0 542 454
+14 ItemsPresenter PART_ItemsPresenter 0 0 542 454
+15 VirtualizingStackPanel - 271 227 0 0
+13 ScrollBar PART_HorizontalScrollBar cache
+13 ScrollBar PART_VerticalScrollBar cache
+13 Panel PART_ScrollBarsSeparator 542 454 0 0
+9 TextBlock - 279 220 0 15
+8 Border - 0 543 558 1
+8 StackPanel - 18 553 522 49
+9 TextBlock PreviewText 0 0 522 32
+9 TextBlock - 0 35 522 14
+8 Grid - 16 612 526 32
+9 Button NewFolderButton 0 0 163 32
+10 ContentPresenter PART_ContentPresenter 0 0 163 32
+11 StackPanel - 13 8 137 16
+12 Icon - 0 1 14 14
+12 TextBlock - 20 0 117 16
+9 Button - 370 0 75 32
+10 ContentPresenter PART_ContentPresenter 0 0 75 32
+11 AccessText - 13 8 49 16
+9 Button ConfirmButton 453 0 73 32
+10 ContentPresenter PART_ContentPresenter 0 0 73 32
+11 StackPanel - 13 8 47 16
+12 TextBlock - 0 0 0 16
+12 TextBlock - 7 0 40 15

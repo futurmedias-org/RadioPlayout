@@ -1,0 +1,153 @@
+$ migrate
+$ station add RADIO "Ma radio" --tz Europe/Paris
+$ program clocks RADIO
+$ program generate RADIO 2031-03-29 2
+$ program demo RADIO
+$ program demo RADIO --code STD
+$ program demo RADIO --code NUIT
+$ category add RADIO HIT Hits
+$ category add RADIO GOLD Souvenirs
+$ category add RADIO PUB Publicites --kind Ad
+~ m1/Alpha - Un.wav 0 200000
+~ m2/Beta - Deux.wav 0 180000
+~ m3/Gamma - Trois.wav 0 220000
+~ m4/Delta - Quatre.wav 0 240000
+~ m5/Epsilon - Cinq.wav 0 90000
+~ pub/Annonceur - Spot.wav 0 30000
+$ root add RADIO {DIR}/m1 --category HIT
+$ root add RADIO {DIR}/m2 --category HIT
+$ root add RADIO {DIR}/m3 --category GOLD
+$ root add RADIO {DIR}/m4 --category GOLD
+$ root add RADIO {DIR}/pub --category PUB --kind Ad
+$ scan RADIO {DIR}/m1 --no-analyze
+$ scan RADIO {DIR}/m2 --no-analyze
+$ scan RADIO {DIR}/m3 --no-analyze
+$ scan RADIO {DIR}/m4 --no-analyze
+$ scan RADIO {DIR}/m5 --no-analyze
+$ scan RADIO {DIR}/pub --no-analyze
+$ program sequences RADIO
+$ program sequence RADIO set jour --name Journee --b1 HIT,GOLD --b2 GOLD,HIT,hit
+$ program sequence RADIO set JOUR --notes "a revoir" --b1 HIT
+$ program sequence RADIO set VIDE
+$ program sequence RADIO set VIDE --b1 INCONNUE
+@ sequences.csv
+# CODE;Nom;bloc;categories
+nuit;Nuit;1;GOLD,HIT
+NUIT;Nuit;2;GOLD
+JOUR;;1;HIT,GOLD
+VIDE;Vide;1;
+
+@ inconnues.csv
+A;A;1;ZUT,HIT,abc
+
+@ courte.csv
+A;A;HIT
+
+@ vide.csv
+# rien
+
+$ program sequence RADIO import {DIR}/sequences.csv
+$ program sequence RADIO import {DIR}/inconnues.csv
+$ program sequence RADIO import {DIR}/courte.csv
+$ program sequence RADIO import {DIR}/vide.csv
+$ program sequences RADIO
+$ program lists RADIO
+$ program list RADIO add ECRAN15 --name "Ecran pub H15" --minute 15 --target 80
+$ program list RADIO add ECRAN45 --order 2
+$ program list RADIO add ECRAN15
+$ program list RADIO add MAUVAISE --target beaucoup
+$ program lists RADIO
+$ program demo RADIO --code PUB
+$ program grid RADIO all all STD
+$ program grid RADIO lun 6-9 NUIT --rotation w1of2 --sequence JOUR
+$ program grid RADIO 0 6,12 none
+$ program grid RADIO all 0 PUB --list ECRAN15
+$ program grid RADIO lundi 6 STD
+$ program grid RADIO lun 6 INCONNUE
+$ program grid RADIO lun 6 STD --list INCONNUE
+$ program grid RADIO lun 6 STD --sequence INCONNUE
+$ program grid RADIO lun 6 STD --rotation parfois
+$ program grid RADIO lun a STD
+? SELECT * FROM GridAssignments WHERE DayOfWeek < 2 AND Hour IN (0, 6, 9, 12) ORDER BY LogListId, DayOfWeek, Hour, Rotation
+$ program exception RADIO 2099-12-25 8 NUIT --note Noel
+$ program exception RADIO 2099-12-24 day NUIT --sequence JOUR
+$ program exception RADIO demain 8 NUIT
+$ program exception RADIO 2099-12-25 midi NUIT
+$ program clocks RADIO
+$ program rules RADIO
+$ program rules RADIO --artist 10 --title 20 --album 5 --track 15 --window 100 --slow off --max-penalty 1000 --p-track 90
+$ program rules RADIO --artist beaucoup --slow on
+$ program category-rules RADIO
+$ program category-rule RADIO - HIT --title 5 --artist none --max-per-hour 3
+$ program category-rule RADIO - hit --album 7
+$ program category-rule RADIO - INCONNUE --album 7
+$ program category-rule RADIO - HIT --album sept
+$ program category-rules RADIO
+$ program category-rule RADIO - HIT --clear
+$ program campaigns RADIO
+$ program campaign RADIO add Garage --media 6 --from 2031-03-01 --to 2031-03-31 --advertiser "Garage du centre"
+$ program campaign RADIO add Garage --media 6 --from 2031-03-01 --to 2031-04-30 --priority 5
+$ program campaign RADIO add Garage --from 2031-03-01 --to 2031-03-31
+$ program campaign RADIO add Garage --media 6 --to 2031-03-31
+$ program campaign RADIO add Garage --media 6 --from mars --to 2031-03-31
+$ program campaign RADIO add Envers --media 6 --from 2031-04-01 --to 2031-03-31
+$ program campaign RADIO add Eteinte --media 6 --from 2031-03-01 --to 2031-03-31 --inactive --notes "plus tard"
+$ program campaign RADIO book Garage all 6-9 --list ECRAN15 --count 2
+$ program campaign RADIO book 1 lun 6 --list ECRAN15
+$ program campaign RADIO unbook garage dim all --list ECRAN15
+$ program campaign RADIO book Inconnue lun 6
+$ program campaigns RADIO --all
+$ program campaigns RADIO
+@ campagnes.csv
+# Nom;Annonceur;spot;debut;fin;priorite;liste;jours;heures;nombre
+Boulangerie;Au bon pain;6;2031-03-01;2031-03-31;2;ECRAN15;lun,mar;6-9,12;2
+Boulangerie;;6;2031-03-01;2031-03-31;2;MAIN;all;all
+Garage;;6;2031-03-01;2031-03-31;1;;sam;10
+
+@ champs.csv
+Boulangerie;x
+
+@ liste.csv
+Boulangerie;;6;2031-03-01;2031-03-31;2;ZUT;lun,mar;6
+
+$ program campaign RADIO import {DIR}/campagnes.csv
+$ program campaign RADIO import {DIR}/champs.csv
+$ program campaign RADIO import {DIR}/liste.csv
+$ program campaigns RADIO --all
+$ program campaign RADIO report Garage
+$ program campaign RADIO report Garage --from 2031-03-02 --to 2031-03-03
+$ program campaign RADIO remove Boulangerie
+$ program campaign RADIO remove Boulangerie
+$ program preview RADIO 2031-03-30 4
+$ program generate RADIO 2031-03-30 4 --seed 7
+$ program preview RADIO 2031-03-30 5
+$ program preview RADIO 2031-03-30 3 --list ECRAN15
+$ program generate RADIO 2031-03-31 3 --seed 7 --list MAIN --keep
+$ program generate RADIO 2031-03-31 3 --seed 7 --list ECRAN15
+$ program generate RADIO 2031-03-31 3 --seed 7 --keep
+$ program log RADIO 2031-03-30
+$ program log RADIO 2031-03-31 1
+$ program log RADIO 2031-03-31 1 --list ECRAN15
+$ program log RADIO 2031-04-05
+$ program log RADIO 2031-03-31 25
+$ program export RADIO 2031-03-31 1
+$ program export RADIO 2031-03-31 1 --format m3u --out {DIR}/heure.m3u
+$ program export RADIO 2031-03-31 1 --format wav
+& heure.m3u
+$ program export RADIO 2031-03-31 1 --out {DIR}/heure.xml
+$ program import RADIO 2031-04-01 5 {DIR}/heure.xml
+$ program import RADIO 2031-04-01 6 {DIR}/heure.m3u
+$ program import RADIO 2031-04-01 6 {DIR}/absent.xml
+$ program log RADIO 2031-04-01
+$ program replace RADIO 1 --item 5
+$ program replace RADIO 99999
+$ program move RADIO 1 3
+$ program remove RADIO 1
+$ program remove RADIO un
+$ program log RADIO 2031-03-30 0
+$ program vt RADIO --date 2031-03-30
+$ program vt RADIO --date 2031-03-30 --days 30
+$ program load RADIO
+$ program list RADIO remove ECRAN45
+$ program list RADIO remove ECRAN45
+$ program list RADIO remove MAIN

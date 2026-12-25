@@ -1,0 +1,22 @@
+0 Window - 0 0 420 260 :focus-within :pointerover
+1 Panel - 0 0 420 260 :focus-within :pointerover
+2 Border PART_TransparencyFallback 0 0 420 260
+2 Border - 0 0 420 260
+2 Panel - 0 0 420 260 :pointerover
+2 VisualLayerManager - 0 0 420 260 :focus-within
+3 ChromeOverlayLayer - 0 0 420 260
+4 TitleBar - cache
+3 ContentPresenter PART_ContentPresenter 0 0 420 260 :focus-within
+4 StackPanel - 12 12 396 32 :focus-within
+5 Button One 0 0 75 32
+6 ContentPresenter PART_ContentPresenter 0 0 75 32
+7 AccessText - 13 8 49 16
+5 Button Off 85 0 62 32 :disabled
+6 ContentPresenter PART_ContentPresenter 0 0 62 32 :disabled
+7 AccessText - 13 8 36 16 :disabled
+5 Button Hidden 157 0 58 32 :disabled
+6 ContentPresenter PART_ContentPresenter 0 0 58 32 :disabled
+7 AccessText - 13 8 32 16 :disabled
+5 Button Rich 225 0 61 32 :focus :focus-within
+6 ContentPresenter PART_ContentPresenter 0 0 61 32
+7 AccessText - 13 8 35 16

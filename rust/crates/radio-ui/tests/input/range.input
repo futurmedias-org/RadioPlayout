@@ -1,0 +1,57 @@
+shot debut
+move 80 30
+shot survol
+down
+shot presse
+move 160 30
+shot glisse
+move 600 30
+state dehors
+up
+state lache
+click 40 30
+state piste
+key Right
+state droite
+key Left
+key Left
+state gauche
+key PageUp
+state page-haut
+key PageDown
+state page-bas
+key End
+state fin
+key Home
+state debut2
+key Tab
+key Right
+state cran
+key Up
+state cran-haut
+click 130 70
+state cran-piste
+move 24 170
+down
+move 24 130
+shot vertical
+up
+move 200 270
+wheel 0 -1
+shot molette
+wheel -1 0
+state molette-cote
+hold Shift
+wheel 0 -1
+hold
+state molette-maj
+move 403 262
+shot barre-survol
+down
+move 403 272
+shot barre-glisse
+up
+click 403 230
+state barre-page
+click 100 303
+state barre-bas

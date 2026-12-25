@@ -1,0 +1,798 @@
+
+== admin GET /admin
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0 :
+cache-control: no-cache, no-store
+content-security-policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+content-type: text/html; charset=utf-8
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+pragma: no-cache
+referrer-policy: no-referrer
+x-content-type-options: nosniff
+x-frame-options: DENY
+cadre +0 <!doctype html>
+cadre +1 <html lang="fr">
+cadre +2 <head>
+cadre +3 <meta charset="utf-8">
+cadre +4 <meta content="width=device-width, initial-scale=1" name="viewport">
+cadre +5 <meta content="noindex, nofollow" name="robots">
+cadre +6 <meta content="light dark" name="color-scheme">
+cadre +7 <meta content="#14171B" name="theme-color">
+cadre +8 <meta content="30" http-equiv="refresh">
+cadre +9 <title>1 à regarder · Tableau de bord · Administration · Radio Playout</title>
+cadre +10 <link href="/admin/assets/admin.css?v=<version>" rel="stylesheet"></head>
+cadre +11 <body><a class="skip" href="#contenu">Aller au contenu</a>
+cadre +12 <header class="bridge"><button aria-label="Ouvrir le menu" class="icon-btn bridge-menu" popovertarget="nav" type="button">[icone 20 f0144708]</button> <a class="brand" href="/admin"><span class="brand-mark">[icone 20 363e9b61]</span><span>Radio Playout</span></a>
+cadre +13 <nav aria-label="Stations" class="presets"><a aria-current="true" class="preset" href="/admin?station=AUTRE" title="L'autre <radio> & Cie : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">AUTRE</span> <span class="preset-state">AILLEURS</span></a> <a class="preset sev-warning" href="/admin?station=RADIO" title="Radio de démonstration : NON TENUE PAR CE SERVEUR, 1 à regarder"><span class="lamp lamp-neutral"></span><span class="preset-code">RADIO</span> <span class="preset-state">AILLEURS <span class="preset-alert">[icone 12 79ab22d6]</span><span class="sr-only">, 1 à regarder</span></span></a></nav>
+cadre +14 <div class="bridge-tools">
+cadre +15 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin">
+cadre +16 <div aria-label="Thème de l'affichage" class="theme" role="group"><button aria-label="Suivre le système" aria-pressed="true" name="mode" title="Suivre le système" type="submit" value="system">[icone 15 5a215dc5]</button> <button aria-label="Toujours clair" aria-pressed="false" name="mode" title="Toujours clair" type="submit" value="light">[icone 15 b486a0e7]</button> <button aria-label="Toujours sombre" aria-pressed="false" name="mode" title="Toujours sombre" type="submit" value="dark">[icone 15 20de3462]</button></div>
+cadre +17 <input name="__af" type="hidden" value="<jeton>"></form>
+cadre +18 <a class="who" href="/admin/mon-compte"><strong>admin</strong> <span class="who-role">Super administrateur</span></a>
+cadre +19 <form action="/admin/logout" class="inline-form" method="post"><button aria-label="Se déconnecter" class="icon-btn" title="Se déconnecter" type="submit">[icone 18 130f1c90]</button><input name="__af" type="hidden" value="<jeton>"></form>
+cadre +20 </div>
+cadre +21 </header>
+cadre +22 <div class="shell">
+cadre +23 <nav aria-label="Navigation" class="rail" id="nav" popover=""><button aria-label="Fermer le menu" class="icon-btn rail-close" popovertarget="nav" popovertargetaction="hide" type="button">[icone 20 9319b1b7]</button> <a aria-current="page" href="/admin">[icone 18 8bdcc3fb] Tableau de bord</a>
+cadre +24 <div class="nav-group">Antenne</div>
+cadre +25 <a href="/admin/diffusion">[icone 18 8b6eba33] Diffusion</a> <a href="/admin/stereotool">[icone 18 c19fa207] Stereo Tool</a> <a href="/admin/piges">[icone 18 1938c1b6] Piges</a>
+cadre +26 <div class="nav-group">Programmation</div>
+cadre +27 <a href="/admin/mediatheque">[icone 18 32165fa4] Médiathèque</a> <a href="/admin/voicetracks">[icone 18 598f5e3b] Voice tracks</a>
+cadre +28 <div class="nav-group">Tout le serveur</div>
+cadre +29 <a href="/admin/stations">[icone 18 c7b6d178] Stations</a> <a href="/admin/comptes">[icone 18 5baf1ab2] Comptes</a> <a href="/admin/alertes">[icone 18 b032b137] Alertes</a> <a href="/admin/piges/s3">[icone 18 a18c77b8] Stockage S3 des piges</a> <a href="/admin/postes">[icone 18 f91496e9] Postes</a> <a href="/admin/journal">[icone 18 6344a127] Journal d'audit</a>
+cadre +30 <div class="nav-group">Moi</div>
+cadre +31 <a href="/admin/mon-compte">[icone 18 756532ed] Mon compte</a> <a href="/admin/telecharger">[icone 18 547ec379] Télécharger le poste</a>
+cadre +32 <div class="rail-foot">
+cadre +33 <div>Serveur <span class="mono">test</span>, contrat <span class="mono"><version></span></div>
+cadre +34 <div>Heures affichées : heure du serveur</div>
+cadre +35 </div>
+cadre +36 </nav>
+cadre +37 <div class="main">
+cadre +38 </main>
+cadre +39 </div>
+cadre +40 </div>
+cadre +41 </body>
+cadre +42 </html>
+vue 0 :
+<main class="content" id="contenu">
+<div class="status sev-warning">
+<h1>[icone 28 695d4ef6]<span>Radio de démonstration demande votre attention.</span></h1>
+<p>2 tenue(s) ailleurs. Lu à <span class="mono"><heure></span>, rafraîchi toutes les 30 secondes.</p>
+</div>
+<section aria-label="Tableau d'antenne" class="card">
+<div class="table-wrap">
+<table class="table table-stack board">
+<thead>
+<tr>
+<th>Station</th>
+<th>État</th>
+<th class="now-cell">À l'antenne</th>
+<th class="right">Reste</th>
+<th>À regarder</th>
+</tr>
+</thead>
+<tbody>
+<tr aria-current="true">
+<td class="is-title"><a class="station-link" href="/admin?station=AUTRE#fiche">L'autre <radio> & Cie</a> <span class="code">AUTRE</span></td>
+<td class="state-cell" data-label="État"><span class="row"><span class="pill pill-neutral">NON TENUE PAR CE SERVEUR</span></span></td>
+<td class="now-cell is-blank" data-label="À l'antenne"><span class="muted">—</span></td>
+<td class="time-cell right" data-label="Reste"></td>
+<td class="look-cell" data-label="À regarder"><span class="quiet">Rien à signaler</span></td>
+</tr>
+<tr class="sev-warning">
+<td class="is-title"><a class="station-link" href="/admin?station=RADIO#fiche">Radio de démonstration</a> <span class="code">RADIO</span></td>
+<td class="state-cell" data-label="État"><span class="row"><span class="pill pill-neutral">NON TENUE PAR CE SERVEUR</span></span></td>
+<td class="now-cell is-blank" data-label="À l'antenne"><span class="muted">—</span></td>
+<td class="time-cell right" data-label="Reste"></td>
+<td class="look-cell" data-label="À regarder">
+<div class="problem-line is-warning">[icone 14 2d8f09e5]<span>Flux de secours : Aucune sortie vers /radio : le flux de secours n'a pas de source et ne peut pas prendre le relais.</span></div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section aria-label="Fiche de L'autre <radio> & Cie" class="card station-card" id="fiche">
+<div class="card-head sheet-head">
+<h2>L'autre <radio> & Cie <span class="code">AUTRE</span></h2>
+<div class="sheet-pills"><span class="pill pill-neutral">NON TENUE PAR CE SERVEUR</span></div>
+</div>
+<div class="card-body stack">
+<div class="grid grid-2">
+<div class="stack">
+<dl class="kv">
+<dt>Fuseau</dt>
+<dd>Europe/Paris</dd>
+<dt>Médiathèque</dt>
+<dd>0 élément(s)</dd>
+</dl>
+<p class="muted">Son état d'antenne et sa santé se lisent sur le serveur qui la tient (un processus radio-server par station).</p>
+</div>
+<div class="stack">
+<div>
+<div class="section-title">
+<h3>Alertes récentes</h3>
+<span class="caption muted">48 dernières heures</span></div>
+<p class="muted">Aucune alerte.</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section aria-label="Serveur" class="card">
+<dl class="facts server-facts">
+<div>
+<dt>Version du serveur</dt>
+<dd class="mono">test</dd>
+</div>
+<div>
+<dt>Contrat d'API</dt>
+<dd class="mono">1.39</dd>
+</div>
+<div>
+<dt>En marche depuis</dt>
+<dd><durée> <span class="note">démarré le <à l'instant></span></dd>
+</div>
+<div>
+<dt>Station tenue</dt>
+<dd>aucune <span class="note">2 station(s) déclarée(s) sur ce serveur</span></dd>
+</div>
+</dl>
+</section>
+
+== admin GET /admin/diffusion
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+cadre -8 <meta content="30" http-equiv="refresh">
+cadre -9 <title>1 à regarder · Tableau de bord · Administration · Radio Playout</title>
+cadre +8 <title>Diffusion · Administration · Radio Playout</title>
+cadre -13 <nav aria-label="Stations" class="presets"><a aria-current="true" class="preset" href="/admin?station=AUTRE" title="L'autre <radio> & Cie : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">AUTRE</span> <span class="preset-state">AILLEURS</span></a> <a class="preset sev-warning" href="/admin?station=RADIO" title="Radio de démonstration : NON TENUE PAR CE SERVEUR, 1 à regarder"><span class="lamp lamp-neutral"></span><span class="preset-code">RADIO</span> <span class="preset-state">AILLEURS <span class="preset-alert">[icone 12 79ab22d6]</span><span class="sr-only">, 1 à regarder</span></span></a></nav>
+cadre +12 <nav aria-label="Stations" class="presets"><a aria-current="true" class="preset" href="/admin/diffusion?station=AUTRE" title="L'autre <radio> & Cie : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">AUTRE</span> <span class="preset-state">AILLEURS</span></a> <a class="preset sev-warning" href="/admin/diffusion?station=RADIO" title="Radio de démonstration : NON TENUE PAR CE SERVEUR, 1 à regarder"><span class="lamp lamp-neutral"></span><span class="preset-code">RADIO</span> <span class="preset-state">AILLEURS <span class="preset-alert">[icone 12 79ab22d6]</span><span class="sr-only">, 1 à regarder</span></span></a></nav>
+cadre -15 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin">
+cadre +14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/diffusion">
+cadre -23 <nav aria-label="Navigation" class="rail" id="nav" popover=""><button aria-label="Fermer le menu" class="icon-btn rail-close" popovertarget="nav" popovertargetaction="hide" type="button">[icone 20 9319b1b7]</button> <a aria-current="page" href="/admin">[icone 18 8bdcc3fb] Tableau de bord</a>
+cadre +22 <nav aria-label="Navigation" class="rail" id="nav" popover=""><button aria-label="Fermer le menu" class="icon-btn rail-close" popovertarget="nav" popovertargetaction="hide" type="button">[icone 20 9319b1b7]</button> <a href="/admin">[icone 18 8bdcc3fb] Tableau de bord</a>
+cadre -25 <a href="/admin/diffusion">[icone 18 8b6eba33] Diffusion</a> <a href="/admin/stereotool">[icone 18 c19fa207] Stereo Tool</a> <a href="/admin/piges">[icone 18 1938c1b6] Piges</a>
+cadre +24 <a aria-current="page" href="/admin/diffusion">[icone 18 8b6eba33] Diffusion</a> <a href="/admin/stereotool">[icone 18 c19fa207] Stereo Tool</a> <a href="/admin/piges">[icone 18 1938c1b6] Piges</a>
+vue 0 :
+<main class="content" id="contenu">
+<div class="page-head">
+<h1>Diffusion</h1>
+<div class="page-station"><span><strong>L'autre <radio> & Cie</strong> <span class="code">AUTRE</span></span> <span class="pill pill-neutral">NON TENUE PAR CE SERVEUR</span></div>
+</div>
+<p class="lede">Sorties de diffusion de la station : serveurs Icecast ou SHOUTcast, chez vous ou chez un hébergeur de flux. Les mots de passe sont en écriture seule : ils ne sont jamais réaffichés.</p>
+<div class="flash flash-info">[icone 18 a18c77b8]
+<div>La station <strong>AUTRE</strong> n'est pas tenue par ce serveur : ses sorties se règlent ici, l'état des flux se lit sur le serveur qui la tient (il relit les réglages toutes les 60 s).</div>
+</div>
+<section class="card">
+<div class="card-head">
+<h2>Sorties de L'autre <radio> & Cie</h2>
+<a class="btn btn-primary btn-small" href="/admin/diffusion/sortie?station=AUTRE">[icone 16 a6a1f232] Ajouter une sortie</a></div>
+<div class="empty">
+<p class="empty-title">Aucune sortie : cette station ne diffuse encore nulle part.</p>
+<p>Ajoutez le serveur de flux de la station (hôte, port, point de montage, identifiants).</p>
+</div>
+</section>
+<section class="card" id="titrage">
+<div class="card-head">
+<h2>Titrage</h2>
+<span class="pill pill-neutral">PAR DÉFAUT</span></div>
+<form action="/admin/diffusion?station=AUTRE&handler=Titles" autocomplete="off" method="post">
+<div class="form-section">
+<div class="form-section-head">
+<h2>Titre envoyé aux sorties</h2>
+<p>Ce que les lecteurs affichent quand un élément prend l'antenne, sur toutes les sorties de la station et sur le flux de secours. Un changement vaut à partir du prochain élément.</p>
+</div>
+<div class="form">
+<div class="form-grid">
+<div class="field"><label for="tformat">Format du titre</label> <input id="tformat" maxlength="128" name="TitleSettings.Format" required="" spellcheck="false" type="text" value="{artist} - {title}"> <span class="hint">Variables : <span class="mono">{artist}</span> <span class="mono">{title}</span> <span class="mono">{station}</span> <span class="mono">{kind}</span> <span class="mono">{duration}</span> <span class="mono">{started}</span>. Sans artiste, le « - » en trop disparaît.</span></div>
+<div class="field"><label for="tdefault">Texte par défaut</label> <input id="tdefault" maxlength="128" name="TitleSettings.DefaultDisplay" placeholder="AUTRE" type="text"> <span class="hint">Affiché quand le titre d'un élément est vide, ou sur un élément non titré si vous le choisissez ci-dessous. Vide : le code de la station.</span></div>
+</div>
+<fieldset class="field">
+<legend>Éléments qui mettent à jour le titre</legend>
+<div class="checks"><label class="check"><input checked="checked" name="TitleSettings.Kinds" type="checkbox" value="Music"> <span>Musique</span></label> <label class="check"><input name="TitleSettings.Kinds" type="checkbox" value="Jingle"> <span>Jingle</span></label> <label class="check"><input name="TitleSettings.Kinds" type="checkbox" value="Id"> <span>Identifiant</span></label> <label class="check"><input name="TitleSettings.Kinds" type="checkbox" value="Sweeper"> <span>Virgule sonore</span></label> <label class="check"><input name="TitleSettings.Kinds" type="checkbox" value="Ad"> <span>Publicité</span></label> <label class="check"><input name="TitleSettings.Kinds" type="checkbox" value="News"> <span>Information</span></label> <label class="check"><input name="TitleSettings.Kinds" type="checkbox" value="Voicetrack"> <span>Voice track</span></label> <label class="check"><input name="TitleSettings.Kinds" type="checkbox" value="Bed"> <span>Tapis</span></label> <label class="check"><input name="TitleSettings.Kinds" type="checkbox" value="Hook"> <span>Extraits à venir</span></label> <label class="check"><input name="TitleSettings.Kinds" type="checkbox" value="Stream"> <span>Flux</span></label> <label class="check"><input name="TitleSettings.Kinds" type="checkbox" value="Other"> <span>Autre</span></label></div>
+<span class="hint">Les émissions et fichiers placés dans une heure libre sont souvent de nature « Autre » : cochez-la pour qu'ils soient titrés.</span></fieldset>
+<fieldset class="field">
+<legend>Éléments non cochés</legend>
+<label class="check"><input checked="checked" name="TitleSettings.ResetOnOtherKinds" type="radio" value="false"> <span>Garder le titre précédent</span></label> <label class="check"><input name="TitleSettings.ResetOnOtherKinds" type="radio" value="true"> <span>Afficher le texte par défaut</span></label></fieldset>
+</div>
+</div>
+<div class="card-foot"><button class="btn btn-primary" type="submit">Enregistrer le titrage</button> <button class="btn" name="TitleSettings.Preset" type="submit" value="all">Tout titrer</button> <button class="btn btn-ghost" name="TitleSettings.Preset" type="submit" value="music">Musique seule</button> <span class="hint">Les deux raccourcis enregistrent tout de suite, avec le format et le texte ci-dessus.</span></div>
+<input name="__af" type="hidden" value="<jeton>"></form>
+</section>
+
+== admin GET /admin/diffusion/sortie?station=RADIO
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+cadre -8 <title>Diffusion · Administration · Radio Playout</title>
+cadre +8 <title>Nouvelle sortie · Administration · Radio Playout</title>
+cadre -12 <nav aria-label="Stations" class="presets"><a aria-current="true" class="preset" href="/admin/diffusion?station=AUTRE" title="L'autre <radio> & Cie : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">AUTRE</span> <span class="preset-state">AILLEURS</span></a> <a class="preset sev-warning" href="/admin/diffusion?station=RADIO" title="Radio de démonstration : NON TENUE PAR CE SERVEUR, 1 à regarder"><span class="lamp lamp-neutral"></span><span class="preset-code">RADIO</span> <span class="preset-state">AILLEURS <span class="preset-alert">[icone 12 79ab22d6]</span><span class="sr-only">, 1 à regarder</span></span></a></nav>
+cadre +12 <nav aria-label="Stations" class="presets"><a class="preset" href="/admin/diffusion?station=AUTRE" title="L'autre <radio> & Cie : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">AUTRE</span> <span class="preset-state">AILLEURS</span></a> <a aria-current="true" class="preset sev-warning" href="/admin/diffusion?station=RADIO" title="Radio de démonstration : NON TENUE PAR CE SERVEUR, 1 à regarder"><span class="lamp lamp-neutral"></span><span class="preset-code">RADIO</span> <span class="preset-state">AILLEURS <span class="preset-alert">[icone 12 79ab22d6]</span><span class="sr-only">, 1 à regarder</span></span></a></nav>
+cadre -14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/diffusion">
+cadre +14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/diffusion/sortie?station=RADIO">
+cadre -22 <nav aria-label="Navigation" class="rail" id="nav" popover=""><button aria-label="Fermer le menu" class="icon-btn rail-close" popovertarget="nav" popovertargetaction="hide" type="button">[icone 20 9319b1b7]</button> <a href="/admin">[icone 18 8bdcc3fb] Tableau de bord</a>
+cadre +22 <nav aria-label="Navigation" class="rail" id="nav" popover=""><button aria-label="Fermer le menu" class="icon-btn rail-close" popovertarget="nav" popovertargetaction="hide" type="button">[icone 20 9319b1b7]</button> <a href="/admin?station=RADIO">[icone 18 8bdcc3fb] Tableau de bord</a>
+cadre -24 <a aria-current="page" href="/admin/diffusion">[icone 18 8b6eba33] Diffusion</a> <a href="/admin/stereotool">[icone 18 c19fa207] Stereo Tool</a> <a href="/admin/piges">[icone 18 1938c1b6] Piges</a>
+cadre +24 <a aria-current="page" href="/admin/diffusion?station=RADIO">[icone 18 8b6eba33] Diffusion</a> <a href="/admin/stereotool?station=RADIO">[icone 18 c19fa207] Stereo Tool</a> <a href="/admin/piges?station=RADIO">[icone 18 1938c1b6] Piges</a>
+cadre -26 <a href="/admin/mediatheque">[icone 18 32165fa4] Médiathèque</a> <a href="/admin/voicetracks">[icone 18 598f5e3b] Voice tracks</a>
+cadre +26 <a href="/admin/mediatheque?station=RADIO">[icone 18 32165fa4] Médiathèque</a> <a href="/admin/voicetracks?station=RADIO">[icone 18 598f5e3b] Voice tracks</a>
+vue 0 :
+<main class="content" id="contenu">
+<div class="page-head"><a class="crumb" href="/admin/diffusion?station=RADIO">[icone 16 89ef84ae] Sorties de Radio de démonstration</a>
+<h1>Nouvelle sortie</h1>
+<div class="page-station"><span><strong>Radio de démonstration</strong> <span class="code">RADIO</span></span> <span class="pill pill-neutral">NON TENUE PAR CE SERVEUR</span></div>
+</div>
+<div class="flash flash-warning" role="status">[icone 18 f4c91d59]
+<div><strong>Flux de secours sans source.</strong> Aucune sortie vers /radio : le flux de secours n'a pas de source et ne peut pas prendre le relais. Si le serveur s'arrête, les auditeurs n'entendront rien.</div>
+</div>
+<section class="card">
+<form action="/admin/diffusion/sortie?station=RADIO&id=0" autocomplete="off" method="post">
+<div class="form-section">
+<div class="form-section-head">
+<h2>Serveur de flux</h2>
+<p>Où la station envoie ce flux : votre Icecast ou celui d'un hébergeur.</p>
+</div>
+<div class="form">
+<div class="form-grid">
+<div class="field"><label for="name">Nom de la sortie</label> <input id="name" maxlength="64" name="Input.Name" placeholder="Flux principal" required="" type="text"></div>
+<div class="field"><label for="kind">Type de serveur</label>
+<select id="kind" name="Input.ServerKind">
+<option selected="selected" value="Icecast2">Icecast 2</option>
+<option value="Shoutcast">SHOUTcast (v1, v2 compatible)</option>
+</select>
+</div>
+<div class="field"><span class="label">État</span> <label class="check"><input checked="checked" name="Input.IsEnabled" type="checkbox" value="true"> <span>Sortie active (diffuse dès l'enregistrement)</span></label></div>
+</div>
+<div class="form-grid">
+<div class="field"><label for="host">Hôte</label> <input id="host" maxlength="255" name="Input.Host" placeholder="stream.example.com" required="" spellcheck="false" type="text"></div>
+<div class="field"><label for="port">Port</label> <input id="port" max="65535" min="1" name="Input.Port" required="" type="number" value="8000"></div>
+<div class="field"><label for="mount">Point de montage</label> <input id="mount" maxlength="128" name="Input.Mount" placeholder="/live" spellcheck="false" type="text" value="/live"> <span class="hint">Icecast seulement (« /live »). SHOUTcast v2 : identifiant de flux éventuel.</span></div>
+</div>
+<div class="form-grid">
+<div class="field"><label for="user">Identifiant source</label> <input autocomplete="off" id="user" maxlength="128" name="Input.User" spellcheck="false" type="text" value="source"></div>
+<div class="field"><label for="pwd">Mot de passe source</label> <input autocomplete="new-password" id="pwd" maxlength="256" name="Input.Password" required="required" type="password"> <span class="hint">Aucun mot de passe enregistré.</span></div>
+</div>
+</div>
+</div>
+<div class="form-section">
+<div class="form-section-head">
+<h2>Format et signal</h2>
+<p>Ce que les auditeurs reçoivent.</p>
+</div>
+<div class="form-grid">
+<div class="field"><label for="codec">Codec</label>
+<select id="codec" name="Input.Codec">
+<option selected="selected" value="Mp3">MP3</option>
+<option value="Aac">AAC</option>
+<option value="Opus">Opus (Icecast)</option>
+<option value="Flac">FLAC sans perte (Icecast, débit ignoré)</option>
+</select>
+</div>
+<div class="field"><label for="bitrate">Débit</label>
+<select id="bitrate" name="Input.BitrateKbps">
+<option value="32">32 kb/s</option>
+<option value="48">48 kb/s</option>
+<option value="64">64 kb/s</option>
+<option value="96">96 kb/s</option>
+<option value="112">112 kb/s</option>
+<option selected="selected" value="128">128 kb/s</option>
+<option value="160">160 kb/s</option>
+<option value="192">192 kb/s</option>
+<option value="256">256 kb/s</option>
+<option value="320">320 kb/s</option>
+</select>
+</div>
+<div class="field"><label for="rate">Échantillonnage</label>
+<select id="rate" name="Input.SampleRate">
+<option selected="selected" value="48000">48 000 Hz</option>
+<option value="44100">44 100 Hz</option>
+</select>
+</div>
+<div class="field"><label for="ch">Canaux</label>
+<select id="ch" name="Input.Channels">
+<option selected="selected" value="2">Stéréo</option>
+<option value="1">Mono</option>
+</select>
+</div>
+<div class="field"><label for="signal">Signal</label>
+<select id="signal" name="Input.SignalSource">
+<option selected="selected" value="Processed">Traité (Stereo Tool, s'il est actif)</option>
+<option value="Dry">Brut (sans traitement)</option>
+</select>
+</div>
+</div>
+</div>
+<div class="form-section">
+<div class="form-section-head">
+<h2>Relais</h2>
+<p>Flux de secours : la sortie survit au redémarrage du serveur.</p>
+</div>
+<div class="field"><label for="relay">Relayée depuis le montage local</label> <input id="relay" maxlength="128" name="Input.RelayFromMount" placeholder="(aucun : le serveur encode cette sortie)" spellcheck="false" type="text"> <span class="hint">« /radio » : le flux de secours recopie ce montage vers cette sortie, sans réencoder, et le serveur ne l'encode plus. Sa seule connexion source ne tombe plus quand le serveur redémarre. Le format doit être le même que celui du montage ; sans flux de secours en marche, cette sortie ne diffuse rien.</span></div>
+</div>
+<div class="form-section">
+<div class="form-section-head">
+<h2>Titres et annuaire</h2>
+<p>Ce que les lecteurs affichent et ce que voient les annuaires publics.</p>
+</div>
+<div class="form">
+<div class="form-grid">
+<div class="field"><label for="mmode">Envoi des titres</label>
+<select id="mmode" name="Input.MetadataMode">
+<option selected="selected" value="Delayed">Après le délai du tampon</option>
+<option value="Immediate">Tout de suite</option>
+<option value="Off">Jamais</option>
+</select>
+</div>
+<div class="field"><label for="mdelay">Délai (s)</label> <input id="mdelay" max="120" min="0" name="Input.MetadataDelaySeconds" type="number" value="8"></div>
+<div class="field"><label for="mmount">Mount des titres</label> <input id="mmount" maxlength="128" name="Input.MetadataMount" placeholder="(le même)" spellcheck="false" type="text"> <span class="hint">Icecast : mount public qui reçoit les titres s'il diffère (obligatoire en FLAC).</span></div>
+</div>
+<div class="form-grid">
+<div class="field"><label for="sname">Nom du flux</label> <input id="sname" maxlength="128" name="Input.StreamName" type="text" value="Radio de démonstration"></div>
+<div class="field"><label for="genre">Genre</label> <input id="genre" maxlength="128" name="Input.Genre" type="text"></div>
+<div class="field"><label for="url">Site</label> <input id="url" maxlength="255" name="Input.Url" placeholder="https://radio.example.com" spellcheck="false" type="text"></div>
+</div>
+<div class="field"><label for="desc">Description</label> <input id="desc" maxlength="255" name="Input.Description" type="text"></div>
+<label class="check"><input name="Input.IsPublic" type="checkbox" value="true"> <span>Annoncer le flux dans les annuaires publics</span></label></div>
+</div>
+<div class="card-foot sticky-actions"><button class="btn btn-primary" formaction="/admin/diffusion/sortie?station=RADIO&id=0&handler=Save" type="submit">Enregistrer</button> <button class="btn" formaction="/admin/diffusion/sortie?station=RADIO&id=0&handler=Test" type="submit">[icone 16 69459a18] Tester la connexion</button> <span class="hint">Le test se connecte 8 s au plus avec ces réglages, sans les enregistrer (mot de passe vide : celui enregistré).</span></div>
+<input name="__af" type="hidden" value="<jeton>"></form>
+</section>
+
+== admin POST /admin/diffusion/sortie?station=RADIO&id=0&handler=Save
+302
+-> /admin/diffusion/sortie?station=RADIO&id=1
+cookie radio_flash=<…>; httponly; path=/admin; samesite=strict
+en-têtes 1 :
+cache-control: no-store
+content-security-policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+referrer-policy: no-referrer
+x-content-type-options: nosniff
+x-frame-options: DENY
+
+== admin GET /admin/diffusion/sortie?station=RADIO&id=1
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+cadre -8 <title>Nouvelle sortie · Administration · Radio Playout</title>
+cadre +8 <title>Sortie « web » · Administration · Radio Playout</title>
+cadre -12 <nav aria-label="Stations" class="presets"><a class="preset" href="/admin/diffusion?station=AUTRE" title="L'autre <radio> & Cie : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">AUTRE</span> <span class="preset-state">AILLEURS</span></a> <a aria-current="true" class="preset sev-warning" href="/admin/diffusion?station=RADIO" title="Radio de démonstration : NON TENUE PAR CE SERVEUR, 1 à regarder"><span class="lamp lamp-neutral"></span><span class="preset-code">RADIO</span> <span class="preset-state">AILLEURS <span class="preset-alert">[icone 12 79ab22d6]</span><span class="sr-only">, 1 à regarder</span></span></a></nav>
+cadre +12 <nav aria-label="Stations" class="presets"><a class="preset" href="/admin/diffusion?station=AUTRE" title="L'autre <radio> & Cie : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">AUTRE</span> <span class="preset-state">AILLEURS</span></a> <a aria-current="true" class="preset" href="/admin/diffusion?station=RADIO" title="Radio de démonstration : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">RADIO</span> <span class="preset-state">AILLEURS</span></a></nav>
+cadre -14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/diffusion/sortie?station=RADIO">
+cadre +14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/diffusion/sortie?station=RADIO&id=1">
+vue 1, depuis la vue 0 :
++1 <div class="flash flash-ok" role="status">[icone 18 4f11eb18]
++2 <div>Sortie « web » enregistrée. Le serveur de la station la prend en compte sous 60 s.</div>
++3 </div>
+-2 <h1>Nouvelle sortie</h1>
++5 <h1>Sortie « web »</h1>
+-5 <div class="flash flash-warning" role="status">[icone 18 f4c91d59]
+-6 <div><strong>Flux de secours sans source.</strong> Aucune sortie vers /radio : le flux de secours n'a pas de source et ne peut pas prendre le relais. Si le serveur s'arrête, les auditeurs n'entendront rien.</div>
++8 <div class="flash flash-info" role="status">[icone 18 d4a9b603]
++9 <div><strong>Cette sortie alimente le flux de secours.</strong> C'est son montage que le secours remplace quand le serveur s'arrête. La désactiver, la supprimer ou la déplacer laisse la station sans secours.</div>
+-9 <form action="/admin/diffusion/sortie?station=RADIO&id=0" autocomplete="off" method="post">
++12 <form action="/admin/diffusion/sortie?station=RADIO&id=1" autocomplete="off" method="post">
+-17 <div class="field"><label for="name">Nom de la sortie</label> <input id="name" maxlength="64" name="Input.Name" placeholder="Flux principal" required="" type="text"></div>
++20 <div class="field"><label for="name">Nom de la sortie</label> <input id="name" maxlength="64" name="Input.Name" placeholder="Flux principal" required="" type="text" value="web"></div>
+-27 <div class="field"><label for="host">Hôte</label> <input id="host" maxlength="255" name="Input.Host" placeholder="stream.example.com" required="" spellcheck="false" type="text"></div>
++30 <div class="field"><label for="host">Hôte</label> <input id="host" maxlength="255" name="Input.Host" placeholder="stream.example.com" required="" spellcheck="false" type="text" value="icecast"></div>
+-29 <div class="field"><label for="mount">Point de montage</label> <input id="mount" maxlength="128" name="Input.Mount" placeholder="/live" spellcheck="false" type="text" value="/live"> <span class="hint">Icecast seulement (« /live »). SHOUTcast v2 : identifiant de flux éventuel.</span></div>
++32 <div class="field"><label for="mount">Point de montage</label> <input id="mount" maxlength="128" name="Input.Mount" placeholder="/live" spellcheck="false" type="text" value="/radio"> <span class="hint">Icecast seulement (« /live »). SHOUTcast v2 : identifiant de flux éventuel.</span></div>
+-33 <div class="field"><label for="pwd">Mot de passe source</label> <input autocomplete="new-password" id="pwd" maxlength="256" name="Input.Password" required="required" type="password"> <span class="hint">Aucun mot de passe enregistré.</span></div>
++36 <div class="field"><label for="pwd">Mot de passe source</label> <input autocomplete="new-password" id="pwd" maxlength="256" name="Input.Password" placeholder="inchangé" type="password"> <span class="hint">Enregistré, jamais réaffiché. Laissez vide pour le garder.</span></div>
+-117 <div class="card-foot sticky-actions"><button class="btn btn-primary" formaction="/admin/diffusion/sortie?station=RADIO&id=0&handler=Save" type="submit">Enregistrer</button> <button class="btn" formaction="/admin/diffusion/sortie?station=RADIO&id=0&handler=Test" type="submit">[icone 16 69459a18] Tester la connexion</button> <span class="hint">Le test se connecte 8 s au plus avec ces réglages, sans les enregistrer (mot de passe vide : celui enregistré).</span></div>
++120 <div class="card-foot sticky-actions"><button class="btn btn-primary" formaction="/admin/diffusion/sortie?station=RADIO&id=1&handler=Save" type="submit">Enregistrer</button> <button class="btn" formaction="/admin/diffusion/sortie?station=RADIO&id=1&handler=Test" type="submit">[icone 16 69459a18] Tester la connexion</button> <span class="hint">Le test se connecte 8 s au plus avec ces réglages, sans les enregistrer (mot de passe vide : celui enregistré).</span></div>
++122 </section>
++123 <section class="card card-danger" id="desactiver">
++124 <div class="card-head">
++125 <h2>Désactiver la sortie</h2>
++126 </div>
++127 <div class="card-body">
++128 <form action="/admin/diffusion/sortie?station=RADIO&id=1&handler=Disable" class="form" method="post">
++129 <p>Cette sortie alimente le flux de secours. Sans elle, la station n'a plus de secours : si le serveur s'arrête, rien ne prend le relais et les auditeurs n'entendent plus rien, jusqu'à ce qu'elle soit réactivée.</p>
++130 <label class="check"><input name="ConfirmSecours" type="checkbox" value="true"> <span>Je comprends et je désactive « web »</span></label>
++131 <div class="form-actions"><button class="btn btn-danger" type="submit">Désactiver la sortie</button></div>
++132 <input name="__af" type="hidden" value="<jeton>"></form>
++133 </div>
++134 </section>
++135 <section class="card card-danger">
++136 <div class="card-head">
++137 <h2>Supprimer la sortie</h2>
++138 </div>
++139 <div class="card-body">
++140 <form action="/admin/diffusion/sortie?station=RADIO&id=1&handler=Delete" class="form" method="post">
++141 <p>Cette sortie alimente le flux de secours. Sans elle, la station n'a plus de secours : si le serveur s'arrête, rien ne prend le relais et les auditeurs n'entendent plus rien.</p>
++142 <label class="check"><input name="ConfirmDelete" type="checkbox" value="true"> <span>Je confirme la suppression de « web », et la perte du flux de secours</span></label>
++143 <div class="form-actions"><button class="btn btn-danger" type="submit">[icone 16 60b5a6a9] Supprimer</button></div>
++144 <input name="__af" type="hidden" value="<jeton>"></form>
++145 </div>
+
+== admin GET /admin/diffusion/sortie?station=RADIO
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+cadre -8 <title>Sortie « web » · Administration · Radio Playout</title>
+cadre +8 <title>Nouvelle sortie · Administration · Radio Playout</title>
+cadre -14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/diffusion/sortie?station=RADIO&id=1">
+cadre +14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/diffusion/sortie?station=RADIO">
+vue 2, depuis la vue 0 :
+-5 <div class="flash flash-warning" role="status">[icone 18 f4c91d59]
+-6 <div><strong>Flux de secours sans source.</strong> Aucune sortie vers /radio : le flux de secours n'a pas de source et ne peut pas prendre le relais. Si le serveur s'arrête, les auditeurs n'entendront rien.</div>
+-7 </div>
+
+== admin POST /admin/diffusion/sortie?station=RADIO&id=0&handler=Save
+302
+-> /admin/diffusion/sortie?station=RADIO&id=2
+cookie radio_flash=<…>; httponly; path=/admin; samesite=strict
+en-têtes 1
+
+== admin GET /admin/diffusion/sortie?station=RADIO&id=2
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+cadre -8 <title>Nouvelle sortie · Administration · Radio Playout</title>
+cadre +8 <title>Sortie « Relayée » · Administration · Radio Playout</title>
+cadre -14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/diffusion/sortie?station=RADIO">
+cadre +14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/diffusion/sortie?station=RADIO&id=2">
+vue 3, depuis la vue 2 :
++1 <div class="flash flash-ok" role="status">[icone 18 4f11eb18]
++2 <div>Sortie « Relayée » enregistrée. Le serveur ne l'encode plus : le flux de secours la relaie (il doit tourner, sinon elle ne diffuse rien).</div>
++3 </div>
+-2 <h1>Nouvelle sortie</h1>
++5 <h1>Sortie « Relayée »</h1>
+-6 <form action="/admin/diffusion/sortie?station=RADIO&id=0" autocomplete="off" method="post">
++9 <form action="/admin/diffusion/sortie?station=RADIO&id=2" autocomplete="off" method="post">
+-14 <div class="field"><label for="name">Nom de la sortie</label> <input id="name" maxlength="64" name="Input.Name" placeholder="Flux principal" required="" type="text"></div>
++17 <div class="field"><label for="name">Nom de la sortie</label> <input id="name" maxlength="64" name="Input.Name" placeholder="Flux principal" required="" type="text" value="Relayée"></div>
+-24 <div class="field"><label for="host">Hôte</label> <input id="host" maxlength="255" name="Input.Host" placeholder="stream.example.com" required="" spellcheck="false" type="text"></div>
++27 <div class="field"><label for="host">Hôte</label> <input id="host" maxlength="255" name="Input.Host" placeholder="stream.example.com" required="" spellcheck="false" type="text" value="ailleurs.example.com"></div>
+-30 <div class="field"><label for="pwd">Mot de passe source</label> <input autocomplete="new-password" id="pwd" maxlength="256" name="Input.Password" required="required" type="password"> <span class="hint">Aucun mot de passe enregistré.</span></div>
++33 <div class="field"><label for="pwd">Mot de passe source</label> <input autocomplete="new-password" id="pwd" maxlength="256" name="Input.Password" placeholder="inchangé" type="password"> <span class="hint">Enregistré, jamais réaffiché. Laissez vide pour le garder.</span></div>
+-87 <div class="field"><label for="relay">Relayée depuis le montage local</label> <input id="relay" maxlength="128" name="Input.RelayFromMount" placeholder="(aucun : le serveur encode cette sortie)" spellcheck="false" type="text"> <span class="hint">« /radio » : le flux de secours recopie ce montage vers cette sortie, sans réencoder, et le serveur ne l'encode plus. Sa seule connexion source ne tombe plus quand le serveur redémarre. Le format doit être le même que celui du montage ; sans flux de secours en marche, cette sortie ne diffuse rien.</span></div>
++90 <div class="field"><label for="relay">Relayée depuis le montage local</label> <input id="relay" maxlength="128" name="Input.RelayFromMount" placeholder="(aucun : le serveur encode cette sortie)" spellcheck="false" type="text" value="/radio"> <span class="hint">« /radio » : le flux de secours recopie ce montage vers cette sortie, sans réencoder, et le serveur ne l'encode plus. Sa seule connexion source ne tombe plus quand le serveur redémarre. Le format doit être le même que celui du montage ; sans flux de secours en marche, cette sortie ne diffuse rien.</span></div>
+-114 <div class="card-foot sticky-actions"><button class="btn btn-primary" formaction="/admin/diffusion/sortie?station=RADIO&id=0&handler=Save" type="submit">Enregistrer</button> <button class="btn" formaction="/admin/diffusion/sortie?station=RADIO&id=0&handler=Test" type="submit">[icone 16 69459a18] Tester la connexion</button> <span class="hint">Le test se connecte 8 s au plus avec ces réglages, sans les enregistrer (mot de passe vide : celui enregistré).</span></div>
++117 <div class="card-foot sticky-actions"><button class="btn btn-primary" formaction="/admin/diffusion/sortie?station=RADIO&id=2&handler=Save" type="submit">Enregistrer</button> <button class="btn" formaction="/admin/diffusion/sortie?station=RADIO&id=2&handler=Test" type="submit">[icone 16 69459a18] Tester la connexion</button> <span class="hint">Le test se connecte 8 s au plus avec ces réglages, sans les enregistrer (mot de passe vide : celui enregistré).</span></div>
++119 </section>
++120 <section class="card card-danger">
++121 <div class="card-head">
++122 <h2>Supprimer la sortie</h2>
++123 </div>
++124 <div class="card-body">
++125 <form action="/admin/diffusion/sortie?station=RADIO&id=2&handler=Delete" class="form" method="post"><label class="check"><input name="ConfirmDelete" type="checkbox" value="true"> <span>Je confirme la suppression de « Relayée »</span></label>
++126 <div class="form-actions"><button class="btn btn-danger" type="submit">[icone 16 60b5a6a9] Supprimer</button></div>
++127 <input name="__af" type="hidden" value="<jeton>"></form>
++128 </div>
+
+== admin GET /admin
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+cadre -8 <title>Sortie « Relayée » · Administration · Radio Playout</title>
+cadre +8 <meta content="30" http-equiv="refresh">
+cadre +9 <title>Tableau de bord · Administration · Radio Playout</title>
+cadre -12 <nav aria-label="Stations" class="presets"><a class="preset" href="/admin/diffusion?station=AUTRE" title="L'autre <radio> & Cie : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">AUTRE</span> <span class="preset-state">AILLEURS</span></a> <a aria-current="true" class="preset" href="/admin/diffusion?station=RADIO" title="Radio de démonstration : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">RADIO</span> <span class="preset-state">AILLEURS</span></a></nav>
+cadre +13 <nav aria-label="Stations" class="presets"><a aria-current="true" class="preset" href="/admin?station=AUTRE" title="L'autre <radio> & Cie : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">AUTRE</span> <span class="preset-state">AILLEURS</span></a> <a class="preset" href="/admin?station=RADIO" title="Radio de démonstration : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">RADIO</span> <span class="preset-state">AILLEURS</span></a></nav>
+cadre -14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/diffusion/sortie?station=RADIO&id=2">
+cadre +15 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin">
+cadre -22 <nav aria-label="Navigation" class="rail" id="nav" popover=""><button aria-label="Fermer le menu" class="icon-btn rail-close" popovertarget="nav" popovertargetaction="hide" type="button">[icone 20 9319b1b7]</button> <a href="/admin?station=RADIO">[icone 18 8bdcc3fb] Tableau de bord</a>
+cadre +23 <nav aria-label="Navigation" class="rail" id="nav" popover=""><button aria-label="Fermer le menu" class="icon-btn rail-close" popovertarget="nav" popovertargetaction="hide" type="button">[icone 20 9319b1b7]</button> <a aria-current="page" href="/admin">[icone 18 8bdcc3fb] Tableau de bord</a>
+cadre -24 <a aria-current="page" href="/admin/diffusion?station=RADIO">[icone 18 8b6eba33] Diffusion</a> <a href="/admin/stereotool?station=RADIO">[icone 18 c19fa207] Stereo Tool</a> <a href="/admin/piges?station=RADIO">[icone 18 1938c1b6] Piges</a>
+cadre +25 <a href="/admin/diffusion">[icone 18 8b6eba33] Diffusion</a> <a href="/admin/stereotool">[icone 18 c19fa207] Stereo Tool</a> <a href="/admin/piges">[icone 18 1938c1b6] Piges</a>
+cadre -26 <a href="/admin/mediatheque?station=RADIO">[icone 18 32165fa4] Médiathèque</a> <a href="/admin/voicetracks?station=RADIO">[icone 18 598f5e3b] Voice tracks</a>
+cadre +27 <a href="/admin/mediatheque">[icone 18 32165fa4] Médiathèque</a> <a href="/admin/voicetracks">[icone 18 598f5e3b] Voice tracks</a>
+vue 1, depuis la vue 0 :
+-1 <div class="status sev-warning">
+-2 <h1>[icone 28 695d4ef6]<span>Radio de démonstration demande votre attention.</span></h1>
++1 <div class="status">
++2 <h1>[icone 28 8f913c0b]<span>Aucune antenne ne tourne sur ce serveur.</span></h1>
+-25 <tr class="sev-warning">
++25 <tr>
+-30 <td class="look-cell" data-label="À regarder">
+-31 <div class="problem-line is-warning">[icone 14 2d8f09e5]<span>Flux de secours : Aucune sortie vers /radio : le flux de secours n'a pas de source et ne peut pas prendre le relais.</span></div>
+-32 </td>
++30 <td class="look-cell" data-label="À regarder"><span class="quiet">Rien à signaler</span></td>
+
+== admin GET /admin/diffusion?station=RADIO
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+cadre -8 <meta content="30" http-equiv="refresh">
+cadre -9 <title>Tableau de bord · Administration · Radio Playout</title>
+cadre +8 <title>Diffusion · Administration · Radio Playout</title>
+cadre -13 <nav aria-label="Stations" class="presets"><a aria-current="true" class="preset" href="/admin?station=AUTRE" title="L'autre <radio> & Cie : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">AUTRE</span> <span class="preset-state">AILLEURS</span></a> <a class="preset" href="/admin?station=RADIO" title="Radio de démonstration : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">RADIO</span> <span class="preset-state">AILLEURS</span></a></nav>
+cadre +12 <nav aria-label="Stations" class="presets"><a class="preset" href="/admin/diffusion?station=AUTRE" title="L'autre <radio> & Cie : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">AUTRE</span> <span class="preset-state">AILLEURS</span></a> <a aria-current="true" class="preset" href="/admin/diffusion?station=RADIO" title="Radio de démonstration : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">RADIO</span> <span class="preset-state">AILLEURS</span></a></nav>
+cadre -15 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin">
+cadre +14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/diffusion?station=RADIO">
+cadre -23 <nav aria-label="Navigation" class="rail" id="nav" popover=""><button aria-label="Fermer le menu" class="icon-btn rail-close" popovertarget="nav" popovertargetaction="hide" type="button">[icone 20 9319b1b7]</button> <a aria-current="page" href="/admin">[icone 18 8bdcc3fb] Tableau de bord</a>
+cadre +22 <nav aria-label="Navigation" class="rail" id="nav" popover=""><button aria-label="Fermer le menu" class="icon-btn rail-close" popovertarget="nav" popovertargetaction="hide" type="button">[icone 20 9319b1b7]</button> <a href="/admin?station=RADIO">[icone 18 8bdcc3fb] Tableau de bord</a>
+cadre -25 <a href="/admin/diffusion">[icone 18 8b6eba33] Diffusion</a> <a href="/admin/stereotool">[icone 18 c19fa207] Stereo Tool</a> <a href="/admin/piges">[icone 18 1938c1b6] Piges</a>
+cadre +24 <a aria-current="page" href="/admin/diffusion?station=RADIO">[icone 18 8b6eba33] Diffusion</a> <a href="/admin/stereotool?station=RADIO">[icone 18 c19fa207] Stereo Tool</a> <a href="/admin/piges?station=RADIO">[icone 18 1938c1b6] Piges</a>
+cadre -27 <a href="/admin/mediatheque">[icone 18 32165fa4] Médiathèque</a> <a href="/admin/voicetracks">[icone 18 598f5e3b] Voice tracks</a>
+cadre +26 <a href="/admin/mediatheque?station=RADIO">[icone 18 32165fa4] Médiathèque</a> <a href="/admin/voicetracks?station=RADIO">[icone 18 598f5e3b] Voice tracks</a>
+vue 1, depuis la vue 0 :
+-3 <div class="page-station"><span><strong>L'autre <radio> & Cie</strong> <span class="code">AUTRE</span></span> <span class="pill pill-neutral">NON TENUE PAR CE SERVEUR</span></div>
++3 <div class="page-station"><span><strong>Radio de démonstration</strong> <span class="code">RADIO</span></span> <span class="pill pill-neutral">NON TENUE PAR CE SERVEUR</span></div>
+-7 <div>La station <strong>AUTRE</strong> n'est pas tenue par ce serveur : ses sorties se règlent ici, l'état des flux se lit sur le serveur qui la tient (il relit les réglages toutes les 60 s).</div>
++7 <div>La station <strong>RADIO</strong> n'est pas tenue par ce serveur : ses sorties se règlent ici, l'état des flux se lit sur le serveur qui la tient (il relit les réglages toutes les 60 s).</div>
+-11 <h2>Sorties de L'autre <radio> & Cie</h2>
+-12 <a class="btn btn-primary btn-small" href="/admin/diffusion/sortie?station=AUTRE">[icone 16 a6a1f232] Ajouter une sortie</a></div>
+-13 <div class="empty">
+-14 <p class="empty-title">Aucune sortie : cette station ne diffuse encore nulle part.</p>
+-15 <p>Ajoutez le serveur de flux de la station (hôte, port, point de montage, identifiants).</p>
++11 <h2>Sorties de Radio de démonstration</h2>
++12 <a class="btn btn-primary btn-small" href="/admin/diffusion/sortie?station=RADIO">[icone 16 a6a1f232] Ajouter une sortie</a></div>
++13 <div class="table-wrap">
++14 <table class="table table-stack">
++15 <thead>
++16 <tr>
++17 <th>Nom</th>
++18 <th>État</th>
++19 <th>Serveur</th>
++20 <th>Format</th>
++21 <th>Signal</th>
++22 <th>Titres</th>
++23 <th>Mot de passe</th>
++24 <th class="actions"><span class="sr-only">Actions</span></th>
++25 </tr>
++26 </thead>
++27 <tbody>
++28 <tr>
++29 <td class="is-title">Relayée</td>
++30 <td data-label="État"><span class="row"><span class="pill pill-neutral">RELAIS /radio</span></span></td>
++31 <td data-label="Serveur"><span>Icecast <span class="mono">ailleurs.example.com:8000/live</span></span></td>
++32 <td data-label="Format">MP3 128 kb/s, stéréo</td>
++33 <td data-label="Signal">traité</td>
++34 <td data-label="Titres">après 8 s</td>
++35 <td data-label="Mot de passe"><span><span class="pill pill-ok">ENREGISTRÉ</span></span></td>
++36 <td class="actions">
++37 <form action="/admin/diffusion?station=RADIO&handler=Toggle" class="inline-form" method="post"><input name="OutputId" type="hidden" value="2"><input name="Enable" type="hidden" value="false"><button class="btn btn-small btn-ghost" type="submit">Désactiver</button><input name="__af" type="hidden" value="<jeton>"></form>
++38 <a class="btn btn-small" href="/admin/diffusion/sortie?station=RADIO&id=2">Modifier</a></td>
++39 </tr>
++40 <tr>
++41 <td class="is-title">web</td>
++42 <td data-label="État"><span class="row"><span class="pill pill-neutral">ACTIVE</span><span class="pill pill-info">ALIMENTE LE SECOURS</span></span></td>
++43 <td data-label="Serveur"><span>Icecast du serveur <a class="mono" href="https://flux.example.org/radio" rel="noopener noreferrer">https://flux.example.org/radio</a></span></td>
++44 <td data-label="Format">MP3 128 kb/s, stéréo</td>
++45 <td data-label="Signal">traité</td>
++46 <td data-label="Titres">après 8 s</td>
++47 <td data-label="Mot de passe"><span><span class="pill pill-ok">ENREGISTRÉ</span></span></td>
++48 <td class="actions"><a class="btn btn-small btn-ghost" href="/admin/diffusion/sortie?station=RADIO&id=1#desactiver">Désactiver…</a> <a class="btn btn-small" href="/admin/diffusion/sortie?station=RADIO&id=1">Modifier</a></td>
++49 </tr>
++50 </tbody>
++51 </table>
+-22 <form action="/admin/diffusion?station=AUTRE&handler=Titles" autocomplete="off" method="post">
++58 <form action="/admin/diffusion?station=RADIO&handler=Titles" autocomplete="off" method="post">
+-31 <div class="field"><label for="tdefault">Texte par défaut</label> <input id="tdefault" maxlength="128" name="TitleSettings.DefaultDisplay" placeholder="AUTRE" type="text"> <span class="hint">Affiché quand le titre d'un élément est vide, ou sur un élément non titré si vous le choisissez ci-dessous. Vide : le code de la station.</span></div>
++67 <div class="field"><label for="tdefault">Texte par défaut</label> <input id="tdefault" maxlength="128" name="TitleSettings.DefaultDisplay" placeholder="RADIO" type="text"> <span class="hint">Affiché quand le titre d'un élément est vide, ou sur un élément non titré si vous le choisissez ci-dessous. Vide : le code de la station.</span></div>
+
+== admin POST /admin/diffusion?station=RADIO&handler=Toggle
+302
+-> /admin/diffusion/sortie?station=RADIO&id=1#desactiver
+cookie radio_flash=<…>; httponly; path=/admin; samesite=strict
+en-têtes 1
+
+== admin GET /admin/diffusion/sortie?station=RADIO&id=1#desactiver
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+cadre -8 <title>Diffusion · Administration · Radio Playout</title>
+cadre +8 <title>Sortie « web » · Administration · Radio Playout</title>
+cadre -14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/diffusion?station=RADIO">
+cadre +14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/diffusion/sortie?station=RADIO&id=1">
+vue 4, depuis la vue 1 :
+-1 <div class="flash flash-ok" role="status">[icone 18 4f11eb18]
+-2 <div>Sortie « web » enregistrée. Le serveur de la station la prend en compte sous 60 s.</div>
++1 <div class="flash flash-error" role="alert">[icone 18 f4c91d59]
++2 <div>La sortie « web » alimente le flux de secours : confirmez ici pour la désactiver.</div>
+-129 <p>Cette sortie alimente le flux de secours. Sans elle, la station n'a plus de secours : si le serveur s'arrête, rien ne prend le relais et les auditeurs n'entendent plus rien, jusqu'à ce qu'elle soit réactivée.</p>
++129 <p>Cette sortie alimente le flux de secours. Sans elle, la station n'a plus de secours : si le serveur s'arrête, rien ne prend le relais et les auditeurs n'entendent plus rien, jusqu'à ce qu'elle soit réactivée. La sortie « Relayée », relayée depuis ce montage, n'aura plus de source et s'arrêtera aussi.</p>
+-141 <p>Cette sortie alimente le flux de secours. Sans elle, la station n'a plus de secours : si le serveur s'arrête, rien ne prend le relais et les auditeurs n'entendent plus rien.</p>
++141 <p>Cette sortie alimente le flux de secours. Sans elle, la station n'a plus de secours : si le serveur s'arrête, rien ne prend le relais et les auditeurs n'entendent plus rien. La sortie « Relayée », relayée depuis ce montage, n'aura plus de source et s'arrêtera aussi.</p>
+
+== admin POST /admin/diffusion/sortie?station=RADIO&id=1&handler=Disable
+302
+-> /admin/diffusion/sortie?station=RADIO&id=1#desactiver
+cookie radio_flash=<…>; httponly; path=/admin; samesite=strict
+en-têtes 1
+
+== admin GET /admin/diffusion/sortie?station=RADIO&id=1#desactiver
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 5, depuis la vue 4 :
+-2 <div>La sortie « web » alimente le flux de secours : confirmez ici pour la désactiver.</div>
++2 <div>Cochez la case de confirmation pour désactiver la sortie.</div>
+
+== admin POST /admin/diffusion/sortie?station=RADIO&id=1&handler=Save
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 6, depuis la vue 5 :
+-2 <div>Cochez la case de confirmation pour désactiver la sortie.</div>
++2 <div>Rien n'est enregistré : ainsi modifiée, cette sortie n'alimenterait plus le flux de secours. Cochez la case à côté du bouton Enregistrer si c'est voulu.</div>
+-32 <div class="field"><label for="mount">Point de montage</label> <input id="mount" maxlength="128" name="Input.Mount" placeholder="/live" spellcheck="false" type="text" value="/radio"> <span class="hint">Icecast seulement (« /live »). SHOUTcast v2 : identifiant de flux éventuel.</span></div>
++32 <div class="field"><label for="mount">Point de montage</label> <input id="mount" maxlength="128" name="Input.Mount" placeholder="/live" spellcheck="false" type="text" value="/ailleurs"> <span class="hint">Icecast seulement (« /live »). SHOUTcast v2 : identifiant de flux éventuel.</span></div>
++120 <div class="card-foot secours-confirm"><label class="check"><input name="ConfirmSecours" type="checkbox" value="true"> <span>Je comprends : sans cette sortie, la station n'a plus de secours : si le serveur s'arrête, rien ne prend le relais et les auditeurs n'entendent plus rien.</span></label></div>
+
+== admin POST /admin/diffusion/sortie?station=RADIO&id=1&handler=Disable
+302
+-> /admin/diffusion/sortie?station=RADIO&id=1
+cookie radio_flash=<…>; httponly; path=/admin; samesite=strict
+en-têtes 1
+
+== admin GET /admin/diffusion/sortie?station=RADIO&id=1
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+cadre -12 <nav aria-label="Stations" class="presets"><a class="preset" href="/admin/diffusion?station=AUTRE" title="L'autre <radio> & Cie : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">AUTRE</span> <span class="preset-state">AILLEURS</span></a> <a aria-current="true" class="preset" href="/admin/diffusion?station=RADIO" title="Radio de démonstration : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">RADIO</span> <span class="preset-state">AILLEURS</span></a></nav>
+cadre +12 <nav aria-label="Stations" class="presets"><a class="preset" href="/admin/diffusion?station=AUTRE" title="L'autre <radio> & Cie : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">AUTRE</span> <span class="preset-state">AILLEURS</span></a> <a aria-current="true" class="preset sev-warning" href="/admin/diffusion?station=RADIO" title="Radio de démonstration : NON TENUE PAR CE SERVEUR, 1 à regarder"><span class="lamp lamp-neutral"></span><span class="preset-code">RADIO</span> <span class="preset-state">AILLEURS <span class="preset-alert">[icone 12 79ab22d6]</span><span class="sr-only">, 1 à regarder</span></span></a></nav>
+vue 7, depuis la vue 1 :
+-2 <div>Sortie « web » enregistrée. Le serveur de la station la prend en compte sous 60 s.</div>
++2 <div>Sortie « web » désactivée : la station n'a plus de flux de secours tant qu'elle n'est pas réactivée.</div>
+-8 <div class="flash flash-info" role="status">[icone 18 d4a9b603]
+-9 <div><strong>Cette sortie alimente le flux de secours.</strong> C'est son montage que le secours remplace quand le serveur s'arrête. La désactiver, la supprimer ou la déplacer laisse la station sans secours.</div>
++8 <div class="flash flash-warning" role="status">[icone 18 f4c91d59]
++9 <div><strong>Flux de secours sans source.</strong> La sortie « web » vers /radio est désactivée : le flux de secours n'a plus de source et ne peut plus prendre le relais. Si le serveur s'arrête, les auditeurs n'entendront rien.</div>
+-27 <div class="field"><span class="label">État</span> <label class="check"><input checked="checked" name="Input.IsEnabled" type="checkbox" value="true"> <span>Sortie active (diffuse dès l'enregistrement)</span></label></div>
++27 <div class="field"><span class="label">État</span> <label class="check"><input name="Input.IsEnabled" type="checkbox" value="true"> <span>Sortie active (diffuse dès l'enregistrement)</span></label></div>
+-123 <section class="card card-danger" id="desactiver">
+-124 <div class="card-head">
+-125 <h2>Désactiver la sortie</h2>
+-126 </div>
+-127 <div class="card-body">
+-128 <form action="/admin/diffusion/sortie?station=RADIO&id=1&handler=Disable" class="form" method="post">
+-129 <p>Cette sortie alimente le flux de secours. Sans elle, la station n'a plus de secours : si le serveur s'arrête, rien ne prend le relais et les auditeurs n'entendent plus rien, jusqu'à ce qu'elle soit réactivée.</p>
+-130 <label class="check"><input name="ConfirmSecours" type="checkbox" value="true"> <span>Je comprends et je désactive « web »</span></label>
+-131 <div class="form-actions"><button class="btn btn-danger" type="submit">Désactiver la sortie</button></div>
+-132 <input name="__af" type="hidden" value="<jeton>"></form>
+-133 </div>
+-134 </section>
+-140 <form action="/admin/diffusion/sortie?station=RADIO&id=1&handler=Delete" class="form" method="post">
+-141 <p>Cette sortie alimente le flux de secours. Sans elle, la station n'a plus de secours : si le serveur s'arrête, rien ne prend le relais et les auditeurs n'entendent plus rien.</p>
+-142 <label class="check"><input name="ConfirmDelete" type="checkbox" value="true"> <span>Je confirme la suppression de « web », et la perte du flux de secours</span></label>
++128 <form action="/admin/diffusion/sortie?station=RADIO&id=1&handler=Delete" class="form" method="post"><label class="check"><input name="ConfirmDelete" type="checkbox" value="true"> <span>Je confirme la suppression de « web »</span></label>
+
+== admin GET /admin/diffusion?station=RADIO
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+cadre -8 <title>Sortie « web » · Administration · Radio Playout</title>
+cadre +8 <title>Diffusion · Administration · Radio Playout</title>
+cadre -14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/diffusion/sortie?station=RADIO&id=1">
+cadre +14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/diffusion?station=RADIO">
+vue 2, depuis la vue 1 :
++9 <div class="flash flash-warning" role="status">[icone 18 f4c91d59]
++10 <div><strong>Flux de secours sans source.</strong> La sortie « web » vers /radio est désactivée : le flux de secours n'a plus de source et ne peut plus prendre le relais. Si le serveur s'arrête, les auditeurs n'entendront rien.</div>
++11 </div>
+-40 <tr>
++43 <tr class="is-off">
+-42 <td data-label="État"><span class="row"><span class="pill pill-neutral">ACTIVE</span><span class="pill pill-info">ALIMENTE LE SECOURS</span></span></td>
++45 <td data-label="État"><span class="row"><span class="pill pill-neutral">DÉSACTIVÉE</span><span class="pill pill-warning">SECOURS SANS SOURCE</span></span></td>
+-48 <td class="actions"><a class="btn btn-small btn-ghost" href="/admin/diffusion/sortie?station=RADIO&id=1#desactiver">Désactiver…</a> <a class="btn btn-small" href="/admin/diffusion/sortie?station=RADIO&id=1">Modifier</a></td>
++51 <td class="actions">
++52 <form action="/admin/diffusion?station=RADIO&handler=Toggle" class="inline-form" method="post"><input name="OutputId" type="hidden" value="1"><input name="Enable" type="hidden" value="true"><button class="btn btn-small" type="submit">Activer</button><input name="__af" type="hidden" value="<jeton>"></form>
++53 <a class="btn btn-small" href="/admin/diffusion/sortie?station=RADIO&id=1">Modifier</a></td>
+
+== admin POST /admin/diffusion?station=RADIO&handler=Toggle
+302
+-> /admin/diffusion?station=RADIO
+cookie radio_flash=<…>; httponly; path=/admin; samesite=strict
+en-têtes 1
+
+== admin GET /admin/diffusion?station=RADIO
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+cadre -12 <nav aria-label="Stations" class="presets"><a class="preset" href="/admin/diffusion?station=AUTRE" title="L'autre <radio> & Cie : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">AUTRE</span> <span class="preset-state">AILLEURS</span></a> <a aria-current="true" class="preset sev-warning" href="/admin/diffusion?station=RADIO" title="Radio de démonstration : NON TENUE PAR CE SERVEUR, 1 à regarder"><span class="lamp lamp-neutral"></span><span class="preset-code">RADIO</span> <span class="preset-state">AILLEURS <span class="preset-alert">[icone 12 79ab22d6]</span><span class="sr-only">, 1 à regarder</span></span></a></nav>
+cadre +12 <nav aria-label="Stations" class="presets"><a class="preset" href="/admin/diffusion?station=AUTRE" title="L'autre <radio> & Cie : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">AUTRE</span> <span class="preset-state">AILLEURS</span></a> <a aria-current="true" class="preset" href="/admin/diffusion?station=RADIO" title="Radio de démonstration : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">RADIO</span> <span class="preset-state">AILLEURS</span></a></nav>
+vue 3, depuis la vue 1 :
++1 <div class="flash flash-ok" role="status">[icone 18 4f11eb18]
++2 <div>Sortie « web » activée (prise en compte par le serveur de la station sous 60 s). Le flux de secours retrouve sa source.</div>
++3 </div>
+
+== admin GET /admin/diffusion/sortie?station=RADIO&id=1
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+cadre -8 <title>Diffusion · Administration · Radio Playout</title>
+cadre +8 <title>Sortie « web » · Administration · Radio Playout</title>
+cadre -14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/diffusion?station=RADIO">
+cadre +14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/diffusion/sortie?station=RADIO&id=1">
+vue 8, depuis la vue 5 :
+-1 <div class="flash flash-error" role="alert">[icone 18 f4c91d59]
+-2 <div>Cochez la case de confirmation pour désactiver la sortie.</div>
+-3 </div>
+
+== admin POST /admin/diffusion/sortie?station=RADIO&id=1&handler=Save
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 9, depuis la vue 6 :
+-2 <div>Rien n'est enregistré : ainsi modifiée, cette sortie n'alimenterait plus le flux de secours. Cochez la case à côté du bouton Enregistrer si c'est voulu.</div>
++2 <div>La sortie « Relayée » recopie le montage /radio : retirez d'abord son relais.</div>
+-120 <div class="card-foot secours-confirm"><label class="check"><input name="ConfirmSecours" type="checkbox" value="true"> <span>Je comprends : sans cette sortie, la station n'a plus de secours : si le serveur s'arrête, rien ne prend le relais et les auditeurs n'entendent plus rien.</span></label></div>
+
+== admin POST /admin/diffusion/sortie?station=RADIO&id=1&handler=Save
+302
+-> /admin/diffusion/sortie?station=RADIO&id=1
+cookie radio_flash=<…>; httponly; path=/admin; samesite=strict
+en-têtes 1
+
+== admin GET /admin/diffusion/sortie?station=RADIO&id=1
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 10, depuis la vue 8 :
++1 <div class="flash flash-ok" role="status">[icone 18 4f11eb18]
++2 <div>Sortie « web » enregistrée. Le serveur de la station la prend en compte sous 60 s.</div>
++3 </div>
+
+== admin POST /admin/diffusion/sortie?station=RADIO&id=1&handler=Delete
+302
+-> /admin/diffusion?station=RADIO
+cookie radio_flash=<…>; httponly; path=/admin; samesite=strict
+en-têtes 1
+
+== admin GET /admin/diffusion?station=RADIO
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+cadre -8 <title>Sortie « web » · Administration · Radio Playout</title>
+cadre +8 <title>Diffusion · Administration · Radio Playout</title>
+cadre -12 <nav aria-label="Stations" class="presets"><a class="preset" href="/admin/diffusion?station=AUTRE" title="L'autre <radio> & Cie : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">AUTRE</span> <span class="preset-state">AILLEURS</span></a> <a aria-current="true" class="preset" href="/admin/diffusion?station=RADIO" title="Radio de démonstration : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">RADIO</span> <span class="preset-state">AILLEURS</span></a></nav>
+cadre +12 <nav aria-label="Stations" class="presets"><a class="preset" href="/admin/diffusion?station=AUTRE" title="L'autre <radio> & Cie : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">AUTRE</span> <span class="preset-state">AILLEURS</span></a> <a aria-current="true" class="preset sev-warning" href="/admin/diffusion?station=RADIO" title="Radio de démonstration : NON TENUE PAR CE SERVEUR, 1 à regarder"><span class="lamp lamp-neutral"></span><span class="preset-code">RADIO</span> <span class="preset-state">AILLEURS <span class="preset-alert">[icone 12 79ab22d6]</span><span class="sr-only">, 1 à regarder</span></span></a></nav>
+cadre -14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/diffusion/sortie?station=RADIO&id=1">
+cadre +14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/diffusion?station=RADIO">
+vue 4, depuis la vue 1 :
++1 <div class="flash flash-ok" role="status">[icone 18 4f11eb18]
++2 <div>Sortie « web » supprimée. La station n'a plus de flux de secours.</div>
++3 </div>
++12 <div class="flash flash-warning" role="status">[icone 18 f4c91d59]
++13 <div><strong>Flux de secours sans source.</strong> Aucune sortie vers /radio : le flux de secours n'a pas de source et ne peut pas prendre le relais. Si le serveur s'arrête, les auditeurs n'entendront rien.</div>
++14 </div>
+-39 </tr>
+-40 <tr>
+-41 <td class="is-title">web</td>
+-42 <td data-label="État"><span class="row"><span class="pill pill-neutral">ACTIVE</span><span class="pill pill-info">ALIMENTE LE SECOURS</span></span></td>
+-43 <td data-label="Serveur"><span>Icecast du serveur <a class="mono" href="https://flux.example.org/radio" rel="noopener noreferrer">https://flux.example.org/radio</a></span></td>
+-44 <td data-label="Format">MP3 128 kb/s, stéréo</td>
+-45 <td data-label="Signal">traité</td>
+-46 <td data-label="Titres">après 8 s</td>
+-47 <td data-label="Mot de passe"><span><span class="pill pill-ok">ENREGISTRÉ</span></span></td>
+-48 <td class="actions"><a class="btn btn-small btn-ghost" href="/admin/diffusion/sortie?station=RADIO&id=1#desactiver">Désactiver…</a> <a class="btn btn-small" href="/admin/diffusion/sortie?station=RADIO&id=1">Modifier</a></td>
+
+== admin GET /admin
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+cadre -8 <title>Diffusion · Administration · Radio Playout</title>
+cadre +8 <meta content="30" http-equiv="refresh">
+cadre +9 <title>1 à regarder · Tableau de bord · Administration · Radio Playout</title>
+cadre -12 <nav aria-label="Stations" class="presets"><a class="preset" href="/admin/diffusion?station=AUTRE" title="L'autre <radio> & Cie : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">AUTRE</span> <span class="preset-state">AILLEURS</span></a> <a aria-current="true" class="preset sev-warning" href="/admin/diffusion?station=RADIO" title="Radio de démonstration : NON TENUE PAR CE SERVEUR, 1 à regarder"><span class="lamp lamp-neutral"></span><span class="preset-code">RADIO</span> <span class="preset-state">AILLEURS <span class="preset-alert">[icone 12 79ab22d6]</span><span class="sr-only">, 1 à regarder</span></span></a></nav>
+cadre +13 <nav aria-label="Stations" class="presets"><a aria-current="true" class="preset" href="/admin?station=AUTRE" title="L'autre <radio> & Cie : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">AUTRE</span> <span class="preset-state">AILLEURS</span></a> <a class="preset sev-warning" href="/admin?station=RADIO" title="Radio de démonstration : NON TENUE PAR CE SERVEUR, 1 à regarder"><span class="lamp lamp-neutral"></span><span class="preset-code">RADIO</span> <span class="preset-state">AILLEURS <span class="preset-alert">[icone 12 79ab22d6]</span><span class="sr-only">, 1 à regarder</span></span></a></nav>
+cadre -14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/diffusion?station=RADIO">
+cadre +15 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin">
+cadre -22 <nav aria-label="Navigation" class="rail" id="nav" popover=""><button aria-label="Fermer le menu" class="icon-btn rail-close" popovertarget="nav" popovertargetaction="hide" type="button">[icone 20 9319b1b7]</button> <a href="/admin?station=RADIO">[icone 18 8bdcc3fb] Tableau de bord</a>
+cadre +23 <nav aria-label="Navigation" class="rail" id="nav" popover=""><button aria-label="Fermer le menu" class="icon-btn rail-close" popovertarget="nav" popovertargetaction="hide" type="button">[icone 20 9319b1b7]</button> <a aria-current="page" href="/admin">[icone 18 8bdcc3fb] Tableau de bord</a>
+cadre -24 <a aria-current="page" href="/admin/diffusion?station=RADIO">[icone 18 8b6eba33] Diffusion</a> <a href="/admin/stereotool?station=RADIO">[icone 18 c19fa207] Stereo Tool</a> <a href="/admin/piges?station=RADIO">[icone 18 1938c1b6] Piges</a>
+cadre +25 <a href="/admin/diffusion">[icone 18 8b6eba33] Diffusion</a> <a href="/admin/stereotool">[icone 18 c19fa207] Stereo Tool</a> <a href="/admin/piges">[icone 18 1938c1b6] Piges</a>
+cadre -26 <a href="/admin/mediatheque?station=RADIO">[icone 18 32165fa4] Médiathèque</a> <a href="/admin/voicetracks?station=RADIO">[icone 18 598f5e3b] Voice tracks</a>
+cadre +27 <a href="/admin/mediatheque">[icone 18 32165fa4] Médiathèque</a> <a href="/admin/voicetracks">[icone 18 598f5e3b] Voice tracks</a>
+vue 0
+
+== `Audit` ORDER BY `Id`
+admin | login | <null> | administration web | 127.0.0.1 | 1
+admin | output.save | 1 | web : Icecast2 icecast:8000/radio MP3 128 kb/s, traité, active · mot de passe modifié (création) | 127.0.0.1 | 1
+admin | output.save | 1 | Relayée : Icecast2 ailleurs.example.com:8000/live MP3 128 kb/s, traité, active · mot de passe modifié (création) · relais depuis /radio | 127.0.0.1 | 1
+admin | output.save | 1 | web : désactivée · flux de secours sans source (confirmé) | 127.0.0.1 | 1
+admin | output.save | 1 | web : activée | 127.0.0.1 | 1
+admin | output.save | 1 | web : Icecast2 icecast:8000/ailleurs MP3 128 kb/s, traité, active : La sortie « Relayée » recopie le montage /radio : retirez d'abord son relais. | 127.0.0.1 | 0
+admin | output.save | 1 | web : Icecast2 icecast:8000/radio MP3 128 kb/s, traité, active | 127.0.0.1 | 1
+admin | output.delete | 1 | web (icecast:8000/radio) · flux de secours sans source (confirmé) | 127.0.0.1 | 1

@@ -1,0 +1,116 @@
+# Programmation : modeles, horloges, grille, exceptions, regles, campagnes, listes, evenements, boutons, listes d'actions, et leurs refus.
+{"media":true,"hide":["comment","updatedAt"]}
+{"station":{"code":"DEMO","name":"Démo"}}
+{"station":{"code":"NORD","name":"Nord"}}
+{"user":{"username":"admin","displayName":"Admin","password":"motdepasse1","role":3,"isEnabled":true}}
+{"user":{"username":"prog","displayName":"Prog","password":"motdepasse2","role":2,"isEnabled":true,"allowedStations":["DEMO"]}}
+{"user":{"username":"vue","displayName":"Vue","password":"motdepasse3","role":0,"isEnabled":true,"allowedStations":["DEMO"]}}
+{"POST":"/api/auth/login","body":{"username":"admin","password":"motdepasse1","clientName":"poste"},"keep":{"admin":"token"}}
+{"POST":"/api/auth/login","body":{"username":"prog","password":"motdepasse2","clientName":"poste"},"keep":{"prog":"token"}}
+{"POST":"/api/auth/login","body":{"username":"vue","password":"motdepasse3","clientName":"poste"},"keep":{"vue":"token"}}
+{"file":"un.wav","seconds":2}
+{"file":"media/lisez.txt","text":"le dossier existe"}
+{"sql":"INSERT INTO ScanRoots (StationId,Path,`Recursive`,IsEnabled,Watch,DefaultKind) VALUES (1,'{dir}/media',1,1,1,0)"}
+{"POST":"/api/stations/DEMO/categories","as":"{prog}","body":{"code":"TUBES","kind":0}}
+{"POST":"/api/stations/DEMO/categories","as":"{prog}","body":{"code":"PUB","kind":4}}
+{"POST":"/api/stations/NORD/categories","as":"{admin}","body":{"code":"NORD"}}
+{"POST":"/api/stations/DEMO/media/upload?categoryId=2&fileName=Marque%20-%20Spot.wav","as":"{prog}","send":"un.wav"}
+# --- modeles
+{"GET":"/api/stations/DEMO/templates","as":"{vue}"}
+{"PUT":"/api/stations/DEMO/templates","as":"{prog}","body":{"id":0,"stationId":0,"code":"MOD","name":"Modèle","notes":"n","slots":[{"id":0,"position":1,"label":"A","source":{"categoryId":1}},{"id":0,"position":2,"label":null,"source":{"categoryId":1,"yearFrom":1980,"yearTo":1989},"block":2}]}}
+{"PUT":"/api/stations/DEMO/templates","as":"{prog}","body":{"id":0,"stationId":0,"code":"MOD","name":"Encore","slots":[]}}
+{"PUT":"/api/stations/DEMO/templates","as":"{prog}","body":{"id":0,"stationId":0,"code":"","name":"","slots":[]}}
+{"PUT":"/api/stations/DEMO/templates","as":"{prog}","body":{"id":99,"stationId":0,"code":"Z","name":"Z","slots":[]}}
+{"PUT":"/api/stations/DEMO/templates","as":"{prog}","body":{"id":0,"stationId":0,"code":"AIL","name":"Ailleurs","slots":[{"id":0,"position":1,"source":{"categoryId":3}}]}}
+{"PUT":"/api/stations/DEMO/templates","as":"{vue}","body":{"id":0,"stationId":0,"code":"X","name":"X","slots":[]}}
+{"GET":"/api/stations/DEMO/templates","as":"{vue}"}
+# --- horloges
+{"PUT":"/api/stations/DEMO/clocks","as":"{prog}","body":{"id":0,"stationId":0,"code":"H1","name":"Heure","color":"#112233","notes":null,"slots":[{"id":0,"position":1,"kind":0,"label":"Un","offsetMs":0,"timing":0,"source":{"categoryId":1}},{"id":0,"position":2,"kind":1,"offsetMs":600000,"timing":1,"mediaItemId":1,"source":{}},{"id":0,"position":3,"kind":2,"offsetMs":0,"timing":0,"musicTemplateId":1,"source":{}},{"id":0,"position":4,"kind":4,"offsetMs":0,"timing":0,"source":{"categoryId":1},"fillUntilMs":3600000,"maxItems":5}]}}
+{"PUT":"/api/stations/DEMO/clocks","as":"{prog}","body":{"id":0,"stationId":0,"code":"HD","name":"Autre","slots":[]}}
+{"PUT":"/api/stations/DEMO/clocks","as":"{prog}","body":{"id":0,"stationId":0,"code":"H2","name":"Vide","slots":[]}}
+{"PUT":"/api/stations/DEMO/clocks","as":"{prog}","body":{"id":0,"stationId":0,"code":"H3","name":"Faux","slots":[{"id":0,"position":1,"kind":1,"offsetMs":-5,"timing":9,"source":{}}]}}
+{"PUT":"/api/stations/DEMO/clocks","as":"{prog}","body":{"id":77,"stationId":0,"code":"H4","name":"Inconnue","slots":[]}}
+{"PUT":"/api/stations/DEMO/clocks","as":"{vue}","body":{"id":0,"stationId":0,"code":"H5","name":"x","slots":[]}}
+{"PUT":"/api/stations/DEMO/clocks","as":"{prog}","text":"[]","headers":{"Content-Type":"application/json"}}
+{"PUT":"/api/stations/DEMO/clocks","as":"{prog}","text":"{}","headers":{"Content-Type":"text/plain"}}
+{"GET":"/api/stations/DEMO/clocks","as":"{vue}"}
+{"DELETE":"/api/stations/DEMO/templates/1","as":"{prog}","note":"utilise"}
+{"DELETE":"/api/stations/DEMO/categories/1","as":"{prog}","note":"utilisee"}
+# --- grille
+{"GET":"/api/stations/DEMO/grid","as":"{vue}"}
+{"PUT":"/api/stations/DEMO/grid","as":"{prog}","body":[{"dayOfWeek":1,"hour":8,"clockId":1},{"dayOfWeek":1,"hour":9,"clockId":2,"rotation":"month-first","musicTemplateId":1}]}
+{"PUT":"/api/stations/DEMO/grid","as":"{prog}","body":[{"dayOfWeek":9,"hour":25,"clockId":1}]}
+{"PUT":"/api/stations/DEMO/grid","as":"{prog}","body":[{"dayOfWeek":1,"hour":1,"clockId":99}]}
+{"PUT":"/api/stations/DEMO/grid","as":"{vue}","body":[]}
+{"POST":"/api/stations/DEMO/grid/copy-day","as":"{prog}","body":{"fromDay":1,"toDay":2}}
+{"POST":"/api/stations/DEMO/grid/copy-day","as":"{prog}","body":{"fromDay":1,"toDay":8}}
+{"GET":"/api/stations/DEMO/grid","as":"{vue}"}
+{"GET":"/api/stations/DEMO/grid?list=5","as":"{vue}"}
+{"POST":"/api/stations/DEMO/grid/exceptions","as":"{prog}","body":{"id":0,"date":"2030-06-04","hour":10,"clockId":1,"note":"Fête"}}
+{"POST":"/api/stations/DEMO/grid/exceptions","as":"{prog}","body":{"id":0,"date":"2030-06-05","hour":null,"clockId":2,"note":null}}
+{"POST":"/api/stations/DEMO/grid/exceptions","as":"{prog}","body":{"id":0,"date":"2030-06-05","hour":30,"clockId":99}}
+{"POST":"/api/stations/DEMO/grid/exceptions","as":"{prog}","body":{"id":0,"date":"pas une date","clockId":1}}
+{"GET":"/api/stations/DEMO/grid/exceptions","as":"{vue}"}
+{"DELETE":"/api/stations/DEMO/grid/exceptions/2","as":"{prog}"}
+{"DELETE":"/api/stations/DEMO/grid/exceptions/2","as":"{prog}"}
+{"DELETE":"/api/stations/DEMO/clocks/1","as":"{prog}","note":"dans la grille"}
+{"DELETE":"/api/stations/DEMO/clocks/99","as":"{prog}"}
+# --- regles
+{"GET":"/api/stations/DEMO/rules","as":"{vue}"}
+{"PUT":"/api/stations/DEMO/rules","as":"{prog}","body":{"artistSeparationMin":45,"titleSeparationMin":200,"albumSeparationMin":60,"noConsecutiveSlow":true,"slowEnergyMax":2,"randomWindowPercent":25,"hourToleranceSec":30}}
+{"PUT":"/api/stations/DEMO/rules","as":"{prog}","body":{"artistSeparationMin":"x"}}
+{"PUT":"/api/stations/DEMO/rules","as":"{vue}","body":{}}
+{"GET":"/api/stations/DEMO/rules","as":"{vue}"}
+{"PUT":"/api/stations/DEMO/rules/categories","as":"{prog}","body":{"categoryId":1,"titleSeparationMin":10,"artistSeparationMin":null,"maxPerHour":4}}
+{"GET":"/api/stations/DEMO/rules/categories","as":"{vue}"}
+{"PUT":"/api/stations/DEMO/rules/categories","as":"{prog}","body":{"categoryId":1}}
+{"GET":"/api/stations/DEMO/rules/categories","as":"{vue}"}
+# --- campagnes
+{"PUT":"/api/stations/DEMO/campaigns","as":"{prog}","body":{"id":0,"name":"Rentrée","advertiser":"Marque","mediaItemId":1,"startDate":"2030-06-01","endDate":"2030-06-30","priority":5,"isActive":true,"notes":null,"slots":[{"dayOfWeek":1,"hour":8,"logListId":0,"count":2}]}}
+{"PUT":"/api/stations/DEMO/campaigns","as":"{prog}","body":{"id":0,"name":"","mediaItemId":99,"startDate":"2030-06-30","endDate":"2030-06-01","priority":5,"isActive":true,"slots":[]}}
+{"PUT":"/api/stations/DEMO/campaigns","as":"{prog}","body":{"id":0,"name":"Spot absent","mediaItemId":99,"startDate":"2030-06-01","endDate":"2030-06-30","priority":5,"isActive":true,"slots":[]}}
+{"PUT":"/api/stations/DEMO/campaigns","as":"{prog}","body":{"id":44,"name":"Inconnue","mediaItemId":1,"startDate":"2030-06-01","endDate":"2030-06-30","priority":5,"isActive":true,"slots":[]}}
+{"GET":"/api/stations/DEMO/campaigns","as":"{vue}"}
+{"GET":"/api/stations/DEMO/campaigns/1/report?from=2030-06-01T00:00:00Z&to=2030-06-30T00:00:00Z","as":"{vue}"}
+{"GET":"/api/stations/DEMO/campaigns/9/report?from=2030-06-01T00:00:00Z&to=2030-06-30T00:00:00Z","as":"{vue}"}
+{"GET":"/api/stations/DEMO/campaigns/1/report","as":"{vue}"}
+{"DELETE":"/api/stations/DEMO/media/1","as":"{vue}"}
+{"POST":"/api/stations/DEMO/media/delete","as":"{prog}","body":{"ids":[1]},"note":"spot reserve"}
+{"DELETE":"/api/stations/DEMO/campaigns/1","as":"{prog}"}
+{"DELETE":"/api/stations/DEMO/campaigns/1","as":"{prog}"}
+# --- listes d'antenne
+{"GET":"/api/stations/DEMO/log/lists","as":"{vue}"}
+{"PUT":"/api/stations/DEMO/log/lists","as":"{prog}","body":{"id":0,"stationId":0,"code":"ECRAN1","name":"Écran 1","insertOffsetMin":15,"sortOrder":1,"targetMs":120000}}
+{"PUT":"/api/stations/DEMO/log/lists","as":"{prog}","body":{"id":0,"stationId":0,"code":"ECRAN1","name":"Doublon","insertOffsetMin":75,"sortOrder":1}}
+{"PUT":"/api/stations/DEMO/log/lists","as":"{prog}","body":{"id":0,"stationId":0,"code":"","name":"","sortOrder":1}}
+{"GET":"/api/stations/DEMO/log/lists","as":"{vue}"}
+{"DELETE":"/api/stations/DEMO/log/lists/9","as":"{prog}"}
+{"DELETE":"/api/stations/DEMO/log/lists/1","as":"{prog}"}
+# --- evenements, boutons, listes d'actions
+{"PUT":"/api/stations/DEMO/actionlists","as":"{prog}","body":{"id":0,"stationId":0,"name":"Habillage","xml":"<ActionList version=\"1\"><PlayNext /></ActionList>"}}
+{"PUT":"/api/stations/DEMO/actionlists","as":"{prog}","body":{"id":0,"stationId":0,"name":"Fausse","xml":"<rien"},"hide":["detail"]}
+{"PUT":"/api/stations/DEMO/actionlists","as":"{prog}","body":{"id":0,"stationId":0,"name":"","xml":""}}
+{"GET":"/api/stations/DEMO/actionlists","as":"{vue}"}
+{"PUT":"/api/stations/DEMO/events","as":"{prog}","body":{"id":0,"stationId":0,"name":"Flash","isEnabled":true,"schedule":{"kind":1,"onceLocal":null,"daysMask":127,"hoursMask":256,"minutes":"0,30","second":0,"fromDate":"2030-01-01","toDate":null,"leadSeconds":0},"actionsXml":"<ActionList version=\"1\"><InsertMedia mediaItemId=\"1\" position=\"Next\" timing=\"Hard\" /></ActionList>"},"hide":["nextUtc"]}
+{"PUT":"/api/stations/DEMO/events","as":"{prog}","body":{"id":0,"stationId":0,"name":"Faux","isEnabled":true,"schedule":{"kind":1,"daysMask":127,"hoursMask":256,"minutes":"99","second":0,"leadSeconds":0},"actionsXml":"<ActionList version=\"1\" />"}}
+{"PUT":"/api/stations/DEMO/bindings","as":"{prog}","body":{"id":0,"stationId":0,"kind":1,"key":"F1","name":"Jingle","isEnabled":true,"actionsXml":"<ActionList version=\"1\"><PlayNext /></ActionList>"}}
+{"PUT":"/api/stations/DEMO/bindings","as":"{prog}","body":{"id":0,"stationId":0,"kind":1,"key":"","isEnabled":true,"actionsXml":""}}
+{"PUT":"/api/stations/DEMO/bindings","as":"{vue}","body":{"id":0,"stationId":0,"kind":1,"key":"x","isEnabled":true,"actionsXml":""}}
+{"GET":"/api/stations/DEMO/events","as":"{vue}","hide":["nextUtc"]}
+{"GET":"/api/stations/DEMO/bindings","as":"{vue}"}
+{"GET":"/api/stations/DEMO/events/export","as":"{prog}"}
+{"GET":"/api/stations/DEMO/events/export","as":"{vue}"}
+{"POST":"/api/stations/DEMO/events/import","as":"{prog}","text":"<Autre />"}
+{"POST":"/api/stations/DEMO/events/import","as":"{prog}","text":"<RadioEvents version=\"9\" />"}
+{"POST":"/api/stations/DEMO/events/import?replace=peut-etre","as":"{prog}","text":"<rien"}
+{"DELETE":"/api/stations/DEMO/events/Flash","as":"{prog}"}
+{"DELETE":"/api/stations/DEMO/events/Flash","as":"{prog}"}
+{"DELETE":"/api/stations/DEMO/bindings/1","as":"{prog}"}
+{"DELETE":"/api/stations/DEMO/bindings/1","as":"{prog}"}
+{"DELETE":"/api/stations/DEMO/actionlists/Habillage","as":"{prog}"}
+{"DELETE":"/api/stations/DEMO/actionlists/Habillage","as":"{prog}"}
+{"GET":"/api/stations/DEMO/sync","as":"{vue}"}
+{"dump":"SELECT Id,`User`,Action,StationId,Details,Success FROM Audit ORDER BY Id"}
+{"dump":"SELECT Id,ClockId,Position,Kind,Label,Timing,OffsetMs,DurationMs,FillUntilMs,Block,LogListId,MaxItems,MediaItemId,MusicTemplateId,Source_CategoryId,Source_EnergyMax,Source_EnergyMin,Source_Genre,Source_Mood,Source_VirtualFolderId,Source_YearFrom,Source_YearTo FROM ClockSlots ORDER BY Id"}
+{"dump":"SELECT Id,StationId,DayOfWeek,`Hour`,ClockId,LogListId,MusicTemplateId,Rotation FROM GridAssignments ORDER BY Id"}
+{"dump":"SELECT StationId,AlbumPenalty,AlbumSeparationMin,ArtistPenalty,ArtistSeparationMin,EnergyPenalty,HourToleranceSec,MaxPenalty,NoConsecutiveSlow,RandomWindowPercent,SlowEnergyMax,TitlePenalty,TitleSeparationMin,TrackPenalty,TrackSeparationMin FROM RotationRules"}

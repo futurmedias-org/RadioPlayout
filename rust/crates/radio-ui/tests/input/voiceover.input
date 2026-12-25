@@ -1,0 +1,32 @@
+shot vide
+set Voix.HostPeaks onde 2000 7
+set Voix.HostCueInMs 1000
+set Voix.HostCueOutMs 38000
+set Voix.HostNextStartMs 27000
+set Voix.HostIntroEndMs 5000
+set Voix.CursorMs 9000
+set Voix.DuckGain 0.25
+set Voix.DuckDownMs 1500
+set Voix.DuckUpMs 3000
+shot curseur
+set Voix.IsRecordingLive True
+set Voix.VoiceStartMs 9000
+set Voix.VoicePeaks onde 1000 5
+set Voix.VoiceColumns 200
+set Voix.PlayheadMs 13000
+shot prise
+set Voix.IsRecordingLive False
+set Voix.VoiceColumns 500
+set Voix.VoiceTrimInMs 400
+set Voix.VoiceTrimOutMs 9500
+set Voix.CanMoveVoice True
+set Voix.HostLabel Chanson du matin
+shot fini
+move 260 110
+shot survol
+down
+move 300 110
+shot tire
+up
+move 260 40
+shot choisi

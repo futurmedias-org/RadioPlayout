@@ -1,0 +1,9 @@
+vide	web	{"id":0,"label":"","reason":""}
+plein	web	{"id":546128,"label":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E","reason":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E"}
+plein	http	{"id":546128,"label":"Titre d'été « où » & <b>","reason":"Titre d'été « où » & <b>"}
+plein	noms	{"id":546128,"label":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E","reason":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E"}
+plein	defaut	{"Id":546128,"Label":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E","Reason":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E"}
+nuls	web	{"id":546128,"label":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E","reason":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E"}
+mixte1	web	{"id":1161580,"label":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022","reason":"\u2116 7 \u2014 \u0153uvre"}
+mixte2	web	{"id":1777032,"label":"","reason":"simple"}
+mixte3	web	{"id":2392484,"label":"\u0001\u007F\u00A0","reason":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022"}

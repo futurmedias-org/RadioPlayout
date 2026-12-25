@@ -1,0 +1,9 @@
+vide	web	{"retentionDays":0,"rootDirectory":"","usedBytes":0,"freeBytes":0,"filesKept":0,"bitrateKbps":128}
+plein	web	{"retentionDays":3227976,"rootDirectory":"C:\\sons\\a\u002Bb.wav","usedBytes":3454598,"freeBytes":2201807,"filesKept":-4388,"bitrateKbps":-490}
+plein	http	{"retentionDays":3227976,"rootDirectory":"C:\\sons\\a+b.wav","usedBytes":3454598,"freeBytes":2201807,"filesKept":-4388,"bitrateKbps":-490}
+plein	noms	{"retentionDays":3227976,"rootDirectory":"C:\\sons\\a\u002Bb.wav","usedBytes":3454598,"freeBytes":2201807,"filesKept":-4388,"bitrateKbps":-490}
+plein	defaut	{"RetentionDays":3227976,"RootDirectory":"C:\\sons\\a\u002Bb.wav","UsedBytes":3454598,"FreeBytes":2201807,"FilesKept":-4388,"BitrateKbps":-490}
+nuls	web	{"retentionDays":3227976,"rootDirectory":"C:\\sons\\a\u002Bb.wav","usedBytes":3454598,"freeBytes":2201807,"filesKept":-4388,"bitrateKbps":-490}
+mixte1	web	{"retentionDays":3843428,"rootDirectory":"simple","usedBytes":1536049,"freeBytes":3024070,"filesKept":2301485,"bitrateKbps":2501547}
+mixte2	web	{"retentionDays":458880,"rootDirectory":"\u2116 7 \u2014 \u0153uvre","usedBytes":394717,"freeBytes":623550,"filesKept":95797,"bitrateKbps":2692604}
+mixte3	web	{"retentionDays":-1548,"rootDirectory":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E","usedBytes":2476168,"freeBytes":1445813,"filesKept":1890110,"bitrateKbps":2883661}

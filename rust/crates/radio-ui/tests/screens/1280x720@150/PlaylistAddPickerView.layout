@@ -1,0 +1,64 @@
+0 Window - 0 0 1280 720
+1 Panel - 0 0 1280 720
+2 Border PART_TransparencyFallback 0 0 1280 720
+2 Border - 0 0 1280 720
+2 Panel - 0 0 1280 720
+2 VisualLayerManager - 0 0 1280 720
+3 ChromeOverlayLayer - 0 0 1280 720
+4 TitleBar - cache
+3 ContentPresenter PART_ContentPresenter 0 0 1280 720
+4 PlaylistAddPickerView - 0 0 1280 720
+5 ContentPresenter PART_ContentPresenter 0 0 1280 720
+6 Border Card 340 50 600 620
+7 Grid - 1.3333 1.3333 597.3333 617.3333
+8 TextBlock - 18 16 561.3333 19.3333
+8 TextBlock WhereText 18 37.3333 561.3333 15.3333
+8 Border - 16 62.6667 565.3333 36
+9 Grid - 1.3333 1.3333 562.6667 33.3333
+10 Icon - 10 10 14 14
+10 TextBox AddSearchBox 32 -0 530.6667 34
+11 DataValidationErrors - 0 0 530.6667 34
+12 DockPanel - 0 0 530.6667 34
+13 ContentControl InlineDataValidationContentControl cache
+13 ContentPresenter PART_ContentPresenter 0 0 530.6667 34
+14 Panel - 0 0 530.6667 34
+15 Border PART_BorderElement 0 0 530.6667 34
+15 Border - 0 0 530.6667 34
+16 Grid - 0 0 530.6667 34
+17 ContentPresenter - 0 0 0 34
+17 DockPanel PART_InnerDockPanel 0 8 530.6667 18
+18 TextBlock PART_FloatingWatermark cache
+18 ScrollViewer PART_ScrollViewer 0 0 530.6667 18
+19 Grid - 0 0 530.6667 18
+20 ScrollContentPresenter PART_ContentPresenter 0 0 530.6667 18
+21 Panel - 0 0 530.6667 18
+22 TextBlock PART_Watermark 0 0 530.6667 18
+22 TextPresenter PART_TextPresenter 0 0 530.6667 18
+20 ScrollBar PART_HorizontalScrollBar cache
+20 ScrollBar PART_VerticalScrollBar cache
+20 Panel PART_ScrollBarsSeparator 530.6667 18 0 0
+17 ContentPresenter - 530.6667 0 0 34
+8 ItemsControl - 16 106.6667 565.3333 0
+9 Border - 0 0 565.3333 0
+10 ItemsPresenter PART_ItemsPresenter 0 0 565.3333 0
+11 StackPanel - 0 0 565.3333 0
+8 ListBox AddResults 8 114.6667 581.3333 421.3333
+9 Border border 0 0 581.3333 421.3333
+10 ScrollViewer PART_ScrollViewer 0 0 581.3333 421.3333
+11 Grid - 0 0 581.3333 421.3333
+12 ScrollContentPresenter PART_ContentPresenter 0 0 581.3333 421.3333
+13 ItemsPresenter PART_ItemsPresenter 0 0 581.3333 421.3333
+14 VirtualizingStackPanel - 290.6667 210.6667 0 0
+12 ScrollBar PART_HorizontalScrollBar cache
+12 ScrollBar PART_VerticalScrollBar cache
+12 Panel PART_ScrollBarsSeparator 581.3333 421.3333 0 0
+8 TextBlock AddStatusText 18 546 561.3333 15.3333
+8 Grid - 16 571.3333 565.3333 32
+9 Button - 407.3333 0 76 32
+10 ContentPresenter PART_ContentPresenter 0 0 76 32
+11 AccessText - 13.3333 8 49.3333 16
+9 Button AddConfirmButton 491.3333 0 74 32
+10 ContentPresenter PART_ContentPresenter 0 0 74 32
+11 StackPanel - 13.3333 8 47.3333 16
+12 TextBlock - 0 0 0 16
+12 TextBlock - 6.6667 0 40 15.3333

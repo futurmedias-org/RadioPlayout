@@ -1,0 +1,11 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Width="460" Height="330">
+  <StackPanel Spacing="6" Margin="8" HorizontalAlignment="Left" Width="440">
+    <TextBox x:Name="Un" CaretBlinkInterval="0:0:0" Text="Bonjour à tous, voici la météo" Width="200" HorizontalAlignment="Left" />
+    <TextBox x:Name="Lignes" CaretBlinkInterval="0:0:0" AcceptsReturn="True" TextWrapping="Wrap" Width="200" Height="100" HorizontalAlignment="Left"
+             Text="Première ligne assez longue pour être coupée&#10;Deuxième&#10;&#10;Quatrième ligne, elle aussi un peu longue" />
+    <TextBox x:Name="Secret" CaretBlinkInterval="0:0:0" PasswordChar="•" Text="sésame ouvre toi" Width="200" HorizontalAlignment="Left" Classes="revealPasswordButton" />
+    <TextBox x:Name="Cinq" CaretBlinkInterval="0:0:0" MaxLength="5" Watermark="Cinq lettres" TextAlignment="Right" Width="200" HorizontalAlignment="Left" Classes="clearButton" />
+    <TextBox x:Name="Lu" CaretBlinkInterval="0:0:0" IsReadOnly="True" Text="Lecture seule" Width="200" HorizontalAlignment="Left" />
+    <SelectableTextBlock x:Name="Copie" Text="Un texte à copier, sur une seule ligne" HorizontalAlignment="Left" />
+  </StackPanel>
+</Window>

@@ -1,0 +1,81 @@
+0 Window - 0 0 420 300
+1 Panel - 0 0 420 300
+2 Border PART_TransparencyFallback 0 0 420 300
+2 Border - 0 0 420 300
+2 Panel - 0 0 420 300
+2 VisualLayerManager - 0 0 420 300
+3 ChromeOverlayLayer - 0 0 420 300
+4 TitleBar - cache
+3 ContentPresenter PART_ContentPresenter 0 0 420 300
+4 StackPanel - 12 12 396 276
+5 ComboBox First 0 0 180 32 :dropdownopen
+6 DataValidationErrors - 0 0 180 32
+7 DockPanel - 0 0 180 32
+8 ContentControl InlineDataValidationContentControl cache
+8 ContentPresenter PART_ContentPresenter 0 0 180 32
+9 Grid - 0 0 180 32
+10 Border Background 0 0 180 32
+10 Border HighlightBackground cache
+10 TextBlock PlaceholderTextBlock cache
+10 ContentControl ContentPresenter 12 5 136 20
+11 ContentPresenter PART_ContentPresenter 0 0 136 20
+12 TextBlock - 0 2 136 16
+10 TextBox PART_EditableTextBox cache
+10 Border DropDownOverlay cache
+10 PathIcon DropDownGlyph 158 10 12 12
+11 Border - 0 0 12 12
+12 Viewbox - 0 2.7313 12 6.5373
+13 ViewboxContainer - 0 0 2010 1095
+14 Path - 0 0 2010 1095
+10 Popup PART_Popup -16 0 180 32
+5 ComboBox Second 0 42 150 32
+6 DataValidationErrors - 0 0 150 32
+7 DockPanel - 0 0 150 32
+8 ContentControl InlineDataValidationContentControl cache
+8 ContentPresenter PART_ContentPresenter 0 0 150 32
+9 Grid - 0 0 150 32
+10 Border Background 0 0 150 32
+10 Border HighlightBackground cache
+10 TextBlock PlaceholderTextBlock 12 7 106 16
+10 ContentControl ContentPresenter 12 5 106 20
+11 ContentPresenter PART_ContentPresenter 0 0 106 20 :empty
+10 TextBox PART_EditableTextBox cache
+10 Border DropDownOverlay cache
+10 PathIcon DropDownGlyph 128 10 12 12
+11 Border - 0 0 12 12
+12 Viewbox - 0 2.7313 12 6.5373
+13 ViewboxContainer - 0 0 2010 1095
+14 Path - 0 0 2010 1095
+10 Popup PART_Popup -16 0 150 32
+5 TextBlock - 0 84 396 16
+3 LightDismissOverlayLayer - 0 0 420 300
+texte 0 0 0 Bravo
+texte 0 0 0 
+popup 12 44
+0 PopupRoot - 0 0 180 122 :focus-within :pointerover
+1 LayoutTransformControl - 0 0 180 122 :focus-within :pointerover
+2 Panel - 0 0 180 122 :focus-within :pointerover
+3 Border PART_TransparencyFallback 0 0 180 122
+3 VisualLayerManager - 0 0 180 122 :focus-within :pointerover
+4 ContentPresenter PART_ContentPresenter 0 0 180 122 :focus-within :pointerover
+5 Border PopupBorder 0 0 180 122 :focus-within :pointerover
+6 ScrollViewer - 1 1 178 120 :focus-within :pointerover
+7 Grid - 0 0 178 120 :focus-within :pointerover
+8 ScrollContentPresenter PART_ContentPresenter 0 0 178 120 :focus-within :pointerover
+9 ItemsPresenter PART_ItemsPresenter 0 4 178 112 :focus-within :pointerover
+10 VirtualizingStackPanel - 0 0 178 112 :focus-within :pointerover
+11 ComboBoxItem - 0 0 178 28
+12 ContentPresenter PART_ContentPresenter 0 0 178 28
+13 TextBlock - 11 5 156 16
+11 ComboBoxItem - 0 28 178 28 :focus :focus-within :selected
+12 ContentPresenter PART_ContentPresenter 0 0 178 28
+13 TextBlock - 11 5 156 16
+11 ComboBoxItem - 0 56 178 28
+12 ContentPresenter PART_ContentPresenter 0 0 178 28
+13 TextBlock - 11 5 156 16
+11 ComboBoxItem - 0 84 178 28 :pointerover
+12 ContentPresenter PART_ContentPresenter 0 0 178 28 :pointerover
+13 TextBlock - 11 5 156 16
+8 ScrollBar PART_HorizontalScrollBar cache
+8 ScrollBar PART_VerticalScrollBar cache
+8 Panel PART_ScrollBarsSeparator 178 120 0 0

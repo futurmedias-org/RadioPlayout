@@ -1,0 +1,43 @@
+$ migrate
+$ station add RADIO "Ma radio" --tz Europe/Paris
+$ stereotool status RADIO
+$ stereotool enable RADIO --cmd /opt/st/stereo_tool --port 8092 --delay 1500 --low-latency 512
+$ stereotool enable RADIO --delay 99999
+$ stereotool status RADIO
+$ stereotool enable RADIO --low-latency 0
+$ stereotool bypass RADIO on
+$ stereotool bypass RADIO peut-etre
+$ stereotool reduce RADIO 3,5
+$ stereotool reduce RADIO 6
+$ stereotool reduce RADIO 0
+$ stereotool reduce RADIO 99
+$ stereotool reduce RADIO beaucoup
+$ stereotool status RADIO
+$ stereotool bypass RADIO off
+? SELECT Key, Value FROM ServerSettings ORDER BY Key
+@ reglage.sts
+[Stereo Tool]
+Version=1010
+Preset name=Essai
+
+@ autre.sts
+rien
+
+$ stereotool sts RADIO
+$ stereotool sts RADIO --list
+$ stereotool sts RADIO --export {DIR}/copie.sts
+$ stereotool sts RADIO {DIR}/absent.sts
+$ stereotool sts RADIO {DIR}/reglage.sts
+$ stereotool sts RADIO {DIR}/autre.sts
+$ stereotool sts RADIO --restore absent.sts
+$ stereotool sts RADIO --export {DIR}/copie.sts
+& copie.sts
+< pas une cle
+$ stereotool licence RADIO
+< <0123456789abcdef0123456789abcdef>
+$ stereotool licence RADIO
+$ stereotool licence RADIO --clear
+$ stereotool licence RADIO --clear
+$ stereotool disable RADIO
+$ stereotool status RADIO
+$ stereotool inconnue RADIO

@@ -1,0 +1,55 @@
+0 Window - 0 0 420 260 :focus-within :pointerover
+1 Panel - 0 0 420 260 :focus-within :pointerover
+2 Border PART_TransparencyFallback 0 0 420 260
+2 Border - 0 0 420 260
+2 Panel - 0 0 420 260
+2 VisualLayerManager - 0 0 420 260 :focus-within :pointerover
+3 ChromeOverlayLayer - 0 0 420 260
+4 TitleBar - cache
+3 ContentPresenter PART_ContentPresenter 0 0 420 260 :focus-within :pointerover
+4 TabControl Tabs 0 0 420 260 :focus-within :pointerover
+5 Border - 0 0 420 260 :focus-within :pointerover
+6 DockPanel - 0 0 420 260 :focus-within :pointerover
+7 ItemsPresenter PART_ItemsPresenter 0 0 420 48 :focus-within :pointerover
+8 WrapPanel - 0 0 420 48 :focus-within :pointerover
+9 TabItem - 0 0 57 48
+10 Border PART_LayoutRoot 0 0 57 48
+11 Panel - 12 0 33 48
+12 ContentPresenter PART_ContentPresenter 0 9 33 30
+13 AccessText - 0 0 33 30
+12 Border PART_SelectedPipe cache
+9 TabItem - 57 0 83 48 :focus :focus-within :pointerover :selected
+10 Border PART_LayoutRoot 0 0 83 48 :pointerover
+11 Panel - 12 0 59 48 :pointerover
+12 ContentPresenter PART_ContentPresenter 0 9 59 30 :pointerover
+13 AccessText - 0 0 59 30 :pointerover
+12 Border PART_SelectedPipe 0 44 59 2
+9 TabItem - 140 0 88 48 :disabled
+10 Border PART_LayoutRoot 0 0 88 48 :disabled
+11 Panel - 12 0 64 48 :disabled
+12 ContentPresenter PART_ContentPresenter 0 9 64 30 :disabled
+13 AccessText - 0 0 64 30 :disabled
+12 Border PART_SelectedPipe cache
+9 TabItem - 228 0 101 48
+10 Border PART_LayoutRoot 0 0 101 48
+11 Panel - 12 0 77 48
+12 ContentPresenter PART_ContentPresenter 0 9 77 30
+13 AccessText - 0 0 77 30
+12 Border PART_SelectedPipe cache
+7 ContentPresenter PART_SelectedContentHost 12 50 396 210
+8 StackPanel - 0 0 396 210
+9 Button - 0 0 92 32
+10 ContentPresenter PART_ContentPresenter 0 0 92 32
+11 AccessText - 13 8 66 16
+9 CheckBox - 0 32 68 32 :unchecked
+10 Grid RootGrid 0 0 68 32
+11 Border PART_Border 0 0 68 32
+11 Grid - 0 0 20 32
+12 Border NormalRectangle 0 6 20 20
+12 Viewbox - 0 6 20 20
+13 ViewboxContainer - 0 0 16 16
+14 Panel - 0 0 16 16
+15 Panel - 0 0 16 16
+15 Path CheckGlyph 8 8 0 0
+11 ContentPresenter PART_ContentPresenter 28 8 40 16
+12 AccessText - 0 0 40 16

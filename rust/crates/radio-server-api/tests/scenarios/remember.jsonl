@@ -1,0 +1,24 @@
+# « Rester connecté » sans double authentification : durée glissante, mot de passe changé, compte désactivé.
+{"remember":3600,"clock":"2041-11-06T12:00:00Z"}
+{"user":{"username":"julie","displayName":"Julie","password":"motdepasse1","role":1,"isEnabled":true}}
+{"POST":"/api/auth/login","body":{"username":"julie","password":"motdepasse1","clientName":"poste","remember":true},"keep":{"jeton":"token","suite":"renewalToken"}}
+{"clock":3000}
+{"POST":"/api/auth/resume","body":{"renewalToken":"{suite}","clientName":"poste"},"keep":{"jeton_2":"token"}}
+{"clock":3000}
+{"POST":"/api/auth/resume","body":{"renewalToken":"{suite}","clientName":"poste"},"keep":{"jeton_3":"token"},"note":"la reprise a prolongé"}
+{"clock":3601}
+{"POST":"/api/auth/resume","body":{"renewalToken":"{suite}","clientName":"poste"},"note":"expiré"}
+{"POST":"/api/auth/login","body":{"username":"julie","password":"motdepasse1","clientName":"poste","remember":true},"keep":{"jeton_4":"token","suite_2":"renewalToken"}}
+{"POST":"/api/auth/login","body":{"username":"julie","password":"motdepasse1","clientName":"poste","remember":true},"keep":{"jeton_5":"token","suite_3":"renewalToken"}}
+{"POST":"/api/auth/totp/session","as":"{jeton_4}","body":{"code":"123456"},"keep":{"jeton_7":"token"},"note":"double authentification éteinte"}
+{"sql":"UPDATE `Users` SET `IsEnabled` = 0"}
+{"POST":"/api/auth/resume","body":{"renewalToken":"{suite_2}","clientName":"poste"}}
+{"POST":"/api/auth/totp/session","as":"{jeton_4}","body":{"code":"123456"}}
+{"sql":"UPDATE `Users` SET `IsEnabled` = 1"}
+{"POST":"/api/auth/resume","body":{"renewalToken":"{suite_2}","clientName":"poste"},"keep":{"jeton_6":"token"}}
+{"user":{"username":"julie","displayName":"Julie","password":"motdepasse2","role":1,"isEnabled":true}}
+{"POST":"/api/auth/resume","body":{"renewalToken":"{suite_2}","clientName":"poste"},"note":"mot de passe changé"}
+{"POST":"/api/auth/logout","as":"{jeton_4}","body":{"renewalToken":"{suite_3}"},"note":"deux sessions à la fois"}
+{"POST":"/api/auth/logout","body":{"renewalToken":"{suite}"},"note":"expirée, mais pas terminée"}
+{"dump":"SELECT `UserId`, `ClientName`, `CreatedAtUtc`, `LastSeenUtc`, `RenewalExpiresUtc`, `EndedAtUtc` FROM `ApiSessions` ORDER BY `CreatedAtUtc`, `EndedAtUtc`"}
+{"dump":"SELECT `User`, `Action`, `StationId`, `Details`, `RemoteAddress`, `Success` FROM `Audit` ORDER BY `Id`"}

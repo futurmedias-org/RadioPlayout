@@ -1,0 +1,7 @@
+<Project>
+  <Import Project="../../../Directory.Build.props" />
+  <PropertyGroup>
+    <!-- Les textes d'interface suivent la culture du poste (fr-FR), comme dans les tests C#. -->
+    <InvariantGlobalization>false</InvariantGlobalization>
+  </PropertyGroup>
+</Project>

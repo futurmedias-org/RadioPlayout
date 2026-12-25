@@ -1,0 +1,9 @@
+vide	web	{"confirmed":false,"previewToken":null}
+plein	web	{"confirmed":true,"previewToken":"simple"}
+plein	http	{"confirmed":true,"previewToken":"simple"}
+plein	noms	{"confirmed":true,"previewToken":"simple"}
+plein	defaut	{"Confirmed":true,"PreviewToken":"simple"}
+nuls	web	{"confirmed":true,"previewToken":null}
+mixte1	web	{"confirmed":false,"previewToken":null}
+mixte2	web	{"confirmed":true,"previewToken":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022"}
+mixte3	web	{"confirmed":false,"previewToken":null}

@@ -1,0 +1,10 @@
+# Contexte de rust/Dockerfile : les sources Rust, et les fichiers de l'administration web lus dans src/.
+*
+!rust/
+rust/target/
+rust/tools/
+!rust/tools/notices.py
+!LICENSE
+rust/crates/*/tests/golden/
+rust/crates/radio-client-*/tests/media/
+!src/Server/Radio.Server.Api/Admin/Assets/

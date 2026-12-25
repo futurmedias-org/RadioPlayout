@@ -1,0 +1,9 @@
+vide	web	{"key":"","role":"","origin":"","group":"","kind":0,"derivation":null}
+plein	web	{"key":"emoji \uD83D\uDE00 et \u0060 fin","role":"","origin":"\u0001\u007F\u00A0","group":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022","kind":2,"derivation":{"source":"\u2116 7 \u2014 \u0153uvre","towards":"C:\\sons\\a\u002Bb.wav","amount":10000000000000000,"alpha":164}}
+plein	http	{"key":"emoji \uD83D\uDE00 et ` fin","role":"","origin":"\u0001\u007F\u00A0","group":"ligne 1\nligne 2\t\"cité\"","kind":2,"derivation":{"source":"№ 7 — œuvre","towards":"C:\\sons\\a+b.wav","amount":10000000000000000,"alpha":164}}
+plein	noms	{"key":"emoji \uD83D\uDE00 et \u0060 fin","role":"","origin":"\u0001\u007F\u00A0","group":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022","kind":"Fixed","derivation":{"source":"\u2116 7 \u2014 \u0153uvre","towards":"C:\\sons\\a\u002Bb.wav","amount":10000000000000000,"alpha":164}}
+plein	defaut	{"Key":"emoji \uD83D\uDE00 et \u0060 fin","Role":"","Origin":"\u0001\u007F\u00A0","Group":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022","Kind":2,"Derivation":{"Source":"\u2116 7 \u2014 \u0153uvre","Towards":"C:\\sons\\a\u002Bb.wav","Amount":10000000000000000,"Alpha":164}}
+nuls	web	{"key":"emoji \uD83D\uDE00 et \u0060 fin","role":"","origin":"\u0001\u007F\u00A0","group":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022","kind":2,"derivation":null}
+mixte1	web	{"key":"\u2116 7 \u2014 \u0153uvre","role":"C:\\sons\\a\u002Bb.wav","origin":"C:\\sons\\a\u002Bb.wav","group":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E","kind":0,"derivation":null}
+mixte2	web	{"key":"C:\\sons\\a\u002Bb.wav","role":"","origin":"simple","group":"\u2116 7 \u2014 \u0153uvre","kind":2,"derivation":null}
+mixte3	web	{"key":"simple","role":"C:\\sons\\a\u002Bb.wav","origin":"\u2116 7 \u2014 \u0153uvre","group":"simple","kind":1,"derivation":{"source":"\u0001\u007F\u00A0","towards":"\u2116 7 \u2014 \u0153uvre","amount":10000000000000000,"alpha":149}}

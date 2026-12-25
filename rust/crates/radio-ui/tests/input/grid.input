@@ -1,0 +1,149 @@
+# Lignes choisies, clavier, molette, barres, en-tetes d'une DataGrid (lignes de 32 px sous un en-tete).
+shot debut
+move 100 90
+state survol
+click 100 90
+shot clic
+hold Shift
+click 100 154
+shot etendue
+hold
+hold Ctrl
+click 100 122
+shot retiree
+click 100 186
+state ajoutee
+hold
+click 100 154
+key Down
+key Down
+key Down
+state fleches
+key Down
+key Down
+key Down
+shot suite
+key Shift+Down
+key Shift+Down
+state maj-bas
+key Shift+Up
+state maj-haut
+key PageDown
+state page
+key PageUp
+state page-haut
+key Right
+state droite
+key End
+state bout
+key Home
+state origine
+key Ctrl+End
+shot fin
+key Ctrl+Home
+shot premier
+key Enter
+state entree
+key Ctrl+Down
+state ctrl-bas
+key Ctrl+Up
+key Ctrl+A
+shot toutes
+click 100 90
+wheel 0 -1
+shot molette
+wheel 0 -1
+wheel 0 -1
+state molette-bas
+wheel 0 1
+state molette-haut
+# La barre verticale s'elargit apres une demi-seconde ; son curseur, sa piste.
+wheel 0 10
+move 383 160
+shot barre-survol
+wait 500
+shot barre-large
+click 383 160
+state barre-piste
+move 383 84
+down
+move 383 109
+shot barre-tiree
+up
+move 200 250
+state barre-quittee
+wait 2100
+shot barre-etroite
+# En-tetes : survol, tri, largeur, ordre.
+move 100 26
+shot entete-survol
+down
+state entete-presse
+up
+state tri
+click 100 26
+state tri-encore
+click 260 26
+state sans-tri
+move 303 26
+state bord
+down
+move 280 26
+shot copie
+move 200 26
+state copie-loin
+move 303 26
+up
+state copie-rendue
+move 317 26
+down
+move 297 26
+shot etroite
+move 200 26
+state etroite-min
+move 340 26
+shot large
+up
+state large-lachee
+move 228 26
+down
+move 270 26
+shot etoile
+move 390 26
+state etoile-max
+move 160 26
+state etoile-min
+move 230 26
+up
+shot largeurs
+move 72 26
+down
+move 90 26
+state fixe
+up
+move 100 26
+down
+move 108 26
+state ordre-commence
+move 230 26
+shot ordre-tire
+up
+shot ordre
+# Le bouton droit choisit la ligne, sauf si elle l'est deja.
+click 100 90 right
+state droit-choisie
+click 100 58
+key Shift+Down
+key Shift+Down
+click 100 90 right
+shot droit
+# La liste change, et la grille montre une ligne ou recoit un choix.
+click 100 90
+click 30 281
+shot retire
+click 100 281
+shot ajoute
+click 170 281
+shot montre
+click 240 281
+shot choisit

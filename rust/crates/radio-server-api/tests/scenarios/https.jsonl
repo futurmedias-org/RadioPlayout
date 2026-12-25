@@ -1,0 +1,10 @@
+# HTTPS avec le certificat auto-signé du serveur, et la page qui renvoie vers lui.
+{"tls":"auto","trusted":"127.0.0.1"}
+{"user":{"username":"julie","displayName":"Julie","password":"motdepasse1","role":1,"isEnabled":true}}
+{"GET":"/api/health"}
+{"GET":"/api/health","tls":true}
+{"POST":"/api/auth/login","tls":true,"body":{"username":"julie","password":"motdepasse1"},"keep":{"julie":"token"}}
+{"GET":"/api/auth/me","tls":true,"as":"{julie}"}
+{"GET":"/admin/","headers":{"X-Forwarded-For":"203.0.113.7","Host":"radio.test:8080"}}
+{"GET":"/admin/","headers":{"X-Forwarded-For":"203.0.113.7","Host":"[2001:db8::1]:8080"}}
+{"GET":"/admin/","headers":{"X-Forwarded-For":"203.0.113.7","Host":"a\"b"}}

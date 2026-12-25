@@ -1,0 +1,9 @@
+vide	web	{"id":0,"stationId":0,"parentId":null,"name":"","path":""}
+plein	web	{"id":2165694,"stationId":2153993,"parentId":-3472,"name":"\u0001\u007F\u00A0","path":"emoji \uD83D\uDE00 et \u0060 fin"}
+plein	http	{"id":2165694,"stationId":2153993,"parentId":-3472,"name":"\u0001\u007F\u00A0","path":"emoji \uD83D\uDE00 et ` fin"}
+plein	noms	{"id":2165694,"stationId":2153993,"parentId":-3472,"name":"\u0001\u007F\u00A0","path":"emoji \uD83D\uDE00 et \u0060 fin"}
+plein	defaut	{"Id":2165694,"StationId":2153993,"ParentId":-3472,"Name":"\u0001\u007F\u00A0","Path":"emoji \uD83D\uDE00 et \u0060 fin"}
+nuls	web	{"id":2165694,"stationId":2153993,"parentId":null,"name":"simple","path":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E"}
+mixte1	web	{"id":2781146,"stationId":3285191,"parentId":-1766,"name":"\u0001\u007F\u00A0","path":"emoji \uD83D\uDE00 et \u0060 fin"}
+mixte2	web	{"id":-1598,"stationId":-3605,"parentId":null,"name":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E","path":"\u2116 7 \u2014 \u0153uvre"}
+mixte3	web	{"id":12050,"stationId":2324803,"parentId":493509,"name":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E","path":"simple"}

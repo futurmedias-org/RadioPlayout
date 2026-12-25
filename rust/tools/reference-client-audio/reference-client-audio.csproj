@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Écrit les fichiers de référence de crates/radio-client-audio/tests/golden avec le vrai Radio.Client.Audio et NAudio :
+       dotnet run -c Release DOSSIER (depuis ce dossier) -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="NAudio" Version="2.2.1" />
+    <Compile Include="../../../src/Shared/Radio.Audio/**/*.cs" Exclude="../../../src/Shared/Radio.Audio/obj/**;../../../src/Shared/Radio.Audio/bin/**" LinkBase="ref/audio" />
+    <Compile Include="../../../src/Client/Radio.Client.Audio/**/*.cs" Exclude="../../../src/Client/Radio.Client.Audio/obj/**;../../../src/Client/Radio.Client.Audio/bin/**" LinkBase="ref/client" />
+  </ItemGroup>
+</Project>

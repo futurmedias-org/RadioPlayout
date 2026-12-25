@@ -1,0 +1,350 @@
+{
+  "stations": [
+    "RADIO",
+    "ANGLAISE",
+    "TRAVERS"
+  ],
+  "cases": [
+    {"station": 1, "data": "radio", "options": {"root": "/absent/audio", "dryRun": true}},
+    {"station": 1, "data": "radio", "options": {"root": "/absent/audio"}},
+    {"station": 1, "data": "radio", "options": {"root": "/absent/audio/"}},
+    {"station": 2, "data": "english", "options": {"root": "/srv/audio", "checkFiles": false, "mapping": "{ \"folders\": { \"Divers\": \"News\" }, \"rotationFolders\": [ \"Power\" ], \"screenCodePrefix\": \"PUB\" }"}},
+    {"station": 2, "data": "english", "options": {"root": "/srv/audio", "checkFiles": false, "dryRun": true}},
+    {"station": 3, "data": "travers", "options": {"root": "/srv/radio", "prefix": "E:\\Radio\\", "asRunFrom": "2026-01-01T00:00:00", "checkFiles": false}},
+    {"station": 3, "data": "travers", "options": {"root": "/srv/radio", "prefix": "E:\\Radio\\", "importAsRun": false, "checkFiles": false}},
+    {"station": 4, "data": "radio", "options": {"root": "/x"}}
+  ],
+  "radio": {
+    "folders": [
+      [1, null, "1 MUSIQUE"],
+      [5, 1, "3 Hit"],
+      [7, 1, "1 Nouveauté"],
+      [9, 1, "5 Classiques"],
+      [2, null, "2 HABILLAGE"],
+      [21, 2, "1 JING FLUX"],
+      [12, 21, "JINGLE COURTS"],
+      [228, 21, "SWEEPERS"],
+      [18, 2, "TOP HORAIRE AUTO"],
+      [4, null, "4 PUB"],
+      [15, 4, "SPOTS COMBLAGE"],
+      [270, 2, ">CORBEILLE"],
+      [317, 4, ">CORBEILLE"]
+    ],
+    "storages": [
+      [2, "Musique", "D:\\mairlist\\Musique"],
+      [3, "Habillage", "D:\\mairlist\\Habillage"],
+      [5, "Pub", "D:\\mairlist\\Pub"]
+    ],
+    "items": [
+      [100, "Bruxelles", "Angèle", "Music", 200.0, 203.5, -2.5, "coup de cœur", 2, "Angele - Bruxelles.mp3", null, "2025-01-02T00:00:00"],
+      [101, "Absent", "Stromae", "Music", 180, 182, null, null, 2, "sub\\Stromae - Absent.mp3", null, null],
+      [102, "Jingle court", "", "Jingle", 4, 4.2, null, null, 3, "jingle court.wav", null, null],
+      [103, "Spot Garage", "Garage Martin", "Advertising", 20, 20, null, null, 5, "garage.mp3", null, null],
+      [104, "ECRAN", "", "Command", 0, 0, null, null, null, null, "<PlaylistItem Class=\"Command\"><StartActions><Action Class=\"RunScript\"><Filename>\\\\srv\\Script\\ecran.mls</Filename></Action></StartActions></PlaylistItem>", null],
+      [105, "Sans fichier", "", "Package", 0, 0, null, null, null, null, null, null],
+      [106, "Bruxelles (doublon)", "Angèle", "Music", 200.0, 203.5, null, null, 2, "Angele - Bruxelles.mp3", null, null]
+    ],
+    "itemFolders": [
+      [100, 7],
+      [100, 9],
+      [101, 5],
+      [102, 12],
+      [102, 21],
+      [103, 15]
+    ],
+    "cues": [
+      [100, "CueIn", 0.5],
+      [100, "CueOut", 200.5],
+      [100, "StartNext", 197.0],
+      [100, "Ramp1", 12.0],
+      [100, "Ramp2", 20.0],
+      [100, "HookIn", 60.0],
+      [100, "HookOut", 75.0],
+      [100, "FadeOut", 199.0],
+      [101, "HookIn", 50.0]
+    ],
+    "attributes": [
+      [100, "Année", "2021"],
+      [100, "Genre", "Pop"],
+      [100, "BPM", "128.4"],
+      [100, "ISRC", "BE-A12-21-00001"],
+      [100, "Rating", "5"],
+      [100, "Album", "Nonante-Cinq"]
+    ],
+    "restrictions": [
+      [100, "111111000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000", null, "2027-01-01T00:00:00"]
+    ],
+    "config": [
+      ["ArtistSeparation", "2"],
+      ["TitleSeparation", "3"],
+      ["TrackSeparation", "3"],
+      ["ArtistSeparationPenalty", "7"],
+      ["TitleSeparationPenalty", "3"],
+      ["TrackSeparationPenalty", "3"],
+      ["MaxPenalty", "0"]
+    ],
+    "folderConfig": [
+      [21, "SchedulerSettingsOverride", "on"],
+      [21, "ArtistSeparation", "0"],
+      [21, "TitleSeparation", "0"],
+      [21, "TrackSeparation", "1"],
+      [7, "SchedulerSettingsOverride", "on"],
+      [7, "ArtistSeparation", "4"],
+      [7, "TrackSeparation", "4"]
+    ],
+    "subplaylists": [
+      [1, "Ecran pub H15", 95],
+      [2, "Ecran pub H45", 80]
+    ],
+    "musicTemplates": [
+      [18, "JOURNEE", "<TDBMusicTemplate Name=\"JOURNEE\"><BlockConfig Block=\"1\"><BlockConfigItem Folder=\"7\"/><BlockConfigItem Folder=\"12\"/><BlockConfigItem Folder=\"5\"/></BlockConfig><BlockConfig Block=\"2\"><BlockConfigItem Folder=\"9\"/><BlockConfigItem Folder=\"unsorted\"><Mode>SpecificItem</Mode><Item>9185</Item></BlockConfigItem></BlockConfig><BlockConfig Block=\"3\"/></TDBMusicTemplate>"]
+    ],
+    "templates": [
+      [2, "FLUX - General sans info", "<DBTemplate Name=\"FLUX\"><DBTemplateItem Class=\"StartOfHour\" ItemTitle=\"Start\" Timing=\"Soft\" FixTimeFrame=\"40\"/><DBTemplateItem Class=\"Random\" Folder=\"18\"/><DBTemplateItem Class=\"MusicBlock\" Duration=\"870.000\"/><DBTemplateItem Class=\"AllFromSubPlaylist\" SubPlaylist=\"1\" Duration=\"110.000\"/><DBTemplateItem Class=\"Random\" Folder=\"12\"/><DBTemplateItem Class=\"MusicBlock\" Block=\"2\" Duration=\"1650.000\"/><DBTemplateItem Class=\"External\"><Items><PlaylistItem Class=\"AutoHookContainer\"><Count>2</Count><Title>Hook</Title></PlaylistItem></Items></DBTemplateItem><DBTemplateItem Class=\"MusicFill\" Block=\"3\" Infinite=\"true\"/><DBTemplateItem Class=\"EndOfHour\" ItemTitle=\"Fin\" Timing=\"Soft\" FixTime=\"01:00:00\" FixTimeFrame=\"40\"/></DBTemplate>"],
+      [45, "ECRAN - H15", "<DBTemplate Name=\"ECRAN - H15\"><DBTemplateItem Class=\"Specific\" Item=\"102\" Duration=\"4.2\"/><DBTemplateItem Class=\"Advertising\"/><DBTemplateItem Class=\"Random\" Folder=\"15\" Duration=\"80.000\"/><DBTemplateItem Class=\"Specific\" Item=\"102\" Duration=\"4.2\" FixTime=\"00:01:50\"/></DBTemplate>"]
+    ],
+    "templateAssignments": [
+      [0, "Default", 1, 6, 2],
+      [0, "Default", 7, 23, 2],
+      [0, "Special", 3, 21, 2],
+      [1, "Default", 1, 6, 45]
+    ],
+    "musicTemplateAssignments": [
+      [0, "Default", 1, 6, 18]
+    ],
+    "campaigns": [
+      [103, 1, "", 2, "2026-10-05T00:00:00", "2026-10-18T00:00:00", true]
+    ],
+    "campaignEntries": [
+      [103, 1, 1, 8, 1],
+      [103, 1, 7, 19, 2],
+      [103, 1, 2, 12, 3]
+    ],
+    "playLog": [
+      ["2026-09-21T12:00:00", "FR-STUDIO", 100, "{A}", 200.5, 0, 0],
+      ["2026-09-21T12:03:20", "FR-STUDIO", 102, "{B}", 4.2, 0, 0],
+      ["2026-09-21T12:03:25", "FR-STUDIO", 100, "{C}", 199.0, 12, 11],
+      ["2026-09-21T12:07:00", "FR-STUDIO", 999, "{D}", 10.0, 0, 0]
+    ]
+  },
+  "english": {
+    "folders": [
+      [10, null, "Music library"],
+      [11, 10, "Power"],
+      [12, 10, "Recurrents"],
+      [13, 10, "Trash"],
+      [20, null, "Station imaging"],
+      [21, 20, "Sweepers night"],
+      [22, 20, "Top horaire"],
+      [30, null, "Advertising"],
+      [40, null, "Divers"],
+      [41, 40, "Concerts"]
+    ],
+    "storages": [
+      [1, "Songs", "\\\\nas\\audio\\songs"],
+      [2, "Jingles", "\\\\nas\\audio\\jingles"],
+      [3, "Spots", "\\\\nas\\audio\\spots"]
+    ],
+    "items": [
+      [1, "Song A", "Artist", "Music", 180.0, 180.0, null, null, 1, "a.mp3", null, null],
+      [2, "Song B", "Artist", "Music", 180.0, 180.0, null, null, 1, "b.mp3", null, null]
+    ],
+    "itemFolders": [
+      [1, 11],
+      [1, 12],
+      [2, 12],
+      [2, 13]
+    ],
+    "subplaylists": [
+      [1, "Break :20", 90],
+      [2, "Commercial break H40", 120],
+      [3, "Specials", 0]
+    ],
+    "musicTemplates": [
+      [1, "DAY", "<TDBMusicTemplate><BlockConfig Block=\"1\"><BlockConfigItem Folder=\"12\"/><BlockConfigItem Folder=\"11\"/></BlockConfig></TDBMusicTemplate>"]
+    ],
+    "config": [
+      ["MaxPenalty", "12"],
+      ["TitleSeparation", "1.5"]
+    ]
+  },
+  "travers": {
+    "folders": [
+      [1, null, " Musique  "],
+      [2, 1, "Hits - été"],
+      [3, 99, "Orphelin"],
+      [4, null, "Sweepers"],
+      [5, null, "Top horaire"],
+      [6, null, "Nom vraiment très très long pour un dossier de mAirList"],
+      [7, null, "Nom vraiment très très long pour un dossier de Mairlist"],
+      [8, null, "12"],
+      [9, 1, "ZZ Corbeille"]
+    ],
+    "storages": [
+      [1, "Musique", "E:/Radio/Musique/"],
+      [2, "Racine", "e:\\radio"],
+      [3, "Ailleurs", "F:\\Autre\\Promos"],
+      [4, "Pub", "E:\\Radio\\Pub"]
+    ],
+    "items": [
+      [1, "  Titre à espaces ", " Artiste ", "Music", 60.0, null, 0.005, null, 1, "\\dossier\\a.mp3", null, null],
+      [2, "Fort", "Artiste", "Music", 60.0, 61.2345, 30.0, null, 1, "b.mp3", null, null],
+      [3, "Gain", "Artiste", "Music", null, null, -3.456, null, 1, "c.mp3", null, null],
+      [4, "Racine", "Artiste", "Bed", 60.0, null, null, null, 2, "d.mp3", null, null],
+      [5, "Promo", "Artiste", "Promo", 60.0, null, null, null, 3, "e.mp3", null, null],
+      [6, "Voix", "Artiste", "Voice", 60.0, null, null, null, 1, "f.wav", null, null],
+      [7, "Identifiant", "Artiste", "StationID", 60.0, null, null, null, 1, "g.wav", null, null],
+      [8, "Son", "Artiste", "Sound", 60.0, null, null, null, 1, "h.wav", null, null],
+      [9, "Jingle rangé en sweeper", "Artiste", "Jingle", 60.0, null, null, null, 1, "i.wav", null, null],
+      [10, "Émission rangée au top", "Artiste", "Show", 60.0, null, null, null, 1, "j.wav", null, null],
+      [11, "Stockage inconnu", "Artiste", "Music", 60.0, null, null, null, 77, "k.wav", null, null],
+      [12, "Nom vide", "Artiste", "Music", 60.0, null, null, null, 1, "  ", null, null],
+      [13, "Flux avec adresse", "Artiste", "Stream", 60.0, null, null, null, null, null, "<PlaylistItem Class=\"Stream\"><URL>HTTPS://flux.exemple.org/live?x=1</URL></PlaylistItem>", null],
+      [14, "Flux Sans Adresse Été", "Artiste", "Stream", 60.0, null, null, null, null, null, "<PlaylistItem/>", null],
+      [15, "Commande sans XML", "Artiste", "Command", 60.0, null, null, null, null, null, null, null],
+      [16, "Commande au XML abîmé", "Artiste", "Command", 60.0, null, null, null, null, null, "<PlaylistItem><Filename>C:\\a.mls</PlaylistItem>", null],
+      [17, "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT", "Artiste", "Music", 60.0, null, null, "  un commentaire ", 1, "l.wav", null, null],
+      [18, "Attributs", "Artiste", "Music", 60.0, null, null, null, 1, "m.wav", null, "2024-02-29T13:14:15"],
+      [19, "Repères", "Artiste", "Music", 100.0, null, null, null, 1, "n.wav", null, null],
+      [20, "Repères hors bornes", "Artiste", "Music", 100.0, null, null, null, 1, "o.wav", null, null],
+      [21, "Masque plein", "Artiste", "Music", 60.0, null, null, null, 1, "p.wav", null, null],
+      [22, "Masque faux", "Artiste", "Music", 60.0, null, null, null, 1, "q.wav", null, null],
+      [23, "Dates", "Artiste", "Music", 60.0, null, null, null, 1, "r.wav", null, null],
+      [24, "Spot", "", "Advertising", 30.0, null, null, null, 4, "s.wav", null, null],
+      [25, "Sans durée", "Artiste", "Music", null, null, null, null, 1, "t.wav", null, null]
+    ],
+    "itemFolders": [
+      [1, 1],
+      [1, 2],
+      [2, 2],
+      [2, 9],
+      [9, 4],
+      [10, 5],
+      [24, 8],
+      [8, 6],
+      [5, 7],
+      [3, 3],
+      [17, 500]
+    ],
+    "cues": [
+      [19, "cuein", 1.0005],
+      [19, "CueOut", 99.4995],
+      [19, "FadeIn", 40.0],
+      [19, "FadeOut", 90.0],
+      [19, "LoopIn", 10.0],
+      [19, "LoopOut", 10.05],
+      [19, "Outro", 95.0],
+      [19, "Ramp3", 30.0],
+      [19, "HookIn", 20.0],
+      [19, "HookOut", 40.0],
+      [19, "HookFade", 35.0],
+      [20, "CueIn", 50.0],
+      [20, "CueOut", 40.0],
+      [20, "StartNext", 45.0],
+      [20, "Ramp1", 150.0],
+      [20, "HookIn", 70.0],
+      [20, "HookOut", 60.0],
+      [20, "FadeIn", 20.0],
+      [20, "FadeOut", 100.0],
+      [20, "LoopIn", 60.0],
+      [20, "LoopOut", 90.0]
+    ],
+    "attributes": [
+      [18, "DATE", "2003-05-06"],
+      [18, " année ", "1899"],
+      [18, "annee", "1999"],
+      [18, "BPM", "99,6"],
+      [18, "Mood", "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"],
+      [18, "Langue", "français québécois"],
+      [18, "Album Artist", "Collectif"],
+      [18, "Éditeur", "Maison"],
+      [18, "Label", "Disques"],
+      [18, "Compositeur", "C"],
+      [18, "Lyricist", "L"],
+      [18, "InitialKey", "8A"],
+      [18, "Piste", "3"],
+      [18, "Encoder", "LAME"],
+      [18, "Vide", " "],
+      [18, "Durée réelle", "3:20"],
+      [18, "WWW", "http://x"],
+      [17, "BPM", "1000"],
+      [17, "BPM", "abc"],
+      [17, "Genre", "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg"],
+      [17, "Note", "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"]
+    ],
+    "restrictions": [
+      [21, "111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111", null, null],
+      [22, "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111", "2026-01-01T10:00:00", null],
+      [23, "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001", "2026-03-01T00:00:00", "2026-12-01T12:00:00"]
+    ],
+    "config": [
+      ["ArtistSeparation", "1.25"],
+      ["TitleSeparation", "abc"],
+      ["ArtistSeparationPenalty", "x"],
+      ["MaxPenalty", "5"]
+    ],
+    "folderConfig": [
+      [1, "schedulersettingsoverride", "ON"],
+      [1, "TrackSeparation", "0.5"],
+      [1, "MaxPenalty", "3"],
+      [4, "SchedulerSettingsOverride", "off"],
+      [4, "TrackSeparation", "9"],
+      [3, "ArtistSeparation", "9"]
+    ],
+    "subplaylists": [
+      [7, "Écran de 14h30", 60],
+      [3, "Hebdo", 0],
+      [9, "Pub H75", 45]
+    ],
+    "musicTemplates": [
+      [1, "Nuit", "<X><BlockConfig><BlockConfigItem Folder=\"2\"/><BlockConfigItem/></BlockConfig></X>"],
+      [2, "Vide", "<X/>"],
+      [3, "Abîmée", "<X>"],
+      [4, "Sans bloc", "<X><BlockConfig Block=\"z\"><BlockConfigItem Folder=\"1\"/></BlockConfig></X>"]
+    ],
+    "templates": [
+      [1, "Repères", "<T><DBTemplateItem Class=\"EndOfHour\" ItemTitle=\"F0\" Timing=\"Hard\" FixTime=\"00:59:30\"/><DBTemplateItem Class=\"EndOfHour\" ItemTitle=\"F1\" Timing=\"hard\" FixTime=\"1:50\"/><DBTemplateItem Class=\"EndOfHour\" ItemTitle=\"F2\" Timing=\"Soft\" FixTime=\"\"/><DBTemplateItem Class=\"EndOfHour\" ItemTitle=\"F3\" Timing=\"Soft\" FixTime=\"abc\"/><DBTemplateItem Class=\"EndOfHour\" ItemTitle=\"F4\" Timing=\"\" FixTime=\"00:10:00.5\"/><DBTemplateItem Class=\"EndOfHour\" ItemTitle=\"F5\" Timing=\"Soft\" FixTime=\"24:00:00\"/><DBTemplateItem Class=\"EndOfHour\" ItemTitle=\"F6\" Timing=\"Soft\" FixTime=\"-00:10:00\"/><DBTemplateItem Class=\"EndOfHour\" ItemTitle=\"F7\" Timing=\"Soft\" FixTime=\"0.00:20:30.250\"/><DBTemplateItem Class=\"EndOfHour\" ItemTitle=\"F8\" Timing=\"Soft\" FixTime=\"0\"/><DBTemplateItem Class=\"EndOfHour\" ItemTitle=\"F9\" Timing=\"Soft\" FixTime=\"1\"/><DBTemplateItem Class=\"EndOfHour\" ItemTitle=\"F10\" Timing=\"Soft\" FixTime=\"00:61:00\"/></T>"],
+      [2, "Contenus", "<T><Autre/><DBTemplateItem Class=\"StartOfHour\"/><DBTemplateItem Class=\"Random\" Folder=\"2\" Duration=\"4000\"/><DBTemplateItem Class=\"Random\" Folder=\"77\"/><DBTemplateItem Class=\"Random\"/><DBTemplateItem Class=\"Specific\" Item=\"1\" FixTime=\"00:30:00\"/><DBTemplateItem Class=\"Specific\" Item=\"2\" Duration=\"61.2\"/><DBTemplateItem Class=\"Specific\" Item=\"99\"/><DBTemplateItem Class=\"Specific\"/><DBTemplateItem Class=\"MusicBlock\" Block=\"x\" Duration=\"abc\"/><DBTemplateItem Class=\"SubPlaylistContainer\" SubPlaylist=\"7\" Duration=\"60\"/><DBTemplateItem Class=\"AllFromSubPlaylist\" SubPlaylist=\"3\" Duration=\"10\"/><DBTemplateItem Class=\"AllFromSubPlaylist\" SubPlaylist=\"42\" Duration=\"10\"/><DBTemplateItem Class=\"MusicBlock\" Duration=\"60\"/><DBTemplateItem Class=\"External\"/><DBTemplateItem Class=\"External\"><PlaylistItem Class=\"AutoHookContainer\"><Count>50</Count></PlaylistItem></DBTemplateItem><DBTemplateItem Class=\"External\"><PlaylistItem Class=\"AutoHookContainer\"/></DBTemplateItem><DBTemplateItem Class=\"Inconnue\"/><DBTemplateItem/></T>"],
+      [3, "Écran du soir", "<T><DBTemplateItem Class=\"Random\" Folder=\"2\" Duration=\"70\"/><DBTemplateItem Class=\"AllFromSubPlaylist\" SubPlaylist=\"7\" Duration=\"10\"/><DBTemplateItem Class=\"Specific\" Item=\"24\" Duration=\"30\"/></T>"],
+      [4, "Vide", "<T/>"],
+      [5, "Abîmée", "<T>"],
+      [6, "Écran sans cible", "<T><DBTemplateItem Class=\"Random\" Folder=\"2\" Duration=\"200\"/></T>"],
+      [7, "Jamais posée", "<T><DBTemplateItem Class=\"Advertising\"/></T>"]
+    ],
+    "templateAssignments": [
+      [0, "default", 1, 0, 1],
+      [0, "Default", 2, 1, 2],
+      [7, "Default", 3, 14, 3],
+      [3, "Default", 6, 23, 6],
+      [0, "Default", 4, 4, 4],
+      [55, "Default", 5, 5, 2],
+      [0, "Default", 7, 2, 7]
+    ],
+    "musicTemplateAssignments": [
+      [0, "Default", 1, 0, 1],
+      [0, "Default", 2, 1, 3],
+      [0, "Special", 7, 2, 1],
+      [7, "Default", 3, 14, 4]
+    ],
+    "campaigns": [
+      [24, 1, " Rentrée ", 1, "2026-09-01T10:00:00", "2026-08-01T00:00:00", false],
+      [24, 2, null, 9, "2026-09-01T00:00:00", null, true],
+      [99, 3, "Absente", 1, "2026-09-01T00:00:00", null, true],
+      [24, 4, "Rentrée 2", 3, "2026-09-02T00:00:00", "2026-09-03T00:00:00", true]
+    ],
+    "campaignEntries": [
+      [24, 1, 7, 0, 7],
+      [24, 1, 7, 0, 7],
+      [24, 2, 3, 23, 3],
+      [24, 4, 1, 8, 99]
+    ],
+    "playLog": [
+      ["2026-10-25T02:30:00", null, 1, null, null, null, null],
+      ["2026-03-29T02:30:00", "S", 24, "", 0.0, 5, -1],
+      ["2026-10-25T01:59:59", "ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss", 2, "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu", 12.3456, 1, 2],
+      ["2025-12-31T23:30:00", "S", 1, "{Z}", 10.0, null, null],
+      ["2026-06-01T00:00:00", "S", null, null, 3.0, null, null],
+      ["2026-06-02T00:00:00", "S", 11, "{K}", null, null, null]
+    ]
+  }
+}

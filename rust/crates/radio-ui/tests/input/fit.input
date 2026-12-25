@@ -1,0 +1,11 @@
+shot debut
+set Court.Text Le journal de dix-huit heures, présenté depuis la grande scène du festival
+set Long.Text Jingle
+set Mot.MaxFontSize 14
+set Etroit.Text Pub
+set Vide.Text Fin
+shot change
+set Court.MinFontSize 18
+set Etroit.Width 20
+set Bas.MaxLines 1
+shot serre

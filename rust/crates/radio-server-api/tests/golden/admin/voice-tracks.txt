@@ -1,0 +1,289 @@
+
+== anim GET /admin/voicetracks
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0 :
+cache-control: no-cache, no-store
+content-security-policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+content-type: text/html; charset=utf-8
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+pragma: no-cache
+referrer-policy: no-referrer
+x-content-type-options: nosniff
+x-frame-options: DENY
+cadre +0 <!doctype html>
+cadre +1 <html lang="fr">
+cadre +2 <head>
+cadre +3 <meta charset="utf-8">
+cadre +4 <meta content="width=device-width, initial-scale=1" name="viewport">
+cadre +5 <meta content="noindex, nofollow" name="robots">
+cadre +6 <meta content="light dark" name="color-scheme">
+cadre +7 <meta content="#14171B" name="theme-color">
+cadre +8 <title>Voice tracks · Administration · Radio Playout</title>
+cadre +9 <link href="/admin/assets/admin.css?v=<version>" rel="stylesheet"></head>
+cadre +10 <body><a class="skip" href="#contenu">Aller au contenu</a>
+cadre +11 <header class="bridge"><button aria-label="Ouvrir le menu" class="icon-btn bridge-menu" popovertarget="nav" type="button">[icone 20 f0144708]</button> <a class="brand" href="/admin"><span class="brand-mark">[icone 20 363e9b61]</span><span>Radio Playout</span></a>
+cadre +12 <nav aria-label="Stations" class="presets"><a aria-current="true" class="preset" href="/admin/voicetracks?station=AUTRE" title="L'autre <radio> & Cie : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">AUTRE</span> <span class="preset-state">AILLEURS</span></a> <a class="preset" href="/admin/voicetracks?station=RADIO" title="Radio de démonstration : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">RADIO</span> <span class="preset-state">AILLEURS</span></a></nav>
+cadre +13 <div class="bridge-tools">
+cadre +14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/voicetracks">
+cadre +15 <div aria-label="Thème de l'affichage" class="theme" role="group"><button aria-label="Suivre le système" aria-pressed="true" name="mode" title="Suivre le système" type="submit" value="system">[icone 15 5a215dc5]</button> <button aria-label="Toujours clair" aria-pressed="false" name="mode" title="Toujours clair" type="submit" value="light">[icone 15 b486a0e7]</button> <button aria-label="Toujours sombre" aria-pressed="false" name="mode" title="Toujours sombre" type="submit" value="dark">[icone 15 20de3462]</button></div>
+cadre +16 <input name="__af" type="hidden" value="<jeton>"></form>
+cadre +17 <a class="who" href="/admin/mon-compte"><strong>anim</strong></a>
+cadre +18 <form action="/admin/logout" class="inline-form" method="post"><button aria-label="Se déconnecter" class="icon-btn" title="Se déconnecter" type="submit">[icone 18 130f1c90]</button><input name="__af" type="hidden" value="<jeton>"></form>
+cadre +19 </div>
+cadre +20 </header>
+cadre +21 <div class="shell">
+cadre +22 <nav aria-label="Navigation" class="rail" id="nav" popover=""><button aria-label="Fermer le menu" class="icon-btn rail-close" popovertarget="nav" popovertargetaction="hide" type="button">[icone 20 9319b1b7]</button> <a href="/admin">[icone 18 8bdcc3fb] Tableau de bord</a>
+cadre +23 <div class="nav-group">Programmation</div>
+cadre +24 <a aria-current="page" href="/admin/voicetracks">[icone 18 598f5e3b] Voice tracks</a>
+cadre +25 <div class="nav-group">Moi</div>
+cadre +26 <a href="/admin/mon-compte">[icone 18 756532ed] Mon compte</a> <a href="/admin/telecharger">[icone 18 547ec379] Télécharger le poste</a>
+cadre +27 <div class="rail-foot">
+cadre +28 <div>Serveur <span class="mono">test</span>, contrat <span class="mono"><version></span></div>
+cadre +29 <div>Heures affichées : heure du serveur</div>
+cadre +30 </div>
+cadre +31 </nav>
+cadre +32 <div class="main">
+cadre +33 </main>
+cadre +34 </div>
+cadre +35 </div>
+cadre +36 </body>
+cadre +37 </html>
+vue 0 :
+<main class="content" id="contenu">
+<div class="page-head">
+<h1>Voice tracks</h1>
+<div class="page-station"><span><strong>L'autre <radio> & Cie</strong> <span class="code">AUTRE</span></span> <span class="pill pill-neutral">NON TENUE PAR CE SERVEUR</span></div>
+</div>
+<p class="lede">Les voix prévues dans la programmation des 7 prochains jours, en heure de la station : ce qu'il reste à enregistrer, heure par heure. L'enregistrement se fait au poste, qui a un micro (Programmation, emplacement « à enregistrer ») ; cette page est en lecture seule.</p>
+<section aria-label="Résumé" class="card">
+<dl class="facts server-facts">
+<div>
+<dt>À enregistrer</dt>
+<dd>0 <span class="note">rien en attente</span></dd>
+</div>
+<div>
+<dt>Enregistrées</dt>
+<dd>0 <span class="note">emplacements remplis, voix libres et posées</span></dd>
+</div>
+<div>
+<dt>Prochaine à enregistrer</dt>
+<dd><span class="mono">—</span> <span class="note">aucune</span></dd>
+</div>
+<div>
+<dt>Jours non générés</dt>
+<dd>7 <span class="note">leurs voix n'existent pas encore</span></dd>
+</div>
+</dl>
+</section>
+<section class="card">
+<div class="card-head">
+<h2>Par jour</h2>
+<span class="pill pill-ok">À JOUR</span></div>
+<div class="table-wrap">
+<table class="table table-stack">
+<thead>
+<tr>
+<th>Jour</th>
+<th class="right">À enregistrer</th>
+<th class="right">Enregistrées</th>
+<th>Par heure (à enregistrer)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="nowrap is-title"><jour+0></td>
+<td class="right" data-label="À enregistrer">0</td>
+<td class="right" data-label="Enregistrées">0</td>
+<td data-label="Par heure"><span><span class="pill pill-neutral">NON GÉNÉRÉE</span></span></td>
+</tr>
+<tr>
+<td class="nowrap is-title"><jour+1></td>
+<td class="right" data-label="À enregistrer">0</td>
+<td class="right" data-label="Enregistrées">0</td>
+<td data-label="Par heure"><span><span class="pill pill-neutral">NON GÉNÉRÉE</span></span></td>
+</tr>
+<tr>
+<td class="nowrap is-title"><jour+2></td>
+<td class="right" data-label="À enregistrer">0</td>
+<td class="right" data-label="Enregistrées">0</td>
+<td data-label="Par heure"><span><span class="pill pill-neutral">NON GÉNÉRÉE</span></span></td>
+</tr>
+<tr>
+<td class="nowrap is-title"><jour+3></td>
+<td class="right" data-label="À enregistrer">0</td>
+<td class="right" data-label="Enregistrées">0</td>
+<td data-label="Par heure"><span><span class="pill pill-neutral">NON GÉNÉRÉE</span></span></td>
+</tr>
+<tr>
+<td class="nowrap is-title"><jour+4></td>
+<td class="right" data-label="À enregistrer">0</td>
+<td class="right" data-label="Enregistrées">0</td>
+<td data-label="Par heure"><span><span class="pill pill-neutral">NON GÉNÉRÉE</span></span></td>
+</tr>
+<tr>
+<td class="nowrap is-title"><jour+5></td>
+<td class="right" data-label="À enregistrer">0</td>
+<td class="right" data-label="Enregistrées">0</td>
+<td data-label="Par heure"><span><span class="pill pill-neutral">NON GÉNÉRÉE</span></span></td>
+</tr>
+<tr>
+<td class="nowrap is-title"><jour+6></td>
+<td class="right" data-label="À enregistrer">0</td>
+<td class="right" data-label="Enregistrées">0</td>
+<td data-label="Par heure"><span><span class="pill pill-neutral">NON GÉNÉRÉE</span></span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="card">
+<div class="card-head">
+<h2>Emplacements à enregistrer</h2>
+</div>
+<div class="empty">
+<p class="empty-title">Aucune voix à enregistrer sur les 7 prochains jours.</p>
+</div>
+</section>
+
+== anim GET /admin/voicetracks?station=RADIO
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+cadre -12 <nav aria-label="Stations" class="presets"><a aria-current="true" class="preset" href="/admin/voicetracks?station=AUTRE" title="L'autre <radio> & Cie : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">AUTRE</span> <span class="preset-state">AILLEURS</span></a> <a class="preset" href="/admin/voicetracks?station=RADIO" title="Radio de démonstration : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">RADIO</span> <span class="preset-state">AILLEURS</span></a></nav>
+cadre +12 <nav aria-label="Stations" class="presets"><a class="preset" href="/admin/voicetracks?station=AUTRE" title="L'autre <radio> & Cie : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">AUTRE</span> <span class="preset-state">AILLEURS</span></a> <a aria-current="true" class="preset" href="/admin/voicetracks?station=RADIO" title="Radio de démonstration : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">RADIO</span> <span class="preset-state">AILLEURS</span></a></nav>
+cadre -14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/voicetracks">
+cadre +14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/voicetracks?station=RADIO">
+cadre -22 <nav aria-label="Navigation" class="rail" id="nav" popover=""><button aria-label="Fermer le menu" class="icon-btn rail-close" popovertarget="nav" popovertargetaction="hide" type="button">[icone 20 9319b1b7]</button> <a href="/admin">[icone 18 8bdcc3fb] Tableau de bord</a>
+cadre +22 <nav aria-label="Navigation" class="rail" id="nav" popover=""><button aria-label="Fermer le menu" class="icon-btn rail-close" popovertarget="nav" popovertargetaction="hide" type="button">[icone 20 9319b1b7]</button> <a href="/admin?station=RADIO">[icone 18 8bdcc3fb] Tableau de bord</a>
+cadre -24 <a aria-current="page" href="/admin/voicetracks">[icone 18 598f5e3b] Voice tracks</a>
+cadre +24 <a aria-current="page" href="/admin/voicetracks?station=RADIO">[icone 18 598f5e3b] Voice tracks</a>
+vue 1, depuis la vue 0 :
+-3 <div class="page-station"><span><strong>L'autre <radio> & Cie</strong> <span class="code">AUTRE</span></span> <span class="pill pill-neutral">NON TENUE PAR CE SERVEUR</span></div>
++3 <div class="page-station"><span><strong>Radio de démonstration</strong> <span class="code">RADIO</span></span> <span class="pill pill-neutral">NON TENUE PAR CE SERVEUR</span></div>
+-10 <dd>0 <span class="note">rien en attente</span></dd>
++10 <dd>4 <span class="note">durée prévue <durée></span></dd>
+-18 <dd><span class="mono">—</span> <span class="note">aucune</span></dd>
++18 <dd><span class="mono">09:00</span> <span class="note"><jour+1>, Voix d'ouverture & <co></span></dd>
+-22 <dd>7 <span class="note">leurs voix n'existent pas encore</span></dd>
++22 <dd>6 <span class="note">leurs voix n'existent pas encore</span></dd>
+-29 <span class="pill pill-ok">À JOUR</span></div>
++29 <span class="pill pill-warning">4 À ENREGISTRER</span></div>
+-49 <td class="right" data-label="À enregistrer">0</td>
++49 <td class="right" data-label="À enregistrer">4</td>
+-51 <td data-label="Par heure"><span><span class="pill pill-neutral">NON GÉNÉRÉE</span></span></td>
++51 <td data-label="Par heure"><span class="mono">09 h : 2 · 10 h : 2</span></td>
+-91 <div class="empty">
+-92 <p class="empty-title">Aucune voix à enregistrer sur les 7 prochains jours.</p>
++91 <div class="table-wrap">
++92 <table class="table table-stack">
++93 <thead>
++94 <tr>
++95 <th>Jour</th>
++96 <th>Départ prévu</th>
++97 <th>Libellé</th>
++98 <th class="right">Durée prévue</th>
++99 <th>Après</th>
++100 <th>Avant</th>
++101 <th>État</th>
++102 </tr>
++103 </thead>
++104 <tbody>
++105 <tr>
++106 <td class="nowrap is-title"><jour+1></td>
++107 <td class="mono" data-label="Départ prévu">09:00:00</td>
++108 <td data-label="Libellé">Voix d'ouverture & <co></td>
++109 <td class="right nowrap" data-label="Durée prévue"><durée></td>
++110 <td class="secondary" data-label="Après">—</td>
++111 <td class="secondary" data-label="Avant">Titre 0 <b></td>
++112 <td data-label="État"><span><span class="pill pill-warning">À ENREGISTRER</span></span></td>
++113 </tr>
++114 <tr>
++115 <td class="nowrap is-title"><jour+1></td>
++116 <td class="mono" data-label="Départ prévu">09:30:39</td>
++117 <td data-label="Libellé">—</td>
++118 <td class="right nowrap" data-label="Durée prévue">20 s</td>
++119 <td class="secondary" data-label="Après">Artiste 8 – Titre 8 <b></td>
++120 <td class="secondary" data-label="Avant">Artiste 9 – Titre 9 <b></td>
++121 <td data-label="État"><span><span class="pill pill-warning">À ENREGISTRER</span></span></td>
++122 </tr>
++123 <tr>
++124 <td class="nowrap is-title"><jour+1></td>
++125 <td class="mono" data-label="Départ prévu">10:00:00</td>
++126 <td data-label="Libellé">Voix d'ouverture & <co></td>
++127 <td class="right nowrap" data-label="Durée prévue"><durée></td>
++128 <td class="secondary" data-label="Après">Artiste 17 – Titre 17 <b></td>
++129 <td class="secondary" data-label="Avant">Artiste 18 – Titre 18 <b></td>
++130 <td data-label="État"><span><span class="pill pill-warning">À ENREGISTRER</span></span></td>
++131 </tr>
++132 <tr>
++133 <td class="nowrap is-title"><jour+1></td>
++134 <td class="mono" data-label="Départ prévu">10:30:39</td>
++135 <td data-label="Libellé">—</td>
++136 <td class="right nowrap" data-label="Durée prévue">20 s</td>
++137 <td class="secondary" data-label="Après">Artiste 26 – Titre 26 <b></td>
++138 <td class="secondary" data-label="Avant">Artiste 27 – Titre 27 <b></td>
++139 <td data-label="État"><span><span class="pill pill-warning">À ENREGISTRER</span></span></td>
++140 </tr>
++141 </tbody>
++142 </table>
++144 <div class="card-foot"><span class="hint">Un emplacement encore vide quand son heure est chargée dans la playlist est retiré, jamais diffusé : l'heure enchaîne sans lui et un incident le signale au tableau de bord.</span></div>
+
+== prog GET /admin/voicetracks?station=AUTRE
+302
+-> /admin/refus?droit=voix.voir
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 1 :
+cache-control: no-store
+content-security-policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+referrer-policy: no-referrer
+x-content-type-options: nosniff
+x-frame-options: DENY
+
+== prog GET /admin/refus?droit=voix.voir
+403
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+cadre -8 <title>Voice tracks · Administration · Radio Playout</title>
+cadre +8 <title>Accès refusé · Administration · Radio Playout</title>
+cadre -12 <nav aria-label="Stations" class="presets"><a class="preset" href="/admin/voicetracks?station=AUTRE" title="L'autre <radio> & Cie : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">AUTRE</span> <span class="preset-state">AILLEURS</span></a> <a aria-current="true" class="preset" href="/admin/voicetracks?station=RADIO" title="Radio de démonstration : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">RADIO</span> <span class="preset-state">AILLEURS</span></a></nav>
+cadre +12 <nav aria-label="Stations" class="presets"><a class="preset" href="/admin?station=RADIO" title="Radio de démonstration : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">RADIO</span> <span class="preset-state">AILLEURS</span></a></nav>
+cadre -14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/voicetracks?station=RADIO">
+cadre +14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/refus?droit=voix.voir">
+cadre -17 <a class="who" href="/admin/mon-compte"><strong>anim</strong></a>
+cadre +17 <a class="who" href="/admin/mon-compte"><strong>prog</strong></a>
+cadre -22 <nav aria-label="Navigation" class="rail" id="nav" popover=""><button aria-label="Fermer le menu" class="icon-btn rail-close" popovertarget="nav" popovertargetaction="hide" type="button">[icone 20 9319b1b7]</button> <a href="/admin?station=RADIO">[icone 18 8bdcc3fb] Tableau de bord</a>
+cadre +22 <nav aria-label="Navigation" class="rail" id="nav" popover=""><button aria-label="Fermer le menu" class="icon-btn rail-close" popovertarget="nav" popovertargetaction="hide" type="button">[icone 20 9319b1b7]</button> <a href="/admin">[icone 18 8bdcc3fb] Tableau de bord</a>
+cadre +23 <div class="nav-group">Antenne</div>
+cadre +24 <a href="/admin/piges">[icone 18 1938c1b6] Piges</a>
+cadre -24 <a aria-current="page" href="/admin/voicetracks?station=RADIO">[icone 18 598f5e3b] Voice tracks</a>
+cadre +26 <a href="/admin/mediatheque">[icone 18 32165fa4] Médiathèque</a> <a href="/admin/voicetracks">[icone 18 598f5e3b] Voice tracks</a>
+vue 0 :
+<main class="content" id="contenu">
+<div class="page-head">
+<h1>Accès refusé</h1>
+</div>
+<section class="card">
+<div class="card-head">
+<h2>Votre compte n'a pas accès à cette page</h2>
+</div>
+<div class="card-body stack">
+<p>Il faudrait le droit <strong>« Voir les voice tracks »</strong>, ici ou sur cette station.</p>
+<p class="secondary">Demandez à une personne qui gère les comptes de vous l'accorder. Le détail de vos droits est dans <a href="/admin/mon-compte">Mon compte</a>.</p>
+<div class="form-actions"><a class="btn" href="/admin">Retour au tableau de bord</a></div>
+</div>
+</section>
+
+== prog GET /admin/voicetracks?station=ABSENTE
+404
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 1
+
+== `Audit` ORDER BY `Id`
+anim | login | <null> | administration web | 127.0.0.1 | 1
+prog | login | <null> | administration web | 127.0.0.1 | 1

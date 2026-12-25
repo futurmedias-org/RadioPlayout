@@ -1,0 +1,14 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Width="400" Height="300">
+  <UserControl.Styles>
+    <Style Selector="TextBox">
+      <Setter Property="CaretBlinkInterval" Value="0:0:0" />
+    </Style>
+  </UserControl.Styles>
+  <StackPanel Spacing="8" Margin="10">
+    <NumericUpDown x:Name="Entier" Width="200" HorizontalAlignment="Left" Value="5" Minimum="0" Maximum="10" FormatString="0" />
+    <NumericUpDown x:Name="Decimal" Width="200" HorizontalAlignment="Left" Value="1234.25" Increment="0.1" FormatString="0.0" />
+    <NumericUpDown x:Name="Vide" Width="200" HorizontalAlignment="Left" Minimum="3" Maximum="90" Increment="5" FormatString="0" />
+    <NumericUpDown x:Name="Fixe" Width="200" HorizontalAlignment="Left" Value="7" IsReadOnly="True" FormatString="0" />
+    <Button x:Name="Autre" Content="Autre" />
+  </StackPanel>
+</UserControl>

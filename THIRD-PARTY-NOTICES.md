@@ -54,6 +54,18 @@ dynamiquement, et peut être remplacé par une version compatible sans recompile
 |---|---|---|
 | **miniaudio** (David Reid) | Domaine public ou MIT-0, au choix | Compilé dans `radioaudio` (`native/radioaudio`), texte joint : [LICENSE-miniaudio.txt](native/radioaudio/LICENSE-miniaudio.txt). |
 
+## Version Rust
+
+Les bibliothèques Rust livrées avec le serveur et le poste ont leur propre liste : [rust/THIRD-PARTY-NOTICES.md](rust/THIRD-PARTY-NOTICES.md).
+
+Code repris d'autres projets et porté en Rust :
+
+| Origine | Licence | Emploi |
+|---|---|---|
+| Avalonia 11.3.22 (AvaloniaUI OÜ) | MIT | Thème Fluent, copié sans changement, et algorithmes de mise en page, de style et de dessin portés en Rust dans `radio-ui` : [licence.md](rust/crates/radio-ui/theme/fluent/licence.md). |
+| NAudio (Mark Heath) | MIT | Lecture WAV / AIFF, conversions et ASIO de `radio-client-audio`, portés en Rust : [LICENSE-NAudio.txt](rust/crates/radio-client-audio/LICENSE-NAudio.txt). |
+| WDL Resampler (Cockos) | zlib | Rééchantillonneur, porté depuis la version C# de NAudio ; avis en tête du fichier. |
+
 ## Paquets .NET des tests (non livrés)
 
 | Paquet | Version | Licence |

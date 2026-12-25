@@ -1,0 +1,983 @@
+texte	InsertMedia id=12 position=Next timing=Hard; PlayNext; SetMode mode=Auto	InsertMedia mediaItemId=12 position=Next timing=Hard; PlayNext; SetMode mode=Auto\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertMedia mediaItemId="12" position="Next" timing="Hard" />\n  <PlayNext />\n  <SetMode mode="Auto" />\n</ActionList>\t=\tn&<"é\n : 3 action(s)
+texte	insertmedia FILE="/m/a b.wav" offset=-5\nSTOP fade=0	InsertMedia filePath="/m/a b.wav" position=Next timing=Normal offsetSeconds=-5; Stop fade=false\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertMedia filePath="/m/a b.wav" position="Next" timing="Normal" offsetSeconds="-5" />\n  <Stop fade="false" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte		\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;" />\t=\tn&<"é\n : 0 action(s)
+texte	 ; ;	\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;" />\t=\tn&<"é\n : 0 action(s)
+texte	PlayNext x	ERREUR PlayNext : paramètre « x » attendu sous la forme cle=valeur
+texte	PlayNext =1	ERREUR PlayNext : paramètre « =1 » attendu sous la forme cle=valeur
+texte	PlayNext a=b=c	PlayNext\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <PlayNext />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertMedia	ERREUR InsertMedia : mediaItemId ou filePath obligatoire
+texte	InsertMedia id=	ERREUR The input string '' was not in a correct format.
+texte	InsertMedia id=x	ERREUR The input string 'x' was not in a correct format.
+texte	InsertMedia id=99999999999999999999	ERREUR Value was either too large or too small for an Int64.
+texte	InsertMedia id=1 offset=99999999999	ERREUR Value was either too large or too small for an Int32.
+texte	InsertMedia id=1 offset=1.5	ERREUR The input string '1.5' was not in a correct format.
+texte	InsertMedia id=" 7 "	InsertMedia mediaItemId=7 position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertMedia mediaItemId="7" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertMedia id=1 position=2	InsertMedia mediaItemId=1 position=End timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertMedia mediaItemId="1" position="End" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertMedia id=1 position=77	InsertMedia mediaItemId=1 position=77 timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertMedia mediaItemId="1" position="77" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertMedia id=1 position=bas	ERREUR InsertMedia : valeur position=bas invalide
+texte	InsertMedia id=1 timing=soft,hard	InsertMedia mediaItemId=1 position=Next timing=3\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertMedia mediaItemId="1" position="Next" timing="3" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertMedia id=1 timing="Hard, Soft"	InsertMedia mediaItemId=1 position=Next timing=3\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertMedia mediaItemId="1" position="Next" timing="3" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertMedia id=1 timing=-1	InsertMedia mediaItemId=1 position=Next timing=-1\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertMedia mediaItemId="1" position="Next" timing="-1" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertFromSource category=3 count=2	InsertFromSource categoryId=3 count=2 position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertFromSource categoryId="3" count="2" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertFromSource folder=3 count=0	ERREUR InsertFromSource : count entre 1 et 50
+texte	InsertFromSource count=51	ERREUR InsertFromSource : count entre 1 et 50
+texte	InsertList list=H15	InsertList list=H15 position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertList list="H15" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertList name="H 45" timing=Hard offset=2700	InsertList list="H 45" position=Next timing=Hard offsetSeconds=2700\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertList list="H 45" position="Next" timing="Hard" offsetSeconds="2700" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertList	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	InsertHook	InsertHook count=3 position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertHook count="3" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertHook count=11	ERREUR InsertHook : count entre 1 et 10
+texte	InsertHook count=5	InsertHook count=5 position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertHook count="5" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Fade	Fade\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Fade />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Fade seconds=2.5	Fade seconds=2.5\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Fade seconds="2.5" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Fade seconds=1e3	Fade seconds=1000\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Fade seconds="1000" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Fade seconds="1,5"	Fade seconds=15\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Fade seconds="15" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Fade seconds=NaN	Fade seconds=NaN\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Fade seconds="NaN" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Fade seconds=Infinity	Fade seconds=Infinity\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Fade seconds="Infinity" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Fade seconds=-0	Fade seconds=-0\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Fade seconds="-0" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Fade seconds=0.1	Fade seconds=0.1\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Fade seconds="0.1" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Fade seconds=1e400	Fade seconds=Infinity\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Fade seconds="Infinity" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Fade seconds=.5	Fade seconds=0.5\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Fade seconds="0.5" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Fade seconds=5.	Fade seconds=5\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Fade seconds="5" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Fade seconds=(1)	ERREUR The input string '(1)' was not in a correct format.
+texte	Fade seconds=+1	Fade seconds=1\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Fade seconds="1" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Fade seconds=1e-7	Fade seconds=1E-07\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Fade seconds="1E-07" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Fade seconds=123456789012345678	Fade seconds=1.2345678901234568E+17\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Fade seconds="1.2345678901234568E+17" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Stop	Stop fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Stop fade="true" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Stop fade=TRUE	Stop fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Stop fade="true" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Stop fade=oui	Stop fade=false\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Stop fade="false" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	SetMode	ERREUR SetMode : mode obligatoire
+texte	SetMode mode=live	SetMode mode=Live\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <SetMode mode="Live" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	SetMode mode=1	SetMode mode=Assist\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <SetMode mode="Assist" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	SetMode mode=vide	ERREUR SetMode : mode vide inconnu
+texte	TriggerCart	ERREUR TriggerCart : index obligatoire
+texte	TriggerCart index=3	TriggerCart index=3\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <TriggerCart index="3" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	TriggerCart page="P 1" index=0	TriggerCart page="P 1" index=0\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <TriggerCart page="P 1" index="0" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	StopCarts fade=false	StopCarts fade=false\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <StopCarts fade="false" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Log	Log level=Info message=\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Log level="Info" message="" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Log message="a; b" level=Error	Log level=Error message="a; b"\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Log level="Error" message="a; b" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Log message="non fermé	Log level=Info message="non fermé"\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Log level="Info" message="non fermé" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Log message=""	Log level=Info message=\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Log level="Info" message="" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Log message="a\tb"	Log level=Info message=a\tb\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Log level="Info" message="a&#x9;b" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	RunList	ERREUR RunList : name obligatoire
+texte	RunList name=X	RunList name=X\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <RunList name="X" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Danse	ERREUR Action inconnue : Danse
+texte	"PlayNext"	PlayNext\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <PlayNext />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	RunList name="é  "	RunList name="é  "\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <RunList name="é  " />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Log message=<&'>	Log level=Info message=<&'>\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Log level="Info" message="&lt;&amp;'&gt;" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	SkipNext;Resume	SkipNext; Resume\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <SkipNext />\n  <Resume />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	PlayNext\r\nStop	PlayNext; Stop fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <PlayNext />\n  <Stop fade="true" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	InsertFromSource  position=50  timing=x  filePath=\nSetMode count=12 id=2.5	ERREUR InsertFromSource : valeur timing=x invalide
+texte	InsertMedia page="a b" offset=Hard message=2.5	ERREUR The input string 'Hard' was not in a correct format.
+texte	PlayNext;Log position=true position=	PlayNext; Log level=Info message=\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <PlayNext />\n  <Log level="Info" message="" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	InsertFromSource offsetSeconds=x;Log	ERREUR The input string 'x' was not in a correct format.
+texte	InsertFromSource name=	InsertFromSource count=1 position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertFromSource count="1" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	PlayNext  name=Next  list=true  id="a b"  list=	PlayNext\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <PlayNext />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Fade seconds="a b" filePath=50	ERREUR The input string 'a b' was not in a correct format.
+texte	Fade	Fade\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Fade />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Stop page=50 mode=-3	Stop fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Stop fade="true" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	resume;TriggerCart	ERREUR TriggerCart : index obligatoire
+texte	TriggerCart count=x message=2.5	ERREUR TriggerCart : index obligatoire
+texte	TriggerCart file="a b"	ERREUR TriggerCart : index obligatoire
+texte	SetMode position=1 folder=;PlayNext seconds= seconds=	ERREUR SetMode : mode obligatoire
+texte	RunList file=x\nStop id=2.5 id="a b" filePath=50 position=Top	ERREUR RunList : name obligatoire
+texte	Log message=2.5	Log level=Info message=2.5\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Log level="Info" message="2.5" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertHook message="a b" ; Fade	InsertHook count=3 position=Next timing=Normal; Fade\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertHook count="3" position="Next" timing="Normal" />\n  <Fade />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	resume fade="a b" filePath= mode="a b" mediaItemId=50;PlayNext page= seconds=2.5 offsetSeconds=Hard position=50	Resume; PlayNext\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Resume />\n  <PlayNext />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	TriggerCart id=Next offsetSeconds=2.5;Fade page=true	ERREUR TriggerCart : index obligatoire
+texte	PlayNext message="a b" timing=2.5 position=2.5 count=Top	PlayNext\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <PlayNext />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	TriggerCart;Log level=0 folder=Next index=2.5	ERREUR TriggerCart : index obligatoire
+texte	Fade filePath=12 count=Auto	Fade\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Fade />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertFromSource message=-3 category=Hard	ERREUR The input string 'Hard' was not in a correct format.
+texte	Fade	Fade\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Fade />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertMedia file=12 file=0 offset=true offset=-3	InsertMedia filePath=0 position=Next timing=Normal offsetSeconds=-3\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertMedia filePath="0" position="Next" timing="Normal" offsetSeconds="-3" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	resume category=0 index=Hard	Resume\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Resume />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	SetMode seconds= list=12	ERREUR SetMode : mode obligatoire
+texte	TriggerCart list=Top message=12 name=true;InsertMedia mediaItemId=1 filePath=x mediaItemId=-3	ERREUR TriggerCart : index obligatoire
+texte	StopCarts;TriggerCart index=Top	ERREUR The input string 'Top' was not in a correct format.
+texte	InsertMedia\nInsertList offsetSeconds=2.5 mode=Auto folder=12 level=0	ERREUR InsertMedia : mediaItemId ou filePath obligatoire
+texte	RunList folder= mediaItemId=Auto ; InsertHook mediaItemId=1 fade=2.5 filePath=x index=true	ERREUR RunList : name obligatoire
+texte	InsertList  seconds=1  list="a b"  index=Top	InsertList list="a b" position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertList list="a b" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertHook  seconds=12  category=0  list=x	InsertHook count=3 position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertHook count="3" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	PlayNext  filePath=  filePath=x  list=Hard;RunList seconds= list=true	ERREUR RunList : name obligatoire
+texte	TriggerCart name="a b"	ERREUR TriggerCart : index obligatoire
+texte	RunList;Fade	ERREUR RunList : name obligatoire
+texte	InsertHook offset=Top page=x file=Hard position=1	ERREUR The input string 'Top' was not in a correct format.
+texte	StopCarts list=Auto offsetSeconds=1 offset=Next id=-3 ; resume	StopCarts fade=true; Resume\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <StopCarts fade="true" />\n  <Resume />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	Fade	Fade\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Fade />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	resume message=Top message=12 seconds=-3 offset= ; Fade level=Top category= filePath=12 id=-3	Resume; Fade\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Resume />\n  <Fade />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	RunList count="a b" filePath=2.5	ERREUR RunList : name obligatoire
+texte	InsertFromSource mode=x count=x timing=-3 page=	ERREUR The input string 'x' was not in a correct format.
+texte	RunList page=1 page= folder=Top mode=Hard\nLog count=-3 count=-3	ERREUR RunList : name obligatoire
+texte	PlayNext fade=Top level=Top	PlayNext\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <PlayNext />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	RunList mode=Hard count=true\nTriggerCart	ERREUR RunList : name obligatoire
+texte	InsertHook timing=Auto folder=Top\nInsertFromSource level=12 list=Auto file=x position=Auto	ERREUR InsertHook : valeur timing=Auto invalide
+texte	resume page=Next page=x offset=0	Resume\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Resume />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	SetMode position=true offset=12 list=1;PlayNext	ERREUR SetMode : mode obligatoire
+texte	SetMode offsetSeconds="a b" folder=1;InsertFromSource filePath=Next category=Top fade= offset=true	ERREUR SetMode : mode obligatoire
+texte	Log name= seconds=Next\nStop folder=true	Log level=Info message=; Stop fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Log level="Info" message="" />\n  <Stop fade="true" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	SetMode file= fade=Hard timing=0 filePath=Auto	ERREUR SetMode : mode obligatoire
+texte	InsertList\nPlayNext position=2.5 offsetSeconds="a b" offsetSeconds=Top	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	InsertHook  level="a b"  offset=-3  id=true  count=12	ERREUR InsertHook : count entre 1 et 10
+texte	InsertMedia;InsertFromSource timing=Next	ERREUR InsertMedia : mediaItemId ou filePath obligatoire
+texte	Fade list=true count=50 mode="a b";InsertMedia  mode=Hard  name=50  index=-3	ERREUR InsertMedia : mediaItemId ou filePath obligatoire
+texte	RunList file=Next seconds=x	ERREUR RunList : name obligatoire
+texte	resume ; TriggerCart count=x count=0 name=x	ERREUR TriggerCart : index obligatoire
+texte	InsertList mode=Top offset=Auto\nInsertFromSource mediaItemId= mediaItemId=Hard	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	StopCarts	StopCarts fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <StopCarts fade="true" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	TriggerCart offsetSeconds=50 count=50 message= timing=-3\nInsertFromSource file=12 offsetSeconds=1	ERREUR TriggerCart : index obligatoire
+texte	TriggerCart offset=Auto\nFade	ERREUR TriggerCart : index obligatoire
+texte	InsertList category=50 level="a b" index=50 id=true	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	Stop;InsertHook position=Hard	ERREUR InsertHook : valeur position=Hard invalide
+texte	PlayNext offset=Hard index=1 level=-3 file=2.5\nInsertList name=Auto	PlayNext; InsertList list=Auto position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <PlayNext />\n  <InsertList list="Auto" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	InsertFromSource message=x list=Next page=2.5 offset=-3;InsertList	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	InsertFromSource;resume offset= list= file=12 index=0	InsertFromSource count=1 position=Next timing=Normal; Resume\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertFromSource count="1" position="Next" timing="Normal" />\n  <Resume />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	Fade category=Top\nInsertList folder=x category=0 offsetSeconds=-3	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	RunList position=;TriggerCart offsetSeconds=Top index=x	ERREUR RunList : name obligatoire
+texte	Fade	Fade\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Fade />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertHook seconds=Auto list=Hard id=Hard;PlayNext index=0	InsertHook count=3 position=Next timing=Normal; PlayNext\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertHook count="3" position="Next" timing="Normal" />\n  <PlayNext />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	InsertMedia index=12 index=2.5	ERREUR InsertMedia : mediaItemId ou filePath obligatoire
+texte	InsertMedia index=x page=1 level=2.5 seconds=-3 ; InsertList folder=2.5 timing=true level=1 offset=12	ERREUR InsertMedia : mediaItemId ou filePath obligatoire
+texte	Log page=1 level=0 offsetSeconds=12\nStop list=x	Log level=0 message=; Stop fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Log level="0" message="" />\n  <Stop fade="true" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	PlayNext seconds=-3 ; InsertHook level=x id=Hard	PlayNext; InsertHook count=3 position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <PlayNext />\n  <InsertHook count="3" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	StopCarts timing=0 folder=Hard count=Next list=Hard ; Stop list=true	StopCarts fade=true; Stop fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <StopCarts fade="true" />\n  <Stop fade="true" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	InsertFromSource  timing=Top ; InsertFromSource position= filePath=true position=Top list=true	ERREUR InsertFromSource : valeur timing=Top invalide
+texte	Log file=true file=0	Log level=Info message=\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Log level="Info" message="" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertList filePath=Top;RunList list=Auto list= index=	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	Fade timing=0	Fade\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Fade />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	resume list=x	Resume\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Resume />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertMedia page=50 ; InsertMedia position=Next	ERREUR InsertMedia : mediaItemId ou filePath obligatoire
+texte	Log fade=Hard mediaItemId=true fade=Top;SetMode	ERREUR SetMode : mode obligatoire
+texte	InsertFromSource filePath=50 list="a b" category=Auto;Stop mode=Next seconds=Auto list=	ERREUR The input string 'Auto' was not in a correct format.
+texte	Fade file=50 folder=Auto timing=x mediaItemId=0 ; InsertList	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	PlayNext timing=12;resume	PlayNext; Resume\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <PlayNext />\n  <Resume />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	SetMode;Fade timing=true category=-3 category=x	ERREUR SetMode : mode obligatoire
+texte	StopCarts position=12 message=x	StopCarts fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <StopCarts fade="true" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	SetMode category=x fade=50 ; InsertHook page=x filePath=0	ERREUR SetMode : mode obligatoire
+texte	TriggerCart fade=Top	ERREUR TriggerCart : index obligatoire
+texte	RunList fade=Next	ERREUR RunList : name obligatoire
+texte	StopCarts fade="a b" filePath="a b" level=0	StopCarts fade=false\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <StopCarts fade="false" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	RunList  mediaItemId=Top ; TriggerCart mode=0 page= offsetSeconds=50	ERREUR RunList : name obligatoire
+texte	RunList ; InsertMedia timing=0	ERREUR RunList : name obligatoire
+texte	PlayNext	PlayNext\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <PlayNext />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertList category=Auto	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	StopCarts file=12 index=2.5 list=Top ; SetMode	ERREUR SetMode : mode obligatoire
+texte	resume mode=-3 level=0 position=0\nStopCarts category=Auto	Resume; StopCarts fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Resume />\n  <StopCarts fade="true" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	Stop;StopCarts offsetSeconds=1	Stop fade=true; StopCarts fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Stop fade="true" />\n  <StopCarts fade="true" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	InsertList filePath= ; PlayNext page=Top page=x count=2.5 name=Next	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	Log	Log level=Info message=\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Log level="Info" message="" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Log  seconds=0  seconds="a b"	Log level=Info message=\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Log level="Info" message="" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertHook mediaItemId=-3 page=2.5 mode=-3;TriggerCart	ERREUR TriggerCart : index obligatoire
+texte	InsertList offsetSeconds=-3;TriggerCart	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	Log  index=50  category=12  level=50\nSetMode  page=Auto  index=x	ERREUR SetMode : mode obligatoire
+texte	Stop offset=true fade=1 category=50 ; InsertMedia	ERREUR InsertMedia : mediaItemId ou filePath obligatoire
+texte	StopCarts\nStopCarts  id=-3  count=-3  index=x  category=50	StopCarts fade=true; StopCarts fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <StopCarts fade="true" />\n  <StopCarts fade="true" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	TriggerCart offset=Next name=2.5 count=50 count=Hard ; RunList offset=true filePath="a b"	ERREUR TriggerCart : index obligatoire
+texte	Stop;SetMode mode=Next message=true timing="a b"	ERREUR SetMode : mode Next inconnu
+texte	Log message=x seconds=	Log level=Info message=x\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Log level="Info" message="x" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	StopCarts  name=Top  name=-3  level=0;InsertList  fade=  count=50  level=-3	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	SetMode seconds=x fade= file=-3 offsetSeconds=x	ERREUR SetMode : mode obligatoire
+texte	PlayNext offset="a b" mediaItemId=1 offset=1 mediaItemId=	PlayNext\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <PlayNext />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Log index=12	Log level=Info message=\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Log level="Info" message="" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	StopCarts offset=true index=Auto	StopCarts fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <StopCarts fade="true" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertList list=50;InsertMedia id="a b" list=2.5 name=12	ERREUR The input string 'a b' was not in a correct format.
+texte	PlayNext message=Next message=true level=x offsetSeconds=true	PlayNext\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <PlayNext />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	StopCarts category=2.5	StopCarts fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <StopCarts fade="true" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	resume fade=Auto\nInsertMedia timing=2.5	ERREUR InsertMedia : valeur timing=2.5 invalide
+texte	RunList  id=0  name="a b"	RunList name="a b"\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <RunList name="a b" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	TriggerCart\nLog fade="a b" mediaItemId=true	ERREUR TriggerCart : index obligatoire
+texte	Stop mode="a b"	Stop fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Stop fade="true" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Log  mode=true  file=0  offsetSeconds=50 ; InsertList category=Next index=x	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	InsertFromSource	InsertFromSource count=1 position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertFromSource count="1" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	TriggerCart fade=Auto offset=12	ERREUR TriggerCart : index obligatoire
+texte	PlayNext mode=Top timing=50	PlayNext\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <PlayNext />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	StopCarts mode=2.5 filePath=2.5\nPlayNext filePath=50 mode=50 filePath=12	StopCarts fade=true; PlayNext\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <StopCarts fade="true" />\n  <PlayNext />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	InsertMedia  offset=0  seconds=-3  index=50  count=-3	ERREUR InsertMedia : mediaItemId ou filePath obligatoire
+texte	InsertFromSource offset=12	InsertFromSource count=1 position=Next timing=Normal offsetSeconds=12\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertFromSource count="1" position="Next" timing="Normal" offsetSeconds="12" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	SetMode	ERREUR SetMode : mode obligatoire
+texte	RunList list=Top ; SetMode	ERREUR RunList : name obligatoire
+texte	Fade page=	Fade\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Fade />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	PlayNext count=Top offsetSeconds=-3 seconds=-3 mediaItemId=Hard	PlayNext\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <PlayNext />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertList position=Auto filePath="a b" offsetSeconds=x mediaItemId=x ; PlayNext id=50 mediaItemId=Auto message="a b" timing=Auto	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	StopCarts offset=Auto name=true page=-3\nTriggerCart mode=-3 count=2.5 level=12	ERREUR TriggerCart : index obligatoire
+texte	SetMode message="a b" mode=Auto ; Log	SetMode mode=Auto; Log level=Info message=\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <SetMode mode="Auto" />\n  <Log level="Info" message="" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	StopCarts file=Hard offsetSeconds=1	StopCarts fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <StopCarts fade="true" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	TriggerCart ; InsertList id= name=50 level=Top mediaItemId=Hard	ERREUR TriggerCart : index obligatoire
+texte	TriggerCart page=true\nInsertList page=12 category=x seconds=Next level="a b"	ERREUR TriggerCart : index obligatoire
+texte	TriggerCart\nStopCarts level=Next category=Auto	ERREUR TriggerCart : index obligatoire
+texte	PlayNext category=Hard	PlayNext\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <PlayNext />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Stop page=0 message=0 folder=Auto category=;InsertList mode=Top level=50	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	resume name=Hard position=1 category=0 offset=Next;TriggerCart seconds=Next id=1 index=Hard	ERREUR The input string 'Hard' was not in a correct format.
+texte	RunList category=Hard seconds=Auto;StopCarts	ERREUR RunList : name obligatoire
+texte	Fade	Fade\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Fade />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	resume	Resume\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Resume />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	SetMode list="a b" level=Auto index=50	ERREUR SetMode : mode obligatoire
+texte	InsertFromSource offsetSeconds=0 file=Auto category="a b"	ERREUR The input string 'a b' was not in a correct format.
+texte	RunList category=true	ERREUR RunList : name obligatoire
+texte	Stop level=0 timing=12 file=x ; RunList  offsetSeconds="a b"  seconds=Top  position=50  folder=Top	ERREUR RunList : name obligatoire
+texte	Log id=0	Log level=Info message=\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Log level="Info" message="" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertHook count= fade=Top count="a b" ; Fade mediaItemId=-3	ERREUR The input string 'a b' was not in a correct format.
+texte	PlayNext level=Auto page="a b" filePath="a b"	PlayNext\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <PlayNext />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	SetMode category=-3 timing=x offsetSeconds=2.5 mode=Auto	SetMode mode=Auto\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <SetMode mode="Auto" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	SetMode level=50 page=x mediaItemId=0 mediaItemId=x\nFade offset=12 id=1 level=Hard	ERREUR SetMode : mode obligatoire
+texte	InsertHook level=Next offset=true level=-3	ERREUR The input string 'true' was not in a correct format.
+texte	PlayNext message=2.5	PlayNext\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <PlayNext />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Log mode= count=x file=1\nSetMode page=50 level=x folder="a b"	ERREUR SetMode : mode obligatoire
+texte	RunList page=12 message=2.5 index= page=x	ERREUR RunList : name obligatoire
+texte	RunList filePath=Next seconds= offsetSeconds=Hard ; InsertMedia filePath=Top mode=true id=-3 mode=true	ERREUR RunList : name obligatoire
+texte	PlayNext offset=Next timing=Next\nInsertMedia offsetSeconds="a b" level=Top	ERREUR The input string 'a b' was not in a correct format.
+texte	InsertList name= offset=-3 category= filePath=true ; InsertMedia	ERREUR InsertMedia : mediaItemId ou filePath obligatoire
+texte	Log id=2.5 fade= offset=x	Log level=Info message=\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Log level="Info" message="" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertList ; StopCarts name="a b" level=0	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	RunList seconds=1 name=Next	RunList name=Next\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <RunList name="Next" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Stop count=Next\nInsertHook	Stop fade=true; InsertHook count=3 position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Stop fade="true" />\n  <InsertHook count="3" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	TriggerCart mode=2.5 seconds=50 filePath=Hard\nSetMode  position=0  mediaItemId=Top  mediaItemId=0	ERREUR TriggerCart : index obligatoire
+texte	Stop category=1 page=12 mediaItemId=Next message=12\nFade timing=true index=1 category=Next	Stop fade=true; Fade\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Stop fade="true" />\n  <Fade />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	InsertList mode=Top	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	TriggerCart filePath=-3 id=12\nStopCarts  name=  offsetSeconds=Hard  level=-3  file=Next	ERREUR TriggerCart : index obligatoire
+texte	Stop mode=x count=12 mode= file=0 ; RunList name=2.5	Stop fade=true; RunList name=2.5\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Stop fade="true" />\n  <RunList name="2.5" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	InsertList ; InsertMedia	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	Fade position=-3 seconds=-3 mode=0\nTriggerCart name=Hard list=50 name="a b"	ERREUR TriggerCart : index obligatoire
+texte	resume  mode=0	Resume\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Resume />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	RunList count=2.5 count=-3 file="a b";PlayNext seconds="a b"	ERREUR RunList : name obligatoire
+texte	Log category=x offset=-3 offsetSeconds=Next	Log level=Info message=\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Log level="Info" message="" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	PlayNext;Stop page= index=true seconds=Top	PlayNext; Stop fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <PlayNext />\n  <Stop fade="true" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	InsertFromSource offsetSeconds=-3	InsertFromSource count=1 position=Next timing=Normal offsetSeconds=-3\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertFromSource count="1" position="Next" timing="Normal" offsetSeconds="-3" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertHook index=1 mode=true page=2.5 seconds=1	InsertHook count=3 position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertHook count="3" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	resume offsetSeconds=Hard message=1 offsetSeconds=-3 ; InsertFromSource name=x name=x	Resume; InsertFromSource count=1 position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Resume />\n  <InsertFromSource count="1" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	StopCarts	StopCarts fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <StopCarts fade="true" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Stop filePath=true position="a b"	Stop fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Stop fade="true" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertHook folder=-3 seconds=true index=Hard	InsertHook count=3 position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertHook count="3" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertFromSource mode=-3	InsertFromSource count=1 position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertFromSource count="1" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Log page=0 seconds=Next name=50 folder=50	Log level=Info message=\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Log level="Info" message="" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	StopCarts id=12 ; InsertList filePath= page=0 id="a b" category=Hard	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	StopCarts ; resume  timing=-3	StopCarts fade=true; Resume\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <StopCarts fade="true" />\n  <Resume />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	InsertList ; Stop level=2.5	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	InsertList;Log id=Hard filePath=Next	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	SetMode name=Next folder=2.5 filePath=Hard	ERREUR SetMode : mode obligatoire
+texte	InsertMedia file=x;SetMode fade= timing=1 fade=2.5	ERREUR SetMode : mode obligatoire
+texte	InsertList  id=x  position=	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	RunList page=Auto timing=Top seconds=x list=Top	ERREUR RunList : name obligatoire
+texte	PlayNext offset=x	PlayNext\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <PlayNext />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Stop folder=Next id=1	Stop fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Stop fade="true" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Fade  name="a b" ; PlayNext	Fade; PlayNext\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Fade />\n  <PlayNext />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	StopCarts index=true fade="a b" id=12 filePath=Next\nRunList category=Next filePath=-3 filePath= offset=50	ERREUR RunList : name obligatoire
+texte	Stop  seconds=0  mediaItemId=Hard  folder=1	Stop fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Stop fade="true" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	TriggerCart mode=12 file=-3 id=0 seconds=Hard	ERREUR TriggerCart : index obligatoire
+texte	InsertList\nInsertHook message=-3 id=x	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	InsertMedia category=1 seconds=50	ERREUR InsertMedia : mediaItemId ou filePath obligatoire
+texte	PlayNext  offset=0	PlayNext\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <PlayNext />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	resume	Resume\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Resume />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertHook list=2.5\nFade	InsertHook count=3 position=Next timing=Normal; Fade\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertHook count="3" position="Next" timing="Normal" />\n  <Fade />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	Fade message=0 ; InsertHook id=true timing=1 level=Hard offsetSeconds=1	Fade; InsertHook count=3 position=Next timing=Hard offsetSeconds=1\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Fade />\n  <InsertHook count="3" position="Next" timing="Hard" offsetSeconds="1" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	Fade  mode=Top  page=true  id=Hard  offset=	Fade\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Fade />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Stop ; StopCarts file=2.5	Stop fade=true; StopCarts fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Stop fade="true" />\n  <StopCarts fade="true" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	TriggerCart id=Top position=Top;Log timing=-3 fade=2.5 message=-3 level=-3	ERREUR TriggerCart : index obligatoire
+texte	TriggerCart level=50 index=1 position=0	TriggerCart index=1\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <TriggerCart index="1" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	RunList	ERREUR RunList : name obligatoire
+texte	RunList page=x fade=0 ; Stop timing="a b"	ERREUR RunList : name obligatoire
+texte	PlayNext;TriggerCart offsetSeconds=Hard offsetSeconds="a b"	ERREUR TriggerCart : index obligatoire
+texte	Log ; StopCarts name=Hard category=x	Log level=Info message=; StopCarts fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Log level="Info" message="" />\n  <StopCarts fade="true" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	resume position=50 category=1\nLog	Resume; Log level=Info message=\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Resume />\n  <Log level="Info" message="" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	PlayNext timing= count=Top folder=2.5	PlayNext\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <PlayNext />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertFromSource offsetSeconds=0 position=Top ; Fade category= fade=Hard list=50 mode="a b"	InsertFromSource count=1 position=Top timing=Normal; Fade\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertFromSource count="1" position="Top" timing="Normal" />\n  <Fade />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	resume page=Top\nTriggerCart index= file=50 index=Top	ERREUR The input string 'Top' was not in a correct format.
+texte	InsertMedia fade=Hard offset="a b" offset=0 ; Stop message=	ERREUR InsertMedia : mediaItemId ou filePath obligatoire
+texte	PlayNext mediaItemId=1 offset=Auto filePath=Hard ; StopCarts seconds=Hard	PlayNext; StopCarts fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <PlayNext />\n  <StopCarts fade="true" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	Log  filePath="a b"  level=x	Log level=x message=\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Log level="x" message="" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	RunList count=Top ; TriggerCart offset=true timing=1	ERREUR RunList : name obligatoire
+texte	Log  name=Auto  level=Top  level=Top	Log level=Top message=\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Log level="Top" message="" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Log filePath=Hard\nRunList folder=2.5 message=12 file=12 seconds=50	ERREUR RunList : name obligatoire
+texte	RunList message=0 level=50 offset=Next fade=Top	ERREUR RunList : name obligatoire
+texte	Log name=true id=Hard	Log level=Info message=\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Log level="Info" message="" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertFromSource	InsertFromSource count=1 position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertFromSource count="1" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	TriggerCart timing=true seconds=50 list=Auto	ERREUR TriggerCart : index obligatoire
+texte	Stop list=true count= seconds=50 index=0	Stop fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Stop fade="true" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	TriggerCart offset=1 page= seconds="a b"	ERREUR TriggerCart : index obligatoire
+texte	Stop fade=12 id=Hard	Stop fade=false\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Stop fade="false" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	TriggerCart  offset=1  category=Auto\nStop  offsetSeconds="a b"  seconds=50	ERREUR TriggerCart : index obligatoire
+texte	SetMode count=12 index="a b" mediaItemId=0\nresume mediaItemId=12 message=true id=x	ERREUR SetMode : mode obligatoire
+texte	InsertHook\nFade folder=0 page=50 filePath=1	InsertHook count=3 position=Next timing=Normal; Fade\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertHook count="3" position="Next" timing="Normal" />\n  <Fade />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	StopCarts count=1\nInsertHook index=2.5 filePath=2.5	StopCarts fade=true; InsertHook count=3 position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <StopCarts fade="true" />\n  <InsertHook count="3" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	InsertList  message=  timing=x  page=12	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	InsertList count=Next mode=x level=12;StopCarts mediaItemId=50 name=-3 offsetSeconds=50 category=Top	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	RunList mediaItemId="a b" id=50;InsertMedia	ERREUR RunList : name obligatoire
+texte	Fade offset=12 ; StopCarts level=-3	Fade; StopCarts fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Fade />\n  <StopCarts fade="true" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	Stop offset=Auto mediaItemId=0 offset=Next list=\nLog position=0 index=50 list= offsetSeconds=x	Stop fade=true; Log level=Info message=\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Stop fade="true" />\n  <Log level="Info" message="" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	InsertList count=true message=Auto	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	InsertHook message=Auto id=x message=1 ; StopCarts	InsertHook count=3 position=Next timing=Normal; StopCarts fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertHook count="3" position="Next" timing="Normal" />\n  <StopCarts fade="true" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	resume	Resume\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Resume />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Stop fade=Top\nStop filePath=0 offset=Top	Stop fade=false; Stop fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Stop fade="false" />\n  <Stop fade="true" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	resume\nTriggerCart offset=12	ERREUR TriggerCart : index obligatoire
+texte	PlayNext position=Top	PlayNext\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <PlayNext />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Stop id=true;InsertHook index=Top	Stop fade=true; InsertHook count=3 position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Stop fade="true" />\n  <InsertHook count="3" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	InsertList folder="a b" fade=Next name=Hard fade=Hard	InsertList list=Hard position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertList list="Hard" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	PlayNext position=Hard category=-3 ; Fade	PlayNext; Fade\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <PlayNext />\n  <Fade />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	StopCarts fade=Auto fade=x	StopCarts fade=false\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <StopCarts fade="false" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	RunList fade="a b" list=50 fade= list=Next	ERREUR RunList : name obligatoire
+texte	Stop id=12 index=true timing=Auto	Stop fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Stop fade="true" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertList message=50 folder=x folder=-3 index=true	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	Stop category=Next	Stop fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Stop fade="true" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	PlayNext  file=Next  name=12	PlayNext\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <PlayNext />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	TriggerCart page=Auto mediaItemId=Top	ERREUR TriggerCart : index obligatoire
+texte	TriggerCart level=Next file=12	ERREUR TriggerCart : index obligatoire
+texte	InsertHook offsetSeconds=Next index= position=true;SetMode	ERREUR InsertHook : valeur position=true invalide
+texte	TriggerCart	ERREUR TriggerCart : index obligatoire
+texte	StopCarts	StopCarts fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <StopCarts fade="true" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertMedia message=Hard page=true index=true\nInsertFromSource offsetSeconds=true seconds=Auto page=true file="a b"	ERREUR InsertMedia : mediaItemId ou filePath obligatoire
+texte	SetMode mediaItemId=12	ERREUR SetMode : mode obligatoire
+texte	PlayNext name=-3	PlayNext\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <PlayNext />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertList\nFade list=Top seconds=1	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	InsertList offset="a b" seconds=12;RunList message=Hard position=12 message=0	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	Fade fade=2.5 offset=1	Fade\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Fade />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Log level=Top index=12 index="a b" filePath=12	Log level=Top message=\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Log level="Top" message="" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertHook level= category=Hard;resume position=50 offsetSeconds=x list=50	InsertHook count=3 position=Next timing=Normal; Resume\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertHook count="3" position="Next" timing="Normal" />\n  <Resume />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	InsertFromSource timing=true level=12;InsertHook  count=-3	ERREUR InsertFromSource : valeur timing=true invalide
+texte	resume message= offset=Next file=x	Resume\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Resume />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	StopCarts mode=-3 page="a b" name=x index=Top	StopCarts fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <StopCarts fade="true" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	resume  fade=12  list=Hard	Resume\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Resume />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertList position=Next ; InsertHook message=1 category=Top mode=x list=	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	Stop seconds=x	Stop fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Stop fade="true" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	resume position=Hard mode=Auto folder=12 fade=12\nRunList name=Next page=2.5 index=12 position=Top	Resume; RunList name=Next\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Resume />\n  <RunList name="Next" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	Stop level=x offsetSeconds=true filePath=Top	Stop fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Stop fade="true" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	TriggerCart page=1 offsetSeconds=Hard;PlayNext filePath=Hard page=-3 name=0 category=Top	ERREUR TriggerCart : index obligatoire
+texte	InsertList list=1	InsertList list=1 position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertList list="1" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertFromSource  seconds=0	InsertFromSource count=1 position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertFromSource count="1" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertHook count=Next offset=Top filePath=Top timing=12	ERREUR The input string 'Next' was not in a correct format.
+texte	Log offset=Hard timing=12\nInsertHook fade=-3 list=	Log level=Info message=; InsertHook count=3 position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Log level="Info" message="" />\n  <InsertHook count="3" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	InsertMedia timing=Hard filePath=Next offset=Next	ERREUR The input string 'Next' was not in a correct format.
+texte	SetMode	ERREUR SetMode : mode obligatoire
+texte	InsertHook message=-3	InsertHook count=3 position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertHook count="3" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertHook offsetSeconds=12 index=50	InsertHook count=3 position=Next timing=Normal offsetSeconds=12\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertHook count="3" position="Next" timing="Normal" offsetSeconds="12" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertFromSource ; InsertMedia folder=Hard fade=50 index=Next offset=-3	ERREUR InsertMedia : mediaItemId ou filePath obligatoire
+texte	InsertList  offsetSeconds=true  fade=0  file=0	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	InsertMedia offsetSeconds=Auto	ERREUR The input string 'Auto' was not in a correct format.
+texte	TriggerCart mode=2.5 mode=0 timing=-3 offset=Hard	ERREUR TriggerCart : index obligatoire
+texte	InsertMedia mode=-3 filePath=Auto file=2.5;Stop page=x list=Auto offsetSeconds=50 timing=Top	InsertMedia filePath=Auto position=Next timing=Normal; Stop fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertMedia filePath="Auto" position="Next" timing="Normal" />\n  <Stop fade="true" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	PlayNext file= offset=Auto;InsertHook folder=x timing=1	PlayNext; InsertHook count=3 position=Next timing=Hard\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <PlayNext />\n  <InsertHook count="3" position="Next" timing="Hard" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	InsertHook	InsertHook count=3 position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertHook count="3" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Log ; StopCarts list=-3 timing=0 offsetSeconds="a b"	Log level=Info message=; StopCarts fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Log level="Info" message="" />\n  <StopCarts fade="true" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	resume offsetSeconds=Auto position=2.5 fade=-3 list=Top	Resume\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Resume />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	TriggerCart;StopCarts	ERREUR TriggerCart : index obligatoire
+texte	InsertHook	InsertHook count=3 position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertHook count="3" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertList count=-3 position=1 level=2.5 filePath=1	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	InsertHook	InsertHook count=3 position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertHook count="3" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertMedia	ERREUR InsertMedia : mediaItemId ou filePath obligatoire
+texte	InsertMedia index=Auto mode=12 file=-3\nStop	InsertMedia filePath=-3 position=Next timing=Normal; Stop fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertMedia filePath="-3" position="Next" timing="Normal" />\n  <Stop fade="true" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	InsertFromSource filePath=true ; SetMode index=50 index=Next	ERREUR SetMode : mode obligatoire
+texte	SetMode offsetSeconds=true folder= count=50 name=Hard	ERREUR SetMode : mode obligatoire
+texte	InsertHook seconds= offsetSeconds=x message=1	ERREUR The input string 'x' was not in a correct format.
+texte	Log mode=1 offset=Top folder=Next ; Fade	Log level=Info message=; Fade\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Log level="Info" message="" />\n  <Fade />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	SetMode	ERREUR SetMode : mode obligatoire
+texte	PlayNext name=Auto filePath=Auto seconds= folder=12	PlayNext\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <PlayNext />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	RunList file=Hard	ERREUR RunList : name obligatoire
+texte	RunList  id=0  position=Auto  fade=1  index=Next\nInsertList count=-3 message="a b" index=0 filePath=Next	ERREUR RunList : name obligatoire
+texte	TriggerCart list=2.5 level= index=Next	ERREUR The input string 'Next' was not in a correct format.
+texte	RunList fade=Next mediaItemId=50 page=x;RunList id=Auto	ERREUR RunList : name obligatoire
+texte	Fade  count=Top  mediaItemId=1	Fade\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Fade />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	resume level=;resume filePath=	Resume; Resume\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Resume />\n  <Resume />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	SetMode id=0 mode=true\nFade	ERREUR SetMode : mode true inconnu
+texte	TriggerCart list=Hard file="a b" page=0 offset=Top	ERREUR TriggerCart : index obligatoire
+texte	TriggerCart name= id=0 timing="a b" name=50	ERREUR TriggerCart : index obligatoire
+texte	InsertMedia list=Auto timing=50;StopCarts list=50 timing=12 message=0	ERREUR InsertMedia : mediaItemId ou filePath obligatoire
+texte	RunList file=12 folder=50 id=Hard timing=Next\nInsertHook file=true	ERREUR RunList : name obligatoire
+texte	InsertMedia mode=2.5 mode=Top category=-3 offsetSeconds=Auto	ERREUR The input string 'Auto' was not in a correct format.
+texte	InsertMedia index=x	ERREUR InsertMedia : mediaItemId ou filePath obligatoire
+texte	RunList\nLog count=50 position=Next file=Hard	ERREUR RunList : name obligatoire
+texte	resume	Resume\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Resume />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertMedia offset=x seconds=Next seconds=Auto\nInsertHook name=0	ERREUR The input string 'x' was not in a correct format.
+texte	TriggerCart offset=2.5 file=x fade=x;InsertMedia mediaItemId=50 mediaItemId=12	ERREUR TriggerCart : index obligatoire
+texte	StopCarts page=0 id=1 offsetSeconds=0 ; SetMode	ERREUR SetMode : mode obligatoire
+texte	InsertMedia index=Hard message=12 ; Stop file=x timing=x	ERREUR InsertMedia : mediaItemId ou filePath obligatoire
+texte	StopCarts fade=true	StopCarts fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <StopCarts fade="true" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Stop  page=Top  position="a b"  mode=-3  mode=-3;InsertFromSource category=12	Stop fade=true; InsertFromSource categoryId=12 count=1 position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Stop fade="true" />\n  <InsertFromSource categoryId="12" count="1" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	Log index=x position="a b" fade=Auto count=1	Log level=Info message=\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Log level="Info" message="" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	PlayNext filePath=Next\nPlayNext category=Hard	PlayNext; PlayNext\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <PlayNext />\n  <PlayNext />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	resume filePath=Hard folder=x	Resume\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Resume />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertMedia count=0 position=true level=12	ERREUR InsertMedia : valeur position=true invalide
+texte	RunList page=x mode=12;Stop	ERREUR RunList : name obligatoire
+texte	InsertFromSource  name=2.5;StopCarts offset=50 mode=-3 mode=Hard	InsertFromSource count=1 position=Next timing=Normal; StopCarts fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertFromSource count="1" position="Next" timing="Normal" />\n  <StopCarts fade="true" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	TriggerCart  list=-3  name=	ERREUR TriggerCart : index obligatoire
+texte	Stop offsetSeconds=Next name=x seconds=12	Stop fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Stop fade="true" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Fade;InsertMedia mediaItemId=0 file=50 fade=true	Fade; InsertMedia mediaItemId=0 filePath=50 position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Fade />\n  <InsertMedia mediaItemId="0" filePath="50" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	StopCarts index=0	StopCarts fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <StopCarts fade="true" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	TriggerCart mode= offsetSeconds=Hard list= list=Auto;InsertList	ERREUR TriggerCart : index obligatoire
+texte	InsertFromSource  id=0  seconds=1  offsetSeconds=Auto  id=50	ERREUR The input string 'Auto' was not in a correct format.
+texte	InsertFromSource	InsertFromSource count=1 position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertFromSource count="1" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	resume list=Auto page= index=50	Resume\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Resume />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Stop message=Hard ; InsertFromSource  position=2.5	ERREUR InsertFromSource : valeur position=2.5 invalide
+texte	RunList  level=Auto  id="a b" ; resume count=x	ERREUR RunList : name obligatoire
+texte	InsertMedia	ERREUR InsertMedia : mediaItemId ou filePath obligatoire
+texte	InsertHook level=Hard category=Top seconds=;TriggerCart name=Hard mode=50 file=Top	ERREUR TriggerCart : index obligatoire
+texte	PlayNext id=true offset=true offset=Hard folder=x	PlayNext\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <PlayNext />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertFromSource seconds=true offset=x mediaItemId=Hard seconds=Hard ; PlayNext page="a b" timing=2.5	ERREUR The input string 'x' was not in a correct format.
+texte	InsertList category=1	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	Stop mode=1	Stop fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Stop fade="true" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	PlayNext message=-3 message=12	PlayNext\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <PlayNext />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Stop;resume	Stop fade=true; Resume\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Stop fade="true" />\n  <Resume />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	InsertHook filePath=Hard offset=x folder=\nInsertMedia file= id=1 id=Auto	ERREUR The input string 'x' was not in a correct format.
+texte	PlayNext position= level=Top mode=2.5	PlayNext\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <PlayNext />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	StopCarts seconds="a b" message=-3 timing=Auto index=1 ; InsertFromSource timing=x	ERREUR InsertFromSource : valeur timing=x invalide
+texte	InsertFromSource list=-3 message=2.5 ; resume seconds=x file=Next	InsertFromSource count=1 position=Next timing=Normal; Resume\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertFromSource count="1" position="Next" timing="Normal" />\n  <Resume />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	InsertList count=x filePath=true;InsertList offsetSeconds=Top list=0	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	InsertList mode= file=2.5 list= index=Top	InsertList list= position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertList list="" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	SetMode  category=1\nInsertMedia index=true	ERREUR SetMode : mode obligatoire
+texte	PlayNext id=-3 ; TriggerCart file=2.5	ERREUR TriggerCart : index obligatoire
+texte	InsertMedia category=1 fade=12	ERREUR InsertMedia : mediaItemId ou filePath obligatoire
+texte	InsertList page=-3 page=Auto offset=-3 message=Top	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	InsertMedia ; Log mode= offsetSeconds=true	ERREUR InsertMedia : mediaItemId ou filePath obligatoire
+texte	InsertFromSource position=-3 offsetSeconds=Top category=1 level="a b";PlayNext folder=50 seconds=Hard	ERREUR The input string 'Top' was not in a correct format.
+texte	Fade mode=Hard message=Auto folder=Hard seconds=Top	ERREUR The input string 'Top' was not in a correct format.
+texte	Fade fade=50 list=50 offset=x offsetSeconds=-3 ; InsertList id=-3 mode=true file=50	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	RunList fade=0	ERREUR RunList : name obligatoire
+texte	InsertList\nSetMode file=50 id=12 count=Top offsetSeconds=x	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	RunList message=0	ERREUR RunList : name obligatoire
+texte	Log mediaItemId=50 offsetSeconds=x	Log level=Info message=\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Log level="Info" message="" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	SetMode  position=x  id=x  mode=-3  folder=2.5 ; Fade offset=Next page="a b"	SetMode mode=-3; Fade\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <SetMode mode="-3" />\n  <Fade />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	resume name="a b" offset="a b" ; PlayNext index=x	Resume; PlayNext\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Resume />\n  <PlayNext />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	Log  id=12  id=12  message=	Log level=Info message=\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Log level="Info" message="" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	StopCarts position=Auto level= folder=50 position="a b"	StopCarts fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <StopCarts fade="true" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertMedia page=50 mediaItemId=0 mediaItemId=Top name=1	ERREUR The input string 'Top' was not in a correct format.
+texte	InsertFromSource message=Top file=Top\nStopCarts file=	InsertFromSource count=1 position=Next timing=Normal; StopCarts fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertFromSource count="1" position="Next" timing="Normal" />\n  <StopCarts fade="true" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	Fade mediaItemId="a b" name=12 timing=1 seconds=12	Fade seconds=12\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Fade seconds="12" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	RunList\nInsertList  id=Next  mode="a b"  page=0	ERREUR RunList : name obligatoire
+texte	InsertFromSource  index=12  fade=Next  timing=true	ERREUR InsertFromSource : valeur timing=true invalide
+texte	InsertList page="a b" mediaItemId="a b" timing=Next\nStopCarts  count=2.5  mode=50  category=2.5  page=	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	Stop name=true position=true offsetSeconds=50 fade=-3	Stop fade=false\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Stop fade="false" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertMedia name=12 index=Next offset=-3	ERREUR InsertMedia : mediaItemId ou filePath obligatoire
+texte	Log list=50 seconds=2.5 list=2.5;InsertList folder=0 count=Next list=0	Log level=Info message=; InsertList list=0 position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Log level="Info" message="" />\n  <InsertList list="0" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	InsertFromSource filePath="a b" timing=Hard;InsertList list=Hard page=x	InsertFromSource count=1 position=Next timing=Hard; InsertList list=Hard position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertFromSource count="1" position="Next" timing="Hard" />\n  <InsertList list="Hard" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	StopCarts message=2.5 offsetSeconds=1\nTriggerCart offsetSeconds=1 category=Top filePath=Next mediaItemId=0	ERREUR TriggerCart : index obligatoire
+texte	InsertMedia timing=1 mode=x list=x level="a b"	ERREUR InsertMedia : mediaItemId ou filePath obligatoire
+texte	Fade file=true	Fade\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Fade />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	resume category= ; Log timing=0 index=x	Resume; Log level=Info message=\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Resume />\n  <Log level="Info" message="" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	Log	Log level=Info message=\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Log level="Info" message="" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	TriggerCart position="a b" file=1 level="a b"	ERREUR TriggerCart : index obligatoire
+texte	Log message= position=Next ; InsertFromSource index=x	Log level=Info message=; InsertFromSource count=1 position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Log level="Info" message="" />\n  <InsertFromSource count="1" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	Log file=2.5 timing=-3	Log level=Info message=\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Log level="Info" message="" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Stop filePath="a b" mediaItemId=Auto id=Hard ; PlayNext level=Auto mediaItemId=1 timing=x	Stop fade=true; PlayNext\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Stop fade="true" />\n  <PlayNext />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	InsertMedia timing=Hard\nTriggerCart	ERREUR InsertMedia : mediaItemId ou filePath obligatoire
+texte	resume	Resume\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Resume />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Log ; Log list="a b"	Log level=Info message=; Log level=Info message=\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Log level="Info" message="" />\n  <Log level="Info" message="" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	Stop	Stop fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Stop fade="true" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertMedia folder=Hard mediaItemId=-3 timing=50 offsetSeconds=	ERREUR The input string '' was not in a correct format.
+texte	Log ; TriggerCart  folder=	ERREUR TriggerCart : index obligatoire
+texte	InsertHook message=x seconds=2.5	InsertHook count=3 position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertHook count="3" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	TriggerCart  category=Hard  page=x  index="a b"	ERREUR The input string 'a b' was not in a correct format.
+texte	SetMode filePath=Top mode=Auto id=1 ; resume list=x	SetMode mode=Auto; Resume\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <SetMode mode="Auto" />\n  <Resume />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	InsertMedia page=2.5 fade=Next\nStop fade=50	ERREUR InsertMedia : mediaItemId ou filePath obligatoire
+texte	PlayNext;SetMode level="a b" timing=50	ERREUR SetMode : mode obligatoire
+texte	Stop position=50 offsetSeconds=2.5 filePath=2.5 file=-3	Stop fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Stop fade="true" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	PlayNext\nRunList position="a b" folder=-3 list=0	ERREUR RunList : name obligatoire
+texte	RunList message=12 list=Next ; InsertHook list=Next file=50 fade=Hard	ERREUR RunList : name obligatoire
+texte	InsertList\nInsertMedia page=-3 list=x id=-3 name=1	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	resume  offsetSeconds=-3	Resume\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Resume />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	PlayNext index=12 page="a b" message=-3 index=Auto;InsertMedia page=2.5 offsetSeconds=-3 name=2.5	ERREUR InsertMedia : mediaItemId ou filePath obligatoire
+texte	SetMode count=1 filePath=Auto folder=-3	ERREUR SetMode : mode obligatoire
+texte	InsertHook level=12	InsertHook count=3 position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertHook count="3" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Fade  seconds=Auto  offset=12	ERREUR The input string 'Auto' was not in a correct format.
+texte	TriggerCart	ERREUR TriggerCart : index obligatoire
+texte	InsertHook level=-3 category= mediaItemId=	InsertHook count=3 position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertHook count="3" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	RunList count="a b" offsetSeconds=50 position=Hard;TriggerCart filePath=Auto	ERREUR RunList : name obligatoire
+texte	RunList ; InsertFromSource position="a b"	ERREUR RunList : name obligatoire
+texte	RunList id=-3 category=true file=true	ERREUR RunList : name obligatoire
+texte	InsertHook timing=-3 mediaItemId=Next;InsertFromSource offsetSeconds=0 mediaItemId="a b"	InsertHook count=3 position=Next timing=-3; InsertFromSource count=1 position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertHook count="3" position="Next" timing="-3" />\n  <InsertFromSource count="1" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	Stop	Stop fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Stop fade="true" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Stop count=1 offsetSeconds=Hard\nSetMode mediaItemId=50 timing=50 level=Top	ERREUR SetMode : mode obligatoire
+texte	InsertMedia mode="a b"	ERREUR InsertMedia : mediaItemId ou filePath obligatoire
+texte	Stop  mediaItemId=1  timing=true  list=50  file=Hard	Stop fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Stop fade="true" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Stop mediaItemId=0 mediaItemId=Next	Stop fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Stop fade="true" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertHook seconds=12	InsertHook count=3 position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertHook count="3" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertList fade=Hard category=x fade=12;TriggerCart	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	InsertList id=50 position=x file=Next mode=50	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	StopCarts  message=true  index="a b"  id=-3  category=1	StopCarts fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <StopCarts fade="true" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Stop filePath=50 seconds=true offsetSeconds=50 folder=0;RunList filePath=Top	ERREUR RunList : name obligatoire
+texte	InsertMedia	ERREUR InsertMedia : mediaItemId ou filePath obligatoire
+texte	InsertHook file=-3 list=Hard position=0	InsertHook count=3 position=Top timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertHook count="3" position="Top" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Stop mode=2.5 offset=x mediaItemId=0 message=true	Stop fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Stop fade="true" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertMedia name=2.5	ERREUR InsertMedia : mediaItemId ou filePath obligatoire
+texte	InsertList	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	RunList filePath=12 offsetSeconds=2.5 folder=12 offset=1	ERREUR RunList : name obligatoire
+texte	TriggerCart folder=-3 ; Log id= list=Next page=x	ERREUR TriggerCart : index obligatoire
+texte	InsertFromSource list= count=1\nInsertList	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	Log category=12 seconds=-3;resume  count=0  seconds=2.5  page=0	Log level=Info message=; Resume\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Log level="Info" message="" />\n  <Resume />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	resume seconds=Next file=true category=Hard	Resume\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Resume />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	resume folder=Auto seconds=12	Resume\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Resume />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Log offset=Hard	Log level=Info message=\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Log level="Info" message="" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Stop  id=Next  file=2.5  filePath=0	Stop fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Stop fade="true" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertList message=true folder=Top	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	Stop category=true id=0 seconds=Auto ; Stop  timing=0  count=x  message=Auto	Stop fade=true; Stop fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Stop fade="true" />\n  <Stop fade="true" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	InsertHook  folder=1  seconds=-3  offset=true	ERREUR The input string 'true' was not in a correct format.
+texte	StopCarts position=2.5 fade=12 file=1\nSetMode id=1 message=Auto	ERREUR SetMode : mode obligatoire
+texte	Fade folder=2.5;PlayNext id=Auto message=1	Fade; PlayNext\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Fade />\n  <PlayNext />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	PlayNext category=1 count=12 message=	PlayNext\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <PlayNext />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Fade seconds=50 offsetSeconds=50 file="a b" page=0;InsertList	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	Log\nInsertList	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	InsertList mode=-3	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	PlayNext fade=Next seconds=true ; PlayNext	PlayNext; PlayNext\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <PlayNext />\n  <PlayNext />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	PlayNext ; resume page=Next	PlayNext; Resume\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <PlayNext />\n  <Resume />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	SetMode position=Top id=Hard count=-3 level=Auto	ERREUR SetMode : mode obligatoire
+texte	Fade count=Top;PlayNext  count=0  category=Hard  id="a b"  offset=2.5	Fade; PlayNext\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Fade />\n  <PlayNext />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	InsertMedia seconds="a b" name=0 index=50	ERREUR InsertMedia : mediaItemId ou filePath obligatoire
+texte	Log  offsetSeconds=-3  level=true;PlayNext	Log level=true message=; PlayNext\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Log level="true" message="" />\n  <PlayNext />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	SetMode level=Auto	ERREUR SetMode : mode obligatoire
+texte	InsertHook fade="a b" offset=12 level=50 folder=-3	InsertHook count=3 position=Next timing=Normal offsetSeconds=12\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertHook count="3" position="Next" timing="Normal" offsetSeconds="12" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Stop count=Top position=true;Stop	Stop fade=true; Stop fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Stop fade="true" />\n  <Stop fade="true" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	StopCarts page=50 ; InsertMedia name=x	ERREUR InsertMedia : mediaItemId ou filePath obligatoire
+texte	resume offset=50 mode="a b" index="a b" id=1\nStopCarts level=0 count=0	Resume; StopCarts fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Resume />\n  <StopCarts fade="true" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	InsertMedia filePath=Top name=1\nLog file=12 message=0	InsertMedia filePath=Top position=Next timing=Normal; Log level=Info message=0\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertMedia filePath="Top" position="Next" timing="Normal" />\n  <Log level="Info" message="0" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	Fade	Fade\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Fade />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	resume  count=1	Resume\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Resume />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Stop seconds=1 offsetSeconds=0 count=2.5	Stop fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Stop fade="true" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Fade list=Top ; StopCarts count=x message=Auto offset=50 seconds=Auto	Fade; StopCarts fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Fade />\n  <StopCarts fade="true" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	InsertHook list=50	InsertHook count=3 position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertHook count="3" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	SetMode	ERREUR SetMode : mode obligatoire
+texte	Log id="a b" name="a b" folder=1;Fade  mode=50  offsetSeconds=Top	Log level=Info message=; Fade\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Log level="Info" message="" />\n  <Fade />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	SetMode	ERREUR SetMode : mode obligatoire
+texte	SetMode page=1\nInsertMedia seconds=2.5 category= message=true	ERREUR SetMode : mode obligatoire
+texte	Stop ; InsertFromSource fade=Auto category=50	Stop fade=true; InsertFromSource categoryId=50 count=1 position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Stop fade="true" />\n  <InsertFromSource categoryId="50" count="1" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	resume	Resume\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Resume />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	RunList mode=x;InsertList	ERREUR RunList : name obligatoire
+texte	StopCarts  count=1  offsetSeconds=-3  seconds=Hard	StopCarts fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <StopCarts fade="true" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	RunList seconds=x name=12 offsetSeconds=2.5	RunList name=12\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <RunList name="12" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Fade id= message=1	Fade\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Fade />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertMedia file=Top timing=1 fade=x name=1	InsertMedia filePath=Top position=Next timing=Hard\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertMedia filePath="Top" position="Next" timing="Hard" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Stop  offsetSeconds=Top;PlayNext position=Auto seconds=50	Stop fade=true; PlayNext\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Stop fade="true" />\n  <PlayNext />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	InsertFromSource index=0 mediaItemId=true offset=1	InsertFromSource count=1 position=Next timing=Normal offsetSeconds=1\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertFromSource count="1" position="Next" timing="Normal" offsetSeconds="1" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Stop index=x offset=Auto ; InsertHook timing=2.5 name="a b" level=Top file=1	ERREUR InsertHook : valeur timing=2.5 invalide
+texte	TriggerCart file=Next name=0 level=1 file=0 ; Stop offset=50 page="a b"	ERREUR TriggerCart : index obligatoire
+texte	PlayNext;InsertList list=x id=50 position=2.5	ERREUR InsertList : valeur position=2.5 invalide
+texte	StopCarts category=0 timing=2.5	StopCarts fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <StopCarts fade="true" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertMedia mode=Next level=12;InsertList	ERREUR InsertMedia : mediaItemId ou filePath obligatoire
+texte	StopCarts count=2.5 timing=0\nLog level= timing=true position="a b"	StopCarts fade=true; Log level= message=\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <StopCarts fade="true" />\n  <Log level="" message="" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	Stop count=Hard mode=2.5 name=true index=1\nTriggerCart	ERREUR TriggerCart : index obligatoire
+texte	Stop level=Auto offsetSeconds=true folder=Next position=x	Stop fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Stop fade="true" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertHook ; RunList offsetSeconds=50	ERREUR RunList : name obligatoire
+texte	InsertHook category="a b" level=Top	InsertHook count=3 position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertHook count="3" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	resume file=Next position=50 ; SetMode file=12 level=-3 offsetSeconds=50 index=Hard	ERREUR SetMode : mode obligatoire
+texte	RunList  file=Hard  id=	ERREUR RunList : name obligatoire
+texte	RunList offsetSeconds=Hard fade=x position=Auto count=Top;Fade	ERREUR RunList : name obligatoire
+texte	InsertList	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	TriggerCart category=Top folder=Auto seconds=true timing=x ; StopCarts	ERREUR TriggerCart : index obligatoire
+texte	InsertMedia  fade=12  id=-3  position=1  index=0	InsertMedia mediaItemId=-3 position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertMedia mediaItemId="-3" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertList  timing=Auto	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	InsertMedia\nInsertHook offset=2.5	ERREUR InsertMedia : mediaItemId ou filePath obligatoire
+texte	PlayNext offset=true file=Top mode=1 folder=0	PlayNext\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <PlayNext />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	TriggerCart offsetSeconds=x name=Hard mediaItemId=-3 timing=true ; RunList position=1	ERREUR TriggerCart : index obligatoire
+texte	InsertFromSource\nFade	InsertFromSource count=1 position=Next timing=Normal; Fade\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertFromSource count="1" position="Next" timing="Normal" />\n  <Fade />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	resume message=-3	Resume\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Resume />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	TriggerCart id=12 ; Fade	ERREUR TriggerCart : index obligatoire
+texte	SetMode fade=12 offset=Auto id=0	ERREUR SetMode : mode obligatoire
+texte	SetMode list=0 fade=Auto	ERREUR SetMode : mode obligatoire
+texte	TriggerCart	ERREUR TriggerCart : index obligatoire
+texte	resume timing=Top level=true filePath=Hard offset=Next\nTriggerCart	ERREUR TriggerCart : index obligatoire
+texte	InsertMedia filePath=Next ; Log filePath=Auto seconds=Top message=-3	InsertMedia filePath=Next position=Next timing=Normal; Log level=Info message=-3\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertMedia filePath="Next" position="Next" timing="Normal" />\n  <Log level="Info" message="-3" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	InsertHook offset=true filePath=Next	ERREUR The input string 'true' was not in a correct format.
+texte	RunList;SetMode seconds=true fade=x position=12 list=x	ERREUR RunList : name obligatoire
+texte	InsertFromSource name=1 folder=x\nresume mediaItemId=2.5 timing=Auto seconds=Next fade=true	ERREUR The input string 'x' was not in a correct format.
+texte	TriggerCart seconds=1 count=x\nRunList offset=Next seconds="a b" category=	ERREUR TriggerCart : index obligatoire
+texte	StopCarts mediaItemId=0;InsertMedia mode=true mediaItemId=Auto message=0 mode=1	ERREUR The input string 'Auto' was not in a correct format.
+texte	Fade offset=Hard	Fade\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Fade />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	RunList mode=0 mediaItemId=1 seconds=1	ERREUR RunList : name obligatoire
+texte	InsertHook  index=2.5  offset=12  count=Hard  position=1	ERREUR The input string 'Hard' was not in a correct format.
+texte	InsertList\nInsertFromSource  category=2.5  mode="a b"  index=2.5	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	Stop  position=50  page= ; Log offsetSeconds=Auto category=-3 seconds=Top timing="a b"	Stop fade=true; Log level=Info message=\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Stop fade="true" />\n  <Log level="Info" message="" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	TriggerCart level=2.5 count=Next message=true offsetSeconds=Next ; InsertFromSource position=Top folder=12 category=50 folder=Auto	ERREUR TriggerCart : index obligatoire
+texte	InsertFromSource	InsertFromSource count=1 position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertFromSource count="1" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Stop folder=Auto message=x index=x	Stop fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Stop fade="true" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	RunList timing=Hard file=1 ; RunList id=2.5 page="a b"	ERREUR RunList : name obligatoire
+texte	resume folder=12 offset=true mode=Hard category=Top;InsertList offsetSeconds=-3 file=1 fade=Auto	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	InsertMedia seconds=12 count="a b" page=2.5 offset=1\nStop file=x page="a b" count=Next	ERREUR InsertMedia : mediaItemId ou filePath obligatoire
+texte	TriggerCart list=Hard	ERREUR TriggerCart : index obligatoire
+texte	InsertFromSource mode=2.5 id=0 index=50 ; Log folder=Hard mediaItemId=Hard offset=-3	InsertFromSource count=1 position=Next timing=Normal; Log level=Info message=\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertFromSource count="1" position="Next" timing="Normal" />\n  <Log level="Info" message="" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	SetMode ; TriggerCart	ERREUR SetMode : mode obligatoire
+texte	InsertList count=-3 page=0 message=Top	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	InsertList file=Hard timing=Hard mediaItemId=x	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	InsertFromSource id=0 mode="a b" mediaItemId=1 fade=0;Fade count=Hard mediaItemId=Top	InsertFromSource count=1 position=Next timing=Normal; Fade\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertFromSource count="1" position="Next" timing="Normal" />\n  <Fade />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	InsertList file=1 mediaItemId="a b" filePath=2.5	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	InsertMedia file=1 seconds= timing=Next	ERREUR InsertMedia : valeur timing=Next invalide
+texte	InsertMedia folder=1 id=2.5 page=Next id=Next\nInsertList	ERREUR The input string 'Next' was not in a correct format.
+texte	Stop seconds=2.5\nPlayNext	Stop fade=true; PlayNext\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Stop fade="true" />\n  <PlayNext />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	resume;resume  filePath=-3  level=x  index=50  fade=x	Resume; Resume\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Resume />\n  <Resume />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	RunList count=Next	ERREUR RunList : name obligatoire
+texte	InsertList seconds=-3 offset=x mediaItemId=50 message=Auto	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	Log;SetMode seconds=1	ERREUR SetMode : mode obligatoire
+texte	SetMode mode=50 page=-3;Stop fade=0 list=Hard	SetMode mode=50; Stop fade=false\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <SetMode mode="50" />\n  <Stop fade="false" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	InsertHook offsetSeconds=0	InsertHook count=3 position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertHook count="3" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Stop	Stop fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Stop fade="true" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	TriggerCart list=12;Fade filePath="a b" mode=1 category=-3	ERREUR TriggerCart : index obligatoire
+texte	InsertFromSource file="a b" position=Auto folder=50 seconds=Top ; Stop offset=Auto folder=Hard category=50	ERREUR InsertFromSource : valeur position=Auto invalide
+texte	Log mode=true\nLog name=Hard offset= offsetSeconds=1	Log level=Info message=; Log level=Info message=\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Log level="Info" message="" />\n  <Log level="Info" message="" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	InsertFromSource seconds=50 timing=0 position=2.5;PlayNext name=0 list=Next	ERREUR InsertFromSource : valeur position=2.5 invalide
+texte	resume message=12 list=Auto index=50 offset=50;InsertList  timing=  fade=Hard  position=1  level=x	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	StopCarts offset=Top index=1 list=Hard	StopCarts fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <StopCarts fade="true" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Stop id=Auto id=Auto mediaItemId=-3	Stop fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Stop fade="true" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	PlayNext seconds=2.5 seconds=true	PlayNext\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <PlayNext />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Fade id=Top position=-3	Fade\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Fade />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	SetMode file= seconds=true offsetSeconds=-3 offset=-3	ERREUR SetMode : mode obligatoire
+texte	Fade file="a b" level=2.5\nStop file=Auto name=2.5	Fade; Stop fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Fade />\n  <Stop fade="true" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	RunList id=Auto count=true fade=50	ERREUR RunList : name obligatoire
+texte	resume folder=1 offset=Next seconds=0 message=x ; Fade position=50 mode=x name=	Resume; Fade\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Resume />\n  <Fade />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	resume ; InsertHook level=0 mediaItemId=Top folder=0 file=true	Resume; InsertHook count=3 position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Resume />\n  <InsertHook count="3" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	SetMode  page=1	ERREUR SetMode : mode obligatoire
+texte	InsertHook  offset=1  mediaItemId=Next	InsertHook count=3 position=Next timing=Normal offsetSeconds=1\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertHook count="3" position="Next" timing="Normal" offsetSeconds="1" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	TriggerCart category=Next offset="a b" page=Auto file=50	ERREUR TriggerCart : index obligatoire
+texte	TriggerCart timing= list="a b" folder=50 offsetSeconds=	ERREUR TriggerCart : index obligatoire
+texte	Log index=Hard	Log level=Info message=\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Log level="Info" message="" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertFromSource file= category=-3 folder=Auto page=;StopCarts list=50	ERREUR The input string 'Auto' was not in a correct format.
+texte	Stop offset=Auto timing="a b" seconds=12	Stop fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Stop fade="true" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertFromSource file=12 id=x	InsertFromSource count=1 position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertFromSource count="1" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertHook category=x folder=Next position=Next;RunList  seconds=x  index=50  count=2.5  filePath=Auto	ERREUR RunList : name obligatoire
+texte	SetMode  message=Next  list=1	ERREUR SetMode : mode obligatoire
+texte	TriggerCart level=true	ERREUR TriggerCart : index obligatoire
+texte	StopCarts category=50	StopCarts fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <StopCarts fade="true" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Stop offsetSeconds=0 message=x ; InsertFromSource	Stop fade=true; InsertFromSource count=1 position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Stop fade="true" />\n  <InsertFromSource count="1" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	InsertHook  offset=  position=x  filePath=50  id=Top ; InsertFromSource seconds=	ERREUR InsertHook : valeur position=x invalide
+texte	Stop fade=12 file=Auto count=50 message=0 ; InsertFromSource  id=Top  name=-3  category="a b"  seconds=Top	ERREUR The input string 'a b' was not in a correct format.
+texte	Stop  seconds=12  mediaItemId=12  page=-3	Stop fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Stop fade="true" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertList count=x;TriggerCart message=Top offsetSeconds=12	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	Fade	Fade\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Fade />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Fade page=2.5 page=Top id=0 seconds=Top\nInsertList level=	ERREUR The input string 'Top' was not in a correct format.
+texte	InsertHook id=-3;InsertFromSource offsetSeconds="a b" level= message=Hard seconds=Auto	ERREUR The input string 'a b' was not in a correct format.
+texte	InsertFromSource offsetSeconds=50 message="a b" position=1	InsertFromSource count=1 position=Next timing=Normal offsetSeconds=50\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertFromSource count="1" position="Next" timing="Normal" offsetSeconds="50" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertFromSource seconds=x offsetSeconds=Hard	ERREUR The input string 'Hard' was not in a correct format.
+texte	RunList	ERREUR RunList : name obligatoire
+texte	InsertMedia name=;InsertHook  name=Auto	ERREUR InsertMedia : mediaItemId ou filePath obligatoire
+texte	SetMode ; InsertFromSource index="a b" message="a b" mode=0 category=Auto	ERREUR SetMode : mode obligatoire
+texte	InsertMedia	ERREUR InsertMedia : mediaItemId ou filePath obligatoire
+texte	Stop category=Hard id=1 mediaItemId=-3 level=Hard ; RunList	ERREUR RunList : name obligatoire
+texte	RunList level=2.5 ; InsertMedia count=-3 page=0 offsetSeconds=12	ERREUR RunList : name obligatoire
+texte	Log seconds=true offsetSeconds=Top page=-3 position=50	Log level=Info message=\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Log level="Info" message="" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertFromSource  category=Hard	ERREUR The input string 'Hard' was not in a correct format.
+texte	Log position=0 count=Hard list=true\nSetMode offsetSeconds="a b"	ERREUR SetMode : mode obligatoire
+texte	Stop name=2.5 list="a b" position=true category=-3	Stop fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Stop fade="true" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	PlayNext count="a b" mediaItemId=0	PlayNext\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <PlayNext />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	TriggerCart filePath=2.5 position=Top offset=12 category=12 ; PlayNext mediaItemId=12 offset=50 seconds=1 timing=Hard	ERREUR TriggerCart : index obligatoire
+texte	StopCarts;TriggerCart position=12 offset=1 name=Next fade=0	ERREUR TriggerCart : index obligatoire
+texte	SetMode offsetSeconds=2.5	ERREUR SetMode : mode obligatoire
+texte	InsertHook ; Stop index=Hard index=Auto index=50 folder=x	InsertHook count=3 position=Next timing=Normal; Stop fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertHook count="3" position="Next" timing="Normal" />\n  <Stop fade="true" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	PlayNext count=50 timing=Next	PlayNext\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <PlayNext />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	resume filePath=Top ; PlayNext name=-3 index=Next file=-3 level=Next	Resume; PlayNext\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Resume />\n  <PlayNext />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	SetMode  mediaItemId=x  category=true  position=Auto	ERREUR SetMode : mode obligatoire
+texte	InsertMedia level=Top folder=true	ERREUR InsertMedia : mediaItemId ou filePath obligatoire
+texte	Log offset=Next\nRunList	ERREUR RunList : name obligatoire
+texte	InsertFromSource\nRunList filePath="a b" page=12 mediaItemId=true fade=true	ERREUR RunList : name obligatoire
+texte	Fade folder="a b" file=true timing=1 folder=Auto	Fade\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Fade />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	resume timing=2.5 page=Hard mode=12 filePath=1\nStopCarts mediaItemId= file=50 position="a b" mode="a b"	Resume; StopCarts fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Resume />\n  <StopCarts fade="true" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	InsertHook	InsertHook count=3 position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertHook count="3" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	SetMode fade=2.5;SetMode level="a b" count=Auto	ERREUR SetMode : mode obligatoire
+texte	StopCarts	StopCarts fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <StopCarts fade="true" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertHook  mediaItemId=1;Log	InsertHook count=3 position=Next timing=Normal; Log level=Info message=\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertHook count="3" position="Next" timing="Normal" />\n  <Log level="Info" message="" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	InsertList message=Auto position=12	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	PlayNext\nFade list=2.5 id=50	PlayNext; Fade\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <PlayNext />\n  <Fade />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	Fade position=x filePath=50\nTriggerCart index=2.5 level="a b" level=Auto folder=Hard	ERREUR The input string '2.5' was not in a correct format.
+texte	SetMode offset=2.5\nInsertHook position=true seconds=50	ERREUR SetMode : mode obligatoire
+texte	RunList  mode=x  count=1  file=x  offsetSeconds=Hard	ERREUR RunList : name obligatoire
+texte	Log category=12 fade=1 page=Auto;Stop page=x category=true count=Auto index=Auto	Log level=Info message=; Stop fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Log level="Info" message="" />\n  <Stop fade="true" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	StopCarts	StopCarts fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <StopCarts fade="true" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertList list=x timing=x	ERREUR InsertList : valeur timing=x invalide
+texte	InsertMedia offset=Hard;Fade index=-3 level="a b"	ERREUR The input string 'Hard' was not in a correct format.
+texte	InsertMedia id=x message=Hard page=	ERREUR The input string 'x' was not in a correct format.
+texte	InsertMedia level=Top position=50 count=12;Fade offsetSeconds=2.5 folder=Hard	ERREUR InsertMedia : mediaItemId ou filePath obligatoire
+texte	Fade;SetMode	ERREUR SetMode : mode obligatoire
+texte	InsertMedia position=Top file=Hard	InsertMedia filePath=Hard position=Top timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertMedia filePath="Hard" position="Top" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertList mode=Top page=2.5 ; InsertFromSource filePath=Top message=1 id=true	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	StopCarts timing="a b";TriggerCart name=x filePath=Top offset=0	ERREUR TriggerCart : index obligatoire
+texte	TriggerCart filePath=-3 category=Auto fade=50\nPlayNext position=1 folder=true	ERREUR TriggerCart : index obligatoire
+texte	PlayNext category=50	PlayNext\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <PlayNext />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	TriggerCart offset=-3 name=-3 message=x position=1	ERREUR TriggerCart : index obligatoire
+texte	StopCarts file=Auto	StopCarts fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <StopCarts fade="true" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Log	Log level=Info message=\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Log level="Info" message="" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Fade file=-3 name=0\nPlayNext filePath=true message=50	Fade; PlayNext\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Fade />\n  <PlayNext />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	InsertFromSource fade= folder=Auto	ERREUR The input string 'Auto' was not in a correct format.
+texte	InsertList	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	Log	Log level=Info message=\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Log level="Info" message="" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Stop category=Hard;SetMode mediaItemId=true	ERREUR SetMode : mode obligatoire
+texte	InsertMedia seconds=\nInsertHook	ERREUR InsertMedia : mediaItemId ou filePath obligatoire
+texte	Log count=-3	Log level=Info message=\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Log level="Info" message="" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	resume	Resume\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Resume />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertHook id=	InsertHook count=3 position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertHook count="3" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	resume folder=	Resume\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Resume />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	resume\nFade	Resume; Fade\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Resume />\n  <Fade />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	InsertFromSource offset=-3	InsertFromSource count=1 position=Next timing=Normal offsetSeconds=-3\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertFromSource count="1" position="Next" timing="Normal" offsetSeconds="-3" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	TriggerCart name=Next	ERREUR TriggerCart : index obligatoire
+texte	StopCarts offsetSeconds=-3 fade=-3	StopCarts fade=false\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <StopCarts fade="false" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertFromSource message=50 list=2.5 page=x folder=true	ERREUR The input string 'true' was not in a correct format.
+texte	SetMode level=Hard ; resume page=true seconds=2.5	ERREUR SetMode : mode obligatoire
+texte	InsertMedia  mode=0  list=Top;SetMode level=12 offsetSeconds=Auto offsetSeconds=Next	ERREUR InsertMedia : mediaItemId ou filePath obligatoire
+texte	PlayNext	PlayNext\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <PlayNext />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	StopCarts  id=x  seconds=true  page=	StopCarts fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <StopCarts fade="true" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertHook mode=Auto name=Hard offset=true ; Stop mediaItemId=50 file=-3 list="a b"	ERREUR The input string 'true' was not in a correct format.
+texte	PlayNext mode=Hard list=\nInsertList position=1 fade=12 list=12	PlayNext; InsertList list=12 position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <PlayNext />\n  <InsertList list="12" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	Stop level=x mode=Auto	Stop fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Stop fade="true" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	PlayNext filePath=50 ; Fade	PlayNext; Fade\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <PlayNext />\n  <Fade />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	InsertHook offsetSeconds=0 category=50 offsetSeconds=true offsetSeconds=12\nSetMode mode=Hard	ERREUR SetMode : mode Hard inconnu
+texte	InsertFromSource	InsertFromSource count=1 position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertFromSource count="1" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertFromSource index=Next timing=true	ERREUR InsertFromSource : valeur timing=true invalide
+texte	resume offset=0 page=12;InsertFromSource id=true mediaItemId=50 offset=1 count=Auto	ERREUR The input string 'Auto' was not in a correct format.
+texte	InsertList level="a b" position=Auto list="a b" filePath=	ERREUR InsertList : valeur position=Auto invalide
+texte	InsertList  count=true  timing=-3  name=2.5  fade=Hard	InsertList list=2.5 position=Next timing=-3\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertList list="2.5" position="Next" timing="-3" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertHook filePath=Top position=2.5	ERREUR InsertHook : valeur position=2.5 invalide
+texte	Stop	Stop fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Stop fade="true" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	RunList  list=1  category=2.5  list=12  category=12 ; InsertList  mode=-3	ERREUR RunList : name obligatoire
+texte	Fade index=1 level=x ; InsertFromSource timing=Hard timing=Next	ERREUR InsertFromSource : valeur timing=Next invalide
+texte	Fade;SetMode  offsetSeconds=2.5	ERREUR SetMode : mode obligatoire
+texte	Stop;InsertHook count="a b"	ERREUR The input string 'a b' was not in a correct format.
+texte	InsertHook file="a b" folder=0	InsertHook count=3 position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertHook count="3" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Fade level=-3 mode=50 category=true offset=50	Fade\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Fade />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	resume\nRunList timing=2.5 fade=Hard list=12 position=2.5	ERREUR RunList : name obligatoire
+texte	SetMode file=12\nInsertList index="a b" offset=2.5 folder=50 id=x	ERREUR SetMode : mode obligatoire
+texte	Stop timing=1	Stop fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Stop fade="true" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	RunList ; Log category=2.5 seconds=Top	ERREUR RunList : name obligatoire
+texte	InsertHook fade=Auto category=12 mode= category=-3 ; RunList	ERREUR RunList : name obligatoire
+texte	Stop folder=Auto index=true count=2.5 offset="a b"	Stop fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Stop fade="true" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertFromSource mediaItemId=;TriggerCart file=1 file=1	ERREUR TriggerCart : index obligatoire
+texte	StopCarts fade=0 category=12 message=Next;Stop list="a b" timing=Auto position=Auto name=Top	StopCarts fade=false; Stop fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <StopCarts fade="false" />\n  <Stop fade="true" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	InsertFromSource	InsertFromSource count=1 position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertFromSource count="1" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	StopCarts name=Hard ; StopCarts count=12	StopCarts fade=true; StopCarts fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <StopCarts fade="true" />\n  <StopCarts fade="true" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	RunList offsetSeconds=2.5 level=2.5 ; StopCarts position=Next file= page=-3 seconds=true	ERREUR RunList : name obligatoire
+texte	InsertMedia mediaItemId= offset=0 name="a b"	ERREUR The input string '' was not in a correct format.
+texte	Fade  timing=0	Fade\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Fade />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	StopCarts\nInsertFromSource	StopCarts fade=true; InsertFromSource count=1 position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <StopCarts fade="true" />\n  <InsertFromSource count="1" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	InsertHook\nPlayNext offset=Hard offsetSeconds=Next	InsertHook count=3 position=Next timing=Normal; PlayNext\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertHook count="3" position="Next" timing="Normal" />\n  <PlayNext />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	Fade name="a b" position=Next name=true message=true\nresume count=Top mediaItemId=2.5 page=2.5	Fade; Resume\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Fade />\n  <Resume />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	SetMode id=50 category=Top	ERREUR SetMode : mode obligatoire
+texte	StopCarts level=-3 index=2.5 name="a b"	StopCarts fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <StopCarts fade="true" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertFromSource fade=Top;InsertHook offsetSeconds=12 file=50 message=Top message=Hard	InsertFromSource count=1 position=Next timing=Normal; InsertHook count=3 position=Next timing=Normal offsetSeconds=12\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertFromSource count="1" position="Next" timing="Normal" />\n  <InsertHook count="3" position="Next" timing="Normal" offsetSeconds="12" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	resume	Resume\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Resume />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	PlayNext	PlayNext\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <PlayNext />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	TriggerCart fade=x message=1	ERREUR TriggerCart : index obligatoire
+texte	StopCarts\nLog list=Auto file=12 position=Top	StopCarts fade=true; Log level=Info message=\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <StopCarts fade="true" />\n  <Log level="Info" message="" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	TriggerCart index= file=1 filePath=Top ; SetMode mode="a b" seconds="a b" timing=Next category=50	ERREUR The input string '' was not in a correct format.
+texte	PlayNext id=Auto\nInsertList	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	InsertHook fade=Auto timing=Top folder="a b" fade=Hard	ERREUR InsertHook : valeur timing=Top invalide
+texte	TriggerCart count=true\nTriggerCart position=12 name=2.5	ERREUR TriggerCart : index obligatoire
+texte	resume message=Hard offsetSeconds=Hard count=Next	Resume\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Resume />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	RunList page=-3 offset=-3	ERREUR RunList : name obligatoire
+texte	InsertFromSource	InsertFromSource count=1 position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertFromSource count="1" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertMedia  offset=2.5\nFade	ERREUR The input string '2.5' was not in a correct format.
+texte	InsertHook mode=-3 count=1\nPlayNext file=Top mode=1 mediaItemId=true name=Top	InsertHook count=1 position=Next timing=Normal; PlayNext\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertHook count="1" position="Next" timing="Normal" />\n  <PlayNext />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	InsertMedia	ERREUR InsertMedia : mediaItemId ou filePath obligatoire
+texte	StopCarts fade="a b" filePath=1 position=12 level=1 ; Log timing=50 list=Next mode=true mode=0	StopCarts fade=false; Log level=Info message=\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <StopCarts fade="false" />\n  <Log level="Info" message="" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	SetMode	ERREUR SetMode : mode obligatoire
+texte	InsertHook\nTriggerCart index=0 folder=0 seconds=Top seconds=x	InsertHook count=3 position=Next timing=Normal; TriggerCart index=0\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertHook count="3" position="Next" timing="Normal" />\n  <TriggerCart index="0" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	InsertList timing=-3 timing=12 timing=0 name=\nFade folder=Hard file=1	InsertList list= position=Next timing=Normal; Fade\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertList list="" position="Next" timing="Normal" />\n  <Fade />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	Fade file=Hard level=50	Fade\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Fade />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	StopCarts page=2.5 list=1 offset=Hard name="a b" ; PlayNext fade= index=50	StopCarts fade=true; PlayNext\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <StopCarts fade="true" />\n  <PlayNext />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	InsertMedia offset=Next ; InsertList	ERREUR The input string 'Next' was not in a correct format.
+texte	InsertFromSource folder=2.5 fade=0 name=2.5 fade=0 ; Fade count=	ERREUR The input string '2.5' was not in a correct format.
+texte	RunList file=Auto position="a b"	ERREUR RunList : name obligatoire
+texte	StopCarts message="a b" mode=2.5 filePath="a b" ; InsertMedia index=Hard category=Hard id=-3 count=1	StopCarts fade=true; InsertMedia mediaItemId=-3 position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <StopCarts fade="true" />\n  <InsertMedia mediaItemId="-3" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	Log level=true timing="a b" ; RunList	ERREUR RunList : name obligatoire
+texte	InsertMedia mediaItemId=0	InsertMedia mediaItemId=0 position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertMedia mediaItemId="0" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertHook fade=2.5\nRunList	ERREUR RunList : name obligatoire
+texte	Fade mode=true name=12 position=Auto	Fade\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Fade />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	PlayNext	PlayNext\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <PlayNext />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Fade fade=Top name=Next fade=0 list=12	Fade\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Fade />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertHook file= position=50 mediaItemId=Hard	InsertHook count=3 position=50 timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertHook count="3" position="50" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	StopCarts\nLog mode=12 folder=Next	StopCarts fade=true; Log level=Info message=\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <StopCarts fade="true" />\n  <Log level="Info" message="" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	Fade category=1 list=true page=Hard\nInsertList name=-3 position=1	Fade; InsertList list=-3 position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Fade />\n  <InsertList list="-3" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	PlayNext filePath=Auto mediaItemId=Next filePath=x file=Next;InsertList  level=12  fade=x  seconds=Hard  level=Next	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	PlayNext position=x	PlayNext\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <PlayNext />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertFromSource mediaItemId=0 count=x page=12	ERREUR The input string 'x' was not in a correct format.
+texte	resume offsetSeconds=Auto\nRunList list=12 message=2.5 position=Hard seconds="a b"	ERREUR RunList : name obligatoire
+texte	resume message=Hard;StopCarts seconds=2.5 index=12 page=Auto	Resume; StopCarts fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Resume />\n  <StopCarts fade="true" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	Stop name=Hard category=2.5 level=true id=50	Stop fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Stop fade="true" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertMedia mode=Hard name=Hard mode=x folder=12	ERREUR InsertMedia : mediaItemId ou filePath obligatoire
+texte	InsertHook  id=2.5  seconds=12  filePath=Next ; RunList filePath=-3 page=1	ERREUR RunList : name obligatoire
+texte	resume\nInsertFromSource  message=  fade=true  mediaItemId=0	Resume; InsertFromSource count=1 position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Resume />\n  <InsertFromSource count="1" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	StopCarts level= filePath=true message=0\nPlayNext file=Next name=Top mode=12 list=Hard	StopCarts fade=true; PlayNext\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <StopCarts fade="true" />\n  <PlayNext />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	StopCarts offset=2.5	StopCarts fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <StopCarts fade="true" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertHook timing=true;PlayNext category="a b"	ERREUR InsertHook : valeur timing=true invalide
+texte	Stop position=x message=50 mediaItemId=12 position=x	Stop fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Stop fade="true" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Fade	Fade\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Fade />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	SetMode count=1 folder=true fade=Next;resume	ERREUR SetMode : mode obligatoire
+texte	SetMode mode=50 level=0 page=50 timing=12\nPlayNext level=2.5 category=2.5 mode="a b"	SetMode mode=50; PlayNext\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <SetMode mode="50" />\n  <PlayNext />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	Stop message=1 page=12	Stop fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Stop fade="true" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Stop category=Hard message="a b" page=50 timing=1	Stop fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Stop fade="true" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertList timing=Next mode="a b"\nInsertHook	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	InsertHook offset=1 offsetSeconds="a b"	ERREUR The input string 'a b' was not in a correct format.
+texte	InsertMedia offset=Hard offset=1 timing=-3 file=x\nInsertList folder=-3 offsetSeconds=12 offset=50 position=x	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	InsertMedia  id=2.5  mode=Hard;PlayNext	ERREUR The input string '2.5' was not in a correct format.
+texte	Log page=2.5 mode=12 filePath=Next category=-3\nFade folder=0	Log level=Info message=; Fade\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Log level="Info" message="" />\n  <Fade />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	SetMode position=true	ERREUR SetMode : mode obligatoire
+texte	Stop count=-3 position=-3 filePath=12 category=-3	Stop fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Stop fade="true" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertList count=0 list=50 position=true	ERREUR InsertList : valeur position=true invalide
+texte	InsertList mediaItemId=x message=Next message=2.5 seconds=Auto;Stop file=Hard position=0 filePath=Top	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	StopCarts page=Auto list="a b" ; InsertMedia seconds=0 count=2.5 mode=12	ERREUR InsertMedia : mediaItemId ou filePath obligatoire
+texte	InsertMedia\nSetMode	ERREUR InsertMedia : mediaItemId ou filePath obligatoire
+texte	Log	Log level=Info message=\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Log level="Info" message="" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	resume folder=0 list=-3 count=12 offsetSeconds="a b"	Resume\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Resume />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	StopCarts page=Top id=1 ; SetMode	ERREUR SetMode : mode obligatoire
+texte	Stop category=Hard	Stop fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Stop fade="true" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	resume list=2.5;PlayNext timing=0 file=Hard	Resume; PlayNext\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Resume />\n  <PlayNext />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	Fade index= count=12 index=Next mode=Hard	Fade\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Fade />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	RunList name=x ; InsertMedia position=true timing=12 position=0 count=Next	ERREUR InsertMedia : mediaItemId ou filePath obligatoire
+texte	resume category=Hard folder=0 offsetSeconds=Hard	Resume\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Resume />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	TriggerCart name=Next offsetSeconds=0 file=0 filePath=true	ERREUR TriggerCart : index obligatoire
+texte	resume category="a b";InsertFromSource mode=2.5	Resume; InsertFromSource count=1 position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Resume />\n  <InsertFromSource count="1" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	Stop	Stop fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Stop fade="true" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Fade	Fade\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Fade />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	RunList filePath="a b" offsetSeconds=Next mode=-3 position=12	ERREUR RunList : name obligatoire
+texte	InsertFromSource level=Top id=2.5 position=Top	InsertFromSource count=1 position=Top timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertFromSource count="1" position="Top" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertMedia offsetSeconds="a b" page=Hard fade= ; PlayNext level=50	ERREUR The input string 'a b' was not in a correct format.
+texte	InsertList timing="a b" fade=1\nStop name=2.5 timing=Next timing=12 mediaItemId=2.5	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	PlayNext  fade=50  timing=x  timing=1;Stop	PlayNext; Stop fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <PlayNext />\n  <Stop fade="true" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	PlayNext filePath=Auto name=true	PlayNext\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <PlayNext />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Log;SetMode level=2.5 list=x	ERREUR SetMode : mode obligatoire
+texte	InsertHook message=-3 category=Auto category=Hard	InsertHook count=3 position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertHook count="3" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	RunList index= offsetSeconds=2.5 position=x\nLog timing=Next fade=2.5 id=2.5	ERREUR RunList : name obligatoire
+texte	resume mode=50 fade=0 filePath=Top folder=1 ; InsertHook count=Auto	ERREUR The input string 'Auto' was not in a correct format.
+texte	Stop count=-3\nPlayNext mediaItemId=Auto folder=Top offset=Hard id=-3	Stop fade=true; PlayNext\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Stop fade="true" />\n  <PlayNext />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	Fade level=x ; InsertFromSource name="a b"	Fade; InsertFromSource count=1 position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Fade />\n  <InsertFromSource count="1" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	Stop timing=Next index=Hard count=true;StopCarts	Stop fade=true; StopCarts fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Stop fade="true" />\n  <StopCarts fade="true" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	resume list=true level=Auto name=true\nFade fade="a b"	Resume; Fade\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Resume />\n  <Fade />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	StopCarts offset=0 ; RunList  offset=x  id=Hard  offset="a b"  index=Next	ERREUR RunList : name obligatoire
+texte	StopCarts  list=-3  filePath=50  count=50  index=1;resume	StopCarts fade=true; Resume\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <StopCarts fade="true" />\n  <Resume />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	InsertFromSource file=Next mediaItemId=12	InsertFromSource count=1 position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertFromSource count="1" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	SetMode name=true count=true id=Top position=2.5 ; Stop id=Next file= list=	ERREUR SetMode : mode obligatoire
+texte	PlayNext count=1 list=Next ; resume timing=12	PlayNext; Resume\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <PlayNext />\n  <Resume />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	InsertList ; PlayNext seconds=Auto timing=50	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	PlayNext offset=12 filePath= ; InsertMedia mode=Top page= fade=2.5 filePath=-3	PlayNext; InsertMedia filePath=-3 position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <PlayNext />\n  <InsertMedia filePath="-3" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	resume level=1 level=-3 id="a b"	Resume\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Resume />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertFromSource seconds=1 page=50 seconds=12	InsertFromSource count=1 position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertFromSource count="1" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	SetMode  category=Next  message=Top	ERREUR SetMode : mode obligatoire
+texte	RunList mode=12	ERREUR RunList : name obligatoire
+texte	PlayNext position=true level=Hard message=1 seconds=50	PlayNext\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <PlayNext />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertList position=Hard mode=2.5 offset=-3\nStop position=12	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	InsertList  message=2.5  filePath=1	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	Stop;PlayNext file=true index=12	Stop fade=true; PlayNext\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Stop fade="true" />\n  <PlayNext />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	PlayNext ; InsertFromSource	PlayNext; InsertFromSource count=1 position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <PlayNext />\n  <InsertFromSource count="1" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	InsertList fade=-3 name=0 index=Top index=50	InsertList list=0 position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertList list="0" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertMedia file=Auto id=50 mode=Auto id= ; RunList filePath=12	ERREUR The input string '' was not in a correct format.
+texte	Stop timing=x seconds="a b" page=x	Stop fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Stop fade="true" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Fade mediaItemId=true file=Hard	Fade\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Fade />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	resume\nStopCarts seconds=	Resume; StopCarts fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Resume />\n  <StopCarts fade="true" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	Log ; InsertFromSource	Log level=Info message=; InsertFromSource count=1 position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Log level="Info" message="" />\n  <InsertFromSource count="1" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	InsertHook mediaItemId=Next count=Hard filePath=2.5 position=Top\nInsertMedia fade=0	ERREUR The input string 'Hard' was not in a correct format.
+texte	SetMode  offset=Next  id=-3\nInsertFromSource seconds=x seconds=x count=12 offsetSeconds=true	ERREUR SetMode : mode obligatoire
+texte	RunList list=Auto fade=2.5 list=2.5	ERREUR RunList : name obligatoire
+texte	InsertFromSource index=Top id=50;StopCarts	InsertFromSource count=1 position=Next timing=Normal; StopCarts fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertFromSource count="1" position="Next" timing="Normal" />\n  <StopCarts fade="true" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	PlayNext id=Auto	PlayNext\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <PlayNext />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertList timing=true\nTriggerCart	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	InsertList;InsertList	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	PlayNext	PlayNext\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <PlayNext />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertMedia file=Hard level=x timing=0 folder=true ; InsertFromSource index=1	InsertMedia filePath=Hard position=Next timing=Normal; InsertFromSource count=1 position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertMedia filePath="Hard" position="Next" timing="Normal" />\n  <InsertFromSource count="1" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	RunList\nPlayNext	ERREUR RunList : name obligatoire
+texte	resume	Resume\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Resume />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertFromSource timing=Top offsetSeconds=2.5	ERREUR InsertFromSource : valeur timing=Top invalide
+texte	resume filePath=-3 page=Top id="a b"	Resume\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Resume />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	TriggerCart file= offsetSeconds=Hard file=12 mode=true	ERREUR TriggerCart : index obligatoire
+texte	InsertMedia count=Auto mode=50 file=50 mediaItemId=Auto	ERREUR The input string 'Auto' was not in a correct format.
+texte	Stop	Stop fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Stop fade="true" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	SetMode offsetSeconds=12 mode=12 timing=12 level="a b" ; resume file=Next index=	SetMode mode=12; Resume\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <SetMode mode="12" />\n  <Resume />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	Log index=true seconds=1 mediaItemId=0 list=2.5 ; Fade	Log level=Info message=; Fade\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Log level="Info" message="" />\n  <Fade />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	InsertMedia message=-3 timing=50 timing=12 file="a b"	InsertMedia filePath="a b" position=Next timing=12\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertMedia filePath="a b" position="Next" timing="12" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertMedia timing="a b" page=2.5\nTriggerCart offset=x	ERREUR InsertMedia : valeur timing=a b invalide
+texte	InsertFromSource  offsetSeconds=Next  name=  offset=  seconds=Next;Fade list=1 position=2.5 count="a b"	ERREUR The input string 'Next' was not in a correct format.
+texte	StopCarts offsetSeconds=1 message=2.5 offset=-3 name=x	StopCarts fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <StopCarts fade="true" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Log message=50 seconds=0 filePath=1;Log  index=Hard  count=2.5  seconds=Top	Log level=Info message=50; Log level=Info message=\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Log level="Info" message="50" />\n  <Log level="Info" message="" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	Log fade=Hard mode=Top list= list=Top;resume level=1 count=Top name=-3	Log level=Info message=; Resume\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Log level="Info" message="" />\n  <Resume />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	Fade offset=2.5 timing=	Fade\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Fade />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	resume id=2.5 ; resume offset=Top level=true message=0	Resume; Resume\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Resume />\n  <Resume />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	SetMode index= category=true ; Fade	ERREUR SetMode : mode obligatoire
+texte	RunList  position=1  count=50	ERREUR RunList : name obligatoire
+texte	Log mode=2.5	Log level=Info message=\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Log level="Info" message="" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	resume\nTriggerCart level=1	ERREUR TriggerCart : index obligatoire
+texte	Stop page=12	Stop fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Stop fade="true" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Fade timing=1 level=12 index=2.5	Fade\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Fade />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertList page=12 timing=50 list=-3 name=Top	InsertList list=-3 position=Next timing=50\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertList list="-3" position="Next" timing="50" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Fade category=Hard seconds=Top count=Auto count=Top	ERREUR The input string 'Top' was not in a correct format.
+texte	Stop\nPlayNext mediaItemId=-3 name="a b" offset=Next category=0	Stop fade=true; PlayNext\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Stop fade="true" />\n  <PlayNext />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	Fade category=2.5	Fade\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Fade />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	SetMode timing=true filePath=;StopCarts	ERREUR SetMode : mode obligatoire
+texte	Log offset=1 mediaItemId=Hard fade=50 folder=Auto;StopCarts index=0 file=50 mode=50	Log level=Info message=; StopCarts fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Log level="Info" message="" />\n  <StopCarts fade="true" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	StopCarts position= offsetSeconds= id=1 count=50	StopCarts fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <StopCarts fade="true" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Log list=true list=1 id=1	Log level=Info message=\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Log level="Info" message="" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	TriggerCart offsetSeconds=Auto mode=Hard	ERREUR TriggerCart : index obligatoire
+texte	InsertMedia\nInsertMedia index=Auto offsetSeconds= position=Next file=Top	ERREUR InsertMedia : mediaItemId ou filePath obligatoire
+texte	InsertMedia  count=true  timing=50  timing=1	ERREUR InsertMedia : mediaItemId ou filePath obligatoire
+texte	Stop  seconds=0  fade=Auto  folder=true	Stop fade=false\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Stop fade="false" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	PlayNext ; SetMode page=50 seconds=x	ERREUR SetMode : mode obligatoire
+texte	StopCarts  filePath=x  offsetSeconds=Next  offsetSeconds=-3  message=true	StopCarts fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <StopCarts fade="true" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	TriggerCart\nRunList count=true	ERREUR TriggerCart : index obligatoire
+texte	InsertMedia timing=12\nInsertList	ERREUR InsertMedia : mediaItemId ou filePath obligatoire
+texte	Stop timing=Hard timing=0 ; Log name=50 page=50	Stop fade=true; Log level=Info message=\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Stop fade="true" />\n  <Log level="Info" message="" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	Fade index=1 index= offset= id=-3	Fade\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Fade />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	TriggerCart ; Stop folder=-3	ERREUR TriggerCart : index obligatoire
+texte	Log position=Hard name=0 id= category=12 ; InsertHook count=true	ERREUR The input string 'true' was not in a correct format.
+texte	Log file=0 id= file=2.5 seconds=12	Log level=Info message=\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Log level="Info" message="" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertHook category=-3 position=x	ERREUR InsertHook : valeur position=x invalide
+texte	InsertHook\nPlayNext list=Auto	InsertHook count=3 position=Next timing=Normal; PlayNext\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertHook count="3" position="Next" timing="Normal" />\n  <PlayNext />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	Fade count=-3 fade=50 timing=-3 file=1\nFade message=1 index=1 offset=2.5 offsetSeconds=1	Fade; Fade\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Fade />\n  <Fade />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	Log folder=12 folder=1 index=1\nresume filePath=-3	Log level=Info message=; Resume\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Log level="Info" message="" />\n  <Resume />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	InsertFromSource offsetSeconds=true ; Fade mediaItemId=Top offsetSeconds=true count=1	ERREUR The input string 'true' was not in a correct format.
+texte	InsertHook message=50 folder=x offsetSeconds=x\nTriggerCart timing=Top page=Auto page=Next index=Next	ERREUR The input string 'x' was not in a correct format.
+texte	TriggerCart	ERREUR TriggerCart : index obligatoire
+texte	RunList  category=50 ; InsertList	ERREUR RunList : name obligatoire
+texte	PlayNext	PlayNext\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <PlayNext />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertFromSource  id="a b"  id=Top  file=0	InsertFromSource count=1 position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertFromSource count="1" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertMedia offset=50 name=0 ; InsertFromSource level=true page=Hard	ERREUR InsertMedia : mediaItemId ou filePath obligatoire
+texte	Log  index=50  position=50  mediaItemId=-3  name= ; PlayNext filePath=-3	Log level=Info message=; PlayNext\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Log level="Info" message="" />\n  <PlayNext />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	InsertHook fade= offset=Next	ERREUR The input string 'Next' was not in a correct format.
+texte	Log filePath=2.5 category="a b" level=2.5 offset=1	Log level=2.5 message=\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Log level="2.5" message="" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	PlayNext  fade=2.5  level=Next ; PlayNext timing=Hard file="a b" timing=Next	PlayNext; PlayNext\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <PlayNext />\n  <PlayNext />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	InsertMedia message="a b" message=Hard timing=x;InsertFromSource	ERREUR InsertMedia : valeur timing=x invalide
+texte	Log filePath=12;TriggerCart index=Auto	ERREUR The input string 'Auto' was not in a correct format.
+texte	PlayNext name=1 offset=2.5 timing=Auto offset=12\nSetMode	ERREUR SetMode : mode obligatoire
+texte	RunList category=1 filePath=2.5	ERREUR RunList : name obligatoire
+texte	PlayNext seconds=50 mode=true filePath=true offset=-3	PlayNext\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <PlayNext />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	SetMode;SetMode list=-3 mode=50	ERREUR SetMode : mode obligatoire
+texte	Stop mode="a b" timing=2.5 timing=-3 index=Next	Stop fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Stop fade="true" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	TriggerCart position=2.5 name=12 list=Next	ERREUR TriggerCart : index obligatoire
+texte	Log level=2.5 ; InsertFromSource	Log level=2.5 message=; InsertFromSource count=1 position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Log level="2.5" message="" />\n  <InsertFromSource count="1" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	Stop  id=2.5	Stop fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Stop fade="true" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertFromSource  id=x  timing=50  file=12 ; Log count=Hard fade=Auto	InsertFromSource count=1 position=Next timing=50; Log level=Info message=\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertFromSource count="1" position="Next" timing="50" />\n  <Log level="Info" message="" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	Log	Log level=Info message=\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Log level="Info" message="" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertMedia offset=2.5 mediaItemId=x offset=Top message=50 ; Stop level=Hard category=Auto	ERREUR The input string 'x' was not in a correct format.
+texte	InsertHook level=50 filePath=x fade=Top mode="a b"\nInsertHook count= level=Hard position=-3	ERREUR The input string '' was not in a correct format.
+texte	PlayNext level=Next seconds=50 folder=1	PlayNext\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <PlayNext />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	PlayNext level=x seconds=1 ; Stop	PlayNext; Stop fade=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <PlayNext />\n  <Stop fade="true" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	SetMode timing=Hard message=Hard filePath=Next index=50	ERREUR SetMode : mode obligatoire
+texte	PlayNext  offset=50  name=12	PlayNext\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <PlayNext />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	StopCarts  index=Hard  file=12  offsetSeconds=;InsertList filePath=2.5	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	SetMode timing=50	ERREUR SetMode : mode obligatoire
+texte	SetMode seconds=0	ERREUR SetMode : mode obligatoire
+texte	Log count=-3	Log level=Info message=\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Log level="Info" message="" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertList index=x level=12 index=Next category=Auto	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	InsertFromSource  list=x  filePath=Next  mode=true  offset=1	InsertFromSource count=1 position=Next timing=Normal offsetSeconds=1\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertFromSource count="1" position="Next" timing="Normal" offsetSeconds="1" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertFromSource ; PlayNext count=Top	InsertFromSource count=1 position=Next timing=Normal; PlayNext\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertFromSource count="1" position="Next" timing="Normal" />\n  <PlayNext />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	PlayNext page="a b" fade=Top list=0 level="a b"	PlayNext\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <PlayNext />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Fade category=true	Fade\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Fade />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	PlayNext fade=Auto;InsertFromSource seconds=12	PlayNext; InsertFromSource count=1 position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <PlayNext />\n  <InsertFromSource count="1" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	resume message= name=50 offsetSeconds=Top mode=Hard	Resume\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Resume />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Fade position=Next category=Hard filePath=Auto ; resume count=12 name=x file=x	Fade; Resume\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Fade />\n  <Resume />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	InsertMedia	ERREUR InsertMedia : mediaItemId ou filePath obligatoire
+texte	PlayNext;InsertMedia file=-3 timing=Next	ERREUR InsertMedia : valeur timing=Next invalide
+texte	InsertHook;InsertHook folder=true category=x offset=0 offset=-3	InsertHook count=3 position=Next timing=Normal; InsertHook count=3 position=Next timing=Normal offsetSeconds=-3\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertHook count="3" position="Next" timing="Normal" />\n  <InsertHook count="3" position="Next" timing="Normal" offsetSeconds="-3" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	InsertList mode=1 mediaItemId=true filePath=2.5	ERREUR InsertList : list obligatoire (code de la liste de log)
+texte	StopCarts mediaItemId=50 index=x mediaItemId=12 offsetSeconds=50;InsertHook offsetSeconds=-3	StopCarts fade=true; InsertHook count=3 position=Next timing=Normal offsetSeconds=-3\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <StopCarts fade="true" />\n  <InsertHook count="3" position="Next" timing="Normal" offsetSeconds="-3" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	Fade mode=true level=12 fade="a b"\nLog index=-3	Fade; Log level=Info message=\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Fade />\n  <Log level="Info" message="" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	InsertFromSource message=12 category=-3	InsertFromSource categoryId=-3 count=1 position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertFromSource categoryId="-3" count="1" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	TriggerCart count= category=2.5 timing=50	ERREUR TriggerCart : index obligatoire
+texte	InsertHook	InsertHook count=3 position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertHook count="3" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	Stop id=0 message=Top offset=-3;PlayNext	Stop fade=true; PlayNext\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Stop fade="true" />\n  <PlayNext />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	InsertFromSource name=Auto level=Auto	InsertFromSource count=1 position=Next timing=Normal\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <InsertFromSource count="1" position="Next" timing="Normal" />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+texte	InsertMedia mode=50 filePath=50 timing=Next count=Next\nRunList  seconds=x  seconds=Next	ERREUR InsertMedia : valeur timing=Next invalide
+texte	TriggerCart filePath=50 level=Auto list=1 filePath="a b"\nLog	ERREUR TriggerCart : index obligatoire
+texte	PlayNext count=x;Log message=true timing="a b" folder="a b" level=1	PlayNext; Log level=1 message=true\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <PlayNext />\n  <Log level="1" message="true" />\n</ActionList>\t=\tn&<"é\n : 2 action(s)
+texte	resume id=12	Resume\t<ActionList version="1" name="n&amp;&lt;&quot;é&#xA;">\n  <Resume />\n</ActionList>\t=\tn&<"é\n : 1 action(s)
+xml	<ActionList version="1" name="A"><PlayNext/></ActionList>	<ActionList version="1" name="A">\n  <PlayNext />\n</ActionList>\tPlayNext\tA
+xml	<ActionList/>	<ActionList version="1" />\t\t-
+xml	<ActionList version="2"/>	ERREUR Version de liste d'actions 2 non prise en charge (max 1)
+xml	<ActionList version="x"/>	ERREUR The input string 'x' was not in a correct format.
+xml	<Autre/>	ERREUR Racine attendue : ActionList, trouvé : Autre
+xml	<ActionList><Danse/></ActionList>	ERREUR Action inconnue : Danse
+xml	<ActionList version=" 1 "><InsertMedia mediaItemId="5" timing="hard" offsetSeconds="3"/></ActionList>	<ActionList version="1">\n  <InsertMedia mediaItemId="5" position="Next" timing="Hard" offsetSeconds="3" />\n</ActionList>\tInsertMedia mediaItemId=5 position=Next timing=Hard offsetSeconds=3\t-
+xml	<ActionList><stop fade="False"/><STOP/></ActionList>	<ActionList version="1">\n  <Stop fade="false" />\n  <Stop fade="true" />\n</ActionList>\tStop fade=false; Stop fade=true\t-
+xml		ERREUR XML
+xml	<ActionList>	ERREUR XML
+xml	<ActionList><Fade seconds="2,5"/></ActionList>	<ActionList version="1">\n  <Fade seconds="25" />\n</ActionList>\tFade seconds=25\t-
+xml	<?xml version="1.0"?><!-- c --><ActionList name="&lt;é&#10;&gt;"><Log message="a&quot;b"><X/></Log>texte</ActionList>	<ActionList version="1" name="&lt;é&#xA;&gt;">\n  <Log level="Info" message="a&quot;b" />\n</ActionList>\tLog level=Info message=a"b\t<é\n>
+xml	<a:ActionList xmlns:a="u"><a:PlayNext/></a:ActionList>	<ActionList version="1">\n  <PlayNext />\n</ActionList>\tPlayNext\t-
+xml	<ActionList name=""><RunList Name="x"/></ActionList>	ERREUR RunList : name obligatoire
+xml	<ActionList><InsertMedia id="1" file=""/><InsertMedia filePath="a  b&#9;c"/></ActionList>	<ActionList version="1">\n  <InsertMedia mediaItemId="1" filePath="" position="Next" timing="Normal" />\n  <InsertMedia filePath="a  b&#x9;c" position="Next" timing="Normal" />\n</ActionList>\tInsertMedia mediaItemId=1 filePath= position=Next timing=Normal; InsertMedia filePath="a  b\tc" position=Next timing=Normal\t-

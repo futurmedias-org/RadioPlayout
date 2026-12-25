@@ -1,0 +1,9 @@
+vide	web	{"error":"","detail":null,"serverContract":null,"code":null,"challenge":null,"permission":null}
+plein	web	{"error":"simple","detail":"\u0001\u007F\u00A0","serverContract":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E","code":"","challenge":"emoji \uD83D\uDE00 et \u0060 fin","permission":"\u0001\u007F\u00A0"}
+plein	http	{"error":"simple","detail":"\u0001\u007F\u00A0","serverContract":"Titre d'été « où » & <b>","code":"","challenge":"emoji \uD83D\uDE00 et ` fin","permission":"\u0001\u007F\u00A0"}
+plein	noms	{"error":"simple","detail":"\u0001\u007F\u00A0","serverContract":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E","code":"","challenge":"emoji \uD83D\uDE00 et \u0060 fin","permission":"\u0001\u007F\u00A0"}
+plein	defaut	{"Error":"simple","Detail":"\u0001\u007F\u00A0","ServerContract":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E","Code":"","Challenge":"emoji \uD83D\uDE00 et \u0060 fin","Permission":"\u0001\u007F\u00A0"}
+nuls	web	{"error":"simple","detail":null,"serverContract":null,"code":null,"challenge":null,"permission":null}
+mixte1	web	{"error":"\u0001\u007F\u00A0","detail":"emoji \uD83D\uDE00 et \u0060 fin","serverContract":"\u2116 7 \u2014 \u0153uvre","code":"\u0001\u007F\u00A0","challenge":null,"permission":null}
+mixte2	web	{"error":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022","detail":null,"serverContract":null,"code":"C:\\sons\\a\u002Bb.wav","challenge":"\u2116 7 \u2014 \u0153uvre","permission":""}
+mixte3	web	{"error":"","detail":"\u0001\u007F\u00A0","serverContract":"","code":null,"challenge":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022","permission":null}

@@ -1,0 +1,20 @@
+shot debut
+move 80 20
+state survol
+click 80 20
+shot deux
+key Left
+state gauche
+key Right
+key Right
+shot quatre
+key Tab
+state dans
+key Space
+shot deplie
+key Space
+state replie
+key Shift+Tab
+state onglet
+key Home
+state premier

@@ -1,0 +1,19 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:Radio.Client.Desktop.Controls" xmlns:r="using:Radio.ReferenceUi" Width="800" Height="640">
+  <!-- Formes d'onde : decks, editeurs zoomes et dezoomes, regle, grille, marqueurs, prise en cours, onde absente. -->
+  <StackPanel Margin="16" Spacing="8">
+    <StackPanel.Styles>
+      <Style Selector="c|Waveform">
+        <Setter Property="Peaks" Value="{x:Static r:Samples.Peaks}" />
+        <Setter Property="Height" Value="60" />
+      </Style>
+    </StackPanel.Styles>
+    <c:Waveform CueOutMs="60000" Tone="OnAir" PlayheadMs="21000" IntroEndMs="8000" OutroStartMs="50000" SegueMs="59500" Height="90" />
+    <c:Waveform CueInMs="5000" CueOutMs="58000" Tone="Ready" IntroEndMs="12345" ShowMarkerLabels="False" Width="333.3" HorizontalAlignment="Left" />
+    <c:Waveform CueOutMs="60000" Tone="Paused" PlayheadMs="59990" Normalize="False" />
+    <c:Waveform Tone="Editor" ViewStartMs="-500" ViewLengthMs="12000" CueInMs="700" CueOutMs="9000" ShowGrid="True" ShowRuler="True" DimOutsideCue="True" IntroEndMs="3000" SegueMs="8700" Height="100" />
+    <c:Waveform Tone="Next" ViewStartMs="1000" ViewLengthMs="700" ShowGrid="True" ShowRuler="True" VisibleFromMs="1150" Height="80" />
+    <c:Waveform Tone="Voice" ViewLengthMs="70000" PeakCount="1200" Normalize="False" ShowRuler="True" Height="70" />
+    <c:Waveform Peaks="{x:Null}" ShowRuler="True" CueOutMs="600000" EmptyText="forme d'onde non disponible" />
+    <c:Waveform Tone="Idle" CueOutMs="800" Height="30" Width="700" />
+  </StackPanel>
+</Window>

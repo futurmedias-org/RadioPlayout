@@ -1,0 +1,71 @@
+# Un editeur vide, puis un morceau analyse
+shot vide
+set Wave.DurationMs 100000
+set Wave.ViewLengthMs 100000
+set Wave.CueInMs 5000
+set Wave.CueOutMs 92000
+set Wave.Peaks onde 5000 7
+shot onde
+set Wave.IntroEndMs 14000
+set Wave.Intro2Ms 16500
+set Wave.OutroStartMs 70000
+set Wave.SegueMs 84000
+set Wave.FadeOutMs 6000
+set Wave.HookInMs 40000
+set Wave.HookOutMs 52000
+set Wave.LoopInMs 55000
+set Wave.LoopOutMs 63000
+set Wave.PlayheadMs 30000
+set Wave.Normalize False
+shot reperes
+# Survol de l'onde, puis d'un marqueur
+move 100 150
+shot survol
+move 165 150
+shot survol-marqueur
+# Tirer le debut de l'extrait
+down
+move 180 150
+shot tire
+move 190 150
+up
+shot lache
+# Une etiquette se saisit aussi
+click 345 60
+state etiquette
+# Ecoute au passage
+move 100 170
+down
+state cale
+move 101 170
+state meme-place
+move 130 170
+state ecoute
+up
+state arret
+# Zoom sur la souris, puis defilement
+move 100 150
+hold Ctrl
+wheel 0 1
+wheel 0 1
+hold
+shot zoom
+wheel 0 -1
+state defile
+wheel 0 -1
+shot defile-encore
+# Vue d'ensemble
+move 200 10
+shot survol-ensemble
+down
+move 210 10
+up
+shot ensemble
+# Glisser la vue avec le bouton du milieu
+move 200 150
+down middle
+move 150 150
+up middle
+shot glisse
+move 200 290
+shot sorti

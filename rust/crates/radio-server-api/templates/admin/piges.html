@@ -1,0 +1,81 @@
+{% extends "admin/layout.html" %}
+{% block content %}
+<p class="lede">Le logger d'antenne enregistre ce qui part à l'antenne, un fichier par heure locale de la station. Les piges s'écoutent et se téléchargent depuis le poste ; leurs réglages se font ici.</p>
+
+{% if let (Some(st), Some(s)) = (&st, &settings) %}
+    <div class="grid grid-2">
+        <section class="card">
+            <div class="card-head">
+                <h2>Enregistrement</h2>
+                {% if let Some(lg) = &logger %}
+                    {% if let Some(stalled) = &lg.stalled_seconds %}{{ ui::pill(&format!("BLOQUÉ ({} s)", ui::rounded(stalled)), "error") }}{% else %}{% if lg.is_recording %}{{ ui::pill("ENREGISTRE", "ok") }}{% else %}{{ ui::pill("ARRÊTÉ", "error") }}{% endif %}{% endif %}
+                {% else %}
+                    {{ ui::pill("LOGGER DÉSACTIVÉ", "neutral") }}
+                {% endif %}
+            </div>
+            <div class="card-body">
+                <dl class="kv">
+                    <dt>Dossier</dt><dd class="mono">{{ s.root_directory }}</dd>
+                    <dt>Occupé</dt><dd>{{ ui::bytes(s.used_bytes) }}, {{ ui::number(s.files_kept) }} fichier(s)</dd>
+                    <dt>Libre</dt><dd>{{ ui::bytes(s.free_bytes) }}</dd>
+                    {% if let Some(archive) = &archive && (archive.active || archive.remote_hours > 0) %}
+                        <dt>Stockage S3</dt>
+                        <dd>
+                            {% if archive.late %}{{ ui::pill("EN RETARD", "error") }}{% else %}{% if archive.active %}{{ ui::pill("ACTIF", "ok") }}{% else %}{{ ui::pill("ENVOI DÉSACTIVÉ", "neutral") }}{% endif %}{% endif %}
+                            {{ ui::number(archive.remote_hours) }} heure(s) sur S3 ({{ ui::bytes(archive.remote_bytes) }}), {{ ui::number(archive.pending_files) }} en attente
+                            {% if let Some(last_upload) = &archive.last_upload_utc %} <span class="muted small">, dernier envoi {{ ui::local_minutes(last_upload) }}</span> {% endif %}
+                            {% if let Some(archive_problem) = &archive.problem %} <div class="secondary small">{{ archive_problem }}</div> {% endif %}
+                        </dd>
+                    {% endif %}
+                    {% if let Some(l) = &logger %}
+                        <dt>Heure en cours</dt><dd class="mono small">{% if let Some(f) = &l.current_file %}{{ self::file_name(f) }}{% else %}—{% endif %}</dd>
+                        <dt>Relances</dt><dd>{{ l.restarts }}</dd>
+                        {% if let Some(e) = &l.last_error %} <dt>Dernière erreur</dt><dd class="secondary">{{ e }}</dd> {% endif %}
+                    {% endif %}
+                </dl>
+            </div>
+        </section>
+        <section class="card">
+            <div class="card-head"><h2>Réglages</h2></div>
+            <form method="post" action="{{ p.url("", [("station", st.code.as_str())]) }}">
+                <div class="card-body form">
+                    <div class="form-grid">
+                        <div class="field">
+                            <span class="label">Format</span>
+                            <span>MP3, stéréo, un fichier par heure</span>
+                        </div>
+                        <div class="field">
+                            <label for="br">Qualité</label>
+                            <select id="br" name="BitrateKbps">
+                                {% for b in aircheck_conventions::BITRATE_CHOICES %}
+                                    <option value="{{ b }}"{{ ui::flag("selected", *b == s.bitrate_kbps) }}>{{ b }} kb/s (environ {{ self::hour_size(b) }} par heure)</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="ret">Rétention (jours)</label>
+                            <input id="ret" name="RetentionDays" type="number" value="{{ s.retention_days }}" min="{{ aircheck_conventions::MIN_RETENTION_DAYS }}" max="{{ aircheck_conventions::MAX_RETENTION_DAYS }}" required>
+                            <span class="hint">{{ aircheck_conventions::MIN_RETENTION_DAYS }} à {{ aircheck_conventions::MAX_RETENTION_DAYS }} jours ; les heures plus anciennes sont effacées.</span>
+                        </div>
+                    </div>
+                    <p class="hint">Appliqué à la prochaine heure ronde : l'heure en cours garde sa qualité, la purge suivante lit la nouvelle rétention.</p>
+                </div>
+                <div class="card-foot"><button type="submit" class="btn btn-primary">Enregistrer</button></div>
+            {{ p.token }}</form>
+        </section>
+    </div>
+{% else if let Some(st) = &st %}
+{% if hosted %}
+    <section class="card"><div class="empty">
+        <p class="empty-title">Aucun dossier de logger d'antenne n'est configuré sur ce serveur.</p>
+    </div></section>
+{% else %}
+    <section class="card"><div class="empty">
+        <p class="empty-title">La station {{ st.code }} n'est pas tenue par ce serveur.</p>
+        <p>Ses piges sont enregistrées et réglées sur le serveur qui la tient.</p>
+    </div></section>
+{% endif %}
+{% else %}
+    <section class="card"><div class="empty"><p class="empty-title">Aucune station visible pour ce compte.</p></div></section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,9 @@
+vide	web	{"peakLeft":0,"peakRight":0,"rmsLeft":0,"rmsRight":0,"currentLeft":0,"currentRight":0,"isPaused":false}
+plein	web	{"peakLeft":1.5E+20,"peakRight":123456.789,"rmsLeft":10000000000000000,"rmsRight":0.1,"currentLeft":1.5E+20,"currentRight":3.5,"isPaused":true}
+plein	http	{"peakLeft":1.5E+20,"peakRight":123456.789,"rmsLeft":10000000000000000,"rmsRight":0.1,"currentLeft":1.5E+20,"currentRight":3.5,"isPaused":true}
+plein	noms	{"peakLeft":1.5E+20,"peakRight":123456.789,"rmsLeft":10000000000000000,"rmsRight":0.1,"currentLeft":1.5E+20,"currentRight":3.5,"isPaused":true}
+plein	defaut	{"PeakLeft":1.5E+20,"PeakRight":123456.789,"RmsLeft":10000000000000000,"RmsRight":0.1,"CurrentLeft":1.5E+20,"CurrentRight":3.5,"IsPaused":true}
+nuls	web	{"peakLeft":1.5E+20,"peakRight":123456.789,"rmsLeft":10000000000000000,"rmsRight":0.1,"currentLeft":1.5E+20,"currentRight":3.5,"isPaused":true}
+mixte1	web	{"peakLeft":0,"peakRight":0.1,"rmsLeft":-0.05,"rmsRight":-200,"currentLeft":-200,"currentRight":-12,"isPaused":true}
+mixte2	web	{"peakLeft":-0.05,"peakRight":3.5,"rmsLeft":1E-07,"rmsRight":1.5E+20,"currentLeft":1234.5678901234,"currentRight":1E-07,"isPaused":false}
+mixte3	web	{"peakLeft":123456.789,"peakRight":0,"rmsLeft":-12,"rmsRight":3.5,"currentLeft":123456.789,"currentRight":0.1,"isPaused":true}

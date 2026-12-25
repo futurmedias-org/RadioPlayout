@@ -1,0 +1,9 @@
+vide	web	{"atUtc":"0001-01-01T00:00:00","kind":"","message":"","entryId":null,"source":""}
+plein	web	{"atUtc":"2026-05-05T05:55:43Z","kind":"\u0001\u007F\u00A0","message":"emoji \uD83D\uDE00 et \u0060 fin","entryId":43970,"source":"C:\\sons\\a\u002Bb.wav"}
+plein	http	{"atUtc":"2026-05-05T05:55:43Z","kind":"\u0001\u007F\u00A0","message":"emoji \uD83D\uDE00 et ` fin","entryId":43970,"source":"C:\\sons\\a+b.wav"}
+plein	noms	{"atUtc":"2026-05-05T05:55:43Z","kind":"\u0001\u007F\u00A0","message":"emoji \uD83D\uDE00 et \u0060 fin","entryId":43970,"source":"C:\\sons\\a\u002Bb.wav"}
+plein	defaut	{"AtUtc":"2026-05-05T05:55:43Z","Kind":"\u0001\u007F\u00A0","Message":"emoji \uD83D\uDE00 et \u0060 fin","EntryId":43970,"Source":"C:\\sons\\a\u002Bb.wav"}
+nuls	web	{"atUtc":"2026-05-05T05:55:43Z","kind":"\u0001\u007F\u00A0","message":"emoji \uD83D\uDE00 et \u0060 fin","entryId":null,"source":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022"}
+mixte1	web	{"atUtc":"2026-03-27T01:46:35.397Z","kind":"\u0001\u007F\u00A0","message":"emoji \uD83D\uDE00 et \u0060 fin","entryId":3025876,"source":""}
+mixte2	web	{"atUtc":"2026-02-15T21:37:27","kind":"emoji \uD83D\uDE00 et \u0060 fin","message":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022","entryId":1441546,"source":"simple"}
+mixte3	web	{"atUtc":"2026-01-07T17:28:19Z","kind":"C:\\sons\\a\u002Bb.wav","message":"","entryId":null,"source":"\u0001\u007F\u00A0"}

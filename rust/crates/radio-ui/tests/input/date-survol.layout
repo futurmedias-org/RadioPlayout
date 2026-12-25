@@ -1,0 +1,452 @@
+0 Window - 0 0 400 300 :focus-within
+1 Panel - 0 0 400 300 :focus-within
+2 Border PART_TransparencyFallback 0 0 400 300
+2 Border - 0 0 400 300
+2 Panel - 0 0 400 300
+2 VisualLayerManager - 0 0 400 300 :focus-within
+3 ChromeOverlayLayer - 0 0 400 300
+4 TitleBar - cache
+3 ContentPresenter PART_ContentPresenter 0 0 400 300 :focus-within
+4 UserControl - 0 0 400 300 :focus-within
+5 ContentPresenter PART_ContentPresenter 0 0 400 300 :focus-within
+6 StackPanel - 10 10 260 280 :focus-within
+7 CalendarDatePicker Jour 0 0 160 36 :flyout-open :focus :focus-within
+8 DataValidationErrors - 0 0 160 36
+9 DockPanel - 0 0 160 36
+10 ContentControl InlineDataValidationContentControl cache
+10 ContentPresenter PART_ContentPresenter 0 0 160 36
+11 Panel LayoutRoot 0 0 160 36
+12 Border Background 0 0 160 36
+12 Grid - 0 0 160 36
+13 TextBox PART_TextBox 1 1 132 34
+14 DataValidationErrors - 0 0 132 34
+15 DockPanel - 0 0 132 34
+16 ContentControl InlineDataValidationContentControl cache
+16 ContentPresenter PART_ContentPresenter 0 0 132 34
+17 Panel - 0 0 132 34
+18 Border PART_BorderElement 0 0 132 34
+18 Border - 0 0 132 34
+19 Grid - 0 0 132 34
+20 ContentPresenter - 0 0 0 34 :empty
+20 DockPanel PART_InnerDockPanel 4 4 124 26
+21 TextBlock PART_FloatingWatermark cache
+21 ScrollViewer PART_ScrollViewer 0 0 124 26
+22 Grid - 0 0 124 26
+23 ScrollContentPresenter PART_ContentPresenter 0 0 124 26
+24 Panel - 0 0 124 26
+25 TextBlock PART_Watermark cache
+25 TextPresenter PART_TextPresenter 0 5 72 16
+23 ScrollBar PART_HorizontalScrollBar cache
+23 ScrollBar PART_VerticalScrollBar cache
+23 Panel PART_ScrollBarsSeparator 124 26 0 0
+20 ContentPresenter - 132 0 0 34 :empty
+13 Button PART_Button 136 0 20 36
+14 Grid - 0 6 20 24
+15 Border Background 0 6 20 18
+15 Border - 0 0 20 7
+15 TextBlock - 2 8 15 15
+15 Ellipse - 8 2 3 3
+13 Popup PART_Popup 0 0 134 36
+7 CalendarDatePicker Vide 0 44 160 36
+8 DataValidationErrors - 0 0 160 36
+9 DockPanel - 0 0 160 36
+10 ContentControl InlineDataValidationContentControl cache
+10 ContentPresenter PART_ContentPresenter 0 0 160 36
+11 Panel LayoutRoot 0 0 160 36
+12 Border Background 0 0 160 36
+12 Grid - 0 0 160 36
+13 TextBox PART_TextBox 1 1 132 34 :empty
+14 DataValidationErrors - 0 0 132 34
+15 DockPanel - 0 0 132 34
+16 ContentControl InlineDataValidationContentControl cache
+16 ContentPresenter PART_ContentPresenter 0 0 132 34
+17 Panel - 0 0 132 34
+18 Border PART_BorderElement 0 0 132 34
+18 Border - 0 0 132 34
+19 Grid - 0 0 132 34
+20 ContentPresenter - 0 0 0 34 :empty
+20 DockPanel PART_InnerDockPanel 4 4 124 26
+21 TextBlock PART_FloatingWatermark cache
+21 ScrollViewer PART_ScrollViewer 0 0 124 26
+22 Grid - 0 0 124 26
+23 ScrollContentPresenter PART_ContentPresenter 0 0 124 26
+24 Panel - 0 0 124 26
+25 TextBlock PART_Watermark 0 5 96 16
+25 TextPresenter PART_TextPresenter 0 5 0 16
+23 ScrollBar PART_HorizontalScrollBar cache
+23 ScrollBar PART_VerticalScrollBar cache
+23 Panel PART_ScrollBarsSeparator 124 26 0 0
+20 ContentPresenter - 132 0 0 34 :empty
+13 Button PART_Button 136 0 20 36
+14 Grid - 0 6 20 24
+15 Border Background 0 6 20 18
+15 Border - 0 0 20 7
+15 TextBlock - 2 8 15 15
+15 Ellipse - 8 2 3 3
+13 Popup PART_Popup 0 0 134 36
+7 CalendarDatePicker Aide 0 88 160 36
+8 DataValidationErrors - 0 0 160 36
+9 DockPanel - 0 0 160 36
+10 ContentControl InlineDataValidationContentControl cache
+10 ContentPresenter PART_ContentPresenter 0 0 160 36
+11 Panel LayoutRoot 0 0 160 36
+12 Border Background 0 0 160 36
+12 Grid - 0 0 160 36
+13 TextBox PART_TextBox 1 1 132 34 :empty
+14 DataValidationErrors - 0 0 132 34
+15 DockPanel - 0 0 132 34
+16 ContentControl InlineDataValidationContentControl cache
+16 ContentPresenter PART_ContentPresenter 0 0 132 34
+17 Panel - 0 0 132 34
+18 Border PART_BorderElement 0 0 132 34
+18 Border - 0 0 132 34
+19 Grid - 0 0 132 34
+20 ContentPresenter - 0 0 0 34 :empty
+20 DockPanel PART_InnerDockPanel 4 4 124 26
+21 TextBlock PART_FloatingWatermark cache
+21 ScrollViewer PART_ScrollViewer 0 0 124 26
+22 Grid - 0 0 124 26
+23 ScrollContentPresenter PART_ContentPresenter 0 0 124 26
+24 Panel - 0 0 124 26
+25 TextBlock PART_Watermark 0 5 60 16
+25 TextPresenter PART_TextPresenter 0 5 0 16
+23 ScrollBar PART_HorizontalScrollBar cache
+23 ScrollBar PART_VerticalScrollBar cache
+23 Panel PART_ScrollBarsSeparator 124 26 0 0
+20 ContentPresenter - 132 0 0 34 :empty
+13 Button PART_Button 136 0 20 36
+14 Grid - 0 6 20 24
+15 Border Background 0 6 20 18
+15 Border - 0 0 20 7
+15 TextBlock - 2 8 15 15
+15 Ellipse - 8 2 3 3
+13 Popup PART_Popup 0 0 134 36
+7 CalendarDatePicker Long 0 132 260 36
+8 DataValidationErrors - 0 0 260 36
+9 DockPanel - 0 0 260 36
+10 ContentControl InlineDataValidationContentControl cache
+10 ContentPresenter PART_ContentPresenter 0 0 260 36
+11 Panel LayoutRoot 0 0 260 36
+12 Border Background 0 0 260 36
+12 Grid - 0 0 260 36
+13 TextBox PART_TextBox 1 1 232 34
+14 DataValidationErrors - 0 0 232 34
+15 DockPanel - 0 0 232 34
+16 ContentControl InlineDataValidationContentControl cache
+16 ContentPresenter PART_ContentPresenter 0 0 232 34
+17 Panel - 0 0 232 34
+18 Border PART_BorderElement 0 0 232 34
+18 Border - 0 0 232 34
+19 Grid - 0 0 232 34
+20 ContentPresenter - 0 0 0 34 :empty
+20 DockPanel PART_InnerDockPanel 4 4 224 26
+21 TextBlock PART_FloatingWatermark cache
+21 ScrollViewer PART_ScrollViewer 0 0 224 26
+22 Grid - 0 0 224 26
+23 ScrollContentPresenter PART_ContentPresenter 0 0 224 26
+24 Panel - 0 0 224 26
+25 TextBlock PART_Watermark cache
+25 TextPresenter PART_TextPresenter 0 5 127 16
+23 ScrollBar PART_HorizontalScrollBar cache
+23 ScrollBar PART_VerticalScrollBar cache
+23 Panel PART_ScrollBarsSeparator 224 26 0 0
+20 ContentPresenter - 232 0 0 34 :empty
+13 Button PART_Button 236 0 20 36
+14 Grid - 0 6 20 24
+15 Border Background 0 6 20 18
+15 Border - 0 0 20 7
+15 TextBlock - 2 8 15 15
+15 Ellipse - 8 2 3 3
+13 Popup PART_Popup 0 0 234 36
+7 Button Autre 0 176 60 32
+8 ContentPresenter PART_ContentPresenter 0 0 60 32
+9 AccessText - 13 8 34 16
+3 LightDismissOverlayLayer - 0 0 400 300
+texte 0 0 0 14/08/2026
+texte 0 0 0 
+texte 0 0 0 
+texte 0 0 0 mardi 3 février 2026
+popup 0 46
+0 PopupRoot - 0 0 296 332 :pointerover
+1 LayoutTransformControl - 0 0 296 332 :pointerover
+2 Panel - 0 0 296 332 :pointerover
+3 Border PART_TransparencyFallback 0 0 296 332
+3 VisualLayerManager - 0 0 296 332 :pointerover
+4 ContentPresenter PART_ContentPresenter 0 0 296 332 :pointerover
+5 Calendar PART_Calendar 0 0 296 332 :pointerover
+6 StackPanel PART_Root 0 0 296 332 :pointerover
+7 CalendarItem PART_CalendarItem 0 0 296 332 :pointerover
+8 Border - 0 0 296 332 :pointerover
+9 Grid - 1 1 294 330 :pointerover
+10 Grid - 0 0 294 40
+11 Button PART_HeaderButton 0 0 210 40
+12 ContentPresenter PART_ContentPresenter 12 0 198 40
+13 TextBlock - 1 12 196 16
+11 Button PART_PreviousButton 210 0 42 40
+12 ContentPresenter PART_ContentPresenter 1 1 40 38
+13 Path - 11 14 18 9
+11 Button PART_NextButton 252 0 42 40
+12 ContentPresenter PART_ContentPresenter 1 1 40 38
+13 Path - 11 14 18 9
+10 Border BackgroundLayer 0 78 294 252
+10 Grid PART_MonthView 0 40 294 290 :pointerover
+11 TextBlock - 16 12 11 15
+11 TextBlock - 54 12 18 15
+11 TextBlock - 96 12 18 15
+11 TextBlock - 142 12 10 15
+11 TextBlock - 182 12 14 15
+11 TextBlock - 224 12 14 15
+11 TextBlock - 268 12 11 15
+11 CalendarDayButton - 1 39 40 40 :inactive
+12 Panel - 0 0 40 40
+13 Border Root 0 0 40 40
+14 ContentPresenter PART_ContentPresenter 8 8 24 25
+15 TextBlock - 0 0 24 25
+13 Border Border 0 0 40 40
+11 CalendarDayButton - 43 39 40 40 :inactive
+12 Panel - 0 0 40 40
+13 Border Root 0 0 40 40
+14 ContentPresenter PART_ContentPresenter 8 8 25 25
+15 TextBlock - 0 0 25 25
+13 Border Border 0 0 40 40
+11 CalendarDayButton - 85 39 40 40 :inactive
+12 Panel - 0 0 40 40
+13 Border Root 0 0 40 40
+14 ContentPresenter PART_ContentPresenter 8 8 25 25
+15 TextBlock - 0 0 25 25
+13 Border Border 0 0 40 40
+11 CalendarDayButton - 127 39 40 40 :inactive
+12 Panel - 0 0 40 40
+13 Border Root 0 0 40 40
+14 ContentPresenter PART_ContentPresenter 8 8 25 25
+15 TextBlock - 0 0 25 25
+13 Border Border 0 0 40 40
+11 CalendarDayButton - 169 39 40 40 :inactive
+12 Panel - 0 0 40 40
+13 Border Root 0 0 40 40
+14 ContentPresenter PART_ContentPresenter 10 8 21 25
+15 TextBlock - 0 0 21 25
+13 Border Border 0 0 40 40
+11 CalendarDayButton - 211 39 40 40
+12 Panel - 0 0 40 40
+13 Border Root 0 0 40 40
+14 ContentPresenter PART_ContentPresenter 16 8 9 25
+15 TextBlock - 0 0 9 25
+13 Border Border 0 0 40 40
+11 CalendarDayButton - 253 39 40 40
+12 Panel - 0 0 40 40
+13 Border Root 0 0 40 40
+14 ContentPresenter PART_ContentPresenter 14 8 13 25
+15 TextBlock - 0 0 13 25
+13 Border Border 0 0 40 40
+11 CalendarDayButton - 1 81 40 40
+12 Panel - 0 0 40 40
+13 Border Root 0 0 40 40
+14 ContentPresenter PART_ContentPresenter 14 8 13 25
+15 TextBlock - 0 0 13 25
+13 Border Border 0 0 40 40
+11 CalendarDayButton - 43 81 40 40
+12 Panel - 0 0 40 40
+13 Border Root 0 0 40 40
+14 ContentPresenter PART_ContentPresenter 14 8 13 25
+15 TextBlock - 0 0 13 25
+13 Border Border 0 0 40 40
+11 CalendarDayButton - 85 81 40 40 :pointerover
+12 Panel - 0 0 40 40 :pointerover
+13 Border Root 0 0 40 40 :pointerover
+14 ContentPresenter PART_ContentPresenter 14 8 12 25 :pointerover
+15 TextBlock - 0 0 12 25 :pointerover
+13 Border Border 0 0 40 40
+11 CalendarDayButton - 127 81 40 40
+12 Panel - 0 0 40 40
+13 Border Root 0 0 40 40
+14 ContentPresenter PART_ContentPresenter 14 8 13 25
+15 TextBlock - 0 0 13 25
+13 Border Border 0 0 40 40
+11 CalendarDayButton - 169 81 40 40
+12 Panel - 0 0 40 40
+13 Border Root 0 0 40 40
+14 ContentPresenter PART_ContentPresenter 14 8 12 25
+15 TextBlock - 0 0 12 25
+13 Border Border 0 0 40 40
+11 CalendarDayButton - 211 81 40 40
+12 Panel - 0 0 40 40
+13 Border Root 0 0 40 40
+14 ContentPresenter PART_ContentPresenter 14 8 13 25
+15 TextBlock - 0 0 13 25
+13 Border Border 0 0 40 40
+11 CalendarDayButton - 253 81 40 40
+12 Panel - 0 0 40 40
+13 Border Root 0 0 40 40
+14 ContentPresenter PART_ContentPresenter 14 8 13 25
+15 TextBlock - 0 0 13 25
+13 Border Border 0 0 40 40
+11 CalendarDayButton - 1 123 40 40
+12 Panel - 0 0 40 40
+13 Border Root 0 0 40 40
+14 ContentPresenter PART_ContentPresenter 10 8 21 25
+15 TextBlock - 0 0 21 25
+13 Border Border 0 0 40 40
+11 CalendarDayButton - 43 123 40 40
+12 Panel - 0 0 40 40
+13 Border Root 0 0 40 40
+14 ContentPresenter PART_ContentPresenter 12 8 17 25
+15 TextBlock - 0 0 17 25
+13 Border Border 0 0 40 40
+11 CalendarDayButton - 85 123 40 40
+12 Panel - 0 0 40 40
+13 Border Root 0 0 40 40
+14 ContentPresenter PART_ContentPresenter 10 8 21 25
+15 TextBlock - 0 0 21 25
+13 Border Border 0 0 40 40
+11 CalendarDayButton - 127 123 40 40
+12 Panel - 0 0 40 40
+13 Border Root 0 0 40 40
+14 ContentPresenter PART_ContentPresenter 10 8 21 25
+15 TextBlock - 0 0 21 25
+13 Border Border 0 0 40 40
+11 CalendarDayButton - 169 123 40 40 :selected
+12 Panel - 0 0 40 40
+13 Border Root 0 0 40 40
+14 ContentPresenter PART_ContentPresenter 9 8 22 25
+15 TextBlock - 0 0 22 25
+13 Border Border 0 0 40 40
+11 CalendarDayButton - 211 123 40 40
+12 Panel - 0 0 40 40
+13 Border Root 0 0 40 40
+14 ContentPresenter PART_ContentPresenter 10 8 20 25
+15 TextBlock - 0 0 20 25
+13 Border Border 0 0 40 40
+11 CalendarDayButton - 253 123 40 40
+12 Panel - 0 0 40 40
+13 Border Root 0 0 40 40
+14 ContentPresenter PART_ContentPresenter 10 8 21 25
+15 TextBlock - 0 0 21 25
+13 Border Border 0 0 40 40
+11 CalendarDayButton - 1 165 40 40
+12 Panel - 0 0 40 40
+13 Border Root 0 0 40 40
+14 ContentPresenter PART_ContentPresenter 10 8 20 25
+15 TextBlock - 0 0 20 25
+13 Border Border 0 0 40 40
+11 CalendarDayButton - 43 165 40 40
+12 Panel - 0 0 40 40
+13 Border Root 0 0 40 40
+14 ContentPresenter PART_ContentPresenter 10 8 21 25
+15 TextBlock - 0 0 21 25
+13 Border Border 0 0 40 40
+11 CalendarDayButton - 85 165 40 40
+12 Panel - 0 0 40 40
+13 Border Root 0 0 40 40
+14 ContentPresenter PART_ContentPresenter 10 8 21 25
+15 TextBlock - 0 0 21 25
+13 Border Border 0 0 40 40
+11 CalendarDayButton - 127 165 40 40
+12 Panel - 0 0 40 40
+13 Border Root 0 0 40 40
+14 ContentPresenter PART_ContentPresenter 8 8 25 25
+15 TextBlock - 0 0 25 25
+13 Border Border 0 0 40 40
+11 CalendarDayButton - 169 165 40 40
+12 Panel - 0 0 40 40
+13 Border Root 0 0 40 40
+14 ContentPresenter PART_ContentPresenter 10 8 21 25
+15 TextBlock - 0 0 21 25
+13 Border Border 0 0 40 40
+11 CalendarDayButton - 211 165 40 40
+12 Panel - 0 0 40 40
+13 Border Root 0 0 40 40
+14 ContentPresenter PART_ContentPresenter 8 8 25 25
+15 TextBlock - 0 0 25 25
+13 Border Border 0 0 40 40
+11 CalendarDayButton - 253 165 40 40
+12 Panel - 0 0 40 40
+13 Border Root 0 0 40 40
+14 ContentPresenter PART_ContentPresenter 8 8 25 25
+15 TextBlock - 0 0 25 25
+13 Border Border 0 0 40 40
+11 CalendarDayButton - 1 207 40 40
+12 Panel - 0 0 40 40
+13 Border Root 0 0 40 40
+14 ContentPresenter PART_ContentPresenter 8 8 25 25
+15 TextBlock - 0 0 25 25
+13 Border Border 0 0 40 40
+11 CalendarDayButton - 43 207 40 40
+12 Panel - 0 0 40 40
+13 Border Root 0 0 40 40
+14 ContentPresenter PART_ContentPresenter 8 8 25 25
+15 TextBlock - 0 0 25 25
+13 Border Border 0 0 40 40
+11 CalendarDayButton - 85 207 40 40
+12 Panel - 0 0 40 40
+13 Border Root 0 0 40 40
+14 ContentPresenter PART_ContentPresenter 8 8 25 25
+15 TextBlock - 0 0 25 25
+13 Border Border 0 0 40 40
+11 CalendarDayButton - 127 207 40 40
+12 Panel - 0 0 40 40
+13 Border Root 0 0 40 40
+14 ContentPresenter PART_ContentPresenter 8 8 24 25
+15 TextBlock - 0 0 24 25
+13 Border Border 0 0 40 40
+11 CalendarDayButton - 169 207 40 40
+12 Panel - 0 0 40 40
+13 Border Root 0 0 40 40
+14 ContentPresenter PART_ContentPresenter 8 8 25 25
+15 TextBlock - 0 0 25 25
+13 Border Border 0 0 40 40
+11 CalendarDayButton - 211 207 40 40
+12 Panel - 0 0 40 40
+13 Border Root 0 0 40 40
+14 ContentPresenter PART_ContentPresenter 8 8 25 25
+15 TextBlock - 0 0 25 25
+13 Border Border 0 0 40 40
+11 CalendarDayButton - 253 207 40 40
+12 Panel - 0 0 40 40
+13 Border Root 0 0 40 40
+14 ContentPresenter PART_ContentPresenter 8 8 25 25
+15 TextBlock - 0 0 25 25
+13 Border Border 0 0 40 40
+11 CalendarDayButton - 1 249 40 40
+12 Panel - 0 0 40 40
+13 Border Root 0 0 40 40
+14 ContentPresenter PART_ContentPresenter 10 8 21 25
+15 TextBlock - 0 0 21 25
+13 Border Border 0 0 40 40
+11 CalendarDayButton - 43 249 40 40 :inactive
+12 Panel - 0 0 40 40
+13 Border Root 0 0 40 40
+14 ContentPresenter PART_ContentPresenter 16 8 9 25
+15 TextBlock - 0 0 9 25
+13 Border Border 0 0 40 40
+11 CalendarDayButton - 85 249 40 40 :inactive
+12 Panel - 0 0 40 40
+13 Border Root 0 0 40 40
+14 ContentPresenter PART_ContentPresenter 14 8 13 25
+15 TextBlock - 0 0 13 25
+13 Border Border 0 0 40 40
+11 CalendarDayButton - 127 249 40 40 :inactive
+12 Panel - 0 0 40 40
+13 Border Root 0 0 40 40
+14 ContentPresenter PART_ContentPresenter 14 8 13 25
+15 TextBlock - 0 0 13 25
+13 Border Border 0 0 40 40
+11 CalendarDayButton - 169 249 40 40 :inactive
+12 Panel - 0 0 40 40
+13 Border Root 0 0 40 40
+14 ContentPresenter PART_ContentPresenter 14 8 13 25
+15 TextBlock - 0 0 13 25
+13 Border Border 0 0 40 40
+11 CalendarDayButton - 211 249 40 40 :inactive
+12 Panel - 0 0 40 40
+13 Border Root 0 0 40 40
+14 ContentPresenter PART_ContentPresenter 14 8 12 25
+15 TextBlock - 0 0 12 25
+13 Border Border 0 0 40 40
+11 CalendarDayButton - 253 249 40 40 :inactive
+12 Panel - 0 0 40 40
+13 Border Root 0 0 40 40
+14 ContentPresenter PART_ContentPresenter 14 8 13 25
+15 TextBlock - 0 0 13 25
+13 Border Border 0 0 40 40
+10 Grid PART_YearView cache

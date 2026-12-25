@@ -1,0 +1,9 @@
+vide	web	{"description":""}
+plein	web	{"description":"simple"}
+plein	http	{"description":"simple"}
+plein	noms	{"description":"simple"}
+plein	defaut	{"Description":"simple"}
+nuls	web	{"description":"simple"}
+mixte1	web	{"description":"\u0001\u007F\u00A0"}
+mixte2	web	{"description":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022"}
+mixte3	web	{"description":""}

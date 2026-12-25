@@ -1,0 +1,9 @@
+vide	web	{"success":false,"outcome":0,"message":"","detail":null,"elapsedMs":0}
+plein	web	{"success":true,"outcome":0,"message":"\u0001\u007F\u00A0","detail":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E","elapsedMs":-3204}
+plein	http	{"success":true,"outcome":0,"message":"\u0001\u007F\u00A0","detail":"Titre d'été « où » & <b>","elapsedMs":-3204}
+plein	noms	{"success":true,"outcome":"Ok","message":"\u0001\u007F\u00A0","detail":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E","elapsedMs":-3204}
+plein	defaut	{"Success":true,"Outcome":0,"Message":"\u0001\u007F\u00A0","Detail":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E","ElapsedMs":-3204}
+nuls	web	{"success":true,"outcome":5,"message":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E","detail":null,"elapsedMs":-3204}
+mixte1	web	{"success":false,"outcome":7,"message":"emoji \uD83D\uDE00 et \u0060 fin","detail":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E","elapsedMs":1350827}
+mixte2	web	{"success":true,"outcome":9,"message":"","detail":null,"elapsedMs":1720845}
+mixte3	web	{"success":false,"outcome":1,"message":"\u0001\u007F\u00A0","detail":"\u2116 7 \u2014 \u0153uvre","elapsedMs":3772570}

@@ -1,0 +1,29 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Width="420" Height="260">
+  <StackPanel Margin="12" Spacing="8">
+    <StackPanel Orientation="Horizontal" Spacing="8">
+      <Button x:Name="First" Content="_Lecture"/>
+      <Button x:Name="Second" Classes="primary" Content="Suivant"/>
+      <Button x:Name="Off" Content="Grisé" IsEnabled="False"/>
+      <Button x:Name="Ghost" Classes="ghost" Content="Discret"/>
+      <Button x:Name="Danger" Classes="danger" Content="Couper"/>
+    </StackPanel>
+    <StackPanel Orientation="Horizontal" Spacing="12">
+      <CheckBox x:Name="Check" Content="Enchaîner"/>
+      <CheckBox x:Name="Three" Content="Au choix" IsThreeState="True"/>
+      <ToggleSwitch x:Name="Switch" OnContent="Oui" OffContent="Non"/>
+    </StackPanel>
+    <StackPanel Orientation="Horizontal" Spacing="12">
+      <RadioButton x:Name="A" Content="A" GroupName="mode" IsChecked="True"/>
+      <RadioButton x:Name="B" Content="B" GroupName="mode"/>
+      <RadioButton x:Name="C" Content="C" GroupName="mode"/>
+      <ToggleButton x:Name="Toggle" Content="Boucle"/>
+    </StackPanel>
+    <StackPanel Orientation="Horizontal" Spacing="12">
+      <TextBlock Text="{Binding #Check.IsChecked}"/>
+      <TextBlock Text="{Binding #Three.IsChecked}"/>
+      <TextBlock Text="{Binding #Switch.IsChecked}"/>
+      <TextBlock Text="{Binding #B.IsChecked}"/>
+      <TextBlock Text="{Binding #Toggle.IsChecked}"/>
+    </StackPanel>
+  </StackPanel>
+</Window>

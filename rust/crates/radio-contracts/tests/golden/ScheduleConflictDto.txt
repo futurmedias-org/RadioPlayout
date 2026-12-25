@@ -1,0 +1,9 @@
+vide	web	{"kind":0,"severity":0,"hourStartUtc":"0001-01-01T00:00:00","position":null,"message":"","advice":null,"detail":null}
+plein	web	{"kind":7,"severity":1,"hourStartUtc":"2026-06-25T17:58:26.101Z","position":15007,"message":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E","advice":"\u0001\u007F\u00A0","detail":"\u0001\u007F\u00A0"}
+plein	http	{"kind":7,"severity":1,"hourStartUtc":"2026-06-25T17:58:26.101Z","position":15007,"message":"Titre d'été « où » & <b>","advice":"\u0001\u007F\u00A0","detail":"\u0001\u007F\u00A0"}
+plein	noms	{"kind":"MarkerGap","severity":"Warning","hourStartUtc":"2026-06-25T17:58:26.101Z","position":15007,"message":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E","advice":"\u0001\u007F\u00A0","detail":"\u0001\u007F\u00A0"}
+plein	defaut	{"Kind":7,"Severity":1,"HourStartUtc":"2026-06-25T17:58:26.101Z","Position":15007,"Message":"Titre d\u0027\u00E9t\u00E9 \u00AB o\u00F9 \u00BB \u0026 \u003Cb\u003E","Advice":"\u0001\u007F\u00A0","Detail":"\u0001\u007F\u00A0"}
+nuls	web	{"kind":7,"severity":1,"hourStartUtc":"2026-06-25T17:58:26.101Z","position":null,"message":"\u0001\u007F\u00A0","advice":null,"detail":null}
+mixte1	web	{"kind":1,"severity":0,"hourStartUtc":"2026-04-07T05:58:24.4413701Z","position":-4024,"message":"","advice":"simple","detail":"emoji \uD83D\uDE00 et \u0060 fin"}
+mixte2	web	{"kind":9,"severity":1,"hourStartUtc":"2026-01-17T17:58:22","position":null,"message":"","advice":"C:\\sons\\a\u002Bb.wav","detail":"C:\\sons\\a\u002Bb.wav"}
+mixte3	web	{"kind":2,"severity":2,"hourStartUtc":"2026-05-12T10:18:36Z","position":-2709,"message":"C:\\sons\\a\u002Bb.wav","advice":"emoji \uD83D\uDE00 et \u0060 fin","detail":"\u0001\u007F\u00A0"}

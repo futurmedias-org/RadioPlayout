@@ -1,0 +1,19 @@
+0 Window - 0 0 400 240
+1 Panel - 0 0 400 240
+2 Border PART_TransparencyFallback 0 0 400 240
+2 Border - 0 0 400 240
+2 Panel - 0 0 400 240
+2 VisualLayerManager - 0 0 400 240
+3 ChromeOverlayLayer - 0 0 400 240
+4 TitleBar - cache
+3 ContentPresenter PART_ContentPresenter 0 0 400 240
+4 StackPanel - 10 10 380 220
+5 TextBlock - 0 0 380 30
+5 TextBlock - 0 30 380 16
+5 TextBlock - 0 46 380 14
+5 TextBlock - 0 60 380 85
+5 Border - 0 145 56 22
+6 TextBlock - 9 4 38 14
+5 Button - 0 175 120 32
+6 ContentPresenter PART_ContentPresenter 0 0 120 32
+7 AccessText - 13 8 94 16

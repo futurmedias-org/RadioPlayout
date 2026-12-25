@@ -1,0 +1,9 @@
+vide	web	{"ids":[],"categoryId":null,"folderId":null,"fromFolderId":null,"confirmed":false}
+plein	web	{"ids":[9007199254741076,233797],"categoryId":1644185,"folderId":2548364,"fromFolderId":2972907,"confirmed":true}
+plein	http	{"ids":[9007199254741076,233797],"categoryId":1644185,"folderId":2548364,"fromFolderId":2972907,"confirmed":true}
+plein	noms	{"ids":[9007199254741076,233797],"categoryId":1644185,"folderId":2548364,"fromFolderId":2972907,"confirmed":true}
+plein	defaut	{"Ids":[9007199254741076,233797],"CategoryId":1644185,"FolderId":2548364,"FromFolderId":2972907,"Confirmed":true}
+nuls	web	{"ids":[9007199254741076,233797],"categoryId":null,"folderId":null,"fromFolderId":null,"confirmed":true}
+mixte1	web	{"ids":[3645736,1364995],"categoryId":2019470,"folderId":577928,"fromFolderId":null,"confirmed":true}
+mixte2	web	{"ids":[261188,2496193],"categoryId":null,"folderId":null,"fromFolderId":1018626,"confirmed":false}
+mixte3	web	{"ids":[876640,404607],"categoryId":441213,"folderId":null,"fromFolderId":1163783,"confirmed":true}

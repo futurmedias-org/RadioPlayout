@@ -1,0 +1,13 @@
+$ migrate
+$ station add RADIO "Ma radio" --tz Europe/Paris
+$ vt list RADIO
+$ vt list RADIO --days 3
+$ vt purge RADIO
+~ annonce du matin.wav 0 2500
+$ vt register RADIO "{DIR}/annonce du matin.wav" --by Alice
+$ vt register RADIO "{DIR}/annonce du matin.wav" --title Bonjour --after-log 5
+$ vt register RADIO {DIR}/absent.wav
+$ vt clear RADIO 5
+$ vt clear RADIO cinq
+$ vt purge RADIO --days 0
+$ vt inconnue RADIO

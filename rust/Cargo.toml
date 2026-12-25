@@ -1,0 +1,54 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+exclude = ["vendor"]
+
+[workspace.package]
+version = "0.6.0"
+edition = "2024"
+license = "AGPL-3.0-or-later"
+repository = "https://github.com/futurmedias-org/RadioPlayout"
+publish = false
+
+[workspace.dependencies]
+radio-contracts = { path = "crates/radio-contracts" }
+radio-audio = { path = "crates/radio-audio" }
+radio-automation = { path = "crates/radio-automation" }
+radio-server-api = { path = "crates/radio-server-api" }
+radio-server-core = { path = "crates/radio-server-core" }
+radio-server-data = { path = "crates/radio-server-data" }
+radio-server-encoders = { path = "crates/radio-server-encoders" }
+radio-client-audio = { path = "crates/radio-client-audio" }
+radio-client-native-audio = { path = "crates/radio-client-native-audio" }
+radio-client-core = { path = "crates/radio-client-core" }
+radio-client-presentation = { path = "crates/radio-client-presentation" }
+radio-ui = { path = "crates/radio-ui" }
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+chrono-tz = "0.10"
+indexmap = { version = "2", features = ["serde"] }
+serde = "1"
+serde_json = { version = "1", features = ["float_roundtrip", "preserve_order", "raw_value"] }
+uuid = "1"
+windows = "0.62"
+
+# Voir vendor/README.md : ces deux crates imposaient des dependances touchees par une faille.
+[patch.crates-io]
+skia-bindings = { path = "vendor/skia-bindings" }
+velopack = { path = "vendor/velopack" }
+
+[workspace.lints.rust]
+unused_must_use = "deny"
+
+[workspace.lints.clippy]
+undocumented_unsafe_blocks = "warn"
+
+# Le mixage tourne en temps reel, y compris pendant les tests.
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.dev.package.radio-audio]
+opt-level = 2
+
+[profile.release]
+lto = "thin"
+codegen-units = 1

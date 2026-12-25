@@ -1,0 +1,11 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Width="420" Height="300">
+  <Grid ColumnDefinitions="*,*" Margin="12">
+    <ListBox x:Name="Single" Margin="0,0,8,0" Height="200" VerticalAlignment="Top">
+      <x:String>Alpha</x:String><x:String>Bravo</x:String><x:String>Charlie</x:String><ListBoxItem Content="Delta" IsEnabled="False" />
+      <x:String>Echo</x:String><x:String>Foxtrot</x:String><x:String>Golf</x:String><x:String>Hotel</x:String><x:String>India</x:String>
+    </ListBox>
+    <ListBox x:Name="Several" Grid.Column="1" SelectionMode="Multiple" Height="200" VerticalAlignment="Top">
+      <x:String>Un</x:String><x:String>Deux</x:String><x:String>Trois</x:String><x:String>Quatre</x:String><x:String>Cinq</x:String><x:String>Six</x:String>
+    </ListBox>
+  </Grid>
+</Window>

@@ -1,0 +1,9 @@
+vide	web	{"port":0,"fingerprintSha256":"","selfSigned":false}
+plein	web	{"port":293027,"fingerprintSha256":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022","selfSigned":true}
+plein	http	{"port":293027,"fingerprintSha256":"ligne 1\nligne 2\t\"cité\"","selfSigned":true}
+plein	noms	{"port":293027,"fingerprintSha256":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022","selfSigned":true}
+plein	defaut	{"Port":293027,"FingerprintSha256":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022","SelfSigned":true}
+nuls	web	{"port":293027,"fingerprintSha256":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022","selfSigned":true}
+mixte1	web	{"port":908479,"fingerprintSha256":"","selfSigned":true}
+mixte2	web	{"port":1523931,"fingerprintSha256":"\u0001\u007F\u00A0","selfSigned":true}
+mixte3	web	{"port":-4383,"fingerprintSha256":"ligne 1\nligne 2\t\u0022cit\u00E9\u0022","selfSigned":false}

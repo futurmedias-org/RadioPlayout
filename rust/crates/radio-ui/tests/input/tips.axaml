@@ -1,0 +1,8 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Width="420" Height="260">
+  <StackPanel Margin="12" Spacing="10" Orientation="Horizontal" VerticalAlignment="Top">
+    <Button x:Name="One" Content="Premier" ToolTip.Tip="Une aide" />
+    <Button x:Name="Off" Content="Eteint" ToolTip.Tip="Aide du bouton eteint" ToolTip.ShowOnDisabled="True" IsEnabled="False" />
+    <Button x:Name="Hidden" Content="Muet" ToolTip.Tip="Jamais vue" IsEnabled="False" />
+    <Button x:Name="Rich" Content="Riche"><ToolTip.Tip><StackPanel><TextBlock Text="Titre" FontWeight="Bold" /><TextBlock Text="Une aide assez longue pour passer a la ligne toute seule dans sa bulle" TextWrapping="Wrap" /></StackPanel></ToolTip.Tip></Button>
+  </StackPanel>
+</Window>
