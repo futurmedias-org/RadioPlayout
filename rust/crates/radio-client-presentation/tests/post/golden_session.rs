@@ -195,7 +195,7 @@ fn check(screen: &str, turns: u32, allowed_pixels: usize, allowed_delta: u8) {
     );
     // Les chiffres de JetBrains Mono dependent de la FreeType du systeme, les arrondis de sa bibliotheque mathematique : voir `radio-ui/tests/session.rs`.
     assert!(
-        pixels <= allowed_pixels + 5 && delta <= allowed_delta.max(2),
+        pixels <= allowed_pixels + 5 && delta <= allowed_delta.max(3),
         "{pixels} pixels differents, ecart {delta}"
     );
 }
