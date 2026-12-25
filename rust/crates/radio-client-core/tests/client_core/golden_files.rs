@@ -14,6 +14,15 @@ use serde::Deserialize;
 use super::round_trip;
 use super::scratch::Scratch;
 
+/// Les références viennent de Linux ; sous Windows, .NET termine ses lignes par CR LF, et la version Rust aussi.
+fn native_lines(text: &str) -> String {
+    if cfg!(windows) {
+        text.replace('\n', "\r\n")
+    } else {
+        text.to_owned()
+    }
+}
+
 #[derive(Deserialize)]
 #[serde(rename_all = "PascalCase")]
 struct SettingsFile {
@@ -61,7 +70,11 @@ fn every_settings_file_is_read_and_written_like_the_reference() {
             "POSTE".clone_into(&mut config.client_name); // le nom de la machine
         }
         config.save(None).unwrap();
-        check("fichier", &String::from_utf8(unhex(&case.saved)).unwrap(), &tmp.text("client.json"));
+        check(
+            "fichier",
+            &native_lines(&String::from_utf8(unhex(&case.saved)).unwrap()),
+            &tmp.text("client.json"),
+        );
         check("problèmes", &case.problems.join("\n"), &config.validate().join("\n"));
         check(
             "mise à jour",
@@ -154,15 +167,16 @@ fn the_offline_queue_is_written_like_the_reference() {
     for key in ["a", "b", "c"] {
         queue.enqueue(&as_run(key)).unwrap();
     }
-    assert_eq!(golden["file_ecrite"].as_ref(), Some(&tmp.text("asrun.jsonl")));
+    let written = |name: &str| golden[name].as_deref().map(native_lines);
+    assert_eq!(written("file_ecrite"), Some(tmp.text("asrun.jsonl")));
     queue.ack(&["b"]).unwrap();
-    assert_eq!(golden["file_accusee"].as_ref(), Some(&tmp.text("asrun.jsonl")));
+    assert_eq!(written("file_accusee"), Some(tmp.text("asrun.jsonl")));
     let damaged = tmp.text("asrun.jsonl") + "\n  \n{\"clientKey\":\"tron";
     fs::write(tmp.at("asrun.jsonl"), damaged).unwrap();
     let keys: Vec<String> = queue.pending().unwrap().into_iter().map(|p| p.client_key).collect();
     assert_eq!(golden["file_abimee"], Some(keys.join(",")));
     queue.ack(&["a", "c"]).unwrap();
-    assert_eq!(golden["file_vide"].as_ref(), Some(&tmp.text("asrun.jsonl")));
+    assert_eq!(written("file_vide"), Some(tmp.text("asrun.jsonl")));
 }
 
 pub fn as_run(key: &str) -> AsRunDto {
@@ -186,5 +200,5 @@ fn a_cartwall_file_is_kept_as_the_reference_writes_it() {
     let golden: BTreeMap<String, Option<String>> = serde_json::from_str(include_str!("../golden/files.json")).unwrap();
     let text = golden["cartwall"].as_ref().unwrap();
     let layout = CartwallLayout::from_json(text).unwrap();
-    assert_eq!(layout.to_json(), *text);
+    assert_eq!(layout.to_json(), native_lines(text));
 }

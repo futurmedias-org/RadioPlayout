@@ -23,11 +23,16 @@ use super::scratch::Scratch;
 type Section = BTreeMap<String, Option<String>>;
 
 fn check(name: &str, convert: impl Fn(&str) -> Option<String>) {
+    check_where(name, |_| true, convert);
+}
+
+fn check_where(name: &str, keep: impl Fn(&str) -> bool, convert: impl Fn(&str) -> Option<String>) {
     let golden: BTreeMap<String, Section> = serde_json::from_str(include_str!("../golden/pure.json")).unwrap();
     let section = &golden[name];
     assert!(!section.is_empty());
     let failures: Vec<String> = section
         .iter()
+        .filter(|(input, _)| keep(input))
         .filter_map(|(input, csharp)| {
             let rust = convert(input);
             (rust != *csharp).then(|| format!("{input:?}\n  C#   {csharp:?}\n  Rust {rust:?}"))
@@ -165,7 +170,9 @@ fn listening_volumes() {
         let (left, right) = stage.input_peak();
         blocks.push(format!("{hash:08X} {} {left} {right}", stage.current_gain()));
     }
-    check("volume", |line| {
+    // Les blocs partent d'un sinus, dont le dernier bit change avec la bibliothèque du système : ils ne se comparent que là où ils ont été écrits.
+    let keep = |line: &str| cfg!(target_os = "linux") || !line.starts_with("bloc ");
+    check_where("volume", keep, |line| {
         if let Some(block) = line.strip_prefix("bloc ") {
             return Some(blocks[block.parse::<usize>().unwrap()].clone());
         }

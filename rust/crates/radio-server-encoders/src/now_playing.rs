@@ -254,6 +254,10 @@ fn http() -> Option<&'static reqwest::Client> {
             reqwest::Client::builder()
                 .timeout(Duration::from_secs(5))
                 .http1_title_case_headers()
+                // Cargo reunit les options de reqwest de toutes les crates : sans ceci, l'en-tete Accept-Encoding du poste s'ajoute ici.
+                .no_gzip()
+                .no_brotli()
+                .no_deflate()
                 .build()
                 .ok()
         })

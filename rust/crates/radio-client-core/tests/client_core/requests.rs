@@ -457,6 +457,10 @@ async fn every_request_is_the_one_the_reference_client_sends() {
     let server = Recorder::start();
     let mut failures = Vec::new();
     for case in &cases {
+        // Windows interdit le guillemet dans un nom de fichier : ces cas n'y existent pas.
+        if cfg!(windows) && case.name.starts_with("voix_nom_") && case.args[1].contains('"') {
+            continue;
+        }
         let tmp = Scratch::new();
         let certificates = case
             .policy
@@ -475,7 +479,8 @@ async fn every_request_is_the_one_the_reference_client_sends() {
         let result = outcome(call(case, &api, &tmp).await);
         let result = result
             .replace(&format!("127.0.0.1:{}", server.port()), "HOTE")
-            .replace(&*tmp.dir().to_string_lossy(), "DOSSIER");
+            .replace(&*tmp.dir().to_string_lossy(), "DOSSIER")
+            .replace("DOSSIER\\", "DOSSIER/");
         if result != case.result {
             failures.push(format!("{} : résultat\n  C#   {}\n  Rust {result}", case.name, case.result));
         }
