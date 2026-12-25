@@ -1,8 +1,9 @@
 # Bibliothèques modifiées
 
-`skia-bindings` 0.37.0 (licence MIT, <https://github.com/rust-skia/rust-skia>), telle que publiée sur crates.io, sauf une ligne : sa dépendance de construction
+`skia-bindings` 0.37.0 (licence MIT, <https://github.com/rust-skia/rust-skia>), telle que publiée sur crates.io, sauf deux dépendances de construction. Sa dépendance de construction
 `thread_local = "~1.0.1"`, qu'elle n'utilise pas, est retirée. Elle imposait à tout le dépôt, serveur compris, une version de `thread_local` touchée par
-GHSA-9hpw-r23r-xgm5 et un `tracing-subscriber` ancien.
+GHSA-9hpw-r23r-xgm5 et un `tracing-subscriber` ancien. `ureq`, qui télécharge Skia pendant la construction, passe de la version 1 à la version 3 (quelques lignes de
+`build_support/utils.rs`) : l'ancienne amenait `webpki` 0.21, touché par GHSA-8qv2-5vq6-g2g7.
 
 Skia reste à la version m88 pour dessiner comme le poste C# : voir « Règles entre crates » dans `rust/README.md`.
 

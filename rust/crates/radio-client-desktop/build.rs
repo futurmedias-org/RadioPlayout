@@ -51,11 +51,46 @@ fn main() -> io::Result<()> {
     // La version publiee vient de l'usine (tools/client-version.sh), comme pour le poste C#.
     println!("cargo::rerun-if-env-changed=RADIO_CLIENT_VERSION");
     let version = env::var("RADIO_CLIENT_VERSION").ok().filter(|v| !v.trim().is_empty());
-    println!(
-        "cargo::rustc-env=RADIO_POST_VERSION={}",
-        version.unwrap_or_else(|| variable("CARGO_PKG_VERSION"))
-    );
+    let version = version.unwrap_or_else(|| variable("CARGO_PKG_VERSION"));
+    println!("cargo::rustc-env=RADIO_POST_VERSION={version}");
+    if variable("CARGO_CFG_TARGET_OS") == "windows" && cfg!(windows) {
+        windows_resources(&source, &version)?;
+    }
     Ok(())
+}
+
+/// Icone, manifeste (echelle propre a chaque ecran, Windows 10 et 11) et proprietes du programme : ceux du poste C#.
+fn windows_resources(source: &Path, version: &str) -> io::Result<()> {
+    let manifest = source.join("app.manifest");
+    println!("cargo::rerun-if-changed={}", manifest.display());
+    let numbers = version
+        .split(['-', '+'])
+        .next()
+        .unwrap_or_default()
+        .split('.')
+        .map(|n| n.parse::<u16>().unwrap_or_default());
+    let packed = numbers
+        .chain(std::iter::repeat(0))
+        .take(4)
+        .fold(0, |all, n| (all << 16) | u64::from(n));
+    winresource::WindowsResource::new()
+        .set_icon(&plain(&source.join("RadioPlayout.ico")))
+        .set_manifest_file(&plain(&manifest))
+        .set_version_info(winresource::VersionInfo::FILEVERSION, packed)
+        .set_version_info(winresource::VersionInfo::PRODUCTVERSION, packed)
+        .set("FileVersion", version)
+        .set("ProductVersion", version)
+        .set("ProductName", "Radio Playout")
+        .set("CompanyName", "Radio Playout")
+        .set("FileDescription", "Radio Playout")
+        .set("OriginalFilename", "Radio.Client.Desktop.exe")
+        .compile()
+}
+
+/// Le compilateur de ressources ne lit pas les chemins `\\\\?\\` que rend `canonicalize`.
+fn plain(path: &Path) -> String {
+    let path = path.display().to_string();
+    path.strip_prefix(r"\\?\").map(str::to_owned).unwrap_or(path)
 }
 
 fn variable(name: &str) -> String {

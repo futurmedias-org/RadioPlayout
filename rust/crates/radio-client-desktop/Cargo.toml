@@ -39,6 +39,9 @@ velopack = { version = "=1.2.158", features = ["public-utils"] }
 [target.'cfg(windows)'.dependencies]
 windows = { workspace = true, features = ["Wdk_System_SystemServices", "Win32_Foundation", "Win32_System_Com", "Win32_System_SystemInformation", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
 
+[build-dependencies]
+winresource = "0.1"
+
 [dev-dependencies]
 sha1 = "0.11"
 radio-audio = { workspace = true, features = ["testing"] }

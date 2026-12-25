@@ -62,7 +62,9 @@ version = "0.4.26"
 version = "0.5.1"
 
 [build-dependencies.ureq]
-version = "1.5.1"
+version = "3.6"
+default-features = false
+features = ["rustls"]
 
 [features]
 d3d = []

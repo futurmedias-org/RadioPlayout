@@ -4,9 +4,9 @@ name: Rust
 on:
   push:
     branches: [main]
-    paths: ["rust/**", "deploy/docker/**", ".github/workflows/rust.yml"]
+    paths: ["rust/**", "deploy/docker/**", "tools/*windows.sh", "tools/pack-installer.sh", ".github/workflows/rust.yml"]
   pull_request:
-    paths: ["rust/**", "deploy/docker/**", ".github/workflows/rust.yml"]
+    paths: ["rust/**", "deploy/docker/**", "tools/*windows.sh", "tools/pack-installer.sh", ".github/workflows/rust.yml"]
   workflow_dispatch:
 
 concurrency:
@@ -145,10 +145,23 @@ jobs:
             rust/target
           key: poste-${{ matrix.cible }}-${{ hashFiles('rust/Cargo.lock', 'rust/rust-toolchain.toml') }}
           restore-keys: poste-${{ matrix.cible }}-
-      - run: cargo build --locked --release -p radio-client-desktop --target ${{ matrix.cible }}
+      - if: runner.os == 'macOS'
+        run: cargo build --locked --release -p radio-client-desktop --target ${{ matrix.cible }}
+      # Le vrai installateur : par-dessus le poste C# publie, qui se met a jour vers celui-ci, puis tout seul.
+      - if: runner.os == 'Windows'
+        name: Installateur et mise à jour depuis le poste C#
+        working-directory: .
+        env:
+          RADIO_CLIENT_VERSION: 0.6.1 # plus recente que la version C# de depart ; rien n'est publie
+        run: |
+          sh tools/ffmpeg/fetch-windows.sh
+          sh tools/package-post-windows.sh "$PWD/artifacts/poste"
+          sh tools/pack-installer.sh windows "$PWD/artifacts/poste/Radio Playout" "$PWD/artifacts/flux"
+          sh tools/essai-installateur-windows.sh "$PWD/artifacts/flux" "$RADIO_CLIENT_VERSION" 0.6.0
       - name: Lancement en démonstration
         run: |
           poste=target/${{ matrix.cible }}/release/radio-post
+          [ "$RUNNER_OS" != Windows ] || poste="$(cygpath -u "$LOCALAPPDATA")/RadioPlayoutPoste/current/Radio.Client.Desktop.exe"
           "$poste" --demo --settings-dir "$RUNNER_TEMP/reglages" > "$RUNNER_TEMP/poste.log" 2>&1 &
           pid=$!
           sleep 25
@@ -169,4 +182,10 @@ jobs:
             ${{ runner.temp }}/ecran.png
             ${{ runner.temp }}/poste.log
             ${{ runner.temp }}/reglages/**/*.log
+          retention-days: 7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: runner.os == 'Windows'
+        with:
+          name: installateur-windows-essai
+          path: artifacts/flux/RadioPlayoutPoste-win-Setup.exe
           retention-days: 7
