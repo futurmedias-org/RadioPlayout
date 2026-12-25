@@ -52,6 +52,8 @@ impl Received {
     /// d'un multipart, qui suit celle de la date (vérifiée à la réception).
     pub fn normalized(&self) -> Self {
         let multipart = self.header("Content-Type").is_some_and(|t| t.starts_with("multipart/"));
+        // Sous Windows, un JSON indenté a des fins de ligne CR LF, pour .NET comme ici ; les références viennent de Linux.
+        let indented = cfg!(windows) && self.body.contains('\n') && !multipart;
         let mut headers: Vec<String> = self
             .headers
             .iter()
@@ -60,13 +62,22 @@ impl Received {
                 let name = name.to_ascii_lowercase();
                 match name.as_str() {
                     "accept" if value == "*/*" => None,
-                    "content-length" if multipart => Some("content-length: LONGUEUR".to_owned()),
+                    "content-length" if multipart || indented => Some("content-length: LONGUEUR".to_owned()),
                     _ => Some(format!("{name}: {value}")),
                 }
             })
             .collect();
         headers.sort();
-        Received { headers, ..self.clone() }
+        let body = if indented {
+            self.body.replace("\r\n", "\n")
+        } else {
+            self.body.clone()
+        };
+        Received {
+            headers,
+            body,
+            ..self.clone()
+        }
     }
 }
 
