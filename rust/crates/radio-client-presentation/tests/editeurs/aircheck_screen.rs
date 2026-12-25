@@ -35,7 +35,7 @@ fn open(post: &DemoPost) -> Rc<AircheckScreenViewModel> {
 
 /// Une heure complete d'hier.
 fn yesterday(piges: &AircheckScreenViewModel, hour: usize) -> Rc<AircheckHourViewModel> {
-    piges.airchecks.days.get(1).unwrap().hours[hour].clone()
+    piges.airchecks.days.get(1).unwrap().hours.get(hour).unwrap()
 }
 
 fn listen(piges: &Rc<AircheckScreenViewModel>, hour: &Rc<AircheckHourViewModel>) {
@@ -53,7 +53,17 @@ fn days_and_hours_are_listed_with_their_states_written_at_both_sizes() {
     let hours = airchecks.hours().unwrap();
     assert_eq!(hours.len(), 24);
     assert!(hours.iter().any(|hour| hour.state_text() == "EN COURS"));
-    assert!(airchecks.days.get(0).unwrap().hours[0].file_name().starts_with("DEMO_"));
+    assert!(
+        airchecks
+            .days
+            .get(0)
+            .unwrap()
+            .hours
+            .get(0)
+            .unwrap()
+            .file_name()
+            .starts_with("DEMO_")
+    );
     assert!(piges.station_line().starts_with("Radio Démo"));
     assert!(airchecks.retention_line().starts_with("Rétention : 30 jours"));
     assert!(!piges.can_open_server_admin());
@@ -133,8 +143,8 @@ fn hour_and_day_keys_step_through_the_recordings() {
     press(&post, "Alt+Left");
     assert_eq!(piges.airchecks.selected_day.get(), piges.airchecks.days.get(1));
     // L'heure en cours ne s'ecoute pas encore : la raison s'ecrit.
-    let recording = today.hours.iter().find(|hour| hour.is_recording.get()).unwrap();
-    listen(&piges, recording);
+    let recording = today.hours.to_vec().into_iter().find(|hour| hour.is_recording.get()).unwrap();
+    listen(&piges, &recording);
     assert!(piges.player_status.get().contains("encore à l'antenne"));
     // F1 : volet des touches, tire du catalogue.
     press(&post, "F1");
@@ -153,8 +163,8 @@ fn checked_hours_download_through_the_folder_picker_and_the_folder_opens() {
     let airchecks = &piges.airchecks;
     let day = airchecks.days.get(1).unwrap();
     airchecks.selected_day.set(day.clone());
-    day.hours[8].is_selected.set(true);
-    day.hours[9].is_selected.set(true);
+    day.hours.get(8).unwrap().is_selected.set(true);
+    day.hours.get(9).unwrap().is_selected.set(true);
     assert!(airchecks.selection_text().starts_with("2 heures cochées"));
     let folder = post.data_dir.join("telechargements");
     std::fs::create_dir_all(&folder).unwrap();
@@ -164,7 +174,7 @@ fn checked_hours_download_through_the_folder_picker_and_the_folder_opens() {
         airchecks.downloads.len() == 2 && !airchecks.has_active_downloads()
     });
     assert!(airchecks.downloads.to_vec().iter().all(|item| item.state_text() == "TERMINÉ"));
-    assert!(folder.join(day.hours[8].file_name()).is_file() && folder.join(day.hours[9].file_name()).is_file());
+    assert!(folder.join(day.hours.get(8).unwrap().file_name()).is_file() && folder.join(day.hours.get(9).unwrap().file_name()).is_file());
     assert_eq!(airchecks.downloads_summary(), "2 terminés");
     press(&post, "Ctrl+O");
     assert_eq!(*post.folders.0.borrow(), [folder.to_string_lossy()]);

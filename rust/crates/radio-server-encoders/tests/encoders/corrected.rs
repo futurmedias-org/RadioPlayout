@@ -4,11 +4,12 @@ use std::net::TcpListener;
 use std::sync::Arc;
 use std::time::Instant;
 
-use radio_contracts::{DateTime, EncoderProfileDto, EncoderState, ItemKind, StreamCodec, StreamServerKind};
+use chrono::{NaiveDate, TimeDelta};
+use radio_contracts::{DateTime, EncoderProfileDto, EncoderState, ItemKind, StreamCodec, StreamServerKind, TimeZone, aircheck_conventions};
 use radio_server_encoders::diagnostics::MiniShoutcastServer;
 use radio_server_encoders::{
-    AudioLogger, AudioLoggerOptions, EncoderManager, FfmpegStreamEncoder, NowPlayingOptions, StreamEncoder, StreamEncoderOptions,
-    TonePcmSource, stream_connection_tester,
+    AircheckCatalog, AudioLogger, AudioLoggerOptions, EncoderManager, FfmpegStreamEncoder, NowPlayingOptions, StreamEncoder,
+    StreamEncoderOptions, TonePcmSource, now_playing_formatter, stream_connection_tester,
 };
 
 use crate::common::log::Journal;
@@ -174,4 +175,55 @@ fn ffmpeg_does_not_outlive_an_external_processor_that_cannot_start() {
     assert!(failing.start().is_err());
     drop(failing);
     assert!(crate::common::wait_blocking(secs(5), || !running()));
+}
+
+/// Passage a l'heure d'hiver : le C# mettait 01h et le premier 02h dans `01.mp3`.
+#[tokio::test]
+async fn every_real_hour_has_its_own_aircheck_file_when_clocks_go_back() {
+    let temp = TempDir::new("piges-hiver");
+    let mut options = AudioLoggerOptions::new(temp.path(), "RADIO");
+    options.time_zone = TimeZone::Europe__Paris;
+    let logger = AudioLogger::new(options, "ffmpeg", Arc::new(TonePcmSource::new(format()))).unwrap();
+    let mut now = DateTime::utc(2026, 10, 24, 23, 0, 0); // 01:00, heure d'ete
+    let mut files = Vec::new();
+    for _ in 0..4 {
+        files.push(logger.current_path_for(now).file_name().unwrap().to_string_lossy().into_owned());
+        let next = logger.next_boundary(now + TimeDelta::seconds(1234));
+        assert_eq!(next, now + TimeDelta::seconds(3600));
+        now = next;
+    }
+    assert_eq!(files, ["01.mp3", "02.mp3", "02b.mp3", "03.mp3"]);
+
+    let date = NaiveDate::from_ymd_opt(2026, 10, 25).unwrap();
+    let folder = temp.path().join("RADIO/2026-10-25");
+    std::fs::create_dir_all(&folder).unwrap();
+    let other = temp.path().join("RADIO/2026-10-26");
+    std::fs::create_dir_all(&other).unwrap();
+    for file in &files {
+        std::fs::write(folder.join(file), b"son").unwrap();
+    }
+    std::fs::write(other.join("02b.mp3"), b"son").unwrap(); // 02h ne revient pas ce jour-la
+
+    let catalog = AircheckCatalog::new(temp.path(), "RADIO", TimeZone::Europe__Paris, StreamCodec::Mp3, None);
+    let days = catalog.list(date, date.succ_opt().unwrap()).unwrap();
+    assert_eq!(days.len(), 1);
+    let mut hours: Vec<_> = days[0].hours.iter().map(|h| (h.started_utc, h.hour, h.file_name.clone())).collect();
+    hours.sort_by_key(|(start, ..)| *start);
+    let at = |hour| Some(DateTime::utc(2026, 10, 25, hour, 0, 0));
+    assert_eq!(hours[1], (at(0), 2, "RADIO_2026-10-25_02h.mp3".to_owned()));
+    assert_eq!(hours[2], (at(1), 24, "RADIO_2026-10-25_02h-bis.mp3".to_owned()));
+    assert_eq!(hours[3], (at(2), 3, "RADIO_2026-10-25_03h.mp3".to_owned()));
+    assert_eq!(aircheck_conventions::repeated_hour_of(&hours[2].2), Some(2));
+    assert_eq!(aircheck_conventions::repeated_hour_of(&hours[1].2), None);
+    assert_eq!(catalog.hour_label(date, 24), "02h bis");
+    assert!(catalog.find(date, 24).is_some() && catalog.find(date.succ_opt().unwrap(), 24).is_none());
+}
+
+/// Le C# ecrivait « 1:05 » pour 1 h 01 min 05 s.
+#[test]
+fn a_title_longer_than_an_hour_shows_its_hours() {
+    let shown = |ms| now_playing_formatter::format("{duration}", "RADIO", ItemKind::Music, "A", "B", ms, DateTime::utc_now());
+    assert_eq!(shown(3_665_000), "1:01:05");
+    assert_eq!(shown(3_600_000), "1:00:00");
+    assert_eq!(shown(3_599_999), "59:59");
 }

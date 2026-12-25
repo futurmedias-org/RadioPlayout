@@ -7,6 +7,7 @@ use chrono::NaiveDate;
 use radio_contracts::text::{is_blank, len};
 use radio_contracts::{json, time};
 use radio_server_data::{DbError, RadioDb, ServerSettingsStore};
+use radio_server_encoders::hour_of_stem;
 use regex::Regex;
 use reqwest::Url;
 
@@ -99,23 +100,20 @@ impl AircheckS3Settings {
     }
 
     /// « prefixe/STATION/aaaa-MM-jj/HH.mp3 ».
-    pub fn key_for(&self, station_code: &str, date: NaiveDate, hour: i32, extension: &str) -> String {
-        format!(
-            "{}{}/{hour:02}{extension}",
-            self.station_prefix(station_code),
-            date.format("%Y-%m-%d")
-        )
+    /// `stem` : le nom du fichier local, sans extension (« 21 », « 02b » pour l'heure repetee au passage a l'heure d'hiver).
+    pub fn key_for(&self, station_code: &str, date: NaiveDate, stem: &str, extension: &str) -> String {
+        format!("{}{}/{stem}{extension}", self.station_prefix(station_code), date.format("%Y-%m-%d"))
     }
 
-    /// Lit une cle du bucket : seule la forme exacte « prefixe/STATION/aaaa-MM-jj/HH.ext » est reconnue. C'est ce qui borne la purge distante : rien
+    /// Lit une cle du bucket : seule la forme exacte « prefixe/STATION/aaaa-MM-jj/HH.ext » (ou « HHb.ext ») est reconnue. C'est ce qui borne la purge distante : rien
     /// d'autre n'est jamais efface, meme sous le prefixe.
     pub fn parse_key(&self, key: &str, station_code: &str, extension: &str) -> Option<(NaiveDate, i32)> {
         let rest = key.strip_prefix(&self.station_prefix(station_code))?.strip_suffix(extension)?;
         let (day, hour) = rest.split_once('/')?;
-        if day.len() != 10 || hour.len() != 2 || !hour.bytes().all(|b| b.is_ascii_digit()) {
+        if day.len() != 10 || hour.len() < 2 {
             return None;
         }
-        Some((time::parse_date(day)?, hour.parse().ok().filter(|h| *h <= 23)?))
+        Some((time::parse_date(day)?, hour_of_stem(hour)?))
     }
 
     /// Change quand il faut un autre client S3 ; contient le secret : ne sort jamais de cet objet que par comparaison.

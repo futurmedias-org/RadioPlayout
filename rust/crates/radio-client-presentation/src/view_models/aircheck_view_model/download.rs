@@ -79,7 +79,7 @@ impl AircheckDownloadItem {
             size_bytes,
             size_text: MediaImportQueue::size_label(size_bytes),
             target_path,
-            label: format!("{} {:02}h", source.date.format("%d/%m"), source.hour),
+            label: format!("{} {}", source.date.format("%d/%m"), source.label),
             source,
             state: Observable::default(),
             progress: Observable::default(),

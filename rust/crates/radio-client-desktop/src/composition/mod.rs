@@ -2,4 +2,5 @@
 
 pub mod app_host;
 pub mod audio_host;
+mod output_watch;
 pub mod station_launcher;

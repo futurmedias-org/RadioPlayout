@@ -15,7 +15,7 @@ use tokio::task::JoinHandle;
 use tokio_util::sync::CancellationToken;
 use tracing::Instrument;
 
-use crate::aircheck_catalog::{day_of, free_bytes_for, station_time_to_utc};
+use crate::aircheck_catalog::{day_of, free_bytes_for, hour_at, station_time_to_utc, stem_for};
 use crate::ffmpeg_stream_encoder::FfmpegStreamEncoder;
 use crate::pcm_pump::{PcmPump, PcmPumpOptions};
 use crate::pcm_source::PcmSource;
@@ -438,7 +438,12 @@ impl Core {
             _ => "mp3",
         };
         let hourly = self.options.rotation >= TimeSpan::from_secs(3600);
-        let name = local.format(if hourly { "%H" } else { "%H%M%S" });
+        let name = if hourly {
+            let (date, hour) = hour_at(utc, self.options.time_zone);
+            stem_for(date, hour, self.options.time_zone)
+        } else {
+            local.format("%H%M%S").to_string()
+        };
         self.options
             .root_directory
             .join(&self.options.station_code)
@@ -449,6 +454,10 @@ impl Core {
     fn next_boundary(&self, utc: DateTime) -> DateTime {
         let period = self.options.rotation.ticks();
         let local = DateTime::new(self.local(utc), DateTimeKind::Unspecified);
+        // Au temps qui passe, pas a l'heure affichee : au passage a l'heure d'hiver, l'heure repetee a deux fichiers (le C# en mettait deux heures dans un).
+        if period <= TimeSpan::from_secs(3600).ticks() {
+            return DateTime::from_ticks(utc.ticks() + period - local.ticks() % period, utc.kind());
+        }
         let next = DateTime::from_ticks((local.ticks() / period + 1) * period, DateTimeKind::Unspecified);
         station_time_to_utc(next.naive(), self.options.time_zone)
             .unwrap_or_else(|| DateTime::from_ticks(utc.ticks() + period - utc.ticks() % period, utc.kind()))

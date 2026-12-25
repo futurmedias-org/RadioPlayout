@@ -91,3 +91,16 @@ pub fn press(post: &DemoPost, gesture: &str) -> bool {
     post.tick(2);
     is_taken
 }
+
+/// Demande la fermeture du poste et choisit de continuer ; rend la question posee.
+pub fn closing_is_refused(post: &DemoPost) -> String {
+    let closing = post.shell.confirm_close();
+    let answer = Rc::new(std::cell::Cell::new(None));
+    let given = answer.clone();
+    radio_client_presentation::abstractions::start(async move { given.set(Some(closing.await)) });
+    wait_until("la question", || post.dialogs.current.get().is_some());
+    let question = post.answer(false);
+    wait_until("la reponse", || answer.get().is_some());
+    assert_eq!(answer.get(), Some(false));
+    question
+}

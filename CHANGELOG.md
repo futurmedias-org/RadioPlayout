@@ -12,6 +12,10 @@ portent le même numéro.
 - Les installateurs Windows et macOS (puces Apple) du poste Rust, essayés par la CI ; ils mettent à jour un poste C# déjà installé.
 - Une image Docker du serveur Rust (`rust/Dockerfile`), à construire soi-même, qui s'utilise à la place de l'image actuelle.
 
+### Modifié (version Rust seulement)
+
+- Les changements décidés listés dans [`rust/README.md`](rust/README.md#changements-décidés).
+
 ### Corrigé (version Rust seulement)
 
 - Les défauts de la version C# listés dans [`rust/README.md`](rust/README.md) ; la version C# ne les corrigera pas.

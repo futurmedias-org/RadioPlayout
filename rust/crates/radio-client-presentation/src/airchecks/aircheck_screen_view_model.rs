@@ -388,8 +388,8 @@ impl AircheckScreenViewModel {
     pub fn listen_title(&self) -> String {
         match self.listen_hour.get() {
             Some(hour) => {
-                let (day, next) = (AircheckDayViewModel::title_of(hour.date), (hour.hour + 1) % 24);
-                format!("{day} · {:02}h → {next:02}h", hour.hour)
+                let (day, next) = (AircheckDayViewModel::title_of(hour.date), (hour.clock_hour + 1) % 24);
+                format!("{day} · {} → {next:02}h", hour.label)
             }
             None => "Aucune pige à l'écoute".to_owned(),
         }
@@ -432,12 +432,9 @@ impl AircheckScreenViewModel {
         }
         if !hour.can_download() {
             let reason = if hour.is_recording.get() {
-                format!(
-                    "{:02}h est encore à l'antenne : elle s'écoute à la prochaine heure ronde.",
-                    hour.hour
-                )
+                format!("{} est encore à l'antenne : elle s'écoute à la prochaine heure ronde.", hour.label)
             } else {
-                format!("{:02}h : {}, rien à écouter.", hour.hour, hour.state_text())
+                format!("{} : {}, rien à écouter.", hour.label, hour.state_text())
             };
             self.set_status(reason, false);
             return;
@@ -499,7 +496,7 @@ impl AircheckScreenViewModel {
         } else if self.listen_file.with(Option::is_some) {
             self.play();
         } else {
-            let last = || self.airchecks.selected_day.get()?.downloadable().last().cloned();
+            let last = || self.airchecks.selected_day.get()?.downloadable().last();
             if let Some(hour) = self.listen_hour.get().or_else(last) {
                 self.start_listening(hour);
             }
@@ -746,7 +743,7 @@ impl AircheckScreenViewModel {
 fn air_time(hour: &AircheckHourViewModel, ms: i32) -> String {
     let start = hour
         .date
-        .and_hms_opt(hour.hour as u32, 0, 0)
+        .and_hms_opt(hour.clock_hour as u32, 0, 0)
         .unwrap_or_else(|| NaiveDateTime::from(hour.date));
     time_text::time_of_day(plus(start, TimeSpan::from_millis(ms.into())))
 }

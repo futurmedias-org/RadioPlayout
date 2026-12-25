@@ -18,10 +18,10 @@ use radio_ui::{
 
 use super::{EditorScreenViewModel, editor_screen::Origin};
 use crate::{
-    abstractions::{FilePickerService, Keep, LocalEvent, background, start},
+    abstractions::{Answer, FilePickerService, Keep, LocalEvent, background, start},
     local_time::machine_zone,
     programming::{LogVoiceTrackFactory, OverlayDeposit, ProgrammingScreenViewModel, VoiceSlotRecording, VoiceTrackChain},
-    services::UiClock,
+    services::{ConfirmRequest, UiClock, answered},
     session::{StationSession, VoiceSessions},
     shell::{
         Screen, ScreenSite, ScreenViewModel, ShellViewModel,
@@ -135,6 +135,15 @@ impl VoiceTrackScreenViewModel {
 
     pub fn is_over(&self) -> bool {
         self.over.with(Option::is_some)
+    }
+
+    /// Ce que la fermeture du poste ferait perdre : une prise en cours ou pas encore validee, une voix posee dont les reglages ont change.
+    fn close_question(&self) -> Option<ConfirmRequest> {
+        match (self.track.get(), self.over.get()) {
+            (Some(track), _) => track.cancel_question(),
+            (None, Some(over)) => over.close_question(),
+            (None, None) => None,
+        }
     }
 
     pub fn has_content(&self) -> bool {
@@ -573,6 +582,17 @@ impl Screen for VoiceTrackScreenViewModel {
         });
         if let Some(programming) = shell.screen::<ProgrammingScreenViewModel>("programmation") {
             programming.set_voice_recorder(Some(site));
+        }
+    }
+
+    fn needs_close_confirmation(&self) -> bool {
+        self.close_question().is_some()
+    }
+
+    fn confirm_close(&self) -> Answer<bool> {
+        match self.close_question() {
+            Some(question) => self.base.dialogs.confirm(question),
+            None => answered(true),
         }
     }
 

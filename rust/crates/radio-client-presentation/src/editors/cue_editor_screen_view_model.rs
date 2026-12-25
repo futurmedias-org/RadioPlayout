@@ -13,7 +13,7 @@ use radio_ui::{
 
 use super::{EditorScreenViewModel, PlaylistLineCues, editor_screen::Origin};
 use crate::{
-    abstractions::{Keep, start},
+    abstractions::{Answer, Keep, start},
     library::MediaLibraryScreenViewModel,
     services::{ConfirmRequest, CueEditorSettings, UiClock, demo_cue_store::NoAudition, station_sync},
     session::StationSession,
@@ -376,6 +376,21 @@ impl Screen for CueEditorScreenViewModel {
             editor.stop_audition();
         }
         self.set_also_save_to_library(false);
+    }
+
+    fn needs_close_confirmation(&self) -> bool {
+        self.editor
+            .with(|editor| editor.as_ref().is_some_and(|editor| editor.is_dirty.get()))
+    }
+
+    fn confirm_close(&self) -> Answer<bool> {
+        let this = self.this.clone();
+        Box::pin(async move {
+            match this.upgrade().and_then(|screen| Some((screen.editor.get()?, screen))) {
+                Some((editor, screen)) => screen.confirm_discard(&editor).await,
+                None => true,
+            }
+        })
     }
 
     fn handle_key(&self, chord: &KeyChord, in_text_input: bool) -> bool {

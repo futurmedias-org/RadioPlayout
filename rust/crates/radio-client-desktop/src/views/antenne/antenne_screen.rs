@@ -17,14 +17,27 @@ use radio_ui::{
 
 use super::dragged_media;
 use crate::views::{
-    MEDIA_ROWS, data, model,
+    MEDIA_ROWS, bound, data, model, on_values,
     shell::list_row_drag::{ListRowDrag, RowRules},
+    update_layout,
 };
 
 pub(super) fn install(ui: &Ui) {
     ui.set_code("AntenneScreenView", |tree, view| {
         let Some(list) = tree.find_name(view, "PlaylistList") else { return };
         ListRowDrag::attach(tree, list, Lines { view });
+        bound::<AntenneScreenViewModel>(tree, view, move |tree, view, screen, keep| {
+            let air = screen.air.clone();
+            on_values(
+                tree,
+                view,
+                keep,
+                move || air.line_to_show.get(),
+                move |tree, view| show_on_air(tree, view, list),
+            );
+            // Une reprise arrivee pendant que l'ecran etait ailleurs.
+            tree.post(move |tree| show_on_air(tree, view, list));
+        });
         tree.on(list, EventKind::DragOver, move |tree, _, event| {
             let Some(air) = air(tree, view) else { return };
             if !event.drag.as_ref().is_some_and(|drag| drag.contains(MEDIA_ROWS)) {
@@ -50,6 +63,23 @@ pub(super) fn install(ui: &Ui) {
         }
         event.handled = true;
     });
+}
+
+/// Amene le titre a l'antenne a l'ecran, avec les lignes qui le suivent. L'ecran absent, la demande attend son retour.
+fn show_on_air(tree: &mut Tree, view: ElementId, list: ElementId) {
+    const FOLLOWING: usize = 4;
+    let Some(air) = air(tree, view).filter(|_| tree.is_effectively_visible(list)) else {
+        return;
+    };
+    let Some(line) = air.line_to_show.get() else { return };
+    air.line_to_show.set(None);
+    let lines = air.playlist.to_vec();
+    if let Some(index) = lines.iter().position(|other| *other == line) {
+        // La liste prend d'abord sa place : elle ne defile pas avant.
+        update_layout(tree);
+        tree.scroll_to_item(list, (index + FOLLOWING).min(lines.len() - 1));
+        tree.scroll_to_item(list, index);
+    }
 }
 
 fn air(tree: &Tree, view: ElementId) -> Option<Rc<MainViewModel>> {

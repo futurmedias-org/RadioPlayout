@@ -3,7 +3,7 @@ use std::fs::{self, File};
 use std::sync::Arc;
 use std::time::{Duration, SystemTime};
 
-use chrono::NaiveDate;
+use chrono::{LocalResult, NaiveDate, TimeZone as _};
 use radio_audio::{AudioFormat, TimeSpan};
 use radio_contracts::{AircheckHourDto, ArgumentError, AudioLoggerStatusDto, DateTime, DateTimeKind, StreamCodec, TimeZone};
 use radio_server_encoders::{AircheckCatalog, AudioLogger, AudioLoggerOptions, RemoteSizes, TonePcmSource};
@@ -51,6 +51,37 @@ fn logger(options: AudioLoggerOptions) -> AudioLogger {
     AudioLogger::new(options, "ffmpeg", source()).unwrap()
 }
 
+/// La frontiere de la version C#, a l'heure affichee ; une heure double y est la seconde.
+fn csharp_boundary(utc: DateTime, zone: TimeZone, period: i64) -> DateTime {
+    let local = DateTime::new(utc.in_zone(zone).naive(), DateTimeKind::Unspecified).ticks();
+    let next = DateTime::from_ticks((local / period + 1) * period, DateTimeKind::Unspecified);
+    match zone.from_local_datetime(&next.naive()) {
+        LocalResult::Single(at) | LocalResult::Ambiguous(_, at) => DateTime::new(at.naive_utc(), DateTimeKind::Utc),
+        LocalResult::None => DateTime::from_ticks(utc.ticks() + period - utc.ticks() % period, DateTimeKind::Utc),
+    }
+}
+
+/// Une heure d'un catalogue. Celle qui revient en automne commence a son premier passage ; la version C# donnait le second.
+fn hour(
+    w: &mut Lines,
+    key: &str,
+    zone: TimeZone,
+    date: NaiveDate,
+    hour: i32,
+    start: Option<DateTime>,
+    text: impl Fn(Option<DateTime>) -> String,
+) {
+    let local = date.and_hms_opt(hour as u32, 0, 0).unwrap();
+    match zone.from_local_datetime(&local) {
+        LocalResult::Ambiguous(first, second) if (second - first).num_minutes() == 60 => {
+            let at = |t: chrono::NaiveDateTime| Some(DateTime::new(t, DateTimeKind::Utc));
+            assert_eq!(start, at(first.naive_utc()), "{key}");
+            w.corrected(key, text(start), text(at(second.naive_utc())));
+        }
+        _ => w.show(key, text(start)),
+    }
+}
+
 #[tokio::test]
 async fn aircheck_paths_and_hour_boundaries_are_those_of_the_csharp_version() {
     let mut w = Lines::open("airchecks-rotation.txt");
@@ -65,14 +96,20 @@ async fn aircheck_paths_and_hour_boundaries_are_those_of_the_csharp_version() {
                 let start = DateTime::utc(2026, month, d, hour, 0, 0).ticks();
                 for i in 0..24 {
                     let utc = DateTime::from_ticks(start + i * (17 * 600_000_000 + 1_234_567), DateTimeKind::Utc);
-                    w.show(
-                        &format!("{zone} {name} {}", iso(Some(utc))),
-                        format!(
-                            "{} {}",
-                            logger.current_path_for(utc).display(),
-                            iso(Some(logger.next_boundary(utc)))
-                        ),
-                    );
+                    let key = format!("{zone} {name} {}", iso(Some(utc)));
+                    let shown = |path: String, next| format!("{path} {}", iso(Some(next)));
+                    let next = logger.next_boundary(utc);
+                    let path = logger.current_path_for(utc).display().to_string();
+                    let old_next = csharp_boundary(utc, zone, TimeSpan::from_secs(seconds).ticks());
+                    let (now, old) = (shown(path.clone(), next), shown(path.replace("02b.mp3", "02.mp3"), old_next));
+                    if now == old {
+                        w.show(&key, now);
+                    } else {
+                        // Passage a l'heure d'hiver : deux heures d'antenne dans un fichier.
+                        assert!(month == 10 || zone == TimeZone::Australia__Lord_Howe, "{key}");
+                        assert!(next <= old_next && (next - utc).num_seconds() <= seconds, "{key}");
+                        w.corrected(&key, now, old);
+                    }
                 }
             }
         }
@@ -87,6 +124,13 @@ async fn aircheck_paths_and_hour_boundaries_are_those_of_the_csharp_version() {
         w.show(&format!("codec {codec}"), path.display());
     }
     w.finish();
+}
+
+fn paris(w: &mut Lines, key: &str, date: NaiveDate, h: &AircheckHourDto) {
+    // Une heure en cours donne le debut de l'enregistrement.
+    hour(w, key, TimeZone::Europe__Paris, date, h.hour, h.started_utc, |started_utc| {
+        shown(&AircheckHourDto { started_utc, ..h.clone() })
+    });
 }
 
 fn shown(h: &AircheckHourDto) -> String {
@@ -173,7 +217,7 @@ fn the_catalogue_of_a_tree_is_that_of_the_csharp_version() {
     ] {
         for d in catalog.list(day(2026, 3, 1), day(2026, 12, 31)).unwrap() {
             for h in &d.hours {
-                w.show(&format!("{name} liste {} {}", d.local_date, h.hour), shown(h));
+                paris(&mut w, &format!("{name} liste {} {}", d.local_date, h.hour), d.local_date, h);
             }
         }
         for h in catalog.local_hours().unwrap() {
@@ -198,7 +242,7 @@ fn the_catalogue_of_a_tree_is_that_of_the_csharp_version() {
         for d in [autumn, day(2026, 3, 29), day(2026, 10, 20)] {
             for hour in -1..=24 {
                 if let Some(h) = catalog.find(d, hour) {
-                    w.show(&format!("{name} heure {d} {hour}"), shown(&h));
+                    paris(&mut w, &format!("{name} heure {d} {hour}"), d, &h);
                 }
                 if (0..24).contains(&hour)
                     && let Some(size) = catalog.remote_only_size(d, hour)
@@ -226,7 +270,7 @@ fn the_catalogue_of_a_tree_is_that_of_the_csharp_version() {
             let days = catalog.list(d, d).unwrap();
             assert_eq!(days.len(), 1);
             for h in &days[0].hours {
-                w.show(&format!("début {zone} {d} {}", h.hour), iso(h.started_utc));
+                hour(&mut w, &format!("début {zone} {d} {}", h.hour), zone, d, h.hour, h.started_utc, iso);
             }
         }
     }

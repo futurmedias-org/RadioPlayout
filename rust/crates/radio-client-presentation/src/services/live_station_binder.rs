@@ -117,6 +117,10 @@ pub struct LiveStationBinder {
     engine_reader: Worker,
     poll: Arc<Poll>,
     polling: Task<()>,
+    /// L'antenne vient d'etre reprise (premier etat, serveur retrouve, antenne passee du poste au serveur ou l'inverse) : le titre en cours est a montrer.
+    resumed: Cell<bool>,
+    /// Qui tenait l'antenne au dernier etat projete : ce poste, ou non.
+    was_holding: Cell<bool>,
     disposed: Cell<bool>,
     keep: Keep,
     _inbox: Inbox<Message>,
@@ -194,6 +198,8 @@ impl LiveStationBinder {
                 engine_reader: Worker::new("etat local"),
                 poll,
                 polling,
+                resumed: Cell::new(true),
+                was_holding: Cell::default(),
                 disposed: Cell::default(),
                 keep: Keep::default(),
                 _inbox: inbox,
@@ -488,6 +494,13 @@ impl LiveStationBinder {
             current.remaining.set(remaining);
         }
         vm.next.set(next.clone());
+        let holds_air = self.session.holds_air();
+        if self.was_holding.replace(holds_air) != holds_air {
+            self.resumed.set(true);
+        }
+        if current.is_some() && self.resumed.take() {
+            vm.line_to_show.set(current.clone());
+        }
         self.place_decks(current, next, position);
 
         if vm.selected_item.get().is_some_and(|selected| !desired.contains(&selected)) {
@@ -495,7 +508,7 @@ impl LiveStationBinder {
         }
         self.refresh_control();
         // Le bouche-trou avant un top n'existe que sur le serveur : en studio local, un trou reste un silence.
-        vm.server_gap_fill.set(!self.session.holds_air());
+        vm.server_gap_fill.set(!holds_air);
         vm.recompute_backtiming();
     }
 
@@ -601,6 +614,9 @@ impl LiveStationBinder {
             self.session.link() == LinkState::Connected || self.link.is_web_socket_connected()
         };
         self.vm.server_connected.set(is_up);
+        if !is_up {
+            self.resumed.set(true);
+        }
         // Session expiree : le serveur n'est pas perdu, la base garde son dernier etat connu. Serveur qui repond sans antenne : il a lu sa base pour le dire.
         if !is_up && !self.api.is_session_expired() {
             self.vm.database_connected.set(false);

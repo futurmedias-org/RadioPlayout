@@ -390,11 +390,11 @@ fn airchecks(post: &DemoPost) {
     wait_until("les piges", || piges.airchecks.has_loaded.get());
     let day = piges.airchecks.days.get(1).unwrap();
     piges.airchecks.selected_day.set(day.clone());
-    day.hours[8].is_selected.set(true);
+    day.hours.get(8).unwrap().is_selected.set(true);
     post.files.file_to_save.replace(Some(post.data_dir.join("pige.mp3")));
     piges.airchecks.download_selected_command.execute(&Value::Null);
     wait_until("un telechargement", || piges.airchecks.has_downloads());
-    let (listening, hour) = (piges.clone(), day.hours[10].clone());
+    let (listening, hour) = (piges.clone(), day.hours.get(10).unwrap());
     wait(async move { listening.listen(&hour).await });
     piges.mark_in_command.execute(&Value::Null);
 }

@@ -5,7 +5,7 @@ use std::ffi::c_void;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::ptr::null_mut;
 use std::sync::Mutex;
-use std::sync::atomic::{AtomicPtr, AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicPtr, AtomicUsize, Ordering};
 
 use super::asio_driver::Callbacks;
 use super::asio_out::Playback;
@@ -18,12 +18,15 @@ struct Slot {
     playback: AtomicPtr<Playback>,
     /// Callbacks en cours sur cette place.
     running: AtomicUsize,
+    /// Le pilote demande a etre rouvert.
+    reset: AtomicBool,
 }
 
 static SLOTS: [Slot; MAX_OUTPUTS] = [const {
     Slot {
         playback: AtomicPtr::new(null_mut()),
         running: AtomicUsize::new(0),
+        reset: AtomicBool::new(false),
     }
 }; MAX_OUTPUTS];
 
@@ -50,7 +53,13 @@ impl SlotGuard {
     /// # Safety
     /// `playback` reste valable jusqu'au retour de [`close`](Self::close) ou au `drop` de la place.
     pub unsafe fn open(&self, playback: *const Playback) {
+        // Ce que le pilote a demande pendant son reglage est deja fait.
+        SLOTS[self.0].reset.store(false, Ordering::SeqCst);
         SLOTS[self.0].playback.store(playback.cast_mut(), Ordering::SeqCst);
+    }
+
+    pub fn take_reset(&self) -> bool {
+        SLOTS[self.0].reset.swap(false, Ordering::SeqCst)
     }
 
     /// Ferme la place et attend la fin d'un callback en cours : au retour, `playback` n'est plus utilise. Jamais depuis le callback.
@@ -92,13 +101,16 @@ const SELECTOR_SUPPORTED: i32 = 1;
 const ENGINE_VERSION: i32 = 2;
 const RESET_REQUEST: i32 = 3;
 
-/// Reponses de NAudio. La demande de reinitialisation (taille de tampon changee dans le panneau du pilote) est acquittee, mais le poste C# ne
-/// l'ecoute pas : il faut rouvrir la sortie.
-unsafe extern "C" fn message(selector: i32, value: i32, _message: *mut c_void, _opt: *mut f64) -> i32 {
+/// Reponses de NAudio, plus une : la demande de reinitialisation (taille de tampon changee dans le panneau du pilote) est annoncee comme comprise,
+/// et retenue. Elle ne se traite jamais ici : le pilote attend la reponse.
+unsafe extern "C" fn message<const N: usize>(selector: i32, value: i32, _message: *mut c_void, _opt: *mut f64) -> i32 {
     match (selector, value) {
-        (SELECTOR_SUPPORTED, ENGINE_VERSION) => 1,
+        (SELECTOR_SUPPORTED, ENGINE_VERSION | RESET_REQUEST) => 1,
         (ENGINE_VERSION, _) => 2,
-        (RESET_REQUEST, _) => 1,
+        (RESET_REQUEST, _) => {
+            SLOTS[N].reset.store(true, Ordering::SeqCst);
+            1
+        }
         _ => 0,
     }
 }
@@ -111,7 +123,7 @@ const fn callbacks<const N: usize>() -> Callbacks {
     Callbacks {
         buffer_switch: buffer_switch::<N>,
         sample_rate_did_change,
-        message,
+        message: message::<N>,
         buffer_switch_time_info,
     }
 }

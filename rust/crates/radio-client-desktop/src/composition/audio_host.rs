@@ -2,7 +2,7 @@
 //! les sorties PFL et cartwall, et y jouent un bip.
 
 use std::{
-    collections::HashMap,
+    collections::{BTreeMap, HashMap},
     f64::consts::PI,
     fs, io,
     path::{Path, PathBuf},
@@ -28,6 +28,7 @@ use radio_client_presentation::{
 };
 use radio_ui::model::delay;
 
+use super::output_watch::OutputWatch;
 use crate::{
     log::Log,
     platform::audio::{self, PlatformAudio},
@@ -44,11 +45,13 @@ pub struct AudioHost {
     /// Le moteur tourne sur une carte son.
     is_hardware: bool,
     opened: Mutex<Opened>,
+    watch: Mutex<OutputWatch>,
 }
 
 #[derive(Default)]
 struct Opened {
-    air: HashMap<String, Arc<MixBus>>,
+    /// Bus d'antenne et les reglages de leur sortie.
+    air: BTreeMap<String, (Arc<MixBus>, AudioBusConfig)>,
     outputs: HashMap<String, Arc<dyn AudioOutput>>,
     testers: HashMap<BusKind, Arc<Player>>,
 }
@@ -111,6 +114,7 @@ impl AudioHost {
             station,
             is_hardware,
             opened: Mutex::new(opened),
+            watch: Mutex::default(),
         }))
     }
 
@@ -161,12 +165,12 @@ impl AudioHost {
     /// Bus d'antenne du studio local (« AIR », « AIR B »), ouvert a la premiere demande et garde.
     pub fn air_bus(&self, name: &str, config: &AudioBusConfig) -> Result<Arc<MixBus>, AudioError> {
         let mut opened = self.opened();
-        if let Some(bus) = opened.air.get(name) {
+        if let Some((bus, _)) = opened.air.get(name) {
             return Ok(bus.clone());
         }
         let engine = &self.station.engine;
         let bus = engine.create_bus(name)?;
-        opened.air.insert(name.to_owned(), bus.clone());
+        opened.air.insert(name.to_owned(), (bus.clone(), config.clone()));
         match self.native().filter(|_| self.is_hardware) {
             Some(native) => {
                 let output = native.open_configured(engine, &bus, name, config, &self.log)?;
@@ -219,6 +223,71 @@ impl AudioHost {
                     None => opened.outputs.remove(name),
                 };
                 Err(error)
+            }
+        }
+    }
+
+    /// A appeler deux fois par seconde, sur le fil de l'interface : rouvre les sorties dont le pilote le demande, et rend ce qu'il faut dire a l'operateur
+    /// quand une carte son ne repond plus.
+    pub fn supervise(&self, now: Duration) -> Option<String> {
+        if !self.is_hardware {
+            return None;
+        }
+        self.reopen_on_request();
+        let (mut buses, devices) = {
+            let opened = self.opened();
+            let air = opened.air.iter().map(|(name, (bus, _))| (name.clone(), bus.clone()));
+            let devices: HashMap<_, _> = opened
+                .outputs
+                .iter()
+                .map(|(name, output)| (name.clone(), output.device_name().to_owned()))
+                .collect();
+            (air.collect::<Vec<_>>(), devices)
+        };
+        buses.push(("PFL".to_owned(), self.station.pfl_bus.clone()));
+        buses.push(("CARTWALL".to_owned(), self.station.cartwall_bus.clone()));
+        // Une sortie qui n'a jamais joue n'a pas ete perdue : l'echec de son ouverture est deja dit.
+        let blocks = buses.iter().map(|(name, bus)| (name.as_str(), bus.stats().callbacks()));
+        let blocks: Vec<_> = blocks.filter(|(_, blocks)| *blocks > 0).collect();
+        let lost = self.watch.lock().unwrap_or_else(PoisonError::into_inner).observe(now, &blocks);
+        let lost: Vec<_> = lost.iter().map(|&name| (name, devices.get(name).map(String::as_str))).collect();
+        lost_text(&lost)
+    }
+
+    /// Un pilote ASIO demande a etre rouvert quand un reglage de son panneau change (taille de tampon). Le poste C# ignorait la demande.
+    fn reopen_on_request(&self) {
+        let Some(native) = self.native() else { return };
+        let asking: Vec<String> = {
+            let opened = self.opened();
+            let asking = opened.outputs.iter().filter(|(_, output)| output.take_reset_request());
+            asking.map(|(name, _)| name.clone()).collect()
+        };
+        let engine = &self.station.engine;
+        for name in asking {
+            let mut opened = self.opened();
+            let (bus, config) = match name.as_str() {
+                "PFL" => (self.station.pfl_bus.clone(), self.config_of(BusKind::Pfl)),
+                "CARTWALL" => (self.station.cartwall_bus.clone(), self.config_of(BusKind::Cartwall)),
+                air => match opened.air.get(air) {
+                    Some((bus, config)) => (bus.clone(), config.clone()),
+                    None => continue,
+                },
+            };
+            if let Some(old) = opened.outputs.remove(&name) {
+                engine.close_output(&old);
+            }
+            match native.open_configured(engine, &bus, &name, &config, &self.log) {
+                Ok(output) => {
+                    self.log.write(&format!(
+                        "Bus {name} : réglage changé dans le pilote, sortie rouverte sur « {} » (blocs de {} frames)",
+                        output.device_name(),
+                        output.buffer_frames()
+                    ));
+                    opened.outputs.insert(name, output);
+                }
+                Err(error) => self.log.write(&format!(
+                    "Bus {name} : réglage changé dans le pilote, sortie non rouverte ({error})"
+                )),
             }
         }
     }
@@ -328,6 +397,24 @@ impl AudioHost {
     }
 }
 
+/// Ce que l'operateur lit quand des sorties (nom du bus, carte si elle est connue) se taisent.
+fn lost_text(lost: &[(&str, Option<&str>)]) -> Option<String> {
+    let mut lines = Vec::new();
+    for &(name, device) in lost {
+        let (what, remedy) = match name {
+            "PFL" => ("Pré-écoute", "rouvrez la sortie dans les Paramètres"),
+            "CARTWALL" => ("Cartwall", "rouvrez la sortie dans les Paramètres"),
+            "AIR B" => ("Antenne, lecteur B", "relancez le poste"),
+            _ => ("Antenne", "relancez le poste"),
+        };
+        let device = device.map(|device| format!(" « {device} »")).unwrap_or_default();
+        lines.push(format!(
+            "{what} : la carte son{device} ne répond plus ; rebranchez-la, puis {remedy}"
+        ));
+    }
+    (!lines.is_empty()).then(|| lines.join("\n"))
+}
+
 /// La sortie ouverte le temps d'un bip, a la place de celle du poste.
 struct Temporary {
     had_output: bool,
@@ -380,4 +467,19 @@ fn beep_file(path: &Path) -> io::Result<()> {
         wav.extend(value.to_le_bytes());
     }
     fs::write(path, wav)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_lost_card_is_named_with_what_to_do() {
+        assert_eq!(lost_text(&[]), None);
+        assert_eq!(
+            lost_text(&[("AIR", Some("Focusrite")), ("PFL", None)]).unwrap(),
+            "Antenne : la carte son « Focusrite » ne répond plus ; rebranchez-la, puis relancez le poste\n\
+             Pré-écoute : la carte son ne répond plus ; rebranchez-la, puis rouvrez la sortie dans les Paramètres"
+        );
+    }
 }

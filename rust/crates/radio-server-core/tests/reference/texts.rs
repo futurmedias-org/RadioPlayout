@@ -95,7 +95,12 @@ fn answer(what: &str, args: &[Value]) -> String {
             Some((date, hour)) => format!("{date} {hour}"),
             None => "non".to_owned(),
         },
-        "cle-s3-ecrite" => s3().key_for(text(0), NaiveDate::from_ymd_opt(2026, 7, 1).unwrap(), int(&args[1]), ".mp3"),
+        "cle-s3-ecrite" => s3().key_for(
+            text(0),
+            NaiveDate::from_ymd_opt(2026, 7, 1).unwrap(),
+            &format!("{:02}", int(&args[1])),
+            ".mp3",
+        ),
         "s3-texte" => {
             let off = AircheckS3Settings {
                 enabled: false,

@@ -356,4 +356,8 @@ impl AudioOutput for AsioOutput {
     fn dispose(&self) {
         self.player.dispose();
     }
+
+    fn take_reset_request(&self) -> bool {
+        self.player.take_reset_request()
+    }
 }

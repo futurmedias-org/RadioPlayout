@@ -24,7 +24,7 @@ use crate::{
     antenne::RecordingAir,
     cue_editor_view_model::row,
     harness::{DemoPost, seconds, wait, wait_until},
-    support::{finish, post, press, run, run_with},
+    support::{closing_is_refused, finish, post, press, run, run_with},
 };
 
 type Line = Rc<PlaylistItemViewModel>;
@@ -120,6 +120,12 @@ fn ctrl_e_on_the_playlist_opens_the_cue_editor_and_cursor_then_key_sets_markers(
     press(&post, "Add");
     assert!(editor.view_length_ms.get() < editor.duration_ms.get());
 
+    // Fermer le poste demande aussi, et ramene a l'editeur.
+    post.shell.navigate("antenne");
+    assert!(post.shell.needs_close_confirmation());
+    assert!(closing_is_refused(&post).starts_with("Fermer sans enregistrer les marqueurs de « "));
+    assert!(is_on(&post, "cue") && editor.is_dirty.get());
+
     // Échap : confirmation ; « Continuer l'édition » garde l'editeur.
     press(&post, "Escape");
     wait_until("la confirmation", || post.dialogs.current.get().is_some());
@@ -135,6 +141,7 @@ fn ctrl_e_on_the_playlist_opens_the_cue_editor_and_cursor_then_key_sets_markers(
     // Ctrl+S enregistre ; Entrée ferme et revient a l'antenne.
     press(&post, "Ctrl+S");
     wait_until("l'enregistrement", || !editor.is_dirty.get());
+    assert!(!post.shell.needs_close_confirmation());
     assert_eq!(screen.base().badge.get(), "");
     press(&post, "Return");
     wait_until("la fermeture", || is_on(&post, "antenne"));
@@ -436,6 +443,9 @@ fn mix_editor_opens_on_the_transition_and_handles_move_with_keys() {
     assert_eq!(screen.handles[0].value_text(), mix.segue_text());
     assert!(mix.is_dirty() && !mix.overlap_text().is_empty());
     assert_eq!(screen.base().badge.get(), "●");
+    post.shell.navigate("antenne");
+    assert_eq!(closing_is_refused(&post), "Fermer sans appliquer la transition ?");
+    assert!(is_on(&post, "mix"));
 
     press(&post, "Ctrl+Z");
     assert!(!mix.is_dirty(), "retour a la transition d'origine");

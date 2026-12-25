@@ -2,7 +2,7 @@
 //! Le bus est rendu "a la main" (pas de sortie ouverte) : le test est le thread audio.
 
 use std::sync::Arc;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use radio_audio::{
     AudioEngine, AudioEngineOptions, AudioEvent, AudioEventKind, FadeCurve, MixBus, Player, PlayerItem, PlayerState, RenderFault, TimeSpan,
@@ -206,6 +206,11 @@ fn corrupted_file_at_open_sets_error_and_emits_event_without_touching_the_bus() 
     a.load(item("bad")).unwrap();
     a.play().unwrap();
     assert!(rig.event(AudioEventKind::DecodeError, &a).is_some());
+    // L'evenement part juste avant l'etat.
+    let deadline = Instant::now() + Duration::from_secs(5);
+    while a.state() != PlayerState::Error && Instant::now() < deadline {
+        std::thread::yield_now();
+    }
     assert_eq!(a.state(), PlayerState::Error);
 
     for _ in 0..5 {

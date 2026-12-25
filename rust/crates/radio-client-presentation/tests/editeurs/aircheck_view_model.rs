@@ -297,7 +297,7 @@ fn load_builds_days_newest_first_with_24_cells_flags_status_and_retention_line()
     let is_absent = |hour: &Rc<AircheckHourViewModel>| !hour.is_upcoming.get() && hour.is_missing() && hour.state_text() == "absente";
     assert!(hours[..7].iter().all(is_absent));
     assert_eq!(days[0].summary.get(), "4 heures enregistrées · 41,6 Mo · 7 absentes · 13 à venir");
-    assert!(days[1].hours.iter().all(|h| !h.is_upcoming.get()));
+    assert!(days[1].hours.to_vec().iter().all(|h| !h.is_upcoming.get()));
 
     assert!(vm.is_recording.get());
     assert_eq!(vm.status_text.get(), "EN COURS : 24/09 10h, 11,8 Mo");
@@ -308,6 +308,49 @@ fn load_builds_days_newest_first_with_24_cells_flags_status_and_retention_line()
         "100 fichiers · 2,8 Go utilisés · 400,0 Go libres · /var/lib/radio-server/logger/RADIO1"
     );
     assert_eq!(vm.retention_input.get(), "30");
+}
+
+/// Passage a l'heure d'hiver : le second 02h a sa case des que le serveur l'annonce, sans perdre les coches.
+#[test]
+fn the_repeated_hour_of_autumn_gets_its_own_cell() {
+    let date = NaiveDate::from_ymd_opt(2026, 9, 24).unwrap(); // le poste ne calcule rien : le serveur fait foi
+    let store = FakeStore::new();
+    store.with(|served| {
+        served
+            .days
+            .push(day(date, vec![hour(date, 1, 28_800_000), hour(date, 2, 28_800_000)]))
+    });
+    let bench = Bench::with(true, store.clone(), Scratch::new());
+    bench.load();
+    assert_eq!(bench.vm.hours().unwrap().len(), 24);
+    bench.hour(2).is_selected.set(true);
+
+    let repeated = AircheckHourDto {
+        hour: conventions::REPEATED_HOUR,
+        file_name: conventions::repeated_file_name("RADIO1", date, 2, conventions::DEFAULT_EXTENSION),
+        ..recording(hour(date, 2, 12_400_000))
+    };
+    store.with(|served| served.days[0].hours.push(repeated.clone()));
+    bench.refresh();
+    bench.refresh();
+    let hours = bench.vm.hours().unwrap();
+    let labels: Vec<_> = hours[1..5].iter().map(|h| h.label.as_str()).collect();
+    assert_eq!((hours.len(), &labels[..]), (25, &["01h", "02h", "02h bis", "03h"][..]));
+    assert_eq!(bench.vm.status_text.get(), "EN COURS : 24/09 02h bis, 11,8 Mo");
+    assert!(hours[4].is_upcoming.get() && hours[2].is_selected.get());
+    assert!(hours[3].hint().starts_with("Pige du 24/09/2026 de 02h à 03h (heure répétée"));
+
+    store.with(|served| {
+        served.days[0].hours[2] = AircheckHourDto {
+            is_recording: false,
+            is_complete: true,
+            ..repeated
+        }
+    });
+    bench.refresh();
+    bench.hour(3).is_selected.set(true);
+    assert_eq!(bench.vm.selected_count.get(), 2);
+    assert_eq!(bench.hour(3).file_name(), "RADIO1_2026-09-24_02h-bis.mp3");
 }
 
 #[test]
@@ -342,8 +385,8 @@ fn refresh_merges_in_place_keeps_selection_and_selected_day_and_drops_vanished_d
     let (vm, store) = (&bench.vm, &bench.store);
     let yesterday = vm.days.get(1).unwrap();
     vm.selected_day.set(yesterday.clone());
-    yesterday.hours[5].is_selected.set(true);
-    vm.days.get(0).unwrap().hours[8].is_selected.set(true);
+    yesterday.hours.get(5).unwrap().is_selected.set(true);
+    vm.days.get(0).unwrap().hours.get(8).unwrap().is_selected.set(true);
     assert_eq!(vm.selected_count.get(), 2);
 
     // L'heure ronde passe : 10h se termine, 11h commence ; la journee d'il y a trois jours est purgee.
@@ -359,9 +402,9 @@ fn refresh_merges_in_place_keeps_selection_and_selected_day_and_drops_vanished_d
     let days = vm.days.to_vec();
     assert_eq!(days.iter().map(|d| d.date).collect::<Vec<_>>(), [today(), days_ago(1)]);
     assert!(Rc::ptr_eq(&vm.selected_day.get().unwrap(), &yesterday));
-    assert!(yesterday.hours[5].is_selected.get() && days[0].hours[8].is_selected.get());
-    assert!(!days[0].hours[10].is_recording.get() && days[0].hours[10].can_download());
-    assert!(days[0].hours[11].is_recording.get());
+    assert!(yesterday.hours.get(5).unwrap().is_selected.get() && days[0].hours.get(8).unwrap().is_selected.get());
+    assert!(!days[0].hours.get(10).unwrap().is_recording.get() && days[0].hours.get(10).unwrap().can_download());
+    assert!(days[0].hours.get(11).unwrap().is_recording.get());
     assert_eq!(vm.status_text.get(), "EN COURS : 24/09 11h, 879 Ko");
     assert_eq!(vm.selected_count.get(), 2);
 
@@ -420,7 +463,7 @@ fn selection_counts_only_downloadable_hours_across_days_and_labels_the_button() 
 
     run(&vm.clear_selection_command);
     assert_eq!(vm.selected_count.get(), 0);
-    assert!(vm.days.to_vec().iter().flat_map(|d| &d.hours).all(|h| !h.is_selected.get()));
+    assert!(vm.days.to_vec().iter().flat_map(|d| d.hours.to_vec()).all(|h| !h.is_selected.get()));
 }
 
 // ---- telechargements

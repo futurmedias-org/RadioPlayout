@@ -45,6 +45,11 @@ pub trait AudioOutput: Send + Sync {
     fn observed_callback_frames(&self) -> Option<usize> {
         None
     }
+
+    /// Vrai une fois quand le pilote demande a etre rouvert (ASIO : reglage change dans son panneau). Rouvrir du fil qui a ouvert la sortie.
+    fn take_reset_request(&self) -> bool {
+        false
+    }
 }
 
 /// Contrat de rendu. Une seule methode, appelee sur le thread audio.

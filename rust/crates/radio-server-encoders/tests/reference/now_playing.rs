@@ -42,7 +42,19 @@ fn titles_are_formatted_like_the_csharp_version() {
     for template in templates {
         for (artist, title, ms) in items {
             let text = now_playing_formatter::format(template, "RADIO", ItemKind::Music, artist, title, ms, started());
-            w.add(&format!("{i:03}"), text.as_str());
+            let key = format!("{i:03}");
+            if template.contains("{duration}") && ms >= 3_600_000 {
+                // Les heures manquaient.
+                let (long, short) = match ms {
+                    3_600_000 => (" 1:00:00 ", " 0:00 "),
+                    3_665_000 => (" 1:01:05 ", " 1:05 "),
+                    _ => (" 23:59:59 ", " 59:59 "),
+                };
+                assert!(text.contains(long), "{text}");
+                w.corrected(&key, &text, text.replace(long, short));
+            } else {
+                w.add(&key, text.as_str());
+            }
             i += 1;
         }
     }

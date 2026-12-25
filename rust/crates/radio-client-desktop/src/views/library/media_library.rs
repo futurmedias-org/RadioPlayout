@@ -165,6 +165,13 @@ impl Library {
             library.press.borrow_mut().folder = None;
         });
         self.follow_focus(tree);
+        // Un clic sur l'en-tete trie : la grille ne le croit pas possible, faute de trouver ces cles de tri sur les lignes.
+        for column in tree.grid_columns(grid) {
+            let sorts = tree.value(column, p::COLUMN_TAG).as_text().is_some_and(is_sort_key);
+            if sorts {
+                tree.set_value(column, p::COLUMN_CAN_SORT, Source::Value(Value::Bool(true)));
+            }
+        }
         let columns = self.columns.clone();
         tree.on_layout(grid, move |tree, grid| {
             if columns.screen.borrow().is_some() && tree.bounds(grid).width > 0.0 {
@@ -323,7 +330,7 @@ impl Library {
         event.handled = true;
         let key = event.data.as_element().map(|column| tree.value(column, p::COLUMN_TAG));
         let Some((screen, key)) = self.screen(tree).zip(key) else { return };
-        if key.as_text().is_some_and(|key| !key.is_empty() && key != "state") {
+        if key.as_text().is_some_and(is_sort_key) {
             screen.browser.sort_command.execute(&key);
         }
     }
@@ -731,4 +738,9 @@ fn focus_move_picker(tree: &mut Tree, view: ElementId) {
             focus_field(tree, picker, "FilterBox");
         }
     });
+}
+
+/// L'etat d'une ligne ne se trie pas.
+fn is_sort_key(key: &str) -> bool {
+    !key.is_empty() && key != "state"
 }

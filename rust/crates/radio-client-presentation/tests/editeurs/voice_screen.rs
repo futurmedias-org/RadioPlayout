@@ -19,7 +19,7 @@ use radio_ui::{instruments::VoiceTrackHandle, model::Command, value::Value};
 
 use crate::{
     harness::{DemoPost, PostOptions, seconds, settle, wait, wait_until},
-    support::{can, press, screens},
+    support::{can, closing_is_refused, press, screens},
 };
 
 type Voice = Rc<VoiceTrackItemRow>;
@@ -215,6 +215,9 @@ fn voice_track_between_follows_space_through_the_steps_and_commits_into_the_play
     rig.key("F12");
     rig.becomes(VoiceTrackState::Done);
     assert!(vt.plan().is_some());
+    rig.post.shell.navigate("antenne");
+    assert_eq!(closing_is_refused(&rig.post), "Abandonner la prise sans la valider ?");
+    assert_eq!(rig.shown(), "voicetrack");
     rig.post.tick(1);
     assert_eq!(rig.voice.screen().base.badge.get(), "●");
 
@@ -291,6 +294,11 @@ fn a_voice_over_is_placed_then_edited_then_removed_from_its_line() {
     let vo = rig.over();
     assert!(vo.is_editing.get() && vo.can_remove());
     assert_eq!((vo.offset_ms.get(), vo.duck_db.get()), (placed.offset_ms, -20.0));
+    assert!(!rig.post.shell.needs_close_confirmation(), "ouverte sans y toucher");
+    vo.duck_db.set(-12.0);
+    assert_eq!(closing_is_refused(&rig.post), "Fermer sans enregistrer les réglages de la voix ?");
+    vo.duck_db.set(-20.0);
+    assert!(!rig.post.shell.needs_close_confirmation(), "remise comme elle etait");
     assert!(vo.remove_voice_command.execute(&Value::Null));
     rig.post.answer(true);
     rig.wait_shown("antenne");

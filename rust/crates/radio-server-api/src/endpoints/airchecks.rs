@@ -101,13 +101,15 @@ async fn read(ctx: Ctx) -> Reply {
     let st = station(&ctx).await?;
     need(&ctx, if listening { perm::PIGES_ECOUTER } else { perm::PIGES_TELECHARGER }).await?;
     let (st, runtime, catalog) = catalog_of(&ctx, st)?;
-    if !(0..=23).contains(&hour) {
+    let is_repeated = hour == aircheck_conventions::REPEATED_HOUR && catalog.repeated_hour(date).is_some();
+    if !(0..=23).contains(&hour) && !is_repeated {
         return Ok(error(StatusCode::BAD_REQUEST, "heure invalide", Some("entre 0 et 23")));
     }
     let shown = date.format("%d/%m/%Y");
+    let label = catalog.hour_label(date, hour);
     let path = catalog.path_for(date, hour);
     if catalog.is_current(&path) {
-        let detail = format!("l'heure {hour:02}h du {shown} est encore à l'antenne : elle sera disponible à la prochaine heure ronde");
+        let detail = format!("l'heure {label} du {shown} est encore à l'antenne : elle sera disponible à la prochaine heure ronde");
         return Ok(error(StatusCode::CONFLICT, "pige en cours d'enregistrement", Some(&detail)));
     }
     let name = catalog.download_name(date, hour);
@@ -127,7 +129,7 @@ async fn read(ctx: Ctx) -> Reply {
         // Heure seulement sur le stockage S3 (ADR-0057) : le serveur relaie le flux, le poste ne parle jamais au bucket. Memes plages, meme nom, meme reponse.
         let archive = ctx.context.aircheck_archive.as_ref();
         let Some(archive) = archive.filter(|_| catalog.remote_only_size(date, hour).is_some()) else {
-            return Ok(not_found(date, hour));
+            return Ok(not_found(date, &label));
         };
         match archive.open_remote(runtime.station_code(), date, hour).await {
             Ok(Some(remote)) => {
@@ -135,9 +137,9 @@ async fn read(ctx: Ctx) -> Reply {
                 file.last_modified = remote.last_write_utc;
                 file.source = Source::Remote(remote);
             }
-            Ok(None) => return Ok(not_found(date, hour)),
+            Ok(None) => return Ok(not_found(date, &label)),
             Err(failure) => {
-                let detail = format!("l'heure {hour:02}h du {shown} est sur le stockage S3, qui ne répond pas : {failure}");
+                let detail = format!("l'heure {label} du {shown} est sur le stockage S3, qui ne répond pas : {failure}");
                 return Ok(error(
                     StatusCode::SERVICE_UNAVAILABLE,
                     "stockage des piges injoignable",
@@ -160,7 +162,7 @@ async fn read(ctx: Ctx) -> Reply {
     serve(&ctx, file, false).await
 }
 
-fn not_found(date: NaiveDate, hour: i32) -> Response {
-    let detail = format!("aucun enregistrement pour le {} à {hour:02}h", date.format("%d/%m/%Y"));
+fn not_found(date: NaiveDate, label: &str) -> Response {
+    let detail = format!("aucun enregistrement pour le {} à {label}", date.format("%d/%m/%Y"));
     error(StatusCode::NOT_FOUND, "pige introuvable", Some(&detail))
 }

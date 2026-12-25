@@ -100,6 +100,7 @@ impl MainViewModel {
             && self.database_connected.get()
             && self.encoders.to_vec().iter().all(|e| e.is_connected.get())
             && !self.is_logger_alert()
+            && self.audio_alert.with(Option::is_none)
             && !self.is_processing_alert()
             && (!self.has_console() || self.console_connected.get())
     }
@@ -162,6 +163,7 @@ impl MainViewModel {
         if let Some(logger) = self.logger_alert.get() {
             lines.push(format!("Logger d'antenne : {logger}"));
         }
+        lines.extend(self.audio_alert.get());
         if self.processing_state.get() != ProcessingState::Off {
             let state = match self.processing_state.get() {
                 ProcessingState::Processed => "traité",

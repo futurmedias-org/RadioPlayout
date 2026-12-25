@@ -9,7 +9,8 @@ Deux ajouts pour les Mac à puce Apple, pour lesquels Skia m88 n'a jamais été 
 Python 3 (il faut une commande `python` et Xcode ; quelques minutes, la première fois), et reprend l'interface publiée pour les Mac Intel, que `bindgen` 0.56 ne sait plus
 générer. L'interface va dans le dossier de construction, et non plus dans `src/`.
 
-Skia reste à la version m88 pour dessiner comme le poste C# : voir « Règles entre crates » dans `rust/README.md`.
+`build_support/skia.rs` corrige aussi, dans les sources de Skia téléchargées, `gn/find_xcode_sysroot.py` : sous Python 3, il rend un chemin inutilisable et la
+construction pour les puces Apple échoue. Skia reste à la version m88 pour dessiner comme le poste C# : voir « Règles entre crates » dans `rust/README.md`.
 
 `velopack` 1.2.158 (licence MIT, <https://github.com/velopack/velopack>), telle que publiée sur crates.io, sans ses tests, avec `zip` 9 au lieu de 8.6 (trois lignes de
 `src/bundle.rs` adaptées) : les versions

@@ -254,7 +254,7 @@ impl AircheckViewModel {
     // ---- jours et heures
 
     pub fn hours(&self) -> Option<Vec<Hour>> {
-        self.selected_day.with(|day| Some(day.as_ref()?.hours.clone()))
+        self.selected_day.with(|day| Some(day.as_ref()?.hours.to_vec()))
     }
 
     pub fn selected_day_title(&self) -> String {
@@ -370,7 +370,7 @@ impl AircheckViewModel {
         for (index, day) in self.days.to_vec().iter().enumerate().rev() {
             if !list.iter().any(|dto| dto.local_date == day.date) {
                 self.days.remove(index);
-                for hour in &day.hours {
+                for hour in day.hours.to_vec() {
                     hour.is_selected.set(false);
                 }
             }
@@ -391,6 +391,9 @@ impl AircheckViewModel {
                 }
                 None => (self.follow(AircheckDayViewModel::new(dto.local_date)), true),
             };
+            if let Some(hour) = day.add_repeated(dto) {
+                self.follow_hour(&hour);
+            }
             day.apply(dto, today, self.station_code(), upcoming_from(dto, today, now_hour));
             if is_new {
                 self.days.insert(index.min(self.days.len()), day);
@@ -403,11 +406,11 @@ impl AircheckViewModel {
         self.is_empty.set(self.days.is_empty());
         let recording = self
             .days
-            .with(|days| days.iter().flat_map(|day| &day.hours).find(|hour| hour.is_recording.get()).cloned());
+            .with(|days| days.iter().flat_map(|day| day.hours.to_vec()).find(|hour| hour.is_recording.get()));
         self.is_recording.set(recording.is_some());
         self.status_text.set(recording.map_or_else(
             || "ARRÊTÉ".to_owned(),
-            |hour| format!("EN COURS : {} {:02}h, {}", hour.date.format("%d/%m"), hour.hour, hour.size_text()),
+            |hour| format!("EN COURS : {} {}, {}", hour.date.format("%d/%m"), hour.label, hour.size_text()),
         ));
         self.applying.set(false);
         self.update_selection();
@@ -415,12 +418,16 @@ impl AircheckViewModel {
 
     /// La selection se recompte quand une case se coche ou cesse d'etre telechargeable.
     fn follow(&self, day: Day) -> Day {
-        for hour in &day.hours {
-            for part in [&hour.is_selected, &hour.exists, &hour.is_recording] {
-                part.changed(&self.this, |vm, _| vm.update_selection());
-            }
+        for hour in day.hours.to_vec() {
+            self.follow_hour(&hour);
         }
         day
+    }
+
+    fn follow_hour(&self, hour: &Hour) {
+        for part in [&hour.is_selected, &hour.exists, &hour.is_recording] {
+            part.changed(&self.this, |vm, _| vm.update_selection());
+        }
     }
 
     fn update_selection(&self) {
@@ -440,8 +447,8 @@ impl AircheckViewModel {
 
     pub(crate) fn oldest_first(&self, keep: impl Fn(&Hour) -> bool) -> Vec<Hour> {
         self.days.with(|days| {
-            let hours = days.iter().rev().flat_map(|day| &day.hours);
-            hours.filter(|hour| keep(hour)).cloned().collect()
+            let hours = days.iter().rev().flat_map(|day| day.hours.to_vec());
+            hours.filter(|hour| keep(hour)).collect()
         })
     }
 
@@ -487,7 +494,7 @@ impl AircheckViewModel {
 
     fn clear_selection(&self) {
         for day in self.days.to_vec() {
-            for hour in &day.hours {
+            for hour in day.hours.to_vec() {
                 hour.is_selected.set(false);
             }
         }
@@ -547,7 +554,7 @@ impl AircheckViewModel {
     /// Toutes les heures disponibles de la journee affichee, dans un dossier.
     async fn download_day(&self) {
         let Some(day) = self.selected_day.get() else { return };
-        let hours: Vec<_> = day.downloadable().cloned().collect();
+        let hours: Vec<_> = day.downloadable().collect();
         if !hours.is_empty() {
             self.enqueue_to_folder(&hours, &format!("Dossier des piges du {}", day.label)).await;
         }
@@ -890,7 +897,11 @@ fn upcoming_from(dto: &AircheckDayDto, today: NaiveDate, now_hour: i32) -> i32 {
         0
     } else {
         let recording = dto.hours.iter().find(|hour| hour.is_recording);
-        recording.map_or(now_hour, |hour| hour.hour) + 1
+        let recording = recording.map(|hour| match hour.hour {
+            conventions::REPEATED_HOUR => day::repeated_hour(dto).unwrap_or(now_hour),
+            hour => hour,
+        });
+        recording.unwrap_or(now_hour) + 1
     }
 }
 

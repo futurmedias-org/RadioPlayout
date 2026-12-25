@@ -6,7 +6,10 @@ use std::{
 
 use chrono::{Datelike, NaiveDate};
 use radio_contracts::{AircheckDayDto, AircheckHourDto, DateTime, aircheck_conventions as conventions};
-use radio_ui::{bindable, model::Observable};
+use radio_ui::{
+    bindable,
+    model::{Observable, ObservableList},
+};
 
 use super::plural;
 use crate::{
@@ -19,7 +22,10 @@ use crate::{
 pub struct AircheckHourViewModel {
     day: Weak<AircheckDayViewModel>,
     pub date: NaiveDate,
+    /// Numero de la pige sur le serveur : 0 a 23, ou [`conventions::REPEATED_HOUR`] pour l'heure repetee au passage a l'heure d'hiver.
     pub hour: i32,
+    /// Heure de l'horloge : 02h pour l'heure repetee.
+    pub clock_hour: i32,
     pub label: String,
     file_name: RefCell<String>,
     pub size_bytes: Observable<i64>,
@@ -61,12 +67,13 @@ impl fmt::Debug for AircheckHourViewModel {
 }
 
 impl AircheckHourViewModel {
-    fn new(day: &Weak<AircheckDayViewModel>, date: NaiveDate, hour: i32) -> Rc<Self> {
+    fn new(day: &Weak<AircheckDayViewModel>, date: NaiveDate, hour: i32, clock_hour: i32) -> Rc<Self> {
         Rc::new(Self {
             day: day.clone(),
             date,
             hour,
-            label: format!("{hour:02}h"),
+            clock_hour,
+            label: format!("{clock_hour:02}h{}", if hour == clock_hour { "" } else { " bis" }),
             file_name: RefCell::default(),
             size_bytes: Observable::default(),
             exists: Observable::default(),
@@ -87,6 +94,10 @@ impl AircheckHourViewModel {
     /// Nom du fichier telecharge (« DEMO_2026-09-23_21h.mp3 ») ; celui du serveur, sinon la convention.
     pub fn file_name(&self) -> String {
         self.file_name.borrow().clone()
+    }
+
+    pub fn is_repeated(&self) -> bool {
+        self.hour != self.clock_hour
     }
 
     /// Heure passee sans enregistrement.
@@ -128,8 +139,14 @@ impl AircheckHourViewModel {
     }
 
     pub fn hint(&self) -> String {
-        let next = (self.hour + 1) % 24;
-        let when = format!("Pige du {} de {:02}h à {next:02}h", self.date.format("%d/%m/%Y"), self.hour);
+        let next = (self.clock_hour + 1) % 24;
+        let day = self.date.format("%d/%m/%Y");
+        let repeated = if self.is_repeated() {
+            " (heure répétée, passage à l'heure d'hiver)"
+        } else {
+            ""
+        };
+        let when = format!("Pige du {day} de {:02}h à {next:02}h{repeated}", self.clock_hour);
         let size = self.size_text();
         if self.is_recording.get() {
             return format!("{when} · enregistrement en cours ({size}) : disponible à la prochaine heure ronde");
@@ -154,15 +171,15 @@ impl AircheckHourViewModel {
     }
 
     pub fn automation_name(&self) -> String {
-        let hour = self.hour;
+        let hour = format!("{:02} heures{}", self.clock_hour, if self.is_repeated() { " bis" } else { "" });
         if self.is_recording.get() {
-            format!("Pige de {hour:02} heures, enregistrement en cours")
+            format!("Pige de {hour}, enregistrement en cours")
         } else if self.exists.get() {
-            format!("Pige de {hour:02} heures, {}", self.size_text())
+            format!("Pige de {hour}, {}", self.size_text())
         } else if self.is_upcoming.get() {
-            format!("Pige de {hour:02} heures, à venir")
+            format!("Pige de {hour}, à venir")
         } else {
-            format!("Pige de {hour:02} heures, absente")
+            format!("Pige de {hour}, absente")
         }
     }
 
@@ -184,14 +201,15 @@ impl AircheckHourViewModel {
     }
 }
 
-/// Une journee de piges : 24 cases (00 a 23), nombre d'heures et poids.
+/// Une journee de piges : 24 cases (00 a 23), plus celle de l'heure repetee quand le serveur l'a, nombre d'heures et poids.
 pub struct AircheckDayViewModel {
+    this: Weak<Self>,
     pub date: NaiveDate,
     /// « mer. 24/09/2026 ».
     pub label: String,
     /// « Mercredi 24 septembre 2026 ».
     pub title: String,
-    pub hours: Vec<Rc<AircheckHourViewModel>>,
+    pub hours: ObservableList<Rc<AircheckHourViewModel>>,
     pub count_text: Observable<String>,
     /// « 11 heures enregistrées · 576,6 Mo · 13 à venir » ; les absentes sont comptees quand il y en a.
     pub summary: Observable<String>,
@@ -221,18 +239,33 @@ impl fmt::Debug for AircheckDayViewModel {
 
 impl AircheckDayViewModel {
     pub fn new(date: NaiveDate) -> Rc<Self> {
-        Rc::new_cyclic(|this| Self {
+        let day = Rc::new_cyclic(|this| Self {
+            this: this.clone(),
             date,
             label: format!("{}/{:04}", time_text::day(date), date.year()),
             title: Self::title_of(date),
-            hours: (0..24).map(|hour| AircheckHourViewModel::new(this, date, hour)).collect(),
+            hours: ObservableList::default(),
             count_text: Observable::default(),
             summary: Observable::default(),
             total_bytes: Observable::default(),
             file_count: Observable::default(),
             has_recording: Observable::default(),
             is_today: Observable::default(),
-        })
+        });
+        day.hours
+            .extend((0..24).map(|hour| AircheckHourViewModel::new(&day.this, date, hour, hour)));
+        day
+    }
+
+    /// Ajoute, juste apres la premiere, la case de l'heure repetee que le serveur vient d'annoncer. `None` : rien de nouveau.
+    pub(super) fn add_repeated(&self, dto: &AircheckDayDto) -> Option<Rc<AircheckHourViewModel>> {
+        let clock_hour = repeated_hour(dto)?;
+        if self.hours.with(|hours| hours.iter().any(|hour| hour.is_repeated())) {
+            return None;
+        }
+        let hour = AircheckHourViewModel::new(&self.this, self.date, conventions::REPEATED_HOUR, clock_hour);
+        self.hours.insert(clock_hour as usize + 1, hour.clone());
+        Some(hour)
     }
 
     pub(crate) fn title_of(date: NaiveDate) -> String {
@@ -242,15 +275,16 @@ impl AircheckDayViewModel {
         title
     }
 
-    pub fn downloadable(&self) -> impl Iterator<Item = &Rc<AircheckHourViewModel>> {
-        self.hours.iter().filter(|hour| hour.can_download())
+    pub fn downloadable(&self) -> impl Iterator<Item = Rc<AircheckHourViewModel>> {
+        self.hours.to_vec().into_iter().filter(|hour| hour.can_download())
     }
 
     /// `upcoming_from` : premiere heure « à venir » de la journee (24 : aucune, journee passee).
     pub(super) fn apply(&self, dto: &AircheckDayDto, today: NaiveDate, station_code: &str, upcoming_from: i32) {
-        for hour in &self.hours {
+        let hours = self.hours.to_vec();
+        for hour in &hours {
             let known = dto.hours.iter().find(|known| known.hour == hour.hour);
-            hour.apply(known, station_code, hour.hour >= upcoming_from);
+            hour.apply(known, station_code, hour.clock_hour >= upcoming_from);
         }
         let (count, bytes) = (dto.hours.len(), dto.total_bytes());
         self.file_count.set(count);
@@ -266,8 +300,8 @@ impl AircheckDayViewModel {
         };
         let (s, size) = (plural(count), MediaImportQueue::size_label(bytes));
         self.count_text.set(format!("{prefix}{count} heure{s} · {size}"));
-        let missing = self.hours.iter().filter(|hour| hour.is_missing()).count();
-        let upcoming = self.hours.iter().filter(|hour| hour.is_upcoming.get()).count();
+        let missing = hours.iter().filter(|hour| hour.is_missing()).count();
+        let upcoming = hours.iter().filter(|hour| hour.is_upcoming.get()).count();
         let mut summary = format!("{count} heure{s} enregistrée{s} · {size}");
         if missing > 0 {
             summary += &format!(" · {missing} absente{}", plural(missing));
@@ -277,4 +311,10 @@ impl AircheckDayViewModel {
         }
         self.summary.set(summary);
     }
+}
+
+/// L'heure de l'horloge qui a deux piges ce jour-la, d'apres le nom que le serveur donne a la seconde.
+pub(super) fn repeated_hour(dto: &AircheckDayDto) -> Option<i32> {
+    let repeated = dto.hours.iter().find(|hour| hour.hour == conventions::REPEATED_HOUR)?;
+    conventions::repeated_hour_of(&repeated.file_name)
 }

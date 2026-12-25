@@ -244,11 +244,11 @@ fn a_key_reads_back_what_it_was_built_from_with_or_without_prefix() {
             prefix: prefix.into(),
             ..Default::default()
         };
-        let key = settings.key_for("RADIO", day, 7, ".mp3");
+        let key = settings.key_for("RADIO", day, "07", ".mp3");
         assert!(key.ends_with("RADIO/2026-09-03/07.mp3"));
         assert_eq!(settings.parse_key(&key, "RADIO", ".mp3"), Some((day, 7)));
     }
-    assert_eq!(keys().key_for("RADIO", day, 7, ".mp3"), "piges/antenne/RADIO/2026-09-03/07.mp3");
+    assert_eq!(keys().key_for("RADIO", day, "07", ".mp3"), "piges/antenne/RADIO/2026-09-03/07.mp3");
 }
 
 // ------------------------------------------------------------------ reglages

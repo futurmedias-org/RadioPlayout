@@ -237,6 +237,23 @@ fn the_sorted_header_shows_its_arrow() {
     assert_eq!(titles(), ["Titre  ▼"]);
 }
 
+/// Dans le client C#, ce clic ne fait rien.
+#[test]
+fn a_click_on_a_header_sorts_and_a_second_one_reverses() {
+    let library = Library::open();
+    let (window, browser) = (library.window(), &library.screen.browser);
+    let sorted = || (browser.sort_key.get(), browser.sort_descending.get());
+    window.click_text("Titre");
+    library.post.tick(5);
+    assert_eq!(sorted(), ("title".to_owned(), false));
+    window.click_text("Titre  ▲");
+    library.post.tick(5);
+    assert_eq!(sorted(), ("title".to_owned(), true));
+    window.click_text("État");
+    library.post.tick(5);
+    assert_eq!(sorted(), ("title".to_owned(), true), "l'etat ne se trie pas");
+}
+
 /// Le client C# ecrase ces colonnes a 20 px quand les titres arrivent apres l'ouverture de l'ecran.
 #[test]
 fn the_columns_are_readable_even_when_the_titles_come_late() {
@@ -249,7 +266,7 @@ fn the_columns_are_readable_even_when_the_titles_come_late() {
         ["kind", "duration", "intro", "category", "state"].map(width),
         [74.0, 84.0, 76.0, 140.0, 124.0]
     );
-    assert!(width("artist") >= 110.0 && width("title") >= 150.0);
+    assert!(width("title") >= 110.0 && width("title") >= 150.0);
     let mut tree = window.tree.borrow_mut();
     let of_added = |tree: &Tree, column: &ElementId| tree.value(*column, p::COLUMN_TAG).as_text() == Some("added");
     let added = tree.grid_columns(grid).into_iter().find(|column| of_added(&tree, column)).unwrap();

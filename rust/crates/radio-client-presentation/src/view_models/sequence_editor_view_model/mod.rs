@@ -268,7 +268,13 @@ impl SequenceEditorViewModel {
                 }
             })
             .when(this, |editor| !editor.is_busy.get()),
-            duplicate_command: Command::new(this, Self::duplicate).when(this, |editor| {
+            duplicate_command: Command::future(this, |editor: Rc<Self>| async move {
+                // Supprimee ailleurs : la copie reprend les modifications, rien ne se perd.
+                if editor.selected.with(Option::is_none) || editor.confirm_discard().await {
+                    editor.duplicate();
+                }
+            })
+            .when(this, |editor| {
                 !editor.is_busy.get() && !editor.is_new.get() && (editor.selected.with(Option::is_some) || editor.edited_gone.get())
             }),
             delete_command: Command::future(this, |editor: Rc<Self>| async move { editor.delete().await }).when(this, Self::can_delete),

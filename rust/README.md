@@ -26,7 +26,7 @@ Réécriture du serveur et du poste en Rust. La version C# de `src/` sert de ré
 | `radio-server-core` | `Radio.Server.Core` | fait |
 | `radio-server-api` | `Radio.Server.Api` | fait |
 | `radio-server-host` | `Radio.Server.Host` | fait : programme `radio-server` |
-| `radio-client-native-audio`, `radio-client-audio` | `Radio.Client.NativeAudio`, `Radio.Client.Audio` | fait ; jamais essayé avec une vraie carte son |
+| `radio-client-native-audio`, `radio-client-audio` | `Radio.Client.NativeAudio`, `Radio.Client.Audio` | fait ; sortie Windows essayée sur un vrai Windows, par la sortie son du bureau à distance ; jamais essayé avec une carte son physique, ni ASIO, ni micro |
 | `radio-client-core` | `Radio.Client.Core` | fait, essayé avec le serveur C# et le serveur Rust |
 | `radio-client-presentation` | `Radio.Client.Presentation` | fait |
 | `radio-client-desktop` (programme `radio-post`) | `Radio.Client.Desktop` | fait ; écrans comparés au C# dans une vraie fenêtre, en démonstration et avec le serveur C#, sous Linux seulement ; sous Windows, installateur et mise à jour depuis le poste C# essayés par la CI ; jamais avec une vraie carte son |
@@ -196,14 +196,26 @@ Réécriture du serveur et du poste en Rust. La version C# de `src/` sert de ré
 | Éditeur de mix : « Appliquer et fermer » grisé alors que l'enchaînement est chargé | actif dès le chargement |
 | Voix : passer, arrêter ou abandonner pendant l'envoi perd la prise ; un import par-dessus une prise laisse l'ancien fichier | gardée ; effacé |
 
+## Changements décidés
+
+Ici, le poste ou le serveur C# faisait ce qui était prévu ; la version Rust fait autrement, à dessein.
+
+| C# | Ici |
+|---|---|
+| Passage à l'heure d'hiver : `01.mp3` contient deux heures d'antenne | Un fichier par heure réelle : `02.mp3`, puis `02b.mp3` pour la seconde 02 h, case « 02h bis » dans les piges. Un poste C# ne montre pas cette case. Dans l'API, c'est l'heure `24` |
+| `{duration}` perd les heures dans les titres diffusés : `1:05` pour 1 h 01 min 05 s | `1:01:05` |
+| Carte son débranchée ou bloquée : rien ne prévient l'opérateur | Au bout de 2 secondes sans son : bandeau, « SORTIE SON COUPÉE » dans la bande d'état, ligne au journal. Le retour du son l'efface |
+| Pilote ASIO qui demande un redémarrage (taille de tampon changée dans son panneau) : accepté, puis ignoré | La sortie est rouverte avec les nouveaux réglages, avec une très courte coupure |
+| Médiathèque : un clic sur un en-tête de colonne ne trie jamais | Il trie, un second clic inverse |
+| « Dupliquer » une campagne ou une séquence modifiée perd les modifications | Le poste demande avant |
+| Fermer le poste perd sans question des repères, un mix ou une voix non validés, ou une voix posée puis modifiée | Le poste demande avant, et ramène à l'écran concerné. Pareil au changement d'antenne |
+| Après une reprise, la playlist reste où elle était | Elle va au titre à l'antenne : à la connexion, au retour du serveur, et quand l'antenne passe du poste au serveur ou l'inverse |
+
 ## Comportements gardés, à trancher
 
 Les changer modifierait des fichiers, ou ce que voient les auditeurs ou l'opérateur.
 
-- **Passage à l'heure d'hiver** : `01.mp3` contient deux heures (01 h et la première 02 h), `02.mp3` seulement la seconde 02 h.
-- **Modèles de titre** : `{duration}` perd les heures (1 h 01 min 05 s donne `1:05`) ; un `{title}` écrit dans un nom d'artiste est remplacé aussi.
-- **ASIO** : quand le pilote demande un redémarrage (taille de tampon changée dans son panneau), la demande est acceptée puis ignorée.
-- **Carte son débranchée** : rien ne prévient l'opérateur.
+- **Modèles de titre** : un `{title}` écrit dans un nom d'artiste est remplacé aussi.
 - **Événement manqué** : le retard toléré se compte depuis l'heure prévue, pas depuis l'heure de déclenchement.
 - **« Lancer une liste »** : compté comme exécuté même si la liste n'existe pas ou est refusée.
 - **Ligne « Commande » en tête de file** : après une reprise, elle est marquée « dépassé » et ne s'exécute jamais.
@@ -222,21 +234,19 @@ Les changer modifierait des fichiers, ou ce que voient les auditeurs ou l'opéra
 - **Limite de tentatives** : en IPv6, comptée par adresse exacte et non par réseau `/64`.
 - **Tableau de bord Grafana et `docs/kubernetes.md`** : ils citent encore les métriques `dotnet_*`.
 - **Fichiers de l'administration web** : compilés depuis `src/Server/Radio.Server.Api/Admin/Assets`, à déplacer quand `src/` disparaîtra.
-- **Médiathèque** : un clic sur un en-tête de colonne ne trie jamais.
 - **Éditeur de repères** : la ligne pointillée qui suit la souris est invisible.
 - **Cartoucheur** : après l'ajout d'une page, une touche peut encore jouer une cartouche de l'ancienne page.
 - **Choix d'une cartouche** : Entrée avant la fin de la recherche pose l'ancienne ligne.
 - **Médiathèque, recherche** : la première page est demandée deux fois à l'ouverture ; une recherche dépassée peut encore afficher son erreur ; une ligne relue perd ses catégories secondaires et ses dates.
 - **Médiathèque, dossiers** : un sous-dossier illisible fait ignorer tout le dossier déposé ; « vide » ne tient compte des catégories secondaires que pour masquer un dossier, pas pour le griser.
-- **« Dupliquer » une campagne ou une séquence modifiée** : les modifications sont perdues sans question. Une campagne dupliquée ne s'enregistre pas tant qu'aucun champ n'a changé.
+- **Campagne dupliquée** : elle ne s'enregistre pas tant qu'aucun champ n'a changé.
 - **Saisie pendant un enregistrement** (horloge, séquence, campagne) : remplacée par la version enregistrée.
 - **Droits de programmation** : lus une fois, à l'ouverture de l'écran.
 - **Import d'une heure** : « Les 1 élément de l'heure ».
-- **Fermer le poste** : des points, un mix ou une voix non validés, ou une voix placée puis modifiée, sont perdus sans question.
 - **« Enregistrer dans les deux titres »** : annoncé fait même si des lignes sont refusées.
 - **Décaler une voix placée pendant sa réécoute** : la réécoute continue, alors que l'éditeur de voix l'arrête.
 - **« Vider le cache »** : seulement les fichiers du premier niveau.
-- **Playlist d'antenne** : après une reprise, la ligne que le serveur jouait reste « ON AIR » ; la liste ne défile pas jusqu'au titre à l'antenne.
+- **Playlist d'antenne** : après une reprise, la ligne que le serveur jouait reste « ON AIR ».
 - **Colonnes déjà enregistrées trop étroites par le poste C#** : pas réparées.
 - **Console** : le texte d'apprentissage parle d'une liste qui n'existe pas.
 - **Aide** : la liste des licences tierces est celle du C#.

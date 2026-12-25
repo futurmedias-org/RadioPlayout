@@ -40,7 +40,8 @@ mod support;
 pub mod testing;
 
 pub use aircheck_catalog::{
-    AircheckCatalog, AircheckLocalHour, LoggerStatus, PLAUSIBLE_HOUR_BYTES, RemoteHours, RemoteSizes, free_bytes_for, same_path,
+    AircheckCatalog, AircheckLocalHour, LoggerStatus, PLAUSIBLE_HOUR_BYTES, RemoteHours, RemoteSizes, free_bytes_for, hour_of_stem,
+    same_path,
 };
 pub use audio_logger::{AudioLogger, AudioLoggerOptions, DEFAULT_RETENTION_DAYS, UtcNow};
 pub use encoder_manager::{EncoderManager, SourceFactory};

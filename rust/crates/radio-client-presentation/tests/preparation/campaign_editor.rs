@@ -418,6 +418,19 @@ fn new_duplicate_validation_report_and_delete() {
     assert!(!can(&vm.revert_command), "une copie non touchee n'a rien a annuler");
     run(&vm.new_command);
 
+    // Dupliquer une campagne modifiee demande d'abord.
+    bench.dialogs.answer.set(true);
+    bench.select("Auto-école");
+    vm.name.set("Auto-école du port");
+    bench.dialogs.answer.set(false);
+    run(&vm.duplicate_command);
+    assert!(!vm.is_new.get());
+    assert_eq!(vm.name.get(), "Auto-école du port", "rien n'est perdu");
+    bench.dialogs.answer.set(true);
+    run(&vm.duplicate_command);
+    assert!(vm.is_new.get());
+    assert_eq!(vm.name.get(), "Auto-école (copie)");
+
     // Rapport de la periode de la campagne, en UTC dans ce test.
     bench.dialogs.answer.set(true);
     bench.select("Garage Martin");

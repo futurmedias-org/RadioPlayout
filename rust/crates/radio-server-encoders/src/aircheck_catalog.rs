@@ -3,7 +3,7 @@ use std::io;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
-use chrono::{LocalResult, NaiveDate, NaiveDateTime, TimeDelta, TimeZone as _, Utc};
+use chrono::{LocalResult, NaiveDate, NaiveDateTime, TimeDelta, TimeZone as _, Timelike as _, Utc};
 use radio_contracts::{
     AircheckDayDto, AircheckHourDto, AudioLoggerStatusDto, DateTime, DateTimeKind, StreamCodec, TimeZone, aircheck_conventions,
 };
@@ -114,12 +114,40 @@ impl AircheckCatalog {
     pub fn path_for(&self, date: NaiveDate, hour: i32) -> PathBuf {
         self.station_directory()
             .join(date.format("%Y-%m-%d").to_string())
-            .join(format!("{hour:02}{}", self.extension))
+            .join(format!("{}{}", self.stem_for(date, hour), self.extension))
+    }
+
+    /// Heure de l'horloge qui revient ce jour-la (passage a l'heure d'hiver) ; son second passage porte le numero [`aircheck_conventions::REPEATED_HOUR`].
+    pub fn repeated_hour(&self, date: NaiveDate) -> Option<i32> {
+        repeated_hour(date, self.time_zone)
+    }
+
+    /// Nom de fichier d'une heure, sans extension.
+    pub fn stem_for(&self, date: NaiveDate, hour: i32) -> String {
+        stem_for(date, hour, self.time_zone)
+    }
+
+    /// Le jour et l'heure de pige d'un instant.
+    pub fn hour_at(&self, utc: DateTime) -> (NaiveDate, i32) {
+        hour_at(utc, self.time_zone)
+    }
+
+    /// « 02h », « 02h bis » pour l'heure repetee.
+    pub fn hour_label(&self, date: NaiveDate, hour: i32) -> String {
+        match self.repeated_hour(date) {
+            Some(repeated) if hour == aircheck_conventions::REPEATED_HOUR => format!("{repeated:02}h bis"),
+            _ => format!("{hour:02}h"),
+        }
     }
 
     /// Nom propose au telechargement : « RADIO_2026-09-23_21h.mp3 ».
     pub fn download_name(&self, date: NaiveDate, hour: i32) -> String {
-        aircheck_conventions::file_name(&self.station_code, date, hour, self.extension)
+        match self.repeated_hour(date) {
+            Some(repeated) if hour == aircheck_conventions::REPEATED_HOUR => {
+                aircheck_conventions::repeated_file_name(&self.station_code, date, repeated, self.extension)
+            }
+            _ => aircheck_conventions::file_name(&self.station_code, date, hour, self.extension),
+        }
     }
 
     /// Date locale (fuseau de la station) de l'instant donne.
@@ -159,31 +187,29 @@ impl AircheckCatalog {
         Ok(days)
     }
 
-    /// Fichiers-heures d'un dossier-jour : deux chiffres (ou un seul) au plus 23, et l'extension du catalogue.
-    fn hour_files(&self, directory: &Path) -> io::Result<Vec<(i32, PathBuf)>> {
+    /// Fichiers-heures d'un dossier-jour : deux chiffres (ou un seul) au plus 23, « 02b » pour l'heure repetee, et l'extension du catalogue.
+    fn hour_files(&self, date: NaiveDate, directory: &Path) -> io::Result<Vec<(i32, PathBuf)>> {
         let mut files = Vec::new();
         for entry in with_path(directory, std::fs::read_dir(directory))? {
             let path = with_path(directory, entry)?.path();
-            if let Some(hour) = self.hour_of(&path).filter(|_| !path.is_dir()) {
+            if let Some(hour) = self.hour_of(date, &path).filter(|_| !path.is_dir()) {
                 files.push((hour, path));
             }
         }
         Ok(files)
     }
 
-    fn hour_of(&self, path: &Path) -> Option<i32> {
+    fn hour_of(&self, date: NaiveDate, path: &Path) -> Option<i32> {
         let stem = path.file_name()?.to_str()?.strip_suffix(self.extension)?;
-        if !matches!(stem.len(), 1..=2) || !stem.bytes().all(|b| b.is_ascii_digit()) {
-            return None;
-        }
-        stem.parse().ok().filter(|&hour| hour <= 23)
+        // « 02b » n'a de sens que le jour ou 02h revient.
+        hour_of_stem(stem).filter(|&hour| hour < aircheck_conventions::REPEATED_HOUR || self.stem_for(date, hour) == stem)
     }
 
     /// Heures presentes sur le disque, la plus ancienne en premier. Illisible : ignoree a ce tour, reprise au suivant.
     pub fn local_hours(&self) -> io::Result<Vec<AircheckLocalHour>> {
         let mut hours = Vec::new();
         for (date, directory) in self.day_directories()? {
-            for (hour, path) in self.hour_files(&directory).unwrap_or_default() {
+            for (hour, path) in self.hour_files(date, &directory).unwrap_or_default() {
                 let Ok(info) = path.metadata() else { continue };
                 let Ok(written) = info.modified() else { continue };
                 hours.push(AircheckLocalHour {
@@ -209,7 +235,7 @@ impl AircheckCatalog {
                 continue;
             }
             let mut hours = Vec::new();
-            for (hour, path) in self.hour_files(&directory)? {
+            for (hour, path) in self.hour_files(day, &directory)? {
                 hours.extend(self.describe(day, hour, &path, status.as_ref()));
             }
             if !hours.is_empty() {
@@ -237,7 +263,7 @@ impl AircheckCatalog {
 
     /// La pige d'une heure donnee, ou `None` si le fichier n'existe pas.
     pub fn find(&self, date: NaiveDate, hour: i32) -> Option<AircheckHourDto> {
-        if !(0..=23).contains(&hour) {
+        if !(0..=aircheck_conventions::REPEATED_HOUR).contains(&hour) {
             return None;
         }
         let path = self.path_for(date, hour);
@@ -276,18 +302,25 @@ impl AircheckCatalog {
         })
     }
 
-    /// Debut de l'heure locale en UTC ; heure sautee au changement d'heure : l'heure suivante ; heure doublee : voir [`station_time_to_utc`].
+    /// Debut de l'heure locale en UTC ; heure sautee au changement d'heure : l'heure suivante ; heure doublee : son premier ou son second passage.
     fn hour_start_utc(&self, day: NaiveDate, hour: i32) -> Option<DateTime> {
-        let local = day.and_hms_opt(u32::try_from(hour).ok()?, 0, 0)?;
-        station_time_to_utc(local, self.time_zone).or_else(|| station_time_to_utc(local + TimeDelta::hours(1), self.time_zone))
+        let repeated = hour == aircheck_conventions::REPEATED_HOUR;
+        let clock = if repeated { self.repeated_hour(day)? } else { hour };
+        let local = day.and_hms_opt(u32::try_from(clock).ok()?, 0, 0)?;
+        match self.time_zone.from_local_datetime(&local) {
+            LocalResult::Ambiguous(first, _) if !repeated && self.repeated_hour(day) == Some(clock) => {
+                Some(DateTime::new(first.naive_utc(), DateTimeKind::Utc))
+            }
+            _ => station_time_to_utc(local, self.time_zone).or_else(|| station_time_to_utc(local + TimeDelta::hours(1), self.time_zone)),
+        }
     }
 
     /// Octets et nombre de fichiers-heures sous le dossier de la station (toutes journees confondues), sur ce disque : le stockage distant n'occupe
     /// pas le serveur.
     pub fn usage(&self) -> io::Result<(i64, i32)> {
         let (mut bytes, mut files) = (0, 0);
-        for (_, directory) in self.day_directories()? {
-            for (_, path) in self.hour_files(&directory)? {
+        for (date, directory) in self.day_directories()? {
+            for (_, path) in self.hour_files(date, &directory)? {
                 if let Ok(info) = path.metadata() {
                     bytes += info.len() as i64;
                     files += 1;
@@ -316,6 +349,57 @@ pub fn same_path(a: &Path, b: &Path) -> bool {
 /// Jour d'un dossier « aaaa-MM-jj ».
 pub(crate) fn day_of(directory: &Path) -> Option<NaiveDate> {
     radio_contracts::time::parse_date(directory.file_name()?.to_str()?)
+}
+
+/// Les deux passages d'une heure d'horloge, quand elle revient en entier.
+fn both_passes(local: NaiveDateTime, zone: TimeZone) -> Option<(NaiveDateTime, NaiveDateTime)> {
+    match zone.from_local_datetime(&local) {
+        LocalResult::Ambiguous(first, second) => {
+            let (first, second) = (first.naive_utc(), second.naive_utc());
+            (second - first == TimeDelta::hours(1)).then_some((first, second))
+        }
+        _ => None,
+    }
+}
+
+fn repeated_hour(date: NaiveDate, zone: TimeZone) -> Option<i32> {
+    (0..24)
+        .find(|&hour| date.and_hms_opt(hour, 0, 0).is_some_and(|local| both_passes(local, zone).is_some()))
+        .and_then(|hour| i32::try_from(hour).ok())
+}
+
+pub(crate) fn hour_at(utc: DateTime, zone: TimeZone) -> (NaiveDate, i32) {
+    let local = utc.in_zone(zone).naive();
+    let is_second = both_passes(local, zone).is_some_and(|(_, second)| second == utc.naive());
+    let hour = if is_second {
+        aircheck_conventions::REPEATED_HOUR
+    } else {
+        local.hour() as i32
+    };
+    (local.date(), hour)
+}
+
+/// Nom de fichier d'une heure, sans extension : « 02 », « 02b » pour l'heure repetee.
+pub(crate) fn stem_for(date: NaiveDate, hour: i32, zone: TimeZone) -> String {
+    match repeated_hour(date, zone) {
+        Some(repeated) if hour == aircheck_conventions::REPEATED_HOUR => format!("{repeated:02}b"),
+        _ => format!("{hour:02}"),
+    }
+}
+
+/// L'heure d'un nom de fichier : un ou deux chiffres, au plus 23, ou deux chiffres et « b ».
+pub fn hour_of_stem(stem: &str) -> Option<i32> {
+    let (digits, repeated) = stem.strip_suffix('b').map_or((stem, false), |digits| (digits, true));
+    let is_sized = if repeated {
+        digits.len() == 2
+    } else {
+        matches!(digits.len(), 1..=2)
+    };
+    if !is_sized || !digits.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    let hour = digits.parse().ok().filter(|&hour: &i32| hour <= 23)?;
+    Some(if repeated { aircheck_conventions::REPEATED_HOUR } else { hour })
 }
 
 /// `TimeZoneInfo.ConvertTimeToUtc` d'une heure de station : `None` pour une heure sautee au changement d'heure ; une heure doublee est lue a l'heure

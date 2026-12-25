@@ -56,9 +56,14 @@ pub mod now_playing_formatter {
         duration_ms: i32,
         started_utc: DateTime,
     ) -> String {
-        // Minutes de l'heure et secondes : les heures n'y sont pas (« 1:05 » pour 1 h 01 min 05 s).
+        // « 3:05 », « 1:01:05 » a partir d'une heure (le C# perdait les heures).
         let seconds = duration_ms.unsigned_abs() / 1000;
-        let duration = format!("{}:{:02}", seconds / 60 % 60, seconds % 60);
+        let (hours, minutes, seconds) = (seconds / 3600, seconds / 60 % 60, seconds % 60);
+        let duration = if hours > 0 {
+            format!("{hours}:{minutes:02}:{seconds:02}")
+        } else {
+            format!("{minutes}:{seconds:02}")
+        };
         let started = started_utc.naive().format("%H:%M:%S").to_string();
         let mut s = template.to_owned();
         for (marker, value) in [

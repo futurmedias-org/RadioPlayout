@@ -445,7 +445,7 @@ impl AircheckArchiveService {
             };
             let handle = &station.handle;
             (
-                settings.key_for(&handle.code, date, hour, handle.catalog.extension()),
+                settings.key_for(&handle.code, date, &handle.catalog.stem_for(date, hour), handle.catalog.extension()),
                 store.clone(),
             )
         };
@@ -817,8 +817,7 @@ impl Inner {
         if current.is_some_and(|c| same_path(Path::new(c), &hour.path)) || now - hour.last_write_utc < self.options.quiet_after_write {
             return false;
         }
-        let local = now.in_zone(station.handle.catalog.time_zone());
-        !(local.date() == hour.date && local.hour() as i32 == hour.hour)
+        station.handle.catalog.hour_at(now) != (hour.date, hour.hour)
     }
 
     // ------------------------------------------------------------------ envoi
@@ -974,7 +973,12 @@ impl Inner {
             Err(SendError::Store(error))
         };
         let catalog = &station.handle.catalog;
-        let key = settings.key_for(&station.handle.code, hour.date, hour.hour, catalog.extension());
+        let key = settings.key_for(
+            &station.handle.code,
+            hour.date,
+            &catalog.stem_for(hour.date, hour.hour),
+            catalog.extension(),
+        );
         let fingerprint = LocalFingerprint::compute(&hour.path, S3ObjectStore::PART_SIZE as u64).await?;
         let existing = store.head(&key).await?;
         if existing.as_ref().is_some_and(|e| e.size_bytes > fingerprint.size_bytes) {
@@ -1128,7 +1132,12 @@ impl Inner {
                 let Some(known) = station.known(&hour).filter(kept_long_enough) else {
                     continue;
                 };
-                let key = settings.key_for(&handle.code, hour.date, hour.hour, catalog.extension());
+                let key = settings.key_for(
+                    &handle.code,
+                    hour.date,
+                    &catalog.stem_for(hour.date, hour.hour),
+                    catalog.extension(),
+                );
                 let head = match self.unless_stopped(store.head(&key)).await? {
                     Ok(head) => head,
                     Err(error) => {
@@ -1267,6 +1276,11 @@ impl Inner {
                 let Some((date, hour)) = settings.parse_key(&object.key, &handle.code, handle.catalog.extension()) else {
                     continue;
                 };
+                // « 02b » un jour ou 02h ne revient pas : pas un fichier du serveur.
+                let own = settings.key_for(&handle.code, date, &handle.catalog.stem_for(date, hour), handle.catalog.extension());
+                if own != object.key {
+                    continue;
+                }
                 if date < limit {
                     store.delete(&object.key).await?;
                     purged += 1;

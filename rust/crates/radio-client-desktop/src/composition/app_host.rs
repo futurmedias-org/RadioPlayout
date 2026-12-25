@@ -26,11 +26,14 @@ use radio_client_presentation::{
     services::{AppUpdateService, ConsoleService, DialogService, MediaBrowserSettings, SessionUiClock, UiClock, UpdateChannel},
     session::StationSession,
     settings::{PosteAudioOutputs, PosteSettingsOptions, PosteSettingsScreenViewModel},
-    shell::{AntennaSwitchOptions, DialogHostViewModel, RootViewModel, ScreenModules, ShellOptions, ShellViewModel, ToastService},
+    shell::{
+        AntennaSwitchOptions, DialogHostViewModel, RootViewModel, ScreenModules, Severity, ShellOptions, ShellViewModel, ToastService,
+        ToastShow,
+    },
     view_models::{ConnectOptions, ConnectViewModel, ConnectionResult},
 };
 use radio_ui::{
-    model::{Dispatcher, watch},
+    model::{Dispatcher, Observable, Timer, watch},
     ui::Ui,
 };
 
@@ -93,6 +96,9 @@ pub struct AppHost {
     /// Console de studio : sa liaison s'ouvre avec la premiere antenne, et reste.
     console: RefCell<Option<Rc<ConsoleService>>>,
     _certificate_notice: radio_client_presentation::abstractions::Subscription,
+    /// Carte son qui ne repond plus.
+    audio_alert: Rc<Observable<Option<String>>>,
+    audio_timer: RefCell<Option<Timer>>,
 }
 
 impl fmt::Debug for AppHost {
@@ -181,12 +187,41 @@ impl AppHost {
                 launcher,
                 console: RefCell::default(),
                 _certificate_notice: certificate_notice,
+                audio_alert: Rc::default(),
+                audio_timer: RefCell::default(),
             }
         }))
     }
 
     pub fn start_clock(&self) {
         self.system_clock.start();
+        if !self.audio.is_software() {
+            let host = self.this.clone();
+            let timer = Dispatcher::every(Duration::from_millis(500), move || {
+                if let Some(host) = host.upgrade() {
+                    host.show_audio_alert(host.audio.supervise(Dispatcher::now()));
+                }
+            });
+            self.audio_timer.replace(Some(timer));
+        }
+    }
+
+    /// Dit une fois qu'une carte son ne repond plus, puis qu'elle est revenue ; la bande d'etat garde l'alerte entre les deux.
+    pub fn show_audio_alert(&self, alert: Option<String>) {
+        if self.audio_alert.get() == alert {
+            return;
+        }
+        match &alert {
+            Some(text) => {
+                self.log.write(&format!("Audio : {}", text.replace('\n', " | ")));
+                self.toasts.show("Sortie son coupée", Severity::Error, Some(text));
+            }
+            None => {
+                self.log.write("Audio : toutes les sorties répondent de nouveau");
+                self.toasts.show("Sortie son rétablie", Severity::Info, None);
+            }
+        }
+        self.audio_alert.set(alert);
     }
 
     async fn open_demo(&self) -> Result<Rc<ShellViewModel>, String> {
@@ -256,6 +291,16 @@ impl AppHost {
                 main.ready_update_version.set(version.clone());
             }
         }));
+        let (alert, main) = (self.audio_alert.clone(), Rc::downgrade(&session.main));
+        session.main.audio_alert.set(alert.get());
+        session.keep(watch(
+            move || alert.get(),
+            move |alert| {
+                if let Some(main) = main.upgrade() {
+                    main.audio_alert.set(alert.clone());
+                }
+            },
+        ));
         let log = self.log.clone();
         let options = ShellOptions {
             dialogs: Some(self.dialog_service.clone()),
@@ -343,6 +388,7 @@ impl AppHost {
         self.updates.on_exit();
         self.updates.dispose();
         self.system_clock.stop();
+        self.audio_timer.take();
         if let Some(console) = self.console.take() {
             console.dispose();
         }

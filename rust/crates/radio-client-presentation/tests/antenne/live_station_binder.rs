@@ -286,3 +286,18 @@ fn projection_counts_each_line_to_its_segue_and_waits_for_soft_markers_like_the_
         "trou de 20 s avant l'heure fixe, au temps d'antenne du moteur"
     );
 }
+
+/// Le client C# laisse la liste ou elle est.
+#[test]
+fn after_a_resume_the_title_on_air_is_shown_once() {
+    let linked = Linked::new(UserRole::Host);
+    let vm = &linked.bench.vm;
+    let shown = || vm.line_to_show.get().map(|line| line.id);
+    linked.apply(state(vec![entry(1, "A"), entry(2, "B")], None));
+    assert_eq!(shown(), None, "rien a l'antenne : la demande attend");
+    linked.apply(state(vec![playing(1, "A"), entry(2, "B")], Some(1)));
+    assert_eq!(shown(), Some(1));
+    vm.line_to_show.set(None);
+    linked.apply(state(vec![playing(2, "B"), entry(3, "C")], Some(2)));
+    assert_eq!(shown(), None, "un enchainement ne deplace pas la liste de l'operateur");
+}

@@ -111,6 +111,8 @@ pub struct MainViewModel {
     pub processing_detail: Observable<Option<String>>,
     /// Phrase du serveur quand le logger d'antenne est bloque ou arrete.
     pub logger_alert: Observable<Option<String>>,
+    /// Carte son du poste qui ne repond plus : ce qu'il faut faire, une sortie par ligne.
+    pub audio_alert: Observable<Option<String>>,
     /// Jeton refuse et non renouvelable : plus aucune requete ne part.
     pub is_session_expired: Observable<bool>,
     /// Le poste tenait l'antenne en studio local quand la session a expire : il continue de jouer.
@@ -164,6 +166,9 @@ pub struct MainViewModel {
     log_changed_ticket: Cell<u64>,
     /// Le bouche-trou du serveur comble les trous avant un top (AUTO, antenne tenue par le serveur).
     pub server_gap_fill: Cell<bool>,
+
+    /// Titre a l'antenne que la playlist doit amener a l'ecran apres une reprise ; la liste l'efface une fois montre.
+    pub line_to_show: Observable<Option<Line>>,
 
     // Insertion
     local_insert: RefCell<(Option<i32>, Option<String>)>,
@@ -293,6 +298,7 @@ impl MainViewModel {
             mode: Observable::new(PlayoutMode::Auto),
             is_paused: Observable::default(),
             has_control: Observable::default(),
+            line_to_show: Observable::default(),
             control_description: Observable::default(),
             may_pilot: Observable::new(true),
             may_edit_playlist: Observable::new(true),
@@ -319,6 +325,7 @@ impl MainViewModel {
             processing_state: Observable::new(ProcessingState::Off),
             processing_detail: Observable::default(),
             logger_alert: Observable::default(),
+            audio_alert: Observable::default(),
             is_session_expired: Observable::default(),
             session_expired_while_on_air: Observable::default(),
             reconnect: RefCell::default(),

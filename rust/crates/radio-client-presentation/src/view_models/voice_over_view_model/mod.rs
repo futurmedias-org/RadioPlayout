@@ -81,6 +81,8 @@ pub struct VoiceOverViewModel {
     history: RefCell<VoiceLevelHistory>,
     host: Observable<Option<Rc<PlaylistEntry>>>,
     existing: RefCell<Option<VoiceOverlayDto>>,
+    /// La voix deja posee, telle qu'affichee a l'ouverture.
+    opened: RefCell<Option<VoiceOverlayDto>>,
     record_start_axis: Cell<Option<i32>>,
     is_committed: Observable<bool>,
     is_syncing_sound: Cell<bool>,
@@ -187,6 +189,7 @@ impl VoiceOverViewModel {
                 history: RefCell::default(),
                 host: Observable::default(),
                 existing: RefCell::default(),
+                opened: RefCell::default(),
                 record_start_axis: Cell::default(),
                 is_committed: Observable::default(),
                 is_syncing_sound: Cell::default(),
@@ -312,6 +315,7 @@ impl VoiceOverViewModel {
 
     async fn start(&self, host: &PlaylistEntry, existing: Option<VoiceOverlayDto>, voice_wave: Option<WaveformDto>) {
         self.plan.set(None);
+        self.opened.replace(None);
         self.history.borrow_mut().reset();
         self.start_session(host).await;
         if let Some(voice) = existing {
@@ -320,7 +324,9 @@ impl VoiceOverViewModel {
                 overlay: voice,
                 warnings: Vec::new(),
             };
-            self.adopt(voice_overlay_planner::revise(&placed, host, offset_ms));
+            let shown = voice_overlay_planner::revise(&placed, host, offset_ms);
+            self.opened.replace(Some(shown.overlay.clone()));
+            self.adopt(shown);
             let step = self.history.borrow().ms_per_column();
             let peaks = match voice_wave.filter(|wave| !wave.peaks.is_empty() && wave.ms_per_column == step) {
                 Some(wave) => Some(wave),
@@ -826,6 +832,27 @@ impl VoiceOverViewModel {
             )
             .or_else("Revenir à la voix")
         })
+    }
+
+    /// Question avant de fermer le poste : celle de l'abandon, ou les reglages changes d'une voix deja posee.
+    pub fn close_question(&self) -> Option<ConfirmRequest> {
+        self.cancel_question().or_else(|| {
+            self.has_changed_voice().then(|| {
+                ConfirmRequest::destructive(
+                    "Fermer sans enregistrer les réglages de la voix ?",
+                    "La voix reste posée comme elle l'était avant ces réglages.",
+                    "Fermer sans enregistrer",
+                )
+                .or_else("Continuer l'édition")
+            })
+        })
+    }
+
+    fn has_changed_voice(&self) -> bool {
+        let is_changed = |plan: &VoiceOverlayPlanResult| {
+            plan.overlay.media_item_id.is_some() && self.opened.borrow().as_ref().is_some_and(|opened| *opened != plan.overlay)
+        };
+        self.is_done() && !self.is_committed.get() && self.plan.with(|plan| plan.as_ref().is_some_and(is_changed))
     }
 
     /// Une voix prete, prise ou importee, n'est pas encore posee.

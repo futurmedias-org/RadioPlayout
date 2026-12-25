@@ -75,6 +75,22 @@ pub mod aircheck_conventions {
         format!("{station_code}_{}_{hour:02}h{dot}{extension}", date.format("%Y-%m-%d"))
     }
 
+    /// Numero, a la suite des 24 autres, de l'heure repetee au passage a l'heure d'hiver : son second passage, qui a son propre fichier. Un ancien poste
+    /// ignore cette heure. Le nom du fichier dit quelle heure se repete (« RADIO_2026-10-25_02h-bis.mp3 »).
+    pub const REPEATED_HOUR: i32 = 24;
+
+    /// Nom propose pour l'heure repetee ; `hour` : l'heure de l'horloge.
+    pub fn repeated_file_name(station_code: &str, date: NaiveDate, hour: i32, extension: &str) -> String {
+        let dot = if extension.starts_with('.') { "" } else { "." };
+        format!("{station_code}_{}_{hour:02}h-bis{dot}{extension}", date.format("%Y-%m-%d"))
+    }
+
+    /// Heure de l'horloge d'un nom fait par [`repeated_file_name`].
+    pub fn repeated_hour_of(file_name: &str) -> Option<i32> {
+        let hour = file_name[..file_name.find("h-bis.")?].rsplit('_').next()?;
+        hour.parse().ok().filter(|hour| (0..=23).contains(hour))
+    }
+
     /// Extension des piges MP3, celle de [`file_name`] par défaut.
     pub const DEFAULT_EXTENSION: &str = ".mp3";
 

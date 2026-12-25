@@ -177,14 +177,21 @@ fn a_refused_start_can_be_tried_again() {
 }
 
 #[test]
-fn driver_messages_are_answered_like_naudio() {
+fn driver_messages_are_answered_like_naudio_and_a_reset_request_is_kept() {
     let (driver, drivers) = FakeAsio::default().install();
-    let _output = open(drivers, &asio(Some("asio:Carte")), Arc::default()).unwrap();
+    let output = open(drivers, &asio(Some("asio:Carte")), Arc::default()).unwrap();
+    assert!(!output.take_reset_request());
     assert_eq!(driver.message(1, 2), 1, "version du moteur : connue");
     assert_eq!(driver.message(1, 7), 0, "le reste : non");
     assert_eq!(driver.message(2, 0), 2);
+    assert_eq!(driver.message(1, 3), 1, "reinitialisation : comprise (NAudio repondait non)");
     assert_eq!(driver.message(3, 0), 1, "reinitialisation acquittee");
     assert_eq!(driver.message(5, 0), 0);
+    assert!(output.take_reset_request(), "la demande de reouverture est retenue");
+    assert!(!output.take_reset_request(), "une seule fois");
+    driver.message(3, 0);
+    output.dispose();
+    assert!(!output.take_reset_request());
 }
 
 #[test]

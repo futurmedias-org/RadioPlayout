@@ -61,7 +61,7 @@ const ADMINISTRATION: &str = "administration";
 const MICROPHONE: &str = "Microphone";
 
 /// Ordre dans lequel la fermeture du poste interroge les ecrans.
-const CLOSING_ORDER: [&str; 3] = ["programmation", "parametres", "piges"];
+const CLOSING_ORDER: [&str; 6] = ["programmation", "cue", "mix", "voicetrack", "parametres", "piges"];
 
 /// Coquille du poste : barre de titre, rail de navigation, ecran courant, bande d'etat, palette de commandes, bandeaux et dialogues. Construite sur une
 /// [`StationSession`] ; aucune logique d'antenne ici, elle est dans [`MainViewModel`]. Les ecrans viennent de [`ScreenModules`](super::ScreenModules).

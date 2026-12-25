@@ -367,3 +367,59 @@ fn what_is_on_air_stays_right_after_a_return_to_the_antenna() {
     post.tick(2);
     assert_eq!(window.tree.borrow().window_bounds(title).width, width);
 }
+
+#[test]
+fn after_a_resume_the_playlist_goes_to_the_title_on_air() {
+    let post = Post::demo_in(Rc::default(), vec![screen(0, 1280, 720)]);
+    let (window, main) = (post.window(), post.main());
+    window.move_to(0, 0, 1280.0, 720.0);
+    post.tick(5);
+    let lines = main.playlist.to_vec();
+    let (first, last) = (lines[0].clone(), lines[lines.len() - 1].clone());
+    let is_seen = |line: &Line| {
+        let list = playlist(&post);
+        let tree = window.tree.borrow();
+        let index = position(&post, line);
+        let frame = tree.window_bounds(list);
+        tree.container_at(list, index).is_some_and(|row| {
+            let row = tree.window_bounds(row);
+            row.y >= frame.y - 1.0 && row.y + row.height <= frame.y + frame.height + 1.0
+        })
+    };
+    assert!(is_seen(&first) && !is_seen(&last));
+    main.line_to_show.set(Some(last.clone()));
+    post.tick(3);
+    assert!(is_seen(&last));
+    assert!(main.line_to_show.get().is_none());
+
+    // Reprise pendant que l'operateur est ailleurs : la liste y va a son retour.
+    post.shell().navigate("aide");
+    post.tick(5);
+    main.line_to_show.set(Some(first.clone()));
+    post.tick(5);
+    post.shell().navigate("antenne");
+    post.tick(5);
+    assert!(is_seen(&first));
+    assert!(main.line_to_show.get().is_none());
+}
+
+#[test]
+fn a_silent_sound_card_is_said_and_stays_in_the_band() {
+    let post = Post::demo();
+    let window = post.window();
+    let is_shown = |text: &str| window.texts().iter().any(|shown| shown == text);
+    let lost = || Some("Antenne : « Carte 1 » ne répond plus.".to_owned());
+    post.host.show_audio_alert(lost());
+    post.host.show_audio_alert(lost());
+    post.tick(3);
+    let toasts = post.toasts();
+    assert_eq!(
+        toasts.iter().filter(|text| text.contains("Sortie son coupée")).count(),
+        1,
+        "{toasts:?}"
+    );
+    assert!(is_shown("SORTIE SON COUPÉE"), "{:?}", window.texts());
+    post.host.show_audio_alert(None);
+    post.tick(3);
+    assert!(!is_shown("SORTIE SON COUPÉE"));
+}

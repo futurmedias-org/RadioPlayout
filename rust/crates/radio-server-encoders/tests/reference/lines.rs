@@ -77,6 +77,12 @@ impl Lines {
         self.add(key, value.to_string().as_str());
     }
 
+    /// Ligne suivante, corrigee a dessein : la reference garde `csharp`, la version Rust rend autre chose.
+    pub fn corrected(&mut self, key: &str, value: impl Display, csharp: impl Display) {
+        assert_ne!(value.to_string(), csharp.to_string(), "{key} : plus rien a corriger");
+        self.show(key, csharp);
+    }
+
     /// Ligne suivante, des echantillons `f32`, a [`SAMPLE`] pres.
     pub fn samples(&mut self, key: &str, values: &[f32]) {
         let values: Vec<f64> = values.iter().map(|&v| v.into()).collect();

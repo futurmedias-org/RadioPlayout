@@ -624,6 +624,15 @@ pub fn fetch_dependencies(python2: &Path) -> PathBuf {
 
     // call Skia's git-sync-deps
 
+    // Sous Python 3, ce script rend « b'/Applications/…' » et aucun en-tete de macOS n'est trouve.
+    let sysroot_script = Path::new("skia/gn/find_xcode_sysroot.py");
+    let script = fs::read_to_string(sysroot_script).expect("find_xcode_sysroot.py");
+    if !script.contains("universal_newlines") {
+        let fixed = script.replace("'--show-sdk-path']", "'--show-sdk-path'], universal_newlines=True");
+        assert_ne!(fixed, script, "find_xcode_sysroot.py");
+        fs::write(sysroot_script, fixed).expect("find_xcode_sysroot.py");
+    }
+
     println!("Synchronizing Skia dependencies");
 
     assert!(

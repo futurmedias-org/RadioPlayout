@@ -244,7 +244,12 @@ impl CampaignEditorViewModel {
                 }
             })
             .when(this, |editor| !editor.is_busy.get()),
-            duplicate_command: Command::new(this, Self::duplicate).when(this, is_saved),
+            duplicate_command: Command::future(this, |editor: Rc<Self>| async move {
+                if editor.confirm_discard().await {
+                    editor.duplicate();
+                }
+            })
+            .when(this, is_saved),
             delete_command: Command::future(this, |editor: Rc<Self>| async move { editor.delete().await }).when(this, is_saved),
             save_command: Command::future(this, |editor: Rc<Self>| async move { editor.save().await }).when(this, can_save),
             revert_command: Command::new(this, Self::revert).when(this, can_save),

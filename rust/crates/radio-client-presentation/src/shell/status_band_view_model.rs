@@ -121,6 +121,15 @@ impl StatusBandViewModel {
             }
             chips.extend(self.processing_chip());
         }
+        if let Some(alert) = main.audio_alert.get() {
+            chips.push(StatusChip::new(
+                "audio",
+                "SORTIE SON COUPÉE",
+                Severity::Error,
+                "Icon.volume-x",
+                alert,
+            ));
+        }
         if main.is_update_ready() {
             chips.push(StatusChip::new(
                 "update",

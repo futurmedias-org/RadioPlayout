@@ -203,6 +203,11 @@ fn new_and_duplicate_create_sequences_and_validation_blocks_empty_or_unnamed_one
     bench.dialogs.answer.set(false);
     bench.select("NUIT");
     assert_eq!(vm.code.get(), "MATIN2", "changement refuse");
+    run(&vm.duplicate_command);
+    assert!(
+        !vm.is_new.get() && vm.name.get() == "changé",
+        "dupliquer demande aussi, et ne perd rien"
+    );
     assert_eq!(bench.selected().as_deref(), Some("MATIN2"));
     run(&vm.revert_command);
     assert_eq!(vm.name.get(), "Matinale (copie)");

@@ -107,7 +107,6 @@ impl AsioOut {
 /// Sortie branchee. Les champs se liberent dans cet ordre : la place d'abord (plus aucun callback n'atteint le rendu), le rendu, puis le
 /// pilote et ses tampons.
 struct Output {
-    #[expect(dead_code, reason = "tenue pour son drop")]
     slot: SlotGuard,
     _playback: Arc<Playback>,
     driver: Arc<AsioDriver>,
@@ -141,6 +140,11 @@ impl AsioPlayer {
             *playing = true;
         }
         Ok(())
+    }
+
+    /// Vrai une fois quand le pilote demande a etre rouvert.
+    pub fn take_reset_request(&self) -> bool {
+        lock(&self.control).output.as_ref().is_some_and(|output| output.slot.take_reset())
     }
 
     pub fn stop(&self) {
