@@ -261,6 +261,16 @@ pub struct PixelDifference {
     pub area: Option<(i32, i32, i32, i32)>,
 }
 
+/// Ecart d'arrondi admis sur un processeur AVX-512, ou Skia prend d'autres routines de calcul que sur celui des references (AVX2).
+/// Vu sur les runners GitHub : 5 pixels a 1 niveau pres et 4 pixels a 2 niveaux pres. Sans AVX-512, aucun ecart n'est admis.
+pub fn rounding() -> Tolerance {
+    #[cfg(target_arch = "x86_64")]
+    if std::arch::is_x86_feature_detected!("avx512f") {
+        return Tolerance { pixels: 5, delta: 2 };
+    }
+    Tolerance::default()
+}
+
 /// Compare une image a sa reference. L'image obtenue et la carte des differences sont gardees dans `target/golden`.
 pub fn image_difference(image: &Image, reference: &Path) -> PixelDifference {
     let bytes = std::fs::read(reference).unwrap_or_else(|error| panic!("{} : {error}", reference.display()));

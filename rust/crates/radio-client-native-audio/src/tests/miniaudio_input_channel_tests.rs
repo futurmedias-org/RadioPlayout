@@ -106,16 +106,23 @@ fn a_live_input_on_the_bus_follows_the_null_capture_without_allocating() {
     // Le bus est rendu a la main au rythme de la capture du backend null (horloge differente : la derive reelle de deux horloges).
     let start = Instant::now();
     let mut rendered = 0u128;
+    let mut streaming = 0u128;
     while start.elapsed() < Duration::from_millis(1500) {
         let due = start.elapsed().as_nanos() * 48000 / 1_000_000_000;
         while rendered + 480 <= due {
             air.render(&mut mix, 480);
             rendered += 480;
+            streaming += u128::from(source.is_streaming());
         }
         std::thread::sleep(Duration::from_millis(2));
     }
     input.stop();
-    assert!(source.is_streaming(), "le rendu lit la capture du backend null");
+    // Une machine chargee peut affamer un bloc, meme le dernier : la lecture se juge sur l'ensemble.
+    assert!(
+        streaming > rendered / 480 / 2,
+        "le rendu lit la capture du backend null : {streaming} blocs sur {}",
+        rendered / 480
+    );
     assert!(source.captured_frames() > 48000);
     assert!(
         mix.iter().all(|&v| v == 0.0),

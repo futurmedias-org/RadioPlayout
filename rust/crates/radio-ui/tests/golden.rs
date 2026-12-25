@@ -18,7 +18,7 @@ fn tolerance(name: &str) -> Tolerance {
     TOLERANCES
         .iter()
         .find(|(file, _)| *file == name)
-        .map_or_else(Tolerance::default, |(_, tolerance)| *tolerance)
+        .map_or_else(common::rounding, |(_, tolerance)| *tolerance)
 }
 
 #[test]

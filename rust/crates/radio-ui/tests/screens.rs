@@ -54,7 +54,8 @@ fn compare(window_name: &str) {
             "{window_name} {name} : {} pixels, {} differents (ecart {})",
             difference.total, difference.pixels, difference.delta
         );
-        if difference.pixels > 0 {
+        let allowed = common::rounding();
+        if difference.pixels > allowed.pixels || difference.delta > allowed.delta {
             let _ = writeln!(failures, "{name} : image differente {difference:?}");
         }
     }
