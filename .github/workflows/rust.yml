@@ -4,9 +4,9 @@ name: Rust
 on:
   push:
     branches: [main]
-    paths: ["rust/**", "deploy/docker/**", "tools/**windows.sh", "tools/pack-installer.sh", ".github/workflows/rust.yml"]
+    paths: ["rust/**", "deploy/docker/**", "tools/*.sh", "tools/ffmpeg/**", "native/**", ".github/workflows/rust.yml"]
   pull_request:
-    paths: ["rust/**", "deploy/docker/**", "tools/**windows.sh", "tools/pack-installer.sh", ".github/workflows/rust.yml"]
+    paths: ["rust/**", "deploy/docker/**", "tools/*.sh", "tools/ffmpeg/**", "native/**", ".github/workflows/rust.yml"]
   workflow_dispatch:
 
 concurrency:
@@ -148,9 +148,25 @@ jobs:
       - if: runner.os == 'macOS'
         run: |
           mkdir -p "$RUNNER_TEMP/bin" && ln -sf "$(command -v python3)" "$RUNNER_TEMP/bin/python"
-          export PATH="$RUNNER_TEMP/bin:$PATH"
-          cargo build --locked --release -p radio-client-desktop --target ${{ matrix.cible }}
-          cargo test --locked --release -p skia-bindings --target ${{ matrix.cible }} 2>&1 | tail -3
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+          PATH="$RUNNER_TEMP/bin:$PATH" cargo test --locked --release -p skia-bindings --target ${{ matrix.cible }}
+      - if: runner.os == 'macOS'
+        id: ffmpeg
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: tools/ffmpeg/osx-arm64
+          key: ffmpeg-osx-arm64-${{ hashFiles('tools/ffmpeg/build-macos.sh') }}
+      - if: runner.os == 'macOS'
+        name: Installateur et mise à jour depuis le poste C# (macOS)
+        working-directory: .
+        env:
+          RADIO_CLIENT_VERSION: 0.6.1
+          RADIO_POSTE: rust
+        run: |
+          [ -x tools/ffmpeg/osx-arm64/ffmpeg ] || sh tools/ffmpeg/build-macos.sh
+          sh tools/package-macos.sh "$PWD/artifacts/poste"
+          sh tools/pack-installer.sh macos "$PWD/artifacts/poste/Radio Playout.app" "$PWD/artifacts/flux"
+          sh tools/essai-installateur-macos.sh "$PWD/artifacts/flux" "$RADIO_CLIENT_VERSION" 0.6.0
       # Le vrai installateur : par-dessus le poste C# publie, qui se met a jour vers celui-ci, puis tout seul.
       - if: runner.os == 'Windows'
         name: Installateur et mise à jour depuis le poste C#
@@ -164,7 +180,7 @@ jobs:
           sh tools/essai-installateur-windows.sh "$PWD/artifacts/flux" "$RADIO_CLIENT_VERSION" 0.6.0
       - name: Lancement en démonstration
         run: |
-          poste=target/${{ matrix.cible }}/release/radio-post
+          poste="/Applications/Radio Playout.app/Contents/MacOS/Radio.Client.Desktop"
           [ "$RUNNER_OS" != Windows ] || poste="$(cygpath -u "$LOCALAPPDATA")/RadioPlayoutPoste/current/Radio.Client.Desktop.exe"
           "$poste" --demo --settings-dir "$RUNNER_TEMP/reglages" > "$RUNNER_TEMP/poste.log" 2>&1 &
           pid=$!
@@ -188,8 +204,7 @@ jobs:
             ${{ runner.temp }}/reglages/**/*.log
           retention-days: 7
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: runner.os == 'Windows'
         with:
-          name: installateur-windows-essai
-          path: artifacts/flux/RadioPlayoutPoste-win-Setup.exe
+          name: installateur-${{ matrix.nom }}-essai
+          path: artifacts/flux/RadioPlayoutPoste-*-Setup.*
           retention-days: 7

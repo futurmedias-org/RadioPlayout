@@ -32,7 +32,6 @@ for d in "$VS"/VC/Redist/MSVC/*/x64/Microsoft.VC*.CRT; do [ -f "$d/vcruntime140.
 [ -n "$CRT" ] || { echo "bibliotheques d'execution de Visual C++ introuvables dans $VS" >&2; exit 1; }
 cp "$CRT/vcruntime140.dll" "$CRT/vcruntime140_1.dll" "$CRT/msvcp140.dll" "$PUB/"
 
-cp "$ROOT/LICENSE" "$PUB/LICENSE.txt"
-(cd "$ROOT/rust" && python tools/notices.py --texts "$(cygpath -m "$PUB")/LICENCES-TIERS.txt")
+sh "$ROOT/tools/licences-poste.sh" "$PUB"
 echo "Poste $RADIO_CLIENT_VERSION dans $PUB :"
 ls -la "$PUB"

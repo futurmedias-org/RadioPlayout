@@ -13,7 +13,8 @@
 #
 # Usage : sh tools/package-macos.sh [dossier de sortie]
 #   RADIO_BUNDLE_ID : identifiant du paquet ; RADIO_FFMPEG_DIR : dossier de ffmpeg/ffprobe/LICENSE.txt (defaut tools/ffmpeg/osx-arm64) ; RADIO_SOURCE_REVISION : commit inscrit dans la version informative (0.6.0+abc1234) ;
-#   RADIO_CLIENT_VERSION : version publiee (tools/client-version.sh).
+#   RADIO_CLIENT_VERSION : version publiee (tools/client-version.sh) ;
+#   RADIO_POSTE=rust : le poste Rust (rust/) au lieu du poste C#, dans la meme application.
 set -eu
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -43,8 +44,16 @@ export MACOSX_DEPLOYMENT_TARGET="$MIN_MACOS"
 # Lien natif incremental : un executable deja lie avec une autre cible serait garde tel quel. On repart toujours d'un lien neuf.
 rm -rf "$PROJECT/obj/Release/net8.0/$RID/native"
 
-echo "Publication Native AOT $RID ($VERSION, macOS $MIN_MACOS minimum)"
-dotnet publish "$PROJECT" -c Release -r "$RID" -p:PublishAot=true -p:NuGetAudit=false -p:Version="$VERSION" -p:SourceRevisionId="${RADIO_SOURCE_REVISION:-}" -o "$PUB"
+if [ "${RADIO_POSTE:-}" = rust ]; then
+    echo "Poste Rust $RID ($VERSION, macOS $MIN_MACOS minimum)"
+    (cd "$ROOT/rust" && RADIO_CLIENT_VERSION="$VERSION" cargo build --release --locked -p radio-client-desktop --target aarch64-apple-darwin)
+    cp "$ROOT/rust/target/aarch64-apple-darwin/release/radio-post" "$PUB/$EXE"
+    cp "$ROOT/src/Client/Radio.Client.NativeAudio/runtimes/$RID/native/libradioaudio.dylib" "$PUB/"
+    sh "$ROOT/tools/licences-poste.sh" "$PUB"
+else
+    echo "Publication Native AOT $RID ($VERSION, macOS $MIN_MACOS minimum)"
+    dotnet publish "$PROJECT" -c Release -r "$RID" -p:PublishAot=true -p:NuGetAudit=false -p:Version="$VERSION" -p:SourceRevisionId="${RADIO_SOURCE_REVISION:-}" -o "$PUB"
+fi
 
 [ -x "$PUB/$EXE" ] || { echo "executable natif absent" >&2; exit 1; }
 if ls "$PUB"/Radio.*.dll >/dev/null 2>&1; then echo "assemblies .NET publiees a cote de l'executable" >&2; exit 1; fi
