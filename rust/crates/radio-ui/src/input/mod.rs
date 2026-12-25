@@ -62,6 +62,8 @@ struct Watched {
 pub(crate) struct Input {
     handlers: HashMap<ElementId, Vec<Registered>>,
     watched: Vec<Watched>,
+    /// Code a lancer apres chaque mise en page.
+    laid_out: Vec<(ElementId, Watcher)>,
     clipboard: Rc<dyn Clipboard>,
     pub(crate) screen: Screen,
     drag: drag::Drag,
@@ -75,6 +77,7 @@ impl Default for Input {
         Self {
             handlers: HashMap::new(),
             watched: Vec::new(),
+            laid_out: Vec::new(),
             clipboard: Rc::new(MemoryClipboard::default()),
             screen: Screen::default(),
             drag: drag::Drag::default(),
@@ -105,6 +108,23 @@ impl Tree {
             value,
             run: Rc::new(run),
         });
+    }
+
+    /// Appelle `run` apres chaque mise en page, avant le dessin (`LayoutUpdated`) : pour un code qui mesure ce qui est en place. Ce qu'il change est place
+    /// avant l'image.
+    pub fn on_layout(&mut self, id: ElementId, run: impl Fn(&mut Self, ElementId) + 'static) {
+        self.input.laid_out.push((id, Rc::new(run)));
+    }
+
+    pub(crate) fn run_layout_code(&mut self) {
+        let mut laid_out = std::mem::take(&mut self.input.laid_out);
+        laid_out.retain(|(id, _)| self.get(*id).is_some());
+        for (id, run) in &laid_out {
+            if self.get(*id).is_some() {
+                run(self, *id);
+            }
+        }
+        self.input.laid_out.splice(0..0, laid_out);
     }
 
     /// Previent ceux qui suivent une propriete. Rend vrai si l'une d'elles a change.

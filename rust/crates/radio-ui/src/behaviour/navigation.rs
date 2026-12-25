@@ -44,7 +44,7 @@ impl Tree {
     }
 
     /// Conteneur construit d'un element de liste.
-    pub(crate) fn container_at(&self, owner: ElementId, index: usize) -> Option<ElementId> {
+    pub fn container_at(&self, owner: ElementId, index: usize) -> Option<ElementId> {
         let panel = self.items_panel(owner)?;
         let children = &self.element(panel).visual_children;
         children

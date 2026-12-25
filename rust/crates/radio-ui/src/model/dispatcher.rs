@@ -158,6 +158,19 @@ impl Dispatcher {
         Self::run(end);
     }
 
+    /// Lache le travail en attente : a appeler avant la fin du fil. Laisse a la destruction des donnees du fil, une tache en cours previendrait en
+    /// partant un ViewModel dont le suivi n'existe plus, ce qui arrete le programme.
+    pub fn clear() {
+        let state = state();
+        // Une tache lachee peut en poster une autre.
+        for _ in 0..MAX_ROUNDS {
+            let (futures, timers, posted) = (state.futures.take(), state.timers.take(), state.posted.take());
+            if futures.is_empty() && timers.is_empty() && posted.is_empty() {
+                break;
+            }
+        }
+    }
+
     /// Appele, de n'importe quel fil, quand du travail arrive : reveille la boucle de la fenetre.
     pub fn set_notify(notify: impl Fn() + Send + Sync + 'static) {
         *state().shared.notify.lock().unwrap_or_else(PoisonError::into_inner) = Some(Box::new(notify));

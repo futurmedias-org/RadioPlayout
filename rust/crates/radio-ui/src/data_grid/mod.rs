@@ -342,6 +342,13 @@ impl Tree {
         }
     }
 
+    /// Les colonnes ecrasees reprennent la largeur voulue des que la place revient, meme sans ligne dans la grille.
+    pub(crate) fn let_columns_grow(&mut self, id: ElementId) {
+        for column in &mut self.grid_mut(id).columns.list {
+            column.is_initialized = true;
+        }
+    }
+
     pub fn is_column_visible(&self, column: ElementId) -> bool {
         self.column_place(column)
             .is_some_and(|(id, index)| self.grid(id).columns.list[index].is_visible)

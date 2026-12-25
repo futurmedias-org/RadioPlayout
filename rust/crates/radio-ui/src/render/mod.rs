@@ -158,7 +158,11 @@ impl Tree {
                 opacity: 1.0,
                 clip: matrix.bounds(bounds),
             };
-            // `update` note ce qui change dans `damage`, le temps d'une fenetre.
+            // `update` note ce qui change dans `damage`, celui de la fenetre principale : la partie d'une fenetre surgie y passe le temps de son tour.
+            if Some(window) == self.root() {
+                update(self, window, around);
+                continue;
+            }
             let main = std::mem::take(&mut self.damage);
             self.damage = std::mem::take(self.damage_of(window));
             update(self, window, around);

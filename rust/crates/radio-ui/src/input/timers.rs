@@ -1,10 +1,15 @@
 //! Travail remis a plus tard par un controle : il recoit l'arbre, ce qu'une minuterie du `Dispatcher` seule ne peut pas donner.
 
-use std::{cell::RefCell, collections::HashMap, rc::Rc, time::Duration};
+use std::{
+    cell::RefCell,
+    collections::HashMap,
+    rc::{Rc, Weak},
+    time::Duration,
+};
 
 use crate::{
     model::{Dispatcher, Timer},
-    tree::Tree,
+    tree::{ElementId, Tree},
 };
 
 /// Numero d'une minuterie de l'arbre.
@@ -12,6 +17,10 @@ use crate::{
 pub struct TimerId(u64);
 
 type Task = Rc<dyn Fn(&mut Tree)>;
+type Asked = dyn Fn(&mut Tree, ElementId);
+
+/// Travail en attente, avec l'element qui l'a demande.
+type AskedQueue = Rc<RefCell<Vec<(ElementId, Weak<Asked>)>>>;
 
 struct Pending {
     /// La lacher l'arrete.
@@ -25,6 +34,8 @@ pub(crate) struct Timers {
     pending: HashMap<u64, Pending>,
     /// Minuteries sonnees, que l'arbre n'a pas encore servies.
     rung: Rc<RefCell<Vec<u64>>>,
+    /// Travail demande par des abonnements.
+    asked: AskedQueue,
     next: u64,
 }
 
@@ -48,6 +59,17 @@ impl Tree {
     /// Appelle `run` au prochain tour (`Dispatcher.UIThread.Post`).
     pub fn post(&mut self, run: impl FnOnce(&mut Self) + 'static) {
         self.after(Duration::ZERO, run);
+    }
+
+    /// Donne a un abonnement, qui ne recoit pas l'arbre, de quoi y demander un travail : `run` est appele au prochain tour. Il ne l'est plus quand l'element
+    /// a disparu ou que la demande a ete lachee.
+    pub fn asked(&mut self, id: ElementId, run: impl Fn(&mut Self, ElementId) + 'static) -> impl Fn() + 'static {
+        let queue = self.input.timers.asked.clone();
+        let run: Rc<Asked> = Rc::new(run);
+        move || {
+            let (queue, run) = (queue.clone(), Rc::downgrade(&run));
+            Dispatcher::post(move || queue.borrow_mut().push((id, run)));
+        }
     }
 
     fn schedule(&mut self, repeats: bool, run: Task, start: impl FnOnce(Box<dyn Fn()>) -> Timer) -> TimerId {
@@ -87,7 +109,13 @@ impl Tree {
             };
             run(self);
         }
-        !rung.is_empty()
+        let asked = self.input.timers.asked.take();
+        for (id, run) in &asked {
+            if let Some(run) = run.upgrade().filter(|_| self.get(*id).is_some()) {
+                run(self, *id);
+            }
+        }
+        !rung.is_empty() || !asked.is_empty()
     }
 
     /// Un tour de l'interface : travail en attente, minuteries echues, mise en page, et ce que la souris survole ensuite. Rend l'heure de la prochaine minuterie.

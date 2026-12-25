@@ -390,6 +390,12 @@ impl Tree {
         self.set_caret(id, kept(caret));
         self.set_start(id, kept(start));
         self.set_end(id, kept(end));
+        // Une fois la frappe finie, comme Avalonia.
+        self.post(move |tree| {
+            if tree.get(id).is_some() {
+                tree.raise(&mut Event::new(EventKind::TextChanged, id));
+            }
+        });
     }
 
     /// Change le texte depuis le champ, et l'ecrit dans le ViewModel.

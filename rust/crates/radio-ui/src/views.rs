@@ -359,9 +359,10 @@ fn wrap(number: i32) -> i32 {
     if number < 0 { number + i32::MAX } else { number }
 }
 
-/// `CategoryChoices.WritePaths` : une categorie s'ecrit par son chemin, que la donnee donne dans son membre `Path`.
+/// `CategoryChoices.WritePaths` : une categorie s'ecrit par son chemin, que la donnee donne dans son membre `Path`. Sans categorie choisie, rien
+/// n'est ecrit : la liaison ne doit pas lire le ViewModel de la page a la place.
 fn write_category_paths(tree: &mut Tree, view: ElementId, name: &str) -> Result<(), LoadError> {
-    const TEXT: &str = r#"<TextBlock xmlns="https://github.com/avaloniaui" Text="{Binding Path}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>"#;
+    const TEXT: &str = r#"<TextBlock xmlns="https://github.com/avaloniaui" Text="{Binding $parent[ContentPresenter].Content.Path}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>"#;
     let context = FileContext {
         uri: "CategoryChoices.cs".to_owned(),
         class: None,

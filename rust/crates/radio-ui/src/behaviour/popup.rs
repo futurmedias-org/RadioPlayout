@@ -318,6 +318,16 @@ impl Tree {
         Some(layer)
     }
 
+    /// Pose un ornement sur un element, sans rien deplacer (`AdornerLayer.SetAdorner`). Il se retire par [`Tree::remove`].
+    pub fn adorn(&mut self, target: ElementId, adorner: ElementId) -> bool {
+        let Some(layer) = self.layer(target, t::ADORNER_LAYER) else {
+            return false;
+        };
+        self.set_value(adorner, p::ADORNED_ELEMENT, Source::Value(Value::Element(target)));
+        self.add_child(layer, adorner);
+        true
+    }
+
     /// Une fenetre a ses couches sous elle.
     fn manager_below(&self, id: ElementId) -> Option<ElementId> {
         if !self.is_a(id, t::TOP_LEVEL) {

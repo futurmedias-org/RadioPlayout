@@ -80,13 +80,15 @@ impl Tree {
                 measure(self, root, size);
                 self.measure_popups();
                 queue.measure(self);
-                queue.collect(self);
+                // Sans reprendre ceux qui attendent : un element cache a mesurer et a placer ferait croire a chaque tour qu'il reste a faire.
+                queue.sort(self.take_layout_queue());
                 arrange(self, root, Rect::from_size(size));
                 self.arrange_popups();
                 queue.arrange(self);
                 // Les lignes d'une grille sont creees pendant sa mesure ; une vue apprend sa taille une fois son contenu place, avant que les
                 // listes n'apprennent ce qu'on voit d'elles.
                 let resized = self.update_data_grids() || views::update_sizes(self);
+                self.run_layout_code();
                 if !queue.collect(self) && !resized {
                     break;
                 }
@@ -95,7 +97,10 @@ impl Tree {
                 break;
             }
         }
-        self.hidden_layout = queue.postponed;
+        // Rien ne se perd, meme au bout du dernier tour : un calcul oublie ici ne serait plus jamais refait.
+        let left = queue.to_measure.into_iter().map(|id| (id, Role::Measure));
+        let left = left.chain(queue.to_arrange.into_iter().map(|id| (id, Role::Arrange)));
+        self.hidden_layout = left.chain(queue.postponed).collect();
     }
 
     /// `PopupRoot` : une fenetre surgie prend la taille de son contenu, dans les limites de l'ecran.

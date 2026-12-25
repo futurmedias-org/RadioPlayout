@@ -11,10 +11,10 @@ use std::{
 use radio_ui::{
     bindable,
     input::{Clipboard, EventKind, FocusMethod, Gesture, Modifiers, Phase, PointerButton},
-    model::{Command, Observable, ToValue},
-    registry::properties as p,
+    model::{Command, Observable, ObservableList, ToValue},
+    registry::{properties as p, types as t},
     tree::{ElementId, Source, Tree},
-    value::{Point, Size, Value},
+    value::{Point, Rect, Size, Thickness, Value},
 };
 
 const SIZE: Size = Size {
@@ -231,4 +231,184 @@ fn an_access_key_presses_its_button() {
     assert_eq!(log.get(), 1);
     key(&mut tree, "V");
     assert_eq!(log.get(), 1);
+}
+
+#[test]
+fn an_adorner_covers_its_element_without_moving_anything() {
+    let mut tree = open(
+        r#"<StackPanel><Border x:Name="First" Height="40" /><Border x:Name="Second" Height="30" Width="100" HorizontalAlignment="Left" /></StackPanel>"#,
+    );
+    let second = named(&tree, "Second");
+    let before = tree.window_bounds(second);
+    let mark = tree.create(t::BORDER);
+    for (property, value) in [
+        (p::HEIGHT, Value::Double(2.0)),
+        (p::VERTICAL_ALIGNMENT, Value::Enum(3)),
+        (p::MARGIN, Value::Thickness(Thickness::new(6.0, 0.0, 6.0, 0.0))),
+        (p::IS_HIT_TEST_VISIBLE, Value::Bool(false)),
+    ] {
+        tree.set_value(mark, property, Source::Value(value));
+    }
+    assert!(tree.adorn(second, mark));
+    tree.layout(SIZE);
+    assert_eq!(tree.window_bounds(second), before);
+    assert_eq!(tree.bounds(mark), Rect::new(6.0, 28.0, 88.0, 2.0));
+    tree.remove(mark);
+    assert!(tree.get(mark).is_none());
+}
+
+#[test]
+fn the_code_of_a_view_closes_the_flyout_of_a_button() {
+    let mut tree = open(
+        r#"<Button x:Name="More" Content="+2"><Button.Flyout><Flyout><Button x:Name="Pick" Content="RADIO" /></Flyout></Button.Flyout></Button>"#,
+    );
+    let more = named(&tree, "More");
+    tree.click(more);
+    tree.advance(Duration::ZERO);
+    assert_eq!(tree.windows().len(), 2);
+    tree.close_flyout(more);
+    tree.advance(Duration::ZERO);
+    assert_eq!(tree.windows().len(), 1);
+}
+
+#[test]
+fn code_that_measures_the_layout_changes_it_before_the_image() {
+    let mut tree = open(r#"<StackPanel><Border x:Name="First" Height="40" /><Border x:Name="Second" /></StackPanel>"#);
+    let (first, second) = (named(&tree, "First"), named(&tree, "Second"));
+    tree.on_layout(first, move |tree, first| {
+        let height = tree.bounds(first).height;
+        tree.set_value(second, p::HEIGHT, Source::Value(Value::Double(height * 2.0)));
+    });
+    tree.set_value(first, p::HEIGHT, Source::Value(Value::Double(50.0)));
+    tree.layout(SIZE);
+    assert_eq!(tree.bounds(second), Rect::new(0.0, 50.0, SIZE.width, 100.0));
+}
+
+#[test]
+fn a_subscription_asks_the_tree_for_work_as_long_as_its_element_is_there() {
+    let mut tree = open(r#"<StackPanel><Border x:Name="First" /></StackPanel>"#);
+    let first = named(&tree, "First");
+    let count = Rc::new(Cell::new(0));
+    let seen = count.clone();
+    let ask = tree.asked(first, move |_, _| seen.set(seen.get() + 1));
+    ask();
+    ask();
+    assert_eq!(count.get(), 0);
+    tree.advance(Duration::ZERO);
+    assert_eq!(count.get(), 2);
+    tree.remove(first);
+    ask();
+    tree.advance(Duration::ZERO);
+    assert_eq!(count.get(), 2);
+}
+
+struct ChoiceViewModel {
+    rows: ObservableList<Rc<str>>,
+    chosen: Observable<Option<Rc<str>>>,
+    writes: Cell<u32>,
+}
+
+impl ChoiceViewModel {
+    fn chosen(&self) -> Option<Rc<str>> {
+        self.chosen.get()
+    }
+
+    fn set_chosen(&self, chosen: Option<Rc<str>>) {
+        self.writes.set(self.writes.get() + 1);
+        self.chosen.set(chosen);
+    }
+}
+
+bindable!(ChoiceViewModel { rows, fn chosen = set_chosen });
+
+/// Un ViewModel vide puis remplit sa liste dans le meme tour : son choix est encore la, aucun controle ne l'efface.
+#[test]
+fn a_list_filled_again_keeps_the_choice_of_the_view_model() {
+    for control in ["ListBox", "ComboBox", "DataGrid"] {
+        let choice = Rc::new(ChoiceViewModel {
+            rows: ObservableList::default(),
+            chosen: Observable::default(),
+            writes: Cell::default(),
+        });
+        let rows: Vec<Rc<str>> = ["un", "deux", "trois"].into_iter().map(Rc::from).collect();
+        choice.rows.replace_all(rows.clone());
+        choice.chosen.set(Some(rows[1].clone()));
+        let mut tree = open(&format!(
+            r#"<{control} x:Name="List" ItemsSource="{{Binding Rows}}" SelectedItem="{{Binding Chosen}}" />"#
+        ));
+        let root = tree.root().unwrap();
+        tree.set_value(root, p::DATA_CONTEXT, Source::Value(choice.to_value()));
+        tree.advance(millis(20));
+        let list = named(&tree, "List");
+        let selected = if control == "DataGrid" {
+            p::GRID_SELECTED_ITEM
+        } else {
+            p::SELECTED_ITEM
+        };
+        assert_eq!(tree.value(list, selected), rows[1].to_value(), "{control}");
+
+        choice.rows.clear();
+        choice.rows.replace_all(rows.clone());
+        tree.advance(millis(20));
+        assert_eq!((choice.chosen(), choice.writes.get()), (Some(rows[1].clone()), 0), "{control}");
+        assert_eq!(tree.value(list, selected), rows[1].to_value());
+
+        // Une autre liste et son nouveau choix, poses ensemble.
+        choice.rows.replace_all(vec!["quatre".into(), "cinq".into()]);
+        choice.chosen.set(Some("cinq".into()));
+        tree.advance(millis(20));
+        assert_eq!((choice.chosen().as_deref(), choice.writes.get()), (Some("cinq"), 0), "{control}");
+
+        // L'element choisi a disparu et rien ne le remplace : le ViewModel l'apprend, comme avec Avalonia.
+        choice.rows.replace_all(vec!["six".into()]);
+        tree.advance(millis(20));
+        assert_eq!(choice.chosen(), None, "{control}");
+    }
+}
+
+/// Les rangees n'ont pas toutes la meme hauteur : la pile part de celle ou l'on va, qui arrive donc a l'ecran malgre l'estimation des autres.
+#[test]
+fn scrolling_to_a_row_always_shows_it() {
+    let choice = Rc::new(ChoiceViewModel {
+        rows: ObservableList::default(),
+        chosen: Observable::default(),
+        writes: Cell::default(),
+    });
+    let height = |row: usize| if row > 12 && row % 5 == 0 { 9 } else { 1 };
+    let rows = (0..90).map(|row| Rc::<str>::from(vec![format!("rangée {row}"); height(row)].join("\n")));
+    choice.rows.replace_all(rows.collect::<Vec<_>>());
+    let mut tree = open(r#"<ListBox x:Name="List" ItemsSource="{Binding Rows}" Height="300" />"#);
+    let root = tree.root().unwrap();
+    tree.set_value(root, p::DATA_CONTEXT, Source::Value(choice.to_value()));
+    tree.advance(millis(20));
+    let list = named(&tree, "List");
+    for row in [70, 10, 45, 12, 89, 20, 0] {
+        tree.scroll_to_item(list, row);
+        tree.advance(millis(20));
+        let shown = tree.window_bounds(tree.container_at(list, row).unwrap_or_else(|| panic!("{row} n'est pas construite")));
+        let list = tree.window_bounds(list);
+        assert!(
+            shown.y >= list.y - 1.0 && shown.bottom() <= list.bottom() + 1.0,
+            "{row} : {shown:?} dans {list:?}"
+        );
+    }
+}
+
+#[test]
+fn a_box_tells_that_its_text_changed() {
+    let mut tree = open(r#"<TextBox x:Name="Box" />"#);
+    let field = named(&tree, "Box");
+    let seen: Rc<RefCell<Vec<String>>> = Rc::default();
+    let texts = seen.clone();
+    tree.on(field, EventKind::TextChanged, move |tree, id, _| {
+        texts
+            .borrow_mut()
+            .push(tree.value(id, p::TEXT).as_text().unwrap_or_default().to_owned());
+    });
+    tree.focus(field, FocusMethod::Tab, Modifiers::NONE);
+    tree.text_input("ab");
+    tree.advance(millis(20));
+    key(&mut tree, "Back");
+    tree.advance(millis(20));
+    assert_eq!(*seen.borrow(), ["ab", "a"]);
 }

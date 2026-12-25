@@ -285,7 +285,8 @@ impl Tree {
         }
     }
 
-    pub(super) fn close_flyout(&mut self, id: ElementId) {
+    /// Referme la fenetre volante d'un bouton (`Flyout.Hide`).
+    pub fn close_flyout(&mut self, id: ElementId) {
         if let Some(built) = self.built(id, p::BUTTON_FLYOUT) {
             self.close_popup(built.popup);
         }

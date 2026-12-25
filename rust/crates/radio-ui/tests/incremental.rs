@@ -143,6 +143,74 @@ fn a_partial_update_is_identical_to_a_whole_one() {
     }
 }
 
+/// Un contenu remplace par un plus petit, ou retire : ce qu'il montrait ailleurs disparait.
+#[test]
+fn what_is_removed_leaves_nothing_behind() {
+    const CONTENT: &str = r#"<Panel>
+        <Border Width="300" Height="200" Background="Red" HorizontalAlignment="Left" VerticalAlignment="Top" />
+        <Border Width="300" Height="100" Background="Blue" HorizontalAlignment="Right" VerticalAlignment="Bottom" />
+        <Border Width="40" Height="40" Background="Green" />
+    </Panel>"#;
+    let size = Size::new(800.0, 600.0);
+    let mut tree = common::open_text(size, CONTENT, |_| {});
+    tree.layout(size);
+    let borders = elements(&tree)
+        .into_iter()
+        .filter(|id| (40.0..=300.0).contains(&tree.double(*id, p::WIDTH)));
+    let mut borders: Vec<ElementId> = borders.collect();
+    let mut screen = surface(size);
+    tree.draw(screen.canvas().clear(BACKGROUND));
+    assert_eq!(borders.len(), 3);
+    while let Some(border) = borders.pop() {
+        tree.remove(border);
+        tree.layout(size);
+        tree.redraw(screen.canvas(), BACKGROUND);
+        let expected = whole(&mut tree, size);
+        let difference = common::compare_images(&screen.image_snapshot(), &expected);
+        assert_eq!(difference.pixels, 0, "{difference:?}");
+    }
+}
+
+/// Ce qui change pendant qu'une partie est cachee se voit quand elle revient, et continue de changer ensuite.
+#[test]
+fn a_hidden_part_comes_back_up_to_date() {
+    const CONTENT: &str = r#"<Grid ColumnDefinitions="Auto,*,Auto">
+        <Border Name="Strip" Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="460" ClipToBounds="True">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+                <TextBlock Name="Title" Grid.Column="1" MaxWidth="240" TextTrimming="CharacterEllipsis" />
+                <TextBlock Name="Time" Grid.Column="2" />
+            </Grid>
+        </Border>
+    </Grid>"#;
+    let size = Size::new(800.0, 60.0);
+    let set = |tree: &mut Tree, name: &str, property: PropertyId, value: Value| {
+        let id = elements(tree)
+            .into_iter()
+            .find(|id| tree.element(*id).name.as_deref() == Some(name))
+            .unwrap();
+        tree.set_value(id, property, Source::Value(value));
+    };
+    let show = |tree: &mut Tree, is_visible: bool, step: usize| {
+        set(tree, "Strip", p::IS_VISIBLE, Value::Bool(is_visible));
+        set(tree, "Title", p::TEXT, Value::text(&"Titre ".repeat(1 + step % 4)));
+        set(tree, "Time", p::TEXT, Value::text(&step.to_string()));
+        tree.layout(size);
+    };
+    let mut tree = common::open_text(size, CONTENT, |_| {});
+    let mut screen = surface(size);
+    tree.draw(screen.canvas().clear(BACKGROUND));
+    for (step, is_visible) in [1, 1, 0, 0, 1, 1, 1, 0, 1, 1].into_iter().enumerate() {
+        show(&mut tree, is_visible == 1, step);
+        tree.redraw(screen.canvas(), BACKGROUND);
+        // Un arbre neuf : tout refaire dans celui-ci effacerait un calcul oublie.
+        let mut fresh = common::open_text(size, CONTENT, |_| {});
+        show(&mut fresh, is_visible == 1, step);
+        let expected = whole(&mut fresh, size);
+        let difference = common::compare_images(&screen.image_snapshot(), &expected);
+        assert_eq!(difference.pixels, 0, "{step} : {difference:?}");
+    }
+}
+
 /// Une tete de lecture, un niveau ou un marqueur qui bouge ne redessine que sa place, a toute echelle.
 #[test]
 fn an_instrument_draws_again_only_what_moved() {

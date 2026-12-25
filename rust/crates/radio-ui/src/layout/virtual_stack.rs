@@ -38,6 +38,8 @@ pub(crate) struct VirtualStack {
     /// Portion visible de la derniere mesure, et derniere portion connue.
     measured: Span,
     known: Span,
+    /// Element vers lequel on defile, et sa position : la mesure part de lui.
+    target: Option<(usize, f64)>,
     /// Liste de la derniere mesure.
     items: Rc<[Value]>,
     /// Vrai des que la liste a eu un element : jusque-la, la pile n'occupe aucune place.
@@ -52,6 +54,7 @@ impl Default for VirtualStack {
             estimate: FIRST_ESTIMATE,
             measured: (0.0, 0.0),
             known: (0.0, 0.0),
+            target: None,
             items: Rc::new([]),
             started: false,
         }
@@ -159,7 +162,8 @@ pub(super) fn measure_virtual(tree: &mut Tree, id: ElementId, available: Size) -
     if total != 0.0 {
         state.estimate = total / lengths.len() as f64;
     }
-    let (anchor, anchor_start) = state.anchor(items.len());
+    let target = state.target.filter(|(index, _)| *index < items.len());
+    let (anchor, anchor_start) = target.unwrap_or_else(|| state.anchor(items.len()));
     let mut thickness: f64 = 0.0;
     let mut realize = |tree: &mut Tree, index: usize, item: &Value| {
         let known = state
@@ -241,6 +245,18 @@ impl Tree {
         let known = state.realized.iter().find(|realized| realized.index == index);
         let (start, length) = known.map_or((index as f64 * state.estimate, state.estimate), |known| (known.start, known.length));
         (index < state.items.len()).then(|| axis.rect(start, 0.0, length, thickness))
+    }
+
+    /// Construit la pile autour d'un element, a sa place estimee, le temps qu'on defile jusqu'a lui (`_scrollToElement`). `None` : autour de ce qu'on voit.
+    pub(crate) fn aim_stack(&mut self, panel: ElementId, target: Option<(usize, Rect)>) {
+        let axis = axis(self, panel);
+        let Some(state) = self.element_mut(panel).layout.virtual_stack.as_mut() else {
+            return;
+        };
+        state.target = target.map(|(index, place)| (index, if axis.horizontal { place.x } else { place.y }));
+        if target.is_some() {
+            self.invalidate(panel, Role::Measure);
+        }
     }
 }
 

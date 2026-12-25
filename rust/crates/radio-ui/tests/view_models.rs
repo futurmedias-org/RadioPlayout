@@ -485,3 +485,24 @@ fn a_binding_to_an_unknown_member_is_reported() {
     tree.advance(Duration::ZERO);
     assert_eq!(failures(&tree), ["TextBlock.Text : TrackRow n'a pas de membre Titel"]);
 }
+
+/// Une action encore en cours a la fermeture : la lacher previent son bouton, ce qui n'est plus possible pendant la destruction des donnees du fil.
+#[test]
+fn work_in_progress_is_dropped_before_the_thread_ends() {
+    struct Endless;
+    std::thread::spawn(|| {
+        let target = Rc::new(Endless);
+        let command = Command::future(&Rc::downgrade(&target), |_: Rc<Endless>| std::future::pending());
+        let running = Rc::new(command);
+        let seen = running.clone();
+        let _watch = watch(move || seen.is_running(), |_| {});
+        running.execute(&Value::Null);
+        Dispatcher::run(Duration::from_millis(1));
+        assert!(running.is_running());
+        Dispatcher::clear();
+        assert!(!running.is_running());
+        assert_eq!(Dispatcher::run(Duration::from_millis(2)), None);
+    })
+    .join()
+    .unwrap();
+}

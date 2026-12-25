@@ -232,6 +232,12 @@ pub struct ColumnLayout {
     pub width: f64,
 }
 
+/// Des colonnes ecrasees reprennent leur largeur des que la place revient, titres ou non. Le client C# ouvre la mediatheque avant l'arrivee des titres : sa
+/// grille vide ecrase les colonnes fixes a 20 px, et ne leur rend jamais leur place.
+pub fn let_grow(tree: &mut Tree, grid: ElementId) {
+    tree.let_columns_grow(grid);
+}
+
 /// Remet l'ordre et les largeurs memorises des colonnes de la mediatheque (`ApplyColumnLayout`).
 pub fn apply_layout(tree: &mut Tree, grid: ElementId, saved: &[ColumnLayout]) {
     let columns: HashMap<String, ElementId> = tree

@@ -422,7 +422,9 @@ impl Tree {
             let Some(panel) = self.items_panel(owner) else { return };
             let Some(place) = self.estimated_place(panel, index) else { return };
             self.bring_into_view(panel, Some(place));
+            self.aim_stack(panel, Some((index, place)));
             self.settle();
+            self.aim_stack(panel, None);
         }
         if let Some(container) = self.container_at(owner, index) {
             self.bring_into_view(container, None);
