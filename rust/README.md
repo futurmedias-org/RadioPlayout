@@ -258,6 +258,13 @@ cargo build -p radio-server-host
 RADIO_RUST_SERVER=$PWD/target/debug/radio-server cargo test -p radio-client-core --test live_server -- --ignored --test-threads=3
 ```
 
+L'image Docker du serveur Rust, à la place de l'image C#, avec les mêmes réglages et la même base (depuis la racine du dépôt). Sauvegarder la base avant de l'essayer sur une vraie installation :
+
+```bash
+docker build -f rust/Dockerfile -t radio-server-rust:local .
+cd deploy/docker && SERVER_IMAGE=radio-server-rust:local docker compose up -d --no-build
+```
+
 Les tests du serveur avec MariaDB, et ceux où le vrai serveur C# reprend une installation écrite en Rust. Sans ces variables, ils ne vérifient rien et comptent comme réussis :
 
 ```bash

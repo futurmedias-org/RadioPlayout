@@ -4,9 +4,9 @@ name: Rust
 on:
   push:
     branches: [rust]
-    paths: ["rust/**", ".github/workflows/rust.yml"]
+    paths: ["rust/**", "deploy/docker/**", ".github/workflows/rust.yml"]
   pull_request:
-    paths: ["rust/**", ".github/workflows/rust.yml"]
+    paths: ["rust/**", "deploy/docker/**", ".github/workflows/rust.yml"]
   workflow_dispatch:
 
 concurrency:
@@ -44,6 +44,39 @@ jobs:
       - run: lscpu | grep -E 'Model name|Flags' | grep -oE 'Model name.*|avx2|avx512[a-z]+' | sort -u
       # Un ecran virtuel : un test ouvre la vraie fenetre du poste.
       - run: xvfb-run -a cargo test --workspace --locked --no-fail-fast
+
+  image:
+    name: Image du serveur Rust
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: rust/Dockerfile
+          load: true
+          tags: radio-server-rust:ci
+      # Meme chemin qu'avec l'image C# : base, schema, station, antenne, sonde de sante ; puis un redemarrage sur la meme base.
+      - name: Démarrage complet avec Docker Compose
+        working-directory: deploy/docker
+        env:
+          SERVER_IMAGE: radio-server-rust:ci
+        run: |
+          mkdir -p "$RUNNER_TEMP/audio"
+          sed -e "s|^MEDIA_DIR=.*|MEDIA_DIR=$RUNNER_TEMP/audio|" -e 's|^RADIO_ADMIN_PASSWORD=.*|RADIO_ADMIN_PASSWORD=un-mot-de-passe-de-ci|' .env.example > .env
+          demarre() { docker compose up -d --no-build --wait --wait-timeout 180 || { docker compose ps -a; docker compose logs; exit 1; }; }
+          demarre
+          curl -fsS http://127.0.0.1:8080/api/health
+          docker compose exec -T radio-server radio-server station list
+          docker compose stop radio-server
+          demarre
+          curl -fsS http://127.0.0.1:8080/api/health
+          docker image ls radio-server-rust:ci
+          docker compose down -v
 
   # Le code propre a Windows et a macOS (sorties son). Les runners n'ont pas de carte son : les essais sur du vrai materiel restent a la main.
   poste:
