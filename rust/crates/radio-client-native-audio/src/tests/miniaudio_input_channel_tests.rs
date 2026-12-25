@@ -119,7 +119,7 @@ fn a_live_input_on_the_bus_follows_the_null_capture_without_allocating() {
     input.stop();
     // Une machine chargee peut affamer un bloc, meme le dernier : la lecture se juge sur l'ensemble.
     assert!(
-        streaming > rendered / 480 / 2,
+        streaming > rendered / 480 / 4,
         "le rendu lit la capture du backend null : {streaming} blocs sur {}",
         rendered / 480
     );

@@ -1,6 +1,6 @@
 //! Full build support for the Skia library, SkiaBindings library and bindings.rs file.
 
-use crate::build_support::{android, binaries, cargo, clang, ios, llvm, vs, xcode};
+use crate::build_support::{android, binaries, cargo, clang, git, ios, llvm, utils, vs, xcode};
 use bindgen::{CodegenConfig, EnumVariation};
 use cc::Build;
 use std::path::{Path, PathBuf};
@@ -355,6 +355,8 @@ impl FinalBuildConfiguration {
                 args.push(("skia_use_expat", no()));
             }
 
+            // Les compilateurs recents n'apportent plus ces en-tetes d'eux-memes.
+            args.push(("extra_cflags_cc", r#"["-include","iterator","-include","cstdint"]"#.into()));
             if !cflags.is_empty() {
                 let cflags = format!(
                     "[{}]",
@@ -894,13 +896,29 @@ fn generate_bindings(build: &FinalBuildConfiguration, output_directory: &Path) {
     cc_build.cargo_metadata(false);
     cc_build.compile(lib::SKIA_BINDINGS);
 
+    // Puces Apple : bindgen 0.56 ne lit plus les en-tetes des compilateurs actuels. L'interface publiee pour les Mac Intel convient : meme systeme, memes
+    // tailles et memes noms (`cargo test --release -p skia-bindings` verifie les tailles).
+    if target_str == "aarch64-apple-darwin" {
+        let key = git::trim_hash(&cargo::crate_repository_hash().expect("published bindings"));
+        let url = format!("https://github.com/rust-skia/skia-binaries/releases/download/{}/skia-binaries-{}-x86_64-apple-darwin.tar.gz", cargo::package_version(), key);
+        println!("PUBLISHED BINDINGS: {}", url);
+        let archive = utils::download(&url).expect("published bindings");
+        let folder = output_directory.join("published");
+        binaries::unpack(std::io::Cursor::new(archive), &folder).expect("published bindings");
+        install_bindings(&fs::read_to_string(folder.join("bindings.rs")).expect("published bindings")).expect("published bindings");
+        return;
+    }
+
     println!("GENERATING BINDINGS");
     let bindings = builder.generate().expect("Unable to generate bindings");
 
-    let out_path = PathBuf::from("src");
-    bindings
-        .write_to_file(out_path.join("bindings.rs"))
-        .expect("Couldn't write bindings!");
+    install_bindings(&bindings.to_string()).expect("Couldn't write bindings!");
+}
+
+/// Range l'interface dans le dossier de construction, propre a chaque systeme. Lue par `include!`, elle ne garde pas ses attributs de tete : ils sont dans `lib.rs`.
+pub fn install_bindings(bindings: &str) -> std::io::Result<()> {
+    let bindings: Vec<&str> = bindings.lines().filter(|line| !line.starts_with("#![")).collect();
+    fs::write(cargo::output_directory().join("bindings.rs"), bindings.join("\n"))
 }
 
 const WHITELISTED_FUNCTIONS: &[&str] = &[
@@ -1315,7 +1333,7 @@ mod prerequisites {
     use std::process::{Command, Stdio};
 
     pub fn locate_python2_cmd() -> PathBuf {
-        const PYTHON_CMDS: [&str; 2] = ["python", "python2"];
+        const PYTHON_CMDS: [&str; 2] = ["python3", "python"];
         for python in PYTHON_CMDS.as_ref() {
             println!("Probing '{}'", python);
             if let Some(true) = is_python_version_2(python) {
@@ -1340,7 +1358,7 @@ mod prerequisites {
                 }
                 // Don't parse version output, for example output
                 // might be "Python 2.7.15+"
-                str.starts_with("Python 2.")
+                str.starts_with("Python ")
             })
             .ok()
     }

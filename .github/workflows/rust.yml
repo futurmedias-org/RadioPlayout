@@ -124,8 +124,7 @@ jobs:
       matrix:
         include:
           - { nom: Windows, os: windows-2025, cible: x86_64-pc-windows-msvc }
-          # Skia m88 n'existe pas tout pret pour les puces Apple : la version Intel, que macOS traduit.
-          - { nom: macOS, os: macos-15, cible: x86_64-apple-darwin, facultatif: true }
+          - { nom: macOS, os: macos-15, cible: aarch64-apple-darwin, facultatif: true }
     runs-on: ${{ matrix.os }}
     continue-on-error: ${{ matrix.facultatif == true }}
     timeout-minutes: 45
@@ -145,8 +144,13 @@ jobs:
             rust/target
           key: poste-${{ matrix.cible }}-${{ hashFiles('rust/Cargo.lock', 'rust/rust-toolchain.toml') }}
           restore-keys: poste-${{ matrix.cible }}-
+      # Skia se compile ici depuis ses sources (rust/vendor/README.md) : ses regles appellent « python ».
       - if: runner.os == 'macOS'
-        run: cargo build --locked --release -p radio-client-desktop --target ${{ matrix.cible }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin" && ln -sf "$(command -v python3)" "$RUNNER_TEMP/bin/python"
+          export PATH="$RUNNER_TEMP/bin:$PATH"
+          cargo build --locked --release -p radio-client-desktop --target ${{ matrix.cible }}
+          cargo test --locked --release -p skia-bindings --target ${{ matrix.cible }} 2>&1 | tail -3
       # Le vrai installateur : par-dessus le poste C# publie, qui se met a jour vers celui-ci, puis tout seul.
       - if: runner.os == 'Windows'
         name: Installateur et mise à jour depuis le poste C#

@@ -52,8 +52,6 @@ mod env {
     }
 }
 
-const SRC_BINDINGS_RS: &str = "src/bindings.rs";
-const SKIA_LICENSE: &str = "skia/LICENSE";
 
 fn main() {
     // since 0.25.0
@@ -135,24 +133,6 @@ fn main() {
 
     binaries_config.commit_to_cargo();
 
-    //
-    // publish binaries?
-    //
-
-    if let Some(staging_directory) = binaries::should_export() {
-        println!(
-            "DETECTED AZURE, exporting binaries to {}",
-            staging_directory.to_str().unwrap()
-        );
-
-        println!("EXPORTING BINARIES");
-        let source_files = &[
-            (SRC_BINDINGS_RS, "bindings.rs"),
-            (SKIA_LICENSE, "LICENSE_SKIA"),
-        ];
-        binaries::export(&binaries_config, source_files, &staging_directory)
-            .expect("EXPORTING BINARIES FAILED")
-    }
 }
 
 /// If the binaries should be downloaded, return the tag and the key.
@@ -187,7 +167,7 @@ fn download_and_install(url: impl AsRef<str>, output_directory: &Path) -> io::Re
     binaries::unpack(Cursor::new(archive), output_directory)?;
     // TODO: verify key?
     println!("INSTALLING BINDINGS");
-    fs::copy(output_directory.join("bindings.rs"), SRC_BINDINGS_RS)?;
+    skia::install_bindings(&fs::read_to_string(output_directory.join("bindings.rs"))?)?;
 
     Ok(())
 }
