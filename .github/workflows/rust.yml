@@ -41,3 +41,40 @@ jobs:
       - run: cargo fmt --check
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: cargo test --workspace --locked
+
+  # Le code propre a Windows et a macOS (sorties son). Les runners n'ont pas de carte son : les essais sur du vrai materiel restent a la main.
+  poste:
+    name: Son du poste (${{ matrix.nom }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { nom: Windows, os: windows-2025 }
+          - { nom: macOS, os: macos-15, facultatif: true } # GitHub manque souvent de machines macOS
+    runs-on: ${{ matrix.os }}
+    continue-on-error: ${{ matrix.facultatif == true }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: rust
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            rust/target
+          key: rust-${{ runner.os }}-${{ hashFiles('rust/Cargo.lock', 'rust/rust-toolchain.toml') }}
+          restore-keys: rust-${{ runner.os }}-
+      - run: cargo test --locked -p radio-contracts -p radio-audio -p radio-client-audio -p radio-client-native-audio
+      # Media Foundation, le decodeur de repli de Windows.
+      - if: runner.os == 'Windows'
+        run: |
+          for f in la440.mp3 la440.m4a; do
+            RADIO_TEST_MEDIA="$(cygpath -w "$PWD/crates/radio-client-audio/tests/media/$f")" \
+              cargo test -p radio-client-audio --locked media_foundation -- --ignored --nocapture
+          done

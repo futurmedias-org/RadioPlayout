@@ -23,8 +23,10 @@ Réécriture du serveur et du poste en Rust, sur la branche `rust`. La version C
 | `radio-automation` | `Radio.Automation` | en cours |
 | `radio-server-data` | `Radio.Server.Data` | fait |
 | `radio-server-encoders` | `Radio.Server.Encoders` | fait |
-| `radio-server-*` | `Radio.Server.Core`, `Api`, `Host` | à faire |
-| `radio-client-*` | `Radio.Client.Core`, `NativeAudio`, `Audio`, `Presentation`, `Desktop` | à faire |
+| `radio-server-core` | `Radio.Server.Core` | en cours |
+| `radio-server-*` | `Radio.Server.Api`, `Host` | à faire |
+| `radio-client-native-audio`, `radio-client-audio` | `Radio.Client.NativeAudio`, `Radio.Client.Audio` | fait ; jamais essayé avec une vraie carte son |
+| `radio-client-*` | `Radio.Client.Core`, `Presentation`, `Desktop` | à faire |
 
 ## Références produites par le C#
 
@@ -34,6 +36,7 @@ Réécriture du serveur et du poste en Rust, sur la branche `rust`. La version C
 | `tools/reference-audio` | le mixage, les fondus et les mesures de `Radio.Audio` (`crates/radio-audio/tests/golden`), comparés échantillon par échantillon |
 | `tools/reference-data` | la base (SQLite et MariaDB) remplie puis relue par le C#, et les étiquettes des fichiers audio (`crates/radio-server-data/tests/golden`) |
 | `tools/reference-encoders` | requêtes Icecast / SHOUTcast, arguments FFmpeg, now-playing, piges, chaîne Stereo Tool simulée (`crates/radio-server-encoders/tests/golden`) |
+| `tools/reference-client-audio` | rééchantillonnage, lecture WAV / AIFF et conversions de NAudio (`crates/radio-client-audio/tests/golden`), comparés échantillon par échantillon |
 | `tools/reference-ui` | la capture et la mise en page d'un écran rendu par le vrai poste |
 
 ## Règles entre crates
@@ -44,6 +47,7 @@ Réécriture du serveur et du poste en Rust, sur la branche `rust`. La version C
 - **Audio** : un `Arc<AudioEngine>` partagé ; chaque consommateur appelle `subscribe_events()` pour lui-même. Rendre un player par `release_player`. Durées en `radio_audio::TimeSpan` (troncature de .NET). Pas de `panic = "abort"` : le moteur isole un player fautif avec `catch_unwind`.
 - **Base** : voir l'exemple et la table « EF Core → ici » en tête de `radio-server-data`. Une opération, un `db.context()`. Le bloc de `transaction!` peut être rejoué : il relit ses données. `update` et `delete` en masse n'incrémentent pas les versions de synchronisation : appeler `mark_changed`.
 - **Encodeurs** : règles en tête de `radio-server-encoders`. Objets à créer dans un runtime tokio multi-thread ; `spawn_blocking` pour `AudioLogger::rotate`, `StereoToolEngine::dispose` et `SignalRouter::dispose`.
+- **Son du poste** : `radio-client-native-audio` charge à l'exécution la même bibliothèque `radioaudio` que le C# (`native/radioaudio`, binaires dans `src/Client/Radio.Client.NativeAudio/runtimes`). À livrer à côté de l'exécutable, avec sa licence, et à garder quand `src/` disparaîtra.
 
 ## Tests C# pas encore portés
 
@@ -87,13 +91,20 @@ Réécriture du serveur et du poste en Rust, sur la branche `rust`. La version C
 | Test de connexion SHOUTcast, point de montage 0 ou négatif : mauvais port essayé | même port que la diffusion |
 | Titre envoyé à un encodeur arrêté : exception | ignoré |
 | Processeur externe impossible à démarrer : FFmpeg reste lancé | il est arrêté |
+| ASIO : après un démarrage refusé, les suivants ne font rien, sans message | nouvel essai possible |
+| WASAPI : micro débranché pendant une prise, le poste se ferme ; après un premier démarrage raté, plus aucune prise | erreur rendue, nouvel essai possible |
+| WASAPI : sortie débranchée, le redémarrage ne fait rien | elle redémarre |
+| Fichiers AIFF : 8 bits lus à l'envers, clic à la fin, certains fichiers refusés | lus correctement |
+| Fichier rééchantillonné : reste de l'ancienne position après un déplacement | reparti à neuf |
 
 ## Comportements gardés, à trancher
 
-Ils changeraient des fichiers ou ce que voient les auditeurs.
+Les changer modifierait des fichiers, ou ce que voient les auditeurs ou l'opérateur.
 
 - **Passage à l'heure d'hiver** : `01.mp3` contient deux heures (01 h et la première 02 h), `02.mp3` seulement la seconde 02 h.
 - **Modèles de titre** : `{duration}` perd les heures (1 h 01 min 05 s donne `1:05`) ; un `{title}` écrit dans un nom d'artiste est remplacé aussi.
+- **ASIO** : quand le pilote demande un redémarrage (taille de tampon changée dans son panneau), la demande est acceptée puis ignorée.
+- **Carte son débranchée** : rien ne prévient l'opérateur.
 - **Webhooks rapprochés** : ils peuvent arriver dans le désordre.
 
 ## Vérifier

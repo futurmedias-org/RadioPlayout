@@ -1,0 +1,26 @@
+[package]
+name = "radio-client-native-audio"
+description = "Sorties et entrées du poste par miniaudio : WASAPI sous Windows, Core Audio sous macOS"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+# Bibliotheque radioaudio (native/radioaudio) chargee a l'execution, comme le fait la version C#.
+libloading = "0.8"
+radio-audio.workspace = true
+radio-contracts.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows = { workspace = true, features = ["Win32_System_Com"] }
+
+[dev-dependencies]
+radio-audio = { workspace = true, features = ["testing"] }
+
+[target.'cfg(windows)'.dev-dependencies]
+radio-client-audio.workspace = true

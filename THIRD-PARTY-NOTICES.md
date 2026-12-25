@@ -54,6 +54,13 @@ dynamiquement, et peut être remplacé par une version compatible sans recompile
 |---|---|---|
 | **miniaudio** (David Reid) | Domaine public ou MIT-0, au choix | Compilé dans `radioaudio` (`native/radioaudio`), texte joint : [LICENSE-miniaudio.txt](native/radioaudio/LICENSE-miniaudio.txt). |
 
+## Code repris dans la version Rust (branche `rust`)
+
+| Origine | Licence | Emploi |
+|---|---|---|
+| NAudio (Mark Heath) | MIT | Lecture WAV / AIFF, conversions et ASIO de `radio-client-audio`, portés en Rust : [LICENSE-NAudio.txt](rust/crates/radio-client-audio/LICENSE-NAudio.txt). |
+| WDL Resampler (Cockos) | zlib | Rééchantillonneur, porté depuis la version C# de NAudio ; avis en tête du fichier. |
+
 ## Paquets .NET des tests (non livrés)
 
 | Paquet | Version | Licence |
