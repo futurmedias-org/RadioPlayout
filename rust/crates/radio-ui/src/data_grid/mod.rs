@@ -342,11 +342,18 @@ impl Tree {
         }
     }
 
-    /// Les colonnes ecrasees reprennent la largeur voulue des que la place revient, meme sans ligne dans la grille.
-    pub(crate) fn let_columns_grow(&mut self, id: ElementId) {
-        for column in &mut self.grid_mut(id).columns.list {
-            column.is_initialized = true;
+    /// Rend leur largeur voulue aux colonnes fixes d'une grille sans ligne, une seule fois : les etoilees cedent la place a la mesure suivante. Rend vrai
+    /// si une colonne a change.
+    pub(crate) fn restore_columns(&mut self, id: ElementId) -> bool {
+        let state = self.grid_mut(id);
+        if state.items.as_ref().is_some_and(|items| !items.is_empty()) {
+            return false;
         }
+        let is_restored = state.columns.restore();
+        if is_restored {
+            layout::invalidate_parts(self, id);
+        }
+        is_restored
     }
 
     pub fn is_column_visible(&self, column: ElementId) -> bool {

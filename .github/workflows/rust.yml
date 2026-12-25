@@ -114,3 +114,58 @@ jobs:
             RADIO_TEST_MEDIA="$(cygpath -w "$PWD/crates/radio-client-audio/tests/media/$f")" \
               cargo test -p radio-client-audio --locked media_foundation -- --ignored --nocapture
           done
+
+  # Le poste entier sous Windows et macOS : construit, lance en demonstration, photographie. Le son s'essaie sur du vrai materiel.
+  fenetre:
+    name: Poste (${{ matrix.nom }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { nom: Windows, os: windows-2025, cible: x86_64-pc-windows-msvc }
+          # Skia m88 n'existe pas tout pret pour les puces Apple : la version Intel, que macOS traduit.
+          - { nom: macOS, os: macos-15, cible: x86_64-apple-darwin, facultatif: true }
+    runs-on: ${{ matrix.os }}
+    continue-on-error: ${{ matrix.facultatif == true }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+        working-directory: rust
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install && rustup target add ${{ matrix.cible }}
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            rust/target
+          key: poste-${{ matrix.cible }}-${{ hashFiles('rust/Cargo.lock', 'rust/rust-toolchain.toml') }}
+          restore-keys: poste-${{ matrix.cible }}-
+      - run: cargo build --locked --release -p radio-client-desktop --target ${{ matrix.cible }}
+      - name: Lancement en démonstration
+        run: |
+          poste=target/${{ matrix.cible }}/release/radio-post
+          "$poste" --demo --settings-dir "$RUNNER_TEMP/reglages" > "$RUNNER_TEMP/poste.log" 2>&1 &
+          pid=$!
+          sleep 25
+          if [ "$RUNNER_OS" = Windows ]; then
+            # shellcheck disable=SC2016 # $b et $i sont a PowerShell
+            powershell -NoProfile -Command 'Add-Type -AssemblyName System.Windows.Forms,System.Drawing; $b=[Windows.Forms.Screen]::PrimaryScreen.Bounds; $i=New-Object Drawing.Bitmap $b.Width,$b.Height; [Drawing.Graphics]::FromImage($i).CopyFromScreen($b.Location,[Drawing.Point]::Empty,$b.Size); $i.Save("$env:RUNNER_TEMP\ecran.png")'
+          else
+            screencapture -x "$RUNNER_TEMP/ecran.png"
+          fi
+          cat "$RUNNER_TEMP/poste.log"
+          kill -0 "$pid" || { echo "::error::le poste s'est arrêté tout seul"; exit 1; }
+          kill "$pid"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: ecran-${{ matrix.nom }}
+          path: |
+            ${{ runner.temp }}/ecran.png
+            ${{ runner.temp }}/poste.log
+            ${{ runner.temp }}/reglages/**/*.log
+          retention-days: 7

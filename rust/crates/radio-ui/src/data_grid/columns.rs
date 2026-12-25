@@ -223,6 +223,20 @@ impl Columns {
         }
     }
 
+    /// Les colonnes fixes ecrasees avant d'avoir montre une cellule reprennent leur largeur voulue. Rend vrai si l'une d'elles a change.
+    pub fn restore(&mut self) -> bool {
+        let mut is_restored = false;
+        for column in self.list.iter_mut().filter(|column| column.is_visible) {
+            let is_new = !std::mem::replace(&mut column.is_initialized, true);
+            let wanted = column.clamped(column.width.desired);
+            if is_new && !column.width.is_star() && column.width.display < wanted {
+                column.width.display = wanted;
+                is_restored = true;
+            }
+        }
+        is_restored
+    }
+
     /// `Width = ...`.
     pub fn set_width(&mut self, index: usize, length: GridLength) {
         let old = self.list[index].width;
@@ -578,6 +592,19 @@ mod tests {
         columns.available = Some(400.0);
         fit(&mut columns);
         assert_eq!(widths(&columns), [200.0, 200.0]);
+    }
+
+    #[test]
+    fn fixed_columns_squeezed_before_any_row_get_their_width_back() {
+        let mut columns = columns(&[(200.0, PIXEL, 20.0), (1.0, STAR, 80.0)], 180.0);
+        columns.list[0].is_initialized = false;
+        columns.available = Some(400.0);
+        fit(&mut columns);
+        assert_eq!(widths(&columns), [100.0, 300.0]);
+        assert!(columns.restore());
+        fit(&mut columns);
+        assert_eq!(widths(&columns), [200.0, 200.0]);
+        assert!(!columns.restore());
     }
 
     #[test]

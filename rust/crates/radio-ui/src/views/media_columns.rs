@@ -32,6 +32,8 @@ pub(crate) struct MediaColumns {
     /// Largeurs des colonnes etoilees a l'appui sur un en-tete.
     pressed: Option<HashMap<ElementId, f64>>,
     dropped: usize,
+    /// Vrai si les colonnes ecrasees par une grille vide doivent reprendre leur largeur.
+    can_grow: bool,
 }
 
 /// La vue vient d'etre construite.
@@ -180,6 +182,15 @@ fn drop_squeezed(tree: &mut Tree, grid: ElementId) {
         return;
     };
     let dropped = state.dropped;
+    if state.can_grow
+        && tree.get(grid).is_some()
+        && tree.restore_columns(grid)
+        && let Some(size) = tree.window_size()
+    {
+        tree.layout(size);
+        // Les parts des colonnes etoilees, telles quelles : une erreur d'arrondi decalerait les suivantes d'un pixel.
+        return fit(tree, grid, dropped);
+    }
     // L'intro, utile a l'antenne, ne part jamais pour une colonne ecrasee.
     if tree.get(grid).is_none() || DROP_ORDER.get(dropped).is_none_or(|next| *next == "intro") {
         return;
@@ -232,10 +243,10 @@ pub struct ColumnLayout {
     pub width: f64,
 }
 
-/// Des colonnes ecrasees reprennent leur largeur des que la place revient, titres ou non. Le client C# ouvre la mediatheque avant l'arrivee des titres : sa
-/// grille vide ecrase les colonnes fixes a 20 px, et ne leur rend jamais leur place.
+/// Les colonnes ecrasees par une grille encore vide reprendront leur largeur. Le client C# ouvre la mediatheque avant l'arrivee des titres : ses colonnes
+/// fixes tombent a 20 px, et ne retrouvent jamais leur place.
 pub fn let_grow(tree: &mut Tree, grid: ElementId) {
-    tree.let_columns_grow(grid);
+    tree.media_columns(grid).can_grow = true;
 }
 
 /// Remet l'ordre et les largeurs memorises des colonnes de la mediatheque (`ApplyColumnLayout`).

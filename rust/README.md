@@ -28,8 +28,8 @@ Réécriture du serveur et du poste en Rust, sur la branche `rust`. La version C
 | `radio-server-host` | `Radio.Server.Host` | fait : programme `radio-server` |
 | `radio-client-native-audio`, `radio-client-audio` | `Radio.Client.NativeAudio`, `Radio.Client.Audio` | fait ; jamais essayé avec une vraie carte son |
 | `radio-client-core` | `Radio.Client.Core` | fait, essayé avec le serveur C# et le serveur Rust |
-| `radio-client-presentation` | `Radio.Client.Presentation` | fait ; médiathèque, programmation et éditeurs pas encore essayés dans une vraie fenêtre ni avec un vrai serveur ; image de la programmation et des éditeurs de points, de mix et de voix pas encore comparée au C# |
-| `radio-client-desktop` | `Radio.Client.Desktop` | en cours |
+| `radio-client-presentation` | `Radio.Client.Presentation` | fait |
+| `radio-client-desktop` (programme `radio-post`) | `Radio.Client.Desktop` | fait ; écrans comparés au C# dans une vraie fenêtre, en démonstration et avec le serveur C#, sous Linux seulement ; ni Windows, ni macOS, ni carte son, ni paquet essayés |
 
 ## Références produites par le C#
 
@@ -76,9 +76,7 @@ Réécriture du serveur et du poste en Rust, sur la branche `rust`. La version C
 
 | Test | Attend |
 |---|---|
-| Fenêtre, souris, focus et clavier des écrans : déplacement et colonnes de la médiathèque, champs d'heure, glisser d'un créneau, curseurs, menus contextuels, `DoubleClickSheet`, `VoiceTrackMac`, captures et contrastes | `radio-client-desktop` |
-| Placement, barre de titre, focus, `KeyRouter`, gestes de menu, QR code, `LiveServer*`, `AntennaSwitchLive` | `radio-client-desktop` |
-| `ThemeManifestTests.Every_manifest_brush_is_a_mutable_resource_of_the_application_with_its_origin_value`, `ThemeApplyTests`, `ThemeDesignerTests` | `radio-client-desktop` |
+| `VoiceTrackMacTests`, curseurs, contrastes, menus contextuels de la médiathèque | `radio-client-desktop` |
 
 ## Écarts admis avec le C#
 
@@ -101,6 +99,7 @@ Réécriture du serveur et du poste en Rust, sur la branche `rust`. La version C
 - Journaux du serveur : pas de pile d'appels ni de couleurs.
 - Administration web : un formulaire trop gros donne 413 ; le jeton anti-falsification n'est lu que dans le formulaire ; un message très long est raccourci.
 - API : 64 Ko au plus pour un corps de connexion, 4 096 connexions par port. Les dates du journal d'audit s'écrivent `AAAA-MM-JJ` ou `MM/JJ/AAAA`.
+- Poste : un menu ou une liste déroulante ne sort pas de sa fenêtre. Pas de barre de menus macOS.
 - Poste : une commande grisée ne s'exécute jamais. Quelques détails techniques d'erreurs de réseau, de disque et de JSON diffèrent.
 - Poste : l'ancienne prise de voix est rendue avant l'ouverture de la nouvelle. Les fichiers et les cartes son se lisent hors du fil de l'interface ; les touches tapées pendant ce temps sont gardées.
 - Poste : la mention « lecture seule » suit les droits en direct. Si une heure mal tapée empêche de fermer une horloge, la raison s'affiche.
@@ -191,6 +190,10 @@ Réécriture du serveur et du poste en Rust, sur la branche `rust`. La version C
 | Réglages : une carte son absente du Lecteur B est effacée à l'enregistrement ; « non enregistré » affiché à tort | gardée, « (absent) » ; corrigé |
 | Éditeurs de points et de mix : une écoute impossible ne dit pas pourquoi ; « Marqueurs indisponibles » aussitôt effacé | dit ; gardé |
 | Piges : durée de conservation illisible et lecture impossible sans message | affichées |
+| Fenêtres détachées : leur place est effacée par un enregistrement suivant | gardée |
+| Médiathèque face à un vrai serveur : les colonnes fixes sont écrasées à 20 pixels, car les titres arrivent après l'écran | leur largeur normale |
+| LOG : l'heure choisie ne se place pas en haut | en haut |
+| Éditeur de mix : « Appliquer et fermer » grisé alors que l'enchaînement est chargé | actif dès le chargement |
 | Voix : passer, arrêter ou abandonner pendant l'envoi perd la prise ; un import par-dessus une prise laisse l'ancien fichier | gardée ; effacé |
 
 ## Comportements gardés, à trancher
@@ -233,6 +236,8 @@ Les changer modifierait des fichiers, ou ce que voient les auditeurs ou l'opéra
 - **« Enregistrer dans les deux titres »** : annoncé fait même si des lignes sont refusées.
 - **Décaler une voix placée pendant sa réécoute** : la réécoute continue, alors que l'éditeur de voix l'arrête.
 - **« Vider le cache »** : seulement les fichiers du premier niveau.
+- **Playlist d'antenne** : après une reprise, la ligne que le serveur jouait reste « ON AIR » ; la liste ne défile pas jusqu'au titre à l'antenne.
+- **Colonnes déjà enregistrées trop étroites par le poste C#** : pas réparées.
 - **Console** : le texte d'apprentissage parle d'une liste qui n'existe pas.
 - **Aide** : la liste des licences tierces est celle du C#.
 
@@ -263,6 +268,19 @@ L'image Docker du serveur Rust, à la place de l'image C#, avec les mêmes régl
 ```bash
 docker build -f rust/Dockerfile -t radio-server-rust:local .
 cd deploy/docker && SERVER_IMAGE=radio-server-rust:local docker compose up -d --no-build
+```
+
+Le poste entier contre le serveur C# (connexion, prise d'antenne, coupure, second facteur, changements de station) :
+
+```bash
+RADIO_CSHARP_SERVER=…/radio-server.dll cargo test -p radio-client-desktop --test live -- --ignored
+```
+
+Ouvrir le poste, sans serveur ou avec un dossier de réglages à part :
+
+```bash
+cargo run --release -p radio-client-desktop -- --demo
+cargo run --release -p radio-client-desktop -- --settings-dir /tmp/essai
 ```
 
 Les tests du serveur avec MariaDB, et ceux où le vrai serveur C# reprend une installation écrite en Rust. Sans ces variables, ils ne vérifient rien et comptent comme réussis :
