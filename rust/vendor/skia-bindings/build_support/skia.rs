@@ -646,6 +646,25 @@ pub fn fetch_dependencies(python2: &Path) -> PathBuf {
         "`skia/tools/git-sync-deps` failed"
     );
 
+    // zlib et libpng prennent un macOS actuel pour Mac OS 9 : le premier y remplace `fdopen` par NULL, le second y cherche <fp.h>.
+    for (header, old, new) in [
+        (
+            "zlib/zutil.h",
+            "#      ifndef fdopen\n",
+            "#      if !defined(fdopen) && !defined(__APPLE__)\n",
+        ),
+        (
+            "libpng/pngpriv.h",
+            "defined(__SC__) || defined(TARGET_OS_MAC)\n",
+            "defined(__SC__) || (defined(TARGET_OS_MAC) && !defined(__APPLE__))\n",
+        ),
+    ] {
+        let path = Path::new("skia/third_party/externals").join(header);
+        let text = fs::read_to_string(&path).expect(header);
+        assert!(text.contains(old) || text.contains(new), "{}", header);
+        fs::write(&path, text.replace(old, new)).expect(header);
+    }
+
     env::current_dir()
         .unwrap()
         .join("depot_tools")

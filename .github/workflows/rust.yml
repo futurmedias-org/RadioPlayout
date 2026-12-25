@@ -127,7 +127,9 @@ jobs:
           - { nom: macOS, os: macos-15, cible: aarch64-apple-darwin, facultatif: true }
     runs-on: ${{ matrix.os }}
     continue-on-error: ${{ matrix.facultatif == true }}
-    timeout-minutes: 45
+    timeout-minutes: 75
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "12.0" # comme tools/package-macos.sh : une autre valeur recompilerait Skia (20 min)
     defaults:
       run:
         shell: bash
