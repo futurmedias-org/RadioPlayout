@@ -42,8 +42,9 @@ attend "$VERSION"
 grep -q "a jour" "$WORK/etat"
 echo "== Desinstallation"
 "$HOME_DIR/Update.exe" --uninstall --silent
-i=0; while [ -e "$EXE" ] && [ "$i" -lt 30 ]; do i=$((i + 1)); sleep 1; done
-[ ! -e "$EXE" ] || { echo "::error::le poste est toujours la"; exit 1; }
+# Le dossier s'efface apres la fin d'Update.exe : reinstaller avant, c'est tomber en plein effacement.
+i=0; while [ -e "$HOME_DIR" ] && [ "$i" -lt 60 ]; do i=$((i + 1)); sleep 1; done
+[ ! -e "$HOME_DIR" ] || { echo "::error::le poste est toujours la"; ls -la "$HOME_DIR"; exit 1; }
 echo "== Installation de $VERSION, sans rien avant"
 "$FEED/RadioPlayoutPoste-win-Setup.exe" --silent
 attend "$VERSION"
