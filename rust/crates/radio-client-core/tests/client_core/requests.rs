@@ -457,8 +457,8 @@ async fn every_request_is_the_one_the_reference_client_sends() {
     let server = Recorder::start();
     let mut failures = Vec::new();
     for case in &cases {
-        // Windows interdit le guillemet dans un nom de fichier : ces cas n'y existent pas.
-        if cfg!(windows) && case.name.starts_with("voix_nom_") && case.args[1].contains('"') {
+        // Noms de fichier que Windows interdit : ces cas n'y existent pas.
+        if cfg!(windows) && case.name.starts_with("voix_nom_") && case.args[1].contains(['"', '*', '<', '>', '?', ':', '|', '\\', '\t']) {
             continue;
         }
         let tmp = Scratch::new();

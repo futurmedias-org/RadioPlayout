@@ -167,8 +167,9 @@ fn the_offline_queue_is_written_like_the_reference() {
     for key in ["a", "b", "c"] {
         queue.enqueue(&as_run(key)).unwrap();
     }
+    // Une ligne ajoutée finit par LF partout ; un journal réécrit prend les fins de ligne du système.
     let written = |name: &str| golden[name].as_deref().map(native_lines);
-    assert_eq!(written("file_ecrite"), Some(tmp.text("asrun.jsonl")));
+    assert_eq!(golden["file_ecrite"].as_ref(), Some(&tmp.text("asrun.jsonl")));
     queue.ack(&["b"]).unwrap();
     assert_eq!(written("file_accusee"), Some(tmp.text("asrun.jsonl")));
     let damaged = tmp.text("asrun.jsonl") + "\n  \n{\"clientKey\":\"tron";
