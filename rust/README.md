@@ -28,8 +28,8 @@ Réécriture du serveur et du poste en Rust, sur la branche `rust`. La version C
 | `radio-server-host` | `Radio.Server.Host` | en cours |
 | `radio-client-native-audio`, `radio-client-audio` | `Radio.Client.NativeAudio`, `Radio.Client.Audio` | fait ; jamais essayé avec une vraie carte son |
 | `radio-client-core` | `Radio.Client.Core` | fait, essayé avec le vrai serveur C# |
-| `radio-client-presentation` | `Radio.Client.Presentation` | en cours |
-| `radio-client-desktop` | `Radio.Client.Desktop` | à faire |
+| `radio-client-presentation` | `Radio.Client.Presentation` | en cours : connexion, coquille, Antenne et cartoucheur faits ; restent médiathèque, programmation, éditeurs, piges, réglages et aide |
+| `radio-client-desktop` | `Radio.Client.Desktop` | en cours |
 
 ## Références produites par le C#
 
@@ -45,6 +45,7 @@ Réécriture du serveur et du poste en Rust, sur la branche `rust`. La version C
 | `tools/reference-server-core` | requêtes S3, alertes Discord, comptes rendus, secrets, reprise mAirList, playlist et secours (`crates/radio-server-core/tests/golden`) |
 | `tools/reference-server-api` | une installation entière (comptes, sessions, clés) et 470 échanges HTTP du serveur C# (`crates/radio-server-api/tests/golden`) ; `verify` fait reprendre par le C# une installation écrite en Rust |
 | `tools/reference-client-core` | plus de 280 requêtes du client C#, `client.json`, thèmes, cartoucheur et journaux (`crates/radio-client-core/tests/golden`) |
+| `tools/reference-presentation` | ce que rendent les magasins de démonstration après les mêmes gestes (`crates/radio-client-presentation/tests/golden`) |
 | `tools/reference-ui` | la capture et la mise en page d'un écran rendu par le vrai poste |
 
 ## Règles entre crates
@@ -62,6 +63,7 @@ Réécriture du serveur et du poste en Rust, sur la branche `rust`. La version C
 - **API** : règles en tête de `radio-server-api`. Aucune route sans décision d'accès ; un droit se lit toujours par `AccessService`, jamais dans un jeton.
 - **Nombres** : `text::fixed` est le format `0.0` de .NET ; `F1` est `{:.1}` de Rust. Les deux n'arrondissent pas pareil.
 - **HTTP** : cargo réunit les options de reqwest de toutes les crates. Un client du serveur appelle `no_gzip`, `no_brotli` et `no_deflate`.
+- **Écrans du poste** : règles et exemple en tête de `radio-client-presentation`. Un écran s'ajoute par `ScreenModules`, sans toucher à la coquille.
 - **Client de studio** : règles en tête de `radio-client-core`. Un `async fn` ne fait rien avant `spawn` ; les événements arrivent sur le fil du réseau ou de l'automation. Fermer une session ne rend pas l'antenne : `can_close`, puis `release_air`. La reprise de session TLS reste coupée, sinon l'empreinte du certificat n'est plus vérifiée.
 
 ## Tests C# pas encore portés
@@ -73,8 +75,8 @@ Réécriture du serveur et du poste en Rust, sur la branche `rust`. La version C
 | `AircheckRemoteListenTests`, 3 `AircheckS3BoundariesTests`, `StationAlertWatcherTests`, `VoiceSlotApi`, 7 `GenerationJobs`, `FreeHourRestart`, `StationDeletion`, `MultiStationHosting` | `radio-server-api` |
 | Reste de `StereoToolApiTests`, `AircheckApiTests`, `PigesS3AdminPageTests`, `AdminWebStationTests` | `radio-server-api` |
 | `SessionRulesTests` : délai de revérification, désactivation, valeurs hors limites, « rester connecté » | `radio-server-api` |
-| `Screen_header_text_is_the_name_in_capitals…` (lignes du modèle de vue) | `radio-client-presentation` |
-| `MediaBrowser`, `MediaImport`, `Waveform`, `TimeText`, `Wording`, `Clock`, `AutoTransportLock`, `LocalAirGuard` ; parties modèle de vue de `SessionStay`, `SessionExpiry`, `StationNotHosted`, `Connect*`, `Settings`, `LiveMicrophone`, `ListenVolume` ; `The_voice_track_tab_and_the_slot_recorder…` | `radio-client-presentation` |
+| `Screen_header_text_is_the_name_in_capitals…`, `LoadedHourRegeneration`, `SyncReload`, `MediaBrowser`, `MediaImport`, log, horloges, éditeur de points, voix ; parties de `ReloadLoadedHour`, `AntenneLiveEdit`, `ScreenGroups`, `LiveMicrophone`, `ListenVolume`, `ShortcutCatalog`, `PermissionScreen` | leurs écrans, dans `radio-client-presentation` |
+| Placement, barre de titre, focus, `KeyRouter`, gestes de menu, QR code, `LiveServer*`, `AntennaSwitchLive` | `radio-client-desktop` |
 | `ThemeManifestTests.Every_manifest_brush_is_a_mutable_resource_of_the_application_with_its_origin_value`, `ThemeApplyTests`, `ThemeDesignerTests` | `radio-client-desktop` |
 
 ## Écarts admis avec le C#
@@ -94,6 +96,7 @@ Réécriture du serveur et du poste en Rust, sur la branche `rust`. La version C
 - Un événement ou une liste d'actions illisible est sauté, comme à l'antenne.
 - API : pas d'en-tête `Server: Kestrel`, `Content-Length` au lieu d'un corps en morceaux, 401 au lieu de 403 pour un corps du mauvais type sans jeton, 415 pour un JSON qui n'est pas en UTF-8. Le QR code a le même contenu, dessiné autrement.
 - API : 64 Ko au plus pour un corps de connexion, 4 096 connexions par port. Les dates du journal d'audit s'écrivent `AAAA-MM-JJ` ou `MM/JJ/AAAA`.
+- Poste : une commande grisée ne s'exécute jamais. Quelques détails techniques d'erreurs de réseau diffèrent.
 
 ## Bugs du C# corrigés ici
 
@@ -162,6 +165,8 @@ Réécriture du serveur et du poste en Rust, sur la branche `rust`. La version C
 | Une durée trop grande dans les réglages arrête le serveur | erreur claire |
 | Audit : ligne perdue si le nom tapé est trop long (MariaDB) ; un client peut écrire de fausses lignes au journal | gardée ; impossible |
 | Deux premiers démarrages simultanés créent deux secrets de connexion | un seul |
+| Bouton MIC : mauvaise touche affichée au lancement si elle a été changée | la bonne |
+| Démonstration : durées de plus d'une heure tronquées, « LOG MODIFIÉ » affiché à tort, heure fixe perdue en retirant des titres | corrigé |
 
 ## Comportements gardés, à trancher
 
@@ -189,6 +194,8 @@ Les changer modifierait des fichiers, ou ce que voient les auditeurs ou l'opéra
 - **Limite de tentatives** : en IPv6, comptée par adresse exacte et non par réseau `/64`.
 - **Médiathèque** : un clic sur un en-tête de colonne ne trie jamais.
 - **Éditeur de repères** : la ligne pointillée qui suit la souris est invisible.
+- **Cartoucheur** : après l'ajout d'une page, une touche peut encore jouer une cartouche de l'ancienne page.
+- **Choix d'une cartouche** : Entrée avant la fin de la recherche pose l'ancienne ligne.
 
 ## Vérifier
 

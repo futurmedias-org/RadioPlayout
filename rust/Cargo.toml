@@ -20,6 +20,7 @@ radio-server-encoders = { path = "crates/radio-server-encoders" }
 radio-client-audio = { path = "crates/radio-client-audio" }
 radio-client-native-audio = { path = "crates/radio-client-native-audio" }
 radio-client-core = { path = "crates/radio-client-core" }
+radio-client-presentation = { path = "crates/radio-client-presentation" }
 radio-ui = { path = "crates/radio-ui" }
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
 chrono-tz = "0.10"

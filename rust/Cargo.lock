@@ -3266,6 +3266,33 @@ dependencies = [
 ]
 
 [[package]]
+name = "radio-client-presentation"
+version = "0.6.0"
+dependencies = [
+ "async-trait",
+ "base64 0.22.1",
+ "chrono",
+ "futures-util",
+ "iana-time-zone",
+ "indexmap",
+ "radio-audio",
+ "radio-automation",
+ "radio-client-core",
+ "radio-contracts",
+ "radio-ui",
+ "roxmltree",
+ "serde",
+ "serde_json",
+ "skia-safe",
+ "tokio",
+ "tracing",
+ "unicode-normalization",
+ "unicode-properties",
+ "url",
+ "uuid",
+]
+
+[[package]]
 name = "radio-contracts"
 version = "0.6.0"
 dependencies = [
