@@ -34,7 +34,7 @@ use radio_server_api::hosting::{SingleStationHosting, StationHost, StationHostOp
 use radio_server_api::oidc::{OidcClient, OidcOptions};
 use radio_server_api::security::{LoginThrottleOptions, UserService, totp};
 use radio_server_api::{ApiServer, http};
-use radio_server_data::{DbError, DbRow, FromRow, Station, params};
+use radio_server_data::{DbError, DbRow, FromRow, IncidentRow, Station, params};
 use regex::Regex;
 use ring::digest::{SHA256, digest};
 use serde_json::Value;
@@ -216,6 +216,12 @@ impl Player<'_> {
             let host = host.unwrap();
             context.hosting = Arc::new(SingleStationHosting::new(Some(host.runtime().clone())));
             self.host = Some(host);
+            // L'incident du demarrage s'ecrit en differe ; les references du C# l'ont toujours.
+            common::station::eventually("l'incident du demarrage", 30, async || {
+                let mut ctx = self.base.db.context();
+                ctx.query::<IncidentRow>().count().await.unwrap() > 0
+            })
+            .await;
         }
         if on("media") {
             context.media_root = Some(folder("media"));
