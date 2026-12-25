@@ -31,9 +31,10 @@ serde_json = { version = "1", features = ["float_roundtrip", "preserve_order", "
 uuid = "1"
 windows = "0.62"
 
-# Voir vendor/README.md : une dependance inutile de cette crate bloquait une version corrigee de thread_local.
+# Voir vendor/README.md : ces deux crates imposaient des dependances touchees par une faille.
 [patch.crates-io]
 skia-bindings = { path = "vendor/skia-bindings" }
+velopack = { path = "vendor/velopack" }
 
 [workspace.lints.rust]
 unused_must_use = "deny"

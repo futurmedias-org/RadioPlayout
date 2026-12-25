@@ -5,3 +5,7 @@
 GHSA-9hpw-r23r-xgm5 et un `tracing-subscriber` ancien.
 
 Skia reste à la version m88 pour dessiner comme le poste C# : voir « Règles entre crates » dans `rust/README.md`.
+
+`velopack` 1.2.158 (licence MIT, <https://github.com/velopack/velopack>), telle que publiée sur crates.io, sans ses tests, avec `zip` 9 au lieu de 8.6 (trois lignes de
+`src/bundle.rs` adaptées) : les versions
+d'avant sont touchées par GHSA-m665-v7pm-7grj, GHSA-q7v9-x93c-xqv3, GHSA-hjqx-j4rw-g7xv et GHSA-9hj8-73fh-9963. À retirer dès qu'une version stable de velopack l'utilise.

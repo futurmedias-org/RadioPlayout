@@ -198,6 +198,12 @@ fn normalize(text: &str, place: &str) -> String {
     if !machine.trim().is_empty() {
         text = text.replace(machine.trim(), "{MACHINE}");
     }
+    // Les references ont ete ecrites par root.
+    static USER: LazyLock<Regex> = LazyLock::new(|| {
+        let id = std::process::Command::new("id").arg("-un").output().unwrap();
+        Regex::new(&format!(r"\b{}\b", regex::escape(String::from_utf8(id.stdout).unwrap().trim()))).unwrap()
+    });
+    let text = USER.replace_all(&text, "root").into_owned();
     VARIABLE
         .iter()
         .fold(text, |text, (pattern, by)| pattern.replace_all(&text, *by).into_owned())

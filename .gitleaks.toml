@@ -15,6 +15,11 @@ id = "generic-api-key"
   description = "Cles de couleur du poste"
   paths = ['''src/Client/Radio\.Client\.Presentation/ViewModels/VoiceTrackViewModel\.cs$''']
 
+  # Nom d'une variable d'environnement dans un test de la bibliotheque, repris tel quel.
+  [[rules.allowlists]]
+  description = "Test de velopack"
+  paths = ['''^rust/vendor/velopack/src/process_win\.rs$''']
+
 # Une installation d'essai complete, creee par rust/tools/reference-server-api : ses cles et ses jetons n'ont jamais servi ailleurs.
 [[allowlists]]
 description = "Installation d'essai de l'API Rust"

@@ -155,18 +155,29 @@ fn a_code_due_at_start_asks_for_the_code_never_for_the_password() {
 /// Le coffre se lit hors du fil d'interface (en C#, sur place) : ce que l'operateur fait pendant ce temps l'emporte.
 #[test]
 fn what_is_typed_while_the_vault_is_read_wins_over_the_kept_session() {
-    let first = first(Radio::with_sessions(), true);
-    first.stop();
-    let connect = first.server.screen(&first.config, None);
     let read = Rc::new(Cell::new(false));
-    let (screen, told) = (connect.clone(), read.clone());
-    start(async move {
-        screen.start().await;
-        told.set(true);
-    });
-    connect.stay_signed_in.set(false);
-    connect.username.set("julie");
-    connect.password.set("secret");
+    // Le coffre est parfois lu d'un trait : l'operateur n'a alors rien pu taper pendant la lecture, on recommence.
+    let (first, connect) = (0..50)
+        .find_map(|_| {
+            let first = first(Radio::with_sessions(), true);
+            first.stop();
+            let connect = first.server.screen(&first.config, None);
+            read.set(false);
+            let (screen, told) = (connect.clone(), read.clone());
+            start(async move {
+                screen.start().await;
+                told.set(true);
+            });
+            connect.stay_signed_in.set(false);
+            connect.username.set("julie");
+            connect.password.set("secret");
+            if enabled(&connect.login_command) {
+                return Some((first, connect));
+            }
+            wait_until("la reprise de la session", || read.get());
+            None
+        })
+        .expect("le coffre est toujours lu avant la saisie");
     press(&connect.login_command);
     wait_until("la lecture du coffre", || read.get());
     wait_until("la réponse du serveur", || !connect.login_command.is_running());
