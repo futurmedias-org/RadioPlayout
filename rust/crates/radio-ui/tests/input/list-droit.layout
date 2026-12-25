@@ -1,0 +1,119 @@
+0 Window - 0 0 420 300 :focus-within :pointerover
+1 Panel - 0 0 420 300 :focus-within :pointerover
+2 Border PART_TransparencyFallback 0 0 420 300
+2 Border - 0 0 420 300
+2 Panel - 0 0 420 300
+2 VisualLayerManager - 0 0 420 300 :focus-within :pointerover
+3 ChromeOverlayLayer - 0 0 420 300
+4 TitleBar - cache
+3 ContentPresenter PART_ContentPresenter 0 0 420 300 :focus-within :pointerover
+4 Grid - 12 12 396 276 :focus-within :pointerover
+5 ListBox Single 0 0 190 200
+6 Border border 0 0 190 200
+7 ScrollViewer PART_ScrollViewer 0 0 190 200
+8 Grid - 0 0 190 200
+9 ScrollContentPresenter PART_ContentPresenter 0 0 190 200
+10 ItemsPresenter PART_ItemsPresenter 0 -133 190 333
+11 VirtualizingStackPanel - 0 0 190 333
+12 ListBoxItem - 0 111 190 37 :disabled
+13 ContentPresenter PART_ContentPresenter 0 0 190 37 :disabled
+14 TextBlock - 12 9 166 16 :disabled
+12 ListBoxItem - 0 0 190 37 :selected
+13 ContentPresenter PART_ContentPresenter 0 0 190 37
+14 TextBlock - 12 9 166 16
+12 ListBoxItem - 0 148 190 37
+13 ContentPresenter PART_ContentPresenter 0 0 190 37
+14 TextBlock - 12 9 166 16
+12 ListBoxItem - 0 185 190 37
+13 ContentPresenter PART_ContentPresenter 0 0 190 37
+14 TextBlock - 12 9 166 16
+12 ListBoxItem - 0 222 190 37
+13 ContentPresenter PART_ContentPresenter 0 0 190 37
+14 TextBlock - 12 9 166 16
+12 ListBoxItem - 0 259 190 37
+13 ContentPresenter PART_ContentPresenter 0 0 190 37
+14 TextBlock - 12 9 166 16
+12 ListBoxItem - 0 296 190 37
+13 ContentPresenter PART_ContentPresenter 0 0 190 37
+14 TextBlock - 12 9 166 16
+9 ScrollBar PART_HorizontalScrollBar cache
+9 ScrollBar PART_VerticalScrollBar 174 0 16 200 :vertical
+10 Grid Root 0 0 16 200
+11 Border VerticalRoot 0 0 16 200
+12 Grid - 0 0 16 200
+13 Rectangle TrackRect 0 0 16 200
+13 RepeatButton PART_LineUpButton 0 0 16 32
+14 ContentPresenter PART_ContentPresenter 0 0 16 32
+15 PathIcon - 4 12 8 8
+16 Border - 0 0 8 8
+17 Viewbox - 0 2 8 4.4
+18 ViewboxContainer - 0 0 20 11
+19 Path - 0 0 20 11
+13 Track - 0 32 16 136 :vertical
+14 RepeatButton PART_PageUpButton 0 0 16 55
+15 Border - 0 0 16 55
+14 RepeatButton PART_PageDownButton 0 120 16 32
+15 Border - 0 0 16 32
+14 Thumb - 0 54 16 82
+15 Border - 0 0 16 82
+13 RepeatButton PART_LineDownButton 0 168 16 32
+14 ContentPresenter PART_ContentPresenter 0 0 16 32
+15 PathIcon - 4 12 8 8
+16 Border - 0 0 8 8
+17 Viewbox - 0 2 8 4.4
+18 ViewboxContainer - 0 0 20 11
+19 Path - 0 0 20 11
+9 Panel PART_ScrollBarsSeparator 174 200 16 0
+5 ListBox Several 198 0 198 200 :focus-within :pointerover
+6 Border border 0 0 198 200 :focus-within :pointerover
+7 ScrollViewer PART_ScrollViewer 0 0 198 200 :focus-within :pointerover
+8 Grid - 0 0 198 200 :focus-within :pointerover
+9 ScrollContentPresenter PART_ContentPresenter 0 0 198 200 :focus-within :pointerover
+10 ItemsPresenter PART_ItemsPresenter 0 0 198 222 :focus-within :pointerover
+11 VirtualizingStackPanel - 0 0 198 222 :focus-within :pointerover
+12 ListBoxItem - 0 0 198 37 :focus :focus-within
+13 ContentPresenter PART_ContentPresenter 0 0 198 37
+14 TextBlock - 12 9 174 16
+12 ListBoxItem - 0 37 198 37 :pointerover :selected
+13 ContentPresenter PART_ContentPresenter 0 0 198 37 :pointerover
+14 TextBlock - 12 9 174 16
+12 ListBoxItem - 0 74 198 37 :selected
+13 ContentPresenter PART_ContentPresenter 0 0 198 37
+14 TextBlock - 12 9 174 16
+12 ListBoxItem - 0 111 198 37 :selected
+13 ContentPresenter PART_ContentPresenter 0 0 198 37
+14 TextBlock - 12 9 174 16
+12 ListBoxItem - 0 148 198 37 :selected
+13 ContentPresenter PART_ContentPresenter 0 0 198 37
+14 TextBlock - 12 9 174 16
+12 ListBoxItem - 0 185 198 37 :selected
+13 ContentPresenter PART_ContentPresenter 0 0 198 37
+14 TextBlock - 12 9 174 16
+9 ScrollBar PART_HorizontalScrollBar cache
+9 ScrollBar PART_VerticalScrollBar 182 0 16 200 :vertical
+10 Grid Root 0 0 16 200
+11 Border VerticalRoot 0 0 16 200
+12 Grid - 0 0 16 200
+13 Rectangle TrackRect 0 0 16 200
+13 RepeatButton PART_LineUpButton 0 0 16 32
+14 ContentPresenter PART_ContentPresenter 0 0 16 32
+15 PathIcon - 4 12 8 8
+16 Border - 0 0 8 8
+17 Viewbox - 0 2 8 4.4
+18 ViewboxContainer - 0 0 20 11
+19 Path - 0 0 20 11
+13 Track - 0 32 16 136 :vertical
+14 RepeatButton PART_PageUpButton 0 -16 16 32
+15 Border - 0 0 16 32
+14 RepeatButton PART_PageDownButton 0 114 16 32
+15 Border - 0 0 16 32
+14 Thumb - 0 0 16 123
+15 Border - 0 0 16 123
+13 RepeatButton PART_LineDownButton 0 168 16 32
+14 ContentPresenter PART_ContentPresenter 0 0 16 32
+15 PathIcon - 4 12 8 8
+16 Border - 0 0 8 8
+17 Viewbox - 0 2 8 4.4
+18 ViewboxContainer - 0 0 20 11
+19 Path - 0 0 20 11
+9 Panel PART_ScrollBarsSeparator 182 200 16 0

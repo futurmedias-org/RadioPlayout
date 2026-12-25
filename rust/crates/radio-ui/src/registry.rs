@@ -33,6 +33,10 @@ pub struct PropertyInfo {
     pub name: Rc<str>,
     pub kind: Kind,
     pub inherits: bool,
+    /// Une liaison sans `Mode` y ecrit aussi.
+    pub is_two_way: bool,
+    /// Vrai si les themes ou l'application en animent les changements.
+    pub can_slide: bool,
     pub default: Value,
 }
 
@@ -48,6 +52,8 @@ pub struct TypeInfo {
     members: HashMap<Rc<str>, PropertyId>,
     events: Vec<Rc<str>>,
     defaults: HashMap<PropertyId, Value>,
+    /// Proprietes qu'une liaison ecrit aussi pour ce type seulement.
+    two_way: Vec<PropertyId>,
 }
 
 /// Types et proprietes connus.
@@ -58,6 +64,9 @@ pub struct Registry {
     by_name: HashMap<Rc<str>, Vec<TypeId>>,
     enums: HashMap<String, Rc<EnumTable>>,
 }
+
+/// Proprietes que citent les `Transitions` des themes et de l'application.
+const SLIDING: &[&str] = &["Background", "BorderBrush", "CornerRadius", "Opacity", "RenderTransform"];
 
 /// Declare les constantes du module, avec leur nom dans le catalogue. Le numero est la position dans la liste.
 macro_rules! known {
@@ -122,6 +131,7 @@ known! { types, TypeId, NAMES:
     VISUAL_LAYER_MANAGER = "VisualLayerManager",
     CHROME_OVERLAY_LAYER = "ChromeOverlayLayer",
     TITLE_BAR = "TitleBar",
+    CAPTION_BUTTONS = "CaptionButtons",
     THEME_VARIANT_SCOPE = "ThemeVariantScope",
     PANEL = "Panel",
     STACK_PANEL = "StackPanel",
@@ -157,6 +167,44 @@ known! { types, TypeId, NAMES:
     CLOCK_WHEEL = "ClockWheel",
     WAVEFORM = "Waveform",
     VOLUME_BARS = "VolumeBars",
+    QR_CODE_VIEW = "QrCodeView",
+    WAVEFORM_EDITOR = "WaveformEditor",
+    WAVEFORM_EDITOR_OVERLAY = "Overlay",
+    MIX_TIMELINE = "MixTimeline",
+    MIX_TIMELINE_LAYER = "Layer",
+    VOICE_TRACK_TIMELINE = "VoiceTrackTimeline",
+    VOICE_OVER_TIMELINE = "VoiceOverTimeline",
+    VOICE_TIMELINE_LAYER = "LayerControl",
+    REPEAT_BUTTON = "RepeatButton",
+    RADIO_BUTTON = "RadioButton",
+    LABEL = "Label",
+    MENU_BASE = "MenuBase",
+    CONTEXT_MENU = "ContextMenu",
+    MENU_FLYOUT = "MenuFlyout",
+    MENU_FLYOUT_PRESENTER = "MenuFlyoutPresenter",
+    FLYOUT = "Flyout",
+    FLYOUT_BASE = "FlyoutBase",
+    FLYOUT_PRESENTER = "FlyoutPresenter",
+    POPUP_FLYOUT_BASE = "PopupFlyoutBase",
+    POPUP_ROOT = "PopupRoot",
+    TOOL_TIP = "ToolTip",
+    ADORNER_LAYER = "AdornerLayer",
+    LIGHT_DISMISS_OVERLAY_LAYER = "LightDismissOverlayLayer",
+    SELECTABLE_TEXT_BLOCK = "SelectableTextBlock",
+    CALENDAR = "Calendar",
+    DATA_GRID = "DataGrid",
+    DATA_GRID_COLUMN = "DataGridColumn",
+    DATA_GRID_ROW = "DataGridRow",
+    DATA_GRID_CELL = "DataGridCell",
+    DATA_GRID_COLUMN_HEADER = "DataGridColumnHeader",
+    DATA_GRID_COLUMN_HEADERS_PRESENTER = "DataGridColumnHeadersPresenter",
+    DATA_GRID_ROWS_PRESENTER = "DataGridRowsPresenter",
+    DATA_GRID_CELLS_PRESENTER = "DataGridCellsPresenter",
+    CALENDAR_ITEM = "CalendarItem",
+    CALENDAR_DAY_BUTTON = "CalendarDayButton",
+    CALENDAR_BUTTON = "CalendarButton",
+    HYPERLINK_BUTTON = "HyperlinkButton",
+    DROP_DOWN_BUTTON = "DropDownButton",
 }
 
 known! { properties, PropertyId, NAMES:
@@ -248,11 +296,24 @@ known! { properties, PropertyId, NAMES:
     RECOGNIZES_ACCESS_KEY = "ContentPresenter.RecognizesAccessKey",
     HEADER = "HeaderedContentControl.Header",
     HEADER_TEMPLATE = "HeaderedContentControl.HeaderTemplate",
+    ITEMS_HEADER_TEMPLATE = "HeaderedItemsControl.HeaderTemplate",
     ITEMS = "ItemsControl.Items",
     ITEMS_SOURCE = "ItemsControl.ItemsSource",
     COMMAND = "Button.Command",
+    COMMAND_PARAMETER = "Button.CommandParameter",
     WATERMARK = "TextBox.Watermark",
     USE_FLOATING_WATERMARK = "TextBox.UseFloatingWatermark",
+    CALENDAR_FIRST_DAY = "Calendar.FirstDayOfWeek",
+    CALENDAR_HIGHLIGHTS_TODAY = "Calendar.IsTodayHighlighted",
+    CALENDAR_DISPLAY_MODE = "Calendar.DisplayMode",
+    CALENDAR_SELECTED_DATE = "Calendar.SelectedDate",
+    CALENDAR_DISPLAY_DATE = "Calendar.DisplayDate",
+    DAY_TITLE_TEMPLATE = "CalendarItem.DayTitleTemplate",
+    DATE_FIRST_DAY = "CalendarDatePicker.FirstDayOfWeek",
+    DATE_DISPLAY_DATE = "CalendarDatePicker.DisplayDate",
+    DATE_SELECTED_DATE = "CalendarDatePicker.SelectedDate",
+    DATE_IS_OPEN = "CalendarDatePicker.IsDropDownOpen",
+    DATE_TEXT = "CalendarDatePicker.Text",
     DATE_FORMAT = "CalendarDatePicker.SelectedDateFormat",
     CUSTOM_DATE_FORMAT = "CalendarDatePicker.CustomDateFormatString",
     TAB_STRIP_PLACEMENT = "TabControl.TabStripPlacement",
@@ -286,10 +347,35 @@ known! { properties, PropertyId, NAMES:
     CAN_HORIZONTALLY_SCROLL = "ScrollContentPresenter.CanHorizontallyScroll",
     CAN_VERTICALLY_SCROLL = "ScrollContentPresenter.CanVerticallyScroll",
     NUMBER_VALUE = "NumericUpDown.Value",
+    NUMBER_MINIMUM = "NumericUpDown.Minimum",
+    NUMBER_MAXIMUM = "NumericUpDown.Maximum",
+    NUMBER_INCREMENT = "NumericUpDown.Increment",
+    NUMBER_IS_READ_ONLY = "NumericUpDown.IsReadOnly",
+    ALLOW_SPIN = "ButtonSpinner.AllowSpin",
+    VALID_SPIN_DIRECTION = "Spinner.ValidSpinDirection",
     NUMBER_TEXT = "NumericUpDown.Text",
     NUMBER_FORMAT = "NumericUpDown.FormatString",
     ACCEPTS_RETURN = "TextBox.AcceptsReturn",
     PASSWORD_CHAR = "TextPresenter.PasswordChar",
+    REVEAL_PASSWORD = "TextPresenter.RevealPassword",
+    PREEDIT_TEXT = "TextPresenter.PreeditText",
+    PRESENTER_SELECTION_BRUSH = "TextPresenter.SelectionBrush",
+    PRESENTER_SELECTION_FOREGROUND = "TextPresenter.SelectionForegroundBrush",
+    PRESENTER_CARET_BRUSH = "TextPresenter.CaretBrush",
+    TEXT_BOX_PASSWORD_CHAR = "TextBox.PasswordChar",
+    TEXT_BOX_REVEAL_PASSWORD = "TextBox.RevealPassword",
+    SELECTION_BRUSH = "TextBox.SelectionBrush",
+    SELECTION_FOREGROUND = "TextBox.SelectionForegroundBrush",
+    CARET_INDEX = "TextBox.CaretIndex",
+    CARET_BLINK_INTERVAL = "TextBox.CaretBlinkInterval",
+    SELECTION_START = "TextBox.SelectionStart",
+    SELECTION_END = "TextBox.SelectionEnd",
+    IS_READ_ONLY = "TextBox.IsReadOnly",
+    ACCEPTS_TAB = "TextBox.AcceptsTab",
+    MAX_LENGTH = "TextBox.MaxLength",
+    IS_UNDO_ENABLED = "TextBox.IsUndoEnabled",
+    UNDO_LIMIT = "TextBox.UndoLimit",
+    CLEAR_SELECTION_ON_LOST_FOCUS = "TextBox.ClearSelectionOnLostFocus",
     IS_EXPANDED = "Expander.IsExpanded",
     SCROLL_VIEWER_ALLOW_AUTO_HIDE = "ScrollViewer.AllowAutoHide",
     SCROLL_BAR_ALLOW_AUTO_HIDE = "ScrollBar.AllowAutoHide",
@@ -329,10 +415,110 @@ known! { properties, PropertyId, NAMES:
     ICON_STROKE_THICKNESS = "Icon.StrokeThickness",
     PILL_TONE = "Pill.Tone",
     PILL_SOLID = "Pill.Solid",
+    PILL_SEVERITY = "Pill.Severity",
     BIG_TIME_TONE = "BigTime.Tone",
     SKELETON_CORNER_RADIUS = "Skeleton.CornerRadius",
     FIT_MAX_FONT_SIZE = "FitTextBlock.MaxFontSize",
     FIT_MIN_FONT_SIZE = "FitTextBlock.MinFontSize",
+    IS_HIT_TEST_VISIBLE = "InputElement.IsHitTestVisible",
+    FOCUSABLE = "InputElement.Focusable",
+    IS_TAB_STOP = "InputElement.IsTabStop",
+    TAB_INDEX = "InputElement.TabIndex",
+    CURSOR = "InputElement.Cursor",
+    TAB_NAVIGATION = "KeyboardNavigation.TabNavigation",
+    TAB_ONCE_ACTIVE_ELEMENT = "KeyboardNavigation.TabOnceActiveElement",
+    FOCUS_ADORNER = "Control.FocusAdorner",
+    DEFAULT_FOCUS_ADORNER = "AdornerLayer.DefaultFocusAdorner",
+    ADORNED_ELEMENT = "AdornerLayer.AdornedElement",
+    CONTEXT_MENU = "Control.ContextMenu",
+    CONTEXT_FLYOUT = "Control.ContextFlyout",
+    SHOW_ACCESS_KEY = "AccessText.ShowAccessKey",
+    CLICK_MODE = "Button.ClickMode",
+    IS_DEFAULT = "Button.IsDefault",
+    IS_CANCEL = "Button.IsCancel",
+    BUTTON_FLYOUT = "Button.Flyout",
+    REPEAT_DELAY = "RepeatButton.Delay",
+    REPEAT_INTERVAL = "RepeatButton.Interval",
+    IS_THREE_STATE = "ToggleButton.IsThreeState",
+    GROUP_NAME = "RadioButton.GroupName",
+    POPUP_PLACEMENT = "Popup.Placement",
+    POPUP_PLACEMENT_TARGET = "Popup.PlacementTarget",
+    POPUP_PLACEMENT_RECT = "Popup.PlacementRect",
+    POPUP_ANCHOR = "Popup.PlacementAnchor",
+    POPUP_GRAVITY = "Popup.PlacementGravity",
+    POPUP_ADJUSTMENT = "Popup.PlacementConstraintAdjustment",
+    POPUP_HORIZONTAL_OFFSET = "Popup.HorizontalOffset",
+    POPUP_VERTICAL_OFFSET = "Popup.VerticalOffset",
+    POPUP_LIGHT_DISMISS = "Popup.IsLightDismissEnabled",
+    POPUP_PASS_THROUGH = "Popup.OverlayDismissEventPassThrough",
+    IS_TEMPLATE_FOCUS_TARGET = "TemplatedControl.IsTemplateFocusTarget",
+    IS_CLIP_ENABLED = "AdornerLayer.IsClipEnabled",
+    TRANSITIONS = "Animatable.Transitions",
+    TOOL_TIP = "ToolTip.Tip",
+    TOOL_TIP_PLACEMENT = "ToolTip.Placement",
+    TOOL_TIP_HORIZONTAL_OFFSET = "ToolTip.HorizontalOffset",
+    TOOL_TIP_VERTICAL_OFFSET = "ToolTip.VerticalOffset",
+    TOOL_TIP_SHOW_DELAY = "ToolTip.ShowDelay",
+    TAG = "Control.Tag",
+    ALLOW_DROP = "DragDrop.AllowDrop",
+    TOOL_TIP_SHOW_ON_DISABLED = "ToolTip.ShowOnDisabled",
+    IS_SUB_MENU_OPEN = "MenuItem.IsSubMenuOpen",
+    MENU_TOGGLE_TYPE = "MenuItem.ToggleType",
+    MENU_IS_CHECKED = "MenuItem.IsChecked",
+    MENU_ICON = "MenuItem.Icon",
+    INPUT_GESTURE = "MenuItem.InputGesture",
+    STAYS_OPEN_ON_CLICK = "MenuItem.StaysOpenOnClick",
+    FLYOUT_ITEMS = "MenuFlyout.Items",
+    SELECTED_ITEMS = "ListBox.SelectedItems",
+    SELECTION_MODE = "ListBox.SelectionMode",
+    GRID_ITEMS_SOURCE = "DataGrid.ItemsSource",
+    GRID_SELECTED_INDEX = "DataGrid.SelectedIndex",
+    GRID_SELECTED_ITEM = "DataGrid.SelectedItem",
+    GRID_SELECTION_MODE = "DataGrid.SelectionMode",
+    GRID_ROW_HEIGHT = "DataGrid.RowHeight",
+    GRID_COLUMNS = "DataGrid.Columns",
+    GRID_CAN_REORDER_COLUMNS = "DataGrid.CanUserReorderColumns",
+    GRID_CAN_RESIZE_COLUMNS = "DataGrid.CanUserResizeColumns",
+    GRID_CAN_SORT_COLUMNS = "DataGrid.CanUserSortColumns",
+    GRID_MIN_COLUMN_WIDTH = "DataGrid.MinColumnWidth",
+    GRID_MAX_COLUMN_WIDTH = "DataGrid.MaxColumnWidth",
+    GRID_DROP_INDICATOR_TEMPLATE = "DataGrid.DropLocationIndicatorTemplate",
+    GRID_HORIZONTAL_BAR = "DataGrid.HorizontalScrollBarVisibility",
+    GRID_VERTICAL_BAR = "DataGrid.VerticalScrollBarVisibility",
+    COLUMN_HEADER = "DataGridColumn.Header",
+    COLUMN_WIDTH = "DataGridColumn.Width",
+    COLUMN_MIN_WIDTH = "DataGridColumn.MinWidth",
+    COLUMN_MAX_WIDTH = "DataGridColumn.MaxWidth",
+    COLUMN_CAN_RESIZE = "DataGridColumn.CanUserResize",
+    COLUMN_CAN_SORT = "DataGridColumn.CanUserSort",
+    COLUMN_SORT_MEMBER = "DataGridColumn.SortMemberPath",
+    COLUMN_CAN_REORDER = "DataGridColumn.CanUserReorder",
+    COLUMN_DISPLAY_INDEX = "DataGridColumn.DisplayIndex",
+    COLUMN_TAG = "DataGridColumn.Tag",
+    COLUMN_CELL_TEMPLATE = "DataGridTemplateColumn.CellTemplate",
+    HEADER_SEPARATORS_VISIBLE = "DataGridColumnHeader.AreSeparatorsVisible",
+    WRAP_SELECTION = "SelectingItemsControl.WrapSelection",
+    IS_TEXT_SEARCH_ENABLED = "SelectingItemsControl.IsTextSearchEnabled",
+    AUTO_SCROLL_TO_SELECTED_ITEM = "SelectingItemsControl.AutoScrollToSelectedItem",
+    BRING_INTO_VIEW_ON_FOCUS_CHANGE = "ScrollViewer.BringIntoViewOnFocusChange",
+    SMALL_CHANGE = "RangeBase.SmallChange",
+    LARGE_CHANGE = "RangeBase.LargeChange",
+    SCROLL_BAR_SHOW_DELAY = "ScrollBar.ShowDelay",
+    SCROLL_BAR_HIDE_DELAY = "ScrollBar.HideDelay",
+    TICKS = "Slider.Ticks",
+    IS_SNAP_TO_TICK_ENABLED = "Slider.IsSnapToTickEnabled",
+    SLIDER_TICK_FREQUENCY = "Slider.TickFrequency",
+    WINDOW_TITLE = "Window.Title",
+    WINDOW_STATE = "Window.WindowState",
+    WINDOW_STARTUP_LOCATION = "Window.WindowStartupLocation",
+    WINDOW_EXTENDS_CLIENT_AREA = "Window.ExtendClientAreaToDecorationsHint",
+    WINDOW_TITLE_BAR_HEIGHT = "Window.ExtendClientAreaTitleBarHeightHint",
+    WINDOW_IS_EXTENDED = "Window.IsExtendedIntoWindowDecorations",
+    WINDOW_DECORATION_MARGIN = "Window.WindowDecorationMargin",
+    WINDOW_OFF_SCREEN_MARGIN = "Window.OffScreenMargin",
+    WINDOW_CAN_RESIZE = "Window.CanResize",
+    WINDOW_CAN_MINIMIZE = "Window.CanMinimize",
+    WINDOW_CAN_MAXIMIZE = "Window.CanMaximize",
 }
 
 impl Registry {
@@ -397,6 +583,11 @@ impl Registry {
         self.ancestry(id).any(|t| self.type_info(t).events.iter().any(|e| &**e == name))
     }
 
+    /// Vrai si une liaison sans `Mode` ecrit aussi dans sa source.
+    pub fn is_two_way(&self, id: TypeId, property: PropertyId) -> bool {
+        self.property(property).is_two_way || self.ancestry(id).any(|t| self.type_info(t).two_way.contains(&property))
+    }
+
     /// Valeur par defaut d'une propriete pour un type.
     pub fn default_value(&self, id: TypeId, property: PropertyId) -> &Value {
         self.ancestry(id)
@@ -451,14 +642,17 @@ impl Loader {
                     let name = name.to_owned();
                     self.enums.insert(name.clone(), Rc::new(EnumTable { name, values }));
                 }
-                ["property", _, owner, name, kind, inherits, default] => {
+                ["property", _, owner, name, kind, flags, default] => {
+                    let flags: u8 = flags.parse().map_err(|_| error("drapeaux illisibles"))?;
                     let kind = self.kind(kind);
                     let default = default_value(&kind, default).ok_or_else(|| error("valeur par défaut illisible"))?;
                     raw.push(PropertyInfo {
                         owner: owner.into(),
                         name: name.into(),
                         kind,
-                        inherits: inherits == "1",
+                        inherits: flags & 1 != 0,
+                        is_two_way: flags & 2 != 0,
+                        can_slide: SLIDING.contains(&name),
                         default,
                     });
                 }
@@ -473,12 +667,13 @@ impl Loader {
                         members: HashMap::new(),
                         events: Vec::new(),
                         defaults: HashMap::new(),
+                        two_way: Vec::new(),
                     });
                     if list != "-" {
                         members.push((index, name, list));
                     }
                 }
-                ["events" | "default", ..] => {}
+                ["events" | "default" | "twoway", ..] => {}
                 _ => return Err(error("ligne inconnue")),
             }
         }
@@ -549,6 +744,14 @@ impl Loader {
                         info.events = events.split(',').map(Into::into).collect();
                     }
                 }
+                ["twoway", name, number] => {
+                    let id = self.type_id(name);
+                    let property = number.parse().ok().and_then(|n: usize| numbers.get(n).copied());
+                    let property = property.ok_or_else(|| error("propriété inconnue"))?;
+                    if let Some(info) = self.types[id.index()].as_mut() {
+                        info.two_way.push(property);
+                    }
+                }
                 ["default", name, number, value] => {
                     let id = self.type_id(name);
                     let property = match number.split_once('.') {
@@ -596,7 +799,7 @@ impl Loader {
             "IBrush" | "SolidColorBrush" => Kind::Brush,
             "BoxShadows" => Kind::BoxShadows,
             "Geometry" => Kind::Geometry,
-            "GridLength" => Kind::GridLength,
+            "GridLength" | "DataGridLength" => Kind::GridLength,
             "ColumnDefinitions" | "RowDefinitions" => Kind::GridDefinitions,
             "Point" | "Vector" => Kind::Point,
             "RelativePoint" => Kind::RelativePoint,

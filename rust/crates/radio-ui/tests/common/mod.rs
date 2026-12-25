@@ -3,14 +3,22 @@
 // Chaque fichier de test ne se sert que d'une partie de ce module.
 #![allow(dead_code)]
 
+pub mod drag_scene;
+pub mod grid_scene;
+pub mod instrument_scene;
+pub mod library;
+pub mod player;
+pub mod session;
+
 use std::{
     fmt::Write,
     path::{Path, PathBuf},
     rc::Rc,
+    time::Duration,
 };
 
 use radio_ui::{
-    assets::FolderAssets,
+    assets::{Assets, FolderAssets},
     loader,
     registry::{properties as p, types as t},
     tree::{ElementId, Source, Tree},
@@ -41,17 +49,59 @@ pub fn client() -> PathBuf {
 
 /// L'application telle que `reference-ui` la charge.
 pub fn application() -> Rc<Ui> {
+    application_with("Golden", "tests/golden")
+}
+
+/// L'application, avec un dossier de fichiers en plus.
+pub fn application_with(name: &str, folder: &str) -> Rc<Ui> {
     let assets = FolderAssets::new()
         .with("Radio.Client.Desktop", client())
-        .with("Golden", root().join("tests/golden"));
-    let ui = Ui::with_application(Rc::new(assets), DEFAULT_FONT, "avares://Radio.Client.Desktop/App.axaml");
-    let ui = ui.unwrap_or_else(|error| panic!("{error}"));
+        .with(name, root().join(folder));
+    application_from(Rc::new(assets))
+}
+
+/// Un fichier ecrit dans un test, a cote de ceux du poste.
+struct WithText(FolderAssets, String);
+
+impl Assets for WithText {
+    fn load(&self, uri: &str) -> Option<Vec<u8>> {
+        if uri == "avares://Test/Vue.axaml" {
+            Some(self.1.clone().into_bytes())
+        } else {
+            self.0.load(uri)
+        }
+    }
+
+    fn list(&self, folder: &str) -> Vec<String> {
+        self.0.list(folder)
+    }
+}
+
+/// Ouvre une fenetre dont le contenu est ecrit dans le test. `prepare` complete l'application avant.
+pub fn open_text(size: Size, content: &str, prepare: impl FnOnce(&Ui)) -> Tree {
+    let window = format!(
+        r#"<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="Test.Vue" Width="{}" Height="{}">{content}</Window>"#,
+        size.width, size.height
+    );
+    let assets = FolderAssets::new().with("Radio.Client.Desktop", client());
+    let ui = application_from(Rc::new(WithText(assets, window)));
+    prepare(&ui);
+    open(&ui, "avares://Test/Vue.axaml")
+}
+
+fn application_from(assets: Rc<dyn Assets>) -> Rc<Ui> {
+    let ui = Ui::with_application(assets, DEFAULT_FONT, "avares://Radio.Client.Desktop/App.axaml");
+    let mut ui = ui.unwrap_or_else(|error| panic!("{error}"));
+    // Les references sont prises sans mouvement (`RADIO_REDUCED_MOTION`).
+    let motion = ui.load_motion("avares://Radio.Client.Desktop/Design/Styles/Motion.axaml");
+    motion.unwrap_or_else(|error| panic!("{error}"));
+    ui.set_reduced_motion(true);
     for folder in ["Controls", "Views"] {
         let views = ui.add_views(&format!("avares://Radio.Client.Desktop/{folder}"));
         views.unwrap_or_else(|error| panic!("{error}"));
     }
     // Jour ou les references ont ete produites : le bouton d'un champ de date le montre.
-    ui.set_member("DateTime.Today.Day", Value::Int(25));
+    ui.set_member("DateTime.Today", Value::text("2026-12-25"));
     add_constants(&ui);
     ui.set_member("Samples.Peaks", Value::Bytes(sample_peaks().into()));
     Rc::new(ui)
@@ -139,8 +189,13 @@ pub fn open_screen(ui: &Rc<Ui>, name: &str, size: Size, scale: f64) -> Tree {
     let view = loader::load_view(&mut tree, &uri).unwrap_or_else(|error| panic!("{error}"));
     host(&mut tree, view, size);
     tree.layout(size);
+    // Le code de certaines vues attend la fin de la mise en page (`Dispatcher.Post`).
+    tree.advance(Duration::ZERO);
     let errors = ui.take_errors();
     assert!(errors.is_empty(), "{name} : {errors:?}");
+    // Sans ViewModel, seules les liaisons entre elements peuvent etre en faute.
+    let failures = ui.take_binding_failures();
+    assert!(failures.is_empty(), "{name} : {failures:?}");
     tree
 }
 
@@ -161,11 +216,19 @@ pub fn window_size(tree: &Tree) -> Size {
 
 /// Un element par ligne, au format de `reference-ui`.
 pub fn describe(tree: &Tree) -> Vec<String> {
+    describe_window(tree, tree.root().unwrap())
+}
+
+pub fn describe_window(tree: &Tree, window: ElementId) -> Vec<String> {
     let mut lines = Vec::new();
-    let mut pending = vec![(tree.root().unwrap(), 0)];
+    let mut pending = vec![(window, 0)];
     while let Some((id, depth)) = pending.pop() {
         let element = tree.element(id);
         let kind = &tree.registry().type_info(element.type_id).name;
+        // L'outil de reference passe aussi cette couche tant qu'elle est vide.
+        if &**kind == "AdornerLayer" && element.visual_children.is_empty() {
+            continue;
+        }
         let name = element.name.as_deref().filter(|name| !name.is_empty()).unwrap_or("-");
         if !tree.is_visible(id) {
             lines.push(format!("{depth} {kind} {name} cache"));
@@ -184,9 +247,13 @@ pub fn describe(tree: &Tree) -> Vec<String> {
 /// Differences de mise en page, les premieres seulement.
 pub fn layout_differences(tree: &Tree, reference: &Path) -> String {
     let expected = std::fs::read_to_string(reference).unwrap_or_else(|error| panic!("{} : {error}", reference.display()));
-    let expected: Vec<&str> = without_data_grid(expected.lines()).collect();
-    let found = describe(tree);
-    let found: Vec<&str> = without_data_grid(found.iter().map(String::as_str)).collect();
+    let expected: Vec<&str> = expected.lines().collect();
+    line_differences(&expected, &describe(tree))
+}
+
+/// Differences entre deux descriptions, les premieres seulement.
+pub fn line_differences(expected: &[&str], found: &[String]) -> String {
+    let found: Vec<&str> = found.iter().map(String::as_str).collect();
     let mut report = String::new();
     let mut count = 0;
     for index in 0..expected.len().max(found.len()) {
@@ -206,19 +273,6 @@ pub fn layout_differences(tree: &Tree, reference: &Path) -> String {
     report
 }
 
-/// Retire le contenu des `DataGrid`, qu'un autre paquet d'Avalonia construit et qui n'est pas encore porte.
-fn without_data_grid<'a>(lines: impl Iterator<Item = &'a str>) -> impl Iterator<Item = &'a str> {
-    let depth = |line: &str| line.split(' ').next().and_then(|depth| depth.parse::<u32>().ok()).unwrap_or(0);
-    let mut grid = None;
-    lines.filter(move |line| {
-        if grid.is_some_and(|grid| depth(line) > grid) {
-            return false;
-        }
-        grid = (line.split(' ').nth(1) == Some("DataGrid")).then(|| depth(line));
-        true
-    })
-}
-
 /// Profondeur, type et nom d'une ligne.
 fn shape(line: &str) -> Vec<&str> {
     line.split(' ').take(3).collect()
@@ -235,7 +289,7 @@ fn same_line(wanted: &str, got: &str) -> bool {
 }
 
 /// Image d'un arbre deja mis en page.
-pub fn draw(tree: &Tree) -> Image {
+pub fn draw(tree: &mut Tree) -> Image {
     let size = window_size(tree);
     let pixels = |length: f64| (length * tree.scale()).ceil() as i32;
     let mut surface = Surface::new_raster_n32_premul((pixels(size.width), pixels(size.height))).unwrap();
@@ -262,7 +316,7 @@ pub struct PixelDifference {
 }
 
 /// Ecart d'arrondi admis quand la bibliotheque mathematique du systeme n'est pas la glibc 2.41 des references : des fonctions y different du dernier bit.
-/// Avec la 2.39 d'Ubuntu 24.04 : 5 pixels a 1 niveau pres et 4 pixels a 2 niveaux pres. Avec la 2.41, aucun ecart n'est admis.
+/// Avec la 2.39 d'Ubuntu 24.04 : au plus 5 pixels, a 3 niveaux pres. Avec la 2.41, aucun ecart n'est admis.
 pub fn rounding() -> Tolerance {
     #[cfg(all(target_os = "linux", target_env = "gnu"))]
     {
@@ -275,7 +329,7 @@ pub fn rounding() -> Tolerance {
             return Tolerance::default();
         }
     }
-    Tolerance { pixels: 5, delta: 2 }
+    Tolerance { pixels: 5, delta: 3 }
 }
 
 /// Compare une image a sa reference. L'image obtenue et la carte des differences sont gardees dans `target/golden`.
@@ -283,12 +337,18 @@ pub fn image_difference(image: &Image, reference: &Path) -> PixelDifference {
     let bytes = std::fs::read(reference).unwrap_or_else(|error| panic!("{} : {error}", reference.display()));
     let expected = Image::from_encoded(Data::new_copy(&bytes)).unwrap();
     assert_eq!(image.dimensions(), expected.dimensions(), "{}", reference.display());
+    save(image, reference);
+    compare_images(image, &expected)
+}
+
+/// Compare deux images de meme taille.
+pub fn compare_images(image: &Image, expected: &Image) -> PixelDifference {
     let width = image.width();
     let mut difference = PixelDifference {
         total: (width * image.height()) as usize,
         ..PixelDifference::default()
     };
-    for (index, (a, b)) in pixels(image).iter().zip(&pixels(&expected)).enumerate() {
+    for (index, (a, b)) in pixels(image).iter().zip(&pixels(expected)).enumerate() {
         if a == b {
             continue;
         }
@@ -299,7 +359,6 @@ pub fn image_difference(image: &Image, reference: &Path) -> PixelDifference {
         let (left, top, right, bottom) = difference.area.unwrap_or((x, y, x, y));
         difference.area = Some((left.min(x), top.min(y), right.max(x), bottom.max(y)));
     }
-    save(image, reference);
     difference
 }
 

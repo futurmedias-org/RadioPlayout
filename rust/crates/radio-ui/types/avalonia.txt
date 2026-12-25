@@ -128,7 +128,7 @@ property 42 Animation FillMode enum:FillMode 0 ?
 property 43 Animation Easing Easing 0 ?
 property 44 Animation Delay TimeSpan 0 ?
 property 45 Animation DelayBetweenIterations TimeSpan 0 ?
-property 46 Animation SpeedRatio Double 0 ?
+property 46 Animation SpeedRatio Double 2 ?
 property 47 Animation Children KeyFrames 0 ?
 property 48 KeyFrame Setters AvaloniaList<IAnimationSetter> 0 ?
 property 49 KeyFrame KeyTime TimeSpan 0 ?
@@ -451,7 +451,7 @@ property 365 RadialGradientBrush RadiusX RelativeScalar 0 ?
 property 366 RadialGradientBrush RadiusY RelativeScalar 0 ?
 property 367 VisualBrush Visual Visual 0 null
 property 368 InlineUIContainer Child Control 0 null
-property 369 Run Text String 0 null
+property 369 Run Text String 2 null
 property 370 Span Inlines InlineCollection 0 null
 property 371 InputElement Focusable Boolean 0 False
 property 372 InputElement IsEnabled Boolean 0 True
@@ -499,7 +499,7 @@ property 413 TextPresenter PasswordChar Char 0 ?
 property 414 TextPresenter SelectionBrush IBrush 0 null
 property 415 TextPresenter SelectionForegroundBrush IBrush 0 null
 property 416 TextPresenter CaretBrush IBrush 0 null
-property 417 TextBox CaretBlinkInterval TimeSpan 0 ?
+property 417 TextBox CaretBlinkInterval TimeSpan 0 00:00:00.5000000
 property 418 TextBox SelectionStart Int32 0 0
 property 419 TextBox SelectionEnd Int32 0 0
 property 420 TextBlock Text String 0 null
@@ -529,7 +529,7 @@ property 443 TemplatedControl Template IControlTemplate 0 null
 property 444 TemplatedControl IsTemplateFocusTarget Boolean 0 False
 property 445 RangeBase Minimum Double 0 0
 property 446 RangeBase Maximum Double 0 100
-property 447 RangeBase Value Double 0 0
+property 447 RangeBase Value Double 2 0
 property 448 ScrollBar ViewportSize Double 0 NaN
 property 449 ScrollBar Orientation enum:Orientation 0 1
 property 450 Track Thumb Thumb 0 null
@@ -565,13 +565,13 @@ property 479 Viewbox StretchDirection enum:StretchDirection 0 2
 property 480 ViewboxContainer Child Control 0 ?
 property 481 TextBox Watermark String 0 null
 property 482 AutoCompleteBox MinimumPrefixLength Int32 0 1
-property 483 AutoCompleteBox MinimumPopulateDelay TimeSpan 0 ?
+property 483 AutoCompleteBox MinimumPopulateDelay TimeSpan 0 00:00:00
 property 484 AutoCompleteBox MaxDropDownHeight Double 0 Infinity
 property 485 AutoCompleteBox IsTextCompletionEnabled Boolean 0 False
 property 486 AutoCompleteBox ItemTemplate IDataTemplate 0 null
 property 487 TextBox ClearSelectionOnLostFocus Boolean 0 True
 property 488 AutoCompleteBox IsDropDownOpen Boolean 0 False
-property 489 AutoCompleteBox SelectedItem Object 0 null
+property 489 AutoCompleteBox SelectedItem Object 2 null
 property 490 AutoCompleteBox SearchText String 0 ?
 property 491 AutoCompleteBox FilterMode enum:AutoCompleteFilterMode 0 1
 property 492 AutoCompleteBox ItemFilter AutoCompleteFilterPredicate<Object> 0 null
@@ -590,10 +590,10 @@ property 504 Calendar HeaderBackground IBrush 0 null
 property 505 Calendar DisplayMode enum:CalendarMode 0 0
 property 506 Calendar SelectionMode enum:CalendarSelectionMode 0 0
 property 507 Calendar AllowTapRangeSelection Boolean 0 True
-property 508 Calendar SelectedDate DateTime 0 null
-property 509 Calendar DisplayDate DateTime 0 ?
-property 510 Calendar DisplayDateStart DateTime 0 null
-property 511 Calendar DisplayDateEnd DateTime 0 null
+property 508 Calendar SelectedDate DateTime 2 null
+property 509 Calendar DisplayDate DateTime 2 ?
+property 510 Calendar DisplayDateStart DateTime 2 null
+property 511 Calendar DisplayDateEnd DateTime 2 null
 property 512 Calendar SelectedDates SelectedDatesCollection 0 ?
 property 513 Calendar BlackoutDates CalendarBlackoutDatesCollection 0 ?
 property 514 CalendarDatePicker DisplayDate DateTime 0 ?
@@ -602,7 +602,7 @@ property 516 CalendarDatePicker DisplayDateEnd DateTime 0 null
 property 517 CalendarDatePicker FirstDayOfWeek enum:DayOfWeek 0 0
 property 518 CalendarDatePicker IsDropDownOpen Boolean 0 False
 property 519 CalendarDatePicker IsTodayHighlighted Boolean 0 False
-property 520 CalendarDatePicker SelectedDate DateTime 0 null
+property 520 CalendarDatePicker SelectedDate DateTime 2 null
 property 521 CalendarDatePicker SelectedDateFormat enum:CalendarDatePickerFormat 0 1
 property 522 CalendarDatePicker CustomDateFormatString String 0 d
 property 523 CalendarDatePicker Text String 0 null
@@ -639,8 +639,8 @@ property 553 DataGrid SelectionMode enum:DataGridSelectionMode 0 0
 property 554 DataGrid VerticalGridLinesBrush IBrush 0 null
 property 555 DataGrid VerticalScrollBarVisibility enum:ScrollBarVisibility 0 0
 property 556 DataGrid DropLocationIndicatorTemplate ITemplate<Control> 0 null
-property 557 DataGrid SelectedIndex Int32 0 ?
-property 558 DataGrid SelectedItem Object 0 ?
+property 557 DataGrid SelectedIndex Int32 2 ?
+property 558 DataGrid SelectedItem Object 2 ?
 property 559 DataGrid ClipboardCopyMode enum:DataGridClipboardCopyMode 0 1
 property 560 DataGrid AutoGenerateColumns Boolean 0 False
 property 561 DataGrid ItemsSource IEnumerable 0 null
@@ -670,7 +670,7 @@ property 584 DatePicker MonthFormat String 0 MMMM
 property 585 DatePicker MonthVisible Boolean 0 True
 property 586 DatePicker YearFormat String 0 yyyy
 property 587 DatePicker YearVisible Boolean 0 True
-property 588 DatePicker SelectedDate DateTimeOffset 0 null
+property 588 DatePicker SelectedDate DateTimeOffset 2 null
 property 589 DockPanel Dock enum:Dock 0 0
 property 590 DockPanel LastChildFill Boolean 0 True
 property 591 DockPanel HorizontalSpacing Double 0 0
@@ -708,9 +708,9 @@ property 622 NumericUpDown IsReadOnly Boolean 0 False
 property 623 NumericUpDown Maximum Decimal 0 79228162514264337593543950335
 property 624 NumericUpDown Minimum Decimal 0 -79228162514264337593543950335
 property 625 NumericUpDown ParsingNumberStyle enum:NumberStyles 0 511
-property 626 NumericUpDown Text String 0 null
+property 626 NumericUpDown Text String 2 null
 property 627 NumericUpDown TextConverter IValueConverter 0 null
-property 628 NumericUpDown Value Decimal 0 null
+property 628 NumericUpDown Value Decimal 2 null
 property 629 NumericUpDown Watermark String 0 null
 property 630 ScrollContentPresenter CanHorizontallyScroll Boolean 0 False
 property 631 ScrollContentPresenter CanVerticallyScroll Boolean 0 False
@@ -803,7 +803,7 @@ property 717 TimePicker MinuteIncrement Int32 0 1
 property 718 TimePicker SecondIncrement Int32 0 1
 property 719 TimePicker ClockIdentifier String 0 12HourClock
 property 720 TimePicker UseSeconds Boolean 0 False
-property 721 TimePicker SelectedTime TimeSpan 0 null
+property 721 TimePicker SelectedTime TimeSpan 2 null
 property 722 WrapPanel ItemSpacing Double 0 0
 property 723 WrapPanel LineSpacing Double 0 0
 property 724 WrapPanel Orientation enum:Orientation 0 0
@@ -832,7 +832,7 @@ property 746 GridSplitter KeyboardIncrement Double 0 10
 property 747 GridSplitter DragIncrement Double 0 1
 property 748 GridSplitter PreviewContent ITemplate<Control> 0 null
 property 749 Label Target IInputElement 0 null
-property 750 SelectingItemsControl IsSelected Boolean 0 False
+property 750 SelectingItemsControl IsSelected Boolean 2 False
 property 751 MaskedTextBox AsciiOnly Boolean 0 False
 property 752 MaskedTextBox Culture CultureInfo 0 ?
 property 753 MaskedTextBox HidePromptOnLeave Boolean 0 False
@@ -862,12 +862,12 @@ property 776 PopupRoot Transform Transform 0 null
 property 777 ScrollBar Visibility enum:ScrollBarVisibility 0 3
 property 778 ScrollBar IsExpanded Boolean 0 ?
 property 779 ScrollBar AllowAutoHide Boolean 0 True
-property 780 ScrollBar HideDelay TimeSpan 0 ?
-property 781 ScrollBar ShowDelay TimeSpan 0 ?
+property 780 ScrollBar HideDelay TimeSpan 0 00:00:02
+property 781 ScrollBar ShowDelay TimeSpan 0 00:00:00.5000000
 property 782 SelectingItemsControl AutoScrollToSelectedItem Boolean 0 True
-property 783 SelectingItemsControl SelectedIndex Int32 0 ?
-property 784 SelectingItemsControl SelectedItem Object 0 ?
-property 785 SelectingItemsControl SelectedValue Object 0 null
+property 783 SelectingItemsControl SelectedIndex Int32 2 ?
+property 784 SelectingItemsControl SelectedItem Object 2 ?
+property 785 SelectingItemsControl SelectedValue Object 2 null
 property 786 SelectingItemsControl SelectedValueBinding IBinding 0 null
 property 787 SelectingItemsControl IsTextSearchEnabled Boolean 0 False
 property 788 SelectingItemsControl WrapSelection Boolean 0 False
@@ -903,7 +903,7 @@ property 817 SplitView Pane Object 0 null
 property 818 SplitView PaneTemplate IDataTemplate 0 null
 property 819 SplitView UseLightDismissOverlayMode Boolean 0 False
 property 820 SplitView TemplateSettings SplitViewTemplateSettings 0 ?
-property 821 TimePickerPresenter Time TimeSpan 0 ?
+property 821 TimePickerPresenter Time TimeSpan 0 00:00:00
 property 822 ToolTip Tip Object 0 null
 property 823 ToolTip IsOpen Boolean 0 False
 property 824 ToolTip Placement enum:PlacementMode 0 0
@@ -936,25 +936,25 @@ property 850 ComboBox MaxDropDownHeight Double 0 200
 property 851 ComboBox SelectionBoxItem Object 0 ?
 property 852 ComboBox PlaceholderText String 0 null
 property 853 ComboBox PlaceholderForeground IBrush 0 null
-property 854 ComboBox SelectionBoxItemTemplate IDataTemplate 0 null
+property 854 ComboBox SelectionBoxItemTemplate IDataTemplate 2 null
 property 855 Expander ContentTransition IPageTransition 0 null
 property 856 Expander ExpandDirection enum:ExpandDirection 0 0
-property 857 Expander IsExpanded Boolean 0 False
+property 857 Expander IsExpanded Boolean 2 False
 property 858 HyperlinkButton IsVisited Boolean 0 False
 property 859 HyperlinkButton NavigateUri Uri 0 null
 property 860 ListBox Scroll IScrollable 0 ?
 property 861 SelectingItemsControl SelectedItems IList 0 ?
 property 862 SelectingItemsControl Selection ISelectionModel 0 ?
 property 863 MenuBase IsOpen Boolean 0 ?
-property 864 ToggleButton IsChecked Boolean 0 False
+property 864 ToggleButton IsChecked Boolean 2 False
 property 865 RepeatButton Interval Int32 0 100
 property 866 RepeatButton Delay Int32 0 300
 property 867 TabControl TabStripPlacement enum:Dock 0 3
 property 868 TabControl SelectedContent Object 0 ?
 property 869 TabControl SelectedContentTemplate IDataTemplate 0 ?
 property 870 TabItem TabStripPlacement enum:Dock 0 ?
-property 871 ToggleSplitButton IsChecked Boolean 0 False
-property 872 TreeViewItem IsExpanded Boolean 0 False
+property 871 ToggleSplitButton IsChecked Boolean 2 False
+property 872 TreeViewItem IsExpanded Boolean 2 False
 property 873 TreeViewItem Level Int32 0 ?
 property 874 WindowBase IsActive Boolean 0 ?
 property 875 WindowBase Owner WindowBase 0 ?
@@ -1172,6 +1172,8 @@ default Viewbox 323 True
 type Avalonia.Controls ViewboxContainer Control ViewboxContainer - Child=480
 type Avalonia.Controls AutoCompleteBox TemplatedControl AutoCompleteBox - CaretIndex=411,Watermark=481,MinimumPrefixLength=482,MinimumPopulateDelay=483,MaxDropDownHeight=484,IsTextCompletionEnabled=485,ItemTemplate=486,ClearSelectionOnLostFocus=487,IsDropDownOpen=488,SelectedItem=489,Text=420,SearchText=490,FilterMode=491,ItemFilter=492,TextFilter=493,ItemSelector=494,TextSelector=495,ItemsSource=496,AsyncPopulator=497,MaxLength=498,InnerLeftContent=499,InnerRightContent=500,ValueMemberBinding=501
 events AutoCompleteBox TextChanged,Populating,Populated,DropDownOpening,DropDownOpened,DropDownClosing,DropDownClosed,SelectionChanged
+twoway AutoCompleteBox 411
+twoway AutoCompleteBox 420
 default AutoCompleteBox 420 ""
 default AutoCompleteBox 371 True
 default AutoCompleteBox 35 False
@@ -1255,6 +1257,7 @@ type Avalonia.Controls StackPanel Panel StackPanel Children Spacing=696,Orientat
 events StackPanel HorizontalSnapPointsChanged,VerticalSnapPointsChanged
 type Avalonia.Controls TextBox TemplatedControl TextBox Text IsInactiveSelectionHighlightEnabled=700,ClearSelectionOnLostFocus=487,AcceptsReturn=701,AcceptsTab=702,CaretIndex=411,IsReadOnly=703,PasswordChar=704,SelectionBrush=680,SelectionForegroundBrush=681,CaretBrush=705,CaretBlinkInterval=417,SelectionStart=418,SelectionEnd=419,MaxLength=498,MaxLines=706,MinLines=707,Text=420,TextAlignment=398,HorizontalContentAlignment=406,VerticalContentAlignment=407,TextWrapping=399,LineHeight=401,LetterSpacing=423,Watermark=481,UseFloatingWatermark=524,NewLine=708,InnerLeftContent=499,InnerRightContent=500,RevealPassword=709,CanCut=710,CanCopy=682,CanPaste=711,IsUndoEnabled=712,UndoLimit=713,CanUndo=714,CanRedo=715,SelectedText=716
 events TextBox CopyingToClipboard,CuttingToClipboard,PastingFromClipboard,TextChanged,TextChanging
+twoway TextBox 420
 default TextBox 371 True
 type Avalonia.Controls ThemeVariantScope Decorator ThemeVariantScope Child ActualThemeVariant=61,RequestedThemeVariant=62
 type Avalonia.Controls TimePicker TemplatedControl TimePicker - MinuteIncrement=717,SecondIncrement=718,ClockIdentifier=719,UseSeconds=720,SelectedTime=721
@@ -1341,6 +1344,7 @@ type Avalonia.Controls Carousel SelectingItemsControl Carousel Items PageTransit
 default Carousel 843 4
 type Avalonia.Controls ComboBox SelectingItemsControl ComboBox Items IsDropDownOpen=848,IsEditable=849,MaxDropDownHeight=850,SelectionBoxItem=851,PlaceholderText=852,PlaceholderForeground=853,HorizontalContentAlignment=406,VerticalContentAlignment=407,Text=420,SelectionBoxItemTemplate=854
 events ComboBox DropDownClosed,DropDownOpened
+twoway ComboBox 420
 default ComboBox 420 ""
 default ComboBox 787 True
 default ComboBox 371 True

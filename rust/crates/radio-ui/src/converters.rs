@@ -1,37 +1,113 @@
-//! Convertisseurs de liaison d'Avalonia et de Fluent. Ceux de l'application (couleur d'une gravite, texte d'une date) sont fournis par l'etage
-//! `binding`, avec le ViewModel qu'ils lisent.
+//! Convertisseurs de liaison d'Avalonia et de Fluent, et ceux que l'application ajoute (couleur d'une gravite, texte d'une date).
+
+use std::{fmt, rc::Rc};
 
 use crate::{
-    value::{CornerRadius, Thickness, Value},
+    math::are_close,
+    ui::Ui,
+    value::{CornerRadius, Thickness, Value, enums::ScrollBarVisibility},
     xaml::{XamlObject, XamlValue},
 };
 
+type Convert = Rc<dyn Fn(&Ui, &Value, &Value) -> Option<Value>>;
+type ConvertMany = Rc<dyn Fn(&Ui, &[Value]) -> Option<Value>>;
+
+/// Un convertisseur de l'application, enregistre par `Ui::set_converter` sous le nom que les vues citent (`DesignConverters.HexBrush`). Il recoit la
+/// valeur et le `ConverterParameter` ; `None` laisse la valeur de repli.
+#[derive(Clone, Default)]
+pub struct ValueConverter {
+    convert: Option<Convert>,
+    back: Option<Convert>,
+    many: Option<ConvertMany>,
+}
+
+impl ValueConverter {
+    /// `FuncValueConverter`.
+    pub fn new(convert: impl Fn(&Ui, &Value, &Value) -> Option<Value> + 'static) -> Self {
+        Self {
+            convert: Some(Rc::new(convert)),
+            ..Self::default()
+        }
+    }
+
+    /// `FuncMultiValueConverter`.
+    pub fn many(convert: impl Fn(&Ui, &[Value]) -> Option<Value> + 'static) -> Self {
+        Self {
+            many: Some(Rc::new(convert)),
+            ..Self::default()
+        }
+    }
+
+    /// `ConvertBack`, pour une liaison dans les deux sens.
+    #[must_use]
+    pub fn with_back(mut self, back: impl Fn(&Ui, &Value, &Value) -> Option<Value> + 'static) -> Self {
+        self.back = Some(Rc::new(back));
+        self
+    }
+
+    pub(crate) fn convert(&self, ui: &Ui, value: &Value, parameter: &Value) -> Option<Value> {
+        self.convert.as_ref()?(ui, value, parameter)
+    }
+
+    pub(crate) fn convert_back(&self, ui: &Ui, value: &Value, parameter: &Value) -> Option<Value> {
+        self.back.as_ref()?(ui, value, parameter)
+    }
+
+    pub(crate) fn convert_many(&self, ui: &Ui, values: &[Value]) -> Option<Value> {
+        self.many.as_ref()?(ui, values)
+    }
+}
+
+impl fmt::Debug for ValueConverter {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("ValueConverter")
+    }
+}
+
 /// Convertisseur statique a une entree : `StringConverters.IsNotNullOrEmpty`. `None` s'il n'est pas connu ici.
-pub fn convert(name: &str, value: &Value, parameter: Option<&Value>) -> Option<Value> {
+pub fn convert(name: &str, value: &Value, parameter: &Value) -> Option<Value> {
     let empty = || value.is_null() || value.as_text() == Some("");
     Some(Value::Bool(match name {
         "StringConverters.IsNullOrEmpty" => empty(),
         "StringConverters.IsNotNullOrEmpty" => !empty(),
         "ObjectConverters.IsNull" => value.is_null(),
         "ObjectConverters.IsNotNull" => !value.is_null(),
-        "ObjectConverters.Equal" => value == parameter.unwrap_or(&Value::Null),
-        "ObjectConverters.NotEqual" => value != parameter.unwrap_or(&Value::Null),
+        "ObjectConverters.Equal" => value == parameter,
+        "ObjectConverters.NotEqual" => value != parameter,
         "BoolConverters.Not" => !value.as_bool()?,
         _ => return None,
     }))
 }
 
 /// Convertisseur a plusieurs entrees.
-pub fn convert_many(name: &str, values: &[Value]) -> Option<Value> {
+pub fn convert_many(name: &str, values: &[Value], parameter: &Value) -> Option<Value> {
     match name {
         "BoolConverters.And" => Some(Value::Bool(values.iter().all(|v| v.as_bool() == Some(true)))),
         "BoolConverters.Or" => Some(Value::Bool(values.iter().any(|v| v.as_bool() == Some(true)))),
+        "MenuScrollingVisibilityConverter.Instance" => menu_scrolls(values, parameter),
         "StringFormatConverter" => {
             let (first, arguments) = values.split_first()?;
             Some(Value::text(&format_many(first.as_text()?, arguments)))
         }
         _ => None,
     }
+}
+
+/// Un menu montre une fleche tant qu'il reste a defiler de ce cote : `parameter` est la part, en pour cent, ou il n'y a plus rien.
+fn menu_scrolls(values: &[Value], parameter: &Value) -> Option<Value> {
+    let [Value::Enum(visibility), offset, extent, viewport] = values else {
+        return None;
+    };
+    let (offset, extent, viewport) = (offset.as_double()?, extent.as_double()?, viewport.as_double()?);
+    if *visibility != ScrollBarVisibility::Auto as i32 {
+        return Some(Value::Bool(*visibility == ScrollBarVisibility::Visible as i32));
+    }
+    let end: f64 = match parameter {
+        Value::Text(text) => text.parse().ok()?,
+        value => value.as_double()?,
+    };
+    let scrolled = (offset * 100.0 / (extent - viewport)).clamp(0.0, 100.0);
+    Some(Value::Bool(!are_close(extent, viewport) && !are_close(scrolled, end)))
 }
 
 /// Convertisseur declare en ressource, avec ses reglages.
@@ -121,6 +197,14 @@ fn format_many(pattern: &str, values: &[Value]) -> String {
 }
 
 /// Un nombre selon un format .NET simple (`0`, `F1`, `N2`, `P0`, `0.0`), sous la culture francaise ; autrement, le texte de la valeur.
+/// Comme `format`, pour un `decimal` : les chiffres arrondis sont ceux qui s'affichent, pas ceux de la valeur binaire.
+pub fn format_decimal(format: &str, number: f64) -> String {
+    // Quinze chiffres, comme la conversion d'un `double` en `decimal`, puis un rien vers l'exterieur pour que les moities montent.
+    let nudged = number + number.abs() * 1e-15 * number.signum();
+    let is_plain = format.is_empty() || format.contains("G");
+    self::format(format, &Value::Double(if is_plain { number } else { nudged }))
+}
+
 fn format_one(value: &Value, format: &str) -> String {
     let Some(number) = value.as_double().filter(|_| !format.is_empty()) else {
         return value.display();
@@ -166,12 +250,12 @@ mod tests {
     #[test]
     fn known_converters_answer_and_others_abstain() {
         assert_eq!(
-            convert("StringConverters.IsNotNullOrEmpty", &Value::text(""), None),
+            convert("StringConverters.IsNotNullOrEmpty", &Value::text(""), &Value::Null),
             Some(Value::Bool(false))
         );
-        assert_eq!(convert("DesignConverters.HexBrush", &Value::Null, None), None);
+        assert_eq!(convert("DesignConverters.HexBrush", &Value::Null, &Value::Null), None);
         assert_eq!(
-            convert_many("BoolConverters.And", &[Value::Bool(true), Value::Null]),
+            convert_many("BoolConverters.And", &[Value::Bool(true), Value::Null], &Value::Null),
             Some(Value::Bool(false))
         );
     }

@@ -1,7 +1,7 @@
 //! Mise en page : portage de `Layoutable`, `LayoutHelper` et des controles qui placent leurs enfants.
 //!
-//! Avalonia ne remesure que ce qui change. Ici une passe refait tout l'arbre, ce qui evite de suivre les dependances ; en echange, une passe est
-//! recommencee tant que ce qu'elle a lu (taille d'un element, etat d'un controle) change encore, comme le fait le gestionnaire d'Avalonia.
+//! Comme dans Avalonia, seul ce qui change est refait. La mesure et le placement de chaque element suivent ce qu'ils lisent (`reactive`) : aucune
+//! propriete n'a a dire si elle touche la mise en page. Une mesure qui donne une autre taille remonte au parent ; sinon elle s'arrete la.
 
 mod grid;
 mod panels;
@@ -9,14 +9,15 @@ mod shape;
 mod text;
 mod virtual_stack;
 
-use std::cell::Cell;
+use std::collections::VecDeque;
 
 pub(crate) use shape::{defining_geometry, geometry_transform};
-pub(crate) use text::text_top;
+pub(crate) use text::{plain_text, text_layout, text_top};
 
 use crate::{
-    controls,
+    controls, data_grid, instruments,
     math::Rounding,
+    reactive::Role,
     registry::{properties as p, types as t},
     tree::{ElementId, Tree},
     value::{
@@ -30,21 +31,24 @@ use text::LaidText;
 /// Nombre de passes au-dela duquel une mise en page qui ne se stabilise pas est gardee telle quelle.
 const MAX_PASSES: u32 = 10;
 
+/// Niveaux de parents qu'une taille changee peut remonter en une passe.
+const MAX_DEPTH: u32 = 200;
+
 /// Ce que la mise en page garde d'un element.
 #[derive(Debug, Default)]
 pub(crate) struct LayoutState {
-    /// Passe de la derniere mesure, et taille offerte ce jour-la.
-    pass: u64,
-    available: Size,
+    /// Taille offerte a la derniere mesure, et rectangle du dernier placement.
+    available: Option<Size>,
+    slot: Option<Rect>,
+    /// Vrai pendant la mesure : ce que demande alors un enfant n'est pas une surprise.
+    pub is_measuring: bool,
     /// Taille demandee, marge comprise.
     pub desired: Size,
     /// Place dans le parent visuel.
     pub bounds: Rect,
-    /// Vrai si une valeur a ete calculee d'apres la taille de l'element : si elle change, la mise en page est a refaire.
-    observed: Cell<bool>,
-    /// Partie d'une glissiere sans course, qui n'est ni placee ni dessinee.
-    pub hidden: bool,
     grid: Option<Box<grid::Grid>>,
+    /// Colonnes et lignes de meme taille d'une grille a l'autre, pour l'element qui delimite leur groupe (`Grid.IsSharedSizeScope`).
+    shared_sizes: Vec<grid::SharedSize>,
     pub text: Option<LaidText>,
     /// Contenu et fenetre d'un `ScrollContentPresenter`.
     extent: Size,
@@ -54,47 +58,82 @@ pub(crate) struct LayoutState {
     pub scale: Option<(f64, f64)>,
 }
 
+impl LayoutState {
+    /// Rectangle que le parent a donne au dernier placement.
+    pub fn slot(&self) -> Option<Rect> {
+        self.slot
+    }
+}
+
 impl Tree {
-    /// Place tout l'arbre dans une fenetre.
+    /// Place l'arbre dans une fenetre, en ne refaisant que ce qui a change depuis la derniere fois.
     pub fn layout(&mut self, size: Size) {
         let Some(root) = self.root() else { return };
+        self.size = Some(size);
+        let mut queue = Queue {
+            postponed: std::mem::take(&mut self.hidden_layout),
+            ..Queue::default()
+        };
         for _ in 0..MAX_PASSES {
             for _ in 0..MAX_PASSES {
-                let version = self.version();
-                self.next_pass();
+                queue.collect(self);
                 measure(self, root, size);
+                self.measure_popups();
+                queue.measure(self);
+                queue.collect(self);
                 arrange(self, root, Rect::from_size(size));
-                if self.version() == version {
+                self.arrange_popups();
+                queue.arrange(self);
+                // Les lignes d'une grille sont creees pendant sa mesure ; une vue apprend sa taille une fois son contenu place, avant que les
+                // listes n'apprennent ce qu'on voit d'elles.
+                let resized = self.update_data_grids() || views::update_sizes(self);
+                if !queue.collect(self) && !resized {
                     break;
                 }
             }
-            let resized = views::update_sizes(self);
-            if !virtual_stack::update_viewports(self) && !resized {
+            if !virtual_stack::update_viewports(self) {
                 break;
             }
+        }
+        self.hidden_layout = queue.postponed;
+    }
+
+    /// `PopupRoot` : une fenetre surgie prend la taille de son contenu, dans les limites de l'ecran.
+    fn measure_popups(&mut self) {
+        let room = self.screen().work_area.size();
+        for root in self.popup_windows() {
+            measure(self, root, room);
+        }
+    }
+
+    fn arrange_popups(&mut self) {
+        for root in self.popup_windows() {
+            let desired = self.desired(root);
+            let size = self.place_popup(root, desired);
+            arrange(self, root, Rect::from_size(size));
         }
     }
 
     /// Place d'un element dans son parent visuel.
     pub fn bounds(&self, id: ElementId) -> Rect {
-        let layout = &self.element(id).layout;
-        layout.observed.set(true);
-        layout.bounds
+        let element = self.element(id);
+        element.signals.bounds.track();
+        element.layout.bounds
     }
 
     /// Tailles du contenu et de la fenetre d'un `ScrollViewer`.
     pub fn scroll_sizes(&self, viewer: ElementId) -> (Size, Size) {
         let presenter = self.template_part(viewer, "PART_ContentPresenter");
         presenter.map_or_else(Default::default, |presenter| {
-            let layout = &self.element(presenter).layout;
-            layout.observed.set(true);
-            (layout.extent, layout.viewport)
+            let element = self.element(presenter);
+            element.signals.scroll.track();
+            (element.layout.extent, element.layout.viewport)
         })
     }
 
     /// Vrai si l'element occupe une place dans son parent.
     pub fn is_visible(&self, id: ElementId) -> bool {
-        !self.element(id).layout.hidden && self.bool(id, p::IS_VISIBLE)
+        self.bool(id, p::IS_VISIBLE)
     }
 
     /// Arrondi a appliquer aux enfants et a la taille d'un element.
@@ -106,9 +145,9 @@ impl Tree {
         let layout = &mut self.element_mut(id).layout;
         if layout.bounds != bounds {
             layout.bounds = bounds;
-            if layout.observed.replace(false) {
-                self.changed();
-            }
+            self.element(id).signals.bounds.notify();
+            self.invalidate(id, Role::Compose);
+            self.invalidate(id, Role::Paint);
         }
     }
 
@@ -139,18 +178,124 @@ fn limits(tree: &Tree, id: ElementId) -> (Size, Size) {
     (Size::new(min_width, min_height), Size::new(max_width, max_height))
 }
 
-/// Mesure un element, et rend la taille qu'il demande, marge comprise.
-pub(crate) fn measure(tree: &mut Tree, id: ElementId, available: Size) -> Size {
-    let pass = tree.pass();
-    let layout = &tree.element(id).layout;
-    if layout.pass == pass && layout.available == available {
-        return layout.desired;
+/// Elements dont la mesure ou le placement est a refaire.
+#[derive(Debug, Default)]
+struct Queue {
+    to_measure: VecDeque<ElementId>,
+    to_arrange: VecDeque<ElementId>,
+    /// Ceux qu'un parent cache fait attendre.
+    postponed: Vec<(ElementId, Role)>,
+}
+
+impl Queue {
+    /// Range les calculs marques depuis la derniere fois. Rend vrai s'il reste a faire.
+    fn collect(&mut self, tree: &mut Tree) -> bool {
+        self.sort(tree.take_layout_queue());
+        if self.to_measure.is_empty() && self.to_arrange.is_empty() {
+            return false;
+        }
+        // Un element cache a pu etre montre entre-temps, et une mesure en attente a ete faite.
+        let postponed = std::mem::take(&mut self.postponed);
+        self.sort(postponed);
+        true
     }
-    let desired = measure_core(tree, id, available);
+
+    fn sort(&mut self, marked: Vec<(ElementId, Role)>) {
+        for (id, role) in marked {
+            if role == Role::Measure {
+                self.to_measure.push_back(id);
+            } else {
+                self.to_arrange.push_back(id);
+            }
+        }
+    }
+
+    /// `LayoutManager.ExecuteMeasurePass`.
+    fn measure(&mut self, tree: &mut Tree) {
+        for _ in 0..MAX_DEPTH {
+            while let Some(target) = self.to_measure.pop_front() {
+                self.measure_from_root(tree, target);
+            }
+            // Une taille qui change remonte au parent, qui se mesure a son tour.
+            self.sort(tree.take_layout_queue());
+            if self.to_measure.is_empty() {
+                break;
+            }
+        }
+    }
+
+    fn measure_from_root(&mut self, tree: &mut Tree, target: ElementId) {
+        for id in path_from_root(tree, target) {
+            if tree.get(id).is_none() {
+                break;
+            }
+            if !tree.is_fresh(id, Role::Measure)
+                && let Some(available) = tree.element(id).layout.available
+            {
+                measure(tree, id, available);
+            }
+            if !tree.is_visible(id) {
+                break;
+            }
+        }
+        if tree.get(target).is_some() && !tree.is_fresh(target, Role::Measure) {
+            self.postponed.push((target, Role::Measure));
+        }
+    }
+
+    /// `LayoutManager.ExecuteArrangePass`.
+    fn arrange(&mut self, tree: &mut Tree) {
+        while let Some(target) = self.to_arrange.pop_front() {
+            for id in path_from_root(tree, target) {
+                // Une mesure est a refaire d'abord : ce placement reprendra au tour suivant.
+                if !tree.is_visible(id) || !tree.is_fresh(id, Role::Measure) {
+                    break;
+                }
+                if !tree.is_fresh(id, Role::Arrange)
+                    && let Some(slot) = tree.element(id).layout.slot
+                {
+                    arrange(tree, id, slot);
+                }
+            }
+            if tree.get(target).is_some() && !tree.is_fresh(target, Role::Arrange) {
+                self.postponed.push((target, Role::Arrange));
+            }
+        }
+    }
+}
+
+/// Un element et ses parents, en partant de la racine. Vide s'il n'est plus rattache a la fenetre.
+fn path_from_root(tree: &Tree, id: ElementId) -> Vec<ElementId> {
+    if tree.get(id).is_none() {
+        return Vec::new();
+    }
+    let mut path: Vec<ElementId> = std::iter::once(id).chain(tree.visual_ancestors(id)).collect();
+    if !path.last().is_some_and(|root| tree.is_window(*root)) {
+        return Vec::new();
+    }
+    path.reverse();
+    path
+}
+
+/// Mesure un element, et rend la taille qu'il demande, marge comprise (`Layoutable.Measure`).
+pub(crate) fn measure(tree: &mut Tree, id: ElementId, available: Size) -> Size {
+    if tree.element(id).layout.available == Some(available) && tree.is_fresh(id, Role::Measure) {
+        return tree.element(id).layout.desired;
+    }
+    let old = tree.element(id).layout.desired;
+    tree.element_mut(id).layout.is_measuring = true;
+    let desired = tree.run(id, Role::Measure, |tree| measure_core(tree, id, available));
     let layout = &mut tree.element_mut(id).layout;
-    layout.pass = pass;
-    layout.available = available;
+    layout.is_measuring = false;
+    layout.available = Some(available);
     layout.desired = desired;
+    tree.invalidate(id, Role::Arrange);
+    if desired != old
+        && let Some(parent) = tree.element(id).visual_parent
+        && !tree.element(parent).layout.is_measuring
+    {
+        tree.invalidate(parent, Role::Measure);
+    }
     desired
 }
 
@@ -159,6 +304,7 @@ fn measure_core(tree: &mut Tree, id: ElementId, available: Size) -> Size {
     if !tree.is_visible(id) || tree.is_a(id, t::POPUP) {
         return Size::default();
     }
+    views::ready(tree, id);
     controls::apply_template(tree, id);
     let rounding = tree.rounding(id);
     let margin = round_thickness(rounding, tree.thickness(id, p::MARGIN));
@@ -169,12 +315,21 @@ fn measure_core(tree: &mut Tree, id: ElementId, available: Size) -> Size {
     Size::new(size.width.max(0.0), size.height.max(0.0))
 }
 
-/// Place un element dans un rectangle de son parent.
+/// Place un element dans un rectangle de son parent (`Layoutable.Arrange`).
 pub(crate) fn arrange(tree: &mut Tree, id: ElementId, slot: Rect) {
     // Les boutons d'une glissiere sont places sans avoir ete mesures.
-    if tree.element(id).layout.pass != tree.pass() {
-        measure(tree, id, slot.size());
+    if !tree.is_fresh(id, Role::Measure) {
+        let available = tree.element(id).layout.available.unwrap_or(slot.size());
+        measure(tree, id, available);
     }
+    if tree.element(id).layout.slot == Some(slot) && tree.is_fresh(id, Role::Arrange) {
+        return;
+    }
+    tree.run(id, Role::Arrange, |tree| arrange_core(tree, id, slot));
+    tree.element_mut(id).layout.slot = Some(slot);
+}
+
+fn arrange_core(tree: &mut Tree, id: ElementId, slot: Rect) {
     if !tree.is_visible(id) {
         return;
     }
@@ -226,6 +381,7 @@ enum Behaviour {
     Wrap,
     Uniform,
     Canvas,
+    Adorners,
     Track,
     Decorator,
     Presenter,
@@ -234,9 +390,19 @@ enum Behaviour {
     Text,
     TextPresenter,
     Shape,
+    GridHeaders,
+    GridRows,
+    GridRow,
+    GridCells,
+    DataGrid,
+    /// Editeur fait d'ondes et d'une couche du dessus.
+    Layered,
 }
 
 fn behaviour(tree: &Tree, id: ElementId) -> Behaviour {
+    if instruments::is_layered(tree, id) {
+        return Behaviour::Layered;
+    }
     [
         (t::GRID, Behaviour::Grid),
         (t::STACK_PANEL, Behaviour::Stack),
@@ -244,6 +410,7 @@ fn behaviour(tree: &Tree, id: ElementId) -> Behaviour {
         (t::DOCK_PANEL, Behaviour::Dock),
         (t::WRAP_PANEL, Behaviour::Wrap),
         (t::UNIFORM_GRID, Behaviour::Uniform),
+        (t::ADORNER_LAYER, Behaviour::Adorners),
         (t::CANVAS, Behaviour::Canvas),
         (t::TRACK, Behaviour::Track),
         (t::VIEWBOX, Behaviour::Viewbox),
@@ -253,6 +420,11 @@ fn behaviour(tree: &Tree, id: ElementId) -> Behaviour {
         (t::TEXT_BLOCK, Behaviour::Text),
         (t::TEXT_PRESENTER, Behaviour::TextPresenter),
         (t::SHAPE, Behaviour::Shape),
+        (t::DATA_GRID, Behaviour::DataGrid),
+        (t::DATA_GRID_COLUMN_HEADERS_PRESENTER, Behaviour::GridHeaders),
+        (t::DATA_GRID_ROWS_PRESENTER, Behaviour::GridRows),
+        (t::DATA_GRID_ROW, Behaviour::GridRow),
+        (t::DATA_GRID_CELLS_PRESENTER, Behaviour::GridCells),
     ]
     .into_iter()
     .find(|(kind, _)| tree.is_a(id, *kind))
@@ -272,6 +444,13 @@ fn measure_override(tree: &mut Tree, id: ElementId, available: Size) -> Size {
         Behaviour::Canvas => {
             for child in children {
                 measure(tree, child, Size::INFINITE);
+            }
+            Size::default()
+        }
+        Behaviour::Adorners => {
+            for child in children {
+                let room = adorned_size(tree, child).unwrap_or(available);
+                measure(tree, child, room);
             }
             Size::default()
         }
@@ -306,6 +485,22 @@ fn measure_override(tree: &mut Tree, id: ElementId, available: Size) -> Size {
         Behaviour::Text => text::measure_block(tree, id, available),
         Behaviour::TextPresenter => text::measure_presenter(tree, id, available),
         Behaviour::Shape => shape::measure(tree, id, available),
+        Behaviour::GridHeaders => data_grid::measure_headers(tree, id, available),
+        Behaviour::GridRows => data_grid::measure_rows(tree, id, available),
+        Behaviour::GridCells => data_grid::measure_cells(tree, id),
+        Behaviour::DataGrid => {
+            data_grid::invalidate_parts(tree, id);
+            measure_overlay(tree, &children, available)
+        }
+        Behaviour::Layered => {
+            measure_overlay(tree, &children, available);
+            instruments::desired(tree, id, available)
+        }
+        Behaviour::GridRow => {
+            data_grid::invalidate_cells(tree, id);
+            let desired = measure_overlay(tree, &children, available);
+            data_grid::measure_row(tree, id, desired)
+        }
     }
 }
 
@@ -313,7 +508,7 @@ fn arrange_override(tree: &mut Tree, id: ElementId, size: Size) -> Size {
     let children = tree.element(id).visual_children.clone();
     let slot = Rect::from_size(size);
     match behaviour(tree, id) {
-        Behaviour::Overlay => children.into_iter().for_each(|child| arrange(tree, child, slot)),
+        Behaviour::Overlay | Behaviour::DataGrid => children.into_iter().for_each(|child| arrange(tree, child, slot)),
         Behaviour::Grid => grid::arrange(tree, id, size),
         Behaviour::Stack => panels::arrange_stack(tree, id, &children, size),
         Behaviour::VirtualStack => return virtual_stack::arrange_virtual(tree, id, size),
@@ -321,6 +516,12 @@ fn arrange_override(tree: &mut Tree, id: ElementId, size: Size) -> Size {
         Behaviour::Wrap => panels::arrange_wrap(tree, id, &children, size),
         Behaviour::Uniform => panels::arrange_uniform(tree, id, &children, size),
         Behaviour::Canvas => panels::arrange_canvas(tree, &children, size),
+        Behaviour::Adorners => {
+            for child in children {
+                let slot = adorned_size(tree, child).map_or(slot, Rect::from_size);
+                arrange(tree, child, slot);
+            }
+        }
         Behaviour::Track => panels::arrange_track(tree, id, size),
         Behaviour::Decorator => {
             let (layers, child) = decorated(tree, id);
@@ -341,7 +542,9 @@ fn arrange_override(tree: &mut Tree, id: ElementId, size: Size) -> Size {
             let wanted = tree.desired(child);
             let (x, y) = viewbox_scale(tree, id, size, wanted);
             arrange(tree, child, Rect::from_size(wanted));
-            tree.element_mut(id).layout.scale = Some((x, y));
+            if tree.element_mut(id).layout.scale.replace((x, y)) != Some((x, y)) {
+                tree.invalidate(child, Role::Compose);
+            }
             return Size::new(wanted.width * x, wanted.height * y);
         }
         Behaviour::Text => text::arrange_block(tree, id, size),
@@ -349,6 +552,19 @@ fn arrange_override(tree: &mut Tree, id: ElementId, size: Size) -> Size {
         // Une figure sans trace n'occupe rien.
         Behaviour::Shape if defining_geometry(tree, id).is_none() => return Size::default(),
         Behaviour::Shape => {}
+        Behaviour::GridHeaders => data_grid::arrange_headers(tree, id, size),
+        Behaviour::GridRows => return data_grid::arrange_rows(tree, id, size),
+        Behaviour::GridCells => data_grid::arrange_cells(tree, id, size),
+        Behaviour::Layered => {
+            let lanes = instruments::lanes(tree, id, size);
+            for (child, lane) in children.into_iter().zip(lanes.into_iter().chain([slot])) {
+                arrange(tree, child, lane);
+            }
+        }
+        Behaviour::GridRow => {
+            children.into_iter().for_each(|child| arrange(tree, child, slot));
+            data_grid::arrange_row(tree, id);
+        }
     }
     size
 }
@@ -358,6 +574,12 @@ fn measure_overlay(tree: &mut Tree, children: &[ElementId], available: Size) -> 
     children
         .iter()
         .fold(Size::default(), |size, child| size.max(measure(tree, *child, available)))
+}
+
+/// Taille de l'element qu'un cadre entoure (`AdornerLayer`).
+pub(crate) fn adorned_size(tree: &Tree, id: ElementId) -> Option<Size> {
+    let adorned = tree.value(id, p::ADORNED_ELEMENT).as_element()?;
+    tree.get(adorned).map(|_| tree.bounds(adorned).size())
 }
 
 /// Couches et enfant d'un decorateur.
@@ -432,9 +654,7 @@ fn arrange_scrolled(tree: &mut Tree, id: ElementId, children: &[ElementId], size
     let layout = &mut tree.element_mut(id).layout;
     if (layout.extent, layout.viewport) != (extent, size) {
         (layout.extent, layout.viewport) = (extent, size);
-        if layout.observed.replace(false) {
-            tree.changed();
-        }
+        tree.element(id).signals.scroll.notify();
     }
 }
 

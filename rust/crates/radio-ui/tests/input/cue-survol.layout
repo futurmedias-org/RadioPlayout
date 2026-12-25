@@ -1,0 +1,16 @@
+0 Window - 0 0 400 300 :pointerover
+1 Panel - 0 0 400 300 :pointerover
+2 Border PART_TransparencyFallback 0 0 400 300
+2 Border - 0 0 400 300
+2 Panel - 0 0 400 300
+2 VisualLayerManager - 0 0 400 300 :pointerover
+3 ChromeOverlayLayer - 0 0 400 300
+4 TitleBar - cache
+3 ContentPresenter PART_ContentPresenter 0 0 400 300 :pointerover
+4 UserControl - 0 0 400 300 :pointerover
+5 ContentPresenter PART_ContentPresenter 0 0 400 300 :pointerover
+6 Canvas - 0 0 400 300 :pointerover
+7 WaveformEditor Wave 0 0 400 230 :pointerover
+8 Waveform - 0 66 400 164
+8 Overlay - 0 0 400 230
+7 TextBlock Journal 10 232 60 24

@@ -1,0 +1,62 @@
+# Un depot : ce qui est sous la souris recoit les etapes, la source recoit l'effet.
+move 30 30
+down
+move 34 30
+move 100 30
+move 180 80
+move 185 80
+move 125 25
+state entre
+move 165 30
+move 205 90
+hold Ctrl
+move 206 90
+hold
+up
+shot depose
+# Un effet que la source ne permet pas ; Ctrl choisit entre plusieurs.
+move 30 80
+down
+move 34 80
+move 205 90
+up
+move 30 30
+down
+move 34 30
+move 280 50
+keydown LeftCtrl
+hold Ctrl
+move 281 50
+up
+hold
+shot effets
+# Echap abandonne, comme un deuxieme bouton ; une touche quelconque passe.
+move 30 30
+down
+move 34 30
+move 280 50
+key A
+key Escape
+move 285 50
+up
+move 30 30
+down
+move 34 30
+move 280 50
+down right
+up right
+up
+move 280 60
+shot abandonne
+# Lache sans avoir bouge, ou hors de toute cible.
+move 30 30
+down
+move 34 30
+up
+move 30 30
+down
+move 34 30
+move 40 30
+move 130 80
+up
+shot rien

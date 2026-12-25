@@ -1,9 +1,12 @@
 //! Pile qui ne construit que les elements visibles d'une liste : portage de `VirtualizingStackPanel`, sans l'ancrage du defilement.
 
+use std::rc::Rc;
+
 use super::{measure, panels::Axis};
 use crate::{
     controls,
     math::{are_close, is_zero},
+    reactive::Role,
     registry::properties as p,
     tree::{ElementId, Tree},
     value::{Rect, Size, Value},
@@ -29,12 +32,14 @@ type Span = (f64, f64);
 pub(crate) struct VirtualStack {
     /// Conteneurs construits, dans l'ordre de la liste.
     realized: Vec<Realized>,
+    /// Conteneur par lequel la tabulation entre dans la liste, garde meme hors de vue : il peut avoir le focus.
+    kept: Option<Realized>,
     estimate: f64,
     /// Portion visible de la derniere mesure, et derniere portion connue.
     measured: Span,
     known: Span,
-    /// Place et portion de la derniere mesure : l'estimation n'est refaite que si elles changent.
-    inputs: Option<(Size, Span)>,
+    /// Liste de la derniere mesure.
+    items: Rc<[Value]>,
     /// Vrai des que la liste a eu un element : jusque-la, la pile n'occupe aucune place.
     started: bool,
 }
@@ -43,16 +48,61 @@ impl Default for VirtualStack {
     fn default() -> Self {
         Self {
             realized: Vec::new(),
+            kept: None,
             estimate: FIRST_ESTIMATE,
             measured: (0.0, 0.0),
             known: (0.0, 0.0),
-            inputs: None,
+            items: Rc::new([]),
             started: false,
         }
     }
 }
 
 impl VirtualStack {
+    /// Suit les elements d'une liste qui a change. Rend les conteneurs de ceux qui n'y sont plus.
+    fn follow(&mut self, items: &Rc<[Value]>) -> Vec<ElementId> {
+        let old = std::mem::replace(&mut self.items, items.clone());
+        if Rc::ptr_eq(&old, items) || *old == **items {
+            return Vec::new();
+        }
+        let mut gone = Vec::new();
+        let mut taken = vec![false; items.len()];
+        // L'element garde a part suit la liste comme les autres.
+        let kept = self.kept.take();
+        self.realized.extend(kept);
+        self.realized.retain_mut(|realized| {
+            let item = old.get(realized.index);
+            // Le plus souvent, l'element est reste pres de sa place.
+            let near = |distance: usize| [realized.index.checked_sub(distance), Some(realized.index + distance)];
+            let found = (0..=old.len().max(items.len()))
+                .flat_map(near)
+                .flatten()
+                .find(|index| taken.get(*index) == Some(&false) && items.get(*index) == item);
+            match found {
+                Some(index) => {
+                    taken[index] = true;
+                    realized.index = index;
+                }
+                None => gone.push(realized.element),
+            }
+            found.is_some()
+        });
+        if let Some(kept) = kept {
+            let at = self.realized.iter().position(|realized| realized.element == kept.element);
+            self.kept = at.map(|at| self.realized.remove(at));
+        }
+        self.realized.sort_by_key(|realized| realized.index);
+        // Les positions d'avant ne valent plus : la premiere est estimee, les autres s'en deduisent.
+        let mut previous: Option<Realized> = None;
+        for realized in &mut self.realized {
+            realized.start = previous.map_or(realized.index as f64 * self.estimate, |before| {
+                before.start + before.length + (realized.index - before.index - 1) as f64 * self.estimate
+            });
+            previous = Some(*realized);
+        }
+        gone
+    }
+
     /// Element d'ou partir pour remplir la portion visible, et sa position.
     fn anchor(&self, count: usize) -> (usize, f64) {
         let (start, end) = self.measured;
@@ -64,6 +114,18 @@ impl VirtualStack {
         }
         let index = ((start / self.estimate) as usize).min(count - 1);
         (index, index as f64 * self.estimate)
+    }
+
+    /// Position d'un element, estimee s'il n'est pas construit (`GetOrEstimateElementU`).
+    fn position(&self, index: usize) -> f64 {
+        if let Some(known) = self.realized.iter().find(|realized| realized.index == index) {
+            return known.start;
+        }
+        match (self.realized.first(), self.realized.last()) {
+            (Some(first), _) if index < first.index => first.start - (first.index - index) as f64 * self.estimate,
+            (_, Some(last)) if index > last.index => last.start + last.length + (index - last.index - 1) as f64 * self.estimate,
+            _ => index as f64 * self.estimate,
+        }
     }
 }
 
@@ -77,26 +139,37 @@ pub(super) fn measure_virtual(tree: &mut Tree, id: ElementId, available: Size) -
     };
     let items = controls::items(tree, owner);
     let mut state = tree.element_mut(id).layout.virtual_stack.take().unwrap_or_default();
+    let gone = state.follow(&items);
+    recycle(tree, gone);
     if items.is_empty() {
-        recycle(tree, state.realized.drain(..).map(|r| r.element).collect());
+        recycle(tree, state.realized.drain(..).chain(state.kept.take()).map(|r| r.element).collect());
         tree.element_mut(id).layout.virtual_stack = Some(state);
         return Size::default();
     }
     state.started = true;
     let axis = axis(tree, id);
-    let inputs = Some((available, state.measured));
-    if state.inputs != inputs {
-        state.inputs = inputs;
-        let total: f64 = state.realized.iter().map(|r| r.length).sum();
-        if total != 0.0 {
-            state.estimate = total / state.realized.len() as f64;
-        }
+    // `EstimateElementSizeU` : la moyenne de ceux dont la mesure vaut toujours.
+    let measured = state
+        .realized
+        .iter()
+        .map(|r| r.element)
+        .filter(|id| tree.is_fresh(*id, Role::Measure));
+    let lengths: Vec<f64> = measured.map(|id| axis.uv(tree.desired(id)).0).collect();
+    let total: f64 = lengths.iter().sum();
+    if total != 0.0 {
+        state.estimate = total / lengths.len() as f64;
     }
     let (anchor, anchor_start) = state.anchor(items.len());
     let mut thickness: f64 = 0.0;
     let mut realize = |tree: &mut Tree, index: usize, item: &Value| {
-        let known = state.realized.iter().find(|r| r.index == index).map(|r| r.element);
+        let known = state
+            .realized
+            .iter()
+            .chain(&state.kept)
+            .find(|r| r.index == index)
+            .map(|r| r.element);
         let element = known.unwrap_or_else(|| controls::realize_container(tree, owner, id, index, item));
+        tree.set_item_index(element, index);
         let (length, across) = axis.uv(measure(tree, element, available));
         thickness = thickness.max(across);
         (element, length)
@@ -136,16 +209,39 @@ pub(super) fn measure_virtual(tree: &mut Tree, id: ElementId, available: Size) -
     before.reverse();
     before.append(&mut realized);
 
-    let gone = state
-        .realized
-        .iter()
-        .map(|r| r.element)
-        .filter(|old| before.iter().all(|new| new.element != *old));
-    recycle(tree, gone.collect());
+    let known = state.realized.iter().chain(&state.kept);
+    let mut gone: Vec<Realized> = known
+        .filter(|old| before.iter().all(|new| new.element != old.element))
+        .copied()
+        .collect();
+    let entry = tree.value(owner, p::TAB_ONCE_ACTIVE_ELEMENT).as_element();
+    // Un conteneur ecrit dans le fichier n'est jamais garde (`s_itemIsItsOwnContainer`).
+    let is_kept = |known: &Realized| Some(known.element) == entry && tree.element(known.element).name_scope.is_none();
+    state.kept = gone.iter().position(is_kept).map(|index| gone.remove(index));
+    recycle(tree, gone.into_iter().map(|known| known.element).collect());
     state.realized = before;
+    if let Some(kept) = state.kept {
+        measure(tree, kept.element, available);
+    }
+    let mut order: Vec<Realized> = state.realized.iter().chain(&state.kept).copied().collect();
+    order.sort_by_key(|known| known.index);
+    let order: Vec<ElementId> = order.iter().map(|known| known.element).collect();
+    tree.sort_visual(id, &order);
     let length = end + (items.len() - last - 1) as f64 * state.estimate;
     tree.element_mut(id).layout.virtual_stack = Some(state);
     axis.size(length, thickness)
+}
+
+impl Tree {
+    /// Place d'un element de liste dans sa pile, estimee s'il n'est pas construit.
+    pub(crate) fn estimated_place(&self, panel: ElementId, index: usize) -> Option<Rect> {
+        let state = self.element(panel).layout.virtual_stack.as_ref()?;
+        let axis = axis(self, panel);
+        let (_, thickness) = axis.uv(self.element(panel).layout.bounds.size());
+        let known = state.realized.iter().find(|realized| realized.index == index);
+        let (start, length) = known.map_or((index as f64 * state.estimate, state.estimate), |known| (known.start, known.length));
+        (index < state.items.len()).then(|| axis.rect(start, 0.0, length, thickness))
+    }
 }
 
 fn recycle(tree: &mut Tree, containers: Vec<ElementId>) {
@@ -158,9 +254,15 @@ pub(super) fn arrange_virtual(tree: &mut Tree, id: ElementId, size: Size) -> Siz
     let axis = axis(tree, id);
     let thickness = axis.uv(size).1;
     let state = tree.element(id).layout.virtual_stack.as_ref();
-    let Some(realized) = state.filter(|state| state.started).map(|state| state.realized.clone()) else {
+    let Some(state) = state.filter(|state| state.started) else {
         return Size::default();
     };
+    let realized = state.realized.clone();
+    let kept = state.kept.map(|kept| (kept.element, state.position(kept.index)));
+    if let Some((element, start)) = kept {
+        let length = axis.uv(tree.desired(element)).0;
+        super::arrange(tree, element, axis.rect(start, 0.0, length, thickness));
+    }
     let mut start = realized.first().map_or(0.0, |r| r.start);
     for Realized { element, length, .. } in realized {
         super::arrange(tree, element, axis.rect(start, 0.0, length, thickness));
@@ -191,6 +293,7 @@ pub(super) fn update_viewports(tree: &mut Tree) -> bool {
         state.known = new;
         if needs_measure && state.measured != new {
             state.measured = new;
+            tree.invalidate(id, Role::Measure);
             again = true;
         }
     }
@@ -200,7 +303,7 @@ pub(super) fn update_viewports(tree: &mut Tree) -> bool {
 /// Partie visible d'un element, dans son propre repere (`LayoutManager.CalculateEffectiveViewport`). `None` : il n'est plus dans l'arbre.
 fn effective_viewport(tree: &Tree, id: ElementId) -> Option<Rect> {
     let mut chain: Vec<ElementId> = tree.visual_ancestors(id).collect();
-    if chain.last().copied() != tree.root() {
+    if !chain.last().is_some_and(|root| tree.is_window(*root)) {
         return None;
     }
     chain.reverse();

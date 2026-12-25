@@ -1,0 +1,82 @@
+0 Window - 0 0 420 260 :focus-within :pointerover
+1 Panel - 0 0 420 260 :focus-within :pointerover
+2 Border PART_TransparencyFallback 0 0 420 260
+2 Border - 0 0 420 260
+2 Panel - 0 0 420 260
+2 VisualLayerManager - 0 0 420 260 :focus-within :pointerover
+3 ChromeOverlayLayer - 0 0 420 260
+4 TitleBar - cache
+3 ContentPresenter PART_ContentPresenter 0 0 420 260 :focus-within :pointerover
+4 StackPanel - 12 12 396 236 :focus-within :pointerover
+5 StackPanel - 0 0 396 38
+6 Button One 0 3 75 32
+7 ContentPresenter PART_ContentPresenter 0 0 75 32
+8 AccessText - 13 8 49 16
+6 Button Two 83 0 90 38
+7 ContentPresenter PART_ContentPresenter 0 0 90 38
+8 AccessText - 21 11 48 16
+6 CheckBox Three 181 3 59 32 :unchecked
+7 Grid RootGrid 0 0 59 32
+8 Border PART_Border 0 0 59 32
+8 Grid - 0 0 20 32
+9 Border NormalRectangle 0 6 20 20
+9 Viewbox - 0 6 20 20
+10 ViewboxContainer - 0 0 16 16
+11 Panel - 0 0 16 16
+12 Panel - 0 0 16 16
+12 Path CheckGlyph 8 8 0 0
+8 ContentPresenter PART_ContentPresenter 28 8 31 16
+9 AccessText - 0 0 31 16
+6 Button NoRing 248 3 96 32
+7 ContentPresenter PART_ContentPresenter 0 0 96 32
+8 AccessText - 13 8 70 16
+5 ScrollViewer Scroll 0 48 396 80 :focus-within :pointerover
+6 Grid - 0 0 396 80 :focus-within :pointerover
+7 ScrollContentPresenter PART_ContentPresenter 0 0 396 80 :focus-within :pointerover
+8 StackPanel - 0 -66 396 146 :focus-within :pointerover
+9 Button A 0 0 36 32
+10 ContentPresenter PART_ContentPresenter 0 0 36 32
+11 AccessText - 13 8 10 16
+9 Button B 0 38 35 32
+10 ContentPresenter PART_ContentPresenter 0 0 35 32
+11 AccessText - 13 8 9 16
+9 Button C 0 76 36 32 :pointerover
+10 ContentPresenter PART_ContentPresenter 0 0 36 32 :pointerover
+11 AccessText - 13 8 10 16
+9 Button D 0 114 36 32 :focus :focus-visible :focus-within
+10 ContentPresenter PART_ContentPresenter 0 0 36 32
+11 AccessText - 13 8 10 16
+7 ScrollBar PART_HorizontalScrollBar cache
+7 ScrollBar PART_VerticalScrollBar 380 0 16 80 :vertical
+8 Grid Root 0 0 16 80
+9 Border VerticalRoot 0 0 16 80
+10 Grid - 0 0 16 80
+11 Rectangle TrackRect 0 0 16 80
+11 RepeatButton PART_LineUpButton 0 0 16 32
+12 ContentPresenter PART_ContentPresenter 0 0 16 32
+13 PathIcon - 4 12 8 8
+14 Border - 0 0 8 8
+15 Viewbox - 0 2 8 4.4
+16 ViewboxContainer - 0 0 20 11
+17 Path - 0 0 20 11
+11 Track - 0 32 16 16 :vertical
+12 RepeatButton PART_PageUpButton 0 -16 16 32
+13 Border - 0 0 16 32
+12 RepeatButton PART_PageDownButton 0 0 16 32
+13 Border - 0 0 16 32
+12 Thumb - 0 0 16 16
+13 Border - 0 0 16 16
+11 RepeatButton PART_LineDownButton 0 48 16 32
+12 ContentPresenter PART_ContentPresenter 0 0 16 32
+13 PathIcon - 4 12 8 8
+14 Border - 0 0 8 8
+15 Viewbox - 0 2 8 4.4
+16 ViewboxContainer - 0 0 20 11
+17 Path - 0 0 20 11
+7 Panel PART_ScrollBarsSeparator 380 80 16 0
+5 Border - 0 138 70 32
+6 Button Turned 0 0 70 32
+7 ContentPresenter PART_ContentPresenter 0 0 70 32
+8 AccessText - 13 8 44 16
+3 AdornerLayer - 0 0 420 260
+4 Border - -3 -3 42 38

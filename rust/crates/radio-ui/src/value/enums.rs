@@ -73,5 +73,7 @@ enums! {
     }
     SelectionMode { Single = 0, Multiple = 1, Toggle = 2, AlwaysSelected = 4 }
     ExpandDirection { Down = 0, Up = 1, Left = 2, Right = 3 }
+    WindowState { Normal = 0, Minimized = 1, Maximized = 2, FullScreen = 3 }
+    WindowStartupLocation { Manual = 0, CenterScreen = 1, CenterOwner = 2 }
     WrapItemsAlignment { Start = 0, Center = 1, End = 2 }
 }

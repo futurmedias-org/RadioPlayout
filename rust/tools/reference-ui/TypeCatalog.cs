@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Reflection;
 using System.Text;
 using Avalonia;
+using Avalonia.Data;
 using Avalonia.Media;
 using Avalonia.Metadata;
 
@@ -12,32 +13,33 @@ namespace Radio.ReferenceUi;
 /// Catalogue des types et des proprietes d'Avalonia et de l'application, lu par radio-ui a la place de listes ecrites a la main. Une ligne par fait :
 /// <code>
 /// enum Nom Valeur=0,Autre=1
-/// property numero Proprietaire Nom genre herite(0|1) defaut
+/// property numero Proprietaire Nom genre drapeaux(1 = herite, 2 = liee dans les deux sens) defaut
 /// type EspaceDeNoms Nom Base CleDeStyle ProprieteDeContenu Nom=numero,...
 /// default Type numero|Proprietaire.Nom defaut
+/// twoway Type numero (liee dans les deux sens pour ce type seulement : TextBox.Text)
 /// events Type Nom,...
 /// </code>
 /// </summary>
 internal static class TypeCatalog
 {
-    /// <summary>Type interne, mais present dans l'arbre visuel.</summary>
-    private const string ViewboxContainer = "ViewboxContainer";
+    /// <summary>Types internes, mais presents dans l'arbre visuel : l'interieur d'un <c>Viewbox</c>, et la couche du dessus des editeurs d'onde.</summary>
+    private static readonly string[] Internals = ["ViewboxContainer", "Overlay", "Layer", "LayerControl"];
     private const BindingFlags Declared = BindingFlags.Public | BindingFlags.DeclaredOnly;
 
     public static string Describe(params Assembly[] assemblies)
     {
-        var types = assemblies.SelectMany(a => a.GetTypes().Where(t => t.IsVisible || t.Name == ViewboxContainer)).Where(t => (typeof(AvaloniaObject).IsAssignableFrom(t) || HoldsAttached(t)) && !t.ContainsGenericParameters)
+        var types = assemblies.SelectMany(a => a.GetTypes().Where(t => t.IsVisible || Internals.Contains(t.Name))).Where(t => (typeof(AvaloniaObject).IsAssignableFrom(t) || HoldsAttached(t)) && !t.ContainsGenericParameters)
             .OrderBy(Depth).ThenBy(t => t.FullName, StringComparer.Ordinal).ToList();
         var enums = new SortedDictionary<string, Type>(StringComparer.Ordinal);
         var numbers = new Dictionary<object, int>();
         var properties = new StringBuilder();
         var text = new StringBuilder();
 
-        int Number(object key, string owner, string name, Type type, bool inherits, string defaultValue)
+        int Number(object key, string owner, string name, Type type, bool inherits, bool twoWay, string defaultValue)
         {
             if (numbers.TryGetValue(key, out int known)) return known;
             int number = numbers[key] = numbers.Count;
-            properties.Append(CultureInfo.InvariantCulture, $"property {number} {owner} {name} {Kind(type, enums)} {(inherits ? 1 : 0)} {defaultValue}\n");
+            properties.Append(CultureInfo.InvariantCulture, $"property {number} {owner} {name} {Kind(type, enums)} {(inherits ? 1 : 0) + (twoWay ? 2 : 0)} {defaultValue}\n");
             return number;
         }
 
@@ -50,13 +52,13 @@ internal static class TypeCatalog
                 if (field.GetValue(null) is not AvaloniaProperty property) continue;
                 string name = field.Name.EndsWith("Property", StringComparison.Ordinal) ? field.Name[..^8] : field.Name;
                 own.Add(name);
-                members.Add($"{name}={Number(property, property.OwnerType.Name, property.Name, property.PropertyType, property.Inherits, Default(property, property.OwnerType))}");
+                members.Add($"{name}={Number(property, property.OwnerType.Name, property.Name, property.PropertyType, property.Inherits, TwoWay(property, property.OwnerType), Default(property, property.OwnerType))}");
             }
             foreach (var property in type.GetProperties(Declared | BindingFlags.Instance).Where(p => p.GetIndexParameters().Length == 0 && !own.Contains(p.Name)))
             {
                 bool list = typeof(IEnumerable).IsAssignableFrom(property.PropertyType) && property.PropertyType != typeof(string);
                 if (property.SetMethod is not { IsPublic: true } && !list || Inherited(type.BaseType, property.Name)) continue;
-                members.Add($"{property.Name}={Number(property, type.Name, property.Name, property.PropertyType, false, "?")}");
+                members.Add($"{property.Name}={Number(property, type.Name, property.Name, property.PropertyType, false, false, "?")}");
             }
             string content = type.GetProperties(BindingFlags.Public | BindingFlags.Instance).FirstOrDefault(p => p.GetCustomAttribute<ContentAttribute>(true) is not null)?.Name ?? "-";
             text.Append(CultureInfo.InvariantCulture, $"type {type.Namespace} {type.Name} {type.BaseType!.Name} {StyleKey(type)} {content} {(members.Count == 0 ? "-" : string.Join(',', members))}\n");
@@ -69,6 +71,7 @@ internal static class TypeCatalog
                 // Une propriete d'Avalonia, vue du catalogue de l'application, n'a pas de numero ici : elle est citee par son nom.
                 string number = numbers.TryGetValue(property, out int known) ? known.ToString(CultureInfo.InvariantCulture) : $"{property.OwnerType.Name}.{property.Name}";
                 string value = Default(property, type);
+                if (numbers.ContainsKey(property) && TwoWay(property, type) && !TwoWay(property, property.OwnerType) && !TwoWay(property, type.BaseType)) text.Append(CultureInfo.InvariantCulture, $"twoway {type.Name} {number}\n");
                 if (value != Default(property, type.BaseType)) text.Append(CultureInfo.InvariantCulture, $"default {type.Name} {number} {value}\n");
             }
         }
@@ -81,6 +84,8 @@ internal static class TypeCatalog
     /// <summary>Classe statique qui ne sert qu'a porter des proprietes attachees (<c>AutomationProperties</c>, <c>KeyboardNavigation</c>).</summary>
     private static bool HoldsAttached(Type type)
         => type is { IsAbstract: true, IsSealed: true } && type.GetFields(Declared | BindingFlags.Static).Any(f => typeof(AvaloniaProperty).IsAssignableFrom(f.FieldType));
+
+    private static bool TwoWay(AvaloniaProperty property, Type? type) => type is not null && property.GetMetadata(type).DefaultBindingMode == BindingMode.TwoWay;
 
     private static int Depth(Type? type) => type is null ? 0 : 1 + Depth(type.BaseType);
 
@@ -137,6 +142,7 @@ internal static class TypeCatalog
             ISolidColorBrush b => b.Color.ToUInt32().ToString("x8", CultureInfo.InvariantCulture).Insert(0, "#"),
             FontFamily f => f.Name,
             RelativePoint p => p.Unit == RelativeUnit.Relative ? $"{(p.Point.X * 100).ToString(CultureInfo.InvariantCulture)}%,{(p.Point.Y * 100).ToString(CultureInfo.InvariantCulture)}%" : $"{p.Point.X.ToString(CultureInfo.InvariantCulture)},{p.Point.Y.ToString(CultureInfo.InvariantCulture)}",
+            TimeSpan t => t.ToString("c", CultureInfo.InvariantCulture),
             IFormattable f when value is double or float or int or uint or long or decimal => f.ToString(null, CultureInfo.InvariantCulture),
             _ => "?",
         };

@@ -37,9 +37,9 @@ fn every_file_is_identical_to_avalonia() {
 
     let mut failures = String::new();
     for name in names {
-        let tree = common::open(&ui, &format!("avares://Golden/{name}.axaml"));
+        let mut tree = common::open(&ui, &format!("avares://Golden/{name}.axaml"));
         let layout = common::layout_differences(&tree, &folder.join(format!("{name}.layout")));
-        let difference = common::image_difference(&common::draw(&tree), &folder.join(format!("{name}.png")));
+        let difference = common::image_difference(&common::draw(&mut tree), &folder.join(format!("{name}.png")));
         let allowed = tolerance(&name);
         println!(
             "{name} : {} pixels, {} differents (ecart {})",

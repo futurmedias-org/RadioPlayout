@@ -19,7 +19,7 @@ Réécriture du serveur et du poste en Rust, sur la branche `rust`. La version C
 |---|---|---|
 | `radio-contracts` | `Radio.Contracts` | fait |
 | `radio-audio` | `Radio.Audio` | fait |
-| `radio-ui` | Avalonia (la partie utilisée par le poste) | en cours : les 34 vues s'affichent au pixel près, sans données ; restent les liaisons, la saisie et la fenêtre ([architecture](crates/radio-ui/ARCHITECTURE.md)) |
+| `radio-ui` | Avalonia (la partie utilisée par le poste) | fait ([architecture](crates/radio-ui/ARCHITECTURE.md)) ; la fenêtre n'a été essayée que sous Linux |
 | `radio-automation` | `Radio.Automation` | fait |
 | `radio-server-data` | `Radio.Server.Data` | fait |
 | `radio-server-encoders` | `Radio.Server.Encoders` | fait |
@@ -56,7 +56,7 @@ Réécriture du serveur et du poste en Rust, sur la branche `rust`. La version C
 - **Base** : voir l'exemple et la table « EF Core → ici » en tête de `radio-server-data`. Une opération, un `db.context()`. Le bloc de `transaction!` peut être rejoué : il relit ses données. `update` et `delete` en masse n'incrémentent pas les versions de synchronisation : appeler `mark_changed`.
 - **Encodeurs** : règles en tête de `radio-server-encoders`. Objets à créer dans un runtime tokio multi-thread ; `spawn_blocking` pour `AudioLogger::rotate`, `StereoToolEngine::dispose` et `SignalRouter::dispose`.
 - **Son du poste** : `radio-client-native-audio` charge à l'exécution la même bibliothèque `radioaudio` que le C# (`native/radioaudio`, binaires dans `src/Client/Radio.Client.NativeAudio/runtimes`). À livrer à côté de l'exécutable, avec sa licence, et à garder quand `src/` disparaîtra.
-- **Interface** : Skia est figé à la version m88, celle de SkiaSharp 2.88.9 ; une version plus récente change les bords arrondis.
+- **Interface** : Skia est figé à la version m88, celle de SkiaSharp 2.88.9 ; une version plus récente change les bords arrondis. Pas de Skia m88 précompilé pour les Mac à puce Apple ni pour Linux ARM. Dans le test d'un écran, `ui.take_binding_failures()` doit être vide.
 - **Automation** : règles en tête de `radio-automation`. Le verrou de la playlist n'est pas réentrant ; un abonné n'arrête pas le moteur depuis un événement ; `ActionEngine` se crée dans un runtime tokio.
 - **Cœur du serveur** : règles en tête de `radio-server-core`, avec l'ordre de création et d'arrêt d'une station. Après avoir écrit les réglages S3 ou un webhook, appeler `refresh`.
 - **API** : règles en tête de `radio-server-api`. Aucune route sans décision d'accès ; un droit se lit toujours par `AccessService`, jamais dans un jeton.
@@ -187,6 +187,8 @@ Les changer modifierait des fichiers, ou ce que voient les auditeurs ou l'opéra
 - **Prise d'antenne par un studio** : le titre coupé n'a pas de ligne au journal de diffusion.
 - **mAirList** : une pénalité négative arrête l'import en cours de route ; les noms de script se coupent sur `/`.
 - **Limite de tentatives** : en IPv6, comptée par adresse exacte et non par réseau `/64`.
+- **Médiathèque** : un clic sur un en-tête de colonne ne trie jamais.
+- **Éditeur de repères** : la ligne pointillée qui suit la souris est invisible.
 
 ## Vérifier
 
@@ -194,7 +196,7 @@ Les changer modifierait des fichiers, ou ce que voient les auditeurs ou l'opéra
 cd rust
 cargo fmt --check
 cargo clippy --workspace --all-targets -- -D warnings
-cargo test --workspace
+cargo test --workspace   # un test ouvre une vraie fenêtre ; sans écran : xvfb-run -a cargo test --workspace
 ```
 
 Le client de studio contre un vrai serveur C# (`dotnet publish src/Server/Radio.Server.Host`), avec .NET et FFmpeg :

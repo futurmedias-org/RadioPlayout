@@ -1,0 +1,18 @@
+0 Window - 0 0 420 320 :pointerover
+1 Panel - 0 0 420 320 :pointerover
+2 Border PART_TransparencyFallback 0 0 420 320
+2 Border - 0 0 420 320
+2 Panel - 0 0 420 320 :pointerover
+2 VisualLayerManager - 0 0 420 320
+3 ChromeOverlayLayer - 0 0 420 320
+4 TitleBar - cache
+3 ContentPresenter PART_ContentPresenter 0 0 420 320
+4 StackPanel - 12 12 396 296
+5 Border Zone 0 0 200 80
+5 Button WithMenu 0 90 62 32
+6 ContentPresenter PART_ContentPresenter 0 0 62 32
+7 AccessText - 13 8 36 16
+5 Button WithFlyout 0 132 81 32
+6 ContentPresenter PART_ContentPresenter 0 0 81 32
+7 AccessText - 13 8 55 16
+3 LightDismissOverlayLayer - cache

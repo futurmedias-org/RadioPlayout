@@ -1,0 +1,16 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Width="420" Height="260">
+  <StackPanel Margin="12" Spacing="10">
+    <StackPanel Orientation="Horizontal" Spacing="8">
+      <Button x:Name="One" Content="Premier" />
+      <Button x:Name="Two" Content="Second" Padding="20,10" />
+      <CheckBox x:Name="Three" Content="Trois" />
+      <Button x:Name="NoRing" Content="Sans cadre" FocusAdorner="{x:Null}" />
+    </StackPanel>
+    <ScrollViewer x:Name="Scroll" Height="80">
+      <StackPanel Spacing="6">
+        <Button x:Name="A" Content="A" /><Button x:Name="B" Content="B" /><Button x:Name="C" Content="C" /><Button x:Name="D" Content="D" />
+      </StackPanel>
+    </ScrollViewer>
+    <Border RenderTransform="rotate(5deg)" HorizontalAlignment="Left"><Button x:Name="Turned" Content="Tourne" /></Border>
+  </StackPanel>
+</Window>

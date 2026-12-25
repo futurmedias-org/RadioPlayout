@@ -1,0 +1,29 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:vm="using:Exemple">
+  <UserControl.DataTemplates>
+    <DataTemplate DataType="vm:HourRow">
+      <Border Classes="hour"><TextBlock Text="{Binding Label, StringFormat='Heure {0}'}" /></Border>
+    </DataTemplate>
+    <DataTemplate DataType="vm:TrackRow">
+      <StackPanel Orientation="Horizontal">
+        <TextBlock Text="{Binding Title}" />
+        <TextBlock Text="{Binding Artist, TargetNullValue='Artiste inconnu'}" />
+      </StackPanel>
+    </DataTemplate>
+  </UserControl.DataTemplates>
+  <StackPanel>
+    <TextBox Name="Title" Text="{Binding Title}" />
+    <TextBlock Name="Remaining" Text="{Binding RemainingText}" />
+    <TextBlock Name="Artist" Text="{Binding Selected.Artist, FallbackValue='Aucun titre choisi'}" />
+    <CheckBox Name="Auto" IsChecked="{Binding IsAuto}" IsEnabled="{Binding !IsOnAir}" />
+    <CheckBox Name="Manual" IsChecked="{Binding !IsAuto}" />
+    <Border Name="State" Background="{Binding State, Converter={x:Static vm:Converters.StateBrush}}" />
+    <CheckBox Name="IsLive" IsVisible="{Binding State, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static vm:DeckState.OnAir}}" />
+    <TextBox Name="Level" Text="{Binding Level, Converter={x:Static vm:Converters.Decibels}}" />
+    <TextBox Name="Note" Text="{Binding Note, UpdateSourceTrigger=Explicit}" />
+    <Button Name="Play" Command="{Binding Play}" Content="Lancer" />
+    <Button Name="Save" Command="{Binding Save}" Content="Enregistrer" />
+    <Button Name="Missing" Command="{Binding Inconnue}" />
+    <ItemsControl Name="Rows" ItemsSource="{Binding Rows}" />
+    <ListBox Name="List" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}" Height="200" />
+  </StackPanel>
+</UserControl>

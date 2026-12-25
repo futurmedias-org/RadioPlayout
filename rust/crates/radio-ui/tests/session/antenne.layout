@@ -1,0 +1,1126 @@
+0 MainWindow - 0 0 1280 720
+1 Panel - 0 0 1280 720
+2 Border PART_TransparencyFallback 0 0 1280 720
+2 Border - 0 0 1280 720
+2 Panel - 0 0 1280 720
+2 VisualLayerManager - 0 0 1280 720
+3 ChromeOverlayLayer - 0 0 1280 720
+4 TitleBar - cache
+3 ContentPresenter PART_ContentPresenter 0 0 1280 720
+4 ContentControl - 0 0 1280 720
+5 ContentPresenter PART_ContentPresenter 0 0 1280 720
+6 ShellView - 0 0 1280 720
+7 ContentPresenter PART_ContentPresenter 0 0 1280 720
+8 Grid - 0 0 1280 720
+9 Border TitleBar 0 0 1280 44
+10 Grid TitleGrid 0 0 1142 43
+11 Border - 27 6 30 30
+12 Icon - 6 6 17 17
+11 StackPanel IdentityBlock 84 5 112 33
+12 StackPanel IdentityText 0 0 87 33
+13 TextBlock StationTitle 0 0 87 19
+13 Grid - 0 19 87 14
+14 Icon - 0 2 10 10
+14 TextBlock UserLine cache
+14 TextBlock UserShortLine 14 0 73 14
+12 Border - 99 4 1 24
+11 Border StationSwitcher cache
+11 StackPanel AntennaGroup 196 6 266 30
+12 Pill ModePill 0 0 73 30
+13 Border - 0 0 73 30
+14 StackPanel - 11 8 51 14
+15 Icon - 0 2 11 11
+15 TextBlock - 16 0 35 14
+12 Pill - 81 0 185 30
+13 Border - 0 0 185 30
+14 StackPanel - 11 8 163 14
+15 Icon - 0 2 11 11
+15 TextBlock - 16 0 147 14
+12 Border AirModeTrack cache
+12 Pill - cache
+12 Pill MicOnAirPill cache
+11 Border OnAirStrip cache
+11 StackPanel ToolsGroup 782 6 74 30
+12 Button DetachButton 0 0 34 30
+13 ContentPresenter PART_ContentPresenter 0 0 34 30
+14 StackPanel - 10 8 14 14
+15 Icon - 0 0 14 14
+15 TextBlock DetachLabel cache
+12 Button PaletteButton 40 0 34 30
+13 ContentPresenter PART_ContentPresenter 0 0 34 30
+14 StackPanel - 10 8 14 14
+15 Icon - 0 0 14 14
+15 TextBlock PaletteLabel cache
+15 StackPanel PaletteKeys cache
+11 Panel ConnectionGroup 868 6 131 30
+12 Pill ConnectionPill 0 0 131 30
+13 Border - 0 0 131 30
+14 StackPanel - 11 8 109 14
+15 Icon - 0 2 11 11
+15 TextBlock - 16 0 93 14
+12 Pill ConnectionIcon cache
+11 StackPanel ClockGroup 1011 2 119 38
+12 Border - 0 7 1 24
+12 StackPanel - 13 0 106 38
+13 TextBlock - 14 0 92 26
+13 TextBlock - 0 24 106 14
+11 Button SignOutButton cache
+9 Border - 0 44 84 646
+10 DockPanel - 0 10 83 626
+11 StackPanel UtilityRail 0 521 83 105
+12 Border - 20 4 44 1
+12 ItemsControl - 0 13 83 92
+13 Border - 0 0 83 92
+14 ItemsPresenter PART_ItemsPresenter 0 0 83 92
+15 StackPanel - 0 0 83 92
+16 ContentPresenter - 0 0 83 44
+17 Button - 4 0 76 44
+18 ContentPresenter PART_ContentPresenter 0 0 76 44
+19 Grid - 1 1 74 42
+20 Border - -6 10 3 22
+20 StackPanel - 10 2 55 37
+21 Icon - 18 0 20 20
+21 TextBlock - 0 24 55 13
+20 Icon - cache
+20 Border - cache
+16 ContentPresenter - 0 48 83 44
+17 Button - 4 0 76 44
+18 ContentPresenter PART_ContentPresenter 0 0 76 44
+19 Grid - 1 1 74 42
+20 Border - -6 10 3 22
+20 StackPanel - 26 2 22 37
+21 Icon - 1 0 20 20
+21 TextBlock - 0 24 22 13
+20 Icon - cache
+20 Border - cache
+11 ItemsControl - 0 0 83 521
+12 Border - 0 0 83 521
+13 ItemsPresenter PART_ItemsPresenter 0 0 83 521
+14 StackPanel - 0 0 83 521
+15 ContentPresenter - 0 0 83 44
+16 StackPanel - 0 0 83 44
+17 Border - cache
+17 Button - 4 0 76 44
+18 ContentPresenter PART_ContentPresenter 0 0 76 44
+19 Grid - 1 1 74 42
+20 Border - -6 10 3 22
+20 StackPanel - 16 2 41 37
+21 Icon - 10 0 20 20
+21 TextBlock - 0 24 41 13
+20 Icon - cache
+20 Icon - cache
+20 Border - cache
+15 ContentPresenter - 0 48 83 44
+16 StackPanel - 0 0 83 44
+17 Border - cache
+17 Button - 4 0 76 44
+18 ContentPresenter PART_ContentPresenter 0 0 76 44
+19 Grid - 1 1 74 42
+20 Border - -6 10 3 22
+20 StackPanel - 7 2 60 37
+21 Icon - 20 0 20 20
+21 TextBlock - 0 24 60 13
+20 Icon - cache
+20 Icon - cache
+20 Border - cache
+15 ContentPresenter - 0 96 83 44
+16 StackPanel - 0 0 83 44
+17 Border - cache
+17 Button - 4 0 76 44
+18 ContentPresenter PART_ContentPresenter 0 0 76 44
+19 Grid - 1 1 74 42
+20 Border - -6 10 3 22
+20 StackPanel - 0 2 74 37
+21 Icon - 27 0 20 20
+21 TextBlock - 0 24 74 13
+20 Icon - cache
+20 Icon - cache
+20 Border - cache
+15 ContentPresenter - 0 144 83 44
+16 StackPanel - 0 0 83 44
+17 Border - cache
+17 Button - 4 0 76 44
+18 ContentPresenter PART_ContentPresenter 0 0 76 44
+19 Grid - 1 1 74 42
+20 Border - -6 10 3 22
+20 StackPanel - 6 2 63 37
+21 Icon - 22 0 20 20
+21 TextBlock - 0 24 63 13
+20 Icon - cache
+20 Icon - cache
+20 Border - cache
+15 ContentPresenter - 0 192 83 44
+16 StackPanel - 0 0 83 44
+17 Border - cache
+17 Button - 4 0 76 44
+18 ContentPresenter PART_ContentPresenter 0 0 76 44
+19 Grid - 1 1 74 42
+20 Border - -6 10 3 22
+20 StackPanel - 24 2 27 37
+21 Icon - 4 0 20 20
+21 TextBlock - 0 24 27 13
+20 Icon - cache
+20 Icon - cache
+20 Border - cache
+15 ContentPresenter - 0 240 83 57
+16 StackPanel - 0 0 83 57
+17 Border - 20 4 44 1
+17 Button - 4 13 76 44
+18 ContentPresenter PART_ContentPresenter 0 0 76 44
+19 Grid - 1 1 74 42
+20 Border - -6 10 3 22
+20 StackPanel - 27 2 20 37
+21 Icon - 0 0 20 20
+21 TextBlock - 0 24 20 13
+20 Icon - cache
+20 Icon - cache
+20 Border - cache
+15 ContentPresenter - 0 301 83 44
+16 StackPanel - 0 0 83 44
+17 Border - cache
+17 Button - 4 0 76 44
+18 ContentPresenter PART_ContentPresenter 0 0 76 44
+19 Grid - 1 1 74 42
+20 Border - -6 10 3 22
+20 StackPanel - 27 2 20 37
+21 Icon - 0 0 20 20
+21 TextBlock - 1 24 18 13
+20 Icon - cache
+20 Icon - cache
+20 Border - cache
+15 ContentPresenter - 0 349 83 44
+16 StackPanel - 0 0 83 44
+17 Border - cache
+17 Button - 4 0 76 44
+18 ContentPresenter PART_ContentPresenter 0 0 76 44
+19 Grid - 1 1 74 42
+20 Border - -6 10 3 22
+20 StackPanel - 10 2 54 37
+21 Icon - 17 0 20 20
+21 TextBlock - 0 24 54 13
+20 Icon - cache
+20 Icon - cache
+20 Border - cache
+15 ContentPresenter - 0 397 83 57
+16 StackPanel - 0 0 83 57
+17 Border - 20 4 44 1
+17 Button - 4 13 76 44
+18 ContentPresenter PART_ContentPresenter 0 0 76 44
+19 Grid - 1 1 74 42
+20 Border - -6 10 3 22
+20 StackPanel - 2 2 70 37
+21 Icon - 25 0 20 20
+21 TextBlock - 0 24 70 13
+20 Icon - 56 6 10 10
+20 Icon - cache
+20 Border - cache
+9 DockPanel - 84 44 1196 646
+10 Border SessionExpiredBanner cache
+10 Border CodeDueBanner cache
+10 Panel - 0 0 1196 646
+11 ContentControl - 0 0 1196 646
+12 ContentPresenter PART_ContentPresenter 0 0 1196 646
+13 AntenneScreenView Root 0 0 1196 646
+14 ContentPresenter PART_ContentPresenter 0 0 1196 646
+15 Grid - 14 14 1168 620
+16 Grid Body 0 0 1168 620
+17 Border PlaylistPane 0 0 661 620
+18 Grid - 1 1 659 618
+19 Grid - 12 7 637 32
+20 Grid - 0 8 296 15
+21 TextBlock - 0 1 57 13
+21 TextBlock PlaylistSummaryText 67 0 229 15
+20 StackPanel PlaylistBar 306 0 331 32
+21 ListenVolumeSlider PflVolume 0 3 115 26
+22 ContentPresenter PART_ContentPresenter 0 0 115 26
+23 Border Chip 0 0 115 26
+24 StackPanel - 2 1 108 24
+25 Button Mute 0 1 20 22
+26 ContentPresenter PART_ContentPresenter 0 0 20 22
+27 Icon - 3 4 14 14
+25 Panel Ramp 24 0 46 24
+26 VolumeBars Bars 0 4 46 15
+26 Slider Level 0 0 46 24
+27 DataValidationErrors - 0 0 46 24
+28 DockPanel - 0 0 46 24
+29 ContentControl InlineDataValidationContentControl cache
+29 ContentPresenter PART_ContentPresenter 0 0 46 24
+30 Border - 0 0 46 24
+31 Grid SliderContainer 0 0 46 24
+32 Grid HorizontalTemplate 0 -4 46 32
+33 TickBar TopTickBar cache
+33 TickBar BottomTickBar cache
+33 Track PART_Track 0 15 46 20
+34 RepeatButton PART_DecreaseButton 0 -6 44 32
+35 Grid - 0 0 44 32
+36 Border FocusTarget 0 -10 44 52
+36 Border TrackBackground 0 15 44 2
+34 RepeatButton PART_IncreaseButton 46 -6 0 32
+35 Grid - 0 0 0 32
+36 Border FocusTarget 0 -10 0 52
+36 Border TrackBackground 0 15 0 2
+34 Thumb thumb 44 0 2 20
+35 Border - 0 0 2 20
+25 TextBlock LevelText 74 4 34 15
+21 Button - 123 3 59 26
+22 ContentPresenter PART_ContentPresenter 0 0 59 26
+23 StackPanel - 9 6 41 14
+24 Icon - 0 0 13 13
+24 TextBlock - 19 0 22 14
+21 Button PlayNextSelectedButton 186 0 32 32
+22 ContentPresenter PART_ContentPresenter 0 0 32 32
+23 Icon - 9 9 14 14
+21 Button - 222 3 37 26
+22 ContentPresenter PART_ContentPresenter 0 0 37 26
+23 TextBlock - 9 6 19 14
+21 Button RemoveSelectedButton 263 0 32 32
+22 ContentPresenter PART_ContentPresenter 0 0 32 32
+23 Icon - 9 9 14 14
+21 Button AddItemButton 299 0 32 32
+22 ContentPresenter PART_ContentPresenter 0 0 32 32
+23 Icon - 9 9 14 14
+19 Grid - 0 44 645 13
+20 TextBlock - 12 0 64 13
+20 TextBlock - 80 0 40 13
+20 TextBlock - 128 0 325 13
+20 TextBlock - 461 0 42 13
+20 TextBlock - 503 0 50 13
+20 TextBlock - cache
+20 TextBlock - 553 0 92 13
+19 ListBox PlaylistList 0 60 659 558
+20 Border border 0 0 659 558
+21 ScrollViewer PART_ScrollViewer 0 0 659 558
+22 Grid - 0 0 659 558
+23 ScrollContentPresenter PART_ContentPresenter 0 0 659 558
+24 ItemsPresenter PART_ItemsPresenter 0 0 659 729
+25 VirtualizingStackPanel - 0 0 659 729
+26 ListBoxItem - 0 0 659 54
+27 ContentPresenter PART_ContentPresenter 0 0 659 54
+28 StackPanel - 0 0 659 54
+29 Grid - 12 5 637 20
+30 TextBlock - 0 3 96 14
+30 Border - 106 10 399 1
+30 Pill - cache
+30 Button - cache
+30 Button - 515 0 122 20
+31 ContentPresenter PART_ContentPresenter 0 0 122 20
+32 StackPanel - 7 3 108 13
+33 Icon - 0 1 11 11
+33 TextBlock - 15 0 93 13
+29 StackPanel - 0 26 659 28
+30 Border - cache
+30 Grid - cache
+30 Grid - 0 0 659 28
+31 Border - 0 3 3 22
+31 TextBlock - 12 6 64 17
+31 Border - 80 0 40 28
+32 Border - 0 6 36 16
+33 TextBlock - 10 2 17 11
+31 TextBlock - 128 6 329 16
+31 TextBlock - 465 6 42 17
+31 TextBlock - 507 6 50 17
+31 TextBlock - cache
+31 Panel - 557 14 92 0
+32 Panel - 92 0 0 0
+33 Pill - cache
+33 Pill - cache
+33 Pill - cache
+33 Pill AirStatePill cache
+33 Pill - cache
+33 Pill - cache
+30 TextBlock - cache
+30 Border - cache
+26 ListBoxItem - 0 54 659 28
+27 ContentPresenter PART_ContentPresenter 0 0 659 28
+28 StackPanel - 0 0 659 28
+29 Grid - cache
+29 StackPanel - 0 0 659 28
+30 Border - cache
+30 Grid - cache
+30 Grid - 0 0 659 28
+31 Border - 0 3 3 22
+31 TextBlock - 12 6 64 17
+31 Border - 80 0 40 28
+32 Border - 0 6 36 16
+33 TextBlock - 6 2 23 11
+31 TextBlock - 128 6 329 16
+31 TextBlock - 465 6 42 17
+31 TextBlock - 507 6 50 17
+31 TextBlock - cache
+31 Panel - 557 14 92 0
+32 Panel - 92 0 0 0
+33 Pill - cache
+33 Pill - cache
+33 Pill - cache
+33 Pill AirStatePill cache
+33 Pill - cache
+33 Pill - cache
+30 TextBlock - cache
+30 Border - cache
+26 ListBoxItem - 0 82 659 28
+27 ContentPresenter PART_ContentPresenter 0 0 659 28
+28 StackPanel - 0 0 659 28
+29 Grid - cache
+29 StackPanel - 0 0 659 28
+30 Border - cache
+30 Grid - cache
+30 Grid - 0 0 659 28
+31 Border - 0 3 3 22
+31 TextBlock - 12 6 64 17
+31 Border - 80 0 40 28
+32 Border - 0 6 36 16
+33 TextBlock - 10 2 17 11
+31 TextBlock - 128 6 329 16
+31 TextBlock - 465 6 42 17
+31 TextBlock - 507 6 50 17
+31 TextBlock - cache
+31 Panel - 557 14 92 0
+32 Panel - 92 0 0 0
+33 Pill - cache
+33 Pill - cache
+33 Pill - cache
+33 Pill AirStatePill cache
+33 Pill - cache
+33 Pill - cache
+30 TextBlock - cache
+30 Border - cache
+26 ListBoxItem - 0 110 659 28
+27 ContentPresenter PART_ContentPresenter 0 0 659 28
+28 StackPanel - 0 0 659 28
+29 Grid - cache
+29 StackPanel - 0 0 659 28
+30 Border - cache
+30 Grid - cache
+30 Grid - 0 0 659 28
+31 Border - 0 3 3 22
+31 TextBlock - 12 6 64 17
+31 Border - 80 0 40 28
+32 Border - 0 6 36 16
+33 TextBlock - 6 2 23 11
+31 TextBlock - 128 6 329 16
+31 TextBlock - 465 6 42 17
+31 TextBlock - 507 6 50 17
+31 TextBlock - cache
+31 Panel - 557 4 92 20
+32 Panel - 37 0 55 20
+33 Pill - 0 0 55 20
+34 Border - 0 0 55 20
+35 StackPanel - 8 4 39 13
+36 Icon - cache
+36 TextBlock - 0 0 39 13
+33 Pill - cache
+33 Pill - cache
+33 Pill AirStatePill cache
+33 Pill - cache
+33 Pill - cache
+30 TextBlock - cache
+30 Border - cache
+26 ListBoxItem - 0 138 659 28
+27 ContentPresenter PART_ContentPresenter 0 0 659 28
+28 StackPanel - 0 0 659 28
+29 Grid - cache
+29 StackPanel - 0 0 659 28
+30 Border - cache
+30 Grid - cache
+30 Grid - 0 0 659 28
+31 Border - 0 3 3 22
+31 TextBlock - 12 6 64 17
+31 Border - 80 0 40 28
+32 Border - 0 6 36 16
+33 TextBlock - 6 2 23 11
+31 TextBlock - 128 6 329 16
+31 TextBlock - 465 6 42 17
+31 TextBlock - 507 6 50 17
+31 TextBlock - cache
+31 Panel - 557 4 92 20
+32 Panel - 47 0 45 20
+33 Pill - cache
+33 Pill - cache
+33 Pill - cache
+33 Pill AirStatePill 0 0 45 20
+34 Border - 0 0 45 20
+35 StackPanel - 8 4 29 13
+36 Icon - cache
+36 TextBlock - 0 0 29 13
+33 Pill - cache
+33 Pill - cache
+30 TextBlock - cache
+30 Border - cache
+26 ListBoxItem - 0 166 659 67
+27 ContentPresenter PART_ContentPresenter 0 0 659 67
+28 StackPanel - 0 0 659 67
+29 Grid - cache
+29 StackPanel - 0 0 659 67
+30 Border - 0 1 659 19
+31 StackPanel - 12 3 635 14
+32 Icon - 0 1 12 12
+32 TextBlock - 20 0 134 14
+30 Grid - 10 23 635 15
+31 Border - 0 0 145 15
+32 StackPanel - 6 1 133 13
+33 Icon - 0 2 10 10
+33 TextBlock - 15 0 118 13
+31 Border - 153 7 482 1
+30 Grid - 0 39 659 28
+31 Border - 0 3 3 22
+31 TextBlock - 12 6 64 17
+31 Border - 80 0 40 28
+32 Border - 0 6 36 16
+33 TextBlock - 8 2 20 11
+31 TextBlock - 128 6 329 16
+31 TextBlock - 465 6 42 17
+31 TextBlock - 507 6 50 17
+31 TextBlock - cache
+31 Panel - 557 14 92 0
+32 Panel - 92 0 0 0
+33 Pill - cache
+33 Pill - cache
+33 Pill - cache
+33 Pill AirStatePill cache
+33 Pill - cache
+33 Pill - cache
+30 TextBlock - cache
+30 Border - cache
+26 ListBoxItem - 0 233 659 28
+27 ContentPresenter PART_ContentPresenter 0 0 659 28
+28 StackPanel - 0 0 659 28
+29 Grid - cache
+29 StackPanel - 0 0 659 28
+30 Border - cache
+30 Grid - cache
+30 Grid - 0 0 659 28
+31 Border - 0 3 3 22
+31 TextBlock - 12 6 64 17
+31 Border - 80 0 40 28
+32 Border - 0 6 36 16
+33 TextBlock - 8 2 20 11
+31 TextBlock - 128 6 329 16
+31 TextBlock - 465 6 42 17
+31 TextBlock - 507 6 50 17
+31 TextBlock - cache
+31 Panel - 557 14 92 0
+32 Panel - 92 0 0 0
+33 Pill - cache
+33 Pill - cache
+33 Pill - cache
+33 Pill AirStatePill cache
+33 Pill - cache
+33 Pill - cache
+30 TextBlock - cache
+30 Border - cache
+26 ListBoxItem - 0 261 659 28
+27 ContentPresenter PART_ContentPresenter 0 0 659 28
+28 StackPanel - 0 0 659 28
+29 Grid - cache
+29 StackPanel - 0 0 659 28
+30 Border - cache
+30 Grid - cache
+30 Grid - 0 0 659 28
+31 Border - 0 3 3 22
+31 TextBlock - 12 6 64 17
+31 Border - 80 0 40 28
+32 Border - 0 6 36 16
+33 TextBlock - 8 2 20 11
+31 TextBlock - 128 6 329 16
+31 TextBlock - 465 6 42 17
+31 TextBlock - 507 6 50 17
+31 TextBlock - cache
+31 Panel - 557 14 92 0
+32 Panel - 92 0 0 0
+33 Pill - cache
+33 Pill - cache
+33 Pill - cache
+33 Pill AirStatePill cache
+33 Pill - cache
+33 Pill - cache
+30 TextBlock - cache
+30 Border - cache
+26 ListBoxItem - 0 289 659 28
+27 ContentPresenter PART_ContentPresenter 0 0 659 28
+28 StackPanel - 0 0 659 28
+29 Grid - cache
+29 StackPanel - 0 0 659 28
+30 Border - cache
+30 Grid - cache
+30 Grid - 0 0 659 28
+31 Border - 0 3 3 22
+31 TextBlock - 12 6 64 17
+31 Border - 80 0 40 28
+32 Border - 0 6 36 16
+33 TextBlock - 6 2 24 11
+31 TextBlock - 128 6 329 16
+31 TextBlock - 465 6 42 17
+31 TextBlock - 507 6 50 17
+31 TextBlock - cache
+31 Panel - 557 4 92 20
+32 Panel - 68 0 24 20
+33 Pill - cache
+33 Pill - cache
+33 Pill - cache
+33 Pill AirStatePill cache
+33 Pill - cache
+33 Pill - 0 0 24 20
+34 Border - 0 0 24 20
+35 StackPanel - 8 4 8 13
+36 Icon - cache
+36 TextBlock - 0 0 8 13
+30 TextBlock - cache
+30 Border - cache
+26 ListBoxItem - 0 317 659 28
+27 ContentPresenter PART_ContentPresenter 0 0 659 28
+28 StackPanel - 0 0 659 28
+29 Grid - cache
+29 StackPanel - 0 0 659 28
+30 Border - cache
+30 Grid - cache
+30 Grid - 0 0 659 28
+31 Border - 0 3 3 22
+31 TextBlock - 12 6 64 17
+31 Border - 80 0 40 28
+32 Border - 0 6 36 16
+33 TextBlock - 11 2 14 11
+31 TextBlock - 128 6 329 16
+31 TextBlock - 465 6 42 17
+31 TextBlock - 507 6 50 17
+31 TextBlock - cache
+31 Panel - 557 14 92 0
+32 Panel - 92 0 0 0
+33 Pill - cache
+33 Pill - cache
+33 Pill - cache
+33 Pill AirStatePill cache
+33 Pill - cache
+33 Pill - cache
+30 TextBlock - cache
+30 Border - cache
+26 ListBoxItem - 0 345 659 28
+27 ContentPresenter PART_ContentPresenter 0 0 659 28
+28 StackPanel - 0 0 659 28
+29 Grid - cache
+29 StackPanel - 0 0 659 28
+30 Border - cache
+30 Grid - cache
+30 Grid - 0 0 659 28
+31 Border - 0 3 3 22
+31 TextBlock - 12 6 64 17
+31 Border - 80 0 40 28
+32 Border - 0 6 36 16
+33 TextBlock - 6 2 23 11
+31 TextBlock - 128 6 329 16
+31 TextBlock - 465 6 42 17
+31 TextBlock - 507 6 50 17
+31 TextBlock - cache
+31 Panel - 557 14 92 0
+32 Panel - 92 0 0 0
+33 Pill - cache
+33 Pill - cache
+33 Pill - cache
+33 Pill AirStatePill cache
+33 Pill - cache
+33 Pill - cache
+30 TextBlock - cache
+30 Border - cache
+26 ListBoxItem - 0 373 659 28
+27 ContentPresenter PART_ContentPresenter 0 0 659 28
+28 StackPanel - 0 0 659 28
+29 Grid - cache
+29 StackPanel - 0 0 659 28
+30 Border - cache
+30 Grid - cache
+30 Grid - 0 0 659 28
+31 Border - 0 3 3 22
+31 TextBlock - 12 6 64 17
+31 Border - 80 0 40 28
+32 Border - 0 6 36 16
+33 TextBlock - 6 2 23 11
+31 TextBlock - 128 6 329 16
+31 TextBlock - 465 6 42 17
+31 TextBlock - 507 6 50 17
+31 TextBlock - cache
+31 Panel - 557 14 92 0
+32 Panel - 92 0 0 0
+33 Pill - cache
+33 Pill - cache
+33 Pill - cache
+33 Pill AirStatePill cache
+33 Pill - cache
+33 Pill - cache
+30 TextBlock - cache
+30 Border - cache
+26 ListBoxItem - 0 401 659 28
+27 ContentPresenter PART_ContentPresenter 0 0 659 28
+28 StackPanel - 0 0 659 28
+29 Grid - cache
+29 StackPanel - 0 0 659 28
+30 Border - cache
+30 Grid - cache
+30 Grid - 0 0 659 28
+31 Border - 0 3 3 22
+31 TextBlock - 12 6 64 17
+31 Border - 80 0 40 28
+32 Border - 0 6 36 16
+33 TextBlock - 6 2 23 11
+31 TextBlock - 128 6 329 16
+31 TextBlock - 465 6 42 17
+31 TextBlock - 507 6 50 17
+31 TextBlock - cache
+31 Panel - 557 4 92 20
+32 Panel - 9 0 83 20
+33 Pill - cache
+33 Pill - cache
+33 Pill - 0 0 83 20
+34 Border - 0 0 83 20
+35 StackPanel - 8 4 67 13
+36 Icon - cache
+36 TextBlock - 0 0 67 13
+33 Pill AirStatePill cache
+33 Pill - cache
+33 Pill - cache
+30 TextBlock - cache
+30 Border - cache
+26 ListBoxItem - 0 429 659 28
+27 ContentPresenter PART_ContentPresenter 0 0 659 28
+28 StackPanel - 0 0 659 28
+29 Grid - cache
+29 StackPanel - 0 0 659 28
+30 Border - cache
+30 Grid - cache
+30 Grid - 0 0 659 28
+31 Border - 0 3 3 22
+31 TextBlock - 12 6 64 17
+31 Border - 80 0 40 28
+32 Border - 0 6 36 16
+33 TextBlock - 10 2 17 11
+31 TextBlock - 128 6 329 16
+31 TextBlock - 465 6 42 17
+31 TextBlock - 507 6 50 17
+31 TextBlock - cache
+31 Panel - 557 14 92 0
+32 Panel - 92 0 0 0
+33 Pill - cache
+33 Pill - cache
+33 Pill - cache
+33 Pill AirStatePill cache
+33 Pill - cache
+33 Pill - cache
+30 TextBlock - cache
+30 Border - cache
+26 ListBoxItem - 0 457 659 54
+27 ContentPresenter PART_ContentPresenter 0 0 659 54
+28 StackPanel - 0 0 659 54
+29 Grid - 12 5 637 20
+30 TextBlock - 0 3 98 14
+30 Border - 108 10 397 1
+30 Pill - cache
+30 Button - cache
+30 Button - 515 0 122 20
+31 ContentPresenter PART_ContentPresenter 0 0 122 20
+32 StackPanel - 7 3 108 13
+33 Icon - 0 1 11 11
+33 TextBlock - 15 0 93 13
+29 StackPanel - 0 26 659 28
+30 Border - cache
+30 Grid - cache
+30 Grid - 0 0 659 28
+31 Border - 0 3 3 22
+31 TextBlock - 12 6 64 17
+31 Border - 80 0 40 28
+32 Border - 0 6 36 16
+33 TextBlock - 6 2 23 11
+31 TextBlock - 128 6 329 16
+31 TextBlock - 465 6 42 17
+31 TextBlock - 507 6 50 17
+31 TextBlock - cache
+31 Panel - 557 14 92 0
+32 Panel - 92 0 0 0
+33 Pill - cache
+33 Pill - cache
+33 Pill - cache
+33 Pill AirStatePill cache
+33 Pill - cache
+33 Pill - cache
+30 TextBlock - cache
+30 Border - cache
+26 ListBoxItem - 0 511 659 28
+27 ContentPresenter PART_ContentPresenter 0 0 659 28
+28 StackPanel - 0 0 659 28
+29 Grid - cache
+29 StackPanel - 0 0 659 28
+30 Border - cache
+30 Grid - cache
+30 Grid - 0 0 659 28
+31 Border - 0 3 3 22
+31 TextBlock - 12 6 64 17
+31 Border - 80 0 40 28
+32 Border - 0 6 36 16
+33 TextBlock - 6 2 23 11
+31 TextBlock - 128 6 329 16
+31 TextBlock - 465 6 42 17
+31 TextBlock - 507 6 50 17
+31 TextBlock - cache
+31 Panel - 557 14 92 0
+32 Panel - 92 0 0 0
+33 Pill - cache
+33 Pill - cache
+33 Pill - cache
+33 Pill AirStatePill cache
+33 Pill - cache
+33 Pill - cache
+30 TextBlock - cache
+30 Border - cache
+26 ListBoxItem - 0 539 659 28
+27 ContentPresenter PART_ContentPresenter 0 0 659 28
+28 StackPanel - 0 0 659 28
+29 Grid - cache
+29 StackPanel - 0 0 659 28
+30 Border - cache
+30 Grid - cache
+30 Grid - 0 0 659 28
+31 Border - 0 3 3 22
+31 TextBlock - 12 6 64 17
+31 Border - 80 0 40 28
+32 Border - 0 6 36 16
+33 TextBlock - 4 2 29 11
+31 TextBlock - 128 6 329 16
+31 TextBlock - 465 6 42 17
+31 TextBlock - 507 6 50 17
+31 TextBlock - cache
+31 Panel - 557 14 92 0
+32 Panel - 92 0 0 0
+33 Pill - cache
+33 Pill - cache
+33 Pill - cache
+33 Pill AirStatePill cache
+33 Pill - cache
+33 Pill - cache
+30 TextBlock - cache
+30 Border - cache
+23 ScrollBar PART_HorizontalScrollBar cache
+23 ScrollBar PART_VerticalScrollBar 643 0 16 558
+24 Grid Root 0 0 16 558
+25 Border VerticalRoot 0 0 16 558
+26 Grid - 0 0 16 558
+27 Rectangle TrackRect 0 0 16 558
+27 RepeatButton PART_LineUpButton 0 0 16 32
+28 ContentPresenter PART_ContentPresenter 0 0 16 32
+29 PathIcon - 4 12 8 8
+30 Border - 0 0 8 8
+31 Viewbox - 0 2 8 4.4
+32 ViewboxContainer - 0 0 20 11
+33 Path - 0 0 20 11
+27 Track - 0 32 16 494
+28 RepeatButton PART_PageUpButton 0 -16 16 32
+29 Border - 0 0 16 32
+28 RepeatButton PART_PageDownButton 0 375 16 119
+29 Border - 0 0 16 119
+28 Thumb - 0 0 16 376
+29 Border - 0 0 16 376
+27 RepeatButton PART_LineDownButton 0 526 16 32
+28 ContentPresenter PART_ContentPresenter 0 0 16 32
+29 PathIcon - 4 12 8 8
+30 Border - 0 0 8 8
+31 Viewbox - 0 2 8 4.4
+32 ViewboxContainer - 0 0 20 11
+33 Path - 0 0 20 11
+23 Panel PART_ScrollBarsSeparator 643 558 16 0
+17 DockPanel DeckColumn 671 0 497 620
+18 StackPanel Top 0 0 497 151
+19 ScrollViewer AlertsScroll 0 0 497 30
+20 Grid - 0 0 497 30
+21 ScrollContentPresenter PART_ContentPresenter 0 0 497 30
+22 ItemsControl AlertsList 0 0 497 30
+23 Border - 0 0 497 30
+24 ItemsPresenter PART_ItemsPresenter 0 0 497 30
+25 StackPanel - 0 0 497 30
+26 ContentPresenter - 0 0 497 30
+27 Border - 0 0 497 30
+28 Grid - 11 7 475 16
+29 Icon - 0 1 14 14
+29 TextBlock - 22 0 453 16
+21 ScrollBar PART_HorizontalScrollBar cache
+21 ScrollBar PART_VerticalScrollBar cache
+21 Panel PART_ScrollBarsSeparator 497 30 0 0
+19 Border - 0 38 497 59
+20 Grid - 15 9 467 41
+21 Grid - 0 0 467 41
+22 StackPanel - 0 0 160 41
+23 StackPanel - 0 0 160 13
+24 Icon - 0 0 12 12
+24 TextBlock - 18 0 142 13
+23 StackPanel - 0 14 160 27
+24 TextBlock - 0 0 46 27
+24 TextBlock - 54 7 75 17
+22 StackPanel - 176 0 291 40
+23 TextBlock HardTimeTitle 0 0 291 16
+23 Pill - 0 20 100 20
+24 Border - 0 0 100 20
+25 StackPanel - 8 4 84 13
+26 Icon - 0 1 11 11
+26 TextBlock - 16 0 68 13
+21 StackPanel - cache
+19 Grid AntenneActions 0 105 497 46
+20 Button NextHourButton 0 0 119 46
+21 ContentPresenter PART_ContentPresenter 0 0 119 46
+22 StackPanel - 15 7 88 33
+23 Icon - 36 0 15 15
+23 TextBlock - 0 18 88 15
+20 Button HoursButton 125 0 118 46
+21 ContentPresenter PART_ContentPresenter 0 0 118 46
+22 StackPanel - 32 7 54 33
+23 Icon - 20 0 15 15
+23 TextBlock - 0 18 54 15
+20 Button RecycleButton 249 0 118 46
+21 ContentPresenter PART_ContentPresenter 0 0 118 46
+22 StackPanel - 33 7 51 33
+23 Icon - 18 0 15 15
+23 TextBlock - 0 18 51 15
+20 Button ClearPlayedButton 373 0 124 46
+21 ContentPresenter PART_ContentPresenter 0 0 124 46
+22 StackPanel - 25 7 74 33
+23 Icon - 30 0 15 15
+23 TextBlock - 0 18 74 15
+18 Border - 0 458 497 162
+19 StackPanel - 13 13 471 136
+20 Grid - 0 0 471 39
+21 Border - 0 0 196 39
+22 StackPanel - 4 4 188 31
+23 Button - 0 2 61 28
+24 ContentPresenter PART_ContentPresenter 0 0 61 28
+25 AccessText - 13 7 35 15
+23 Button - 63 2 70 28
+24 ContentPresenter PART_ContentPresenter 0 0 70 28
+25 AccessText - 13 7 44 15
+23 Button - 135 2 53 28
+24 ContentPresenter PART_ContentPresenter 0 0 53 28
+25 AccessText - 13 7 27 15
+21 Button MicButton 204 0 114 39
+22 ContentPresenter PART_ContentPresenter 0 0 114 39
+23 StackPanel - 11 5 90 29
+24 Icon - 0 8 14 14
+24 StackPanel - 21 0 69 29
+25 TextBlock MicLabel 0 0 69 14
+25 TextBlock MicHint 0 16 69 13
+25 StackPanel - cache
+21 Button - 395 6 76 26
+22 ContentPresenter PART_ContentPresenter 0 0 76 26
+23 StackPanel - 9 6 58 14
+24 Icon - 0 1 12 12
+24 TextBlock - 18 0 40 14
+20 Grid - 0 49 471 46
+21 Button PlayNextButton 0 0 209 46
+22 ContentPresenter PART_ContentPresenter 0 0 209 46
+23 StackPanel - 46 5 117 35
+24 StackPanel - 0 0 117 19
+25 Icon - 0 0 18 18
+25 TextBlock - 26 0 91 19
+24 TextBlock - 40 21 36 14
+21 Button - 217 0 119 46
+22 ContentPresenter PART_ContentPresenter 0 0 119 46
+23 StackPanel - 27 5 65 35
+24 StackPanel - 0 0 65 19
+25 Icon - 0 2 16 16
+25 TextBlock - 23 0 42 19
+24 TextBlock - 24 21 18 14
+21 Button - 344 0 127 46
+22 ContentPresenter PART_ContentPresenter 0 0 127 46
+23 StackPanel - 30 5 66 35
+24 StackPanel - 0 0 66 19
+25 Icon - 0 2 15 15
+25 TextBlock - 22 0 44 19
+24 TextBlock - 24 21 18 14
+20 Panel - 0 105 471 31
+21 StackPanel - 0 0 471 31
+22 Border - 0 0 471 31
+23 Grid - 11 8 449 15
+24 Icon - 0 1 13 13
+24 TextBlock - 21 0 428 15
+22 Border MicServerHint cache
+18 Border - cache
+18 Grid Decks 0 161 497 287
+19 DeckCard PrimaryDeckCard 0 0 497 196
+20 ContentPresenter PART_ContentPresenter 0 0 497 196
+21 Border Card 0 0 497 196
+22 Grid - 1 1 495 194
+23 Border - 0 0 3 194
+23 Grid - 14 7 427 179
+24 Grid - 0 0 427 28
+25 Border - 0 0 28 28
+26 TextBlock - 8 6 11 17
+25 Pill - 38 4 55 20
+26 Border - 0 0 55 20
+27 StackPanel - 8 4 39 13
+28 Icon - cache
+28 TextBlock - 0 0 39 13
+25 Grid - 101 14 148 0
+26 StackPanel - 0 0 0 0
+27 Pill - cache
+27 Pill - cache
+27 Pill - cache
+26 TextBlock - cache
+25 StackPanel - 257 1 170 26
+26 Button - cache
+26 Button - cache
+26 Button - 0 0 58 26
+27 ContentPresenter PART_ContentPresenter 0 0 58 26
+28 TextBlock - 9 6 40 14
+26 Button - 64 0 49 26
+27 ContentPresenter PART_ContentPresenter 0 0 49 26
+28 TextBlock - 9 6 31 14
+26 Button - 119 0 51 26
+27 ContentPresenter PART_ContentPresenter 0 0 51 26
+28 TextBlock - 9 6 33 14
+24 Grid - 0 32 427 77
+25 Panel - 0 0 149 77
+26 BigTime DeckHeroTime 0 0 149 77
+27 StackPanel - 0 0 149 77
+28 TextBlock - 0 0 149 13
+28 TextBlock PART_Time -3 9 152 72
+28 TextBlock - cache
+26 StackPanel - cache
+25 StackPanel - 165 4 262 70
+26 TextBlock DeckHeroTitle 0 0 262 25
+26 TextBlock - 0 28 262 19
+26 StackPanel - 0 52 262 18
+27 TextBlock - 0 0 94 18
+27 TextBlock - 106 0 78 18
+24 StackPanel - cache
+24 Border - 0 111 427 58
+25 Grid - 1 1 425 56
+26 Waveform - 0 4 425 48
+26 TextBlock - cache
+24 Panel - 0 169 427 10
+25 ProgressBar - 0 6 427 4
+26 Border ProgressBarRoot 0 0 427 4
+27 Panel - 0 0 427 4
+28 Panel DeterminateRoot 0 0 427 4
+29 Border PART_Indicator 0 0 116 4
+28 Panel IndeterminateRoot 0 0 427 4
+29 Border IndeterminateProgressBarIndicator 214 0 0 4
+29 Border IndeterminateProgressBarIndicator2 214 0 0 4
+28 LayoutTransformControl PART_LayoutTransformControl cache
+23 LevelMeter - 449 10 34 174
+19 DeckCard SecondaryDeckCard 0 206 497 81
+20 ContentPresenter PART_ContentPresenter 0 0 497 81
+21 Border Card 0 0 497 81
+22 Grid - 1 1 495 79
+23 Border - 0 0 3 79
+23 Grid - 14 7 447 64
+24 Grid - 0 0 447 28
+25 Border - 0 0 28 28
+26 TextBlock - 9 6 10 17
+25 Pill - 38 4 45 20
+26 Border - 0 0 45 20
+27 StackPanel - 8 4 29 13
+28 Icon - cache
+28 TextBlock - 0 0 29 13
+25 Grid - 91 4 217 19
+26 StackPanel - 0 10 0 0
+27 Pill - cache
+27 Pill - cache
+27 Pill - cache
+26 TextBlock - 4 0 213 19
+25 StackPanel - 316 1 131 26
+26 Button - 0 0 58 26
+27 ContentPresenter PART_ContentPresenter 0 0 58 26
+28 StackPanel - 9 6 40 14
+29 Icon - 0 0 13 13
+29 TextBlock - 18 0 22 14
+26 Button - 64 0 67 26
+27 ContentPresenter PART_ContentPresenter 0 0 67 26
+28 StackPanel - 9 6 49 14
+29 Icon - 0 1 12 12
+29 TextBlock - 17 0 32 14
+26 Button - cache
+26 Button - cache
+26 Button - cache
+24 Grid - cache
+24 StackPanel - 0 34 447 30
+25 TextBlock - cache
+25 Grid - 0 0 447 30
+26 StackPanel - 0 6 87 24
+27 TextBlock - 0 6 39 13
+27 TextBlock - 45 0 42 24
+26 StackPanel - 107 10 124 20
+27 TextBlock - 0 4 46 13
+27 TextBlock - 52 0 72 20
+26 StackPanel - 251 10 79 20
+27 TextBlock - 0 4 37 13
+27 TextBlock - 43 0 36 20
+26 TextBlock - 366 0 81 27
+24 Border - cache
+24 Panel - cache
+23 LevelMeter - 469 10 14 59
+16 Border AirNotHosted cache
+16 Grid AddPickerOverlay cache
+11 Border ReconnectPanel cache
+9 Border - 0 690 1280 30
+10 Grid - 12 1 1256 29
+11 StackPanel - 0 4 152 20
+12 Pill - 0 0 152 20
+13 Border - 0 0 152 20
+14 StackPanel - 8 4 136 13
+15 Icon - 0 1 11 11
+15 TextBlock - 16 0 120 13
+12 Button CartsPlaying cache
+11 ItemsControl - 162 4 933 20
+12 Border - 0 0 933 20
+13 ItemsPresenter PART_ItemsPresenter 0 0 933 20
+14 StackPanel - 0 0 933 20
+15 ContentPresenter - 0 0 134 20
+16 Pill - 0 0 134 20
+17 Border - 0 0 134 20
+18 StackPanel - 8 4 118 13
+19 Icon - 0 1 11 11
+19 TextBlock - 16 0 102 13
+15 ContentPresenter - 140 0 81 20
+16 Pill - 0 0 81 20
+17 Border - 0 0 81 20
+18 StackPanel - 8 4 65 13
+19 Icon - 0 1 11 11
+19 TextBlock - 16 0 49 13
+15 ContentPresenter - 227 0 128 20
+16 Pill - 0 0 128 20
+17 Border - 0 0 128 20
+18 StackPanel - 8 4 112 13
+19 Icon - 0 1 11 11
+19 TextBlock - 16 0 96 13
+15 ContentPresenter - 361 0 128 20
+16 Pill - 0 0 128 20
+17 Border - 0 0 128 20
+18 StackPanel - 8 4 112 13
+19 Icon - 0 1 11 11
+19 TextBlock - 16 0 96 13
+15 ContentPresenter - 495 0 167 20
+16 Pill - 0 0 167 20
+17 Border - 0 0 167 20
+18 StackPanel - 8 4 151 13
+19 Icon - 0 1 11 11
+19 TextBlock - 16 0 135 13
+15 ContentPresenter - 668 0 85 20
+16 Pill - 0 0 85 20
+17 Border - 0 0 85 20
+18 StackPanel - 8 4 69 13
+19 Icon - 0 1 11 11
+19 TextBlock - 16 0 53 13
+15 ContentPresenter - 759 0 153 20
+16 Pill - 0 0 153 20
+17 Border - 0 0 153 20
+18 StackPanel - 8 4 137 13
+19 Icon - 0 1 11 11
+19 TextBlock - 16 0 121 13
+11 StackPanel - 1095 4 161 20
+12 TextBlock - 0 3 94 14
+12 Border - 100 0 39 20
+13 TextBlock - 6 2 27 15
+12 Border - 142 0 19 20
+13 TextBlock - 6 2 7 15
+9 ToastLayer - 100 674 400 0
+10 ContentPresenter PART_ContentPresenter 0 0 400 0
+11 ItemsControl - 0 0 400 0
+12 Border - 0 0 400 0
+13 ItemsPresenter PART_ItemsPresenter 0 0 400 0
+14 StackPanel - 0 0 400 0
+9 Grid PaletteLayer cache
+9 DialogLayer - 0 0 1280 720
+10 ContentPresenter PART_ContentPresenter 0 0 1280 720
+11 Grid - cache

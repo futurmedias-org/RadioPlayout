@@ -1,0 +1,19 @@
+0 Window - 0 0 400 300 :pointerover
+1 Panel - 0 0 400 300 :pointerover
+2 Border PART_TransparencyFallback 0 0 400 300
+2 Border - 0 0 400 300
+2 Panel - 0 0 400 300
+2 VisualLayerManager - 0 0 400 300 :pointerover
+3 ChromeOverlayLayer - 0 0 400 300
+4 TitleBar - cache
+3 ContentPresenter PART_ContentPresenter 0 0 400 300 :pointerover
+4 UserControl - 0 0 400 300 :pointerover
+5 ContentPresenter PART_ContentPresenter 0 0 400 300 :pointerover
+6 Canvas - 0 0 400 300 :pointerover
+7 ClockWheel Horloge 0 0 230 230
+7 QrCodeView Code 240 5 70 66
+7 LevelMeter Niveau 320 5 34 150
+7 LevelMeter Fin 365 5 14 150
+7 LevelMeter Large 240 165 150 30
+7 PigeTimeline Pige 240 200 155 52 :pointerover
+7 TextBlock Journal 10 232 61 36

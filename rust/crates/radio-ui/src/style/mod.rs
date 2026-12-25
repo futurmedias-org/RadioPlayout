@@ -3,15 +3,17 @@
 mod resources;
 mod selector;
 
-use std::rc::Rc;
+use std::{cell::Cell, rc::Rc};
 
 pub use resources::{Key, ResourceBuilder, ResourceDictionary, Scope, type_key};
 pub use selector::{Match, Names, Nesting, Selector};
 
 use crate::{
     loader::FileContext,
+    reactive::Signal,
     registry::{PropertyId, TypeId},
     tree::Source,
+    value::Value,
     xaml::XamlObject,
 };
 
@@ -21,6 +23,14 @@ pub struct Rule {
     /// Vide : le style ne vise que l'element qui le porte.
     pub selector: Option<Selector>,
     pub setters: Vec<(PropertyId, Source)>,
+}
+
+/// Les regles d'une feuille qu'un poste peut refuser : les transitions de `Motion.axaml`.
+#[derive(Debug, Default)]
+pub struct MotionStyles {
+    pub sheet: StyleSheet,
+    pub is_off: Cell<bool>,
+    pub(crate) changed: Signal,
 }
 
 impl Rule {
@@ -58,8 +68,23 @@ impl ControlTheme {
 #[derive(Debug)]
 pub struct Template {
     pub content: Option<Rc<XamlObject>>,
-    /// Vrai si le gabarit dit de quel type de donnee il est (`DataType`).
-    pub is_typed: bool,
+    /// Type de donnee que le gabarit montre (`DataType`), sans espace de noms.
+    pub data_type: Option<Rc<str>>,
     pub context: Rc<FileContext>,
     pub scope: Scope,
+}
+
+impl Template {
+    /// `DataTemplate.Match` : vrai si le gabarit sait montrer cette donnee.
+    pub fn matches(&self, value: &Value) -> bool {
+        let Some(wanted) = self.data_type.as_deref() else {
+            return true;
+        };
+        match value {
+            Value::Null => false,
+            Value::Data(data) => data.is_type(wanted),
+            // Une donnee sans type connu ne se compare pas.
+            _ => true,
+        }
+    }
 }

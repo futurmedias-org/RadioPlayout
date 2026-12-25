@@ -1,0 +1,21 @@
+0 Window - 0 0 400 300 :pointerover
+1 Panel - 0 0 400 300 :pointerover
+2 Border PART_TransparencyFallback 0 0 400 300
+2 Border - 0 0 400 300
+2 Panel - 0 0 400 300
+2 VisualLayerManager - 0 0 400 300 :pointerover
+3 ChromeOverlayLayer - 0 0 400 300
+4 TitleBar - cache
+3 ContentPresenter PART_ContentPresenter 0 0 400 300 :pointerover
+4 UserControl - 0 0 400 300 :pointerover
+5 ContentPresenter PART_ContentPresenter 0 0 400 300 :pointerover
+6 Canvas - 0 0 400 300 :pointerover
+7 Border Rows 10 10 80 40
+7 Border Copy 10 60 80 40
+7 Border Folder 110 10 120 90 :pointerover
+8 Canvas - 0 0 120 90
+9 Border Inner 10 10 30 30
+9 Border Closed 50 10 30 30
+9 Border Off 10 50 30 30 :disabled
+7 Border Any 250 10 60 90
+7 TextBlock Journal 10 110 144 156

@@ -1,0 +1,46 @@
+shot vide
+set Mix.ViewStartMs 100000
+set Mix.ViewLengthMs 40000
+set Mix.PrevCueInMs 1000
+set Mix.PrevCueOutMs 125000
+set Mix.SegueMs 116000
+set Mix.PrevFadeEndMs 121000
+set Mix.NextCueInMs 2000
+set Mix.NextFadeEndMs 119000
+shot sans-onde
+set Mix.PrevPeaks onde 6400 7
+set Mix.NextPeaks onde 5000 3
+set Mix.NextCueOutMs 60000
+set Mix.PrevPlayheadMs 112000
+shot ondes
+set Mix.NextPlayheadMs 118500
+# La poignee du milieu, celles des languettes
+move 160 60
+shot survol-enchainement
+move 250 10
+shot survol-fin
+down
+move 270 10
+shot tire-fin
+up
+state lache-fin
+click 210 95
+state fondu-choisi
+# Le debut du suivant glisse avec la souris
+move 160 190
+state survol-debut
+down
+move 170 190
+move 185 190
+shot tire-debut
+up
+# Molette : zoom, et defilement avec Maj
+move 200 100
+wheel 0 1
+shot zoom
+hold Shift
+wheel 0 1
+hold
+shot defile
+move 200 290
+shot sorti

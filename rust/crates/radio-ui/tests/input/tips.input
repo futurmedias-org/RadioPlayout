@@ -1,0 +1,19 @@
+move 40 28
+wait 600
+shot aide
+move 45 30
+state bouge
+move 120 28
+wait 600
+shot eteint
+move 200 28
+wait 600
+state muet
+move 260 28
+wait 600
+shot riche
+down
+state presse
+up
+move 400 200
+state parti

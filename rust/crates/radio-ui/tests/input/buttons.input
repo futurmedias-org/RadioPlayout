@@ -1,0 +1,31 @@
+shot debut
+move 40 28
+state survol
+down
+state presse
+move 300 200
+state sorti
+move 40 28
+up
+shot clic
+key Tab
+state tab
+key Tab
+state tab2
+key Space
+key Shift+Tab
+state retour
+click 30 70
+click 130 70
+click 130 70
+click 30 112
+click 90 112
+click 225 70
+click 200 112
+shot coches
+keydown Space
+state espace
+keyup Space
+state espace-leve
+key Enter
+state entree

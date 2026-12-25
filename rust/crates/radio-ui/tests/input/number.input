@@ -1,0 +1,80 @@
+shot debut
+# Les fleches de la souris, jusqu'aux bornes
+click 160 26
+shot plus
+click 160 26
+click 160 26
+click 160 26
+state presque
+click 160 26
+shot borne
+click 194 26
+state moins
+move 194 26
+down
+wait 1500
+shot tenu
+up
+state lache
+# Saisie
+click 40 26
+shot clic
+key Ctrl+A
+text 7
+shot tape
+key Up
+state haut
+text 42
+shot trop
+key Enter
+state entree-refusee
+key Tab
+shot quitte
+# Decimales a la francaise
+key Up
+state dixieme
+key Ctrl+A
+text 12,25
+state virgule
+key Enter
+state entree
+key Tab
+state arrondi
+key Shift+Tab
+key Ctrl+A
+text 1.5
+state point
+key Shift+Tab
+shot point-refuse
+# Molette : seulement dans le champ qui a le focus
+move 60 70
+wheel 0 1
+state molette-ailleurs
+move 60 26
+wheel 0 -1
+state molette
+# Champ sans valeur
+click 40 114
+state vide
+key Up
+state vide-haut
+key Ctrl+A
+key Delete
+state vide-efface
+key Down
+shot vide-bas
+key Down
+state cran
+# Champ en lecture seule
+click 40 158
+key Up
+wheel 0 1
+shot fixe
+# Tirer dans un champ de nombre
+move 20 70
+down
+move 90 70
+up
+shot tire
+click 40 210
+shot fini

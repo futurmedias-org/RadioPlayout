@@ -3,7 +3,10 @@
 //!
 //! Les longueurs sont en octets et non en unites UTF-16 : elles ne servent qu'a se comparer entre elles.
 
-use std::rc::Rc;
+use std::{
+    hash::{DefaultHasher, Hash, Hasher},
+    rc::Rc,
+};
 
 use skia_safe::Canvas;
 use unicode_segmentation::UnicodeSegmentation;
@@ -27,6 +30,7 @@ pub struct RunStyle {
     pub typeface: Typeface,
     pub size: f64,
     pub brush: Option<Brush>,
+    pub is_underlined: bool,
 }
 
 /// Un morceau de texte d'une seule mise en forme.
@@ -52,6 +56,9 @@ pub struct TextOptions {
     pub max_height: f64,
     /// Nombre maximal de lignes, ou zero.
     pub max_lines: usize,
+    /// Le texte est donne seul a `TextLayout`, sans la marque de fin que `TextBlock` ajoute : avec `WrapWithOverflow`, un mot trop long y deborde au lieu
+    /// d'etre coupe.
+    pub is_bare: bool,
 }
 
 impl TextOptions {
@@ -68,30 +75,32 @@ impl TextOptions {
             max_width: f64::INFINITY,
             max_height: f64::INFINITY,
             max_lines: 0,
+            is_bare: true,
         }
     }
 }
 
 /// Morceau d'une ligne.
 #[derive(Debug, Clone)]
-enum Run {
+pub(super) enum Run {
     Text(ShapedRun),
     /// Fin du paragraphe, comptee pour un caractere.
     End,
 }
 
 #[derive(Debug, Clone)]
-struct ShapedRun {
-    text: Rc<str>,
+pub(super) struct ShapedRun {
+    pub text: Rc<str>,
     face: Rc<FontFace>,
     size: f64,
     brush: Option<Brush>,
-    glyphs: Vec<Glyph>,
+    is_underlined: bool,
+    pub glyphs: Vec<Glyph>,
 }
 
 /// Ce qui suit une ligne.
 #[derive(Debug, Clone)]
-enum After {
+pub(super) enum After {
     /// Un saut de ligne ecrit dans le texte.
     Break,
     EndOfParagraph,
@@ -100,21 +109,21 @@ enum After {
 }
 
 #[derive(Debug)]
-struct Line {
-    runs: Vec<Run>,
-    length: usize,
+pub(super) struct Line {
+    pub runs: Vec<Run>,
+    pub length: usize,
     after: After,
-    start: f64,
+    pub start: f64,
     width: f64,
-    width_with_spaces: f64,
-    height: f64,
+    pub width_with_spaces: f64,
+    pub height: f64,
     baseline: f64,
 }
 
 /// Un texte mis en lignes.
 #[derive(Debug)]
 pub struct TextLayout {
-    lines: Vec<Line>,
+    pub(super) lines: Vec<Line>,
     pub height: f64,
     /// Largeur de la plus longue ligne, espaces finales exclues.
     pub width: f64,
@@ -122,7 +131,7 @@ pub struct TextLayout {
 }
 
 impl Run {
-    fn length(&self) -> usize {
+    pub fn length(&self) -> usize {
         match self {
             Self::Text(run) => run.text.len(),
             Self::End => 1,
@@ -146,7 +155,7 @@ impl ShapedRun {
     }
 
     /// Longueur du groupe de glyphes qui commence au glyphe `index`, en octets, et indice du groupe suivant.
-    fn cluster(&self, index: usize) -> (usize, usize) {
+    pub fn cluster(&self, index: usize) -> (usize, usize) {
         let start = self.glyphs[index].cluster;
         let next = (index + 1..self.glyphs.len()).find(|i| self.glyphs[*i].cluster != start);
         let end = next.map_or(self.text.len(), |i| self.glyphs[i].cluster);
@@ -166,6 +175,7 @@ impl ShapedRun {
             face: self.face.clone(),
             size: self.size,
             brush: self.brush.clone(),
+            is_underlined: self.is_underlined,
             glyphs: self
                 .glyphs
                 .iter()
@@ -343,6 +353,60 @@ impl TextLayout {
         longest + overhang
     }
 
+    /// Nombre qui change des que le dessin du texte change.
+    pub fn fingerprint(&self) -> u64 {
+        let mut hasher = DefaultHasher::new();
+        for line in &self.lines {
+            [line.start, line.baseline, line.height].map(f64::to_bits).hash(&mut hasher);
+            for run in &line.runs {
+                let Run::Text(run) = run else { continue };
+                let color = run.brush.as_ref().map(|brush| {
+                    let color = brush.color();
+                    ([color.a, color.r, color.g, color.b], brush.opacity().to_bits())
+                });
+                (Rc::as_ptr(&run.face), run.size.to_bits(), color, run.is_underlined).hash(&mut hasher);
+                for glyph in &run.glyphs {
+                    (
+                        glyph.id,
+                        glyph.advance.to_bits(),
+                        glyph.offset.0.to_bits(),
+                        glyph.offset.1.to_bits(),
+                    )
+                        .hash(&mut hasher);
+                }
+            }
+        }
+        hasher.finish()
+    }
+
+    /// Rectangle que couvrent les glyphes, relatif au coin en haut a gauche du texte.
+    pub fn ink(&self) -> Rect {
+        let mut top = 0.0;
+        self.lines.iter().fold(Rect::default(), |ink, line| {
+            let line_ink = line.ink().translate(line.start, top + line.baseline);
+            top += line.height;
+            ink.union(line_ink)
+        })
+    }
+
+    /// Vrai si un point tombe dans le rectangle que couvrent les glyphes d'un morceau de texte (`RenderDataGlyphRunNode.HitTest`).
+    pub fn covers(&self, x: f64, y: f64) -> bool {
+        let mut top = 0.0;
+        for line in &self.lines {
+            let mut left = line.start;
+            for run in &line.runs {
+                let Run::Text(run) = run else { continue };
+                let ink = run.face.ink(&run.glyphs, run.size).translate(left, top + line.baseline);
+                if (ink.x..ink.right()).contains(&x) && (ink.y..ink.bottom()).contains(&y) {
+                    return run.brush.is_some();
+                }
+                left += run.width();
+            }
+            top += line.height;
+        }
+        false
+    }
+
     /// Dessine le texte, son coin en haut a gauche en (`x`, `y`). `opacity` est celle du dessin en cours.
     pub fn draw(&self, canvas: &mut Canvas, x: f64, y: f64, opacity: f64) {
         let mut top = y;
@@ -354,7 +418,11 @@ impl TextLayout {
                     let baseline = run.baseline();
                     canvas.save();
                     canvas.translate((left as f32, (top + line.baseline - baseline) as f32));
-                    run.face.draw(canvas, &GlyphRun::new(&run.glyphs, run.size), 0.0, baseline, &paint);
+                    let glyphs = GlyphRun::new(&run.glyphs, run.size);
+                    run.face.draw(canvas, &glyphs, 0.0, baseline, &paint);
+                    if run.is_underlined {
+                        run.face.underline(canvas, &glyphs, 0.0, baseline, &paint);
+                    }
                     canvas.restore();
                 }
                 left += run.width();
@@ -463,6 +531,7 @@ impl Formatter<'_> {
                 face: face.clone(),
                 size: style.size,
                 brush: style.brush.clone(),
+                is_underlined: style.is_underlined,
             }));
             previous = Some(face);
             rest = &rest[end..];
@@ -507,6 +576,8 @@ impl Formatter<'_> {
             };
         }
         let overflow = self.options.wrapping == TextWrapping::WrapWithOverflow;
+        let is_marked = matches!(runs.last(), Some(Run::End)) && self.options.is_bare;
+        let count = runs.len() - usize::from(is_marked);
         let (mut position, mut last_wrap) = (0, 0);
         for (index, run) in runs.iter().enumerate() {
             let Run::Text(shaped) = run else {
@@ -525,7 +596,7 @@ impl Formatter<'_> {
                     } else if !overflow {
                         measured
                     } else {
-                        next_wrap(&runs, index, position, candidate.wrap).unwrap_or(measured)
+                        next_wrap(&runs[..count], index, position, candidate.wrap).unwrap_or(measured)
                     });
                     break;
                 }
@@ -562,6 +633,7 @@ impl Formatter<'_> {
                 face,
                 size: self.options.style.size,
                 brush: self.options.style.brush.clone(),
+                is_underlined: false,
             }));
         }
         let symbol_width: f64 = symbol
@@ -683,11 +755,11 @@ fn shapeable(text: &str, face: &FontFace, wanted: Option<&FontFace>) -> usize {
 }
 
 #[cfg(test)]
-mod tests {
+pub(super) mod tests {
     use super::*;
     use crate::assets::FolderAssets;
 
-    fn fonts() -> FontLibrary {
+    pub fn fonts() -> FontLibrary {
         let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/Client/Radio.Client.Desktop");
         let assets = FolderAssets::new().with("Radio.Client.Desktop", root);
         FontLibrary::new(Rc::new(assets), "avares://Radio.Client.Desktop/Design/Fonts#Inter")
@@ -703,6 +775,7 @@ mod tests {
                 },
                 size: 14.0,
                 brush: None,
+                is_underlined: false,
             },
             wrapping: TextWrapping::Wrap,
             trimming: TextTrimming::None,
@@ -713,6 +786,7 @@ mod tests {
             max_width: f64::INFINITY,
             max_height: f64::INFINITY,
             max_lines: 0,
+            is_bare: false,
         }
     }
 

@@ -5,30 +5,23 @@ use std::rc::Rc;
 use super::{
     FileContext, LoadError, is_ignored,
     markup::MarkupReader,
-    objects::{build_content, text_of},
+    objects::{build_content, on_demand, text_of},
     shared,
     styles::{load_resources, load_styles},
 };
 use crate::{
+    input::{Gesture, KeyBinding},
     registry::{PropertyId, TypeId, properties as p, types as t},
     style::{ResourceDictionary, Scope, StyleSheet, Template},
     tree::{ElementId, Source, Tree},
     ui::Ui,
     value::{Kind, Value},
     views,
-    xaml::{XAML_NS, XamlAttribute, XamlName, XamlNode, XamlObject, XamlProperty, XamlValue},
+    xaml::{MarkupValue, XAML_NS, XamlAttribute, XamlName, XamlNode, XamlObject, XamlProperty, XamlValue},
 };
 
 /// Proprietes qui portent un menu, une bulle ou une fenetre volante : leur contenu n'est construit qu'a l'ouverture.
-const ON_DEMAND: &[&str] = &[
-    "Tip",
-    "ContextMenu",
-    "ContextFlyout",
-    "Flyout",
-    "DropDownMenu",
-    "KeyBindings",
-    "GestureRecognizers",
-];
+const ON_DEMAND: &[PropertyId] = &[p::TOOL_TIP, p::CONTEXT_MENU, p::CONTEXT_FLYOUT, p::BUTTON_FLYOUT];
 
 /// Ce qui entoure un element en construction.
 struct Environment {
@@ -68,6 +61,19 @@ pub fn build_template(tree: &mut Tree, template: &Template, parent: Option<Eleme
     environment.element(tree, content).map(Some)
 }
 
+/// Construit ce qu'un controle ouvre a la demande : menu, fenetre volante, bulle. Il voit les noms du fichier ou il est ecrit.
+pub fn build_for(tree: &mut Tree, template: &Template, host: ElementId) -> Result<Option<ElementId>, LoadError> {
+    let Some(content) = &template.content else { return Ok(None) };
+    let environment = Environment {
+        context: template.context.clone(),
+        scope: template.scope.clone(),
+        templated_parent: None,
+        name_scope: tree.element(host).name_scope,
+        template_priority: false,
+    };
+    environment.element(tree, content).map(Some)
+}
+
 impl Environment {
     fn error(&self, line: u32, message: impl Into<String>) -> LoadError {
         LoadError::new(&self.context, line, message)
@@ -92,11 +98,6 @@ impl Environment {
         let element = tree.element_mut(id);
         element.templated_parent = self.templated_parent;
         element.name_scope = inner.name_scope;
-
-        if type_id == t::PIGE_TIMELINE {
-            // Pose par son constructeur.
-            tree.set_value(id, p::HEIGHT, Source::Value(Value::Double(52.0)));
-        }
 
         // Une vue de l'application se charge d'abord elle-meme : ce qui est ecrit ici s'y ajoute.
         let info = ui.registry().type_info(type_id);
@@ -204,9 +205,11 @@ impl Environment {
         let Some(property) = self.find(ui, type_id, name) else {
             if ui.registry().is_event(type_id, &name.local) {
                 if let XamlValue::Text(handler) = &attribute.value {
-                    tree.element_mut(id)
-                        .events
-                        .push((name.local.as_str().into(), handler.as_str().into()));
+                    let method = match &self.context.class {
+                        Some(class) => format!("{class}.{handler}"),
+                        None => handler.clone(),
+                    };
+                    tree.element_mut(id).events.push((name.local.as_str().into(), method.into()));
                 }
                 return Ok(());
             }
@@ -230,7 +233,6 @@ impl Environment {
             Source::Value(value) => tree.set_class(id, class, value == Value::Bool(true)),
             Source::Binding(binding) => {
                 tree.element_mut(id).class_bindings.push((class.into(), binding));
-                tree.changed();
             }
             Source::Resource { .. } => return Err(self.error(line, "une classe ne peut pas venir d'une ressource")),
         }
@@ -265,10 +267,24 @@ impl Environment {
         element: &XamlProperty,
     ) -> Result<(), LoadError> {
         match self.find(ui, type_id, &element.name) {
+            _ if element.name.local == "DataTemplates" => {
+                for node in &element.content {
+                    if let XamlNode::Object(object) = node
+                        && !is_ignored(&object.name)
+                        && let Source::Value(Value::Template(template)) =
+                            super::build_value(ui, &shared(object), &self.context, &self.scope)?
+                    {
+                        tree.element_mut(id).data_templates.push(template);
+                    }
+                }
+                Ok(())
+            }
             // Une couche de la fenetre, que son gestionnaire cree lui-meme.
             Some(_) if element.name.local == "ChromeOverlayLayer" => {
                 let layer = tree.create(t::CHROME_OVERLAY_LAYER);
                 tree.element_mut(layer).templated_parent = self.templated_parent;
+                // `VisualLayerManager.ChromeZIndex` : au-dessus du contenu.
+                tree.set_value(layer, p::Z_INDEX, Source::Value(Value::Int(i64::from(i32::MAX) - 99)));
                 tree.add_child(id, layer);
                 for node in &element.content {
                     if let XamlNode::Object(object) = node {
@@ -278,10 +294,39 @@ impl Environment {
                 }
                 Ok(())
             }
+            _ if element.name.local == "KeyBindings" => {
+                for object in element.content.iter().filter_map(XamlNode::as_object) {
+                    if object.name.local == "KeyBinding" {
+                        let binding = self.key_binding(ui, object)?;
+                        tree.element_mut(id).key_bindings.push(binding);
+                    }
+                }
+                Ok(())
+            }
             Some(property) => self.assign(tree, ui, id, property, &element.content, element.line),
-            // Collections sans propriete enregistree (raccourcis clavier, gabarits de donnees) : l'etage `input` les lira du fichier.
+            // Collections sans propriete enregistree, dont l'application ne se sert pas.
             None => Ok(()),
         }
+    }
+
+    /// `<KeyBinding Gesture="Enter" Command="{Binding LoginCommand}"/>`.
+    fn key_binding(&self, ui: &Ui, object: &XamlObject) -> Result<KeyBinding, LoadError> {
+        let reader = self.reader(ui, object.line);
+        let source = |name: &str| object.attribute(name).map(|value| reader.attribute(value, &Kind::Any)).transpose();
+        let gesture = match object.attribute("Gesture") {
+            Some(XamlValue::Text(text)) => Some(text.as_str()),
+            Some(XamlValue::Markup(markup)) => match markup.positional.first() {
+                Some(MarkupValue::Text(text)) => Some(text.as_str()),
+                _ => None,
+            },
+            None => None,
+        };
+        let gesture = gesture.and_then(Gesture::parse);
+        Ok(KeyBinding {
+            gesture: gesture.ok_or_else(|| self.error(object.line, "raccourci illisible"))?,
+            command: source("Command")?.unwrap_or(Source::Value(Value::Null)),
+            parameter: source("CommandParameter")?,
+        })
     }
 
     /// Contenu direct d'un element : `<Border>...</Border>`.
@@ -308,14 +353,28 @@ impl Environment {
         line: u32,
     ) -> Result<(), LoadError> {
         let info = ui.registry().property(property);
+        if ON_DEMAND.contains(&property)
+            && let Some(object) = content
+                .iter()
+                .filter_map(XamlNode::as_object)
+                .find(|object| !is_ignored(&object.name))
+            && !matches!(
+                object.name.local.as_str(),
+                "StaticResource" | "DynamicResource" | "Binding" | "MultiBinding" | "String"
+            )
+        {
+            let template = Rc::new(on_demand(object, &self.context, &self.scope));
+            self.set(tree, id, property, Source::Value(Value::Template(template)));
+            return Ok(());
+        }
         let is_element = |object: &XamlObject| {
             ui.registry()
                 .find_type(&object.name.namespace, &object.name.local)
-                .is_some_and(|found| ui.registry().is_a(found, t::STYLED_ELEMENT))
+                .is_some_and(|found| ui.registry().is_a(found, t::STYLED_ELEMENT) || ui.registry().is_a(found, t::DATA_GRID_COLUMN))
         };
         let holds_elements = match &info.kind {
             Kind::Element | Kind::Elements => true,
-            Kind::Any => !ON_DEMAND.contains(&&*info.name) && content.iter().any(|n| matches!(n, XamlNode::Object(o) if is_element(o))),
+            Kind::Any => content.iter().any(|n| matches!(n, XamlNode::Object(o) if is_element(o))),
             _ => false,
         };
         if !holds_elements {
@@ -363,7 +422,7 @@ impl Environment {
                 XamlNode::Blank => {}
             }
         }
-        let value = if info.kind == Kind::Elements {
+        let value = if info.kind == Kind::Elements || property == p::GRID_COLUMNS {
             Value::List(values.into())
         } else if values.len() > 1 {
             return Err(self.error(line, format!("« {} » n'accepte qu'un seul élément", info.name)));
@@ -380,7 +439,15 @@ impl Environment {
 fn attach(tree: &mut Tree, id: ElementId, property: PropertyId, child: ElementId) {
     match property {
         p::CHILDREN | p::CHILD | p::TRACK_THUMB | p::TRACK_INCREASE_BUTTON | p::TRACK_DECREASE_BUTTON => tree.add_child(id, child),
-        p::CONTENT | p::HEADER | p::POPUP_CHILD | p::ITEMS | p::INLINES | p::SPAN_INLINES => tree.add_logical(id, child),
+        p::CONTENT
+        | p::HEADER
+        | p::POPUP_CHILD
+        | p::ITEMS
+        | p::FLYOUT_ITEMS
+        | p::MENU_ICON
+        | p::INLINES
+        | p::SPAN_INLINES
+        | p::GRID_COLUMNS => tree.add_logical(id, child),
         _ => {}
     }
 }

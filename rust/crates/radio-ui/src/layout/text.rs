@@ -4,7 +4,8 @@ use std::rc::Rc;
 
 use crate::{
     math::{Rounding, are_close, is_zero},
-    registry::{properties as p, types as t},
+    reactive::Role,
+    registry::{PropertyId, properties as p, types as t},
     text::{RunStyle, Span, TextLayout, TextOptions, Typeface},
     tree::{ElementId, Tree},
     value::{
@@ -34,6 +35,7 @@ fn style(tree: &Tree, id: ElementId) -> RunStyle {
         },
         size: tree.double(id, p::FONT_SIZE),
         brush: tree.value(id, p::FOREGROUND).as_brush(),
+        is_underlined: false,
     }
 }
 
@@ -51,17 +53,100 @@ fn spans(tree: &Tree, id: ElementId) -> Vec<Span> {
     if tree.is_a(id, t::ACCESS_TEXT) {
         text = without_access_marker(&text).into();
     }
-    if let Some(mask) = tree.value(id, p::PASSWORD_CHAR).as_text().and_then(|mask| mask.chars().next())
-        && tree.is_a(id, t::TEXT_PRESENTER)
-        && mask != '\0'
-    {
-        text = std::iter::repeat_n(mask, text.encode_utf16().count()).collect::<String>().into();
+    if tree.is_a(id, t::TEXT_PRESENTER) {
+        return edited_spans(tree, id, text);
     }
     spans.push(Span {
         text,
         style: style(tree, id),
     });
+    colour_selection(tree, id, p::SELECTION_FOREGROUND, &mut spans);
     spans
+}
+
+/// Texte d'un champ : ce que l'operateur compose y est insere, souligne, et un mot de passe y est masque.
+fn edited_spans(tree: &Tree, id: ElementId, mut text: Rc<str>) -> Vec<Span> {
+    let style = style(tree, id);
+    let preedit = tree.value(id, p::PREEDIT_TEXT);
+    let preedit = preedit.as_text().filter(|preedit| !preedit.is_empty());
+    let caret = tree
+        .value(id, p::CARET_INDEX)
+        .as_int()
+        .and_then(|caret| usize::try_from(caret).ok());
+    let caret = caret.filter(|caret| text.is_char_boundary(*caret)).unwrap_or(text.len());
+    let mask = tree.value(id, p::PASSWORD_CHAR);
+    let mask = mask.as_text().and_then(|mask| mask.chars().next());
+    if let Some(mask) = mask.filter(|mask| *mask != '\0' && !tree.bool(id, p::REVEAL_PASSWORD)) {
+        let length = text.encode_utf16().count() + preedit.map_or(0, |preedit| preedit.encode_utf16().count());
+        text = std::iter::repeat_n(mask, length).collect::<String>().into();
+    } else if let Some(preedit) = preedit {
+        let span = |text: &str, is_underlined| Span {
+            text: text.into(),
+            style: RunStyle {
+                is_underlined,
+                ..style.clone()
+            },
+        };
+        let spans = [span(&text[..caret], false), span(preedit, true), span(&text[caret..], false)];
+        return spans.into_iter().filter(|span| !span.text.is_empty()).collect();
+    }
+    let mut spans = vec![Span { text, style }];
+    if preedit.is_none() {
+        colour_selection(tree, id, p::PRESENTER_SELECTION_FOREGROUND, &mut spans);
+    }
+    spans
+}
+
+/// Donne sa couleur au texte choisi, si le controle en a une.
+fn colour_selection(tree: &Tree, id: ElementId, foreground: PropertyId, spans: &mut Vec<Span>) {
+    if !tree.is_a(id, t::TEXT_PRESENTER) && !tree.is_a(id, t::SELECTABLE_TEXT_BLOCK) {
+        return;
+    }
+    let Some(brush) = tree.value(id, foreground).as_brush() else {
+        return;
+    };
+    let Some((start, end)) = tree.editing(id).and_then(|editing| editing.selection) else {
+        return;
+    };
+    let mut position = 0;
+    for span in std::mem::take(spans) {
+        let from = position;
+        position += span.text.len();
+        let cuts = [
+            0,
+            start.clamp(from, position) - from,
+            end.clamp(from, position) - from,
+            span.text.len(),
+        ];
+        for (part, cut) in cuts.windows(2).enumerate().filter(|(_, cut)| cut[0] < cut[1]) {
+            let mut style = span.style.clone();
+            if part == 1 {
+                style.brush = Some(brush.clone());
+            }
+            spans.push(Span {
+                text: span.text[cut[0]..cut[1]].into(),
+                style,
+            });
+        }
+    }
+}
+
+/// Texte d'un element, d'une seule piece.
+pub(crate) fn plain_text(tree: &Tree, id: ElementId) -> Rc<str> {
+    if tree.is_a(id, t::TEXT_BLOCK) {
+        return spans(tree, id).iter().map(|span| &*span.text).collect::<String>().into();
+    }
+    tree.value(id, p::TEXT).as_text().unwrap_or_default().into()
+}
+
+/// Mise en lignes du texte tel qu'il est maintenant, dans la place qu'il a.
+pub(crate) fn text_layout(tree: &mut Tree, id: ElementId) -> Rc<TextLayout> {
+    let laid = tree.element(id).layout.text.as_ref();
+    let room = laid.map_or(Size::new(f64::INFINITY, f64::INFINITY), |laid| {
+        Size::new(laid.options.max_width, laid.options.max_height)
+    });
+    let alignment = laid.map_or(TextAlignment::Left, |laid| laid.options.alignment);
+    lay_out(tree, id, room, alignment)
 }
 
 fn add_inlines(tree: &Tree, inlines: &[Value], spans: &mut Vec<Span>) {
@@ -123,6 +208,7 @@ fn options(tree: &Tree, id: ElementId, room: Size, alignment: TextAlignment) -> 
         max_width: if presenter { limit(room.width) } else { room.width },
         max_height: if presenter { limit(room.height) } else { room.height },
         max_lines: if presenter { 0 } else { max_lines.unwrap_or(0) },
+        is_bare: presenter,
     }
 }
 
@@ -140,6 +226,7 @@ fn lay_out(tree: &mut Tree, id: ElementId, room: Size, alignment: TextAlignment)
         options,
         layout: layout.clone(),
     });
+    tree.invalidate(id, Role::Paint);
     layout
 }
 
@@ -180,7 +267,7 @@ pub(super) fn measure_presenter(tree: &mut Tree, id: ElementId, available: Size)
 pub(super) fn arrange_presenter(tree: &mut Tree, id: ElementId, size: Size) -> Size {
     let Some(laid) = &tree.element(id).layout.text else { return size };
     let width = laid.layout.presenter_width().ceil();
-    if !are_close(tree.element(id).layout.available.width, size.width) {
+    if !are_close(tree.element(id).layout.available.unwrap_or_default().width, size.width) {
         let alignment = alignment(tree, id);
         lay_out(tree, id, Size::new(size.width.ceil(), f64::INFINITY), alignment);
     }
@@ -225,6 +312,7 @@ fn fitting_size(tree: &Tree, id: ElementId, text: &Rc<str>, room: Size, minimum:
     let max_lines = std::mem::take(&mut options.max_lines);
     options.trimming = TextTrimming::None;
     options.line_spacing = 0.0;
+    options.is_bare = true;
     for wrapping in [TextWrapping::WrapWithOverflow, TextWrapping::Wrap] {
         options.wrapping = wrapping;
         let mut size = maximum;

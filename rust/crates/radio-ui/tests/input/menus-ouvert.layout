@@ -1,0 +1,84 @@
+0 Window - 0 0 420 320 :pointerover
+1 Panel - 0 0 420 320 :pointerover
+2 Border PART_TransparencyFallback 0 0 420 320
+2 Border - 0 0 420 320
+2 Panel - 0 0 420 320
+2 VisualLayerManager - 0 0 420 320 :pointerover
+3 ChromeOverlayLayer - 0 0 420 320
+4 TitleBar - cache
+3 ContentPresenter PART_ContentPresenter 0 0 420 320
+4 StackPanel - 12 12 396 296
+5 Border Zone 0 0 200 80
+5 Button WithMenu 0 90 62 32
+6 ContentPresenter PART_ContentPresenter 0 0 62 32
+7 AccessText - 13 8 36 16
+5 Button WithFlyout 0 132 81 32
+6 ContentPresenter PART_ContentPresenter 0 0 81 32
+7 AccessText - 13 8 55 16
+3 LightDismissOverlayLayer - 0 0 420 320 :pointerover
+popup 60 50
+0 PopupRoot - 0 0 189 131 :focus-within
+1 LayoutTransformControl - 0 0 189 131 :focus-within
+2 Panel - 0 0 189 131 :focus-within
+3 Border PART_TransparencyFallback 0 0 189 131
+3 VisualLayerManager - 0 0 189 131 :focus-within
+4 ContentPresenter PART_ContentPresenter 0 0 189 131 :focus-within
+5 ContextMenu - 0 0 189 131 :focus :focus-within
+6 Border - 0 0 189 131
+7 ScrollViewer - 1 1 187 129
+8 DockPanel - 0 0 187 129
+9 RepeatButton - cache
+9 RepeatButton - cache
+9 ScrollContentPresenter PART_ContentPresenter 0 0 187 129
+10 ItemsPresenter PART_ItemsPresenter 0 4 187 121
+11 StackPanel - 0 0 187 121
+12 MenuItem - 0 0 187 28 :empty
+13 Panel - 0 0 187 28
+14 Border PART_LayoutRoot 0 0 187 28
+15 Grid - 11 4 165 17
+16 ContentControl PART_ToggleIconPresenter cache
+16 ContentControl PART_IconPresenter cache
+16 ContentPresenter PART_HeaderPresenter 28 0 49 17
+17 AccessText - 0 0 49 17
+16 TextBlock PART_InputGestureText 101 0 44 17
+16 Path PART_ChevronPath cache
+14 Popup PART_Popup 0 0 187 28
+12 MenuItem - 0 28 187 28 :disabled :empty
+13 Panel - 0 0 187 28 :disabled
+14 Border PART_LayoutRoot 0 0 187 28 :disabled
+15 Grid - 11 4 165 17 :disabled
+16 ContentControl PART_ToggleIconPresenter cache
+16 ContentControl PART_IconPresenter cache
+16 ContentPresenter PART_HeaderPresenter 28 0 49 17 :disabled
+17 AccessText - 0 0 49 17 :disabled
+16 TextBlock PART_InputGestureText 145 0 0 17 :disabled
+16 Path PART_ChevronPath cache
+14 Popup PART_Popup 0 0 187 28 :disabled
+12 Separator - 12 60 163 1
+13 Border - 0 0 163 1
+12 MenuItem - 0 65 187 28
+13 Panel - 0 0 187 28
+14 Border PART_LayoutRoot 0 0 187 28
+15 Grid - 11 4 165 17
+16 ContentControl PART_ToggleIconPresenter cache
+16 ContentControl PART_IconPresenter cache
+16 ContentPresenter PART_HeaderPresenter 28 0 49 17
+17 AccessText - 0 0 49 17
+16 TextBlock PART_InputGestureText 145 0 0 17
+16 Path PART_ChevronPath 157 0 8 16
+14 Popup PART_Popup 0 0 187 28
+12 MenuItem - 0 93 187 28 :checked :empty :toggle
+13 Panel - 0 0 187 28
+14 Border PART_LayoutRoot 0 0 187 28
+15 Grid - 11 4 165 17
+16 ContentControl PART_ToggleIconPresenter 0 0 16 16
+17 Viewbox - 0 2 16 13
+18 ViewboxContainer - 0 0 16 13
+19 ContentPresenter PART_ContentPresenter 0 0 16 13
+20 Path - 0 0 16 13
+16 ContentControl PART_IconPresenter cache
+16 ContentPresenter PART_HeaderPresenter 28 0 49 17
+17 AccessText - 0 0 49 17
+16 TextBlock PART_InputGestureText 145 0 0 17
+16 Path PART_ChevronPath cache
+14 Popup PART_Popup 0 0 187 28

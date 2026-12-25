@@ -26,7 +26,7 @@ impl Size {
         height: f64::INFINITY,
     };
 
-    pub fn new(width: f64, height: f64) -> Self {
+    pub const fn new(width: f64, height: f64) -> Self {
         Self { width, height }
     }
 
@@ -69,8 +69,12 @@ impl Rect {
         Size::new(self.width, self.height)
     }
 
-    /// Plus petit rectangle qui contient les deux ; un rectangle vide ne compte pas.
     /// Partie commune, vide si les rectangles ne se touchent pas.
+    /// Vrai si un point est dedans ; les bords droit et bas n'en font pas partie (`ContainsExclusive`).
+    pub fn contains(self, p: Point) -> bool {
+        p.x >= self.x && p.x < self.x + self.width && p.y >= self.y && p.y < self.y + self.height
+    }
+
     pub fn intersect(self, other: Self) -> Self {
         let (x, y) = (self.x.max(other.x), self.y.max(other.y));
         let (right, bottom) = (self.right().min(other.right()), self.bottom().min(other.bottom()));
@@ -85,6 +89,7 @@ impl Rect {
         Self::new(self.x + x, self.y + y, self.width, self.height)
     }
 
+    /// Plus petit rectangle qui contient les deux ; un rectangle vide ne compte pas.
     pub fn union(self, other: Self) -> Self {
         if self.width == 0.0 && self.height == 0.0 {
             return other;
@@ -102,6 +107,12 @@ impl Rect {
 
     pub fn bottom(self) -> f64 {
         self.y + self.height
+    }
+
+    /// Ajoute une marge.
+    pub fn inflate(self, t: Thickness) -> Self {
+        let size = self.size().inflate(t);
+        Self::new(self.x - t.left, self.y - t.top, size.width, size.height)
     }
 
     /// Retire une marge, sans que la taille descende sous zero.
@@ -353,6 +364,19 @@ pub struct Matrix {
 }
 
 impl Matrix {
+    /// Matrice entre celle-ci et une autre, terme a terme.
+    pub fn mix(&self, other: &Self, progress: f64) -> Self {
+        let mix = |a: f64, b: f64| a + (b - a) * progress;
+        Self {
+            m11: mix(self.m11, other.m11),
+            m12: mix(self.m12, other.m12),
+            m21: mix(self.m21, other.m21),
+            m22: mix(self.m22, other.m22),
+            m31: mix(self.m31, other.m31),
+            m32: mix(self.m32, other.m32),
+        }
+    }
+
     pub const IDENTITY: Self = Self {
         m11: 1.0,
         m12: 0.0,
@@ -407,6 +431,22 @@ impl Matrix {
             p.x * self.m11 + p.y * self.m21 + self.m31,
             p.x * self.m12 + p.y * self.m22 + self.m32,
         )
+    }
+
+    /// Transformation inverse ; `None` si celle-ci ecrase tout sur une droite.
+    pub fn inverted(self) -> Option<Self> {
+        let determinant = self.m11 * self.m22 - self.m12 * self.m21;
+        if determinant == 0.0 {
+            return None;
+        }
+        Some(Self {
+            m11: self.m22 / determinant,
+            m12: -self.m12 / determinant,
+            m21: -self.m21 / determinant,
+            m22: self.m11 / determinant,
+            m31: (self.m21 * self.m32 - self.m22 * self.m31) / determinant,
+            m32: (self.m12 * self.m31 - self.m11 * self.m32) / determinant,
+        })
     }
 
     /// Rectangle droit qui contient l'image d'un rectangle.

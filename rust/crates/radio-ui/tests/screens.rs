@@ -40,7 +40,7 @@ fn compare(window_name: &str) {
     let only = std::env::var("RADIO_UI_GOLDEN").unwrap_or_default();
     let mut failures = String::new();
     for name in views(&folder).into_iter().filter(|name| name.contains(&only)) {
-        let tree = common::open_screen(&ui, &name, size, scale);
+        let mut tree = common::open_screen(&ui, &name, size, scale);
         let layout = common::layout_differences(&tree, &folder.join(format!("{name}.layout")));
         if !layout.is_empty() {
             let _ = writeln!(failures, "{name} : mise en page differente\n{layout}");
@@ -49,7 +49,7 @@ fn compare(window_name: &str) {
         if !image.exists() {
             continue;
         }
-        let difference = common::image_difference(&common::draw(&tree), &image);
+        let difference = common::image_difference(&common::draw(&mut tree), &image);
         println!(
             "{window_name} {name} : {} pixels, {} differents (ecart {})",
             difference.total, difference.pixels, difference.delta

@@ -1,0 +1,24 @@
+0 Window - 0 0 400 300
+1 Panel - 0 0 400 300
+2 Border PART_TransparencyFallback 0 0 400 300
+2 Border - 0 0 400 300
+2 Panel - 0 0 400 300
+2 VisualLayerManager - 0 0 400 300
+3 ChromeOverlayLayer - 0 0 400 300
+4 TitleBar - cache
+3 ContentPresenter PART_ContentPresenter 0 0 400 300
+4 UserControl - 0 0 400 300
+5 ContentPresenter PART_ContentPresenter 0 0 400 300
+6 UniformGrid - 0 0 400 300
+7 Border - 6 6 121 138
+8 FitTextBlock Court 0 0 121 27
+7 Border - 139 6 121 138
+8 FitTextBlock Long 0 0 121 59
+7 Border - 272 6 121 138
+8 FitTextBlock Mot 0 0 121 13
+7 Border - 36 156 60 138
+8 FitTextBlock Etroit 0 0 60 39
+7 Border - 139 210 121 30
+8 FitTextBlock Bas 0 0 121 25
+7 Border - 272 156 121 138
+8 FitTextBlock Vide 0 0 121 138

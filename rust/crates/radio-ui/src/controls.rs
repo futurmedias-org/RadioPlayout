@@ -4,24 +4,30 @@
 use std::rc::Rc;
 
 use crate::{
-    converters,
+    behaviour,
     loader::{self, LoadError},
     registry::{PropertyId, TypeId, properties as p, types as t},
     style::Template,
     tree::{Binding, BindingSource, ElementId, Source, Tree},
     value::{
-        Point, Value,
+        Method, Point, Value,
         enums::{ScrollBarVisibility, TextWrapping},
     },
 };
 
 /// Contenu place par un presentateur : sert a ne le refaire que s'il change.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone)]
 pub(crate) struct Presented {
     content: Value,
     template: Value,
+    /// Gabarit de donnees employe : le meme garde ses elements quand la donnee change.
+    used: Option<Rc<Template>>,
     /// L'enfant a ete cree par le presentateur et disparait avec lui ; sinon c'est un element de l'application, seulement place ici.
     pub(crate) generated: bool,
+    /// `TextBlock` cree pour un contenu qui n'est qu'un texte.
+    text: Option<ElementId>,
+    /// Conteneurs d'une liste, dans l'ordre de ses elements.
+    containers: Vec<(Value, ElementId)>,
 }
 
 /// Vrai si ni l'element ni aucun de ses parents visuels n'est desactive.
@@ -31,9 +37,15 @@ pub fn is_effectively_enabled(tree: &Tree, id: ElementId) -> bool {
         .all(|id| tree.bool(id, p::IS_ENABLED) && !lacks_command(tree, id))
 }
 
-/// Un bouton dont la commande n'a pas pu etre lue est desactive (`Button.UpdateDataValidation`).
-fn lacks_command(tree: &Tree, id: ElementId) -> bool {
-    (tree.is_a(id, t::BUTTON) || tree.is_a(id, t::MENU_ITEM)) && tree.is_unresolved(id, p::COMMAND)
+/// Un bouton est desactive si sa commande n'a pas pu etre lue (`Button.UpdateDataValidation`) ou n'est pas possible.
+pub(crate) fn lacks_command(tree: &Tree, id: ElementId) -> bool {
+    if !tree.is_a(id, t::BUTTON) && !tree.is_a(id, t::MENU_ITEM) {
+        return false;
+    }
+    match tree.value(id, p::COMMAND) {
+        Value::Data(command) => command.can_execute(&tree.value(id, p::COMMAND_PARAMETER)) == Some(false),
+        _ => tree.is_unresolved(id, p::COMMAND),
+    }
 }
 
 /// Elements d'un `ItemsControl` : ceux de sa source s'il en a une, sinon ceux du fichier.
@@ -66,19 +78,28 @@ pub fn selected_index(tree: &Tree, id: ElementId) -> Option<usize> {
 
 /// Vrai si un conteneur est l'element choisi de sa liste.
 pub fn is_selected(tree: &Tree, id: ElementId) -> bool {
-    if tree.is_a(id, t::LIST_BOX_ITEM) || tree.is_a(id, t::TAB_ITEM) || tree.is_a(id, t::MENU_ITEM) {
-        if tree.bool(id, p::IS_SELECTED) {
-            return true;
-        }
-        let owner = tree.element(id).logical_parent;
-        return owner
-            .filter(|owner| tree.is_a(*owner, t::SELECTING_ITEMS_CONTROL))
-            .is_some_and(|owner| {
-                let position = tree.element(id).item_index;
-                position.is_some() && position == selected_index(tree, owner)
-            });
+    let kinds = [t::LIST_BOX_ITEM, t::TAB_ITEM, t::MENU_ITEM];
+    if !kinds.iter().any(|kind| tree.is_a(id, *kind)) {
+        return false;
     }
-    false
+    let owner = tree
+        .element(id)
+        .logical_parent
+        .filter(|owner| tree.is_a(*owner, t::SELECTING_ITEMS_CONTROL));
+    let Some((owner, position)) = owner.zip(tree.element(id).item_index) else {
+        return tree.bool(id, p::IS_SELECTED);
+    };
+    if is_multiple(tree, owner)
+        && let Value::List(selected) = tree.value(owner, p::SELECTED_ITEMS)
+    {
+        return items(tree, owner).get(position).is_some_and(|item| selected.contains(item));
+    }
+    selected_index(tree, owner) == Some(position)
+}
+
+/// Vrai si une liste accepte plusieurs elements choisis (`SelectionMode.Multiple`).
+pub(crate) fn is_multiple(tree: &Tree, owner: ElementId) -> bool {
+    tree.is_a(owner, t::LIST_BOX) && tree.enumeration(owner, p::SELECTION_MODE) & 1 != 0
 }
 
 /// Propriete qui n'est pas dans le catalogue, ou que le controle calcule : `Bounds`, `ScrollBarMaximum`, `TemplateSettings`.
@@ -95,6 +116,7 @@ pub fn computed_property(tree: &Tree, id: ElementId, name: &str) -> Option<Value
                 (extent.height - viewport.height).max(0.0),
             ))
         }
+        "Offset" if is(t::SCROLL_VIEWER) => Value::Point(tree.scroll_offset(id)),
         "Viewport" if is(t::SCROLL_VIEWER) => {
             let (_, viewport) = tree.scroll_sizes(id);
             Value::Point(Point::new(viewport.width, viewport.height))
@@ -103,6 +125,10 @@ pub fn computed_property(tree: &Tree, id: ElementId, name: &str) -> Option<Value
             let (extent, _) = tree.scroll_sizes(id);
             Value::Point(Point::new(extent.width, extent.height))
         }
+        "CanCut" if is(t::TEXT_BOX) => Value::Bool(tree.can_edit(id, Method::Cut)),
+        "CanPaste" if is(t::TEXT_BOX) => Value::Bool(tree.can_edit(id, Method::Paste)),
+        "CanCopy" if is(t::TEXT_BOX) || is(t::SELECTABLE_TEXT_BLOCK) => Value::Bool(tree.can_edit(id, Method::Copy)),
+        "SelectedText" if is(t::TEXT_BOX) || is(t::SELECTABLE_TEXT_BLOCK) => Value::text(&tree.selected_text(id)),
         "Owner" if is(t::DATA_VALIDATION_ERRORS) => tree.element(id).templated_parent.map_or(Value::Null, Value::Element),
         "CanHorizontallyScroll" if is(t::SCROLL_VIEWER) => can_scroll(tree, id, p::HORIZONTAL_SCROLL_BAR_VISIBILITY),
         "CanVerticallyScroll" if is(t::SCROLL_VIEWER) => can_scroll(tree, id, p::VERTICAL_SCROLL_BAR_VISIBILITY),
@@ -123,9 +149,17 @@ pub fn computed_property(tree: &Tree, id: ElementId, name: &str) -> Option<Value
             let own = tree.value(id, p::SELECTION_BOX_ITEM_TEMPLATE);
             if own.is_null() { tree.value(id, p::ITEM_TEMPLATE) } else { own }
         }
+        "SelectedItem" if is(t::SELECTING_ITEMS_CONTROL) => {
+            let index = selected_index(tree, id);
+            index.and_then(|index| items(tree, id).get(index).cloned()).unwrap_or(Value::Null)
+        }
+        "IsPointerOver" => Value::Bool(tree.has_class(id, ":pointerover")),
+        "IsFocused" => Value::Bool(tree.has_class(id, ":focus")),
+        "IsKeyboardFocusWithin" => Value::Bool(tree.has_class(id, ":focus-within")),
+        "IsPressed" if is(t::BUTTON) => Value::Bool(tree.has_class(id, ":pressed")),
         "ItemCount" if is(t::ITEMS_CONTROL) => Value::Int(items(tree, id).len() as i64),
         "SelectedIndex" if is(t::SELECTING_ITEMS_CONTROL) => Value::Int(selected_index(tree, id).map_or(-1, |index| index as i64)),
-        _ => return None,
+        _ => return behaviour::method(tree, id, name),
     })
 }
 
@@ -221,14 +255,14 @@ pub(crate) fn imposed_value(tree: &Tree, id: ElementId, property: PropertyId) ->
             Some(Value::Enum(visibility as i32))
         }
         p::NUMBER_TEXT if !tree.is_set(id, property) => {
-            let value = tree.value(id, p::NUMBER_VALUE);
-            let format = tree.value(id, p::NUMBER_FORMAT);
-            (!value.is_null()).then(|| Value::text(&converters::format(format.as_text().unwrap_or_default(), &value)))
+            behaviour::number_text(&tree.value(id, p::NUMBER_VALUE), &tree.value(id, p::NUMBER_FORMAT))
         }
         // Une fenetre est cachee tant qu'on ne l'ouvre pas ; la racine de l'arbre l'est toujours.
         p::IS_VISIBLE if tree.root() == Some(id) => Some(Value::Bool(true)),
-        // Le cadre de la fenetre est celui du systeme : la barre de titre d'Avalonia reste cachee.
-        p::IS_VISIBLE if element.type_id == t::TITLE_BAR => Some(Value::Bool(false)),
+        _ if element.type_id == t::TITLE_BAR || element.type_id == t::CAPTION_BUTTONS => tree.title_bar_value(id, property),
+        p::IS_ENABLED => part_of("PART_RestoreButton", t::CAPTION_BUTTONS)
+            .or_else(|| part_of("PART_MinimizeButton", t::CAPTION_BUTTONS))
+            .and_then(|_| tree.caption_button_enabled(id)),
         p::ICON_DATA if element.type_id == t::ICON => {
             let key = tree.value(id, p::ICON_KEY);
             let key = key.as_text().filter(|key| !key.is_empty())?;
@@ -242,17 +276,21 @@ pub(crate) fn imposed_value(tree: &Tree, id: ElementId, property: PropertyId) ->
                 return None;
             }
             let custom = tree.value(picker, p::CUSTOM_DATE_FORMAT);
-            let format = match tree.enumeration(picker, p::DATE_FORMAT) {
-                0 => "dddd d MMMM yyyy",
-                2 => custom.as_text().unwrap_or_default(),
-                _ => "dd/MM/yyyy",
-            };
+            let format = behaviour::date_pattern(tree.enumeration(picker, p::DATE_FORMAT), custom.as_text().unwrap_or_default());
             Some(Value::text(&format!("<{format}>")))
         }
         // Un onglet suit le cote ou sa liste place les siens.
         p::TAB_ITEM_PLACEMENT => {
             let tabs = element.logical_parent.filter(|tabs| tree.is_a(*tabs, t::TAB_CONTROL))?;
             Some(tree.value(tabs, p::TAB_STRIP_PLACEMENT))
+        }
+        // `ComboBox.Text`, que lit le champ cache d'une liste deroulante.
+        p::TEXT if tree.is_a(id, t::COMBO_BOX) => Some(Value::text(&selection_box_item(tree, id).display())),
+        // `MenuGestures` : le geste d'une entree de menu s'ecrit comme partout dans le poste.
+        p::TEXT => {
+            let item = part_of("PART_InputGestureText", t::MENU_ITEM)?;
+            let gesture = tree.value(item, p::INPUT_GESTURE);
+            Some(Value::text(&tree.ui().shortcut_text(gesture.as_text().unwrap_or_default())))
         }
         p::SELECTION_BOX_ITEM if tree.is_a(id, t::COMBO_BOX) => Some(selection_box_item(tree, id)),
         p::WIDTH | p::HEIGHT => {
@@ -274,10 +312,22 @@ pub(crate) fn imposed_value(tree: &Tree, id: ElementId, property: PropertyId) ->
             Some(Value::Double((length * progress(tree, bar)).max(0.0)))
         }
         p::CANVAS_LEFT => {
-            let switch = part_of("PART_MovingKnobs", t::TOGGLE_SWITCH)?;
+            // Pendant qu'on le tire, le rond suit la souris.
+            let switch = part_of("PART_MovingKnobs", t::TOGGLE_SWITCH).filter(|switch| !tree.has_class(*switch, ":dragging"))?;
             let knob = tree.template_part(switch, "PART_SwitchKnob")?;
             let checked = tree.value(switch, p::IS_CHECKED) == Value::Bool(true);
             Some(Value::Double(if checked { tree.bounds(knob).width } else { 0.0 }))
+        }
+        // La grille ne montre ni en-tetes de lignes ni quadrillage.
+        p::IS_VISIBLE => {
+            let hidden = [
+                ("PART_TopLeftCornerHeader", t::DATA_GRID),
+                ("PART_RowHeader", t::DATA_GRID_ROW),
+                ("PART_BottomGridLine", t::DATA_GRID_ROW),
+                ("PART_RightGridLine", t::DATA_GRID_CELL),
+            ];
+            let is_hidden = hidden.into_iter().any(|(name, owner)| part_of(name, owner).is_some());
+            is_hidden.then_some(Value::Bool(false))
         }
         _ => None,
     }
@@ -328,6 +378,12 @@ fn apply_control_template(tree: &mut Tree, id: ElementId) -> Result<(), LoadErro
         tree.add_visual(id, root);
         if tree.is_a(id, t::SCROLL_VIEWER) {
             connect_scroll_viewer(tree, id, root);
+        } else if tree.is_a(id, t::NUMERIC_UP_DOWN) || tree.is_a(id, t::BUTTON_SPINNER) {
+            tree.number_template_changed(id);
+        } else if tree.is_a(id, t::CALENDAR_ITEM) || tree.is_a(id, t::CALENDAR_DATE_PICKER) {
+            tree.calendar_template_changed(id);
+        } else if tree.is_a(id, t::DATA_GRID) {
+            tree.grid_template_changed(id);
         }
     }
     Ok(())
@@ -391,6 +447,21 @@ fn wrap_viewbox_child(tree: &mut Tree, id: ElementId) {
     }
 }
 
+/// Gabarit d'une donnee (`FindDataTemplate`) : celui du controle s'il convient, sinon le premier qui convient parmi ceux de ses parents.
+fn find_data_template(tree: &Tree, id: ElementId, content: &Value, own: &Value) -> Option<Rc<Template>> {
+    if let Value::Template(template) = own
+        && template.matches(content)
+    {
+        return Some(template.clone());
+    }
+    let Value::Data(_) = content else { return None };
+    std::iter::once(id)
+        .chain(tree.logical_ancestors(id))
+        .flat_map(|host| &tree.element(host).data_templates)
+        .find(|template| template.matches(content))
+        .cloned()
+}
+
 /// `ContentPresenter.UpdateChild`.
 fn present_content(tree: &mut Tree, id: ElementId) -> Result<(), LoadError> {
     let content = tree.value(id, p::CONTENT);
@@ -399,36 +470,71 @@ fn present_content(tree: &mut Tree, id: ElementId) -> Result<(), LoadError> {
     if presented.is_some_and(|p| p.content == content && p.template == template) {
         return Ok(());
     }
+    let data_template = find_data_template(tree, id, &content, &template);
+    // Le meme gabarit montre une autre donnee sans se reconstruire (`IRecyclingDataTemplate`).
+    if let Some(presented) = &mut tree.element_mut(id).presented
+        && let (Some(old), Some(new)) = (&presented.used, &data_template)
+        && Rc::ptr_eq(old, new)
+    {
+        presented.content = content.clone();
+        presented.template = template;
+        tree.update_value(id, p::DATA_CONTEXT, content);
+        return Ok(());
+    }
+    let view = content.as_data().and_then(|data| tree.ui().view_of(data.type_name()));
+    let is_plain =
+        data_template.is_none() && view.is_none() && !content.is_null() && !matches!(content, Value::Element(_) | Value::Template(_));
+    // Un texte en remplace un autre sans que son `TextBlock` change (`FuncDataTemplate.Default`).
+    if let Some(presented) = &mut tree.element_mut(id).presented
+        && let Some(text) = presented.text.filter(|_| is_plain)
+    {
+        presented.content = content.clone();
+        presented.template = template;
+        tree.set_value(text, p::TEXT, Source::Value(Value::text(&content.display())));
+        tree.update_value(id, p::DATA_CONTEXT, content);
+        return Ok(());
+    }
     clear_presented(tree, id);
-    let data_template = match &template {
-        // Un gabarit fait pour un type de donnee ne construit rien sans donnee.
-        Value::Template(template) => Some(template.clone()).filter(|template| !(content.is_null() && template.is_typed)),
-        _ => None,
-    };
     let element = content.as_element().filter(|element| tree.get(*element).is_some());
     let generated = element.is_none() || data_template.is_some();
     tree.element_mut(id).presented = Some(Presented {
         content: content.clone(),
         template,
+        used: data_template.clone(),
         generated,
+        text: None,
+        containers: Vec::new(),
     });
     if generated && !content.is_null() {
-        tree.set_value(id, p::DATA_CONTEXT, Source::Value(content.clone()));
+        tree.update_value(id, p::DATA_CONTEXT, content.clone());
+    } else {
+        tree.clear_value(id, p::DATA_CONTEXT);
     }
     let child = match (element, data_template) {
+        // `<Setter Property="Content"><Template>` : le style donne de quoi construire un contenu.
+        _ if matches!(content, Value::Template(_)) => match &content {
+            Value::Template(template) => build(tree, template)?,
+            _ => None,
+        },
         (_, Some(template)) => build(tree, &template)?,
         (Some(element), None) => Some(element),
         (None, None) if content.is_null() => None,
-        (None, None) => {
-            let kind = if tree.bool(id, p::RECOGNIZES_ACCESS_KEY) {
-                t::ACCESS_TEXT
-            } else {
-                t::TEXT_BLOCK
-            };
-            let text = tree.create(kind);
-            tree.set_value(text, p::TEXT, Source::Value(Value::text(&content.display())));
-            Some(text)
-        }
+        (None, None) => match view {
+            Some(uri) => Some(loader::load_view(tree, &uri)?),
+            None => {
+                let kind = if tree.bool(id, p::RECOGNIZES_ACCESS_KEY) {
+                    t::ACCESS_TEXT
+                } else {
+                    t::TEXT_BLOCK
+                };
+                let text = tree.create(kind);
+                tree.set_value(text, p::TEXT, Source::Value(Value::text(&content.display())));
+                if let Some(presented) = &mut tree.element_mut(id).presented {
+                    presented.text = Some(text);
+                }
+                Some(text)
+            }
+        },
     };
     let Some(child) = child else { return Ok(()) };
     // Le controle qui recoit le contenu en est le parent logique, comme si le presentateur n'existait pas.
@@ -472,32 +578,26 @@ fn present_items(tree: &mut Tree, id: ElementId) -> Result<(), LoadError> {
     else {
         return Ok(());
     };
-    let content = Value::List(items(tree, owner));
     let template = tree.value(owner, p::ITEMS_PANEL);
-    if tree
-        .element(id)
-        .presented
-        .as_ref()
-        .is_some_and(|p| p.content == content && p.template == template)
+    if tree.element(id).presented.as_ref().is_some_and(|p| p.template == template)
+        && let Some(panel) = tree.element(id).visual_children.first().copied()
     {
+        update_containers(tree, id, owner, panel);
         return Ok(());
     }
     if let Some(panel) = tree.element(id).visual_children.first().copied() {
-        // Les conteneurs ecrits dans le fichier restent des enfants logiques de la liste.
         for container in tree.element(panel).visual_children.clone() {
-            if tree.element(container).name_scope.is_some() {
-                tree.detach_visual(container);
-            }
-        }
-        for container in tree.element(panel).visual_children.clone() {
-            tree.remove(container);
+            recycle_container(tree, container);
         }
     }
     clear_presented(tree, id);
     tree.element_mut(id).presented = Some(Presented {
-        content,
+        content: Value::Null,
         template: template.clone(),
+        used: None,
         generated: true,
+        text: None,
+        containers: Vec::new(),
     });
     let panel = match &template {
         Value::Template(template) => build(tree, template)?,
@@ -521,15 +621,68 @@ fn present_items(tree: &mut Tree, id: ElementId) -> Result<(), LoadError> {
         tree.add_virtual_stack(panel);
         return Ok(());
     }
-    for (index, item) in items(tree, owner).iter().enumerate() {
-        realize_container(tree, owner, panel, index, item);
-    }
+    update_containers(tree, id, owner, panel);
     Ok(())
+}
+
+/// Accorde les conteneurs a la liste : ceux des elements gardes restent, avec leur etat ; seuls les autres sont construits ou retires.
+fn update_containers(tree: &mut Tree, presenter: ElementId, owner: ElementId, panel: ElementId) {
+    if tree.is_a(panel, t::VIRTUALIZING_STACK_PANEL) {
+        return;
+    }
+    let items = items(tree, owner);
+    let Some(presented) = &mut tree.element_mut(presenter).presented else {
+        return;
+    };
+    if presented.content == Value::List(items.clone()) {
+        return;
+    }
+    presented.content = Value::List(items.clone());
+    let old = std::mem::take(&mut presented.containers);
+    let mut old: Vec<Option<(Value, ElementId)>> = old.into_iter().map(Some).collect();
+    let kept = keep(&items, &mut old);
+    for (_, container) in old.into_iter().flatten() {
+        recycle_container(tree, container);
+    }
+    let containers: Vec<(Value, ElementId)> = std::iter::zip(items.iter(), kept)
+        .enumerate()
+        .map(|(index, (item, kept))| {
+            let container = match kept {
+                Some(container) => {
+                    tree.set_item_index(container, index);
+                    container
+                }
+                None => realize_container(tree, owner, panel, index, item),
+            };
+            (item.clone(), container)
+        })
+        .collect();
+    let order: Vec<ElementId> = containers.iter().map(|(_, container)| *container).collect();
+    tree.sort_visual(panel, &order);
+    if let Some(presented) = &mut tree.element_mut(presenter).presented {
+        presented.containers = containers;
+    }
+}
+
+/// Ancien conteneur de chaque element, retire de `old`. Un ajout, un retrait ou un deplacement ne parcourt la liste qu'une fois.
+fn keep(items: &[Value], old: &mut [Option<(Value, ElementId)>]) -> Vec<Option<ElementId>> {
+    let mut next = 0;
+    let mut take = |item: &Value| {
+        let is_same = |slot: &Option<(Value, ElementId)>| slot.as_ref().is_some_and(|(value, _)| value == item);
+        let after = old.iter().skip(next).position(is_same).map(|index| index + next);
+        let index = after.or_else(|| old.iter().take(next).position(is_same))?;
+        if Some(index) == after {
+            next = index + 1;
+        }
+        old[index].take().map(|(_, container)| container)
+    };
+    // Une valeur simple (texte, nombre) n'a pas d'identite : a rang different, son conteneur est refait comme dans Avalonia, sans effet visible.
+    items.iter().map(&mut take).collect()
 }
 
 /// Vrai si un element de la liste s'y place tel quel, sans conteneur.
 fn is_own_container(tree: &Tree, element: ElementId, container_type: Option<TypeId>) -> bool {
-    tree.is_a(element, container_type.unwrap_or(t::CONTROL))
+    tree.is_a(element, container_type.unwrap_or(t::CONTROL)) || container_type == Some(t::MENU_ITEM) && tree.is_a(element, t::SEPARATOR)
 }
 
 /// Construit le conteneur d'un element de liste et l'ajoute au panneau.
@@ -538,10 +691,12 @@ pub(crate) fn realize_container(tree: &mut Tree, owner: ElementId, panel: Elemen
     let own = item.as_element().filter(|element| is_own_container(tree, *element, container_type));
     let container = own.unwrap_or_else(|| {
         let container = tree.create(container_type.unwrap_or(t::CONTENT_PRESENTER));
-        tree.set_value(container, p::CONTENT, Source::Value(item.clone()));
-        let template = tree.value(owner, p::ITEM_TEMPLATE);
-        if !template.is_null() {
-            tree.set_value(container, p::CONTENT_TEMPLATE, Source::Value(template));
+        if container_type != Some(t::MENU_ITEM) {
+            tree.set_value(container, p::CONTENT, Source::Value(item.clone()));
+            let template = tree.value(owner, p::ITEM_TEMPLATE);
+            if !template.is_null() {
+                tree.set_value(container, p::CONTENT_TEMPLATE, Source::Value(template));
+            }
         }
         if item.as_element().is_none() {
             tree.set_value(container, p::DATA_CONTEXT, Source::Value(item.clone()));
@@ -555,6 +710,18 @@ pub(crate) fn realize_container(tree: &mut Tree, owner: ElementId, panel: Elemen
     tree.set_item_index(container, index);
     tree.add_logical(owner, container);
     tree.add_visual(panel, container);
+    tree.container_realized(owner, container, index);
+    if own.is_none() && container_type == Some(t::MENU_ITEM) {
+        // Le theme des entrees peut deja donner leur intitule (`ItemContainerTheme`) : il l'emporte.
+        for (property, value) in [
+            (p::HEADER, item.clone()),
+            (p::ITEMS_HEADER_TEMPLATE, tree.value(owner, p::ITEM_TEMPLATE)),
+        ] {
+            if !value.is_null() && !tree.is_set(container, property) {
+                tree.set_value(container, property, Source::Value(value));
+            }
+        }
+    }
     container
 }
 
@@ -573,8 +740,60 @@ fn container_type(tree: &Tree, owner: ElementId) -> Option<TypeId> {
         (t::LIST_BOX, t::LIST_BOX_ITEM),
         (t::COMBO_BOX, t::COMBO_BOX_ITEM),
         (t::TAB_CONTROL, t::TAB_ITEM),
+        (t::MENU_BASE, t::MENU_ITEM),
+        (t::MENU_ITEM, t::MENU_ITEM),
     ]
     .into_iter()
     .find(|(list, _)| tree.is_a(owner, *list))
     .map(|(_, container)| container)
+}
+
+/// Partie d'un controle que le cadre du focus entoure (`GetTemplateFocusTarget`) : lui-meme, sauf avis contraire de son gabarit.
+pub(crate) fn focus_target(tree: &Tree, id: ElementId) -> ElementId {
+    let mut pending = tree.element(id).visual_children.clone();
+    while let Some(part) = pending.pop() {
+        if tree.element(part).templated_parent != Some(id) {
+            continue;
+        }
+        if tree.bool(part, p::IS_TEMPLATE_FOCUS_TARGET) {
+            return part;
+        }
+        pending.extend(&tree.element(part).visual_children);
+    }
+    id
+}
+
+/// Construit le cadre du focus d'un controle autour de `target`, dans la couche de sa fenetre. `None` si le controle n'en veut pas.
+pub(crate) fn show_focus_adorner(tree: &mut Tree, id: ElementId, target: ElementId) -> Result<Option<ElementId>, LoadError> {
+    let Some(layer) = tree.layer(id, t::ADORNER_LAYER) else {
+        return Ok(None);
+    };
+    let template = if tree.is_set(id, p::FOCUS_ADORNER) {
+        tree.value(id, p::FOCUS_ADORNER)
+    } else {
+        tree.value(layer, p::DEFAULT_FOCUS_ADORNER)
+    };
+    let Value::Template(template) = template else { return Ok(None) };
+    let Some(adorner) = loader::build_template(tree, &template, None)? else {
+        return Ok(None);
+    };
+    tree.set_value(adorner, p::ADORNED_ELEMENT, Source::Value(Value::Element(target)));
+    tree.set_value(adorner, p::IS_HIT_TEST_VISIBLE, Source::Value(Value::Bool(false)));
+    tree.add_child(layer, adorner);
+    Ok(Some(adorner))
+}
+
+/// Lettre soulignee d'un intitule, en majuscule : celle qui suit un `_` simple.
+pub(crate) fn access_key(tree: &Tree, id: ElementId) -> Option<char> {
+    let text = tree.value(id, p::TEXT);
+    let mut chars = text.as_text()?.chars();
+    while let Some(c) = chars.next() {
+        if c == '_' {
+            let next = chars.next()?;
+            if next != '_' {
+                return next.to_uppercase().next();
+            }
+        }
+    }
+    None
 }

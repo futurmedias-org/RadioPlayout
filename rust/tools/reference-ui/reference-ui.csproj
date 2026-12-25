@@ -3,7 +3,14 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <RootNamespace>Radio.ReferenceUi</RootNamespace>
+    <!-- Les fenetres sans ecran d'Avalonia sont des interfaces privees (PopupWindows.cs) ; la version est figee plus bas. -->
+    <AvaloniaAccessUnstablePrivateApis>true</AvaloniaAccessUnstablePrivateApis>
+    <Avalonia_I_Want_To_Use_Private_Apis_In_Nuget_Package_And_Promise_To_Pin_The_Exact_Avalonia_Version_In_Package_Dependency>true</Avalonia_I_Want_To_Use_Private_Apis_In_Nuget_Package_And_Promise_To_Pin_The_Exact_Avalonia_Version_In_Package_Dependency>
   </PropertyGroup>
+  <ItemGroup>
+    <!-- Le poste de demonstration des tests du client C#, tel quel. -->
+    <Compile Include="../../../tests/Radio.Client.Desktop.Tests/TestHarness.cs" LinkBase="Tests" />
+  </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Avalonia.Headless" Version="11.3.22" />
     <PackageReference Include="Avalonia.Markup.Xaml.Loader" Version="11.3.22" />

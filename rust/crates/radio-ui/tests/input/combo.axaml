@@ -1,0 +1,11 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Width="420" Height="300">
+  <StackPanel Margin="12" Spacing="10">
+    <ComboBox x:Name="First" SelectedIndex="1" Width="180">
+      <ComboBoxItem Content="Alpha" /><ComboBoxItem Content="Bravo" /><ComboBoxItem Content="Charlie" /><ComboBoxItem Content="Delta" />
+    </ComboBox>
+    <ComboBox x:Name="Second" PlaceholderText="Choisir" MinWidth="150">
+      <ComboBoxItem Content="Un" /><ComboBoxItem Content="Deux" IsEnabled="False" /><ComboBoxItem Content="Trois" />
+    </ComboBox>
+    <TextBlock Text="{Binding #First.SelectedIndex}" />
+  </StackPanel>
+</Window>

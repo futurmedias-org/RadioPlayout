@@ -6,7 +6,7 @@ use super::{FileContext, LoadError};
 use crate::{
     registry::Registry,
     style::Scope,
-    tree::{Binding, BindingSource, Converter, Source},
+    tree::{Binding, BindingMode, BindingSource, Converter, Source},
     value::{Kind, Value},
     xaml::{MarkupExtension, MarkupValue, XamlNode, XamlObject, XamlValue},
 };
@@ -82,12 +82,15 @@ impl MarkupReader<'_> {
             }
             "x:Static" => {
                 let name = first.and_then(text).ok_or_else(|| self.error("membre attendu"))?;
+                if let Some(gesture) = edit_gesture(name) {
+                    return Ok(Source::Value(Value::text(gesture)));
+                }
                 Ok(Source::Binding(Rc::new(Binding {
                     source: member(name),
                     ..Binding::default()
                 })))
             }
-            // Les textes de raccourcis (`c:Key`) dependent du systeme : l'etage `binding` les fournira.
+            // Les textes de raccourcis (`c:Key`) dependent du systeme : la liaison les ecrit (`Ui::shortcut_text`).
             _ => Ok(Source::Binding(Rc::new(Binding {
                 source: BindingSource::External,
                 path: vec![extension.positional.first().and_then(text).unwrap_or(&extension.name).into()],
@@ -134,6 +137,7 @@ impl MarkupReader<'_> {
             Binding {
                 source: BindingSource::TemplatedParent,
                 path: vec![path.into()],
+                mode: BindingMode::OneWay,
                 ..Binding::default()
             }
         } else {
@@ -183,10 +187,24 @@ impl MarkupReader<'_> {
                     MarkupValue::Text(_) => None,
                 };
             }
-            "ConverterParameter" => binding.parameter = read(value),
+            "ConverterParameter" => {
+                binding.parameter = match value {
+                    MarkupValue::Text(text) => Some(Source::Value(Value::text(text))),
+                    MarkupValue::Markup(extension) => Some(self.extension(extension, &Kind::Any)?),
+                };
+            }
             "FallbackValue" => binding.fallback = read(value),
+            "TargetNullValue" => binding.target_null = read(value),
+            "Mode" => {
+                binding.mode = match text(value) {
+                    Some("OneWay" | "OneTime") => BindingMode::OneWay,
+                    Some("TwoWay") => BindingMode::TwoWay,
+                    Some("OneWayToSource") => BindingMode::OneWayToSource,
+                    _ => BindingMode::Default,
+                };
+            }
+            "UpdateSourceTrigger" => binding.is_explicit = text(value) == Some("Explicit"),
             "StringFormat" => binding.string_format = text(value).map(Into::into),
-            // Le sens, le delai et la valeur de remplacement d'un ViewModel nul concernent l'etage `binding`.
             _ => {}
         }
         Ok(())
@@ -288,6 +306,20 @@ impl MarkupReader<'_> {
         }
         Ok(binding)
     }
+}
+
+/// Raccourcis d'edition du systeme, que les menus d'un champ de texte affichent.
+fn edit_gesture(name: &str) -> Option<&'static str> {
+    let is_mac = cfg!(target_os = "macos");
+    Some(match name {
+        "TextBox.CutGesture" if is_mac => "Cmd+X",
+        "TextBox.CopyGesture" if is_mac => "Cmd+C",
+        "TextBox.PasteGesture" if is_mac => "Cmd+V",
+        "TextBox.CutGesture" => "Ctrl+X",
+        "TextBox.CopyGesture" => "Ctrl+C",
+        "TextBox.PasteGesture" => "Ctrl+V",
+        _ => return None,
+    })
 }
 
 /// Membre statique du programme, sans le prefixe de son espace de noms.

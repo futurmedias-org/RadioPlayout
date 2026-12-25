@@ -6,7 +6,7 @@ use crate::{
     registry::{PropertyId, properties as p},
     tree::{ElementId, Tree},
     value::{
-        Rect, Size,
+        Rect, Size, Value,
         enums::{Dock, Orientation, WrapItemsAlignment},
     },
 };
@@ -383,7 +383,7 @@ impl TrackParts {
 
     fn show(&self, tree: &mut Tree, visible: bool) {
         for part in [self.thumb, self.increase, self.decrease].into_iter().flatten() {
-            tree.element_mut(part).layout.hidden = !visible;
+            tree.update_value(part, p::IS_VISIBLE, Value::Bool(visible));
         }
     }
 }

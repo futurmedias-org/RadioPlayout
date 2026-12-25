@@ -1,0 +1,44 @@
+shot vide
+set Code.Rows lignes 11111110101 10000010011 10111010100 10111010110 10111010001 10000010101 11111110101 00000000110 11010111001 01100100111 10011101010
+set Horloge.PlannedMs 3300000
+set Horloge.Segments segments Slot,0,0,600000,#3FA7D6,Brush.Cue,False;Slot,1,600000,900000,,Brush.Type.Ad,False;Slot,2,900000,1700000,,Brush.Alert,True;Gap,-1,1700000,1800000,,Brush.Warning,False;Marker,3,1800000,1800000,,Brush.Warning,False;Slot,4,1800000,2700000,#E8590C,Brush.Cue,True;Overrun,-1,2700000,2820000,,Brush.Error,False;Slot,5,2700000,3300000,,Brush.Ready,False
+shot heure
+click 163 60
+shot creneau
+click 115 115
+state centre
+set Horloge.PlannedMs 3900000
+set Horloge.SelectedIndex 4
+shot deborde
+set Horloge.TargetMs 0
+shot ecran
+# Vumetres : les cretes tiennent un instant, puis retombent
+set Niveau.PeakLeftDb -6
+set Niveau.PeakRightDb -2
+set Niveau.RmsLeftDb -18
+set Niveau.RmsRightDb -12
+set Fin.PeakLeftDb -20
+set Fin.RmsLeftDb -30
+set Large.PeakLeftDb -1
+set Large.RmsLeftDb -14
+set Large.PeakRightDb -35
+shot niveaux
+set Niveau.PeakLeftDb -30
+set Niveau.PeakRightDb -40
+set Large.PeakLeftDb -60
+set Large.RmsLeftDb -60
+shot cretes
+wait 5000
+set Niveau.PeakLeftDb -31
+set Niveau.PeakRightDb -41
+set Large.PeakRightDb -36
+shot retombe
+# Frise d'une pige
+set Pige.RangeStartMs 600000
+set Pige.RangeEndMs 1500000
+click 300 220
+shot pige
+down
+move 330 220
+up
+shot pige-tiree

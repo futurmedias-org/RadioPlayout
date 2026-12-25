@@ -200,6 +200,38 @@ impl FontFace {
         }
     }
 
+    /// Souligne une suite de glyphes, sauf sous les jambages (`TextDecoration.Draw`).
+    pub fn underline(&self, canvas: &mut Canvas, run: &GlyphRun, x: f64, baseline: f64, paint: &Paint) {
+        let post = table(&self.typeface, b"post");
+        let read = |at: usize| {
+            let bytes = post.as_ref()?.get(at..at + 2)?;
+            Some(f64::from(i16::from_be_bytes([bytes[0], bytes[1]])) / self.metrics.units_per_em * run.size)
+        };
+        let (Some(position), Some(thickness)) = (read(8), read(10)) else {
+            return;
+        };
+        let mut paint = paint.clone();
+        paint.set_style(skia_safe::PaintStyle::Stroke).set_stroke_width(thickness as f32);
+        let limits = [(thickness * 0.5 - position) as f32, (thickness * 1.5 - position) as f32];
+        let crossed = self.blob(run).map(|blob| blob.get_intercepts(limits, None)).unwrap_or_default();
+        let (mut parts, mut last, mut end) = (Vec::new(), 0.0, 0.0);
+        for crossing in crossed.as_chunks::<2>().0 {
+            let start = f64::from(crossing[0]) - thickness;
+            end = f64::from(crossing[1]) + thickness;
+            if start > last && last + run.size / 12.0 < start {
+                parts.push((last, start));
+            }
+            last = end;
+        }
+        if end < run.width {
+            parts.push((end, run.width));
+        }
+        let y = (baseline - position) as f32;
+        for (from, to) in parts {
+            canvas.draw_line(((x + from) as f32, y), ((x + to) as f32, y), &paint);
+        }
+    }
+
     fn font(&self, size: f64, edging: Edging) -> Font {
         let mut font = Font::new(self.typeface.clone(), size as f32);
         if self.simulations.oblique {

@@ -7,7 +7,7 @@ use crate::{
     style::{Scope, Template},
     tree::Source,
     ui::Ui,
-    value::{Brush, Color, Geometry, GridDefinition, GridLength, Kind, Matrix, Point, Rect, Value, number, separated},
+    value::{Brush, Color, Easing, Geometry, GridDefinition, GridLength, Kind, Matrix, Point, Rect, Transition, Value, number, separated},
     xaml::{XamlName, XamlNode, XamlObject, XamlProperty, XamlValue},
 };
 
@@ -18,6 +18,19 @@ pub fn text_of(content: &[XamlNode]) -> Option<&str> {
         [XamlNode::Text(text)] => Some(text),
         _ => None,
     }
+}
+
+/// Type de donnee d'un gabarit : `x:DataType="vm:DeckViewModel"` ou `DataType="{x:Type vm:DeckViewModel}"`.
+fn data_type(object: &XamlObject) -> Option<Rc<str>> {
+    let local = |name: &str| Rc::from(name.rsplit(':').next().unwrap_or(name));
+    let own = object.attribute("DataType").and_then(|value| match value {
+        XamlValue::Text(name) => Some(local(name)),
+        XamlValue::Markup(markup) => match markup.positional.first() {
+            Some(crate::xaml::MarkupValue::Text(name)) => Some(local(name)),
+            _ => None,
+        },
+    });
+    own.or_else(|| object.directive("DataType").map(local))
 }
 
 /// Construit la valeur d'un objet. Un type qui n'est pas une valeur (menu, geste, format) est garde tel quel, pour les etages suivants.
@@ -64,15 +77,30 @@ pub fn build_value(ui: &Ui, object: &Rc<XamlObject>, context: &Rc<FileContext>, 
         "ControlTemplate" | "DataTemplate" | "ItemsPanelTemplate" | "Template" | "FocusAdornerTemplate" => {
             Ok(Source::Value(Value::Template(Rc::new(Template {
                 content: object.objects().find(|o| !super::is_ignored(&o.name)).map(shared),
-                is_typed: object.directive("DataType").is_some() || property(object, "DataType").is_some(),
+                data_type: data_type(object),
                 context: context.clone(),
                 scope: scope.clone(),
             }))))
         }
+        // Ce qui ne s'ouvre qu'a la demande se construit alors, pour chaque controle qui le porte.
+        "ContextMenu" | "MenuFlyout" | "Flyout" | "ToolTip" => {
+            Ok(Source::Value(Value::Template(Rc::new(on_demand(object, context, scope)))))
+        }
+        "Transitions" => transitions(ui, object, &reader).map(|all| Source::Value(Value::Transitions(all.into()))),
         name => match ui.registry().enumeration(name) {
             Some(table) => from_text(Kind::Enum(table)),
             None => Ok(Source::Value(Value::Object(object.clone()))),
         },
+    }
+}
+
+/// Description d'un element construit plus tard, avec ce qu'il faut pour le lire.
+pub fn on_demand(object: &XamlObject, context: &Rc<FileContext>, scope: &Scope) -> Template {
+    Template {
+        content: Some(shared(object)),
+        data_type: None,
+        context: context.clone(),
+        scope: scope.clone(),
     }
 }
 
@@ -184,6 +212,36 @@ fn geometry(object: &XamlObject, reader: &MarkupReader<'_>) -> Result<Value, Loa
             Geometry::ellipse(Rect::new(center.x - x, center.y - y, x * 2.0, y * 2.0))
         }
     }))
+}
+
+/// `<Transitions>` et ses transitions. Une duree donnee par une ressource est cherchee tout de suite : elle ne change pas.
+fn transitions(ui: &Ui, object: &XamlObject, reader: &MarkupReader<'_>) -> Result<Vec<Transition>, LoadError> {
+    let mut all = Vec::new();
+    for transition in object.objects() {
+        let Some(XamlValue::Text(property)) = transition.attribute("Property") else {
+            return Err(reader.error("« Property » attendu"));
+        };
+        let time = |name: &str| -> Result<f64, LoadError> {
+            let Some(value) = transition.attribute(name) else { return Ok(0.0) };
+            let found = match reader.attribute(value, &Kind::Time)? {
+                Source::Value(value) => Some(value),
+                Source::Resource { key, scope } => scope.and_then(|scope| scope.find(&key, ui)).or_else(|| ui.find_resource(&key)),
+                Source::Binding(_) => None,
+            };
+            let seconds = found.as_ref().and_then(Value::as_double);
+            seconds.ok_or_else(|| reader.error(format!("« {name} » illisible")))
+        };
+        all.push(Transition {
+            property: property.rsplit('.').next().unwrap_or(property).into(),
+            delay: time("Delay")?,
+            duration: time("Duration")?,
+            easing: match transition.attribute("Easing") {
+                Some(XamlValue::Text(name)) if name == "CubicEaseOut" => Easing::CubicEaseOut,
+                _ => Easing::Linear,
+            },
+        });
+    }
+    Ok(all)
 }
 
 /// `<ColumnDefinition Width="*" MinWidth="80"/>`. Une longueur donnee par une ressource est cherchee tout de suite : elle ne change pas.

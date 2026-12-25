@@ -133,16 +133,19 @@ type Radio.Client.Desktop.Controls LevelMeter Control LevelMeter - PeakLeftDb=9,
 type Radio.Client.Desktop.Controls MixTimeline Control MixTimeline - PrevPeaks=15,PrevMsPerColumn=16,PrevCueInMs=17,PrevCueOutMs=18,SegueMs=19,PrevFadeEndMs=20,NextPeaks=21,NextMsPerColumn=22,NextCueInMs=23,NextCueOutMs=24,NextFadeEndMs=25,ViewStartMs=26,ViewLengthMs=27,PrevPlayheadMs=28,NextPlayheadMs=29,SelectedHandle=30,HandleMovedCommand=31,SelectHandleCommand=32,ZoomCommand=33,ScrollCommand=34
 default MixTimeline InputElement.Focusable True
 default MixTimeline Visual.ClipToBounds True
+type Radio.Client.Desktop.Controls Layer Control Layer - -
 type Radio.Client.Desktop.Controls PigeTimeline Control PigeTimeline - DurationMs=35,PositionMs=36,RangeStartMs=37,RangeEndMs=38,SeekCommand=39
 type Radio.Client.Desktop.Controls QrCodeView Control QrCodeView - Rows=40
 type Radio.Client.Desktop.Controls Skeleton Control Skeleton - CornerRadius=41
 type Radio.Client.Desktop.Controls VoiceTimelineBase Control VoiceTimelineBase - -
+type Radio.Client.Desktop.Controls LayerControl Control LayerControl - -
 type Radio.Client.Desktop.Controls VolumeBars Control VolumeBars - Value=42,Fill=43,Track=44
 type Radio.Client.Desktop.Controls Waveform Control Waveform - Peaks=45,MsPerColumn=46,CueInMs=47,CueOutMs=48,PlayheadMs=49,IntroEndMs=50,OutroStartMs=51,SegueMs=52,Tone=53,ShowPlayhead=54,ShowMarkerLabels=55,ViewStartMs=56,ViewLengthMs=57,PeakCount=58,PeaksVersion=59,Normalize=60,ShowRuler=61,ShowGrid=62,DimOutsideCue=63,VisibleFromMs=64,EmptyText=65
 default Waveform Visual.ClipToBounds True
 type Radio.Client.Desktop.Controls WaveformEditor Control WaveformEditor - Peaks=66,MsPerColumn=67,DurationMs=68,ViewStartMs=69,ViewLengthMs=70,CueInMs=71,CueOutMs=72,IntroEndMs=73,Intro2Ms=74,Intro3Ms=75,OutroStartMs=76,SegueMs=77,FadeOutMs=78,HookInMs=79,HookOutMs=80,LoopInMs=81,LoopOutMs=82,AnchorMs=83,PlayheadMs=84,SelectedMarker=85,Normalize=86,MarkerMovedCommand=87,DragEndedCommand=88,SeekCommand=89,ScrubCommand=90,SelectMarkerCommand=91,ZoomCommand=92,ScrollCommand=93,CenterViewCommand=94
 default WaveformEditor InputElement.Focusable True
 default WaveformEditor Visual.ClipToBounds True
+type Radio.Client.Desktop.Controls Overlay Control Overlay - -
 type Radio.Client.Desktop.Controls BigTime TemplatedControl BigTime - Text=95,Caption=96,SubText=97,Tone=98
 default BigTime TextElement.FontSize 84
 type Radio.Client.Desktop.Controls FitTextBlock TextBlock TextBlock Inlines MaxFontSize=99,MinFontSize=100

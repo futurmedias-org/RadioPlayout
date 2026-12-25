@@ -89,10 +89,16 @@ const FILES: &[(&str, &[u8])] = files! {
 /// Gabarit par defaut des `ContentControl`, que le code d'Avalonia construit sans fichier.
 pub const CONTENT_CONTROL: &str = "avares://Avalonia.Controls/ContentControl.xaml";
 
+/// Theme de la grille de donnees, un paquet a part d'Avalonia (`theme/datagrid`, licence MIT).
+const DATA_GRID: &str = "avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml";
+
 /// Contenu d'un fichier du theme, par son adresse `avares://`.
 pub fn load(uri: &str) -> Option<&'static [u8]> {
     if uri == CONTENT_CONTROL {
         return Some(include_bytes!("../theme/ContentControl.xaml"));
+    }
+    if uri == DATA_GRID {
+        return Some(include_bytes!("../theme/datagrid/Fluent.xaml"));
     }
     let path = uri.strip_prefix(PREFIX)?;
     FILES.iter().find(|(name, _)| *name == path).map(|(_, bytes)| *bytes)

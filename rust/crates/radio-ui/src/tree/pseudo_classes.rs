@@ -4,7 +4,10 @@ use super::{ElementId, Tree};
 use crate::{
     controls,
     registry::{properties as p, types as t},
-    value::{Value, enums::ExpandDirection},
+    value::{
+        Value,
+        enums::{ExpandDirection, WindowState},
+    },
 };
 
 /// Tons d'une pastille (`DesignControls.cs`).
@@ -21,6 +24,12 @@ pub(super) fn is_active(tree: &Tree, id: ElementId, class: &str) -> bool {
         "unchecked" if is(t::TOGGLE_BUTTON) => tree.value(id, p::IS_CHECKED) == Value::Bool(false),
         "indeterminate" if is(t::TOGGLE_BUTTON) => tree.value(id, p::IS_CHECKED).is_null(),
         "indeterminate" if is(t::PROGRESS_BAR) => tree.bool(id, p::IS_INDETERMINATE),
+        "checked" if is(t::MENU_ITEM) => tree.bool(id, p::MENU_IS_CHECKED),
+        "toggle" if is(t::MENU_ITEM) => tree.enumeration(id, p::MENU_TOGGLE_TYPE) == 1,
+        "radio" if is(t::MENU_ITEM) => tree.enumeration(id, p::MENU_TOGGLE_TYPE) == 2,
+        "icon" if is(t::MENU_ITEM) => !tree.value(id, p::MENU_ICON).is_null(),
+        "separator" if is(t::MENU_ITEM) => text(p::HEADER).as_text() == Some("-"),
+        "open" if is(t::MENU_ITEM) => tree.bool(id, p::IS_SUB_MENU_OPEN),
         "vertical" => orientation(tree, id) == Some(1),
         "horizontal" => orientation(tree, id) == Some(0),
         "selected" => controls::is_selected(tree, id),
@@ -36,11 +45,17 @@ pub(super) fn is_active(tree: &Tree, id: ElementId, class: &str) -> bool {
         }
         // Le bouton des fleches est a droite, sauf reglage contraire dont l'application ne se sert pas.
         "right" if is(t::BUTTON_SPINNER) => true,
-        "normal" if is(t::TITLE_BAR) => true,
+        state @ ("normal" | "minimized" | "maximized" | "fullscreen") if is(t::TITLE_BAR) || is(t::CAPTION_BUTTONS) => {
+            let name = WindowState::INFO.name_of(tree.window_state() as i32);
+            name.is_some_and(|name| name.eq_ignore_ascii_case(state))
+        }
         "solid" if is(t::PILL) => tree.bool(id, p::PILL_SOLID),
         tone if is(t::PILL) && TONES.contains(&tone) => {
-            let chosen = text(p::PILL_TONE);
-            chosen.as_text().unwrap_or("neutral").to_lowercase() == tone
+            // Une gravite, quand elle est donnee, choisit le ton.
+            match text(p::PILL_SEVERITY) {
+                Value::Enum(severity) => tone == ["ok", "info", "warning", "error"][severity.clamp(0, 3) as usize],
+                _ => text(p::PILL_TONE).as_text().unwrap_or("neutral").to_lowercase() == tone,
+            }
         }
         "warning" if is(t::BIG_TIME) => text(p::BIG_TIME_TONE).as_text() == Some("Warning"),
         "critical" if is(t::BIG_TIME) => text(p::BIG_TIME_TONE).as_text() == Some("Critical"),

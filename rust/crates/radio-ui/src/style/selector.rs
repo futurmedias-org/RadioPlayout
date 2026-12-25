@@ -146,21 +146,31 @@ impl Selector {
     }
 
     pub fn matches(&self, tree: &Tree, element: ElementId) -> Match {
+        self.compare(tree, element, true)
+    }
+
+    /// Dit seulement si le selecteur peut s'appliquer, sans lire ce qui peut changer (classes, valeurs, rang) : la reponse ne depend que de la place de
+    /// l'element dans l'arbre.
+    pub fn may_match(&self, tree: &Tree, element: ElementId) -> Match {
+        self.compare(tree, element, false)
+    }
+
+    fn compare(&self, tree: &Tree, element: ElementId, live: bool) -> Match {
         Match::or(
             self.alternatives
                 .iter()
-                .map(|chain| chain.matches(tree, element, chain.steps.len())),
+                .map(|chain| chain.compare(tree, element, chain.steps.len(), live)),
         )
     }
 }
 
 impl Chain {
     /// Compare les `count` premieres etapes, la derniere d'entre elles portant sur `element`.
-    fn matches(&self, tree: &Tree, element: ElementId, count: usize) -> Match {
+    fn compare(&self, tree: &Tree, element: ElementId, count: usize, live: bool) -> Match {
         let Some(step) = count.checked_sub(1).and_then(|i| self.steps.get(i)) else {
             return Match::Always;
         };
-        let own = step.matches(tree, element);
+        let own = step.compare(tree, element, live);
         let Some(link) = step.link.filter(|_| own != Match::Never) else {
             return own;
         };
@@ -168,13 +178,13 @@ impl Chain {
         let linked = match link {
             Link::Child => node
                 .logical_parent
-                .map_or(Match::Never, |parent| self.matches(tree, parent, count - 1)),
+                .map_or(Match::Never, |parent| self.compare(tree, parent, count - 1, live)),
             Link::Template => node
                 .templated_parent
-                .map_or(Match::Never, |parent| self.matches(tree, parent, count - 1)),
+                .map_or(Match::Never, |parent| self.compare(tree, parent, count - 1, live)),
             Link::Descendant => {
                 let ancestors = std::iter::successors(node.logical_parent, |id| tree.element(*id).logical_parent);
-                Match::or(ancestors.map(|ancestor| self.matches(tree, ancestor, count - 1)))
+                Match::or(ancestors.map(|ancestor| self.compare(tree, ancestor, count - 1, live)))
             }
         };
         own.and(linked)
@@ -183,11 +193,11 @@ impl Chain {
 
 impl Step {
     /// Toutes les conditions doivent etre vraies. Comme dans Avalonia, c'est la derniere qui dit si le resultat peut changer.
-    fn matches(&self, tree: &Tree, element: ElementId) -> Match {
+    fn compare(&self, tree: &Tree, element: ElementId, live: bool) -> Match {
         let mut active = true;
         let mut last = Match::Always;
         for condition in &self.conditions {
-            last = condition.matches(tree, element);
+            last = condition.compare(tree, element, live);
             match last {
                 Match::Never => return Match::Never,
                 Match::Sometimes(now) => active &= now,
@@ -203,7 +213,7 @@ impl Step {
 }
 
 impl Condition {
-    fn matches(&self, tree: &Tree, element: ElementId) -> Match {
+    fn compare(&self, tree: &Tree, element: ElementId, live: bool) -> Match {
         let node = tree.element(element);
         let registry = tree.registry();
         match self {
@@ -220,10 +230,10 @@ impl Condition {
                 if classes.is_empty() {
                     return Match::Always;
                 }
-                Match::Sometimes(classes.iter().all(|class| tree.has_class(element, class)))
+                Match::Sometimes(!live || classes.iter().all(|class| tree.has_class(element, class)))
             }
-            Self::Property(property, value) => Match::Sometimes(tree.value(element, *property) == *value),
-            Self::Not(selector) => match selector.matches(tree, element) {
+            Self::Property(property, value) => Match::Sometimes(!live || tree.value(element, *property) == *value),
+            Self::Not(selector) => match selector.compare(tree, element, live) {
                 Match::Never => Match::Always,
                 Match::Always => Match::Never,
                 Match::Sometimes(active) => Match::Sometimes(!active),
@@ -231,6 +241,9 @@ impl Condition {
             Self::NthChild { step, offset, from_end } => {
                 if node.logical_parent.is_none() {
                     return Match::Never;
+                }
+                if !live {
+                    return Match::Sometimes(true);
                 }
                 let Some((index, count)) = tree.child_position(element) else {
                     return Match::Sometimes(false);
@@ -243,7 +256,7 @@ impl Condition {
                 })
             }
             Self::Nesting(nesting) => match &**nesting {
-                Nesting::Style(selector) => selector.matches(tree, element),
+                Nesting::Style(selector) => selector.compare(tree, element, live),
                 Nesting::Theme(target) => {
                     let key = registry.type_info(node.type_id).style_key;
                     if registry.is_a(key, *target) { Match::Always } else { Match::Never }

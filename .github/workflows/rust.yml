@@ -30,7 +30,7 @@ jobs:
           persist-credentials: false
       - run: rustup toolchain install
       # Skia (interface) se lie aux polices du systeme ; FFmpeg decode l'audio des tests.
-      - run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends libfontconfig-dev libfreetype-dev ffmpeg
+      - run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends libfontconfig-dev libfreetype-dev ffmpeg xvfb xauth libxkbcommon-x11-0
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
@@ -42,7 +42,8 @@ jobs:
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       # Skia choisit ses calculs selon le processeur : le noter aide a lire un ecart d'image.
       - run: lscpu | grep -E 'Model name|Flags' | grep -oE 'Model name.*|avx2|avx512[a-z]+' | sort -u
-      - run: cargo test --workspace --locked --no-fail-fast
+      # Un ecran virtuel : un test ouvre la vraie fenetre du poste.
+      - run: xvfb-run -a cargo test --workspace --locked --no-fail-fast
 
   # Le code propre a Windows et a macOS (sorties son). Les runners n'ont pas de carte son : les essais sur du vrai materiel restent a la main.
   poste:

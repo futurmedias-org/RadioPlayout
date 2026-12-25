@@ -68,6 +68,16 @@ pub enum XamlNode {
     Blank,
 }
 
+impl XamlNode {
+    /// L'objet, si ce n'est pas du texte.
+    pub fn as_object(&self) -> Option<&XamlObject> {
+        match self {
+            Self::Object(object) => Some(object),
+            Self::Text(_) | Self::Blank => None,
+        }
+    }
+}
+
 impl XamlObject {
     /// Valeur d'un attribut sans prefixe ni proprietaire.
     pub fn attribute(&self, local: &str) -> Option<&XamlValue> {

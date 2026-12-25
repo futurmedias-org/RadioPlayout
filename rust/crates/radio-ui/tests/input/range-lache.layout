@@ -1,0 +1,153 @@
+0 Window - 0 0 420 320 :focus-within
+1 Panel - 0 0 420 320 :focus-within
+2 Border PART_TransparencyFallback 0 0 420 320
+2 Border - 0 0 420 320
+2 Panel - 0 0 420 320
+2 VisualLayerManager - 0 0 420 320 :focus-within
+3 ChromeOverlayLayer - 0 0 420 320
+4 TitleBar - cache
+3 ContentPresenter PART_ContentPresenter 0 0 420 320 :focus-within
+4 Grid - 12 12 396 296 :focus-within
+5 Slider Plain 0 0 240 50 :focus :focus-within :horizontal
+6 DataValidationErrors - 0 0 240 50
+7 DockPanel - 0 0 240 50
+8 ContentControl InlineDataValidationContentControl cache
+8 ContentPresenter PART_ContentPresenter 0 0 240 50
+9 Border - 0 0 240 50
+10 Grid SliderContainer 0 0 240 50
+11 Grid HorizontalTemplate 0 0 240 50
+12 TickBar TopTickBar cache
+12 TickBar BottomTickBar cache
+12 Track PART_Track 0 15 240 20 :horizontal
+13 RepeatButton PART_DecreaseButton 0 -6 220 32
+14 Grid - 0 0 220 32
+15 Border FocusTarget 0 -10 220 52
+15 Border TrackBackground 0 15 220 2
+13 RepeatButton PART_IncreaseButton 240 -6 0 32
+14 Grid - 0 0 0 32
+15 Border FocusTarget 0 -10 0 52
+15 Border TrackBackground 0 15 0 2
+13 Thumb thumb 220 0 20 20
+14 Border - 0 0 20 20
+5 TextBlock - 354 0 42 50
+5 Slider Snap 0 58 240 50 :horizontal
+6 DataValidationErrors - 0 0 240 50
+7 DockPanel - 0 0 240 50
+8 ContentControl InlineDataValidationContentControl cache
+8 ContentPresenter PART_ContentPresenter 0 0 240 50
+9 Border - 0 0 240 50
+10 Grid SliderContainer 0 0 240 50
+11 Grid HorizontalTemplate 0 0 240 50
+12 TickBar TopTickBar cache
+12 TickBar BottomTickBar cache
+12 Track PART_Track 0 15 240 20 :horizontal
+13 RepeatButton PART_DecreaseButton 0 -6 66 32
+14 Grid - 0 0 66 32
+15 Border FocusTarget 0 -10 66 52
+15 Border TrackBackground 0 15 66 2
+13 RepeatButton PART_IncreaseButton 86 -6 154 32
+14 Grid - 0 0 154 32
+15 Border FocusTarget 0 -10 154 52
+15 Border TrackBackground 0 15 154 2
+13 Thumb thumb 66 0 20 20
+14 Border - 0 0 20 20
+5 TextBlock - 354 58 42 50
+5 StackPanel - 0 116 354 120
+6 Slider Tall 0 5 50 110 :vertical
+7 DataValidationErrors - 0 0 50 110
+8 DockPanel - 0 0 50 110
+9 ContentControl InlineDataValidationContentControl cache
+9 ContentPresenter PART_ContentPresenter 0 0 50 110
+10 Border - 0 0 50 110
+11 Grid SliderContainer 0 0 50 110
+12 Grid VerticalTemplate 0 0 50 110
+13 TickBar LeftTickBar cache
+13 TickBar RightTickBar cache
+13 Track PART_Track 15 0 20 110 :vertical
+14 RepeatButton PART_DecreaseButton 0 35 20 75
+15 Grid - 0 0 20 75
+16 Border FocusTarget 0 -10 20 95
+16 Border TrackBackground 9 0 2 75
+14 RepeatButton PART_IncreaseButton 0 -8 20 32
+15 Grid - 0 0 20 32
+16 Border FocusTarget 0 -10 20 52
+16 Border TrackBackground 9 0 2 32
+14 Thumb SliderThumb 0 15 20 20
+15 Border - 0 0 20 20
+6 TextBlock - 62 0 28 120
+6 Slider Off 102 5 50 110 :disabled :vertical
+7 DataValidationErrors - 0 0 50 110 :disabled
+8 DockPanel - 0 0 50 110 :disabled
+9 ContentControl InlineDataValidationContentControl cache
+9 ContentPresenter PART_ContentPresenter 0 0 50 110 :disabled
+10 Border - 0 0 50 110 :disabled
+11 Grid SliderContainer 0 0 50 110 :disabled
+12 Grid VerticalTemplate 0 0 50 110 :disabled
+13 TickBar LeftTickBar cache
+13 TickBar RightTickBar cache
+13 Track PART_Track 15 0 20 110 :disabled :vertical
+14 RepeatButton PART_DecreaseButton 0 65 20 45 :disabled
+15 Grid - 0 0 20 45 :disabled
+16 Border FocusTarget 0 -10 20 65 :disabled
+16 Border TrackBackground 9 0 2 45 :disabled
+14 RepeatButton PART_IncreaseButton 0 0 20 45 :disabled
+15 Grid - 0 0 20 45 :disabled
+16 Border FocusTarget 0 -10 20 65 :disabled
+16 Border TrackBackground 9 0 2 45 :disabled
+14 Thumb SliderThumb 0 45 20 20 :disabled
+15 Border - 0 0 20 20 :disabled
+5 ScrollViewer Scroll 0 244 396 52
+6 Grid - 0 0 396 52
+7 ScrollContentPresenter PART_ContentPresenter 0 0 380 36
+8 Border - 0 0 900 400
+9 TextBlock - 0 0 900 400
+7 ScrollBar PART_HorizontalScrollBar 0 36 380 16 :horizontal
+8 Grid Root 0 0 380 16
+9 Border HorizontalRoot 0 0 380 16
+10 Grid - 0 0 380 16
+11 Rectangle TrackRect 0 0 380 16
+11 RepeatButton PART_LineUpButton 0 0 16 16
+12 ContentPresenter PART_ContentPresenter 0 0 16 16
+13 PathIcon - 4 4 8 8
+14 Border - 0 0 8 8
+15 Viewbox - 2 0 4.4 8
+16 ViewboxContainer - 0 0 11 20
+17 Path - 0 0 11 20
+11 Track - 16 0 348 16 :horizontal
+12 RepeatButton PART_PageUpButton 0 -8 0 32
+13 Border - 0 0 0 32
+12 RepeatButton PART_PageDownButton 147 -8 202 32
+13 Border - 0 0 202 32
+12 Thumb - 0 0 147 16
+13 Border - 0 0 147 16
+11 RepeatButton PART_LineDownButton 364 0 16 16
+12 ContentPresenter PART_ContentPresenter 0 0 16 16
+13 PathIcon - 4 4 8 8
+14 Border - 0 0 8 8
+15 Viewbox - 2 0 4.4 8
+16 ViewboxContainer - 0 0 11 20
+17 Path - 0 0 11 20
+7 ScrollBar PART_VerticalScrollBar 380 0 16 36 :vertical
+8 Grid Root 0 0 16 36
+9 Border VerticalRoot 0 0 16 36
+10 Grid - 0 0 16 36
+11 Rectangle TrackRect 0 0 16 64
+11 RepeatButton PART_LineUpButton 0 0 16 32
+12 ContentPresenter PART_ContentPresenter 0 0 16 32
+13 PathIcon - 4 12 8 8
+14 Border - 0 0 8 8
+15 Viewbox - 0 2 8 4.4
+16 ViewboxContainer - 0 0 20 11
+17 Path - 0 0 20 11
+11 Track - 0 32 16 0 :vertical
+12 RepeatButton PART_PageUpButton cache
+12 RepeatButton PART_PageDownButton cache
+12 Thumb - cache
+11 RepeatButton PART_LineDownButton 0 32 16 32
+12 ContentPresenter PART_ContentPresenter 0 0 16 32
+13 PathIcon - 4 12 8 8
+14 Border - 0 0 8 8
+15 Viewbox - 0 2 8 4.4
+16 ViewboxContainer - 0 0 20 11
+17 Path - 0 0 20 11
+7 Panel PART_ScrollBarsSeparator 380 36 16 16

@@ -1,0 +1,168 @@
+0 Window - 0 0 460 330 :focus-within :pointerover
+1 Panel - 0 0 460 330 :focus-within :pointerover
+2 Border PART_TransparencyFallback 0 0 460 330
+2 Border - 0 0 460 330
+2 Panel - 0 0 460 330
+2 VisualLayerManager - 0 0 460 330 :focus-within :pointerover
+3 ChromeOverlayLayer - 0 0 460 330
+4 TitleBar - cache
+3 ContentPresenter PART_ContentPresenter 0 0 460 330 :focus-within :pointerover
+4 StackPanel - 8 8 440 314 :focus-within :pointerover
+5 TextBox Un 0 0 200 34
+6 DataValidationErrors - 0 0 200 34
+7 DockPanel - 0 0 200 34
+8 ContentControl InlineDataValidationContentControl cache
+8 ContentPresenter PART_ContentPresenter 0 0 200 34
+9 Panel - 0 0 200 34
+10 Border PART_BorderElement 0 0 200 34
+10 Border - 1 1 198 32
+11 Grid - 0 0 198 32
+12 ContentPresenter - 0 0 0 32 :empty
+12 DockPanel PART_InnerDockPanel 10 7 178 18
+13 TextBlock PART_FloatingWatermark cache
+13 ScrollViewer PART_ScrollViewer 0 0 178 18
+14 Grid - 0 0 178 18
+15 ScrollContentPresenter PART_ContentPresenter 0 0 178 18
+16 Panel - -161 0 344 18
+17 TextBlock PART_Watermark cache
+17 TextPresenter PART_TextPresenter 0 0 344 18
+15 ScrollBar PART_HorizontalScrollBar cache
+15 ScrollBar PART_VerticalScrollBar cache
+15 Panel PART_ScrollBarsSeparator 178 18 0 0
+12 ContentPresenter - 198 0 0 32 :empty
+5 TextBox Lignes 0 40 200 100
+6 DataValidationErrors - 0 0 200 100
+7 DockPanel - 0 0 200 100
+8 ContentControl InlineDataValidationContentControl cache
+8 ContentPresenter PART_ContentPresenter 0 0 200 100
+9 Panel - 0 0 200 100
+10 Border PART_BorderElement 0 0 200 100
+10 Border - 1 1 198 98
+11 Grid - 0 0 198 98
+12 ContentPresenter - 0 0 0 98 :empty
+12 DockPanel PART_InnerDockPanel 10 7 178 84
+13 TextBlock PART_FloatingWatermark cache
+13 ScrollViewer PART_ScrollViewer 0 0 178 84
+14 Grid - 0 0 178 84
+15 ScrollContentPresenter PART_ContentPresenter 0 0 178 84
+16 Panel - 0 -11 178 95
+17 TextBlock PART_Watermark cache
+17 TextPresenter PART_TextPresenter 0 0 178 95
+15 ScrollBar PART_HorizontalScrollBar cache
+15 ScrollBar PART_VerticalScrollBar 162 0 16 84 :vertical
+16 Grid Root 0 0 16 84
+17 Border VerticalRoot 0 0 16 84
+18 Grid - 0 0 16 84
+19 Rectangle TrackRect 0 0 16 84
+19 RepeatButton PART_LineUpButton 0 0 16 32
+20 ContentPresenter PART_ContentPresenter 0 0 16 32
+21 PathIcon - 4 12 8 8
+22 Border - 0 0 8 8
+23 Viewbox - 0 2 8 4.4
+24 ViewboxContainer - 0 0 20 11
+25 Path - 0 0 20 11
+19 Track - 0 32 16 20 :vertical
+20 RepeatButton PART_PageUpButton 0 -14 16 32
+21 Border - 0 0 16 32
+20 RepeatButton PART_PageDownButton 0 4 16 32
+21 Border - 0 0 16 32
+20 Thumb - 0 2 16 18
+21 Border - 0 0 16 18
+19 RepeatButton PART_LineDownButton 0 52 16 32
+20 ContentPresenter PART_ContentPresenter 0 0 16 32
+21 PathIcon - 4 12 8 8
+22 Border - 0 0 8 8
+23 Viewbox - 0 2 8 4.4
+24 ViewboxContainer - 0 0 20 11
+25 Path - 0 0 20 11
+15 Panel PART_ScrollBarsSeparator 162 84 16 0
+12 ContentPresenter - 198 0 0 98 :empty
+5 TextBox Secret 0 146 200 34
+6 DataValidationErrors - 0 0 200 34
+7 DockPanel - 0 0 200 34
+8 ContentControl InlineDataValidationContentControl cache
+8 ContentPresenter PART_ContentPresenter 0 0 200 34
+9 Panel - 0 0 200 34
+10 Border PART_BorderElement 0 0 200 34
+10 Border - 1 1 198 32
+11 Grid - 0 0 198 32
+12 ContentPresenter - 0 0 0 32 :empty
+12 DockPanel PART_InnerDockPanel 10 7 144 18
+13 TextBlock PART_FloatingWatermark cache
+13 ScrollViewer PART_ScrollViewer 0 0 144 18
+14 Grid - 0 0 144 18
+15 ScrollContentPresenter PART_ContentPresenter 0 0 144 18
+16 Panel - 0 0 144 18
+17 TextBlock PART_Watermark cache
+17 TextPresenter PART_TextPresenter 0 0 144 18
+15 ScrollBar PART_HorizontalScrollBar cache
+15 ScrollBar PART_VerticalScrollBar cache
+15 Panel PART_ScrollBarsSeparator 144 18 0 0
+12 ContentPresenter - 164 0 34 32
+13 ToggleButton - 0 0 34 32 :unchecked
+14 ContentPresenter PART_ContentPresenter 0 0 34 32
+15 Panel - 12 0 10 32
+16 PathIcon - -1 12 12 8
+17 Border - 0 0 12 8
+18 Viewbox - 0 0 12 7.2
+19 ViewboxContainer - 0 0 20 12
+20 Path - 0 0 20 12
+16 PathIcon - cache
+5 TextBox Cinq 0 186 200 34 :focus :focus-within :pointerover
+6 DataValidationErrors - 0 0 200 34 :pointerover
+7 DockPanel - 0 0 200 34 :pointerover
+8 ContentControl InlineDataValidationContentControl cache
+8 ContentPresenter PART_ContentPresenter 0 0 200 34 :pointerover
+9 Panel - 0 0 200 34 :pointerover
+10 Border PART_BorderElement 0 0 200 34
+10 Border - 1 1 198 32 :pointerover
+11 Grid - 0 0 198 32 :pointerover
+12 ContentPresenter - 0 0 0 32 :empty
+12 DockPanel PART_InnerDockPanel 10 7 144 18 :pointerover
+13 TextBlock PART_FloatingWatermark cache
+13 ScrollViewer PART_ScrollViewer 0 0 144 18 :pointerover
+14 Grid - 0 0 144 18 :pointerover
+15 ScrollContentPresenter PART_ContentPresenter 0 0 144 18 :pointerover
+16 Panel - 0 0 144 18
+17 TextBlock PART_Watermark cache
+17 TextPresenter PART_TextPresenter 0 0 144 18
+15 ScrollBar PART_HorizontalScrollBar cache
+15 ScrollBar PART_VerticalScrollBar cache
+15 Panel PART_ScrollBarsSeparator 144 18 0 0
+12 ContentPresenter - 164 0 34 32
+13 Button - 0 0 34 32
+14 ContentPresenter PART_ContentPresenter 0 0 34 32
+15 PathIcon - 12 11 10 10
+16 Border - 0 0 10 10
+17 Viewbox - 0 0 10 10
+18 ViewboxContainer - 0 0 20 20
+19 Path - 0 0 20 20
+5 TextBox Lu 0 226 200 34
+6 DataValidationErrors - 0 0 200 34
+7 DockPanel - 0 0 200 34
+8 ContentControl InlineDataValidationContentControl cache
+8 ContentPresenter PART_ContentPresenter 0 0 200 34
+9 Panel - 0 0 200 34
+10 Border PART_BorderElement 0 0 200 34
+10 Border - 1 1 198 32
+11 Grid - 0 0 198 32
+12 ContentPresenter - 0 0 0 32 :empty
+12 DockPanel PART_InnerDockPanel 10 7 178 18
+13 TextBlock PART_FloatingWatermark cache
+13 ScrollViewer PART_ScrollViewer 0 0 178 18
+14 Grid - 0 0 178 18
+15 ScrollContentPresenter PART_ContentPresenter 0 0 178 18
+16 Panel - 0 0 178 18
+17 TextBlock PART_Watermark cache
+17 TextPresenter PART_TextPresenter 0 0 178 18
+15 ScrollBar PART_HorizontalScrollBar cache
+15 ScrollBar PART_VerticalScrollBar cache
+15 Panel PART_ScrollBarsSeparator 178 18 0 0
+12 ContentPresenter - 198 0 0 32 :empty
+5 SelectableTextBlock Copie 0 266 228 16
+texte 59 59 59 Bonjour trèséà tous, voici la onjour trèséà tous, voici la 
+texte 0 0 0 Première ligne assez longue pour être coupée\nDeuxième\n\nQuatrième ligne, elle aussi \nNouvelleun peu longue
+texte 0 0 0 sésame ouvre toi
+texte 3 3 3 bonjo
+texte 0 0 0 Lecture seule
+texte - 0 0 Un texte à copier, sur une seule ligne

@@ -10,10 +10,38 @@ publish.workspace = true
 [lints]
 workspace = true
 
+[features]
+default = ["window"]
+# La vraie fenetre, le presse-papiers et les selecteurs de fichiers du systeme. Sans elle, l'interface se dessine et s'essaie sans ecran.
+window = ["dep:arboard", "dep:rfd", "dep:softbuffer", "dep:windows", "dep:winit"]
+
 [dependencies]
+arboard = { version = "3.7", default-features = false, features = ["wayland-data-control"], optional = true }
+chrono.workspace = true
 harfrust = "0.16.2"
+rfd = { version = "0.18", optional = true }
 roxmltree = "0.21.3"
 skia-safe = "=0.37.0"
+softbuffer = { version = "0.4.8", default-features = false, features = ["wayland", "wayland-dlopen", "x11", "x11-dlopen"], optional = true }
 thiserror = "2"
 unicode-linebreak = "0.1.5"
 unicode-segmentation = "1.13"
+winit = { version = "0.30.13", optional = true }
+
+[target.'cfg(windows)'.dependencies]
+windows = { workspace = true, features = ["Win32_Foundation", "Win32_Graphics_Gdi", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_WindowsAndMessaging"], optional = true }
+
+[dev-dependencies]
+serde_json.workspace = true
+
+[target.'cfg(target_os = "linux")'.dev-dependencies]
+x11rb = { version = "0.13", features = ["xtest"] }
+
+[[test]]
+name = "window"
+harness = false
+required-features = ["window"]
+
+[[bench]]
+name = "frame_cost"
+harness = false

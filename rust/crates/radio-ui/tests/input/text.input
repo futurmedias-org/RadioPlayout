@@ -1,0 +1,173 @@
+shot debut
+# Clic, deplacements, saisie
+click 60 25
+shot clic
+key Right
+key Right
+text é
+state tape
+key Ctrl+Left
+text très 
+state mot
+key Shift+End
+shot jusqu-au-bout
+key Shift+Home
+state jusqu-au-debut
+key End
+shot fin
+key Back
+key Back
+key Ctrl+Back
+state efface
+key Home
+key Delete
+key Ctrl+Delete
+shot debut-ligne
+key Ctrl+Z
+state annule1
+key Ctrl+Z
+state annule2
+key Ctrl+Z
+key Ctrl+Z
+state annule4
+key Ctrl+Y
+state retabli
+key Ctrl+Shift+Z
+state retabli2
+# Double et triple clic, puis glisser
+click 60 25
+wait 20
+click 60 25
+shot double
+hold Shift
+click 150 25
+hold
+state double-maj
+wait 600
+click 40 25
+click 40 25
+click 40 25
+state triple
+wait 600
+move 30 25
+down
+move 90 26
+state glisse
+move 400 26
+shot glisse-loin
+up
+key Ctrl+C
+key Ctrl+X
+state coupe
+key Ctrl+V
+key Ctrl+V
+shot colle
+# Champ de plusieurs lignes
+wait 600
+click 60 60
+state lignes
+key End
+shot lignes-fin
+key Down
+state lignes-bas
+key Down
+key Down
+key Down
+shot lignes-bas4
+key Shift+Up
+key Shift+Up
+shot lignes-choix
+key Shift+Up
+key Shift+Up
+key Shift+Up
+key Shift+Up
+state lignes-choix-haut
+key Right
+state lignes-sort
+key Home
+key Enter
+text Nouvelle
+shot lignes-entree
+key Ctrl+End
+shot lignes-tout-en-bas
+key Ctrl+Home
+state lignes-tout-en-haut
+key PageDown
+shot lignes-page
+key Tab
+shot secret
+key Left
+state secret-gauche
+text a
+state secret-tape
+key Ctrl+Back
+state secret-efface
+key Ctrl+A
+key Ctrl+C
+wait 600
+click 60 178
+click 60 178
+state secret-double
+click 192 178
+shot secret-montre
+# Longueur limitee, texte a droite
+wait 600
+click 60 215
+shot cinq
+text bonjour
+shot cinq-lettres
+key Left
+key Left
+text x
+state cinq-refus
+key Shift+Left
+text yz
+state cinq-remplace
+click 192 215
+shot cinq-vide
+# Lecture seule
+key Tab
+shot lecture
+text x
+key Back
+key Delete
+state lecture-intacte
+key Ctrl+C
+wait 600
+# Le presse-papiers revient dans le premier champ
+click 200 25
+key Ctrl+A
+key Ctrl+V
+shot colle-lecture
+# Menu contextuel
+wait 600
+click 40 25
+click 40 25
+click 40 25 right
+shot menu
+on 1
+click 20 70
+on 0
+state menu-ferme
+# Texte composite
+key End
+compose ^
+shot compose
+compose
+text ê
+state compose-fin
+# Texte a copier
+wait 600
+click 60 288
+click 60 288
+shot copie-mot
+wait 600
+move 30 288
+down
+move 150 288
+up
+state copie-glisse
+key Ctrl+A
+shot copie-tout
+click 40 25
+shot copie-perdue

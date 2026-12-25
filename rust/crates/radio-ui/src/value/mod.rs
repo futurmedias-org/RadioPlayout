@@ -4,6 +4,7 @@ mod color;
 mod color_names;
 pub mod enums;
 mod geometry;
+mod transition;
 mod units;
 
 use std::{collections::HashMap, rc::Rc};
@@ -11,11 +12,13 @@ use std::{collections::HashMap, rc::Rc};
 pub use color::{BoxShadow, Brush, Color};
 pub use geometry::Geometry;
 pub(crate) use geometry::{empty as empty_path, skia_rect};
+pub use transition::{Easing, Transition};
 pub use units::{
     CornerRadius, GridDefinition, GridLength, GridUnit, Matrix, Point, Rect, RelativePoint, Size, Thickness, number, separated,
 };
 
 use crate::{
+    model::Data,
     registry::TypeId,
     style::{ControlTheme, Template},
     tree::ElementId,
@@ -41,8 +44,9 @@ impl ParseError {
 }
 
 /// Valeur d'une propriete. Le partage par `Rc` suffit : l'arbre appartient a un seul fil.
-#[derive(Debug, Clone)]
+#[derive(Default, Debug, Clone)]
 pub enum Value {
+    #[default]
     Null,
     Bool(bool),
     Int(i64),
@@ -71,12 +75,31 @@ pub enum Value {
     List(Rc<[Value]>),
     Template(Rc<Template>),
     Theme(Rc<ControlTheme>),
+    Transitions(Rc<[Transition]>),
     /// Objet decrit dans un fichier mais pas construit a cet etage : menu, geste, format de nombre.
     Object(Rc<XamlObject>),
     /// Pics d'une onde.
     Bytes(Rc<[u8]>),
     /// Donnee du programme, que les liaisons lisent par le nom de ses membres : une ligne de liste, un choix.
     Record(Rc<HashMap<Rc<str>, Value>>),
+    /// ViewModel, ligne d'une liste ou action.
+    Data(Data),
+    /// Methode d'un controle qu'une vue emploie comme une commande : `$parent[TextBox].Copy`.
+    Method(ElementId, Method),
+}
+
+/// Methodes des controles que les vues nomment.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Method {
+    LineUp,
+    LineDown,
+    Cut,
+    Copy,
+    Paste,
+    Clear,
+    SelectAll,
+    Undo,
+    Redo,
 }
 
 impl Value {
@@ -137,6 +160,13 @@ impl Value {
         }
     }
 
+    pub fn as_data(&self) -> Option<&Data> {
+        match self {
+            Self::Data(data) => Some(data),
+            _ => None,
+        }
+    }
+
     /// Texte affiche pour cette valeur, comme `ToString()` sous la culture francaise.
     pub fn display(&self) -> String {
         match self {
@@ -144,6 +174,7 @@ impl Value {
             Self::Bool(b) => if *b { "True" } else { "False" }.to_owned(),
             Self::Int(v) => v.to_string(),
             Self::Double(v) => v.to_string().replace('.', ","),
+            Self::Data(data) => data.display(),
             _ => String::new(),
         }
     }
@@ -176,12 +207,15 @@ impl PartialEq for Value {
             (Self::Time(a), Self::Time(b)) => a == b,
             (Self::Type(a), Self::Type(b)) => a == b,
             (Self::Element(a), Self::Element(b)) => a == b,
-            (Self::List(a), Self::List(b)) => a == b,
+            (Self::List(a), Self::List(b)) => Rc::ptr_eq(a, b) || a == b,
+            (Self::Data(a), Self::Data(b)) => a == b,
             (Self::Template(a), Self::Template(b)) => Rc::ptr_eq(a, b),
             (Self::Theme(a), Self::Theme(b)) => Rc::ptr_eq(a, b),
+            (Self::Transitions(a), Self::Transitions(b)) => Rc::ptr_eq(a, b),
             (Self::Object(a), Self::Object(b)) => Rc::ptr_eq(a, b),
             (Self::Bytes(a), Self::Bytes(b)) => Rc::ptr_eq(a, b),
             (Self::Record(a), Self::Record(b)) => Rc::ptr_eq(a, b),
+            (Self::Method(a, x), Self::Method(b, y)) => a == b && x == y,
             _ => false,
         }
     }

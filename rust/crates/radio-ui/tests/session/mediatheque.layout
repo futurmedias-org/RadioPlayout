@@ -1,0 +1,1978 @@
+0 MainWindow - 0 0 1280 720
+1 Panel - 0 0 1280 720
+2 Border PART_TransparencyFallback 0 0 1280 720
+2 Border - 0 0 1280 720
+2 Panel - 0 0 1280 720
+2 VisualLayerManager - 0 0 1280 720
+3 ChromeOverlayLayer - 0 0 1280 720
+4 TitleBar - cache
+3 ContentPresenter PART_ContentPresenter 0 0 1280 720
+4 ContentControl - 0 0 1280 720
+5 ContentPresenter PART_ContentPresenter 0 0 1280 720
+6 ShellView - 0 0 1280 720
+7 ContentPresenter PART_ContentPresenter 0 0 1280 720
+8 Grid - 0 0 1280 720
+9 Border TitleBar 0 0 1280 44
+10 Grid TitleGrid 0 0 1142 43
+11 Border - 27 6 30 30
+12 Icon - 6 6 17 17
+11 StackPanel IdentityBlock 84 5 112 33
+12 StackPanel IdentityText 0 0 87 33
+13 TextBlock StationTitle 0 0 87 19
+13 Grid - 0 19 87 14
+14 Icon - 0 2 10 10
+14 TextBlock UserLine cache
+14 TextBlock UserShortLine 14 0 73 14
+12 Border - 99 4 1 24
+11 Border StationSwitcher cache
+11 StackPanel AntennaGroup 196 6 266 30
+12 Pill ModePill 0 0 73 30
+13 Border - 0 0 73 30
+14 StackPanel - 11 8 51 14
+15 Icon - 0 2 11 11
+15 TextBlock - 16 0 35 14
+12 Pill - 81 0 185 30
+13 Border - 0 0 185 30
+14 StackPanel - 11 8 163 14
+15 Icon - 0 2 11 11
+15 TextBlock - 16 0 147 14
+12 Border AirModeTrack cache
+12 Pill - cache
+12 Pill MicOnAirPill cache
+11 Border OnAirStrip 554 6 135 30
+12 Grid - 9 1 115 28
+13 Pill - 0 4 71 20
+14 Border - 0 0 71 20
+15 StackPanel - 8 4 55 13
+16 Icon - 0 1 11 11
+16 TextBlock - 16 0 39 13
+13 TextBlock OnAirTitle cache
+13 TextBlock - 79 4 36 20
+11 StackPanel ToolsGroup 782 6 74 30
+12 Button DetachButton 0 0 34 30
+13 ContentPresenter PART_ContentPresenter 0 0 34 30
+14 StackPanel - 10 8 14 14
+15 Icon - 0 0 14 14
+15 TextBlock DetachLabel cache
+12 Button PaletteButton 40 0 34 30
+13 ContentPresenter PART_ContentPresenter 0 0 34 30
+14 StackPanel - 10 8 14 14
+15 Icon - 0 0 14 14
+15 TextBlock PaletteLabel cache
+15 StackPanel PaletteKeys cache
+11 Panel ConnectionGroup 868 6 131 30
+12 Pill ConnectionPill 0 0 131 30
+13 Border - 0 0 131 30
+14 StackPanel - 11 8 109 14
+15 Icon - 0 2 11 11
+15 TextBlock - 16 0 93 14
+12 Pill ConnectionIcon cache
+11 StackPanel ClockGroup 1011 2 119 38
+12 Border - 0 7 1 24
+12 StackPanel - 13 0 106 38
+13 TextBlock - 14 0 92 26
+13 TextBlock - 0 24 106 14
+11 Button SignOutButton cache
+9 Border - 0 44 84 646
+10 DockPanel - 0 10 83 626
+11 StackPanel UtilityRail 0 521 83 105
+12 Border - 20 4 44 1
+12 ItemsControl - 0 13 83 92
+13 Border - 0 0 83 92
+14 ItemsPresenter PART_ItemsPresenter 0 0 83 92
+15 StackPanel - 0 0 83 92
+16 ContentPresenter - 0 0 83 44
+17 Button - 4 0 76 44
+18 ContentPresenter PART_ContentPresenter 0 0 76 44
+19 Grid - 1 1 74 42
+20 Border - -6 10 3 22
+20 StackPanel - 10 2 55 37
+21 Icon - 18 0 20 20
+21 TextBlock - 0 24 55 13
+20 Icon - cache
+20 Border - cache
+16 ContentPresenter - 0 48 83 44
+17 Button - 4 0 76 44
+18 ContentPresenter PART_ContentPresenter 0 0 76 44
+19 Grid - 1 1 74 42
+20 Border - -6 10 3 22
+20 StackPanel - 26 2 22 37
+21 Icon - 1 0 20 20
+21 TextBlock - 0 24 22 13
+20 Icon - cache
+20 Border - cache
+11 ItemsControl - 0 0 83 521
+12 Border - 0 0 83 521
+13 ItemsPresenter PART_ItemsPresenter 0 0 83 521
+14 StackPanel - 0 0 83 521
+15 ContentPresenter - 0 0 83 44
+16 StackPanel - 0 0 83 44
+17 Border - cache
+17 Button - 4 0 76 44
+18 ContentPresenter PART_ContentPresenter 0 0 76 44
+19 Grid - 1 1 74 42
+20 Border - -6 10 3 22
+20 StackPanel - 16 2 41 37
+21 Icon - 10 0 20 20
+21 TextBlock - 0 24 41 13
+20 Icon - cache
+20 Icon - cache
+20 Border - cache
+15 ContentPresenter - 0 48 83 44
+16 StackPanel - 0 0 83 44
+17 Border - cache
+17 Button - 4 0 76 44
+18 ContentPresenter PART_ContentPresenter 0 0 76 44
+19 Grid - 1 1 74 42
+20 Border - -6 10 3 22
+20 StackPanel - 7 2 60 37
+21 Icon - 20 0 20 20
+21 TextBlock - 0 24 60 13
+20 Icon - cache
+20 Icon - cache
+20 Border - cache
+15 ContentPresenter - 0 96 83 44
+16 StackPanel - 0 0 83 44
+17 Border - cache
+17 Button - 4 0 76 44
+18 ContentPresenter PART_ContentPresenter 0 0 76 44
+19 Grid - 1 1 74 42
+20 Border - -6 10 3 22
+20 StackPanel - 0 2 74 37
+21 Icon - 27 0 20 20
+21 TextBlock - 0 24 74 13
+20 Icon - cache
+20 Icon - cache
+20 Border - cache
+15 ContentPresenter - 0 144 83 44
+16 StackPanel - 0 0 83 44
+17 Border - cache
+17 Button - 4 0 76 44
+18 ContentPresenter PART_ContentPresenter 0 0 76 44
+19 Grid - 1 1 74 42
+20 Border - -6 10 3 22
+20 StackPanel - 6 2 63 37
+21 Icon - 22 0 20 20
+21 TextBlock - 0 24 63 13
+20 Icon - cache
+20 Icon - cache
+20 Border - cache
+15 ContentPresenter - 0 192 83 44
+16 StackPanel - 0 0 83 44
+17 Border - cache
+17 Button - 4 0 76 44
+18 ContentPresenter PART_ContentPresenter 0 0 76 44
+19 Grid - 1 1 74 42
+20 Border - -6 10 3 22
+20 StackPanel - 24 2 27 37
+21 Icon - 4 0 20 20
+21 TextBlock - 0 24 27 13
+20 Icon - cache
+20 Icon - cache
+20 Border - cache
+15 ContentPresenter - 0 240 83 57
+16 StackPanel - 0 0 83 57
+17 Border - 20 4 44 1
+17 Button - 4 13 76 44
+18 ContentPresenter PART_ContentPresenter 0 0 76 44
+19 Grid - 1 1 74 42
+20 Border - -6 10 3 22
+20 StackPanel - 27 2 20 37
+21 Icon - 0 0 20 20
+21 TextBlock - 0 24 20 13
+20 Icon - cache
+20 Icon - cache
+20 Border - cache
+15 ContentPresenter - 0 301 83 44
+16 StackPanel - 0 0 83 44
+17 Border - cache
+17 Button - 4 0 76 44
+18 ContentPresenter PART_ContentPresenter 0 0 76 44
+19 Grid - 1 1 74 42
+20 Border - -6 10 3 22
+20 StackPanel - 27 2 20 37
+21 Icon - 0 0 20 20
+21 TextBlock - 1 24 18 13
+20 Icon - cache
+20 Icon - cache
+20 Border - cache
+15 ContentPresenter - 0 349 83 44
+16 StackPanel - 0 0 83 44
+17 Border - cache
+17 Button - 4 0 76 44
+18 ContentPresenter PART_ContentPresenter 0 0 76 44
+19 Grid - 1 1 74 42
+20 Border - -6 10 3 22
+20 StackPanel - 10 2 54 37
+21 Icon - 17 0 20 20
+21 TextBlock - 0 24 54 13
+20 Icon - cache
+20 Icon - cache
+20 Border - cache
+15 ContentPresenter - 0 397 83 57
+16 StackPanel - 0 0 83 57
+17 Border - 20 4 44 1
+17 Button - 4 13 76 44
+18 ContentPresenter PART_ContentPresenter 0 0 76 44
+19 Grid - 1 1 74 42
+20 Border - -6 10 3 22
+20 StackPanel - 2 2 70 37
+21 Icon - 25 0 20 20
+21 TextBlock - 0 24 70 13
+20 Icon - 56 6 10 10
+20 Icon - cache
+20 Border - cache
+9 DockPanel - 84 44 1196 646
+10 Border SessionExpiredBanner cache
+10 Border CodeDueBanner cache
+10 Panel - 0 0 1196 646
+11 ContentControl - 0 0 1196 646
+12 ContentPresenter PART_ContentPresenter 0 0 1196 646
+13 MediaLibraryScreenView Root 0 0 1196 646
+14 ContentPresenter PART_ContentPresenter 0 0 1196 646
+15 Grid - 0 0 1196 646
+16 Grid - 14 12 1168 622
+17 Grid - 0 0 1168 40
+18 StackPanel - 2 0 125 39
+19 TextBlock - 0 0 125 25
+19 TextBlock - 0 25 125 14
+18 Border SearchBorder 145 0 802 40
+19 Grid - 1 1 800 38
+20 Icon - 12 11 16 16
+20 TextBox SearchBox 36 0 702 38
+21 DataValidationErrors - 0 0 702 38
+22 DockPanel - 0 0 702 38
+23 ContentControl InlineDataValidationContentControl cache
+23 ContentPresenter PART_ContentPresenter 0 0 702 38
+24 Panel - 0 0 702 38
+25 Border PART_BorderElement 0 0 702 38
+25 Border - 0 0 702 38
+26 Grid - 0 0 702 38
+27 ContentPresenter - 0 0 0 38
+27 DockPanel PART_InnerDockPanel 0 8 702 22
+28 TextBlock PART_FloatingWatermark cache
+28 ScrollViewer PART_ScrollViewer 0 0 702 22
+29 Grid - 0 0 702 22
+30 ScrollContentPresenter PART_ContentPresenter 0 0 702 22
+31 Panel - 0 0 702 22
+32 TextBlock PART_Watermark 0 0 702 22
+32 TextPresenter PART_TextPresenter 0 0 702 22
+30 ScrollBar PART_HorizontalScrollBar cache
+30 ScrollBar PART_VerticalScrollBar cache
+30 Panel PART_ScrollBarsSeparator 702 22 0 0
+27 ContentPresenter - 702 0 0 38
+20 Button - cache
+20 Border - 738 9 52 20
+21 TextBlock - 6 2 40 15
+18 StackPanel - 959 4 209 32
+19 Button AddFilesButton 0 0 171 32
+20 ContentPresenter PART_ContentPresenter 0 0 171 32
+21 StackPanel - 13 8 145 16
+22 Icon - 0 0 15 15
+22 TextBlock - 22 0 123 16
+19 Button - 177 0 32 32
+20 ContentPresenter PART_ContentPresenter 0 0 32 32
+21 Icon - 8 8 16 16
+17 Grid - 0 50 1168 28
+18 ItemsControl - 0 0 1037 28
+19 Border - 0 0 1037 28
+20 ItemsPresenter PART_ItemsPresenter 0 0 1037 28
+21 StackPanel - 0 0 1037 28
+22 ContentPresenter - 0 0 52 28
+23 Button - 0 0 52 28
+24 ContentPresenter PART_ContentPresenter 0 0 52 28
+25 AccessText - 13 7 26 15
+22 ContentPresenter - 56 0 76 28
+23 Button - 0 0 76 28
+24 ContentPresenter PART_ContentPresenter 0 0 76 28
+25 AccessText - 13 7 50 15
+22 ContentPresenter - 136 0 68 28
+23 Button - 0 0 68 28
+24 ContentPresenter PART_ContentPresenter 0 0 68 28
+25 AccessText - 13 7 42 15
+22 ContentPresenter - 208 0 55 28
+23 Button - 0 0 55 28
+24 ContentPresenter PART_ContentPresenter 0 0 55 28
+25 AccessText - 13 7 29 15
+22 ContentPresenter - 267 0 55 28
+23 Button - 0 0 55 28
+24 ContentPresenter PART_ContentPresenter 0 0 55 28
+25 AccessText - 13 7 29 15
+22 ContentPresenter - 326 0 97 28
+23 Button - 0 0 97 28
+24 ContentPresenter PART_ContentPresenter 0 0 97 28
+25 AccessText - 13 7 71 15
+22 ContentPresenter - 427 0 57 28
+23 Button - 0 0 57 28
+24 ContentPresenter PART_ContentPresenter 0 0 57 28
+25 AccessText - 13 7 31 15
+22 ContentPresenter - 488 0 50 28
+23 Button - 0 0 50 28
+24 ContentPresenter PART_ContentPresenter 0 0 50 28
+25 AccessText - 13 7 24 15
+22 ContentPresenter - 542 0 99 28
+23 Button - 0 0 99 28
+24 ContentPresenter PART_ContentPresenter 0 0 99 28
+25 AccessText - 13 7 73 15
+18 StackPanel - 1037 6 131 15
+19 Pill - cache
+19 TextBlock - 0 0 70 15
+19 TextBlock - 78 0 53 14
+17 Grid Body 0 88 1168 534
+18 Border LeftPane 0 0 194 534
+19 Grid - 1 1 192 532
+20 TextBlock - 14 12 164 13
+20 ItemsControl - 6 31 180 150
+21 Border - 0 0 180 150
+22 ItemsPresenter PART_ItemsPresenter 0 0 180 150
+23 StackPanel - 0 0 180 150
+24 ContentPresenter - 0 0 180 30
+25 Button - 0 0 180 30
+26 ContentPresenter PART_ContentPresenter 0 0 180 30
+27 Grid - 11 7 158 16
+28 Icon - cache
+28 TextBlock - 0 0 144 16
+28 TextBlock - 144 0 14 15
+24 ContentPresenter - 0 30 180 30
+25 Button - 0 0 180 30
+26 ContentPresenter PART_ContentPresenter 0 0 180 30
+27 Grid - 11 7 158 16
+28 Icon - cache
+28 TextBlock - 0 0 151 16
+28 TextBlock - 151 0 7 15
+24 ContentPresenter - 0 60 180 30
+25 Button - 0 0 180 30
+26 ContentPresenter PART_ContentPresenter 0 0 180 30
+27 Grid - 11 7 158 16
+28 Icon - cache
+28 TextBlock - 0 0 151 16
+28 TextBlock - 151 0 7 15
+24 ContentPresenter - 0 90 180 30
+25 Button - 0 0 180 30
+26 ContentPresenter PART_ContentPresenter 0 0 180 30
+27 Grid - 11 7 158 16
+28 Icon - cache
+28 TextBlock - 0 0 151 16
+28 TextBlock - 151 0 7 15
+24 ContentPresenter - 0 120 180 30
+25 Button - 0 0 180 30
+26 ContentPresenter PART_ContentPresenter 0 0 180 30
+27 Grid - 11 7 158 16
+28 Icon - cache
+28 TextBlock - 0 0 151 16
+28 TextBlock - 151 0 7 15
+24 ContentPresenter - 0 150 180 0
+25 Button - cache
+20 Border - 14 187 164 1
+20 Grid - 0 188 192 296
+21 TextBlock - 14 12 164 13
+21 StackPanel - 10 31 172 28
+22 Border - 0 0 172 28
+23 Grid - 1 1 170 26
+24 Icon - 8 7 12 12
+24 TextBox TreeFilterBox 26 0 144 26
+25 DataValidationErrors - 0 0 144 26
+26 DockPanel - 0 0 144 26
+27 ContentControl InlineDataValidationContentControl cache
+27 ContentPresenter PART_ContentPresenter 0 0 144 26
+28 Panel - 0 0 144 26
+29 Border PART_BorderElement 0 0 144 26
+29 Border - 0 0 144 26
+30 Grid - 0 0 144 26
+31 ContentPresenter - 0 0 0 26
+31 DockPanel PART_InnerDockPanel 0 4 144 18
+32 TextBlock PART_FloatingWatermark cache
+32 ScrollViewer PART_ScrollViewer 0 0 144 18
+33 Grid - 0 0 144 18
+34 ScrollContentPresenter PART_ContentPresenter 0 0 144 18
+35 Panel - 0 0 144 18
+36 TextBlock PART_Watermark 0 2 144 15
+36 TextPresenter PART_TextPresenter 0 2 144 15
+34 ScrollBar PART_HorizontalScrollBar cache
+34 ScrollBar PART_VerticalScrollBar cache
+34 Panel PART_ScrollBarsSeparator 144 18 0 0
+31 ContentPresenter - 144 0 0 26
+24 Button - cache
+22 TextBlock TreeFilterSummary cache
+21 ListBox Tree 4 65 184 227
+22 Border border 0 0 184 227
+23 ScrollViewer PART_ScrollViewer 0 0 184 227
+24 Grid - 0 0 184 227
+25 ScrollContentPresenter PART_ContentPresenter 0 0 184 227
+26 ItemsPresenter PART_ItemsPresenter 0 0 184 392
+27 VirtualizingStackPanel - 0 0 184 392
+28 ListBoxItem - 0 0 184 28
+29 ContentPresenter PART_ContentPresenter 0 0 184 28
+30 Grid - 4 0 176 28
+31 Panel - 0 0 20 28
+32 Button - cache
+31 Border - cache
+31 Icon - cache
+31 TextBlock - 20 6 126 16
+31 TextBlock - 152 6 14 15
+28 ListBoxItem - 0 28 184 28
+29 ContentPresenter PART_ContentPresenter 0 0 184 28
+30 Grid - 4 0 176 28
+31 Panel - 0 0 20 28
+32 Button - 0 3 20 22
+33 ContentPresenter PART_ContentPresenter 0 0 20 22
+34 Panel - 4 5 12 12
+35 Icon - 0 0 12 12
+35 Icon - cache
+31 Border - 22 10 8 8
+31 Icon - cache
+31 TextBlock - 38 6 115 16
+31 TextBlock - 159 6 7 15
+28 ListBoxItem - 0 56 184 28
+29 ContentPresenter PART_ContentPresenter 0 0 184 28
+30 Grid - 4 0 176 28
+31 Panel - 0 0 20 28
+32 Button - cache
+31 Border - 22 10 8 8
+31 Icon - cache
+31 TextBlock - 38 6 115 16
+31 TextBlock - 159 6 7 15
+28 ListBoxItem - 0 84 184 28
+29 ContentPresenter PART_ContentPresenter 0 0 184 28
+30 Grid - 4 0 176 28
+31 Panel - 0 0 20 28
+32 Button - 0 3 20 22
+33 ContentPresenter PART_ContentPresenter 0 0 20 22
+34 Panel - 4 5 12 12
+35 Icon - 0 0 12 12
+35 Icon - cache
+31 Border - 22 10 8 8
+31 Icon - cache
+31 TextBlock - 38 6 108 16
+31 TextBlock - 152 6 14 15
+28 ListBoxItem - 0 112 184 28
+29 ContentPresenter PART_ContentPresenter 0 0 184 28
+30 Grid - 4 0 176 28
+31 Panel - 0 0 20 28
+32 Button - cache
+31 Border - 22 10 8 8
+31 Icon - cache
+31 TextBlock - 38 6 115 16
+31 TextBlock - 159 6 7 15
+28 ListBoxItem - 0 140 184 28
+29 ContentPresenter PART_ContentPresenter 0 0 184 28
+30 Grid - 4 0 176 28
+31 Panel - 0 0 20 28
+32 Button - cache
+31 Border - 22 10 8 8
+31 Icon - cache
+31 TextBlock - 38 6 115 16
+31 TextBlock - 159 6 7 15
+28 ListBoxItem - 0 168 184 28
+29 ContentPresenter PART_ContentPresenter 0 0 184 28
+30 Grid - 4 0 176 28
+31 Panel - 0 0 20 28
+32 Button - cache
+31 Border - 22 10 8 8
+31 Icon - cache
+31 TextBlock - 38 6 108 16
+31 TextBlock - 152 6 14 15
+28 ListBoxItem - 0 196 184 28
+29 ContentPresenter PART_ContentPresenter 0 0 184 28
+30 Grid - 4 0 176 28
+31 Panel - 0 0 20 28
+32 Button - cache
+31 Border - 22 10 8 8
+31 Icon - cache
+31 TextBlock - 38 6 115 16
+31 TextBlock - 159 6 7 15
+28 ListBoxItem - 0 224 184 28
+29 ContentPresenter PART_ContentPresenter 0 0 184 28
+30 Grid - 4 0 176 28
+31 Panel - 0 0 20 28
+32 Button - cache
+31 Border - 22 10 8 8
+31 Icon - cache
+31 TextBlock - 38 6 115 16
+31 TextBlock - 159 6 7 15
+25 ScrollBar PART_HorizontalScrollBar cache
+25 ScrollBar PART_VerticalScrollBar 168 0 16 227
+26 Grid Root 0 0 16 227
+27 Border VerticalRoot 0 0 16 227
+28 Grid - 0 0 16 227
+29 Rectangle TrackRect 0 0 16 227
+29 RepeatButton PART_LineUpButton 0 0 16 32
+30 ContentPresenter PART_ContentPresenter 0 0 16 32
+31 PathIcon - 4 12 8 8
+32 Border - 0 0 8 8
+33 Viewbox - 0 2 8 4.4
+34 ViewboxContainer - 0 0 20 11
+35 Path - 0 0 20 11
+29 Track - 0 32 16 163
+30 RepeatButton PART_PageUpButton 0 -16 16 32
+31 Border - 0 0 16 32
+30 RepeatButton PART_PageDownButton 0 94 16 69
+31 Border - 0 0 16 69
+30 Thumb - 0 0 16 95
+31 Border - 0 0 16 95
+29 RepeatButton PART_LineDownButton 0 195 16 32
+30 ContentPresenter PART_ContentPresenter 0 0 16 32
+31 PathIcon - 4 12 8 8
+32 Border - 0 0 8 8
+33 Viewbox - 0 2 8 4.4
+34 ViewboxContainer - 0 0 20 11
+35 Path - 0 0 20 11
+25 Panel PART_ScrollBarsSeparator 168 227 16 0
+20 Border - 0 484 192 1
+20 Grid - 14 492 168 32
+21 TextBlock - 0 9 116 14
+21 ToggleSwitch - 116 0 52 32
+22 Grid - 0 0 52 32
+23 ContentPresenter PART_ContentPresenter 0 0 52 0
+23 Grid - 0 0 52 32
+24 Grid SwitchAreaGrid 0 5 52 22
+24 ContentPresenter PART_OffContentPresenter 52 8 0 16
+25 TextBlock - 0 0 0 16
+24 ContentPresenter PART_OnContentPresenter 52 8 0 16
+25 TextBlock - 0 0 0 16
+24 Border OuterBorder 0 6 40 20
+24 Border SwitchKnobBounds 0 6 40 20
+24 Canvas PART_SwitchKnob 0 6 20 20
+25 Grid PART_MovingKnobs 20 0 20 20
+26 Ellipse SwitchKnobOn 5 5 10 10
+26 Ellipse SwitchKnobOff 5 5 10 10
+20 TextBlock DropHintText cache
+18 Grid - 204 0 686 534
+19 Border - 0 0 686 494
+20 Grid - 1 1 684 492
+21 DataGrid Grid 0 0 684 492
+22 Border DataGridBorder 0 0 684 492
+23 Grid - 0 0 684 492
+24 DataGridColumnHeader PART_TopLeftCornerHeader cache
+24 DataGridColumnHeadersPresenter PART_ColumnHeadersPresenter 0 0 684 34
+25 DataGridColumnHeader - 0 0 74 34
+26 Border HeaderBorder 0 0 74 34
+27 Grid PART_ColumnHeaderRoot 0 0 74 34
+28 Panel - 8 10 57 13
+29 Grid - 0 0 57 13
+30 ContentPresenter PART_ContentPresenter 0 0 25 13
+31 TextBlock - 0 0 25 13
+30 Path SortIcon cache
+28 Rectangle VerticalSeparator 73 0 1 34
+28 Grid FocusVisual cache
+25 DataGridColumnHeader - 74 0 138 34
+26 Border HeaderBorder 0 0 138 34
+27 Grid PART_ColumnHeaderRoot 0 0 138 34
+28 Panel - 8 10 121 13
+29 Grid - 0 0 121 13
+30 ContentPresenter PART_ContentPresenter 0 0 89 13
+31 TextBlock - 0 0 89 13
+30 Path SortIcon cache
+28 Rectangle VerticalSeparator 137 0 1 34
+28 Grid FocusVisual cache
+25 DataGridColumnHeader - 212 0 189 34
+26 Border HeaderBorder 0 0 189 34
+27 Grid PART_ColumnHeaderRoot 0 0 189 34
+28 Panel - 8 10 172 13
+29 Grid - 0 0 172 13
+30 ContentPresenter PART_ContentPresenter 0 0 140 13
+31 TextBlock - 0 0 140 13
+30 Path SortIcon cache
+28 Rectangle VerticalSeparator 188 0 1 34
+28 Grid FocusVisual cache
+25 DataGridColumnHeader - 400 0 84 34
+26 Border HeaderBorder 0 0 84 34
+27 Grid PART_ColumnHeaderRoot 0 0 84 34
+28 Panel - 8 10 67 13
+29 Grid - 0 0 67 13
+30 ContentPresenter PART_ContentPresenter 0 0 35 13
+31 TextBlock - 0 0 35 13
+30 Path SortIcon cache
+28 Rectangle VerticalSeparator 83 0 1 34
+28 Grid FocusVisual cache
+25 DataGridColumnHeader - 484 0 76 34
+26 Border HeaderBorder 0 0 76 34
+27 Grid PART_ColumnHeaderRoot 0 0 76 34
+28 Panel - 8 10 59 13
+29 Grid - 0 0 59 13
+30 ContentPresenter PART_ContentPresenter 0 0 27 13
+31 TextBlock - 0 0 27 13
+30 Path SortIcon cache
+28 Rectangle VerticalSeparator 75 0 1 34
+28 Grid FocusVisual cache
+25 DataGridColumnHeader - cache
+25 DataGridColumnHeader - cache
+25 DataGridColumnHeader - cache
+25 DataGridColumnHeader - cache
+25 DataGridColumnHeader - cache
+25 DataGridColumnHeader - cache
+25 DataGridColumnHeader - 560 0 124 34
+26 Border HeaderBorder 0 0 124 34
+27 Grid PART_ColumnHeaderRoot 0 0 124 34
+28 Panel - 8 10 108 13
+29 Grid - 0 0 108 13
+30 ContentPresenter PART_ContentPresenter 0 0 76 13
+31 TextBlock - 0 0 76 13
+30 Path SortIcon cache
+28 Rectangle VerticalSeparator cache
+28 Grid FocusVisual cache
+25 DataGridColumnHeader - cache
+24 Rectangle PART_ColumnHeadersAndRowsSeparator 0 33 684 1
+24 DataGridRowsPresenter PART_RowsPresenter 0 34 684 458
+25 DataGridRow - 0 0 684 32
+26 Border RowBorder 0 0 684 32
+27 DataGridFrozenGrid PART_Root 0 0 684 32
+28 Rectangle BackgroundRectangle 0 0 684 32
+28 Rectangle InvalidVisualElement 0 0 684 32
+28 DataGridRowHeader PART_RowHeader cache
+28 DataGridCellsPresenter PART_CellsPresenter 0 0 684 32
+29 DataGridCell - 0 0 74 32
+30 Border CellBorder 0 0 74 32
+31 Grid PART_CellRoot 0 0 74 32
+32 Rectangle CurrencyVisual 0 0 74 32
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 74 32
+33 Border - 12 7 38 18
+34 TextBlock - 8 4 23 11
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - 74 0 138 32
+30 Border CellBorder 0 0 138 32
+31 Grid PART_CellRoot 0 0 138 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 138 32
+33 TextBlock - 8 6 122 19
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - 212 0 189 32
+30 Border CellBorder 0 0 189 32
+31 Grid PART_CellRoot 0 0 189 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 189 32
+33 Grid - 8 0 173 32
+34 Pill - cache
+34 TextBlock - 0 6 173 19
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - 400 0 84 32
+30 Border CellBorder 0 0 84 32
+31 Grid PART_CellRoot 0 0 84 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 84 32
+33 TextBlock - 45 8 29 16
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - 484 0 76 32
+30 Border CellBorder 0 0 76 32
+31 Grid PART_CellRoot 0 0 76 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 76 32
+33 TextBlock - 37 8 29 16
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - 560 0 124 32
+30 Border CellBorder 0 0 124 32
+31 Grid PART_CellRoot 0 0 124 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 124 32
+33 Panel - 8 16 0 0
+34 Pill - cache
+34 Pill - cache
+34 Pill - cache
+34 Pill - cache
+34 Pill - cache
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - cache
+28 DataGridDetailsPresenter PART_DetailsPresenter 0 32 684 0
+28 Rectangle PART_BottomGridLine cache
+25 DataGridRow - 0 32 684 32
+26 Border RowBorder 0 0 684 32
+27 DataGridFrozenGrid PART_Root 0 0 684 32
+28 Rectangle BackgroundRectangle 0 0 684 32
+28 Rectangle InvalidVisualElement 0 0 684 32
+28 DataGridRowHeader PART_RowHeader cache
+28 DataGridCellsPresenter PART_CellsPresenter 0 0 684 32
+29 DataGridCell - 0 0 74 32
+30 Border CellBorder 0 0 74 32
+31 Grid PART_CellRoot 0 0 74 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 74 32
+33 Border - 12 7 38 18
+34 TextBlock - 8 4 23 11
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - 74 0 138 32
+30 Border CellBorder 0 0 138 32
+31 Grid PART_CellRoot 0 0 138 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 138 32
+33 TextBlock - 8 6 122 19
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - 212 0 189 32
+30 Border CellBorder 0 0 189 32
+31 Grid PART_CellRoot 0 0 189 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 189 32
+33 Grid - 8 0 173 32
+34 Pill - cache
+34 TextBlock - 0 6 173 19
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - 400 0 84 32
+30 Border CellBorder 0 0 84 32
+31 Grid PART_CellRoot 0 0 84 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 84 32
+33 TextBlock - 45 8 29 16
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - 484 0 76 32
+30 Border CellBorder 0 0 76 32
+31 Grid PART_CellRoot 0 0 76 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 76 32
+33 TextBlock - 37 8 29 16
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - 560 0 124 32
+30 Border CellBorder 0 0 124 32
+31 Grid PART_CellRoot 0 0 124 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 124 32
+33 Panel - 8 16 0 0
+34 Pill - cache
+34 Pill - cache
+34 Pill - cache
+34 Pill - cache
+34 Pill - cache
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - cache
+28 DataGridDetailsPresenter PART_DetailsPresenter 0 32 684 0
+28 Rectangle PART_BottomGridLine cache
+25 DataGridRow - 0 64 684 32
+26 Border RowBorder 0 0 684 32
+27 DataGridFrozenGrid PART_Root 0 0 684 32
+28 Rectangle BackgroundRectangle 0 0 684 32
+28 Rectangle InvalidVisualElement 0 0 684 32
+28 DataGridRowHeader PART_RowHeader cache
+28 DataGridCellsPresenter PART_CellsPresenter 0 0 684 32
+29 DataGridCell - 0 0 74 32
+30 Border CellBorder 0 0 74 32
+31 Grid PART_CellRoot 0 0 74 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 74 32
+33 Border - 12 7 38 18
+34 TextBlock - 8 4 23 11
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - 74 0 138 32
+30 Border CellBorder 0 0 138 32
+31 Grid PART_CellRoot 0 0 138 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 138 32
+33 TextBlock - 8 6 122 19
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - 212 0 189 32
+30 Border CellBorder 0 0 189 32
+31 Grid PART_CellRoot 0 0 189 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 189 32
+33 Grid - 8 0 173 32
+34 Pill - cache
+34 TextBlock - 0 6 173 19
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - 400 0 84 32
+30 Border CellBorder 0 0 84 32
+31 Grid PART_CellRoot 0 0 84 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 84 32
+33 TextBlock - 45 8 29 16
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - 484 0 76 32
+30 Border CellBorder 0 0 76 32
+31 Grid PART_CellRoot 0 0 76 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 76 32
+33 TextBlock - 37 8 29 16
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - 560 0 124 32
+30 Border CellBorder 0 0 124 32
+31 Grid PART_CellRoot 0 0 124 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 124 32
+33 Panel - 8 16 0 0
+34 Pill - cache
+34 Pill - cache
+34 Pill - cache
+34 Pill - cache
+34 Pill - cache
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - cache
+28 DataGridDetailsPresenter PART_DetailsPresenter 0 32 684 0
+28 Rectangle PART_BottomGridLine cache
+25 DataGridRow - 0 96 684 32
+26 Border RowBorder 0 0 684 32
+27 DataGridFrozenGrid PART_Root 0 0 684 32
+28 Rectangle BackgroundRectangle 0 0 684 32
+28 Rectangle InvalidVisualElement 0 0 684 32
+28 DataGridRowHeader PART_RowHeader cache
+28 DataGridCellsPresenter PART_CellsPresenter 0 0 684 32
+29 DataGridCell - 0 0 74 32
+30 Border CellBorder 0 0 74 32
+31 Grid PART_CellRoot 0 0 74 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 74 32
+33 Border - 12 7 38 18
+34 TextBlock - 8 4 23 11
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - 74 0 138 32
+30 Border CellBorder 0 0 138 32
+31 Grid PART_CellRoot 0 0 138 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 138 32
+33 TextBlock - 8 6 122 19
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - 212 0 189 32
+30 Border CellBorder 0 0 189 32
+31 Grid PART_CellRoot 0 0 189 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 189 32
+33 Grid - 8 0 173 32
+34 Pill - cache
+34 TextBlock - 0 6 173 19
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - 400 0 84 32
+30 Border CellBorder 0 0 84 32
+31 Grid PART_CellRoot 0 0 84 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 84 32
+33 TextBlock - 45 8 29 16
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - 484 0 76 32
+30 Border CellBorder 0 0 76 32
+31 Grid PART_CellRoot 0 0 76 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 76 32
+33 TextBlock - 37 8 29 16
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - 560 0 124 32
+30 Border CellBorder 0 0 124 32
+31 Grid PART_CellRoot 0 0 124 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 124 32
+33 Panel - 8 16 0 0
+34 Pill - cache
+34 Pill - cache
+34 Pill - cache
+34 Pill - cache
+34 Pill - cache
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - cache
+28 DataGridDetailsPresenter PART_DetailsPresenter 0 32 684 0
+28 Rectangle PART_BottomGridLine cache
+25 DataGridRow - 0 128 684 32
+26 Border RowBorder 0 0 684 32
+27 DataGridFrozenGrid PART_Root 0 0 684 32
+28 Rectangle BackgroundRectangle 0 0 684 32
+28 Rectangle InvalidVisualElement 0 0 684 32
+28 DataGridRowHeader PART_RowHeader cache
+28 DataGridCellsPresenter PART_CellsPresenter 0 0 684 32
+29 DataGridCell - 0 0 74 32
+30 Border CellBorder 0 0 74 32
+31 Grid PART_CellRoot 0 0 74 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 74 32
+33 Border - 12 7 38 18
+34 TextBlock - 8 4 23 11
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - 74 0 138 32
+30 Border CellBorder 0 0 138 32
+31 Grid PART_CellRoot 0 0 138 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 138 32
+33 TextBlock - 8 6 122 19
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - 212 0 189 32
+30 Border CellBorder 0 0 189 32
+31 Grid PART_CellRoot 0 0 189 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 189 32
+33 Grid - 8 0 173 32
+34 Pill - cache
+34 TextBlock - 0 6 173 19
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - 400 0 84 32
+30 Border CellBorder 0 0 84 32
+31 Grid PART_CellRoot 0 0 84 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 84 32
+33 TextBlock - 45 8 29 16
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - 484 0 76 32
+30 Border CellBorder 0 0 76 32
+31 Grid PART_CellRoot 0 0 76 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 76 32
+33 TextBlock - 37 8 29 16
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - 560 0 124 32
+30 Border CellBorder 0 0 124 32
+31 Grid PART_CellRoot 0 0 124 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 124 32
+33 Panel - 8 16 0 0
+34 Pill - cache
+34 Pill - cache
+34 Pill - cache
+34 Pill - cache
+34 Pill - cache
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - cache
+28 DataGridDetailsPresenter PART_DetailsPresenter 0 32 684 0
+28 Rectangle PART_BottomGridLine cache
+25 DataGridRow - 0 160 684 32
+26 Border RowBorder 0 0 684 32
+27 DataGridFrozenGrid PART_Root 0 0 684 32
+28 Rectangle BackgroundRectangle 0 0 684 32
+28 Rectangle InvalidVisualElement 0 0 684 32
+28 DataGridRowHeader PART_RowHeader cache
+28 DataGridCellsPresenter PART_CellsPresenter 0 0 684 32
+29 DataGridCell - 0 0 74 32
+30 Border CellBorder 0 0 74 32
+31 Grid PART_CellRoot 0 0 74 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 74 32
+33 Border - 12 7 38 18
+34 TextBlock - 8 4 23 11
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - 74 0 138 32
+30 Border CellBorder 0 0 138 32
+31 Grid PART_CellRoot 0 0 138 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 138 32
+33 TextBlock - 8 6 122 19
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - 212 0 189 32
+30 Border CellBorder 0 0 189 32
+31 Grid PART_CellRoot 0 0 189 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 189 32
+33 Grid - 8 0 173 32
+34 Pill - cache
+34 TextBlock - 0 6 173 19
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - 400 0 84 32
+30 Border CellBorder 0 0 84 32
+31 Grid PART_CellRoot 0 0 84 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 84 32
+33 TextBlock - 45 8 29 16
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - 484 0 76 32
+30 Border CellBorder 0 0 76 32
+31 Grid PART_CellRoot 0 0 76 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 76 32
+33 TextBlock - 37 8 29 16
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - 560 0 124 32
+30 Border CellBorder 0 0 124 32
+31 Grid PART_CellRoot 0 0 124 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 124 32
+33 Panel - 8 16 0 0
+34 Pill - cache
+34 Pill - cache
+34 Pill - cache
+34 Pill - cache
+34 Pill - cache
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - cache
+28 DataGridDetailsPresenter PART_DetailsPresenter 0 32 684 0
+28 Rectangle PART_BottomGridLine cache
+25 DataGridRow - 0 192 684 32
+26 Border RowBorder 0 0 684 32
+27 DataGridFrozenGrid PART_Root 0 0 684 32
+28 Rectangle BackgroundRectangle 0 0 684 32
+28 Rectangle InvalidVisualElement 0 0 684 32
+28 DataGridRowHeader PART_RowHeader cache
+28 DataGridCellsPresenter PART_CellsPresenter 0 0 684 32
+29 DataGridCell - 0 0 74 32
+30 Border CellBorder 0 0 74 32
+31 Grid PART_CellRoot 0 0 74 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 74 32
+33 Border - 12 7 38 18
+34 TextBlock - 8 4 23 11
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - 74 0 138 32
+30 Border CellBorder 0 0 138 32
+31 Grid PART_CellRoot 0 0 138 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 138 32
+33 TextBlock - 8 6 122 19
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - 212 0 189 32
+30 Border CellBorder 0 0 189 32
+31 Grid PART_CellRoot 0 0 189 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 189 32
+33 Grid - 8 0 173 32
+34 Pill - cache
+34 TextBlock - 0 6 173 19
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - 400 0 84 32
+30 Border CellBorder 0 0 84 32
+31 Grid PART_CellRoot 0 0 84 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 84 32
+33 TextBlock - 45 8 29 16
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - 484 0 76 32
+30 Border CellBorder 0 0 76 32
+31 Grid PART_CellRoot 0 0 76 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 76 32
+33 TextBlock - 37 8 29 16
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - 560 0 124 32
+30 Border CellBorder 0 0 124 32
+31 Grid PART_CellRoot 0 0 124 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 124 32
+33 Panel - 8 16 0 0
+34 Pill - cache
+34 Pill - cache
+34 Pill - cache
+34 Pill - cache
+34 Pill - cache
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - cache
+28 DataGridDetailsPresenter PART_DetailsPresenter 0 32 684 0
+28 Rectangle PART_BottomGridLine cache
+25 DataGridRow - 0 224 684 32
+26 Border RowBorder 0 0 684 32
+27 DataGridFrozenGrid PART_Root 0 0 684 32
+28 Rectangle BackgroundRectangle 0 0 684 32
+28 Rectangle InvalidVisualElement 0 0 684 32
+28 DataGridRowHeader PART_RowHeader cache
+28 DataGridCellsPresenter PART_CellsPresenter 0 0 684 32
+29 DataGridCell - 0 0 74 32
+30 Border CellBorder 0 0 74 32
+31 Grid PART_CellRoot 0 0 74 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 74 32
+33 Border - 12 7 38 18
+34 TextBlock - 8 4 23 11
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - 74 0 138 32
+30 Border CellBorder 0 0 138 32
+31 Grid PART_CellRoot 0 0 138 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 138 32
+33 TextBlock - 8 6 122 19
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - 212 0 189 32
+30 Border CellBorder 0 0 189 32
+31 Grid PART_CellRoot 0 0 189 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 189 32
+33 Grid - 8 0 173 32
+34 Pill - cache
+34 TextBlock - 0 6 173 19
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - 400 0 84 32
+30 Border CellBorder 0 0 84 32
+31 Grid PART_CellRoot 0 0 84 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 84 32
+33 TextBlock - 45 8 29 16
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - 484 0 76 32
+30 Border CellBorder 0 0 76 32
+31 Grid PART_CellRoot 0 0 76 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 76 32
+33 TextBlock - 37 8 29 16
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - 560 0 124 32
+30 Border CellBorder 0 0 124 32
+31 Grid PART_CellRoot 0 0 124 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 124 32
+33 Panel - 8 16 0 0
+34 Pill - cache
+34 Pill - cache
+34 Pill - cache
+34 Pill - cache
+34 Pill - cache
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - cache
+28 DataGridDetailsPresenter PART_DetailsPresenter 0 32 684 0
+28 Rectangle PART_BottomGridLine cache
+25 DataGridRow - 0 256 684 32
+26 Border RowBorder 0 0 684 32
+27 DataGridFrozenGrid PART_Root 0 0 684 32
+28 Rectangle BackgroundRectangle 0 0 684 32
+28 Rectangle InvalidVisualElement 0 0 684 32
+28 DataGridRowHeader PART_RowHeader cache
+28 DataGridCellsPresenter PART_CellsPresenter 0 0 684 32
+29 DataGridCell - 0 0 74 32
+30 Border CellBorder 0 0 74 32
+31 Grid PART_CellRoot 0 0 74 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 74 32
+33 Border - 12 7 38 18
+34 TextBlock - 8 4 23 11
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - 74 0 138 32
+30 Border CellBorder 0 0 138 32
+31 Grid PART_CellRoot 0 0 138 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 138 32
+33 TextBlock - 8 6 122 19
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - 212 0 189 32
+30 Border CellBorder 0 0 189 32
+31 Grid PART_CellRoot 0 0 189 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 189 32
+33 Grid - 8 0 173 32
+34 Pill - cache
+34 TextBlock - 0 6 173 19
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - 400 0 84 32
+30 Border CellBorder 0 0 84 32
+31 Grid PART_CellRoot 0 0 84 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 84 32
+33 TextBlock - 45 8 29 16
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - 484 0 76 32
+30 Border CellBorder 0 0 76 32
+31 Grid PART_CellRoot 0 0 76 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 76 32
+33 TextBlock - 37 8 29 16
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - 560 0 124 32
+30 Border CellBorder 0 0 124 32
+31 Grid PART_CellRoot 0 0 124 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 124 32
+33 Panel - 8 16 0 0
+34 Pill - cache
+34 Pill - cache
+34 Pill - cache
+34 Pill - cache
+34 Pill - cache
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - cache
+28 DataGridDetailsPresenter PART_DetailsPresenter 0 32 684 0
+28 Rectangle PART_BottomGridLine cache
+25 DataGridRow - 0 288 684 32
+26 Border RowBorder 0 0 684 32
+27 DataGridFrozenGrid PART_Root 0 0 684 32
+28 Rectangle BackgroundRectangle 0 0 684 32
+28 Rectangle InvalidVisualElement 0 0 684 32
+28 DataGridRowHeader PART_RowHeader cache
+28 DataGridCellsPresenter PART_CellsPresenter 0 0 684 32
+29 DataGridCell - 0 0 74 32
+30 Border CellBorder 0 0 74 32
+31 Grid PART_CellRoot 0 0 74 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 74 32
+33 Border - 12 7 38 18
+34 TextBlock - 8 4 23 11
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - 74 0 138 32
+30 Border CellBorder 0 0 138 32
+31 Grid PART_CellRoot 0 0 138 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 138 32
+33 TextBlock - 8 6 122 19
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - 212 0 189 32
+30 Border CellBorder 0 0 189 32
+31 Grid PART_CellRoot 0 0 189 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 189 32
+33 Grid - 8 0 173 32
+34 Pill - cache
+34 TextBlock - 0 6 173 19
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - 400 0 84 32
+30 Border CellBorder 0 0 84 32
+31 Grid PART_CellRoot 0 0 84 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 84 32
+33 TextBlock - 45 8 29 16
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - 484 0 76 32
+30 Border CellBorder 0 0 76 32
+31 Grid PART_CellRoot 0 0 76 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 76 32
+33 TextBlock - 37 8 29 16
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - 560 0 124 32
+30 Border CellBorder 0 0 124 32
+31 Grid PART_CellRoot 0 0 124 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 124 32
+33 Panel - 8 16 0 0
+34 Pill - cache
+34 Pill - cache
+34 Pill - cache
+34 Pill - cache
+34 Pill - cache
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - cache
+28 DataGridDetailsPresenter PART_DetailsPresenter 0 32 684 0
+28 Rectangle PART_BottomGridLine cache
+25 DataGridRow - 0 320 684 32
+26 Border RowBorder 0 0 684 32
+27 DataGridFrozenGrid PART_Root 0 0 684 32
+28 Rectangle BackgroundRectangle 0 0 684 32
+28 Rectangle InvalidVisualElement 0 0 684 32
+28 DataGridRowHeader PART_RowHeader cache
+28 DataGridCellsPresenter PART_CellsPresenter 0 0 684 32
+29 DataGridCell - 0 0 74 32
+30 Border CellBorder 0 0 74 32
+31 Grid PART_CellRoot 0 0 74 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 74 32
+33 Border - 12 7 38 18
+34 TextBlock - 8 4 23 11
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - 74 0 138 32
+30 Border CellBorder 0 0 138 32
+31 Grid PART_CellRoot 0 0 138 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 138 32
+33 TextBlock - 8 6 122 19
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - 212 0 189 32
+30 Border CellBorder 0 0 189 32
+31 Grid PART_CellRoot 0 0 189 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 189 32
+33 Grid - 8 0 173 32
+34 Pill - cache
+34 TextBlock - 0 6 173 19
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - 400 0 84 32
+30 Border CellBorder 0 0 84 32
+31 Grid PART_CellRoot 0 0 84 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 84 32
+33 TextBlock - 45 8 29 16
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - 484 0 76 32
+30 Border CellBorder 0 0 76 32
+31 Grid PART_CellRoot 0 0 76 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 76 32
+33 TextBlock - 37 8 29 16
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - 560 0 124 32
+30 Border CellBorder 0 0 124 32
+31 Grid PART_CellRoot 0 0 124 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 124 32
+33 Panel - 8 16 0 0
+34 Pill - cache
+34 Pill - cache
+34 Pill - cache
+34 Pill - cache
+34 Pill - cache
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - cache
+28 DataGridDetailsPresenter PART_DetailsPresenter 0 32 684 0
+28 Rectangle PART_BottomGridLine cache
+25 DataGridRow - 0 352 684 32
+26 Border RowBorder 0 0 684 32
+27 DataGridFrozenGrid PART_Root 0 0 684 32
+28 Rectangle BackgroundRectangle 0 0 684 32
+28 Rectangle InvalidVisualElement 0 0 684 32
+28 DataGridRowHeader PART_RowHeader cache
+28 DataGridCellsPresenter PART_CellsPresenter 0 0 684 32
+29 DataGridCell - 0 0 74 32
+30 Border CellBorder 0 0 74 32
+31 Grid PART_CellRoot 0 0 74 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 74 32
+33 Border - 12 7 38 18
+34 TextBlock - 8 4 23 11
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - 74 0 138 32
+30 Border CellBorder 0 0 138 32
+31 Grid PART_CellRoot 0 0 138 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 138 32
+33 TextBlock - 8 6 122 19
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - 212 0 189 32
+30 Border CellBorder 0 0 189 32
+31 Grid PART_CellRoot 0 0 189 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 189 32
+33 Grid - 8 0 173 32
+34 Pill - cache
+34 TextBlock - 0 6 173 19
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - 400 0 84 32
+30 Border CellBorder 0 0 84 32
+31 Grid PART_CellRoot 0 0 84 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 84 32
+33 TextBlock - 45 8 29 16
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - 484 0 76 32
+30 Border CellBorder 0 0 76 32
+31 Grid PART_CellRoot 0 0 76 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 76 32
+33 TextBlock - 37 8 29 16
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - 560 0 124 32
+30 Border CellBorder 0 0 124 32
+31 Grid PART_CellRoot 0 0 124 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 124 32
+33 Panel - 8 16 0 0
+34 Pill - cache
+34 Pill - cache
+34 Pill - cache
+34 Pill - cache
+34 Pill - cache
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - cache
+28 DataGridDetailsPresenter PART_DetailsPresenter 0 32 684 0
+28 Rectangle PART_BottomGridLine cache
+25 DataGridRow - 0 384 684 32
+26 Border RowBorder 0 0 684 32
+27 DataGridFrozenGrid PART_Root 0 0 684 32
+28 Rectangle BackgroundRectangle 0 0 684 32
+28 Rectangle InvalidVisualElement 0 0 684 32
+28 DataGridRowHeader PART_RowHeader cache
+28 DataGridCellsPresenter PART_CellsPresenter 0 0 684 32
+29 DataGridCell - 0 0 74 32
+30 Border CellBorder 0 0 74 32
+31 Grid PART_CellRoot 0 0 74 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 74 32
+33 Border - 12 7 38 18
+34 TextBlock - 8 4 23 11
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - 74 0 138 32
+30 Border CellBorder 0 0 138 32
+31 Grid PART_CellRoot 0 0 138 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 138 32
+33 TextBlock - 8 6 122 19
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - 212 0 189 32
+30 Border CellBorder 0 0 189 32
+31 Grid PART_CellRoot 0 0 189 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 189 32
+33 Grid - 8 0 173 32
+34 Pill - cache
+34 TextBlock - 0 6 173 19
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - 400 0 84 32
+30 Border CellBorder 0 0 84 32
+31 Grid PART_CellRoot 0 0 84 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 84 32
+33 TextBlock - 45 8 29 16
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - 484 0 76 32
+30 Border CellBorder 0 0 76 32
+31 Grid PART_CellRoot 0 0 76 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 76 32
+33 TextBlock - 37 8 29 16
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - 560 0 124 32
+30 Border CellBorder 0 0 124 32
+31 Grid PART_CellRoot 0 0 124 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 124 32
+33 Panel - 8 16 0 0
+34 Pill - cache
+34 Pill - cache
+34 Pill - cache
+34 Pill - cache
+34 Pill - cache
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - cache
+28 DataGridDetailsPresenter PART_DetailsPresenter 0 32 684 0
+28 Rectangle PART_BottomGridLine cache
+25 DataGridRow - 0 416 684 32
+26 Border RowBorder 0 0 684 32
+27 DataGridFrozenGrid PART_Root 0 0 684 32
+28 Rectangle BackgroundRectangle 0 0 684 32
+28 Rectangle InvalidVisualElement 0 0 684 32
+28 DataGridRowHeader PART_RowHeader cache
+28 DataGridCellsPresenter PART_CellsPresenter 0 0 684 32
+29 DataGridCell - 0 0 74 32
+30 Border CellBorder 0 0 74 32
+31 Grid PART_CellRoot 0 0 74 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 74 32
+33 Border - 12 7 38 18
+34 TextBlock - 8 4 23 11
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - 74 0 138 32
+30 Border CellBorder 0 0 138 32
+31 Grid PART_CellRoot 0 0 138 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 138 32
+33 TextBlock - 8 6 122 19
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - 212 0 189 32
+30 Border CellBorder 0 0 189 32
+31 Grid PART_CellRoot 0 0 189 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 189 32
+33 Grid - 8 0 173 32
+34 Pill - cache
+34 TextBlock - 0 6 173 19
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - 400 0 84 32
+30 Border CellBorder 0 0 84 32
+31 Grid PART_CellRoot 0 0 84 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 84 32
+33 TextBlock - 45 8 29 16
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - 484 0 76 32
+30 Border CellBorder 0 0 76 32
+31 Grid PART_CellRoot 0 0 76 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 76 32
+33 TextBlock - 37 8 29 16
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - 560 0 124 32
+30 Border CellBorder 0 0 124 32
+31 Grid PART_CellRoot 0 0 124 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 124 32
+33 Panel - 8 16 0 0
+34 Pill - cache
+34 Pill - cache
+34 Pill - cache
+34 Pill - cache
+34 Pill - cache
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - cache
+28 DataGridDetailsPresenter PART_DetailsPresenter 0 32 684 0
+28 Rectangle PART_BottomGridLine cache
+25 DataGridRow - 0 448 684 32
+26 Border RowBorder 0 0 684 32
+27 DataGridFrozenGrid PART_Root 0 0 684 32
+28 Rectangle BackgroundRectangle 0 0 684 32
+28 Rectangle InvalidVisualElement 0 0 684 32
+28 DataGridRowHeader PART_RowHeader cache
+28 DataGridCellsPresenter PART_CellsPresenter 0 0 684 32
+29 DataGridCell - 0 0 74 32
+30 Border CellBorder 0 0 74 32
+31 Grid PART_CellRoot 0 0 74 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 74 32
+33 Border - 12 7 38 18
+34 TextBlock - 8 4 23 11
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - 74 0 138 32
+30 Border CellBorder 0 0 138 32
+31 Grid PART_CellRoot 0 0 138 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 138 32
+33 TextBlock - 8 6 122 19
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - 212 0 189 32
+30 Border CellBorder 0 0 189 32
+31 Grid PART_CellRoot 0 0 189 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 189 32
+33 Grid - 8 0 173 32
+34 Pill - cache
+34 TextBlock - 0 6 173 19
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - 400 0 84 32
+30 Border CellBorder 0 0 84 32
+31 Grid PART_CellRoot 0 0 84 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 84 32
+33 TextBlock - 45 8 29 16
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - 484 0 76 32
+30 Border CellBorder 0 0 76 32
+31 Grid PART_CellRoot 0 0 76 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 76 32
+33 TextBlock - 37 8 29 16
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - cache
+29 DataGridCell - 560 0 124 32
+30 Border CellBorder 0 0 124 32
+31 Grid PART_CellRoot 0 0 124 32
+32 Rectangle CurrencyVisual cache
+32 Grid FocusVisual cache
+32 ContentPresenter - 0 0 124 32
+33 Panel - 8 16 0 0
+34 Pill - cache
+34 Pill - cache
+34 Pill - cache
+34 Pill - cache
+34 Pill - cache
+32 Rectangle InvalidVisualElement cache
+32 Rectangle PART_RightGridLine cache
+29 DataGridCell - cache
+28 DataGridDetailsPresenter PART_DetailsPresenter 0 32 684 0
+28 Rectangle PART_BottomGridLine cache
+24 Rectangle PART_BottomRightCorner cache
+24 ScrollBar PART_VerticalScrollbar 668 34 16 458
+25 Grid Root 0 0 16 458
+26 Border VerticalRoot 0 0 16 458
+27 Grid - 0 0 16 458
+28 Rectangle TrackRect 0 0 16 458
+28 RepeatButton PART_LineUpButton 0 0 16 32
+29 ContentPresenter PART_ContentPresenter 0 0 16 32
+30 PathIcon - 4 12 8 8
+31 Border - 0 0 8 8
+32 Viewbox - 0 2 8 4.4
+33 ViewboxContainer - 0 0 20 11
+34 Path - 0 0 20 11
+28 Track - 0 32 16 394
+29 RepeatButton PART_PageUpButton 0 -16 16 32
+30 Border - 0 0 16 32
+29 RepeatButton PART_PageDownButton 0 106 16 288
+30 Border - 0 0 16 288
+29 Thumb - 0 0 16 107
+30 Border - 0 0 16 107
+28 RepeatButton PART_LineDownButton 0 426 16 32
+29 ContentPresenter PART_ContentPresenter 0 0 16 32
+30 PathIcon - 4 12 8 8
+31 Border - 0 0 8 8
+32 Viewbox - 0 2 8 4.4
+33 ViewboxContainer - 0 0 20 11
+34 Path - 0 0 20 11
+24 Grid - 0 492 668 0
+25 Rectangle PART_FrozenColumnScrollBarSpacer 0 0 0 0
+25 ScrollBar PART_HorizontalScrollbar cache
+24 Border PART_DisabledVisualElement cache
+21 StackPanel - cache
+21 EmptyState - cache
+21 EmptyState ErrorState cache
+19 Border MoveNoteBar cache
+19 Grid - 2 502 684 32
+20 StackPanel - 0 9 138 14
+21 TextBlock BrowserStatus cache
+21 TextBlock - 0 0 138 14
+20 StackPanel - 138 0 546 32
+21 TextBlock - cache
+21 ListenVolumeSlider PflVolume 0 3 159 26
+22 ContentPresenter PART_ContentPresenter 0 0 159 26
+23 Border Chip 0 0 159 26
+24 StackPanel - 3 1 148 24
+25 Button Mute 0 1 22 22
+26 ContentPresenter PART_ContentPresenter 0 0 22 22
+27 Icon - 4 4 14 14
+25 Panel Ramp 26 0 84 24
+26 VolumeBars Bars 0 4 84 15
+26 Slider Level 0 0 84 24
+27 DataValidationErrors - 0 0 84 24
+28 DockPanel - 0 0 84 24
+29 ContentControl InlineDataValidationContentControl cache
+29 ContentPresenter PART_ContentPresenter 0 0 84 24
+30 Border - 0 0 84 24
+31 Grid SliderContainer 0 0 84 24
+32 Grid HorizontalTemplate 0 -4 84 32
+33 TickBar TopTickBar cache
+33 TickBar BottomTickBar cache
+33 Track PART_Track 0 15 84 20
+34 RepeatButton PART_DecreaseButton 0 -6 82 32
+35 Grid - 0 0 82 32
+36 Border FocusTarget 0 -10 82 52
+36 Border TrackBackground 0 15 82 2
+34 RepeatButton PART_IncreaseButton 84 -6 0 32
+35 Grid - 0 0 0 32
+36 Border FocusTarget 0 -10 0 52
+36 Border TrackBackground 0 15 0 2
+34 Thumb thumb 82 0 2 20
+35 Border - 0 0 2 20
+25 TextBlock LevelText 114 4 34 15
+21 Button - 169 0 70 32
+22 ContentPresenter PART_ContentPresenter 0 0 70 32
+23 StackPanel - 13 8 44 16
+24 Icon - 0 1 14 14
+24 TextBlock - 20 0 24 16
+24 TextBlock - cache
+21 Button - 245 0 82 32
+22 ContentPresenter PART_ContentPresenter 0 0 82 32
+23 StackPanel - 13 8 56 16
+24 Icon - 0 1 14 14
+24 TextBlock - 20 0 36 16
+24 TextBlock - cache
+21 Button InsertNextButton 333 0 213 32
+22 ContentPresenter PART_ContentPresenter 0 0 213 32
+23 StackPanel - 13 8 187 16
+24 Icon - 0 1 14 14
+24 TextBlock - 20 0 121 16
+24 TextBlock - 147 0 40 15
+19 Border - cache
+18 Border SidePane 900 0 268 534
+19 Grid - 1 1 266 532
+20 Border - 12 12 242 36
+21 Grid - 4 4 234 28
+22 Button - 0 0 117 28
+23 ContentPresenter PART_ContentPresenter 0 0 117 28
+24 StackPanel - 25 7 66 15
+25 Icon - 0 1 13 13
+25 TextBlock - 19 0 47 15
+22 Button - 117 0 117 28
+23 ContentPresenter PART_ContentPresenter 0 0 117 28
+24 StackPanel - 29 7 60 15
+25 Icon - 0 1 13 13
+25 TextBlock - 19 0 41 15
+20 ScrollViewer DetailPane 0 56 266 476
+21 Grid - 0 0 266 476
+22 ScrollContentPresenter PART_ContentPresenter 0 0 266 476
+23 Panel - 16 4 234 456
+24 TextBlock - 0 8 234 448
+24 StackPanel - cache
+22 ScrollBar PART_HorizontalScrollBar cache
+22 ScrollBar PART_VerticalScrollBar cache
+22 Panel PART_ScrollBarsSeparator 266 476 0 0
+20 Grid PlaylistPane cache
+16 Border - cache
+16 Grid - cache
+16 Grid MoveOverlay cache
+16 Grid FolderPrompt cache
+16 Grid CategoryPrompt cache
+11 Border ReconnectPanel cache
+9 Border - 0 690 1280 30
+10 Grid - 12 1 1256 29
+11 StackPanel - 0 4 152 20
+12 Pill - 0 0 152 20
+13 Border - 0 0 152 20
+14 StackPanel - 8 4 136 13
+15 Icon - 0 1 11 11
+15 TextBlock - 16 0 120 13
+12 Button CartsPlaying cache
+11 ItemsControl - 162 4 933 20
+12 Border - 0 0 933 20
+13 ItemsPresenter PART_ItemsPresenter 0 0 933 20
+14 StackPanel - 0 0 933 20
+15 ContentPresenter - 0 0 134 20
+16 Pill - 0 0 134 20
+17 Border - 0 0 134 20
+18 StackPanel - 8 4 118 13
+19 Icon - 0 1 11 11
+19 TextBlock - 16 0 102 13
+15 ContentPresenter - 140 0 81 20
+16 Pill - 0 0 81 20
+17 Border - 0 0 81 20
+18 StackPanel - 8 4 65 13
+19 Icon - 0 1 11 11
+19 TextBlock - 16 0 49 13
+15 ContentPresenter - 227 0 128 20
+16 Pill - 0 0 128 20
+17 Border - 0 0 128 20
+18 StackPanel - 8 4 112 13
+19 Icon - 0 1 11 11
+19 TextBlock - 16 0 96 13
+15 ContentPresenter - 361 0 128 20
+16 Pill - 0 0 128 20
+17 Border - 0 0 128 20
+18 StackPanel - 8 4 112 13
+19 Icon - 0 1 11 11
+19 TextBlock - 16 0 96 13
+15 ContentPresenter - 495 0 167 20
+16 Pill - 0 0 167 20
+17 Border - 0 0 167 20
+18 StackPanel - 8 4 151 13
+19 Icon - 0 1 11 11
+19 TextBlock - 16 0 135 13
+15 ContentPresenter - 668 0 85 20
+16 Pill - 0 0 85 20
+17 Border - 0 0 85 20
+18 StackPanel - 8 4 69 13
+19 Icon - 0 1 11 11
+19 TextBlock - 16 0 53 13
+15 ContentPresenter - 759 0 153 20
+16 Pill - 0 0 153 20
+17 Border - 0 0 153 20
+18 StackPanel - 8 4 137 13
+19 Icon - 0 1 11 11
+19 TextBlock - 16 0 121 13
+11 StackPanel - 1095 4 161 20
+12 TextBlock - 0 3 94 14
+12 Border - 100 0 39 20
+13 TextBlock - 6 2 27 15
+12 Border - 142 0 19 20
+13 TextBlock - 6 2 7 15
+9 ToastLayer - 100 674 400 0
+10 ContentPresenter PART_ContentPresenter 0 0 400 0
+11 ItemsControl - 0 0 400 0
+12 Border - 0 0 400 0
+13 ItemsPresenter PART_ItemsPresenter 0 0 400 0
+14 StackPanel - 0 0 400 0
+9 Grid PaletteLayer cache
+9 DialogLayer - 0 0 1280 720
+10 ContentPresenter PART_ContentPresenter 0 0 1280 720
+11 Grid - cache

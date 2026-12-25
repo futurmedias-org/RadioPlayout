@@ -1,7 +1,13 @@
 //! Ce que le code des vues (`Views/**/*.axaml.cs`) fait de leur taille et de leurs proprietes, sans ViewModel : classes de taille, largeur des colonnes,
 //! tailles continues de l'ecran Antenne. Les nombres sont ceux du client C# et changent avec lui.
 
+mod converters;
+pub mod media_columns;
+pub(crate) mod shortcuts;
+
 use std::{collections::HashMap, rc::Rc};
+
+pub(crate) use converters::register as register_converters;
 
 use crate::{
     loader::{FileContext, LoadError},
@@ -99,6 +105,7 @@ fn resized(tree: &mut Tree, view: ElementId, size: Size) {
             tree.set_class(view, "compact", compact);
             set_width(tree, view, 0, pick(compact, 220.0, 250.0));
         }
+        "DataGrid" => media_columns::fit(tree, view, 0),
         "CueEditorScreenView" | "MixEditorScreenView" => tree.set_class(view, "compact", compact),
         "ProgrammingScreenView" => {
             tree.set_class(view, "compact", compact);
@@ -180,13 +187,14 @@ fn set_resources(tree: &mut Tree, view: ElementId, values: Vec<(&'static str, Va
     tree.set_resources(view, Rc::new(dictionary));
 }
 
-/// Bornes du facteur de taille, 1 etant la vue de 1516 par 826 (`AntenneMetrics.cs`).
+/// Taille de vue pour laquelle les nombres sont ecrits (`AntenneMetrics.cs`), et bornes du facteur qui les suit.
+const REFERENCE: Size = Size::new(1516.0, 826.0);
 const SMALL: f64 = 0.78;
 const LARGE: f64 = 1.6;
 
 fn factor(size: Size) -> f64 {
     const STEP: f64 = 0.02;
-    let factor = (size.width / 1516.0).min(size.height / 826.0).clamp(SMALL, 2.4);
+    let factor = (size.width / REFERENCE.width).min(size.height / REFERENCE.height).clamp(SMALL, 2.4);
     (factor / STEP).round_ties_even() * STEP
 }
 
@@ -263,6 +271,9 @@ fn antenna_sizes(size: Size) -> Vec<(&'static str, Value)> {
 pub(crate) fn opened(tree: &mut Tree, view: ElementId) -> Result<(), LoadError> {
     let name = tree.registry().type_info(tree.element(view).type_id).name.clone();
     match &*name {
+        // Les tailles de reference, en attendant la place reelle : la premiere mesure des lignes en depend.
+        "AntenneScreenView" => set_resources(tree, view, antenna_sizes(REFERENCE)),
+        "CartwallScreenView" => set_resources(tree, view, cartwall_sizes(REFERENCE)),
         "CategoryTreePicker" => category_tree_footer(tree, view),
         "ConnectView" => {
             let peaks = Value::Bytes(decorative_peaks().into());
@@ -270,10 +281,31 @@ pub(crate) fn opened(tree: &mut Tree, view: ElementId) -> Result<(), LoadError> 
             set(tree, view, "Decor", p::CUE_OUT_MS, Value::Int(30_000));
         }
         "MediaSheetView" => write_category_paths(tree, view, "CategoryBox")?,
-        "MediaLibraryScreenView" => write_category_paths(tree, view, "ImportCategoryBox")?,
+        "MediaLibraryScreenView" => {
+            write_category_paths(tree, view, "ImportCategoryBox")?;
+            media_columns::opened(tree, view);
+        }
         _ => {}
     }
+    if let Some(code) = tree.ui().code(&name) {
+        code(tree, view);
+    }
+    if tree.ui().ready_code(&name).is_some() {
+        tree.behaviours.unready.push(view);
+    }
     Ok(())
+}
+
+/// Une vue va etre mesuree pour la premiere fois : elle est a sa place et connait son `DataContext`.
+pub(crate) fn ready(tree: &mut Tree, view: ElementId) {
+    let Some(place) = tree.behaviours.unready.iter().position(|unready| *unready == view) else {
+        return;
+    };
+    tree.behaviours.unready.swap_remove(place);
+    let name = tree.registry().type_info(tree.element(view).type_id).name.clone();
+    if let Some(code) = tree.ui().ready_code(&name) {
+        code(tree, view);
+    }
 }
 
 /// Onde imaginaire de l'ecran de connexion : celle que `new Random(42)` donne au client C#.
@@ -332,12 +364,13 @@ fn write_category_paths(tree: &mut Tree, view: ElementId, name: &str) -> Result<
     const TEXT: &str = r#"<TextBlock xmlns="https://github.com/avaloniaui" Text="{Binding Path}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>"#;
     let context = FileContext {
         uri: "CategoryChoices.cs".to_owned(),
+        class: None,
         prefixes: Vec::new(),
     };
     let content = xaml::parse(TEXT).map_err(|error| LoadError::from_xaml(&context.uri, &error))?;
     let template = Template {
         content: Some(Rc::new(content)),
-        is_typed: false,
+        data_type: None,
         context: Rc::new(context),
         scope: Scope::default(),
     };

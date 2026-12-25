@@ -15,7 +15,7 @@ use crate::{
     xaml::{AVALONIA_NS, MarkupExtension, XamlError, XamlName},
 };
 
-pub use elements::{build_template, load_view};
+pub use elements::{build_for, build_template, load_view};
 pub use objects::build_value;
 pub use styles::{based_on, load_resources, load_styles};
 
@@ -53,6 +53,8 @@ impl LoadError {
 #[derive(Debug)]
 pub struct FileContext {
     pub uri: String,
+    /// Classe de la vue que le fichier decrit, sans son espace de noms : ses methodes sont celles que le fichier nomme.
+    pub class: Option<String>,
     pub prefixes: Vec<(String, String)>,
 }
 

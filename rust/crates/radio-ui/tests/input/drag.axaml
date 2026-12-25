@@ -1,0 +1,19 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Width="400" Height="300">
+  <UserControl.Styles>
+    <Style Selector="Border.part"><Setter Property="Background" Value="#303840" /></Style>
+    <Style Selector="Border.part:pointerover"><Setter Property="Background" Value="#506070" /></Style>
+  </UserControl.Styles>
+  <Canvas Background="#101418">
+    <Border Name="Rows" Classes="part" Tag="source 3" Canvas.Left="10" Canvas.Top="10" Width="80" Height="40" />
+    <Border Name="Copy" Classes="part" Tag="source 1" Canvas.Left="10" Canvas.Top="60" Width="80" Height="40" />
+    <Border Name="Folder" Classes="part" Tag="cible 2" DragDrop.AllowDrop="True" Canvas.Left="110" Canvas.Top="10" Width="120" Height="90">
+      <Canvas>
+        <Border Name="Inner" Classes="part" Tag="cible" Canvas.Left="10" Canvas.Top="10" Width="30" Height="30" />
+        <Border Name="Closed" Classes="part" DragDrop.AllowDrop="False" Canvas.Left="50" Canvas.Top="10" Width="30" Height="30" />
+        <Border Name="Off" Classes="part" IsEnabled="False" Canvas.Left="10" Canvas.Top="50" Width="30" Height="30" />
+      </Canvas>
+    </Border>
+    <Border Name="Any" Classes="part" Tag="cible 7" DragDrop.AllowDrop="True" Canvas.Left="250" Canvas.Top="10" Width="60" Height="90" />
+    <TextBlock Name="Journal" Canvas.Left="10" Canvas.Top="110" FontSize="10" LineHeight="13" />
+  </Canvas>
+</UserControl>

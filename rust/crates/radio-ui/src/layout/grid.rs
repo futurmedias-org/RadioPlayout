@@ -1,8 +1,11 @@
 //! Mesure et placement d'une grille : portage de `Grid.cs`, y compris l'ordre dans lequel les groupes de cellules se mesurent et la repartition
-//! des pixels d'arrondi. Les groupes de taille partagee, que seuls les menus emploient, ne sont pas portes.
+//! des pixels d'arrondi.
+
+use std::rc::Rc;
 
 use crate::{
     math::{Rounding, are_close, is_zero, sort_like_dotnet},
+    reactive::Role,
     registry::properties as p,
     tree::{ElementId, Tree},
     value::{GridDefinition, GridLength, GridUnit, Rect, Size, Value},
@@ -18,9 +21,21 @@ struct Definition {
     /// Nature retenue pour la mesure : une etoile sans limite de place se comporte en `Auto`.
     kind: GridUnit,
     min: f64,
+    /// Ce que demandent les cellules de cette grille, sans celles des autres grilles du meme groupe.
+    own: f64,
     measured: f64,
     size: f64,
     offset: f64,
+}
+
+/// Taille d'une colonne ou d'une ligne qui partage la sienne avec d'autres grilles (`SharedSizeGroup`).
+#[derive(Debug, Clone)]
+pub(crate) struct SharedSize {
+    group: Rc<str>,
+    grid: ElementId,
+    /// Ce que demande cette grille, et la taille qu'elle a prise.
+    asked: f64,
+    used: f64,
 }
 
 /// Place d'un enfant dans la grille.
@@ -62,6 +77,7 @@ impl Definition {
             user: user.clone(),
             kind,
             min,
+            own: min,
             measured: min.max(size.min(user.max)),
             size: 0.0,
             offset: 0.0,
@@ -70,6 +86,7 @@ impl Definition {
 
     fn grow(&mut self, min: f64) {
         self.min = self.min.max(min);
+        self.own = self.own.max(min);
     }
 
     fn preferred(&self) -> f64 {
@@ -110,7 +127,14 @@ pub fn measure(tree: &mut Tree, id: ElementId, available: Size) -> Size {
         row_spacing: tree.double(id, p::ROW_SPACING),
     };
     grid.place(tree, &children);
+    let scope = grid.shared_scope(tree, id);
+    if let Some(scope) = scope {
+        grid.read_shared(tree, id, scope);
+    }
     let desired = grid.measure(tree, available);
+    if let Some(scope) = scope {
+        grid.write_shared(tree, id, scope);
+    }
     tree.element_mut(id).layout.grid = Some(Box::new(grid));
     desired
 }
@@ -158,6 +182,63 @@ fn offered(definition: &Definition) -> f64 {
 }
 
 impl Grid {
+    /// Element qui delimite les groupes de cette grille, si elle en a.
+    fn shared_scope(&self, tree: &Tree, id: ElementId) -> Option<ElementId> {
+        let is_shared = |definition: &Definition| definition.user.shared_group.is_some();
+        if !self.columns.iter().chain(&self.rows).any(is_shared) {
+            return None;
+        }
+        tree.visual_ancestors(id).find(|id| tree.bool(*id, p::GRID_IS_SHARED_SIZE_SCOPE))
+    }
+
+    /// Une taille partagee vaut au moins celle des autres grilles du groupe. Elle ne diminue donc pas quand l'une d'elles demande moins, comme dans
+    /// Avalonia : un menu garde la largeur d'une coche retiree.
+    fn read_shared(&mut self, tree: &Tree, id: ElementId, scope: ElementId) {
+        let sizes = &tree.element(scope).layout.shared_sizes;
+        for definition in self.columns.iter_mut().chain(&mut self.rows) {
+            let Some(group) = &definition.user.shared_group else { continue };
+            let others = sizes
+                .iter()
+                .filter(|size| size.grid != id && size.group == *group && tree.get(size.grid).is_some());
+            definition.min = others.fold(definition.min, |min, size| min.max(size.used));
+        }
+    }
+
+    /// Retient ce que demande cette grille, et fait remesurer celles du groupe qui n'ont plus la bonne taille.
+    fn write_shared(&self, tree: &mut Tree, id: ElementId, scope: ElementId) {
+        let mut sizes = std::mem::take(&mut tree.element_mut(scope).layout.shared_sizes);
+        let count = sizes.len();
+        let is_new = !sizes.iter().any(|size| size.grid == id);
+        sizes.retain(|size| tree.get(size.grid).is_some());
+        // Un groupe qui gagne ou perd une grille repart de ce que chacune demande.
+        let is_reset = is_new || sizes.len() != count;
+        sizes.retain(|size| size.grid != id);
+        for definition in self.columns.iter().chain(&self.rows) {
+            let Some(group) = &definition.user.shared_group else { continue };
+            sizes.push(SharedSize {
+                group: group.clone(),
+                grid: id,
+                asked: definition.own,
+                used: definition.min,
+            });
+        }
+        let before = sizes.clone();
+        for size in &mut sizes {
+            let group = before.iter().filter(|other| other.group == size.group);
+            let largest = group.fold(0.0_f64, |largest, other| {
+                largest.max(if is_reset { other.asked } else { other.used })
+            });
+            if are_close(size.used, largest) {
+                continue;
+            }
+            tree.invalidate(size.grid, Role::Measure);
+            if is_reset {
+                size.used = size.asked;
+            }
+        }
+        tree.element_mut(scope).layout.shared_sizes = sizes;
+    }
+
     fn place(&mut self, tree: &Tree, children: &[ElementId]) {
         for child in children {
             let index = |property, default: i64| {
