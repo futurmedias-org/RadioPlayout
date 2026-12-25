@@ -1,6 +1,6 @@
 # Radio Playout en Rust
 
-Réécriture du serveur et du poste en Rust, sur la branche `rust`. La version C# de `src/` sert de référence : le portage reprend son comportement, sauf ses bugs, corrigés ici seulement et listés plus bas.
+Réécriture du serveur et du poste en Rust. La version C# de `src/` sert de référence : le portage reprend son comportement, sauf ses bugs, corrigés ici seulement et listés plus bas.
 
 ## Règles
 
@@ -29,7 +29,7 @@ Réécriture du serveur et du poste en Rust, sur la branche `rust`. La version C
 | `radio-client-native-audio`, `radio-client-audio` | `Radio.Client.NativeAudio`, `Radio.Client.Audio` | fait ; jamais essayé avec une vraie carte son |
 | `radio-client-core` | `Radio.Client.Core` | fait, essayé avec le serveur C# et le serveur Rust |
 | `radio-client-presentation` | `Radio.Client.Presentation` | fait |
-| `radio-client-desktop` (programme `radio-post`) | `Radio.Client.Desktop` | fait ; écrans comparés au C# dans une vraie fenêtre, en démonstration et avec le serveur C#, sous Linux seulement ; ni Windows, ni macOS, ni carte son, ni paquet essayés |
+| `radio-client-desktop` (programme `radio-post`) | `Radio.Client.Desktop` | fait ; écrans comparés au C# dans une vraie fenêtre, en démonstration et avec le serveur C#, sous Linux seulement ; sous Windows, installateur et mise à jour depuis le poste C# essayés par la CI ; jamais avec une vraie carte son |
 
 ## Références produites par le C#
 
