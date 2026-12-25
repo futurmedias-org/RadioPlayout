@@ -1,0 +1,153 @@
+# Contrat, connexion par mot de passe, compte, comptes, audit. Sans double authentification.
+{"throttle":{"account":50,"address":500}}
+{"station":{"code":"DEMO","name":"Radio de démonstration"}}
+{"station":{"code":"NORD","name":"Nord"}}
+{"station":{"code":"VIEUX","name":"Éteinte","off":true}}
+{"user":{"username":"admin","displayName":"Admin","password":"motdepasse1","role":3,"isEnabled":true}}
+{"user":{"username":"Julie","displayName":"Julie Martin","password":"motdepasse2","role":1,"isEnabled":true,"allowedStations":["DEMO"]}}
+{"user":{"username":"éteint","displayName":"","password":"motdepasse3","role":0,"isEnabled":false}}
+# --- ouvert à tous
+{"GET":"/api/version","headers":{"X-Radio-Contract":null}}
+{"GET":"/api/health","headers":{"X-Radio-Contract":null}}
+{"GET":"/healthz/live","headers":{"X-Radio-Contract":null}}
+{"GET":"/healthz/ready","headers":{"X-Radio-Contract":null}}
+# --- contrat
+{"GET":"/api/stations","headers":{"X-Radio-Contract":null}}
+{"GET":"/api/stations","headers":{"X-Radio-Contract":""}}
+{"GET":"/api/stations","headers":{"X-Radio-Contract":"2.0"}}
+{"GET":"/api/stations","headers":{"X-Radio-Contract":"abc"}}
+{"GET":"/api/stations","headers":{"X-Radio-Contract":" 1.0"}}
+{"GET":"/api/stations?contract=1.2","headers":{"X-Radio-Contract":null}}
+{"GET":"/api/stations?contract=3.1","headers":{"X-Radio-Contract":null}}
+{"GET":"/api/inconnue","headers":{"X-Radio-Contract":null}}
+{"GET":"/ws/stations/DEMO","headers":{"X-Radio-Contract":null}}
+{"GET":"/api/versions","headers":{"X-Radio-Contract":null}}
+{"GET":"/API/VERSION","headers":{"X-Radio-Contract":null}}
+# --- adresses et méthodes
+{"GET":"/"}
+{"GET":"/api"}
+{"GET":"/api/inconnue"}
+{"GET":"/api/stations/"}
+{"GET":"/api//stations"}
+{"GET":"/api/auth/login"}
+{"DELETE":"/api/users"}
+{"HEAD":"/api/version"}
+{"HEAD":"/api/inconnue"}
+{"OPTIONS":"/api/version"}
+{"PATCH":"/api/users"}
+# --- sans jeton, ou un mauvais
+{"GET":"/api/auth/me"}
+{"GET":"/api/users"}
+{"PUT":"/api/users","body":{}}
+{"GET":"/api/auth/me","as":"abc"}
+{"GET":"/api/auth/me","as":"a.b.c"}
+{"GET":"/api/auth/me","headers":{"Authorization":"Basic YTpi"}}
+{"GET":"/api/auth/me","headers":{"Authorization":"Bearer"}}
+{"GET":"/api/auth/me?access_token=x.y.z"}
+# --- corps
+{"POST":"/api/auth/login"}
+{"POST":"/api/auth/login","text":"username=julie","note":"sans type"}
+{"POST":"/api/auth/login","form":{"username":"Julie"}}
+{"POST":"/api/auth/login","text":"{\"username\":","headers":{"Content-Type":"application/json"}}
+{"POST":"/api/auth/login","text":"[]","headers":{"Content-Type":"application/json"}}
+{"POST":"/api/auth/login","text":"null","headers":{"Content-Type":"application/json"}}
+{"POST":"/api/auth/login","text":"{\"username\":\"julie\",\"password\":3}","headers":{"Content-Type":"application/json"}}
+{"POST":"/api/auth/login","text":"{}","headers":{"Content-Type":"text/plain"}}
+{"POST":"/api/auth/login","text":"{\"username\":\"x\",\"password\":\"y\"}","headers":{"Content-Type":"application/problem+json; charset=utf-8"}}
+# --- connexion
+{"POST":"/api/auth/login","body":{}}
+{"POST":"/api/auth/login","body":{"username":"Julie","password":"faux","clientName":"poste-test"}}
+{"POST":"/api/auth/login","body":{"username":"inconnu","password":"motdepasse2","clientName":"poste-test"}}
+{"POST":"/api/auth/login","body":{"username":"éteint","password":"motdepasse3","clientName":"poste-test"}}
+{"POST":"/api/auth/login","body":{"username":"Julie","password":"motdepasse2","clientName":"poste-test"},"keep":{"julie":"token"}}
+{"jwt":"{julie}"}
+{"POST":"/api/auth/login","body":{"Username":"admin","PASSWORD":"motdepasse1"},"keep":{"admin":"token"},"note":"casse des champs"}
+{"GET":"/api/auth/me","as":"{julie}"}
+{"GET":"/api/auth/me","as":"{admin}"}
+{"GET":"/api/auth/me?access_token={julie}"}
+{"GET":"/api/auth/me","headers":{"Authorization":"bearer {julie}"}}
+{"GET":"/api/auth/me","as":"{julie}x"}
+{"GET":"/API/Auth/ME","as":"{julie}"}
+{"GET":"/api/stations","as":"{julie}"}
+{"GET":"/api/stations","as":"{admin}"}
+{"POST":"/api/auth/refresh","as":"{julie}","keep":{"julie_2":"token"}}
+{"POST":"/api/auth/refresh"}
+{"GET":"/api/auth/me","as":"{julie_2}"}
+# --- compression
+{"GET":"/api/users","as":"{admin}","headers":{"Accept-Encoding":"gzip"}}
+{"GET":"/api/users","as":"{admin}","headers":{"Accept-Encoding":"gzip, deflate, br"}}
+{"GET":"/api/users","as":"{admin}","headers":{"Accept-Encoding":"deflate"}}
+{"GET":"/api/version","headers":{"Accept-Encoding":"br"}}
+{"GET":"/healthz/live","headers":{"Accept-Encoding":"br"}}
+{"GET":"/api/auth/me","as":"{admin}","headers":{"Accept-Encoding":"gzip, br"},"note":"jamais compressé"}
+# --- comptes : refus d'accès
+{"GET":"/api/users","as":"{julie}"}
+{"PUT":"/api/users","as":"{julie}","body":{"username":"x","displayName":"x","role":3,"isEnabled":true}}
+{"DELETE":"/api/users/admin","as":"{julie}"}
+{"GET":"/api/audit","as":"{julie}"}
+{"GET":"/api/users","as":"{admin}"}
+# --- comptes : changements
+{"PUT":"/api/users","as":"{admin}"}
+{"PUT":"/api/users","as":"{admin}","body":{}}
+{"PUT":"/api/users","as":"{admin}","body":{"username":"","displayName":"x","password":"motdepasse9","role":1,"isEnabled":true}}
+{"PUT":"/api/users","as":"{admin}","body":{"username":"paul","displayName":"Paul","role":1,"isEnabled":true}}
+{"PUT":"/api/users","as":"{admin}","body":{"username":"paul","displayName":"Paul","password":"court","role":1,"isEnabled":true}}
+{"PUT":"/api/users","as":"{admin}","body":{"username":"paul","displayName":"Paul","password":"motdepasse9","role":"Inconnu","isEnabled":true}}
+{"PUT":"/api/users","as":"{admin}","body":{"username":"paul","displayName":"Paul","password":"motdepasse9","role":"Programmer","isEnabled":true}}
+{"PUT":"/api/users","as":"{admin}","body":{"username":" paul ","displayName":" Paul Durand ","password":"motdepasse9","role":2,"isEnabled":true,"allowedStations":["demo","ABSENTE"]}}
+{"PUT":"/api/users","as":"{admin}","body":{"username":"paul","displayName":"","password":"","role":2,"isEnabled":true}}
+{"PUT":"/api/users","as":"{admin}","body":{"username":"paul","displayName":"Paul","role":0,"isEnabled":true,"rules":[{"pattern":"antenne.prendre","station":"DEMO"},{"pattern":"comptes.*"},{"pattern":"antenne.voir","station":"nord","deny":true}]}}
+{"PUT":"/api/users","as":"{admin}","body":{"username":"paul","displayName":"Paul","role":0,"isEnabled":true,"rules":[{"pattern":"droit.inconnu"}]}}
+{"PUT":"/api/users","as":"{admin}","body":{"username":"paul","displayName":"Paul","role":0,"isEnabled":true,"rules":[{"pattern":"comptes.voir","station":"DEMO"}]}}
+{"PUT":"/api/users","as":"{admin}","body":{"username":"paul","displayName":"Paul","role":0,"isEnabled":true,"rules":[{"pattern":"antenne.voir","station":"ABSENTE"}]}}
+{"PUT":"/api/users","as":"{admin}","body":{"username":"paul","displayName":"Paul","role":0,"isEnabled":true,"isSuperAdmin":true}}
+{"PUT":"/api/users","as":"{admin}","body":{"username":"admin","displayName":"Admin","role":3,"isEnabled":false}}
+{"PUT":"/api/users","as":"{admin}","body":{"username":"admin","displayName":"Admin","role":0,"isEnabled":true,"isSuperAdmin":false}}
+{"PUT":"/api/users","as":"{admin}","body":{"username":"paul","displayName":"Paul","role":0,"isEnabled":true,"isSuperAdmin":false,"rules":[{"pattern":"comptes.voir"},{"pattern":"comptes.modifier"},{"pattern":"comptes.droits"},{"pattern":"antenne.*","station":"DEMO"}]}}
+# --- un compte qui gère des comptes n'accorde que ce qu'il détient
+{"POST":"/api/auth/login","body":{"username":"paul","password":"motdepasse9"},"keep":{"paul":"token"}}
+{"GET":"/api/users","as":"{paul}"}
+{"PUT":"/api/users","as":"{paul}","body":{"username":"neuf","displayName":"Neuf","password":"motdepasse8","role":0,"isEnabled":true}}
+{"PUT":"/api/users","as":"{paul}","body":{"username":"Julie","displayName":"Julie M.","role":1,"isEnabled":true}}
+{"PUT":"/api/users","as":"{paul}","body":{"username":"Julie","displayName":"Julie M.","password":"motdepasse7","role":1,"isEnabled":true}}
+{"PUT":"/api/users","as":"{paul}","body":{"username":"Julie","displayName":"Julie M.","role":1,"isEnabled":true,"rules":[{"pattern":"serveur.journal"}]}}
+{"PUT":"/api/users","as":"{paul}","body":{"username":"Julie","displayName":"Julie M.","role":1,"isEnabled":true,"rules":[{"pattern":"antenne.voir","station":"DEMO"}]}}
+{"PUT":"/api/users","as":"{paul}","body":{"username":"Julie","displayName":"Julie M.","role":3,"isEnabled":true,"isSuperAdmin":true}}
+{"PUT":"/api/users","as":"{paul}","body":{"username":"admin","displayName":"Admin","role":3,"isEnabled":true,"password":"motdepasse6"}}
+{"PUT":"/api/users","as":"{paul}","body":{"username":"paul","displayName":"Paul","role":3,"isEnabled":true}}
+{"PUT":"/api/users","as":"{paul}","body":{"username":"paul","displayName":"Paul","role":0,"isEnabled":true,"rules":[{"pattern":"*"}]}}
+{"DELETE":"/api/users/Julie","as":"{paul}"}
+{"GET":"/api/audit","as":"{paul}"}
+{"dump":"SELECT `Username`, `DisplayName`, `Role`, `IsEnabled`, `AllowedStations`, `IsSuperAdmin` FROM `Users` ORDER BY `Id`"}
+{"dump":"SELECT u.`Username`, p.`Pattern`, p.`Station`, p.`Deny` FROM `UserPermissions` p JOIN `Users` u ON u.`Id` = p.`UserId` ORDER BY u.`Id`, p.`Pattern`, p.`Station`, p.`Deny`"}
+# --- suppressions, comptes éteints avec un jeton en main
+{"DELETE":"/api/users/admin","as":"{admin}"}
+{"DELETE":"/api/users/absent","as":"{admin}"}
+{"DELETE":"/api/users/%C3%A9teint","as":"{admin}"}
+{"PUT":"/api/users","as":"{admin}","body":{"username":"Julie","displayName":"Julie","role":1,"isEnabled":false}}
+{"GET":"/api/auth/me","as":"{julie}"}
+{"GET":"/api/stations","as":"{julie}"}
+{"POST":"/api/auth/refresh","as":"{julie}"}
+{"POST":"/api/auth/login","body":{"username":"Julie","password":"motdepasse2"}}
+{"DELETE":"/api/users/Julie","as":"{admin}"}
+{"GET":"/api/auth/me","as":"{julie}"}
+{"GET":"/api/stations","as":"{julie}"}
+{"POST":"/api/auth/refresh","as":"{julie}"}
+{"POST":"/api/auth/logout","as":"{julie}"}
+{"POST":"/api/auth/logout","as":"{paul}"}
+{"GET":"/api/auth/me","as":"{paul}"}
+{"POST":"/api/auth/refresh","as":"{paul}"}
+{"POST":"/api/auth/logout"}
+{"POST":"/api/auth/logout","body":{"renewalToken":"rs1.x.y"}}
+# --- journal
+{"GET":"/api/audit?user=paul","as":"{admin}"}
+{"GET":"/api/audit?user=paul&take=1","as":"{admin}"}
+{"GET":"/api/audit?take=0","as":"{admin}"}
+{"GET":"/api/audit?take=abc","as":"{admin}"}
+{"GET":"/api/audit?take=","as":"{admin}"}
+{"GET":"/api/audit?from=hier","as":"{admin}"}
+{"GET":"/api/audit?from=","as":"{admin}"}
+{"GET":"/api/audit?from=2001-01-01&to=2001-01-02T10:00:00Z","as":"{admin}"}
+{"GET":"/api/audit?from=2001-01-01T00:00:00%2B02:00&take=2","as":"{admin}"}
+{"GET":"/api/audit?from=01/02/2001&take=2","as":"{admin}"}
+{"dump":"SELECT `User`, `Action`, `StationId`, `Details`, `RemoteAddress`, `Success` FROM `Audit` ORDER BY `Id`"}

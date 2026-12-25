@@ -1,0 +1,339 @@
+{
+  "at": "2026-12-25T03:57:05.0949097Z",
+  "bearer": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwibmFtZSI6Imp1bGllIiwiZGlzcGxheSI6Ikp1bGllIiwicm9sZSI6Ikhvc3QiLCJzdGF0aW9ucyI6IkRFTU8iLCJpYXQiOjE3OTgxNzEwMjUsImV4cCI6NDk1MTc3MTAyNSwiY29udHJhY3QiOjEsInNpZCI6IkNkdlB0T1NQTmk4akRKRGl4aXdmelEifQ.aax3Xp7hZ2wMZeijUVMuT4YSj0XKpSfBxbzE7sTakac",
+  "renewal": "rs1.CdvPtOSPNi8jDJDixiwfzQ.Fv-D21px2GaIBOVnz--HXqNDYyMt8JtOvPrHn1LSUq0",
+  "cookie": "CfDJ8EnSLe2SneFEmQpzD1Lu9L6l9UJ5F7abgO9t6yfw-NnQ8H0Ozy09oMlU-UogskL-LVLLE6YMMVE-T24z3ufvUkmLwYm4X6BhHtQ75sWlvg86AVaxz456U1mZk4YhoKHaCgqV5dLlSFL-6jUbunnDYlSyeUgulvAG_y3VxsUgF4es0yRj7bG_HJCNM5fk4VBH-W8vAyXV-4eF_hXN-S0Y-PZ7hj9h0A2hfWMv6S7ZGM8tQjIM7-5Bd09LDpj8h6YrWCwOQnjYY8RvJhN8sI3HVvlkD6JmeDwwLBGj7x_L0mtKy0nEbG2UjtMY17XoJjCMvO_I6e59yvB23BDr7QBXZYwM_uT8Ta4BUkHKvYYleQqdimtxcBaf-FPF22tWsSINMZmMbQcNRAH2kD-bNr-ElXcGVAljqtIC741kTsB20adQJ723zbb-Z0oceySk9yotD836_MgSuMiSPU5RKKEfwhxELu7JMlbA3SBzebfgSZg5Ifztp8ywu7WacpUx6XvdOxw5UXa3wiqkXnXSQOUvxO67En7iMtzwW-5XWbOEP2PCHbnfcREkmUWeQ_1uwUsdjbA0ljqJFKCy8054Oo38BlWDtyE0CH5xhfMlTmywJp-qxDa-RnGiH1GR-wschDZL2PR4r6NJ2spK-PGIBOGxXQSM73H1IEIk9L8WMJqL7mmoy7UwtJp8pJxmR4WTEzIHpNYkQjoEcpMjU9e6z45zso4",
+  "ended": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwibmFtZSI6Imp1bGllIiwiZGlzcGxheSI6Ikp1bGllIiwicm9sZSI6Ikhvc3QiLCJzdGF0aW9ucyI6IkRFTU8iLCJpYXQiOjE3OTgxNzEwMjYsImV4cCI6NDk1MTc3MTAyNiwiY29udHJhY3QiOjEsInNpZCI6IkpLdE9pejlwT2pWNVpnS0JEVkQ0LWcifQ.5hwlcBNpg2ch87h5iH4u4o_0Buyqix-AtVC7nCBYSIk",
+  "totp": "TGPMLDJKECAASI45KPOL63TIV4KHNWOU",
+  "recovery": [
+    "GBT8-59Y7-KK13-H3EM",
+    "4N63-XPEE-9RD0-YC4C",
+    "XTP3-4CVP-K6R9-Q51N",
+    "AGWH-B8K1-9K7Q-6F3G",
+    "G8AD-WGVD-ZPG4-AZM2",
+    "JAWT-X1GW-HG2Y-33PF",
+    "EF0A-XQ2P-DM2S-JSB9",
+    "6X8A-Q4YA-ZZE0-86GF",
+    "C2FJ-JGDH-YA3D-D11D",
+    "35M9-CWMY-RJ9C-FHXS"
+  ],
+  "challenge": "eyJwIjoidmVyaWZ5Iiwic3ViIjoyLCJzdCI6IkNDQjc3MEZBNzM5ODMzRkZFMzFDIiwibiI6ImJrYTNVdjh0WW1SN0hkWVRPRVh2bmciLCJleHAiOjE3OTgxNzEzMjZ9.JTQdileSxYdYn4TrFBQEfhPEC0EOxOx6wFAEn1_OYGc",
+  "idToken": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6IjJISzBYc2E0U1JaTGttWTR0eFFheEcxV2h4NUpUa0I3aHV6S21xSWZsWEkifQ.eyJzdWIiOiIyIiwiXHUwMEU5IjoiXHUwMEUwIn0.O_0Nm5RCexm9YHoXo1HGmjhrRO38eiO9MMxiJ8wQnUmTG8_CIBeRbUrxNgHBdxWgWqfDJ50YYj3k_M0wZSRESW4sKMF6InPG_z4AgjydHwT_dO2luYE0JdhoNR-nGkh9DOFi96JtC9eCbo3lp7kGi-0pB3qIEhSU3fSYNRRwc4CK98q_fBmc8WxVRMwsa-TKPuswKx-thUQC6QtZz0bp2uWWdm5oFIOnsR6yT9TEALAroPzi7QZqwOosyuC0np1WELqIqudFuDYXFcK9ZaJv4KoZJeHMMud-ZN46vW13DEVgcKh5su0Iw1NTiN57suWiw0bq9s3gQKf52ho0RCtoGg",
+  "jwks": {
+    "keys": [
+      {
+        "kty": "RSA",
+        "use": "sig",
+        "alg": "RS256",
+        "kid": "2HK0Xsa4SRZLkmY4txQaxG1Whx5JTkB7huzKmqIflXI",
+        "n": "s2YAZZvAax841XUNG6X5o1NYMVZaSpDnyGSTe-eEyEcfVOmuBV4OfwBxgkUndcUwBN9toUOX-B6mpDrnz5e7eIigXas-sWcF6Dmbmhj1LQ2g8LhJ7QS2f4zSwKfUzk1dUVjZgWQa-m-LlQO8eg1ixzQYiRtjegrsqDsOGw47gMClDt3MpsmiDfaTXyc6KitS2OaUQdblkObdmYUfbJ-oFvb33cWIhYKbxTM6MuXPDfB8UxaCprQrjo_Om6h_kE4-QIN265jCbTn2dksrbdl_KJDZ8c7FV_TbFFlqheMgqWlPOFaXgcXqqE1FAsHmgr_bgwb1GzdlbOB0iLgtOTkuKQ",
+        "e": "AQAB"
+      }
+    ]
+  },
+  "purposes": [
+    "un usage",
+    "précis"
+  ],
+  "protected": "CfDJ8EnSLe2SneFEmQpzD1Lu9L5l7Uuf-khwaSWFh3okZY8Rv40T0VybI6E3Sus3t7F_W3jXIRPGdelcRPiziIVGDJA-SfGaRB8FLjVI74ojw6AzxOXZineDIVAjFhdxD200oc8S56qSvc_0qbxq2O6fdQ4",
+  "fingerprint": "40:8F:49:F3:A2:EE:29:22:D5:7C:E9:9A:7D:B6:8F:33:70:1C:1C:10:65:2D:55:8A:81:C3:AD:13:81:B1:DA:68",
+  "certificate": "-----BEGIN CERTIFICATE-----\nMIIB0DCCAXWgAwIBAgIJALtEebAyzm09MAoGCCqGSM49BAMCMBcxFTATBgNVBAMT\nDHZwcy04OTU5NzVhNjAeFw0yNjEyMjUwMzUyMDZaFw0zNjEyMjUwMzUyMDZaMBcx\nFTATBgNVBAMTDHZwcy04OTU5NzVhNjBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IA\nBGrPYkr3pdzVTZxmCL+UbpP/QSYF8MC9ilRtMihHX78935Pm4V3plbVWqokNOhkz\naz6Em6+kTV5BwdPfizS8lYGjgakwgaYwUgYDVR0RBEswSYIMdnBzLTg5NTk3NWE2\ngglsb2NhbGhvc3SHBH8AAAGHEAAAAAAAAAAAAAAAAAAAAAGHBFze2fyHECABQdAE\nBAIAAAAAAAAArTcwDAYDVR0TAQH/BAIwADAOBgNVHQ8BAf8EBAMCB4AwEwYDVR0l\nBAwwCgYIKwYBBQUHAwEwHQYDVR0OBBYEFOu5eMzDyFjIJ7eEqQxG4PLA2g9NMAoG\nCCqGSM49BAMCA0kAMEYCIQDu7BYNRRf+HCnE7KpCIGMC74JjJ1d3E1PHTfp5HU68\nVwIhAI1IMj1hNLAYtyLmhs0R7hW1gbU/Gu7+uhEAmNBHBjyv\n-----END CERTIFICATE-----",
+  "key": "-----BEGIN PRIVATE KEY-----\nMIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQg10i/1/aDOwnsTnPf\ntcLnSpGSa5Qn9Bvcg1+pimY5Ht+hRANCAARqz2JK96Xc1U2cZgi/lG6T/0EmBfDA\nvYpUbTIoR1+/Pd+T5uFd6ZW1VqqJDToZM2s+hJuvpE1eQcHT34s0vJWB\n-----END PRIVATE KEY-----",
+  "pfx": "MIIDywIBAzCCA4cGCSqGSIb3DQEHAaCCA3gEggN0MIIDcDCB+gYJKoZIhvcNAQcBoIHsBIHpMIHmMIHjBgsqhkiG9w0BDAoBAqCBvDCBuTAkBgoqhkiG9w0BDAEDMBYEED2T3BqwHi5qB9h0b9Z5XFICAgfQBIGQMtYU1vdYOcmvy60wnJujPdnfvUwajE2TS98VsrlfFytdDR+19s6YGQiqiy/HDR1oTEsbYJZjkOp6dbpNnJEqH70f+sAlIvOKnQWxMOplqF7UKGjxLb7pjZ8IQRZ5agOytwbdVUOy6hvDZSoRQ0oh39v0D1wEzP1zeZXV1PBgyk1IfD19Ubk93L3F4SzNq+JGMRUwEwYJKoZIhvcNAQkVMQYEBAAAAAAwggJvBgkqhkiG9w0BBwagggJgMIICXAIBADCCAlUGCSqGSIb3DQEHATAkBgoqhkiG9w0BDAEDMBYEEJ8jYYELWtSQT7pIpm47QU4CAgfQgIICIP6rUf0I4uM0KvBSMyoV1FYQPigUNC72whsdxc1Yh2At8rcPL5F4iwOhl7+GkDEXdD1KqjL27wWf+xN34eIgYjzwDAUqLGhD0GhRyyBoGH6Ss0/ftPEGTVhj5WdEIriwGM2nL9P2AtO+gF/07ValohWkoMT287YWl8KjRxfVB2l/KsWsjr37SxST906bGC7eJr2BCytxDZWG0BKIx5NwWf+6ii3MbCjQc1VLTU0VJKpqVUPvppdwVWT5Td+p4k4qgTuvsJXi1o74zEQ4/jOBu/J4u8hBENOcOtaadxcX1SYO+umM/ncjP62Sum0CSrpyyCLecD6dfPT5d17k5/17jltlQNz71Mexyz6tZPIxN/32ApDDxc1w8TIqd0fA+IraX97MIbeQSHwzn2Jh3duZDoCxAPgMjBfdUrb1zErOUIjMa0tqWEzpM+RZcfrQQt3gOSgTnwJ6U3HKKi8Qlbl9YIjvOiHX3XnX4aHgxEsuwpBwie513WDoS+1XJJd1AaSx4q9h5pUrxETmkwMn+YcG/x9q5qZy5j8iT4qZpm/hQ2tgYxqMH0dvFYkuGDEqTL7i8bGND3/WFhafN8zB09MhjBFUXeU7O6lVc6Qn17hxPEY+4wtZE6GJUGARrJTSTQ/FoUB+/Jh4fnqRSAXa5SlD4+oaRwP0jvEU2MXYxiu5ctzhHwz42e30CDvkfTYYznxm6I/ebdB5P6iHjTTakin+xlswOzAfMAcGBSsOAwIaBBRHzBeWzEp5hSfJU/7X7SwLQTCaogQUvF2JhfXIei6/iTCUgK7+ocgO7wsCAgfQ",
+  "pfxPassword": "mot de passe du pfx",
+  "tables": {
+    "Stations": [
+      {
+        "Id": 1,
+        "Code": "DEMO",
+        "Name": "Radio de démonstration",
+        "TimeZone": "Europe/Paris",
+        "CreatedAt": "2026-12-25 03:57:04.892273",
+        "IsEnabled": 1
+      }
+    ],
+    "Users": [
+      {
+        "Id": 1,
+        "Username": "julie",
+        "DisplayName": "Julie",
+        "PasswordHash": "pbkdf2$sha256$210000$L57rDGaOfR7DgXC5iWNlJw==$CMjDu/TbYca1rR1HMnR602Aw1ArV7s6ZpDVEbrrzeDM=",
+        "Role": 1,
+        "IsEnabled": 1,
+        "AllowedStations": "DEMO",
+        "CreatedAtUtc": "2026-12-25 03:57:04.8960239",
+        "LastLoginUtc": "2026-12-25 03:57:06.0812148",
+        "IsSuperAdmin": 0,
+        "IamStamp": "d62f9326f37293b13514d82da5afe743"
+      },
+      {
+        "Id": 2,
+        "Username": "admin",
+        "DisplayName": "Admin",
+        "PasswordHash": "pbkdf2$sha256$210000$5O47UhsLAtMjPsH3NK4W5Q==$Jg6fYjXW2TMAu1fXIdTsLj32SwDHZUylzalnbYkTifU=",
+        "Role": 3,
+        "IsEnabled": 1,
+        "AllowedStations": "",
+        "CreatedAtUtc": "2026-12-25 03:57:04.9971048",
+        "LastLoginUtc": null,
+        "IsSuperAdmin": 1,
+        "IamStamp": "626938c3fd46f4155cc77ec411626ef8"
+      }
+    ],
+    "UserPermissions": [
+      {
+        "Id": 1,
+        "UserId": 1,
+        "Pattern": "applications.*",
+        "Station": "",
+        "Deny": 0
+      },
+      {
+        "Id": 2,
+        "UserId": 1,
+        "Pattern": "antenne.voir",
+        "Station": "DEMO",
+        "Deny": 0
+      },
+      {
+        "Id": 3,
+        "UserId": 1,
+        "Pattern": "mediatheque.voir",
+        "Station": "DEMO",
+        "Deny": 0
+      },
+      {
+        "Id": 4,
+        "UserId": 1,
+        "Pattern": "mediatheque.ecouter",
+        "Station": "DEMO",
+        "Deny": 0
+      },
+      {
+        "Id": 5,
+        "UserId": 1,
+        "Pattern": "programmation.voir",
+        "Station": "DEMO",
+        "Deny": 0
+      },
+      {
+        "Id": 6,
+        "UserId": 1,
+        "Pattern": "voix.voir",
+        "Station": "DEMO",
+        "Deny": 0
+      },
+      {
+        "Id": 7,
+        "UserId": 1,
+        "Pattern": "cartwall.voir",
+        "Station": "DEMO",
+        "Deny": 0
+      },
+      {
+        "Id": 8,
+        "UserId": 1,
+        "Pattern": "diffusion.voir",
+        "Station": "DEMO",
+        "Deny": 0
+      },
+      {
+        "Id": 9,
+        "UserId": 1,
+        "Pattern": "traitement.voir",
+        "Station": "DEMO",
+        "Deny": 0
+      },
+      {
+        "Id": 10,
+        "UserId": 1,
+        "Pattern": "antenne.piloter",
+        "Station": "DEMO",
+        "Deny": 0
+      },
+      {
+        "Id": 11,
+        "UserId": 1,
+        "Pattern": "antenne.playlist",
+        "Station": "DEMO",
+        "Deny": 0
+      },
+      {
+        "Id": 12,
+        "UserId": 1,
+        "Pattern": "antenne.studio",
+        "Station": "DEMO",
+        "Deny": 0
+      },
+      {
+        "Id": 13,
+        "UserId": 1,
+        "Pattern": "antenne.declencher",
+        "Station": "DEMO",
+        "Deny": 0
+      },
+      {
+        "Id": 14,
+        "UserId": 1,
+        "Pattern": "mediatheque.marqueurs",
+        "Station": "DEMO",
+        "Deny": 0
+      },
+      {
+        "Id": 15,
+        "UserId": 1,
+        "Pattern": "voix.enregistrer",
+        "Station": "DEMO",
+        "Deny": 0
+      },
+      {
+        "Id": 16,
+        "UserId": 1,
+        "Pattern": "cartwall.modifier",
+        "Station": "DEMO",
+        "Deny": 0
+      },
+      {
+        "Id": 17,
+        "UserId": 1,
+        "Pattern": "piges.voir",
+        "Station": "DEMO",
+        "Deny": 0
+      },
+      {
+        "Id": 18,
+        "UserId": 1,
+        "Pattern": "piges.ecouter",
+        "Station": "DEMO",
+        "Deny": 0
+      },
+      {
+        "Id": 19,
+        "UserId": 1,
+        "Pattern": "piges.telecharger",
+        "Station": "DEMO",
+        "Deny": 0
+      }
+    ],
+    "UserTotp": [
+      {
+        "UserId": 2,
+        "SecretProtected": "v1.oJOrrJoy3knnD1tY.jBVAJt3WRuRFgGBBi601xA==.y5AOejZNUbwluhGqUyhIvA+atm+i/X1S2Zppmdbs3tE=",
+        "ConfirmedAtUtc": "2026-12-25 03:57:06.196939",
+        "LastStep": 59939033,
+        "EnrollNonce": null,
+        "CreatedAtUtc": "2026-12-25 03:57:06.1921167"
+      }
+    ],
+    "UserRecoveryCodes": [
+      {
+        "Id": 1,
+        "UserId": 2,
+        "CodeHash": "432FB350FA36E51B0B713640E2FF1564BC3B956473E94E03C6FB315E39A8B4EE",
+        "UsedAtUtc": null
+      },
+      {
+        "Id": 2,
+        "UserId": 2,
+        "CodeHash": "38A7900C7E446C8361A36EE735737106CD4CE30AE15C06B37254CCC6D4A03EA8",
+        "UsedAtUtc": null
+      },
+      {
+        "Id": 3,
+        "UserId": 2,
+        "CodeHash": "96B7A160C1650CA289558B15EFF51431DB19664DEFFCFC691C8212D334B7AE6C",
+        "UsedAtUtc": null
+      },
+      {
+        "Id": 4,
+        "UserId": 2,
+        "CodeHash": "E0BA8301F45E0E236FD7F0E71E05AA935490080837E85AADF32778AA3D167106",
+        "UsedAtUtc": null
+      },
+      {
+        "Id": 5,
+        "UserId": 2,
+        "CodeHash": "4B67887C67094E3A49F4CB6AAC713CE50E196F81E0BECD3C1252EBF417A2A55D",
+        "UsedAtUtc": null
+      },
+      {
+        "Id": 6,
+        "UserId": 2,
+        "CodeHash": "CA033A346DD9B638EA17089A5551CAF2FBE290350F08579442F44927E973B671",
+        "UsedAtUtc": null
+      },
+      {
+        "Id": 7,
+        "UserId": 2,
+        "CodeHash": "6ACD69D3083D1039C7A1E853E72DA9C3772CF7C0F3B08F2F89159F28FE606BBE",
+        "UsedAtUtc": null
+      },
+      {
+        "Id": 8,
+        "UserId": 2,
+        "CodeHash": "EA5A0649A227664D662686B4EFFD823558513D0F72EE668106DBA32F797ACE36",
+        "UsedAtUtc": null
+      },
+      {
+        "Id": 9,
+        "UserId": 2,
+        "CodeHash": "802F7954A020C8993A5FF533F3E6048572559FBDAED31E3E259926FF2564FED6",
+        "UsedAtUtc": null
+      },
+      {
+        "Id": 10,
+        "UserId": 2,
+        "CodeHash": "1239C25B22E8AEC5224CF38C1258AA6649CB2067BB16AC92D6C0EFF59C7B8DA3",
+        "UsedAtUtc": null
+      }
+    ],
+    "ApiSessions": [
+      {
+        "Id": "CdvPtOSPNi8jDJDixiwfzQ",
+        "UserId": 1,
+        "ClientName": "poste du studio",
+        "CreatedAtUtc": "2026-12-25 03:57:05.7967678",
+        "LastSeenUtc": "2026-12-25 03:57:05.7967678",
+        "SecondFactorAtUtc": null,
+        "RenewalHash": "637ACBF516435D89BAB1395629BDB5C3C803BC0D672B64D2893B7CE5FB7F742A",
+        "RenewalExpiresUtc": "2027-01-24 03:57:05.7967678",
+        "PasswordStamp": "472A18FA9746AB625A5F",
+        "EndedAtUtc": null
+      },
+      {
+        "Id": "JKtOiz9pOjV5ZgKBDVD4-g",
+        "UserId": 1,
+        "ClientName": "poste 2",
+        "CreatedAtUtc": "2026-12-25 03:57:06.0829389",
+        "LastSeenUtc": "2026-12-25 03:57:06.0829389",
+        "SecondFactorAtUtc": null,
+        "RenewalHash": null,
+        "RenewalExpiresUtc": null,
+        "PasswordStamp": "472A18FA9746AB625A5F",
+        "EndedAtUtc": "2026-12-25 03:57:06.0897363"
+      }
+    ],
+    "ServerSettings": [
+      {
+        "Key": "iam.verrou",
+        "Value": "",
+        "UpdatedAtUtc": "2026-12-25 03:57:04.9967732"
+      },
+      {
+        "Key": "api.jwt.secret",
+        "Value": "rRrvF/a+jQUzAArSnSKndhJdbVI56Ij0U3S+8vvO33SnyeIULCk4OS50uVY371rF",
+        "UpdatedAtUtc": "2026-12-25 03:57:05.0990021"
+      },
+      {
+        "Key": "dataprotection.key:key-ed2dd249-9d92-44e1-990a-730f52eef4be",
+        "Value": "<key id=\"ed2dd249-9d92-44e1-990a-730f52eef4be\" version=\"1\"><creationDate>2026-12-25T03:57:05.1400401Z</creationDate><activationDate>2026-12-25T03:57:05.1391942Z</activationDate><expirationDate>2027-03-25T03:57:05.1391942Z</expirationDate><descriptor deserializerType=\"Microsoft.AspNetCore.DataProtection.AuthenticatedEncryption.ConfigurationModel.AuthenticatedEncryptorDescriptorDeserializer, Microsoft.AspNetCore.DataProtection, Version=8.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60\"><descriptor><encryption algorithm=\"AES_256_CBC\" /><validation algorithm=\"HMACSHA256\" /><masterKey p4:requiresEncryption=\"true\" xmlns:p4=\"http://schemas.asp.net/2015/03/dataProtection\"><!-- Warning: the key below is in an unencrypted form. --><value>6G628c9IsdQtgoHoEVRMuy4pFNt8BdknnMHleldnZBAwQJMVmSTCmGx3D1ft1ErG1OIbfiy5I+Rt8OK4okn3Jw==</value></masterKey></descriptor></descriptor></key>",
+        "UpdatedAtUtc": "2026-12-25 03:57:05.1407053"
+      },
+      {
+        "Key": "oidc.signing.rsa",
+        "Value": "MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQCzZgBlm8BrHzjVdQ0bpfmjU1gxVlpKkOfIZJN754TIRx9U6a4FXg5/AHGCRSd1xTAE322hQ5f4HqakOufPl7t4iKBdqz6xZwXoOZuaGPUtDaDwuEntBLZ/jNLAp9TOTV1RWNmBZBr6b4uVA7x6DWLHNBiJG2N6CuyoOw4bDjuAwKUO3cymyaIN9pNfJzoqK1LY5pRB1uWQ5t2ZhR9sn6gW9vfdxYiFgpvFMzoy5c8N8HxTFoKmtCuOj86bqH+QTj5Ag3brmMJtOfZ2Sytt2X8okNnxzsVX9NsUWWqF4yCpaU84VpeBxeqoTUUCweaCv9uDBvUbN2Vs4HSIuC05OS4pAgMBAAECggEAAItzvts9N1YN7x/+3TGg020iXGv9tDJCcepURFEMpysIHlLjU2LYumv+7D1XhFUH80vWYmH5KSi2qtL+9zNnv1Ly4bXuZ81/SBg8r7gZrnxXG8QDfXPBNhvwW+NmkwXLHb8eUfVC27XQ/6/WN6youyAeXvQ1Vh6IX25meZCOf7KUwItXAURJsnH3JanY0CoUQQTfdGFiK6nniAuakd/JJYAaFnAlNNIwyU+15sx6N7q+Pj/uArIoiMXLzhtB7ULYtc+MKpV+7AUtiIgHhpLqSV2bJ0LW8R+V9vqvH7qEWGAgnEhTqMQFZ4O8/NNSq3b+uz8IwlV4eM8tbH4H/nSvXQKBgQDXpR/3jZCd68HJeYfDXyRn6TGZpf0mABKz08WAuii/d9khTdDKeaVDuUDukUUp5ozr/vvwJgnQDNcW5CFOVubKsEOdpFKff+LbiVeGjV7UhkL3+mEj7uf36h45XwbGo6lyIoOpQPFk4sD89ZFstU6lTNXFD6O9N/J0m75G/vdacwKBgQDU+GrLUCmgIqPyQPedXxr2Y1KZzPF7UvvKpCCY78F+xBqCP+XDPD0LgF9eRc2mLJXFFNihIonmh7qMGoC3oeWPBPuyhCvBx+fCiSwsdmyx/cdtEnPNMldjFNBJECq6pKi50wKahCLGsMgZA8jskWk9nrHS8tbNJzriwzmYakSh8wKBgQCYBx7JTLFm1D2zh41SDHJDG6DPPLmCn8yPoL39qcBuc9TM6OpIxIfhfeosBphnGNXCzunY/Ugvt82vordkXlmpDaktqxpgvi02LtZY0rPHSrxNzOPNDHHXUuNp+Pdy9RDRmUmO+mz0ffQmog2bQRsn6EpQ+lyqWpYA5Ye4z6mcxwKBgFaoWnQuQzHIxqMtclQTvdnh4lt4vA3tX00+aZExha96RjsXmvtNSJ2kd6nZh2uFms+dwuQWNLycH/kgU53k/46pfW1PQKrSF+jdfh79dQ8b74jfSEWHpW1Iq9P/AxP9KjaquNV8zNXCWzlqg9hW9ta++yaV73d87gYVYBs3qoOnAoGAUqV/St6altSLwGq/dV/wZtCAFRNdnj/RmgROKUbcyfZ/jal4UOHH8XQwentUGblSHh9fQbGputXLBNMy1+HSlZIAtooT2XWvdXGM3ENeCuxBUfJ0clCij5d8tqpaUA9Av1DwLYuxgAJ5bFfBSEZNJYgknhlgbJ8ebP6SvbCE9f8=",
+        "UpdatedAtUtc": "2026-12-25 03:57:06.2547652"
+      }
+    ]
+  }
+}

@@ -1,0 +1,49 @@
+== GET /api/health
+200
+content-type: application/json; charset=utf-8
+{"status":"Ok","uptimeSeconds":0,"station":null,"airState":null,"tls":{"port":<tls_port>,"fingerprintSha256":"<fingerprint>","selfSigned":true},"hostingMode":"single","hostedStations":[]}
+
+== https GET /api/health
+200
+content-type: application/json; charset=utf-8
+{"status":"Ok","uptimeSeconds":0,"station":null,"airState":null,"tls":{"port":<tls_port>,"fingerprintSha256":"<fingerprint>","selfSigned":true},"hostingMode":"single","hostedStations":[]}
+
+== https POST /api/auth/login
+200
+content-type: application/json; charset=utf-8
+{"token":"<julie>","expiresUtc":"<now+720min>","user":{"id":1,"username":"julie","displayName":"Julie","role":1,"isEnabled":true,"allowedStations":[],"lastLoginUtc":"<now>","isSuperAdmin":false,"rules":[{"pattern":"applications.*","station":null,"deny":false},{"pattern":"antenne.voir","station":null,"deny":false},{"pattern":"mediatheque.voir","station":null,"deny":false},{"pattern":"mediatheque.ecouter","station":null,"deny":false},{"pattern":"programmation.voir","station":null,"deny":false},{"pattern":"voix.voir","station":null,"deny":false},{"pattern":"cartwall.voir","station":null,"deny":false},{"pattern":"diffusion.voir","station":null,"deny":false},{"pattern":"traitement.voir","station":null,"deny":false},{"pattern":"antenne.piloter","station":null,"deny":false},{"pattern":"antenne.playlist","station":null,"deny":false},{"pattern":"antenne.studio","station":null,"deny":false},{"pattern":"antenne.declencher","station":null,"deny":false},{"pattern":"mediatheque.marqueurs","station":null,"deny":false},{"pattern":"voix.enregistrer","station":null,"deny":false},{"pattern":"cartwall.modifier","station":null,"deny":false},{"pattern":"piges.voir","station":null,"deny":false},{"pattern":"piges.ecouter","station":null,"deny":false},{"pattern":"piges.telecharger","station":null,"deny":false}]},"stations":[],"serverContract":"1.39","serverVersion":"test","recoveryCodesLeft":null,"renewalToken":null,"secondFactorDueUtc":null,"secondFactorMinutes":null}
+
+== https GET /api/auth/me
+200
+content-type: application/json; charset=utf-8
+{"user":{"id":1,"username":"julie","displayName":"Julie","role":1,"isEnabled":true,"allowedStations":[],"lastLoginUtc":"<now>","isSuperAdmin":false,"rules":[{"pattern":"applications.*","station":null,"deny":false},{"pattern":"antenne.voir","station":null,"deny":false},{"pattern":"mediatheque.voir","station":null,"deny":false},{"pattern":"mediatheque.ecouter","station":null,"deny":false},{"pattern":"programmation.voir","station":null,"deny":false},{"pattern":"voix.voir","station":null,"deny":false},{"pattern":"cartwall.voir","station":null,"deny":false},{"pattern":"diffusion.voir","station":null,"deny":false},{"pattern":"traitement.voir","station":null,"deny":false},{"pattern":"antenne.piloter","station":null,"deny":false},{"pattern":"antenne.playlist","station":null,"deny":false},{"pattern":"antenne.studio","station":null,"deny":false},{"pattern":"antenne.declencher","station":null,"deny":false},{"pattern":"mediatheque.marqueurs","station":null,"deny":false},{"pattern":"voix.enregistrer","station":null,"deny":false},{"pattern":"cartwall.modifier","station":null,"deny":false},{"pattern":"piges.voir","station":null,"deny":false},{"pattern":"piges.ecouter","station":null,"deny":false},{"pattern":"piges.telecharger","station":null,"deny":false}]},"stations":[]}
+
+== GET /admin/
+403
+cache-control: no-store
+content-security-policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+content-type: text/html; charset=utf-8
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+referrer-policy: no-referrer
+x-content-type-options: nosniff
+x-frame-options: DENY
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Connexion chiffrée requise</title><link rel="stylesheet" href="/admin/assets/admin.css?v=f7f683ffe5cd"></head><body class="bare"><main class="bare-card"><h1>Connexion chiffrée requise</h1><p>L'administration du serveur ne s'ouvre que par une connexion chiffrée (HTTPS) : un mot de passe ne doit jamais traverser le réseau en clair.</p><p><a href="https://radio.test:<tls_port>/admin/">https://radio.test:<tls_port>/admin/</a></p><p>Derrière un ingress qui chiffre la connexion, déclarez-le dans <code>RADIO_TRUSTED_PROXIES</code>.</p></main></body></html>
+
+== GET /admin/
+403
+cache-control: no-store
+content-security-policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+content-type: text/html; charset=utf-8
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+referrer-policy: no-referrer
+x-content-type-options: nosniff
+x-frame-options: DENY
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Connexion chiffrée requise</title><link rel="stylesheet" href="/admin/assets/admin.css?v=f7f683ffe5cd"></head><body class="bare"><main class="bare-card"><h1>Connexion chiffrée requise</h1><p>L'administration du serveur ne s'ouvre que par une connexion chiffrée (HTTPS) : un mot de passe ne doit jamais traverser le réseau en clair.</p><p><a href="https://[2001:db8::1]:<tls_port>/admin/">https://[2001:db8::1]:<tls_port>/admin/</a></p><p>Derrière un ingress qui chiffre la connexion, déclarez-le dans <code>RADIO_TRUSTED_PROXIES</code>.</p></main></body></html>
+
+== GET /admin/
+400
+

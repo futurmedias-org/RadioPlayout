@@ -1,0 +1,84 @@
+# Connexion des applications déclarées.
+{"trusted":"127.0.0.1","oidc":{"issuer":"https://radio.example.org","domain":"radio.example.org","throttle":{"account":4,"address":30},"clients":[{"id":"wiki","redirect":"https://wiki.example.org/auth/oidc.callback","secret":"secret-du-wiki-suffisamment-long\n","label":"Wiki & <docs>","url":"https://wiki.example.org/"},{"id":"outil","redirect":"https://outil.example.org/retour?a=1","secret":"secret-de-l-outil-reserve-aux-admins","minRole":"Admin"}]}}
+{"station":{"code":"DEMO","name":"Radio de démonstration"}}
+{"user":{"username":"admin","displayName":"","password":"motdepasse1","role":3,"isEnabled":true}}
+{"user":{"username":"Julie É.","displayName":"Julie Martin","password":"motdepasse2","role":1,"isEnabled":true,"allowedStations":["DEMO"]}}
+{"user":{"username":"neuf","displayName":"Neuf","password":"motdepasse3","role":0,"isEnabled":true,"rules":[]}}
+{"GET":"/.well-known/openid-configuration"}
+{"GET":"/oidc/jwks","keep":{"kid":"keys.0.kid","n":"keys.0.n"}}
+{"GET":"/oidc/inconnue"}
+{"GET":"/oidc/token"}
+# --- demandes refusées sans renvoi
+{"GET":"/oidc/authorize"}
+{"GET":"/oidc/authorize?client_id=absent&redirect_uri=https://wiki.example.org/auth/oidc.callback"}
+{"GET":"/oidc/authorize?client_id=wiki&redirect_uri=https://wiki.example.org/auth/oidc.callback/"}
+{"GET":"/oidc/authorize?client_id=wiki&client_id=wiki&redirect_uri=https://wiki.example.org/auth/oidc.callback"}
+{"GET":"/oidc/authorize?client_id=wiki","headers":{"X-Forwarded-For":"203.0.113.7"},"note":"en clair"}
+# --- demandes refusées à l'application
+{"let":{"base":"/oidc/authorize?client_id=wiki&redirect_uri=https%3A%2F%2Fwiki.example.org%2Fauth%2Foidc.callback"}}
+{"GET":"{base}"}
+{"GET":"{base}&state=a&state=b"}
+{"GET":"{base}&request=x&state=%C3%A9tat%2F4%202%2B"}
+{"GET":"{base}&request_uri=x"}
+{"GET":"{base}&response_type=token&state="}
+{"GET":"{base}&response_type=code&response_mode=fragment"}
+{"GET":"{base}&response_type=code&scope=profile"}
+{"GET":"{base}&response_type=code&scope=openid&code_challenge=court&code_challenge_method=S256"}
+{"GET":"{base}&response_type=code&scope=openid&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=plain"}
+# --- sans session
+{"GET":"{base}&response_type=code&scope=openid%20profile%20email&state=%C3%A9tat%2F4%202%2B&nonce=le%20nonce","keep":{"relais":"refresh"}}
+{"GET":"{relais}"}
+{"GET":"{relais}&prompt=none"}
+# --- avec
+{"login":"admin","password":"motdepasse1","as":"admin"}
+{"login":"Julie É.","password":"motdepasse2","as":"julie"}
+{"login":"neuf","password":"motdepasse3","as":"neuf"}
+{"let":{"demande":"{base}&response_type=code&scope=openid%20profile%20email&state=%C3%A9tat%2F4%202%2B&nonce=le%20nonce"}}
+{"GET":"{demande}&relais=2","cookie":"{julie}"}
+{"GET":"{demande}","cookie":"{julie}","keep":{"code_1":"location:code"}}
+{"GET":"{demande}","cookie":"{neuf}"}
+{"GET":"{demande}&prompt=login","cookie":"{julie}"}
+{"GET":"{demande}&max_age=0x","cookie":"{julie}"}
+{"GET":"{demande}&max_age=1000","cookie":"{julie}","keep":{"code_2":"location:code"}}
+{"GET":"/oidc/authorize?client_id=outil&redirect_uri=https%3A%2F%2Foutil.example.org%2Fretour%3Fa%3D1&response_type=code&scope=openid&state=s","cookie":"{julie}"}
+{"GET":"/oidc/authorize?client_id=outil&redirect_uri=https%3A%2F%2Foutil.example.org%2Fretour%3Fa%3D1&response_type=code&scope=openid&state=s","cookie":"{admin}","keep":{"code_outil":"location:code"}}
+{"GET":"{demande}&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256","cookie":"{julie}","keep":{"code_pkce":"location:code"}}
+{"GET":"{demande}&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256","cookie":"{julie}","keep":{"code_pkce_2":"location:code"}}
+# --- échange
+{"POST":"/oidc/token"}
+{"POST":"/oidc/token","body":{"a":1}}
+{"POST":"/oidc/token","form":{"grant_type":"authorization_code"}}
+{"POST":"/oidc/token","form":{"grant_type":"authorization_code","client_id":"wiki","client_secret":"faux","code":"{code_1}"}}
+{"POST":"/oidc/token","form":{"grant_type":"password","client_id":"wiki","client_secret":"secret-du-wiki-suffisamment-long"}}
+{"POST":"/oidc/token","form":{"grant_type":"authorization_code","client_id":"wiki","client_secret":"secret-du-wiki-suffisamment-long","code":"{code_1}","redirect_uri":"https://wiki.example.org/auth/oidc.callback"},"keep":{"acces":"access_token","identite":"id_token"}}
+{"jwt":"{identite}"}
+{"GET":"/oidc/userinfo","as":"{acces}"}
+{"POST":"/oidc/userinfo","as":"{acces}"}
+{"GET":"/oidc/userinfo"}
+{"GET":"/oidc/userinfo","as":"faux"}
+{"GET":"/oidc/userinfo","as":"{acces}","headers":{"X-Forwarded-For":"203.0.113.7"},"note":"en clair"}
+{"GET":"/oidc/userinfo","as":"{acces}","headers":{"X-Forwarded-For":"203.0.113.7","X-Forwarded-Proto":"https"}}
+{"POST":"/oidc/token","form":{"grant_type":"authorization_code","client_id":"wiki","client_secret":"secret-du-wiki-suffisamment-long","code":"{code_1}","redirect_uri":"https://wiki.example.org/auth/oidc.callback"},"note":"rejoué"}
+{"GET":"/oidc/userinfo","as":"{acces}","note":"et le jeton est retiré"}
+{"POST":"/oidc/token","headers":{"Authorization":"Basic d2lraTpzZWNyZXQtZHUtd2lraS1zdWZmaXNhbW1lbnQtbG9uZw=="},"form":{"grant_type":"authorization_code","code":"{code_2}","redirect_uri":"https://autre.example.org/"}}
+{"POST":"/oidc/token","headers":{"Authorization":"Basic d2lraTpzZWNyZXQtZHUtd2lraS1zdWZmaXNhbW1lbnQtbG9uZw=="},"form":{"grant_type":"authorization_code","code":"{code_pkce}","redirect_uri":"https://wiki.example.org/auth/oidc.callback","code_verifier":"dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"},"keep":{"acces_2":"access_token","identite_2":"id_token"}}
+{"POST":"/oidc/token","headers":{"Authorization":"Basic d2lraTpzZWNyZXQtZHUtd2lraS1zdWZmaXNhbW1lbnQtbG9uZw=="},"form":{"grant_type":"authorization_code","code":"{code_pkce_2}","redirect_uri":"https://wiki.example.org/auth/oidc.callback"},"note":"sans la preuve"}
+{"POST":"/oidc/token","headers":{"Authorization":"Basic d2lraTpzZWNyZXQtZHUtd2lraS1zdWZmaXNhbW1lbnQtbG9uZw=="},"form":{"client_secret":"x"}}
+{"POST":"/oidc/token","headers":{"Authorization":"Basic d2lraTpmYXV4"},"form":{"grant_type":"authorization_code"}}
+{"POST":"/oidc/token","headers":{"Authorization":"Basic ###"},"form":{"grant_type":"authorization_code"}}
+{"POST":"/oidc/token","form":{"grant_type":"authorization_code","client_id":"wiki","client_secret":"secret-du-wiki-suffisamment-long","code":"{code_outil}","redirect_uri":"https://outil.example.org/retour?a=1"},"note":"code d'une autre application"}
+{"POST":"/oidc/token","text":"client_id=wiki&client_id=wiki&client_secret=secret-du-wiki-suffisamment-long&grant_type=authorization_code","headers":{"Content-Type":"application/x-www-form-urlencoded"}}
+{"POST":"/oidc/token","form":{"grant_type":"authorization_code","client_id":"outil","client_secret":"secret-de-l-outil-reserve-aux-admins"},"headers":{"X-Forwarded-For":"203.0.113.7"},"note":"en clair"}
+# --- compte changé
+{"GET":"{demande}","cookie":"{julie}","keep":{"code_3":"location:code"}}
+{"sql":"UPDATE `Users` SET `IsEnabled` = 0 WHERE `Id` = 2"}
+{"POST":"/oidc/token","headers":{"Authorization":"Basic d2lraTpzZWNyZXQtZHUtd2lraS1zdWZmaXNhbW1lbnQtbG9uZw=="},"form":{"grant_type":"authorization_code","code":"{code_3}","redirect_uri":"https://wiki.example.org/auth/oidc.callback"}}
+{"GET":"/oidc/userinfo","as":"{acces_2}"}
+{"GET":"{demande}&relais=1","cookie":"{julie}"}
+# --- limitation
+{"POST":"/oidc/token","form":{"client_id":"outil","client_secret":"a"}}
+{"POST":"/oidc/token","form":{"client_id":"outil","client_secret":"b"}}
+{"POST":"/oidc/token","form":{"client_id":"outil","client_secret":"c"}}
+{"POST":"/oidc/token","form":{"client_id":"outil","client_secret":"d"}}
+{"POST":"/oidc/token","form":{"client_id":"outil","client_secret":"secret-de-l-outil-reserve-aux-admins","grant_type":"authorization_code"}}
+{"dump":"SELECT `User`, `Action`, `StationId`, `Details`, `RemoteAddress`, `Success` FROM `Audit` ORDER BY `Id`"}

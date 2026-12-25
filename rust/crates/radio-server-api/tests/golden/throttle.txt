@@ -1,0 +1,95 @@
+== POST /api/auth/login
+401
+content-type: application/json; charset=utf-8
+{"error":"identifiants refusés","detail":null,"serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/auth/login
+401
+content-type: application/json; charset=utf-8
+{"error":"identifiants refusés","detail":null,"serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/auth/login   (les échecs sont oubliés)
+200
+content-type: application/json; charset=utf-8
+{"token":"<julie>","expiresUtc":"<now+720min>","user":{"id":1,"username":"julie","displayName":"Julie","role":1,"isEnabled":true,"allowedStations":[],"lastLoginUtc":"<now>","isSuperAdmin":false,"rules":[{"pattern":"applications.*","station":null,"deny":false},{"pattern":"antenne.voir","station":null,"deny":false},{"pattern":"mediatheque.voir","station":null,"deny":false},{"pattern":"mediatheque.ecouter","station":null,"deny":false},{"pattern":"programmation.voir","station":null,"deny":false},{"pattern":"voix.voir","station":null,"deny":false},{"pattern":"cartwall.voir","station":null,"deny":false},{"pattern":"diffusion.voir","station":null,"deny":false},{"pattern":"traitement.voir","station":null,"deny":false},{"pattern":"antenne.piloter","station":null,"deny":false},{"pattern":"antenne.playlist","station":null,"deny":false},{"pattern":"antenne.studio","station":null,"deny":false},{"pattern":"antenne.declencher","station":null,"deny":false},{"pattern":"mediatheque.marqueurs","station":null,"deny":false},{"pattern":"voix.enregistrer","station":null,"deny":false},{"pattern":"cartwall.modifier","station":null,"deny":false},{"pattern":"piges.voir","station":null,"deny":false},{"pattern":"piges.ecouter","station":null,"deny":false},{"pattern":"piges.telecharger","station":null,"deny":false}]},"stations":[],"serverContract":"1.39","serverVersion":"test","recoveryCodesLeft":null,"renewalToken":null,"secondFactorDueUtc":null,"secondFactorMinutes":null}
+
+== POST /api/auth/login
+401
+content-type: application/json; charset=utf-8
+{"error":"identifiants refusés","detail":null,"serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/auth/login
+401
+content-type: application/json; charset=utf-8
+{"error":"identifiants refusés","detail":null,"serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/auth/login
+401
+content-type: application/json; charset=utf-8
+{"error":"identifiants refusés","detail":null,"serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/auth/login
+429
+content-type: application/json; charset=utf-8
+retry-after: 900
+{"error":"trop de tentatives","detail":"trop d'échecs de connexion depuis cette adresse : réessayez dans 15 min","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/auth/login   (une autre adresse)
+200
+content-type: application/json; charset=utf-8
+{"token":"<julie_2>","expiresUtc":"<now+720min>","user":{"id":1,"username":"julie","displayName":"Julie","role":1,"isEnabled":true,"allowedStations":[],"lastLoginUtc":"<now>","isSuperAdmin":false,"rules":[{"pattern":"applications.*","station":null,"deny":false},{"pattern":"antenne.voir","station":null,"deny":false},{"pattern":"mediatheque.voir","station":null,"deny":false},{"pattern":"mediatheque.ecouter","station":null,"deny":false},{"pattern":"programmation.voir","station":null,"deny":false},{"pattern":"voix.voir","station":null,"deny":false},{"pattern":"cartwall.voir","station":null,"deny":false},{"pattern":"diffusion.voir","station":null,"deny":false},{"pattern":"traitement.voir","station":null,"deny":false},{"pattern":"antenne.piloter","station":null,"deny":false},{"pattern":"antenne.playlist","station":null,"deny":false},{"pattern":"antenne.studio","station":null,"deny":false},{"pattern":"antenne.declencher","station":null,"deny":false},{"pattern":"mediatheque.marqueurs","station":null,"deny":false},{"pattern":"voix.enregistrer","station":null,"deny":false},{"pattern":"cartwall.modifier","station":null,"deny":false},{"pattern":"piges.voir","station":null,"deny":false},{"pattern":"piges.ecouter","station":null,"deny":false},{"pattern":"piges.telecharger","station":null,"deny":false}]},"stations":[],"serverContract":"1.39","serverVersion":"test","recoveryCodesLeft":null,"renewalToken":null,"secondFactorDueUtc":null,"secondFactorMinutes":null}
+
+== POST /api/auth/login   (l'adresse à son tour)
+429
+content-type: application/json; charset=utf-8
+retry-after: 900
+{"error":"trop de tentatives","detail":"trop d'échecs de connexion depuis cette adresse : réessayez dans 15 min","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/auth/login
+429
+content-type: application/json; charset=utf-8
+retry-after: 900
+{"error":"trop de tentatives","detail":"trop d'échecs de connexion depuis cette adresse : réessayez dans 15 min","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/auth/login   (seule la dernière adresse vaut)
+429
+content-type: application/json; charset=utf-8
+retry-after: 900
+{"error":"trop de tentatives","detail":"trop d'échecs de connexion depuis cette adresse : réessayez dans 15 min","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/auth/login
+401
+content-type: application/json; charset=utf-8
+{"error":"identifiants refusés","detail":null,"serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/auth/login
+401
+content-type: application/json; charset=utf-8
+{"error":"identifiants refusés","detail":null,"serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/auth/login
+401
+content-type: application/json; charset=utf-8
+{"error":"identifiants refusés","detail":null,"serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/auth/login
+401
+content-type: application/json; charset=utf-8
+{"error":"identifiants refusés","detail":null,"serverContract":null,"code":null,"challenge":null,"permission":null}
+
+| julie | login | <null> | <null> | 203.0.113.7 | 0
+| JULIE | login | <null> | <null> | 203.0.113.7 | 0
+| julie | login | <null> | <null> | 203.0.113.7 | 1
+| julie | login | <null> | <null> | 203.0.113.7 | 0
+| julie | login | <null> | <null> | 203.0.113.7 | 0
+| julie | login | <null> | poste | 203.0.113.7 | 0
+| julie | login | <null> | poste : refusé, trop de tentatives | 203.0.113.7 | 0
+| julie | login | <null> | <null> | 203.0.113.8 | 1
+| paul | login | <null> |  : refusé, trop de tentatives | 203.0.113.7 | 0
+| zoé | login | <null> |  : refusé, trop de tentatives | 203.0.113.7 | 0
+| x | login | <null> |  : refusé, trop de tentatives | 203.0.113.7 | 0
+| paul | login | <null> | <null> | 2001:db8::1 | 0
+| paul | login | <null> | <null> | 2001:db8::2 | 0
+| paul | login | <null> | <null> | 203.0.113.9 | 0
+| paul | login | <null> | <null> | 127.0.0.1 | 0
+

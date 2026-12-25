@@ -1,0 +1,78 @@
+== POST /api/auth/login
+200
+content-type: application/json; charset=utf-8
+{"token":"<jeton>","expiresUtc":"<now+720min>","user":{"id":1,"username":"julie","displayName":"Julie","role":1,"isEnabled":true,"allowedStations":[],"lastLoginUtc":"<now>","isSuperAdmin":false,"rules":[{"pattern":"applications.*","station":null,"deny":false},{"pattern":"antenne.voir","station":null,"deny":false},{"pattern":"mediatheque.voir","station":null,"deny":false},{"pattern":"mediatheque.ecouter","station":null,"deny":false},{"pattern":"programmation.voir","station":null,"deny":false},{"pattern":"voix.voir","station":null,"deny":false},{"pattern":"cartwall.voir","station":null,"deny":false},{"pattern":"diffusion.voir","station":null,"deny":false},{"pattern":"traitement.voir","station":null,"deny":false},{"pattern":"antenne.piloter","station":null,"deny":false},{"pattern":"antenne.playlist","station":null,"deny":false},{"pattern":"antenne.studio","station":null,"deny":false},{"pattern":"antenne.declencher","station":null,"deny":false},{"pattern":"mediatheque.marqueurs","station":null,"deny":false},{"pattern":"voix.enregistrer","station":null,"deny":false},{"pattern":"cartwall.modifier","station":null,"deny":false},{"pattern":"piges.voir","station":null,"deny":false},{"pattern":"piges.ecouter","station":null,"deny":false},{"pattern":"piges.telecharger","station":null,"deny":false}]},"stations":[],"serverContract":"1.39","serverVersion":"test","recoveryCodesLeft":null,"renewalToken":"<suite>","secondFactorDueUtc":null,"secondFactorMinutes":null}
+
+== POST /api/auth/resume
+200
+content-type: application/json; charset=utf-8
+{"token":"<jeton_2>","expiresUtc":"<now+720min>","user":{"id":1,"username":"julie","displayName":"Julie","role":1,"isEnabled":true,"allowedStations":[],"lastLoginUtc":"<now>","isSuperAdmin":false,"rules":[{"pattern":"applications.*","station":null,"deny":false},{"pattern":"antenne.voir","station":null,"deny":false},{"pattern":"mediatheque.voir","station":null,"deny":false},{"pattern":"mediatheque.ecouter","station":null,"deny":false},{"pattern":"programmation.voir","station":null,"deny":false},{"pattern":"voix.voir","station":null,"deny":false},{"pattern":"cartwall.voir","station":null,"deny":false},{"pattern":"diffusion.voir","station":null,"deny":false},{"pattern":"traitement.voir","station":null,"deny":false},{"pattern":"antenne.piloter","station":null,"deny":false},{"pattern":"antenne.playlist","station":null,"deny":false},{"pattern":"antenne.studio","station":null,"deny":false},{"pattern":"antenne.declencher","station":null,"deny":false},{"pattern":"mediatheque.marqueurs","station":null,"deny":false},{"pattern":"voix.enregistrer","station":null,"deny":false},{"pattern":"cartwall.modifier","station":null,"deny":false},{"pattern":"piges.voir","station":null,"deny":false},{"pattern":"piges.ecouter","station":null,"deny":false},{"pattern":"piges.telecharger","station":null,"deny":false}]},"stations":[],"serverContract":"1.39","serverVersion":"test","recoveryCodesLeft":null,"renewalToken":null,"secondFactorDueUtc":null,"secondFactorMinutes":null}
+
+== POST /api/auth/resume   (la reprise a prolongé)
+200
+content-type: application/json; charset=utf-8
+{"token":"<jeton_3>","expiresUtc":"<now+720min>","user":{"id":1,"username":"julie","displayName":"Julie","role":1,"isEnabled":true,"allowedStations":[],"lastLoginUtc":"<now>","isSuperAdmin":false,"rules":[{"pattern":"applications.*","station":null,"deny":false},{"pattern":"antenne.voir","station":null,"deny":false},{"pattern":"mediatheque.voir","station":null,"deny":false},{"pattern":"mediatheque.ecouter","station":null,"deny":false},{"pattern":"programmation.voir","station":null,"deny":false},{"pattern":"voix.voir","station":null,"deny":false},{"pattern":"cartwall.voir","station":null,"deny":false},{"pattern":"diffusion.voir","station":null,"deny":false},{"pattern":"traitement.voir","station":null,"deny":false},{"pattern":"antenne.piloter","station":null,"deny":false},{"pattern":"antenne.playlist","station":null,"deny":false},{"pattern":"antenne.studio","station":null,"deny":false},{"pattern":"antenne.declencher","station":null,"deny":false},{"pattern":"mediatheque.marqueurs","station":null,"deny":false},{"pattern":"voix.enregistrer","station":null,"deny":false},{"pattern":"cartwall.modifier","station":null,"deny":false},{"pattern":"piges.voir","station":null,"deny":false},{"pattern":"piges.ecouter","station":null,"deny":false},{"pattern":"piges.telecharger","station":null,"deny":false}]},"stations":[],"serverContract":"1.39","serverVersion":"test","recoveryCodesLeft":null,"renewalToken":null,"secondFactorDueUtc":null,"secondFactorMinutes":null}
+
+== POST /api/auth/resume   (expiré)
+401
+content-type: application/json; charset=utf-8
+{"error":"session terminée","detail":"jeton de renouvellement expiré : reconnectez-vous avec votre mot de passe","serverContract":null,"code":"session_ended","challenge":null,"permission":null}
+
+== POST /api/auth/login
+200
+content-type: application/json; charset=utf-8
+{"token":"<jeton_4>","expiresUtc":"<now+720min>","user":{"id":1,"username":"julie","displayName":"Julie","role":1,"isEnabled":true,"allowedStations":[],"lastLoginUtc":"<now>","isSuperAdmin":false,"rules":[{"pattern":"applications.*","station":null,"deny":false},{"pattern":"antenne.voir","station":null,"deny":false},{"pattern":"mediatheque.voir","station":null,"deny":false},{"pattern":"mediatheque.ecouter","station":null,"deny":false},{"pattern":"programmation.voir","station":null,"deny":false},{"pattern":"voix.voir","station":null,"deny":false},{"pattern":"cartwall.voir","station":null,"deny":false},{"pattern":"diffusion.voir","station":null,"deny":false},{"pattern":"traitement.voir","station":null,"deny":false},{"pattern":"antenne.piloter","station":null,"deny":false},{"pattern":"antenne.playlist","station":null,"deny":false},{"pattern":"antenne.studio","station":null,"deny":false},{"pattern":"antenne.declencher","station":null,"deny":false},{"pattern":"mediatheque.marqueurs","station":null,"deny":false},{"pattern":"voix.enregistrer","station":null,"deny":false},{"pattern":"cartwall.modifier","station":null,"deny":false},{"pattern":"piges.voir","station":null,"deny":false},{"pattern":"piges.ecouter","station":null,"deny":false},{"pattern":"piges.telecharger","station":null,"deny":false}]},"stations":[],"serverContract":"1.39","serverVersion":"test","recoveryCodesLeft":null,"renewalToken":"<suite_2>","secondFactorDueUtc":null,"secondFactorMinutes":null}
+
+== POST /api/auth/login
+200
+content-type: application/json; charset=utf-8
+{"token":"<jeton_5>","expiresUtc":"<now+720min>","user":{"id":1,"username":"julie","displayName":"Julie","role":1,"isEnabled":true,"allowedStations":[],"lastLoginUtc":"<now>","isSuperAdmin":false,"rules":[{"pattern":"applications.*","station":null,"deny":false},{"pattern":"antenne.voir","station":null,"deny":false},{"pattern":"mediatheque.voir","station":null,"deny":false},{"pattern":"mediatheque.ecouter","station":null,"deny":false},{"pattern":"programmation.voir","station":null,"deny":false},{"pattern":"voix.voir","station":null,"deny":false},{"pattern":"cartwall.voir","station":null,"deny":false},{"pattern":"diffusion.voir","station":null,"deny":false},{"pattern":"traitement.voir","station":null,"deny":false},{"pattern":"antenne.piloter","station":null,"deny":false},{"pattern":"antenne.playlist","station":null,"deny":false},{"pattern":"antenne.studio","station":null,"deny":false},{"pattern":"antenne.declencher","station":null,"deny":false},{"pattern":"mediatheque.marqueurs","station":null,"deny":false},{"pattern":"voix.enregistrer","station":null,"deny":false},{"pattern":"cartwall.modifier","station":null,"deny":false},{"pattern":"piges.voir","station":null,"deny":false},{"pattern":"piges.ecouter","station":null,"deny":false},{"pattern":"piges.telecharger","station":null,"deny":false}]},"stations":[],"serverContract":"1.39","serverVersion":"test","recoveryCodesLeft":null,"renewalToken":"<suite_3>","secondFactorDueUtc":null,"secondFactorMinutes":null}
+
+== POST /api/auth/totp/session   (double authentification éteinte)
+200
+content-type: application/json; charset=utf-8
+{"token":"<jeton_7>","expiresUtc":"<now+720min>","user":{"id":1,"username":"julie","displayName":"Julie","role":1,"isEnabled":true,"allowedStations":[],"lastLoginUtc":"<now>","isSuperAdmin":false,"rules":[{"pattern":"applications.*","station":null,"deny":false},{"pattern":"antenne.voir","station":null,"deny":false},{"pattern":"mediatheque.voir","station":null,"deny":false},{"pattern":"mediatheque.ecouter","station":null,"deny":false},{"pattern":"programmation.voir","station":null,"deny":false},{"pattern":"voix.voir","station":null,"deny":false},{"pattern":"cartwall.voir","station":null,"deny":false},{"pattern":"diffusion.voir","station":null,"deny":false},{"pattern":"traitement.voir","station":null,"deny":false},{"pattern":"antenne.piloter","station":null,"deny":false},{"pattern":"antenne.playlist","station":null,"deny":false},{"pattern":"antenne.studio","station":null,"deny":false},{"pattern":"antenne.declencher","station":null,"deny":false},{"pattern":"mediatheque.marqueurs","station":null,"deny":false},{"pattern":"voix.enregistrer","station":null,"deny":false},{"pattern":"cartwall.modifier","station":null,"deny":false},{"pattern":"piges.voir","station":null,"deny":false},{"pattern":"piges.ecouter","station":null,"deny":false},{"pattern":"piges.telecharger","station":null,"deny":false}]},"stations":[],"serverContract":"1.39","serverVersion":"test","recoveryCodesLeft":null,"renewalToken":null,"secondFactorDueUtc":null,"secondFactorMinutes":null}
+
+== POST /api/auth/resume
+401
+content-type: application/json; charset=utf-8
+{"error":"session terminée","detail":"compte désactivé : reconnectez-vous avec votre mot de passe","serverContract":null,"code":"session_ended","challenge":null,"permission":null}
+
+== POST /api/auth/totp/session
+401
+content-type: application/json; charset=utf-8
+{"error":"session terminée","detail":"compte désactivé : reconnectez-vous avec votre mot de passe","serverContract":null,"code":"session_ended","challenge":null,"permission":null}
+
+== POST /api/auth/resume
+200
+content-type: application/json; charset=utf-8
+{"token":"<jeton_6>","expiresUtc":"<now+720min>","user":{"id":1,"username":"julie","displayName":"Julie","role":1,"isEnabled":true,"allowedStations":[],"lastLoginUtc":"<now>","isSuperAdmin":false,"rules":[{"pattern":"applications.*","station":null,"deny":false},{"pattern":"antenne.voir","station":null,"deny":false},{"pattern":"mediatheque.voir","station":null,"deny":false},{"pattern":"mediatheque.ecouter","station":null,"deny":false},{"pattern":"programmation.voir","station":null,"deny":false},{"pattern":"voix.voir","station":null,"deny":false},{"pattern":"cartwall.voir","station":null,"deny":false},{"pattern":"diffusion.voir","station":null,"deny":false},{"pattern":"traitement.voir","station":null,"deny":false},{"pattern":"antenne.piloter","station":null,"deny":false},{"pattern":"antenne.playlist","station":null,"deny":false},{"pattern":"antenne.studio","station":null,"deny":false},{"pattern":"antenne.declencher","station":null,"deny":false},{"pattern":"mediatheque.marqueurs","station":null,"deny":false},{"pattern":"voix.enregistrer","station":null,"deny":false},{"pattern":"cartwall.modifier","station":null,"deny":false},{"pattern":"piges.voir","station":null,"deny":false},{"pattern":"piges.ecouter","station":null,"deny":false},{"pattern":"piges.telecharger","station":null,"deny":false}]},"stations":[],"serverContract":"1.39","serverVersion":"test","recoveryCodesLeft":null,"renewalToken":null,"secondFactorDueUtc":null,"secondFactorMinutes":null}
+
+== POST /api/auth/resume   (mot de passe changé)
+401
+content-type: application/json; charset=utf-8
+{"error":"session terminée","detail":"mot de passe changé depuis l'ouverture : reconnectez-vous avec votre mot de passe","serverContract":null,"code":"session_ended","challenge":null,"permission":null}
+
+== POST /api/auth/logout   (deux sessions à la fois)
+204
+
+== POST /api/auth/logout   (expirée, mais pas terminée)
+204
+
+| 1 | poste | 2041-11-06 12:00:00 | 2041-11-06 13:40:00 | <null> | 2041-11-06 14:40:01
+| 1 | poste | 2041-11-06 14:40:01 | 2041-11-06 14:40:01 | <null> | 2041-11-06 14:40:01
+| 1 | poste | 2041-11-06 14:40:01 | 2041-11-06 14:40:01 | <null> | 2041-11-06 14:40:01
+
+| julie | login | <null> | poste : rester connecté | 127.0.0.1 | 1
+| julie | resume | <null> | poste : session reprise sans mot de passe | 127.0.0.1 | 1
+| julie | resume | <null> | poste : session reprise sans mot de passe | 127.0.0.1 | 1
+| julie | resume | <null> | poste : refusé, jeton de renouvellement expiré | 127.0.0.1 | 0
+| julie | login | <null> | poste : rester connecté | 127.0.0.1 | 1
+| julie | login | <null> | poste : rester connecté | 127.0.0.1 | 1
+| julie | session.totp | <null> | code du téléphone accepté, session prolongée jusqu'au prochain code (poste) | 127.0.0.1 | 1
+| julie | resume | <null> | poste : refusé, compte désactivé | 127.0.0.1 | 0
+| julie | resume | <null> | poste : session reprise sans mot de passe | 127.0.0.1 | 1
+| julie | resume | <null> | poste : refusé, mot de passe changé depuis l'ouverture | 127.0.0.1 | 0
+| julie | logout | <null> | session terminée par le poste | 127.0.0.1 | 1
+| julie | logout | <null> | session terminée par le poste | 127.0.0.1 | 1
+

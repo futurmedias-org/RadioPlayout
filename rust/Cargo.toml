@@ -13,6 +13,7 @@ publish = false
 radio-contracts = { path = "crates/radio-contracts" }
 radio-audio = { path = "crates/radio-audio" }
 radio-automation = { path = "crates/radio-automation" }
+radio-server-api = { path = "crates/radio-server-api" }
 radio-server-core = { path = "crates/radio-server-core" }
 radio-server-data = { path = "crates/radio-server-data" }
 radio-server-encoders = { path = "crates/radio-server-encoders" }

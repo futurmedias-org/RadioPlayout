@@ -1,0 +1,61 @@
+# Double authentification : enrôlement, code, anti-rejeu, codes de secours, poste trop ancien.
+{"totp":true,"clock":"2041-11-06T12:00:10Z","throttle":{"account":5,"address":50}}
+{"station":{"code":"DEMO","name":"Radio de démonstration"}}
+{"user":{"username":"julie","displayName":"Julie","password":"motdepasse1","role":1,"isEnabled":true,"allowedStations":["DEMO"]}}
+{"user":{"username":"admin","displayName":"Admin","password":"motdepasse2","role":3,"isEnabled":true}}
+{"POST":"/api/auth/login","body":{"username":"julie","password":"motdepasse1","clientName":"vieux"},"headers":{"X-Radio-Contract":"1.19"}}
+{"POST":"/api/auth/login","body":{"username":"julie","password":"motdepasse1","clientName":"poste"},"keep":{"etape":"challenge"}}
+{"jwt":"{etape}"}
+{"GET":"/api/auth/me","as":"{etape}","note":"le jeton court n'ouvre rien"}
+{"POST":"/api/auth/totp/verify","body":{"challenge":"{etape}","code":"123456"},"note":"mauvaise étape"}
+{"POST":"/api/auth/totp/enroll","body":{}}
+{"POST":"/api/auth/totp/enroll","body":{"challenge":"x"}}
+{"POST":"/api/auth/totp/enroll/confirm","body":{"challenge":"{etape}","code":"123456"},"note":"avant l'enrôlement"}
+{"POST":"/api/auth/totp/enroll","body":{"challenge":"{etape}"},"keep":{"cle":"secret"}}
+{"POST":"/api/auth/totp/enroll/confirm","body":{"challenge":"{etape}","code":"12345"}}
+{"POST":"/api/auth/totp/enroll/confirm","body":{"challenge":"{etape}","code":"000000","clientName":"poste"}}
+{"POST":"/api/auth/totp/enroll/confirm","body":{"challenge":"{etape}","code":"{totp:cle}","clientName":"poste"},"keep":{"jeton":"login.token","r0":"recoveryCodes.0","r1":"recoveryCodes.1","r2":"recoveryCodes.2","r3":"recoveryCodes.3","r4":"recoveryCodes.4","r5":"recoveryCodes.5","r6":"recoveryCodes.6","r7":"recoveryCodes.7","r8":"recoveryCodes.8","r9":"recoveryCodes.9"}}
+{"POST":"/api/auth/totp/enroll/confirm","body":{"challenge":"{etape}","code":"{totp:cle}"},"note":"deux fois"}
+{"POST":"/api/auth/totp/enroll","body":{"challenge":"{etape}"}}
+{"GET":"/api/auth/me","as":"{jeton}"}
+{"POST":"/api/auth/login","body":{"username":"julie","password":"motdepasse1","clientName":"poste"},"keep":{"etape_2":"challenge"}}
+{"jwt":"{etape_2}"}
+{"POST":"/api/auth/totp/verify","body":{"challenge":"{etape_2}","code":"{totp:cle}","clientName":"poste"},"note":"code de l'enrôlement déjà utilisé"}
+{"clock":30}
+{"POST":"/api/auth/totp/verify","body":{"challenge":"{etape_2}","code":"{totp:cle:-2}"}}
+{"POST":"/api/auth/totp/verify","body":{"challenge":"{etape_2}","code":"{totp:cle:+2}"}}
+{"POST":"/api/auth/totp/verify","body":{"challenge":"{etape_2}","code":""}}
+{"POST":"/api/auth/totp/verify","body":{"challenge":"{etape_2}","code":" {totp:cle:+1} ","clientName":"poste"},"keep":{"jeton_2":"token"},"note":"un pas d'avance"}
+{"POST":"/api/auth/totp/verify","body":{"challenge":"{etape_2}","code":"{totp:cle}"},"note":"un pas plus vieux que le dernier"}
+{"clock":60}
+{"POST":"/api/auth/totp/verify","body":{"challenge":"{etape_2}","code":"{r3}"},"keep":{"jeton_3":"token"},"note":"code de secours"}
+{"POST":"/api/auth/totp/verify","body":{"challenge":"{etape_2}","code":"{r3}"},"note":"une seule fois"}
+{"POST":"/api/auth/totp/verify","body":{"challenge":"{etape_2}","code":"ABCD-EFGH"}}
+{"POST":"/api/auth/totp/enroll","body":{"challenge":"{etape_2}"}}
+{"clock":300}
+{"POST":"/api/auth/totp/verify","body":{"challenge":"{etape_2}","code":"{totp:cle}"},"note":"étape expirée"}
+{"POST":"/api/auth/login","body":{"username":"julie","password":"motdepasse1"},"headers":{"X-Radio-Contract":"1.19"}}
+{"POST":"/api/auth/refresh","as":"{jeton}","keep":{"jeton_3":"token"},"headers":{"X-Radio-Contract":"1.3"},"note":"une session ouverte continue"}
+{"POST":"/api/auth/login","body":{"username":"julie","password":"motdepasse1"},"keep":{"etape_3":"challenge"}}
+{"PUT":"/api/users","as":"{jeton}","body":{"username":"julie","displayName":"Julie","role":1,"isEnabled":true}}
+{"sql":"UPDATE `Users` SET `IsEnabled` = 0 WHERE `Username` = 'julie'"}
+{"POST":"/api/auth/totp/verify","body":{"challenge":"{etape_3}","code":"{totp:cle}"},"note":"compte désactivé entre-temps"}
+{"sql":"UPDATE `Users` SET `IsEnabled` = 1 WHERE `Username` = 'julie'"}
+{"POST":"/api/auth/totp/verify","body":{"challenge":"{etape_3}","code":"111111"}}
+{"POST":"/api/auth/totp/verify","body":{"challenge":"{etape_3}","code":"222222"}}
+{"POST":"/api/auth/totp/verify","body":{"challenge":"{etape_3}","code":"333333"}}
+{"POST":"/api/auth/totp/verify","body":{"challenge":"{etape_3}","code":"444444"}}
+{"POST":"/api/auth/totp/verify","body":{"challenge":"{etape_3}","code":"555555"}}
+{"POST":"/api/auth/totp/verify","body":{"challenge":"{etape_3}","code":"{totp:cle}"},"note":"trop d'essais"}
+{"POST":"/api/auth/login","body":{"username":"julie","password":"motdepasse1"},"note":"la connexion aussi"}
+# --- secret illisible
+{"POST":"/api/auth/login","body":{"username":"admin","password":"motdepasse2"},"keep":{"etape_4":"challenge"}}
+{"POST":"/api/auth/totp/enroll","body":{"challenge":"{etape_4}"},"keep":{"cle_4":"secret"}}
+{"POST":"/api/auth/totp/enroll/confirm","body":{"challenge":"{etape_4}","code":"{totp:cle_4}"},"keep":{"admin":"login.token","a0":"recoveryCodes.0","a1":"recoveryCodes.1","a2":"recoveryCodes.2","a3":"recoveryCodes.3","a4":"recoveryCodes.4","a5":"recoveryCodes.5","a6":"recoveryCodes.6","a7":"recoveryCodes.7","a8":"recoveryCodes.8","a9":"recoveryCodes.9"}}
+{"sql":"UPDATE `UserTotp` SET `SecretProtected` = 'rp1:illisible' WHERE `UserId` = 2"}
+{"clock":30}
+{"POST":"/api/auth/login","body":{"username":"admin","password":"motdepasse2"},"keep":{"etape_5":"challenge"}}
+{"POST":"/api/auth/totp/verify","body":{"challenge":"{etape_5}","code":"{totp:cle_4}"}}
+{"GET":"/api/audit?user=julie","as":"{admin}"}
+{"dump":"SELECT `UserId`, `ConfirmedAtUtc`, `LastStep` FROM `UserTotp` ORDER BY `UserId`"}
+{"dump":"SELECT `User`, `Action`, `StationId`, `Details`, `RemoteAddress`, `Success` FROM `Audit` ORDER BY `Id`"}

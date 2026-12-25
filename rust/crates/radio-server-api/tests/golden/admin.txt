@@ -1,0 +1,361 @@
+== GET /admin/   (en clair)
+403
+cache-control: no-store
+content-security-policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+content-type: text/html; charset=utf-8
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+referrer-policy: no-referrer
+x-content-type-options: nosniff
+x-frame-options: DENY
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Connexion chiffrée requise</title><link rel="stylesheet" href="/admin/assets/admin.css?v=f7f683ffe5cd"></head><body class="bare"><main class="bare-card"><h1>Connexion chiffrée requise</h1><p>L'administration du serveur ne s'ouvre que par une connexion chiffrée (HTTPS) : un mot de passe ne doit jamais traverser le réseau en clair.</p><p>Ce serveur n'écoute pas en HTTPS : passez par l'ingress (ou le mandataire) qui chiffre la connexion, et déclarez-le dans <code>RADIO_TRUSTED_PROXIES</code>.</p></main></body></html>
+
+== GET /admin/
+403
+cache-control: no-store
+content-security-policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+content-type: text/html; charset=utf-8
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+referrer-policy: no-referrer
+x-content-type-options: nosniff
+x-frame-options: DENY
+<!doctype html><html lang="fr" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Connexion chiffrée requise</title><link rel="stylesheet" href="/admin/assets/admin.css?v=f7f683ffe5cd"></head><body class="bare"><main class="bare-card"><h1>Connexion chiffrée requise</h1><p>L'administration du serveur ne s'ouvre que par une connexion chiffrée (HTTPS) : un mot de passe ne doit jamais traverser le réseau en clair.</p><p>Ce serveur n'écoute pas en HTTPS : passez par l'ingress (ou le mandataire) qui chiffre la connexion, et déclarez-le dans <code>RADIO_TRUSTED_PROXIES</code>.</p></main></body></html>
+
+== GET /admin/login
+403
+cache-control: no-store
+content-security-policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+content-type: text/html; charset=utf-8
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+referrer-policy: no-referrer
+x-content-type-options: nosniff
+x-frame-options: DENY
+<!doctype html><html lang="fr" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Connexion chiffrée requise</title><link rel="stylesheet" href="/admin/assets/admin.css?v=f7f683ffe5cd"></head><body class="bare"><main class="bare-card"><h1>Connexion chiffrée requise</h1><p>L'administration du serveur ne s'ouvre que par une connexion chiffrée (HTTPS) : un mot de passe ne doit jamais traverser le réseau en clair.</p><p>Ce serveur n'écoute pas en HTTPS : passez par l'ingress (ou le mandataire) qui chiffre la connexion, et déclarez-le dans <code>RADIO_TRUSTED_PROXIES</code>.</p></main></body></html>
+
+== POST /admin/login
+403
+cache-control: no-store
+content-security-policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+content-type: text/html; charset=utf-8
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+referrer-policy: no-referrer
+x-content-type-options: nosniff
+x-frame-options: DENY
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Connexion chiffrée requise</title><link rel="stylesheet" href="/admin/assets/admin.css?v=f7f683ffe5cd"></head><body class="bare"><main class="bare-card"><h1>Connexion chiffrée requise</h1><p>L'administration du serveur ne s'ouvre que par une connexion chiffrée (HTTPS) : un mot de passe ne doit jamais traverser le réseau en clair.</p><p>Ce serveur n'écoute pas en HTTPS : passez par l'ingress (ou le mandataire) qui chiffre la connexion, et déclarez-le dans <code>RADIO_TRUSTED_PROXIES</code>.</p></main></body></html>
+
+== GET /admin/assets/admin.css
+200
+cache-control: no-cache
+content-security-policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+content-type: text/css; charset=utf-8
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+etag: <etag>
+permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+referrer-policy: no-referrer
+x-content-type-options: nosniff
+x-frame-options: DENY
+<44497 octets, F7F683FFE5CD35BF>
+
+== GET /admin/assets/admin.css
+304
+cache-control: no-cache
+content-security-policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+referrer-policy: no-referrer
+x-content-type-options: nosniff
+x-frame-options: DENY
+
+== GET /admin/assets/admin.css
+304
+cache-control: no-cache
+content-security-policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+etag: <etag>
+permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+referrer-policy: no-referrer
+x-content-type-options: nosniff
+x-frame-options: DENY
+
+== GET /admin/assets/admin.css
+200
+cache-control: no-cache
+content-security-policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+content-type: text/css; charset=utf-8
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+etag: <etag>
+permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+referrer-policy: no-referrer
+x-content-type-options: nosniff
+x-frame-options: DENY
+<44497 octets, F7F683FFE5CD35BF>
+
+== GET /admin/assets/admin.css
+200
+cache-control: no-cache
+content-encoding: br
+content-security-policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+content-type: text/css; charset=utf-8
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+etag: <etag>
+permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+referrer-policy: no-referrer
+vary: Accept-Encoding
+x-content-type-options: nosniff
+x-frame-options: DENY
+<44497 octets, F7F683FFE5CD35BF>
+
+== GET /admin/assets/absent.css
+404
+content-security-policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+referrer-policy: no-referrer
+x-content-type-options: nosniff
+x-frame-options: DENY
+
+== GET /admin/assets/..%2fadmin.css
+404
+content-security-policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+referrer-policy: no-referrer
+x-content-type-options: nosniff
+x-frame-options: DENY
+
+== HEAD /admin/assets/admin.css
+403
+content-security-policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+content-type: application/json; charset=utf-8
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+referrer-policy: no-referrer
+x-content-type-options: nosniff
+x-frame-options: DENY
+
+== GET /admin/assets/Inter-Regular.ttf
+200
+cache-control: public, max-age=86400
+content-security-policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+content-type: font/ttf
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+etag: "40d692fce188"
+permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+referrer-policy: no-referrer
+x-content-type-options: nosniff
+x-frame-options: DENY
+<411640 octets, 40D692FCE188E447>
+
+== GET /admin/assets/OFL-Inter.txt
+200
+cache-control: no-cache
+content-security-policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+content-type: text/plain; charset=utf-8
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+etag: "262481e84452"
+permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+referrer-policy: no-referrer
+x-content-type-options: nosniff
+x-frame-options: DENY
+Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION AND CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+
+== GET /administration
+404
+
+== GET /api/admin/auth-check
+401
+cache-control: no-store
+
+== HEAD /api/admin/auth-check
+401
+cache-control: no-store
+
+== POST /api/admin/auth-check
+403
+content-type: application/json; charset=utf-8
+{"error":"accès refusé","detail":"cette route n'a pas de décision d'accès","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== GET /api/admin/auth-check
+401
+cache-control: no-store
+
+== connexion web de admin
+302
+cache-control: no-cache,no-store
+expires: Thu, 01 Jan 1970 00:00:00 GMT
+location: /admin
+pragma: no-cache
+set-cookie: radio_admin=<admin>; path=/; samesite=strict; httponly
+
+== connexion web de julie
+302
+cache-control: no-cache,no-store
+expires: Thu, 01 Jan 1970 00:00:00 GMT
+location: /admin
+pragma: no-cache
+set-cookie: radio_admin=<julie>; path=/; samesite=strict; httponly
+
+== GET /api/admin/auth-check
+200
+cache-control: no-store
+
+== HEAD /api/admin/auth-check
+200
+cache-control: no-store
+
+== GET /api/admin/auth-check
+401
+cache-control: no-store
+
+== GET /api/admin/auth-check
+401
+cache-control: no-store
+
+== GET /api/admin/auth-check   (le cookie seulement)
+401
+cache-control: no-store
+
+== GET /api/auth/me   (un cookie n'ouvre pas l'API)
+401
+content-type: application/json; charset=utf-8
+www-authenticate: Bearer realm="radio"
+{"error":"non authentifié","detail":"jeton absent, invalide ou expiré","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== GET /api/admin/auth-check
+200
+cache-control: no-store
+
+== GET /api/admin/auth-check   (en clair)
+200
+cache-control: no-store
+
+== GET /api/admin/auth-check
+401
+cache-control: no-cache,no-store
+expires: Thu, 01 Jan 1970 00:00:00 GMT
+pragma: no-cache
+set-cookie: radio_admin=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; samesite=strict; httponly
+
+== GET /api/admin/auth-check
+200
+cache-control: no-store
+
+== GET /api/admin/auth-check   (mot de passe changé)
+401
+cache-control: no-cache,no-store
+expires: Thu, 01 Jan 1970 00:00:00 GMT
+pragma: no-cache
+set-cookie: radio_admin=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; samesite=strict; httponly
+
+| admin | login | <null> | administration web | 127.0.0.1 | 1
+| julie | login | <null> | administration web | 127.0.0.1 | 1
+

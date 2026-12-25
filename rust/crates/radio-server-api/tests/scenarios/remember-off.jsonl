@@ -1,0 +1,4 @@
+# « Rester connecté » refusé sur ce serveur.
+{"remember":0}
+{"user":{"username":"julie","displayName":"Julie","password":"motdepasse1","role":1,"isEnabled":true}}
+{"POST":"/api/auth/login","body":{"username":"julie","password":"motdepasse1","remember":true},"keep":{"jeton":"token"}}

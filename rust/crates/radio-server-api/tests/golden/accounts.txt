@@ -1,0 +1,688 @@
+== GET /api/version
+200
+content-type: application/json; charset=utf-8
+{"version":"test","contract":"1.39","startedUtc":"<now>","stations":["DEMO","NORD"]}
+
+== GET /api/health
+200
+content-type: application/json; charset=utf-8
+{"status":"Ok","uptimeSeconds":0,"station":null,"airState":null,"tls":null,"hostingMode":"single","hostedStations":[]}
+
+== GET /healthz/live
+200
+content-type: text/plain; charset=utf-8
+ok
+
+== GET /healthz/ready
+200
+content-type: text/plain; charset=utf-8
+ok
+
+== GET /api/stations
+400
+content-type: application/json; charset=utf-8
+{"error":"contrat requis","detail":"envoyez l'en-tête X-Radio-Contract: 1.39","serverContract":"1.39","code":null,"challenge":null,"permission":null}
+
+== GET /api/stations
+400
+content-type: application/json; charset=utf-8
+{"error":"contrat requis","detail":"envoyez l'en-tête X-Radio-Contract: 1.39","serverContract":"1.39","code":null,"challenge":null,"permission":null}
+
+== GET /api/stations
+426
+content-type: application/json; charset=utf-8
+{"error":"version de client incompatible","detail":"ce serveur parle le contrat 1.39, le client annonce 2.0 : mettez à jour le client","serverContract":"1.39","code":null,"challenge":null,"permission":null}
+
+== GET /api/stations
+426
+content-type: application/json; charset=utf-8
+{"error":"version de client incompatible","detail":"ce serveur parle le contrat 1.39, le client annonce abc : mettez à jour le client","serverContract":"1.39","code":null,"challenge":null,"permission":null}
+
+== GET /api/stations
+401
+content-type: application/json; charset=utf-8
+www-authenticate: Bearer realm="radio"
+{"error":"non authentifié","detail":"jeton absent, invalide ou expiré","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== GET /api/stations?contract=1.2
+401
+content-type: application/json; charset=utf-8
+www-authenticate: Bearer realm="radio"
+{"error":"non authentifié","detail":"jeton absent, invalide ou expiré","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== GET /api/stations?contract=3.1
+426
+content-type: application/json; charset=utf-8
+{"error":"version de client incompatible","detail":"ce serveur parle le contrat 1.39, le client annonce 3.1 : mettez à jour le client","serverContract":"1.39","code":null,"challenge":null,"permission":null}
+
+== GET /api/inconnue
+400
+content-type: application/json; charset=utf-8
+{"error":"contrat requis","detail":"envoyez l'en-tête X-Radio-Contract: 1.39","serverContract":"1.39","code":null,"challenge":null,"permission":null}
+
+== GET /ws/stations/DEMO
+400
+content-type: application/json; charset=utf-8
+{"error":"contrat requis","detail":"envoyez l'en-tête X-Radio-Contract: 1.39","serverContract":"1.39","code":null,"challenge":null,"permission":null}
+
+== GET /api/versions
+400
+content-type: application/json; charset=utf-8
+{"error":"contrat requis","detail":"envoyez l'en-tête X-Radio-Contract: 1.39","serverContract":"1.39","code":null,"challenge":null,"permission":null}
+
+== GET /API/VERSION
+200
+content-type: application/json; charset=utf-8
+{"version":"test","contract":"1.39","startedUtc":"<now>","stations":["DEMO","NORD"]}
+
+== GET /
+404
+
+== GET /api
+404
+
+== GET /api/inconnue
+404
+
+== GET /api/stations/
+401
+content-type: application/json; charset=utf-8
+www-authenticate: Bearer realm="radio"
+{"error":"non authentifié","detail":"jeton absent, invalide ou expiré","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== GET /api//stations
+404
+
+== GET /api/auth/login
+403
+content-type: application/json; charset=utf-8
+{"error":"accès refusé","detail":"cette route n'a pas de décision d'accès","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== DELETE /api/users
+403
+content-type: application/json; charset=utf-8
+{"error":"accès refusé","detail":"cette route n'a pas de décision d'accès","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== HEAD /api/version
+403
+content-type: application/json; charset=utf-8
+
+== HEAD /api/inconnue
+404
+
+== OPTIONS /api/version
+403
+content-type: application/json; charset=utf-8
+{"error":"accès refusé","detail":"cette route n'a pas de décision d'accès","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== PATCH /api/users
+403
+content-type: application/json; charset=utf-8
+{"error":"accès refusé","detail":"cette route n'a pas de décision d'accès","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== GET /api/auth/me
+401
+content-type: application/json; charset=utf-8
+www-authenticate: Bearer realm="radio"
+{"error":"non authentifié","detail":"jeton absent, invalide ou expiré","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== GET /api/users
+401
+content-type: application/json; charset=utf-8
+www-authenticate: Bearer realm="radio"
+{"error":"non authentifié","detail":"jeton absent, invalide ou expiré","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== PUT /api/users
+401
+content-type: application/json; charset=utf-8
+www-authenticate: Bearer realm="radio"
+{"error":"non authentifié","detail":"jeton absent, invalide ou expiré","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== GET /api/auth/me
+401
+content-type: application/json; charset=utf-8
+www-authenticate: Bearer realm="radio"
+{"error":"non authentifié","detail":"jeton absent, invalide ou expiré","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== GET /api/auth/me
+401
+content-type: application/json; charset=utf-8
+www-authenticate: Bearer realm="radio"
+{"error":"non authentifié","detail":"jeton absent, invalide ou expiré","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== GET /api/auth/me
+401
+content-type: application/json; charset=utf-8
+www-authenticate: Bearer realm="radio"
+{"error":"non authentifié","detail":"jeton absent, invalide ou expiré","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== GET /api/auth/me
+401
+content-type: application/json; charset=utf-8
+www-authenticate: Bearer realm="radio"
+{"error":"non authentifié","detail":"jeton absent, invalide ou expiré","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== GET /api/auth/me?access_token=x.y.z
+401
+content-type: application/json; charset=utf-8
+www-authenticate: Bearer realm="radio"
+{"error":"non authentifié","detail":"jeton absent, invalide ou expiré","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/auth/login
+400
+
+== POST /api/auth/login   (sans type)
+415
+
+== POST /api/auth/login
+403
+content-type: application/json; charset=utf-8
+{"error":"accès refusé","detail":"cette route n'a pas de décision d'accès","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/auth/login
+400
+
+== POST /api/auth/login
+400
+
+== POST /api/auth/login
+400
+
+== POST /api/auth/login
+400
+
+== POST /api/auth/login
+403
+content-type: application/json; charset=utf-8
+{"error":"accès refusé","detail":"cette route n'a pas de décision d'accès","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/auth/login
+401
+content-type: application/json; charset=utf-8
+{"error":"identifiants refusés","detail":null,"serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/auth/login
+401
+content-type: application/json; charset=utf-8
+{"error":"identifiants refusés","detail":null,"serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/auth/login
+401
+content-type: application/json; charset=utf-8
+{"error":"identifiants refusés","detail":null,"serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/auth/login
+401
+content-type: application/json; charset=utf-8
+{"error":"identifiants refusés","detail":null,"serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/auth/login
+401
+content-type: application/json; charset=utf-8
+{"error":"identifiants refusés","detail":null,"serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/auth/login
+200
+content-type: application/json; charset=utf-8
+{"token":"<julie>","expiresUtc":"<now+720min>","user":{"id":2,"username":"Julie","displayName":"Julie Martin","role":1,"isEnabled":true,"allowedStations":["DEMO"],"lastLoginUtc":"<now>","isSuperAdmin":false,"rules":[{"pattern":"applications.*","station":null,"deny":false},{"pattern":"antenne.voir","station":"DEMO","deny":false},{"pattern":"mediatheque.voir","station":"DEMO","deny":false},{"pattern":"mediatheque.ecouter","station":"DEMO","deny":false},{"pattern":"programmation.voir","station":"DEMO","deny":false},{"pattern":"voix.voir","station":"DEMO","deny":false},{"pattern":"cartwall.voir","station":"DEMO","deny":false},{"pattern":"diffusion.voir","station":"DEMO","deny":false},{"pattern":"traitement.voir","station":"DEMO","deny":false},{"pattern":"antenne.piloter","station":"DEMO","deny":false},{"pattern":"antenne.playlist","station":"DEMO","deny":false},{"pattern":"antenne.studio","station":"DEMO","deny":false},{"pattern":"antenne.declencher","station":"DEMO","deny":false},{"pattern":"mediatheque.marqueurs","station":"DEMO","deny":false},{"pattern":"voix.enregistrer","station":"DEMO","deny":false},{"pattern":"cartwall.modifier","station":"DEMO","deny":false},{"pattern":"piges.voir","station":"DEMO","deny":false},{"pattern":"piges.ecouter","station":"DEMO","deny":false},{"pattern":"piges.telecharger","station":"DEMO","deny":false}]},"stations":[{"id":1,"code":"DEMO","name":"Radio de démonstration","timeZone":"Europe/Paris","isEnabled":true,"mediaCount":0,"hosted":false,"state":"stopped","stateReason":"ce processus ne fait tourner aucune antenne (données seules)","streamUrl":null}],"serverContract":"1.39","serverVersion":"test","recoveryCodesLeft":null,"renewalToken":null,"secondFactorDueUtc":null,"secondFactorMinutes":null}
+
+{"alg":"HS256","typ":"JWT"}
+{"sub":"2","name":"Julie","display":"Julie Martin","role":"Host","stations":"DEMO","iat":<now>,"exp":<now+720min>,"contract":1,"sid":"<22>"}
+
+== POST /api/auth/login   (casse des champs)
+200
+content-type: application/json; charset=utf-8
+{"token":"<admin>","expiresUtc":"<now+720min>","user":{"id":1,"username":"admin","displayName":"Admin","role":3,"isEnabled":true,"allowedStations":[],"lastLoginUtc":"<now>","isSuperAdmin":true,"rules":[]},"stations":[{"id":1,"code":"DEMO","name":"Radio de démonstration","timeZone":"Europe/Paris","isEnabled":true,"mediaCount":0,"hosted":false,"state":"stopped","stateReason":"ce processus ne fait tourner aucune antenne (données seules)","streamUrl":null},{"id":2,"code":"NORD","name":"Nord","timeZone":"Europe/Paris","isEnabled":true,"mediaCount":0,"hosted":false,"state":"stopped","stateReason":"ce processus ne fait tourner aucune antenne (données seules)","streamUrl":null}],"serverContract":"1.39","serverVersion":"test","recoveryCodesLeft":null,"renewalToken":null,"secondFactorDueUtc":null,"secondFactorMinutes":null}
+
+== GET /api/auth/me
+200
+content-type: application/json; charset=utf-8
+{"user":{"id":2,"username":"Julie","displayName":"Julie Martin","role":1,"isEnabled":true,"allowedStations":["DEMO"],"lastLoginUtc":"<now>","isSuperAdmin":false,"rules":[{"pattern":"applications.*","station":null,"deny":false},{"pattern":"antenne.voir","station":"DEMO","deny":false},{"pattern":"mediatheque.voir","station":"DEMO","deny":false},{"pattern":"mediatheque.ecouter","station":"DEMO","deny":false},{"pattern":"programmation.voir","station":"DEMO","deny":false},{"pattern":"voix.voir","station":"DEMO","deny":false},{"pattern":"cartwall.voir","station":"DEMO","deny":false},{"pattern":"diffusion.voir","station":"DEMO","deny":false},{"pattern":"traitement.voir","station":"DEMO","deny":false},{"pattern":"antenne.piloter","station":"DEMO","deny":false},{"pattern":"antenne.playlist","station":"DEMO","deny":false},{"pattern":"antenne.studio","station":"DEMO","deny":false},{"pattern":"antenne.declencher","station":"DEMO","deny":false},{"pattern":"mediatheque.marqueurs","station":"DEMO","deny":false},{"pattern":"voix.enregistrer","station":"DEMO","deny":false},{"pattern":"cartwall.modifier","station":"DEMO","deny":false},{"pattern":"piges.voir","station":"DEMO","deny":false},{"pattern":"piges.ecouter","station":"DEMO","deny":false},{"pattern":"piges.telecharger","station":"DEMO","deny":false}]},"stations":[{"id":1,"code":"DEMO","name":"Radio de démonstration","timeZone":"Europe/Paris","isEnabled":true,"mediaCount":0,"hosted":false,"state":"stopped","stateReason":"ce processus ne fait tourner aucune antenne (données seules)","streamUrl":null}]}
+
+== GET /api/auth/me
+200
+content-type: application/json; charset=utf-8
+{"user":{"id":1,"username":"admin","displayName":"Admin","role":3,"isEnabled":true,"allowedStations":[],"lastLoginUtc":"<now>","isSuperAdmin":true,"rules":[]},"stations":[{"id":1,"code":"DEMO","name":"Radio de démonstration","timeZone":"Europe/Paris","isEnabled":true,"mediaCount":0,"hosted":false,"state":"stopped","stateReason":"ce processus ne fait tourner aucune antenne (données seules)","streamUrl":null},{"id":2,"code":"NORD","name":"Nord","timeZone":"Europe/Paris","isEnabled":true,"mediaCount":0,"hosted":false,"state":"stopped","stateReason":"ce processus ne fait tourner aucune antenne (données seules)","streamUrl":null}]}
+
+== GET /api/auth/me?access_token=<julie>
+200
+content-type: application/json; charset=utf-8
+{"user":{"id":2,"username":"Julie","displayName":"Julie Martin","role":1,"isEnabled":true,"allowedStations":["DEMO"],"lastLoginUtc":"<now>","isSuperAdmin":false,"rules":[{"pattern":"applications.*","station":null,"deny":false},{"pattern":"antenne.voir","station":"DEMO","deny":false},{"pattern":"mediatheque.voir","station":"DEMO","deny":false},{"pattern":"mediatheque.ecouter","station":"DEMO","deny":false},{"pattern":"programmation.voir","station":"DEMO","deny":false},{"pattern":"voix.voir","station":"DEMO","deny":false},{"pattern":"cartwall.voir","station":"DEMO","deny":false},{"pattern":"diffusion.voir","station":"DEMO","deny":false},{"pattern":"traitement.voir","station":"DEMO","deny":false},{"pattern":"antenne.piloter","station":"DEMO","deny":false},{"pattern":"antenne.playlist","station":"DEMO","deny":false},{"pattern":"antenne.studio","station":"DEMO","deny":false},{"pattern":"antenne.declencher","station":"DEMO","deny":false},{"pattern":"mediatheque.marqueurs","station":"DEMO","deny":false},{"pattern":"voix.enregistrer","station":"DEMO","deny":false},{"pattern":"cartwall.modifier","station":"DEMO","deny":false},{"pattern":"piges.voir","station":"DEMO","deny":false},{"pattern":"piges.ecouter","station":"DEMO","deny":false},{"pattern":"piges.telecharger","station":"DEMO","deny":false}]},"stations":[{"id":1,"code":"DEMO","name":"Radio de démonstration","timeZone":"Europe/Paris","isEnabled":true,"mediaCount":0,"hosted":false,"state":"stopped","stateReason":"ce processus ne fait tourner aucune antenne (données seules)","streamUrl":null}]}
+
+== GET /api/auth/me
+200
+content-type: application/json; charset=utf-8
+{"user":{"id":2,"username":"Julie","displayName":"Julie Martin","role":1,"isEnabled":true,"allowedStations":["DEMO"],"lastLoginUtc":"<now>","isSuperAdmin":false,"rules":[{"pattern":"applications.*","station":null,"deny":false},{"pattern":"antenne.voir","station":"DEMO","deny":false},{"pattern":"mediatheque.voir","station":"DEMO","deny":false},{"pattern":"mediatheque.ecouter","station":"DEMO","deny":false},{"pattern":"programmation.voir","station":"DEMO","deny":false},{"pattern":"voix.voir","station":"DEMO","deny":false},{"pattern":"cartwall.voir","station":"DEMO","deny":false},{"pattern":"diffusion.voir","station":"DEMO","deny":false},{"pattern":"traitement.voir","station":"DEMO","deny":false},{"pattern":"antenne.piloter","station":"DEMO","deny":false},{"pattern":"antenne.playlist","station":"DEMO","deny":false},{"pattern":"antenne.studio","station":"DEMO","deny":false},{"pattern":"antenne.declencher","station":"DEMO","deny":false},{"pattern":"mediatheque.marqueurs","station":"DEMO","deny":false},{"pattern":"voix.enregistrer","station":"DEMO","deny":false},{"pattern":"cartwall.modifier","station":"DEMO","deny":false},{"pattern":"piges.voir","station":"DEMO","deny":false},{"pattern":"piges.ecouter","station":"DEMO","deny":false},{"pattern":"piges.telecharger","station":"DEMO","deny":false}]},"stations":[{"id":1,"code":"DEMO","name":"Radio de démonstration","timeZone":"Europe/Paris","isEnabled":true,"mediaCount":0,"hosted":false,"state":"stopped","stateReason":"ce processus ne fait tourner aucune antenne (données seules)","streamUrl":null}]}
+
+== GET /api/auth/me
+401
+content-type: application/json; charset=utf-8
+www-authenticate: Bearer realm="radio"
+{"error":"non authentifié","detail":"jeton absent, invalide ou expiré","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== GET /API/Auth/ME
+200
+content-type: application/json; charset=utf-8
+{"user":{"id":2,"username":"Julie","displayName":"Julie Martin","role":1,"isEnabled":true,"allowedStations":["DEMO"],"lastLoginUtc":"<now>","isSuperAdmin":false,"rules":[{"pattern":"applications.*","station":null,"deny":false},{"pattern":"antenne.voir","station":"DEMO","deny":false},{"pattern":"mediatheque.voir","station":"DEMO","deny":false},{"pattern":"mediatheque.ecouter","station":"DEMO","deny":false},{"pattern":"programmation.voir","station":"DEMO","deny":false},{"pattern":"voix.voir","station":"DEMO","deny":false},{"pattern":"cartwall.voir","station":"DEMO","deny":false},{"pattern":"diffusion.voir","station":"DEMO","deny":false},{"pattern":"traitement.voir","station":"DEMO","deny":false},{"pattern":"antenne.piloter","station":"DEMO","deny":false},{"pattern":"antenne.playlist","station":"DEMO","deny":false},{"pattern":"antenne.studio","station":"DEMO","deny":false},{"pattern":"antenne.declencher","station":"DEMO","deny":false},{"pattern":"mediatheque.marqueurs","station":"DEMO","deny":false},{"pattern":"voix.enregistrer","station":"DEMO","deny":false},{"pattern":"cartwall.modifier","station":"DEMO","deny":false},{"pattern":"piges.voir","station":"DEMO","deny":false},{"pattern":"piges.ecouter","station":"DEMO","deny":false},{"pattern":"piges.telecharger","station":"DEMO","deny":false}]},"stations":[{"id":1,"code":"DEMO","name":"Radio de démonstration","timeZone":"Europe/Paris","isEnabled":true,"mediaCount":0,"hosted":false,"state":"stopped","stateReason":"ce processus ne fait tourner aucune antenne (données seules)","streamUrl":null}]}
+
+== GET /api/stations
+200
+content-type: application/json; charset=utf-8
+[{"id":1,"code":"DEMO","name":"Radio de démonstration","timeZone":"Europe/Paris","isEnabled":true,"mediaCount":0,"hosted":false,"state":"stopped","stateReason":"ce processus ne fait tourner aucune antenne (données seules)","streamUrl":null}]
+
+== GET /api/stations
+200
+content-type: application/json; charset=utf-8
+[{"id":1,"code":"DEMO","name":"Radio de démonstration","timeZone":"Europe/Paris","isEnabled":true,"mediaCount":0,"hosted":false,"state":"stopped","stateReason":"ce processus ne fait tourner aucune antenne (données seules)","streamUrl":null},{"id":2,"code":"NORD","name":"Nord","timeZone":"Europe/Paris","isEnabled":true,"mediaCount":0,"hosted":false,"state":"stopped","stateReason":"ce processus ne fait tourner aucune antenne (données seules)","streamUrl":null}]
+
+== POST /api/auth/refresh
+200
+content-type: application/json; charset=utf-8
+{"token":"<julie_2>","expiresUtc":"<now+720min>","user":{"id":2,"username":"Julie","displayName":"Julie Martin","role":1,"isEnabled":true,"allowedStations":["DEMO"],"lastLoginUtc":"<now>","isSuperAdmin":false,"rules":[{"pattern":"applications.*","station":null,"deny":false},{"pattern":"antenne.voir","station":"DEMO","deny":false},{"pattern":"mediatheque.voir","station":"DEMO","deny":false},{"pattern":"mediatheque.ecouter","station":"DEMO","deny":false},{"pattern":"programmation.voir","station":"DEMO","deny":false},{"pattern":"voix.voir","station":"DEMO","deny":false},{"pattern":"cartwall.voir","station":"DEMO","deny":false},{"pattern":"diffusion.voir","station":"DEMO","deny":false},{"pattern":"traitement.voir","station":"DEMO","deny":false},{"pattern":"antenne.piloter","station":"DEMO","deny":false},{"pattern":"antenne.playlist","station":"DEMO","deny":false},{"pattern":"antenne.studio","station":"DEMO","deny":false},{"pattern":"antenne.declencher","station":"DEMO","deny":false},{"pattern":"mediatheque.marqueurs","station":"DEMO","deny":false},{"pattern":"voix.enregistrer","station":"DEMO","deny":false},{"pattern":"cartwall.modifier","station":"DEMO","deny":false},{"pattern":"piges.voir","station":"DEMO","deny":false},{"pattern":"piges.ecouter","station":"DEMO","deny":false},{"pattern":"piges.telecharger","station":"DEMO","deny":false}]},"stations":[{"id":1,"code":"DEMO","name":"Radio de démonstration","timeZone":"Europe/Paris","isEnabled":true,"mediaCount":0,"hosted":false,"state":"stopped","stateReason":"ce processus ne fait tourner aucune antenne (données seules)","streamUrl":null}],"serverContract":"1.39","serverVersion":"test","recoveryCodesLeft":null,"renewalToken":null,"secondFactorDueUtc":null,"secondFactorMinutes":null}
+
+== POST /api/auth/refresh
+401
+content-type: application/json; charset=utf-8
+www-authenticate: Bearer realm="radio"
+{"error":"non authentifié","detail":"jeton absent, invalide ou expiré","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== GET /api/auth/me
+200
+content-type: application/json; charset=utf-8
+{"user":{"id":2,"username":"Julie","displayName":"Julie Martin","role":1,"isEnabled":true,"allowedStations":["DEMO"],"lastLoginUtc":"<now>","isSuperAdmin":false,"rules":[{"pattern":"applications.*","station":null,"deny":false},{"pattern":"antenne.voir","station":"DEMO","deny":false},{"pattern":"mediatheque.voir","station":"DEMO","deny":false},{"pattern":"mediatheque.ecouter","station":"DEMO","deny":false},{"pattern":"programmation.voir","station":"DEMO","deny":false},{"pattern":"voix.voir","station":"DEMO","deny":false},{"pattern":"cartwall.voir","station":"DEMO","deny":false},{"pattern":"diffusion.voir","station":"DEMO","deny":false},{"pattern":"traitement.voir","station":"DEMO","deny":false},{"pattern":"antenne.piloter","station":"DEMO","deny":false},{"pattern":"antenne.playlist","station":"DEMO","deny":false},{"pattern":"antenne.studio","station":"DEMO","deny":false},{"pattern":"antenne.declencher","station":"DEMO","deny":false},{"pattern":"mediatheque.marqueurs","station":"DEMO","deny":false},{"pattern":"voix.enregistrer","station":"DEMO","deny":false},{"pattern":"cartwall.modifier","station":"DEMO","deny":false},{"pattern":"piges.voir","station":"DEMO","deny":false},{"pattern":"piges.ecouter","station":"DEMO","deny":false},{"pattern":"piges.telecharger","station":"DEMO","deny":false}]},"stations":[{"id":1,"code":"DEMO","name":"Radio de démonstration","timeZone":"Europe/Paris","isEnabled":true,"mediaCount":0,"hosted":false,"state":"stopped","stateReason":"ce processus ne fait tourner aucune antenne (données seules)","streamUrl":null}]}
+
+== GET /api/users
+200
+content-encoding: gzip
+content-type: application/json; charset=utf-8
+vary: Accept-Encoding
+<2126 octets, A8B3D6E93FF5F0CB>
+
+== GET /api/users
+200
+content-encoding: br
+content-type: application/json; charset=utf-8
+vary: Accept-Encoding
+<2126 octets, A8B3D6E93FF5F0CB>
+
+== GET /api/users
+200
+content-type: application/json; charset=utf-8
+vary: Accept-Encoding
+[{"id":2,"username":"Julie","displayName":"Julie Martin","role":1,"isEnabled":true,"allowedStations":["DEMO"],"lastLoginUtc":"<now>","isSuperAdmin":false,"rules":[{"pattern":"applications.*","station":null,"deny":false},{"pattern":"antenne.voir","station":"DEMO","deny":false},{"pattern":"mediatheque.voir","station":"DEMO","deny":false},{"pattern":"mediatheque.ecouter","station":"DEMO","deny":false},{"pattern":"programmation.voir","station":"DEMO","deny":false},{"pattern":"voix.voir","station":"DEMO","deny":false},{"pattern":"cartwall.voir","station":"DEMO","deny":false},{"pattern":"diffusion.voir","station":"DEMO","deny":false},{"pattern":"traitement.voir","station":"DEMO","deny":false},{"pattern":"antenne.piloter","station":"DEMO","deny":false},{"pattern":"antenne.playlist","station":"DEMO","deny":false},{"pattern":"antenne.studio","station":"DEMO","deny":false},{"pattern":"antenne.declencher","station":"DEMO","deny":false},{"pattern":"mediatheque.marqueurs","station":"DEMO","deny":false},{"pattern":"voix.enregistrer","station":"DEMO","deny":false},{"pattern":"cartwall.modifier","station":"DEMO","deny":false},{"pattern":"piges.voir","station":"DEMO","deny":false},{"pattern":"piges.ecouter","station":"DEMO","deny":false},{"pattern":"piges.telecharger","station":"DEMO","deny":false}]},{"id":1,"username":"admin","displayName":"Admin","role":3,"isEnabled":true,"allowedStations":[],"lastLoginUtc":"<now>","isSuperAdmin":true,"rules":[]},{"id":3,"username":"éteint","displayName":"éteint","role":0,"isEnabled":false,"allowedStations":[],"lastLoginUtc":null,"isSuperAdmin":false,"rules":[{"pattern":"applications.*","station":null,"deny":false},{"pattern":"antenne.voir","station":null,"deny":false},{"pattern":"mediatheque.voir","station":null,"deny":false},{"pattern":"mediatheque.ecouter","station":null,"deny":false},{"pattern":"programmation.voir","station":null,"deny":false},{"pattern":"voix.voir","station":null,"deny":false},{"pattern":"cartwall.voir","station":null,"deny":false},{"pattern":"diffusion.voir","station":null,"deny":false},{"pattern":"traitement.voir","station":null,"deny":false}]}]
+
+== GET /api/version
+200
+content-encoding: br
+content-type: application/json; charset=utf-8
+vary: Accept-Encoding
+<84 octets, 45E71E7F1F568DEA>
+
+== GET /healthz/live
+200
+content-encoding: br
+content-type: text/plain; charset=utf-8
+vary: Accept-Encoding
+<2 octets, 2689367B205C16CE>
+
+== GET /api/auth/me   (jamais compressé)
+200
+content-type: application/json; charset=utf-8
+{"user":{"id":1,"username":"admin","displayName":"Admin","role":3,"isEnabled":true,"allowedStations":[],"lastLoginUtc":"<now>","isSuperAdmin":true,"rules":[]},"stations":[{"id":1,"code":"DEMO","name":"Radio de démonstration","timeZone":"Europe/Paris","isEnabled":true,"mediaCount":0,"hosted":false,"state":"stopped","stateReason":"ce processus ne fait tourner aucune antenne (données seules)","streamUrl":null},{"id":2,"code":"NORD","name":"Nord","timeZone":"Europe/Paris","isEnabled":true,"mediaCount":0,"hosted":false,"state":"stopped","stateReason":"ce processus ne fait tourner aucune antenne (données seules)","streamUrl":null}]}
+
+== GET /api/users
+403
+content-type: application/json; charset=utf-8
+{"error":"accès refusé","detail":"votre compte n'a pas le droit « Voir les comptes »","serverContract":null,"code":"permission_denied","challenge":null,"permission":"comptes.voir"}
+
+== PUT /api/users
+403
+content-type: application/json; charset=utf-8
+{"error":"accès refusé","detail":"votre compte n'a pas le droit « Créer un compte »","serverContract":null,"code":"permission_denied","challenge":null,"permission":"comptes.creer"}
+
+== DELETE /api/users/admin
+403
+content-type: application/json; charset=utf-8
+{"error":"accès refusé","detail":"votre compte n'a pas le droit « Supprimer un compte »","serverContract":null,"code":"permission_denied","challenge":null,"permission":"comptes.supprimer"}
+
+== GET /api/audit
+403
+content-type: application/json; charset=utf-8
+{"error":"accès refusé","detail":"votre compte n'a pas le droit « Lire le journal d'audit »","serverContract":null,"code":"permission_denied","challenge":null,"permission":"serveur.journal"}
+
+== GET /api/users
+200
+content-type: application/json; charset=utf-8
+[{"id":2,"username":"Julie","displayName":"Julie Martin","role":1,"isEnabled":true,"allowedStations":["DEMO"],"lastLoginUtc":"<now>","isSuperAdmin":false,"rules":[{"pattern":"applications.*","station":null,"deny":false},{"pattern":"antenne.voir","station":"DEMO","deny":false},{"pattern":"mediatheque.voir","station":"DEMO","deny":false},{"pattern":"mediatheque.ecouter","station":"DEMO","deny":false},{"pattern":"programmation.voir","station":"DEMO","deny":false},{"pattern":"voix.voir","station":"DEMO","deny":false},{"pattern":"cartwall.voir","station":"DEMO","deny":false},{"pattern":"diffusion.voir","station":"DEMO","deny":false},{"pattern":"traitement.voir","station":"DEMO","deny":false},{"pattern":"antenne.piloter","station":"DEMO","deny":false},{"pattern":"antenne.playlist","station":"DEMO","deny":false},{"pattern":"antenne.studio","station":"DEMO","deny":false},{"pattern":"antenne.declencher","station":"DEMO","deny":false},{"pattern":"mediatheque.marqueurs","station":"DEMO","deny":false},{"pattern":"voix.enregistrer","station":"DEMO","deny":false},{"pattern":"cartwall.modifier","station":"DEMO","deny":false},{"pattern":"piges.voir","station":"DEMO","deny":false},{"pattern":"piges.ecouter","station":"DEMO","deny":false},{"pattern":"piges.telecharger","station":"DEMO","deny":false}]},{"id":1,"username":"admin","displayName":"Admin","role":3,"isEnabled":true,"allowedStations":[],"lastLoginUtc":"<now>","isSuperAdmin":true,"rules":[]},{"id":3,"username":"éteint","displayName":"éteint","role":0,"isEnabled":false,"allowedStations":[],"lastLoginUtc":null,"isSuperAdmin":false,"rules":[{"pattern":"applications.*","station":null,"deny":false},{"pattern":"antenne.voir","station":null,"deny":false},{"pattern":"mediatheque.voir","station":null,"deny":false},{"pattern":"mediatheque.ecouter","station":null,"deny":false},{"pattern":"programmation.voir","station":null,"deny":false},{"pattern":"voix.voir","station":null,"deny":false},{"pattern":"cartwall.voir","station":null,"deny":false},{"pattern":"diffusion.voir","station":null,"deny":false},{"pattern":"traitement.voir","station":null,"deny":false}]}]
+
+== PUT /api/users
+400
+
+== PUT /api/users
+400
+content-type: application/json; charset=utf-8
+{"error":"requête invalide","detail":"Nom d'utilisateur obligatoire (64 caractères max).","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== PUT /api/users
+400
+content-type: application/json; charset=utf-8
+{"error":"requête invalide","detail":"Nom d'utilisateur obligatoire (64 caractères max).","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== PUT /api/users
+400
+content-type: application/json; charset=utf-8
+{"error":"requête invalide","detail":"Mot de passe de 8 caractères minimum pour un nouveau compte.","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== PUT /api/users
+400
+content-type: application/json; charset=utf-8
+{"error":"requête invalide","detail":"Mot de passe de 8 caractères minimum pour un nouveau compte.","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== PUT /api/users
+400
+
+== PUT /api/users
+400
+
+== PUT /api/users
+200
+content-type: application/json; charset=utf-8
+{"id":4,"username":"paul","displayName":" Paul Durand ","role":2,"isEnabled":true,"allowedStations":["ABSENTE","DEMO"],"lastLoginUtc":null,"isSuperAdmin":false,"rules":[{"pattern":"applications.*","station":null,"deny":false},{"pattern":"antenne.voir","station":"DEMO","deny":false},{"pattern":"mediatheque.voir","station":"DEMO","deny":false},{"pattern":"mediatheque.ecouter","station":"DEMO","deny":false},{"pattern":"programmation.voir","station":"DEMO","deny":false},{"pattern":"voix.voir","station":"DEMO","deny":false},{"pattern":"cartwall.voir","station":"DEMO","deny":false},{"pattern":"diffusion.voir","station":"DEMO","deny":false},{"pattern":"traitement.voir","station":"DEMO","deny":false},{"pattern":"antenne.piloter","station":"DEMO","deny":false},{"pattern":"antenne.playlist","station":"DEMO","deny":false},{"pattern":"antenne.studio","station":"DEMO","deny":false},{"pattern":"antenne.declencher","station":"DEMO","deny":false},{"pattern":"mediatheque.marqueurs","station":"DEMO","deny":false},{"pattern":"voix.enregistrer","station":"DEMO","deny":false},{"pattern":"cartwall.modifier","station":"DEMO","deny":false},{"pattern":"piges.voir","station":"DEMO","deny":false},{"pattern":"piges.ecouter","station":"DEMO","deny":false},{"pattern":"piges.telecharger","station":"DEMO","deny":false},{"pattern":"antenne.heures","station":"DEMO","deny":false},{"pattern":"mediatheque.ajouter","station":"DEMO","deny":false},{"pattern":"mediatheque.modifier","station":"DEMO","deny":false},{"pattern":"mediatheque.classer","station":"DEMO","deny":false},{"pattern":"mediatheque.supprimer","station":"DEMO","deny":false},{"pattern":"mediatheque.sources","station":"DEMO","deny":false},{"pattern":"programmation.log","station":"DEMO","deny":false},{"pattern":"programmation.generer","station":"DEMO","deny":false},{"pattern":"programmation.horloges","station":"DEMO","deny":false},{"pattern":"programmation.grille","station":"DEMO","deny":false},{"pattern":"programmation.regles","station":"DEMO","deny":false},{"pattern":"programmation.campagnes","station":"DEMO","deny":false},{"pattern":"programmation.evenements","station":"DEMO","deny":false},{"pattern":"piges.regler","station":"DEMO","deny":false},{"pattern":"rapports.voir","station":"DEMO","deny":false},{"pattern":"rapports.exporter","station":"DEMO","deny":false},{"pattern":"diffusion.encodeurs","station":"DEMO","deny":false},{"pattern":"antenne.voir","station":"ABSENTE","deny":false},{"pattern":"mediatheque.voir","station":"ABSENTE","deny":false},{"pattern":"mediatheque.ecouter","station":"ABSENTE","deny":false},{"pattern":"programmation.voir","station":"ABSENTE","deny":false},{"pattern":"voix.voir","station":"ABSENTE","deny":false},{"pattern":"cartwall.voir","station":"ABSENTE","deny":false},{"pattern":"diffusion.voir","station":"ABSENTE","deny":false},{"pattern":"traitement.voir","station":"ABSENTE","deny":false},{"pattern":"antenne.piloter","station":"ABSENTE","deny":false},{"pattern":"antenne.playlist","station":"ABSENTE","deny":false},{"pattern":"antenne.studio","station":"ABSENTE","deny":false},{"pattern":"antenne.declencher","station":"ABSENTE","deny":false},{"pattern":"mediatheque.marqueurs","station":"ABSENTE","deny":false},{"pattern":"voix.enregistrer","station":"ABSENTE","deny":false},{"pattern":"cartwall.modifier","station":"ABSENTE","deny":false},{"pattern":"piges.voir","station":"ABSENTE","deny":false},{"pattern":"piges.ecouter","station":"ABSENTE","deny":false},{"pattern":"piges.telecharger","station":"ABSENTE","deny":false},{"pattern":"antenne.heures","station":"ABSENTE","deny":false},{"pattern":"mediatheque.ajouter","station":"ABSENTE","deny":false},{"pattern":"mediatheque.modifier","station":"ABSENTE","deny":false},{"pattern":"mediatheque.classer","station":"ABSENTE","deny":false},{"pattern":"mediatheque.supprimer","station":"ABSENTE","deny":false},{"pattern":"mediatheque.sources","station":"ABSENTE","deny":false},{"pattern":"programmation.log","station":"ABSENTE","deny":false},{"pattern":"programmation.generer","station":"ABSENTE","deny":false},{"pattern":"programmation.horloges","station":"ABSENTE","deny":false},{"pattern":"programmation.grille","station":"ABSENTE","deny":false},{"pattern":"programmation.regles","station":"ABSENTE","deny":false},{"pattern":"programmation.campagnes","station":"ABSENTE","deny":false},{"pattern":"programmation.evenements","station":"ABSENTE","deny":false},{"pattern":"piges.regler","station":"ABSENTE","deny":false},{"pattern":"rapports.voir","station":"ABSENTE","deny":false},{"pattern":"rapports.exporter","station":"ABSENTE","deny":false},{"pattern":"diffusion.encodeurs","station":"ABSENTE","deny":false}]}
+
+== PUT /api/users
+200
+content-type: application/json; charset=utf-8
+{"id":4,"username":"paul","displayName":"paul","role":2,"isEnabled":true,"allowedStations":[],"lastLoginUtc":null,"isSuperAdmin":false,"rules":[{"pattern":"applications.*","station":null,"deny":false},{"pattern":"antenne.voir","station":null,"deny":false},{"pattern":"mediatheque.voir","station":null,"deny":false},{"pattern":"mediatheque.ecouter","station":null,"deny":false},{"pattern":"programmation.voir","station":null,"deny":false},{"pattern":"voix.voir","station":null,"deny":false},{"pattern":"cartwall.voir","station":null,"deny":false},{"pattern":"diffusion.voir","station":null,"deny":false},{"pattern":"traitement.voir","station":null,"deny":false},{"pattern":"antenne.piloter","station":null,"deny":false},{"pattern":"antenne.playlist","station":null,"deny":false},{"pattern":"antenne.studio","station":null,"deny":false},{"pattern":"antenne.declencher","station":null,"deny":false},{"pattern":"mediatheque.marqueurs","station":null,"deny":false},{"pattern":"voix.enregistrer","station":null,"deny":false},{"pattern":"cartwall.modifier","station":null,"deny":false},{"pattern":"piges.voir","station":null,"deny":false},{"pattern":"piges.ecouter","station":null,"deny":false},{"pattern":"piges.telecharger","station":null,"deny":false},{"pattern":"antenne.heures","station":null,"deny":false},{"pattern":"mediatheque.ajouter","station":null,"deny":false},{"pattern":"mediatheque.modifier","station":null,"deny":false},{"pattern":"mediatheque.classer","station":null,"deny":false},{"pattern":"mediatheque.supprimer","station":null,"deny":false},{"pattern":"mediatheque.sources","station":null,"deny":false},{"pattern":"programmation.log","station":null,"deny":false},{"pattern":"programmation.generer","station":null,"deny":false},{"pattern":"programmation.horloges","station":null,"deny":false},{"pattern":"programmation.grille","station":null,"deny":false},{"pattern":"programmation.regles","station":null,"deny":false},{"pattern":"programmation.campagnes","station":null,"deny":false},{"pattern":"programmation.evenements","station":null,"deny":false},{"pattern":"piges.regler","station":null,"deny":false},{"pattern":"rapports.voir","station":null,"deny":false},{"pattern":"rapports.exporter","station":null,"deny":false},{"pattern":"diffusion.encodeurs","station":null,"deny":false}]}
+
+== PUT /api/users
+400
+content-type: application/json; charset=utf-8
+{"error":"requête invalide","detail":"Droit inconnu : « antenne.prendre ».","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== PUT /api/users
+400
+content-type: application/json; charset=utf-8
+{"error":"requête invalide","detail":"Droit inconnu : « droit.inconnu ».","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== PUT /api/users
+400
+content-type: application/json; charset=utf-8
+{"error":"requête invalide","detail":"« comptes.voir » vaut pour tout le serveur : il ne se limite pas à une station.","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== PUT /api/users
+200
+content-type: application/json; charset=utf-8
+{"id":4,"username":"paul","displayName":"Paul","role":0,"isEnabled":true,"allowedStations":["-"],"lastLoginUtc":null,"isSuperAdmin":false,"rules":[{"pattern":"antenne.voir","station":"ABSENTE","deny":false}]}
+
+== PUT /api/users
+200
+content-type: application/json; charset=utf-8
+{"id":4,"username":"paul","displayName":"Paul","role":3,"isEnabled":true,"allowedStations":[],"lastLoginUtc":null,"isSuperAdmin":true,"rules":[{"pattern":"antenne.voir","station":"ABSENTE","deny":false}]}
+
+== PUT /api/users
+409
+content-type: application/json; charset=utf-8
+{"error":"opération refusée","detail":"Vous ne pouvez pas désactiver votre propre compte.","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== PUT /api/users
+409
+content-type: application/json; charset=utf-8
+{"error":"opération refusée","detail":"Vous ne pouvez pas changer vos propres droits : demandez-le à un autre compte.","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== PUT /api/users
+200
+content-type: application/json; charset=utf-8
+{"id":4,"username":"paul","displayName":"Paul","role":0,"isEnabled":true,"allowedStations":["-"],"lastLoginUtc":null,"isSuperAdmin":false,"rules":[{"pattern":"comptes.voir","station":null,"deny":false},{"pattern":"comptes.modifier","station":null,"deny":false},{"pattern":"comptes.droits","station":null,"deny":false},{"pattern":"antenne.*","station":"DEMO","deny":false}]}
+
+== POST /api/auth/login
+200
+content-type: application/json; charset=utf-8
+{"token":"<paul>","expiresUtc":"<now+720min>","user":{"id":4,"username":"paul","displayName":"Paul","role":0,"isEnabled":true,"allowedStations":["-"],"lastLoginUtc":"<now>","isSuperAdmin":false,"rules":[{"pattern":"comptes.voir","station":null,"deny":false},{"pattern":"comptes.modifier","station":null,"deny":false},{"pattern":"comptes.droits","station":null,"deny":false},{"pattern":"antenne.*","station":"DEMO","deny":false}]},"stations":[{"id":1,"code":"DEMO","name":"Radio de démonstration","timeZone":"Europe/Paris","isEnabled":true,"mediaCount":0,"hosted":false,"state":"stopped","stateReason":"ce processus ne fait tourner aucune antenne (données seules)","streamUrl":null}],"serverContract":"1.39","serverVersion":"test","recoveryCodesLeft":null,"renewalToken":null,"secondFactorDueUtc":null,"secondFactorMinutes":null}
+
+== GET /api/users
+200
+content-type: application/json; charset=utf-8
+[{"id":2,"username":"Julie","displayName":"Julie Martin","role":1,"isEnabled":true,"allowedStations":["DEMO"],"lastLoginUtc":"<now>","isSuperAdmin":false,"rules":[{"pattern":"applications.*","station":null,"deny":false},{"pattern":"antenne.voir","station":"DEMO","deny":false},{"pattern":"mediatheque.voir","station":"DEMO","deny":false},{"pattern":"mediatheque.ecouter","station":"DEMO","deny":false},{"pattern":"programmation.voir","station":"DEMO","deny":false},{"pattern":"voix.voir","station":"DEMO","deny":false},{"pattern":"cartwall.voir","station":"DEMO","deny":false},{"pattern":"diffusion.voir","station":"DEMO","deny":false},{"pattern":"traitement.voir","station":"DEMO","deny":false},{"pattern":"antenne.piloter","station":"DEMO","deny":false},{"pattern":"antenne.playlist","station":"DEMO","deny":false},{"pattern":"antenne.studio","station":"DEMO","deny":false},{"pattern":"antenne.declencher","station":"DEMO","deny":false},{"pattern":"mediatheque.marqueurs","station":"DEMO","deny":false},{"pattern":"voix.enregistrer","station":"DEMO","deny":false},{"pattern":"cartwall.modifier","station":"DEMO","deny":false},{"pattern":"piges.voir","station":"DEMO","deny":false},{"pattern":"piges.ecouter","station":"DEMO","deny":false},{"pattern":"piges.telecharger","station":"DEMO","deny":false}]},{"id":1,"username":"admin","displayName":"Admin","role":3,"isEnabled":true,"allowedStations":[],"lastLoginUtc":"<now>","isSuperAdmin":true,"rules":[]},{"id":4,"username":"paul","displayName":"Paul","role":0,"isEnabled":true,"allowedStations":["-"],"lastLoginUtc":"<now>","isSuperAdmin":false,"rules":[{"pattern":"comptes.voir","station":null,"deny":false},{"pattern":"comptes.modifier","station":null,"deny":false},{"pattern":"comptes.droits","station":null,"deny":false},{"pattern":"antenne.*","station":"DEMO","deny":false}]},{"id":3,"username":"éteint","displayName":"éteint","role":0,"isEnabled":false,"allowedStations":[],"lastLoginUtc":null,"isSuperAdmin":false,"rules":[{"pattern":"applications.*","station":null,"deny":false},{"pattern":"antenne.voir","station":null,"deny":false},{"pattern":"mediatheque.voir","station":null,"deny":false},{"pattern":"mediatheque.ecouter","station":null,"deny":false},{"pattern":"programmation.voir","station":null,"deny":false},{"pattern":"voix.voir","station":null,"deny":false},{"pattern":"cartwall.voir","station":null,"deny":false},{"pattern":"diffusion.voir","station":null,"deny":false},{"pattern":"traitement.voir","station":null,"deny":false}]}]
+
+== PUT /api/users
+403
+content-type: application/json; charset=utf-8
+{"error":"accès refusé","detail":"votre compte n'a pas le droit « Créer un compte »","serverContract":null,"code":"permission_denied","challenge":null,"permission":"comptes.creer"}
+
+== PUT /api/users
+403
+content-type: application/json; charset=utf-8
+{"error":"droit refusé","detail":"Vous ne pouvez accorder que ce que vous détenez. Refusé : Voir l'antenne, Piloter, Modifier la playlist, Prendre l'antenne en studio local, Lancer une action programmée, Voir la médiathèque, Écouter et récupérer les sons, Régler les marqueurs, Voir la programmation, Voir les voice tracks, Enregistrer une voix, Voir le cartwall et 6 autres.","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== PUT /api/users
+403
+content-type: application/json; charset=utf-8
+{"error":"accès refusé","detail":"votre compte n'a pas le droit « Réinitialiser l'accès »","serverContract":null,"code":"permission_denied","challenge":null,"permission":"comptes.securite"}
+
+== PUT /api/users
+403
+content-type: application/json; charset=utf-8
+{"error":"droit refusé","detail":"Vous ne pouvez accorder que ce que vous détenez. Refusé : Lire le journal d'audit.","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== PUT /api/users
+200
+content-type: application/json; charset=utf-8
+{"id":2,"username":"Julie","displayName":"Julie M.","role":0,"isEnabled":true,"allowedStations":["-"],"lastLoginUtc":"<now>","isSuperAdmin":false,"rules":[{"pattern":"antenne.voir","station":"DEMO","deny":false}]}
+
+== PUT /api/users
+403
+content-type: application/json; charset=utf-8
+{"error":"droit refusé","detail":"Seul un super administrateur peut modifier un super administrateur, ou accorder ce drapeau.","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== PUT /api/users
+403
+content-type: application/json; charset=utf-8
+{"error":"accès refusé","detail":"votre compte n'a pas le droit « Réinitialiser l'accès »","serverContract":null,"code":"permission_denied","challenge":null,"permission":"comptes.securite"}
+
+== PUT /api/users
+409
+content-type: application/json; charset=utf-8
+{"error":"opération refusée","detail":"Vous ne pouvez pas changer vos propres droits : demandez-le à un autre compte.","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== PUT /api/users
+409
+content-type: application/json; charset=utf-8
+{"error":"opération refusée","detail":"Vous ne pouvez pas changer vos propres droits : demandez-le à un autre compte.","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== DELETE /api/users/Julie
+403
+content-type: application/json; charset=utf-8
+{"error":"accès refusé","detail":"votre compte n'a pas le droit « Supprimer un compte »","serverContract":null,"code":"permission_denied","challenge":null,"permission":"comptes.supprimer"}
+
+== GET /api/audit
+403
+content-type: application/json; charset=utf-8
+{"error":"accès refusé","detail":"votre compte n'a pas le droit « Lire le journal d'audit »","serverContract":null,"code":"permission_denied","challenge":null,"permission":"serveur.journal"}
+
+| admin | Admin | 3 | 1 |  | 1
+| Julie | Julie M. | 0 | 1 | - | 0
+| éteint | éteint | 0 | 0 |  | 0
+| paul | Paul | 0 | 1 | - | 0
+
+| Julie | antenne.voir | DEMO | 0
+| éteint | antenne.voir |  | 0
+| éteint | applications.* |  | 0
+| éteint | cartwall.voir |  | 0
+| éteint | diffusion.voir |  | 0
+| éteint | mediatheque.ecouter |  | 0
+| éteint | mediatheque.voir |  | 0
+| éteint | programmation.voir |  | 0
+| éteint | traitement.voir |  | 0
+| éteint | voix.voir |  | 0
+| paul | antenne.* | DEMO | 0
+| paul | comptes.droits |  | 0
+| paul | comptes.modifier |  | 0
+| paul | comptes.voir |  | 0
+
+== DELETE /api/users/admin
+409
+content-type: application/json; charset=utf-8
+{"error":"opération refusée","detail":"Vous ne pouvez pas supprimer votre propre compte.","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== DELETE /api/users/absent
+200
+content-type: application/json; charset=utf-8
+false
+
+== DELETE /api/users/%C3%A9teint
+200
+content-type: application/json; charset=utf-8
+true
+
+== PUT /api/users
+200
+content-type: application/json; charset=utf-8
+{"id":2,"username":"Julie","displayName":"Julie","role":1,"isEnabled":false,"allowedStations":[],"lastLoginUtc":"<now>","isSuperAdmin":false,"rules":[{"pattern":"applications.*","station":null,"deny":false},{"pattern":"antenne.voir","station":null,"deny":false},{"pattern":"mediatheque.voir","station":null,"deny":false},{"pattern":"mediatheque.ecouter","station":null,"deny":false},{"pattern":"programmation.voir","station":null,"deny":false},{"pattern":"voix.voir","station":null,"deny":false},{"pattern":"cartwall.voir","station":null,"deny":false},{"pattern":"diffusion.voir","station":null,"deny":false},{"pattern":"traitement.voir","station":null,"deny":false},{"pattern":"antenne.piloter","station":null,"deny":false},{"pattern":"antenne.playlist","station":null,"deny":false},{"pattern":"antenne.studio","station":null,"deny":false},{"pattern":"antenne.declencher","station":null,"deny":false},{"pattern":"mediatheque.marqueurs","station":null,"deny":false},{"pattern":"voix.enregistrer","station":null,"deny":false},{"pattern":"cartwall.modifier","station":null,"deny":false},{"pattern":"piges.voir","station":null,"deny":false},{"pattern":"piges.ecouter","station":null,"deny":false},{"pattern":"piges.telecharger","station":null,"deny":false}]}
+
+== GET /api/auth/me
+200
+content-type: application/json; charset=utf-8
+{"user":{"id":2,"username":"Julie","displayName":"Julie","role":1,"isEnabled":false,"allowedStations":[],"lastLoginUtc":"<now>","isSuperAdmin":false,"rules":[{"pattern":"applications.*","station":null,"deny":false},{"pattern":"antenne.voir","station":null,"deny":false},{"pattern":"mediatheque.voir","station":null,"deny":false},{"pattern":"mediatheque.ecouter","station":null,"deny":false},{"pattern":"programmation.voir","station":null,"deny":false},{"pattern":"voix.voir","station":null,"deny":false},{"pattern":"cartwall.voir","station":null,"deny":false},{"pattern":"diffusion.voir","station":null,"deny":false},{"pattern":"traitement.voir","station":null,"deny":false},{"pattern":"antenne.piloter","station":null,"deny":false},{"pattern":"antenne.playlist","station":null,"deny":false},{"pattern":"antenne.studio","station":null,"deny":false},{"pattern":"antenne.declencher","station":null,"deny":false},{"pattern":"mediatheque.marqueurs","station":null,"deny":false},{"pattern":"voix.enregistrer","station":null,"deny":false},{"pattern":"cartwall.modifier","station":null,"deny":false},{"pattern":"piges.voir","station":null,"deny":false},{"pattern":"piges.ecouter","station":null,"deny":false},{"pattern":"piges.telecharger","station":null,"deny":false}]},"stations":[]}
+
+== GET /api/stations
+200
+content-type: application/json; charset=utf-8
+[]
+
+== POST /api/auth/refresh
+401
+content-type: application/json; charset=utf-8
+{"error":"compte désactivé","detail":"ce compte n'est plus actif : reconnectez-vous avec un compte autorisé","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/auth/login
+401
+content-type: application/json; charset=utf-8
+{"error":"identifiants refusés","detail":null,"serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== DELETE /api/users/Julie
+200
+content-type: application/json; charset=utf-8
+true
+
+== GET /api/auth/me
+404
+content-type: application/json; charset=utf-8
+{"error":"compte inconnu","detail":null,"serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== GET /api/stations
+404
+content-type: application/json; charset=utf-8
+{"error":"compte inconnu","detail":null,"serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/auth/refresh
+401
+content-type: application/json; charset=utf-8
+{"error":"compte désactivé","detail":"ce compte n'est plus actif : reconnectez-vous avec un compte autorisé","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/auth/logout
+204
+
+== POST /api/auth/logout
+204
+
+== GET /api/auth/me
+200
+content-type: application/json; charset=utf-8
+{"user":{"id":4,"username":"paul","displayName":"Paul","role":0,"isEnabled":true,"allowedStations":["-"],"lastLoginUtc":"<now>","isSuperAdmin":false,"rules":[{"pattern":"comptes.voir","station":null,"deny":false},{"pattern":"comptes.modifier","station":null,"deny":false},{"pattern":"comptes.droits","station":null,"deny":false},{"pattern":"antenne.*","station":"DEMO","deny":false}]},"stations":[{"id":1,"code":"DEMO","name":"Radio de démonstration","timeZone":"Europe/Paris","isEnabled":true,"mediaCount":0,"hosted":false,"state":"stopped","stateReason":"ce processus ne fait tourner aucune antenne (données seules)","streamUrl":null}]}
+
+== POST /api/auth/refresh
+401
+content-type: application/json; charset=utf-8
+{"error":"session terminée","detail":"session terminée : reconnectez-vous avec votre mot de passe","serverContract":null,"code":"session_ended","challenge":null,"permission":null}
+
+== POST /api/auth/logout
+204
+
+== POST /api/auth/logout
+204
+
+== GET /api/audit?user=paul
+200
+content-type: application/json; charset=utf-8
+[{"id":42,"atUtc":"<now>","user":"paul","action":"refresh","stationId":null,"details":"session terminée","remoteAddress":"127.0.0.1","success":false},{"id":41,"atUtc":"<now>","user":"paul","action":"logout","stationId":null,"details":"session terminée par le poste","remoteAddress":"127.0.0.1","success":true},{"id":32,"atUtc":"<now>","user":"paul","action":"user.upsert","stationId":null,"details":"paul actif · 1 règle(s) : Vous ne pouvez pas changer vos propres droits : demandez-le à un autre compte.","remoteAddress":"127.0.0.1","success":false},{"id":31,"atUtc":"<now>","user":"paul","action":"user.upsert","stationId":null,"details":"paul actif : Vous ne pouvez pas changer vos propres droits : demandez-le à un autre compte.","remoteAddress":"127.0.0.1","success":false},{"id":30,"atUtc":"<now>","user":"paul","action":"user.upsert","stationId":null,"details":"admin actif · mot de passe modifié : Votre compte n'a pas le droit « Réinitialiser l'accès ».","remoteAddress":"127.0.0.1","success":false},{"id":29,"atUtc":"<now>","user":"paul","action":"user.upsert","stationId":null,"details":"Julie actif · super administrateur : Seul un super administrateur peut modifier un super administrateur, ou accorder ce drapeau.","remoteAddress":"127.0.0.1","success":false},{"id":28,"atUtc":"<now>","user":"paul","action":"user.upsert","stationId":null,"details":"Julie : nom : « Julie Martin » → « Julie M. » ; règles : 19 → 1 ; retirées : allow antenne.declencher @DEMO, allow antenne.piloter @DEMO, allow antenne.playlist @DEMO, allow antenne.studio @DEMO, allow applications.*, allow cartwall.modifier @DEMO, allow cartwall.voir @DEMO, allow diffusion.voir @DEMO, allow mediatheque.ecouter @DEMO, allow mediatheque.marqueurs @DEMO, allow mediatheque.voir @DEMO, allow piges.ecouter @DEMO, allow piges.telecharger @DEMO, allow piges.voir @DEMO, allow programmation.voir @DEMO, allow traitement.voir @DEMO, allow voix.enregistrer @DEMO, allow voix.voir @DEMO","remoteAddress":"127.0.0.1","success":true},{"id":27,"atUtc":"<now>","user":"paul","action":"user.upsert","stationId":null,"details":"Julie actif · 1 règle(s) : Vous ne pouvez accorder que ce que vous détenez. Refusé : Lire le journal d'audit.","remoteAddress":"127.0.0.1","success":false},{"id":26,"atUtc":"<now>","user":"paul","action":"user.upsert","stationId":null,"details":"Julie actif · mot de passe modifié : Votre compte n'a pas le droit « Réinitialiser l'accès ».","remoteAddress":"127.0.0.1","success":false},{"id":25,"atUtc":"<now>","user":"paul","action":"user.upsert","stationId":null,"details":"Julie actif : Vous ne pouvez accorder que ce que vous détenez. Refusé : Voir l'antenne, Piloter, Modifier la playlist, Prendre l'antenne en studio local, Lancer une action programmée, Voir la médiathèque, Écouter et récupérer les sons, Régler les marqueurs, Voir la programmation, Voir les voice tracks, Enregistrer une voix, Voir le cartwall et 6 autres.","remoteAddress":"127.0.0.1","success":false},{"id":24,"atUtc":"<now>","user":"paul","action":"user.upsert","stationId":null,"details":"neuf actif · mot de passe modifié : Votre compte n'a pas le droit « Créer un compte ».","remoteAddress":"127.0.0.1","success":false},{"id":23,"atUtc":"<now>","user":"paul","action":"login","stationId":null,"details":null,"remoteAddress":"127.0.0.1","success":true}]
+
+== GET /api/audit?user=paul&take=1
+200
+content-type: application/json; charset=utf-8
+[{"id":42,"atUtc":"<now>","user":"paul","action":"refresh","stationId":null,"details":"session terminée","remoteAddress":"127.0.0.1","success":false}]
+
+== GET /api/audit?take=0
+200
+content-type: application/json; charset=utf-8
+[{"id":42,"atUtc":"<now>","user":"paul","action":"refresh","stationId":null,"details":"session terminée","remoteAddress":"127.0.0.1","success":false}]
+
+== GET /api/audit?take=abc
+400
+
+== GET /api/audit?take=
+400
+
+== GET /api/audit?from=hier
+400
+
+== GET /api/audit?from=
+400
+
+== GET /api/audit?from=2001-01-01&to=2001-01-02T10:00:00Z
+200
+content-type: application/json; charset=utf-8
+[]
+
+== GET /api/audit?from=2001-01-01T00:00:00%2B02:00&take=2
+200
+content-type: application/json; charset=utf-8
+[{"id":42,"atUtc":"<now>","user":"paul","action":"refresh","stationId":null,"details":"session terminée","remoteAddress":"127.0.0.1","success":false},{"id":41,"atUtc":"<now>","user":"paul","action":"logout","stationId":null,"details":"session terminée par le poste","remoteAddress":"127.0.0.1","success":true}]
+
+== GET /api/audit?from=01/02/2001&take=2
+200
+content-type: application/json; charset=utf-8
+[{"id":42,"atUtc":"<now>","user":"paul","action":"refresh","stationId":null,"details":"session terminée","remoteAddress":"127.0.0.1","success":false},{"id":41,"atUtc":"<now>","user":"paul","action":"logout","stationId":null,"details":"session terminée par le poste","remoteAddress":"127.0.0.1","success":true}]
+
+| x | login | <null> | <null> | 127.0.0.1 | 0
+| ? | login | <null> | <null> | 127.0.0.1 | 0
+| Julie | login | <null> | poste-test | 127.0.0.1 | 0
+| inconnu | login | <null> | poste-test | 127.0.0.1 | 0
+| éteint | login | <null> | poste-test | 127.0.0.1 | 0
+| Julie | login | <null> | poste-test | 127.0.0.1 | 1
+| admin | login | <null> | <null> | 127.0.0.1 | 1
+| Julie | refresh | <null> | jeton renouvelé jusqu'au <now+720min> UTC | 127.0.0.1 | 1
+| admin | user.upsert | <null> |  désactivé : Nom d'utilisateur obligatoire (64 caractères max). | 127.0.0.1 | 0
+| admin | user.upsert | <null> |  actif · mot de passe modifié : Nom d'utilisateur obligatoire (64 caractères max). | 127.0.0.1 | 0
+| admin | user.upsert | <null> | paul actif : Mot de passe de 8 caractères minimum pour un nouveau compte. | 127.0.0.1 | 0
+| admin | user.upsert | <null> | paul actif · mot de passe modifié : Mot de passe de 8 caractères minimum pour un nouveau compte. | 127.0.0.1 | 0
+| admin | user.upsert | <null> | paul : création ; règles : 0 → 71 ; ajoutées : allow antenne.declencher @ABSENTE, allow antenne.declencher @DEMO, allow antenne.heures @ABSENTE, allow antenne.heures @DEMO, allow antenne.piloter @ABSENTE, allow antenne.piloter @DEMO, allow antenne.playlist @ABSENTE, allow antenne.playlist @DEMO, allow antenne.studio @ABSENTE, allow antenne.studio @DEMO, allow antenne.voir @ABSENTE, allow antenne.voir @DEMO, allow applications.*, allow cartwall.modifier @ABSENTE, allow cartwall.modifier @DEMO, allow cartwall.voir @ABSENTE, allow cartwall.voir @DEMO, allow diffusion.encodeurs @ABSENTE, allow diffusion.encodeurs @DEMO, allow diffusion.voir @ABSENTE, allow diffusion.voir @DEMO, allow mediatheque.ajouter @ABSENTE, allow mediatheque.ajouter @DEMO, allow mediatheque.classer @ABSENTE, allow mediatheque.classer @DEMO, allow mediatheque.ecouter @ABSENTE, allow mediatheque.ecouter @DEMO, allow mediatheque.marqueurs @ABSENTE, allow mediatheque.marqueurs @DEMO, allow mediatheque.modifier @ABSENTE, allow mediatheque.modifier @DEMO, allow mediatheque.sources @ABSENTE, allow mediatheque.sources @DEMO, allow mediatheque.supprimer @ABSENTE, allow mediatheque.supprimer @DEMO, allow mediatheque.voir @ABSENTE, allow mediatheque.voir @DEMO, allow piges.ecouter @ABSENTE, allow piges.ecouter @DEMO, allow piges.regler @ABSENTE, allow piges.regler @DEMO, allow piges.telecharger @ABSENTE, allow piges.telecharger @DEMO, allow piges.voir @ABSENTE, allow piges.voir @DEMO, allow programmation.campagnes @ABSENTE, allow programmation.campagnes @DEMO, allow programmation.evenements @ABSENTE, allow programmation.evenements @DEMO, allow programmation.generer @ABSENTE, allow programmation.generer @DEMO, allow programmation.grille @ABSENTE, allow programmation.grille @DEMO, allow programmation.horloges @ABSENTE, allow programmation.horloges @DEMO, allow programmation.log @ABSENTE, allow programmation.log @DEMO, allow programmation.regles @ABSENTE, allow programmation.regles @DEMO, allow programmation.voir @ABSENTE, allow programmation.voir @DEMO, all | 127.0.0.1 | 1
+| admin | user.upsert | <null> | paul : nom : «  Paul Durand  » → « paul » ; règles : 71 → 36 ; ajoutées : allow antenne.declencher, allow antenne.heures, allow antenne.piloter, allow antenne.playlist, allow antenne.studio, allow antenne.voir, allow cartwall.modifier, allow cartwall.voir, allow diffusion.encodeurs, allow diffusion.voir, allow mediatheque.ajouter, allow mediatheque.classer, allow mediatheque.ecouter, allow mediatheque.marqueurs, allow mediatheque.modifier, allow mediatheque.sources, allow mediatheque.supprimer, allow mediatheque.voir, allow piges.ecouter, allow piges.regler, allow piges.telecharger, allow piges.voir, allow programmation.campagnes, allow programmation.evenements, allow programmation.generer, allow programmation.grille, allow programmation.horloges, allow programmation.log, allow programmation.regles, allow programmation.voir, allow rapports.exporter, allow rapports.voir, allow traitement.voir, allow voix.enregistrer, allow voix.voir ; retirées : allow antenne.declencher @ABSENTE, allow antenne.declencher @DEMO, allow antenne.heures @ABSENTE, allow antenne.heures @DEMO, allow antenne.piloter @ABSENTE, allow antenne.piloter @DEMO, allow antenne.playlist @ABSENTE, allow antenne.playlist @DEMO, allow antenne.studio @ABSENTE, allow antenne.studio @DEMO, allow antenne.voir @ABSENTE, allow antenne.voir @DEMO, allow cartwall.modifier @ABSENTE, allow cartwall.modifier @DEMO, allow cartwall.voir @ABSENTE, allow cartwall.voir @DEMO, allow diffusion.encodeurs @ABSENTE, allow diffusion.encodeurs @DEMO, allow diffusion.voir @ABSENTE, allow diffusion.voir @DEMO, allow mediatheque.ajouter @ABSENTE, allow mediatheque.ajouter @DEMO, allow mediatheque.classer @ABSENTE, allow mediatheque.classer @DEMO, allow mediatheque.ecouter @ABSENTE, allow mediatheque.ecouter @DEMO, allow mediatheque.marqueurs @ABSENTE, allow mediatheque.marqueurs @DEMO, allow mediatheque.modifier @ABSENTE, allow mediatheque.modifier @DEMO, allow mediatheque.sources @ABSENTE, allow mediatheque.sources @DEMO, allow mediatheque.supprimer @ABSENTE, allow mediatheque | 127.0.0.1 | 1
+| admin | user.upsert | <null> | paul actif · 3 règle(s) : Droit inconnu : « antenne.prendre ». | 127.0.0.1 | 0
+| admin | user.upsert | <null> | paul actif · 1 règle(s) : Droit inconnu : « droit.inconnu ». | 127.0.0.1 | 0
+| admin | user.upsert | <null> | paul actif · 1 règle(s) : « comptes.voir » vaut pour tout le serveur : il ne se limite pas à une station. | 127.0.0.1 | 0
+| admin | user.upsert | <null> | paul : nom : « paul » → « Paul » ; règles : 36 → 1 ; ajoutées : allow antenne.voir @ABSENTE ; retirées : allow antenne.declencher, allow antenne.heures, allow antenne.piloter, allow antenne.playlist, allow antenne.studio, allow antenne.voir, allow applications.*, allow cartwall.modifier, allow cartwall.voir, allow diffusion.encodeurs, allow diffusion.voir, allow mediatheque.ajouter, allow mediatheque.classer, allow mediatheque.ecouter, allow mediatheque.marqueurs, allow mediatheque.modifier, allow mediatheque.sources, allow mediatheque.supprimer, allow mediatheque.voir, allow piges.ecouter, allow piges.regler, allow piges.telecharger, allow piges.voir, allow programmation.campagnes, allow programmation.evenements, allow programmation.generer, allow programmation.grille, allow programmation.horloges, allow programmation.log, allow programmation.regles, allow programmation.voir, allow rapports.exporter, allow rapports.voir, allow traitement.voir, allow voix.enregistrer, allow voix.voir | 127.0.0.1 | 1
+| admin | user.upsert | <null> | paul : super administrateur : non → oui | 127.0.0.1 | 1
+| admin | user.upsert | <null> | admin désactivé : Vous ne pouvez pas désactiver votre propre compte. | 127.0.0.1 | 0
+| admin | user.upsert | <null> | admin actif : Vous ne pouvez pas changer vos propres droits : demandez-le à un autre compte. | 127.0.0.1 | 0
+| admin | user.upsert | <null> | paul : super administrateur : oui → non ; règles : 1 → 4 ; ajoutées : allow antenne.* @DEMO, allow comptes.droits, allow comptes.modifier, allow comptes.voir ; retirées : allow antenne.voir @ABSENTE | 127.0.0.1 | 1
+| paul | login | <null> | <null> | 127.0.0.1 | 1
+| paul | user.upsert | <null> | neuf actif · mot de passe modifié : Votre compte n'a pas le droit « Créer un compte ». | 127.0.0.1 | 0
+| paul | user.upsert | <null> | Julie actif : Vous ne pouvez accorder que ce que vous détenez. Refusé : Voir l'antenne, Piloter, Modifier la playlist, Prendre l'antenne en studio local, Lancer une action programmée, Voir la médiathèque, Écouter et récupérer les sons, Régler les marqueurs, Voir la programmation, Voir les voice tracks, Enregistrer une voix, Voir le cartwall et 6 autres. | 127.0.0.1 | 0
+| paul | user.upsert | <null> | Julie actif · mot de passe modifié : Votre compte n'a pas le droit « Réinitialiser l'accès ». | 127.0.0.1 | 0
+| paul | user.upsert | <null> | Julie actif · 1 règle(s) : Vous ne pouvez accorder que ce que vous détenez. Refusé : Lire le journal d'audit. | 127.0.0.1 | 0
+| paul | user.upsert | <null> | Julie : nom : « Julie Martin » → « Julie M. » ; règles : 19 → 1 ; retirées : allow antenne.declencher @DEMO, allow antenne.piloter @DEMO, allow antenne.playlist @DEMO, allow antenne.studio @DEMO, allow applications.*, allow cartwall.modifier @DEMO, allow cartwall.voir @DEMO, allow diffusion.voir @DEMO, allow mediatheque.ecouter @DEMO, allow mediatheque.marqueurs @DEMO, allow mediatheque.voir @DEMO, allow piges.ecouter @DEMO, allow piges.telecharger @DEMO, allow piges.voir @DEMO, allow programmation.voir @DEMO, allow traitement.voir @DEMO, allow voix.enregistrer @DEMO, allow voix.voir @DEMO | 127.0.0.1 | 1
+| paul | user.upsert | <null> | Julie actif · super administrateur : Seul un super administrateur peut modifier un super administrateur, ou accorder ce drapeau. | 127.0.0.1 | 0
+| paul | user.upsert | <null> | admin actif · mot de passe modifié : Votre compte n'a pas le droit « Réinitialiser l'accès ». | 127.0.0.1 | 0
+| paul | user.upsert | <null> | paul actif : Vous ne pouvez pas changer vos propres droits : demandez-le à un autre compte. | 127.0.0.1 | 0
+| paul | user.upsert | <null> | paul actif · 1 règle(s) : Vous ne pouvez pas changer vos propres droits : demandez-le à un autre compte. | 127.0.0.1 | 0
+| admin | user.delete | <null> | admin | 127.0.0.1 | 0
+| admin | user.delete | <null> | absent | 127.0.0.1 | 1
+| admin | user.delete | <null> | éteint | 127.0.0.1 | 1
+| admin | user.upsert | <null> | Julie : nom : « Julie M. » → « Julie » ; actif → désactivé ; règles : 1 → 19 ; ajoutées : allow antenne.declencher, allow antenne.piloter, allow antenne.playlist, allow antenne.studio, allow antenne.voir, allow applications.*, allow cartwall.modifier, allow cartwall.voir, allow diffusion.voir, allow mediatheque.ecouter, allow mediatheque.marqueurs, allow mediatheque.voir, allow piges.ecouter, allow piges.telecharger, allow piges.voir, allow programmation.voir, allow traitement.voir, allow voix.enregistrer, allow voix.voir ; retirées : allow antenne.voir @DEMO | 127.0.0.1 | 1
+| Julie | refresh | <null> | compte désactivé | 127.0.0.1 | 0
+| Julie | login | <null> | <null> | 127.0.0.1 | 0
+| admin | user.delete | <null> | Julie | 127.0.0.1 | 1
+| Julie | refresh | <null> | compte supprimé | 127.0.0.1 | 0
+| paul | logout | <null> | session terminée par le poste | 127.0.0.1 | 1
+| paul | refresh | <null> | session terminée | 127.0.0.1 | 0
+

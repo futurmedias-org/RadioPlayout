@@ -24,7 +24,8 @@ Réécriture du serveur et du poste en Rust, sur la branche `rust`. La version C
 | `radio-server-data` | `Radio.Server.Data` | fait |
 | `radio-server-encoders` | `Radio.Server.Encoders` | fait |
 | `radio-server-core` | `Radio.Server.Core` | fait ; une station complète n'a pas encore tourné |
-| `radio-server-api`, `radio-server-host` | `Radio.Server.Api`, `Radio.Server.Host` | en cours |
+| `radio-server-api` | `Radio.Server.Api` | en cours : comptes, sessions, double authentification et OIDC faits ; restent les routes d'antenne, le WebSocket et les pages |
+| `radio-server-host` | `Radio.Server.Host` | en cours |
 | `radio-client-native-audio`, `radio-client-audio` | `Radio.Client.NativeAudio`, `Radio.Client.Audio` | fait ; jamais essayé avec une vraie carte son |
 | `radio-client-core` | `Radio.Client.Core` | fait, essayé avec le vrai serveur C# |
 | `radio-client-presentation` | `Radio.Client.Presentation` | en cours |
@@ -42,6 +43,7 @@ Réécriture du serveur et du poste en Rust, sur la branche `rust`. La version C
 | `tools/reference-automation` | JSON, planificateurs, horaires, consoles et décisions du moteur sur 170 scénarios (`crates/radio-automation/tests/golden`) |
 | `tools/reference-scheduling` | génération, retouches et chargement de journées sur des bases tirées au hasard : 10 scénarios, 2 100 opérations (`crates/radio-server-core/tests/golden/scheduling`) |
 | `tools/reference-server-core` | requêtes S3, alertes Discord, comptes rendus, secrets, reprise mAirList, playlist et secours (`crates/radio-server-core/tests/golden`) |
+| `tools/reference-server-api` | une installation entière (comptes, sessions, clés) et 470 échanges HTTP du serveur C# (`crates/radio-server-api/tests/golden`) ; `verify` fait reprendre par le C# une installation écrite en Rust |
 | `tools/reference-client-core` | plus de 280 requêtes du client C#, `client.json`, thèmes, cartoucheur et journaux (`crates/radio-client-core/tests/golden`) |
 | `tools/reference-ui` | la capture et la mise en page d'un écran rendu par le vrai poste |
 
@@ -57,6 +59,7 @@ Réécriture du serveur et du poste en Rust, sur la branche `rust`. La version C
 - **Interface** : Skia est figé à la version m88, celle de SkiaSharp 2.88.9 ; une version plus récente change les bords arrondis.
 - **Automation** : règles en tête de `radio-automation`. Le verrou de la playlist n'est pas réentrant ; un abonné n'arrête pas le moteur depuis un événement ; `ActionEngine` se crée dans un runtime tokio.
 - **Cœur du serveur** : règles en tête de `radio-server-core`, avec l'ordre de création et d'arrêt d'une station. Après avoir écrit les réglages S3 ou un webhook, appeler `refresh`.
+- **API** : règles en tête de `radio-server-api`. Aucune route sans décision d'accès ; un droit se lit toujours par `AccessService`, jamais dans un jeton.
 - **Nombres** : `text::fixed` est le format `0.0` de .NET ; `F1` est `{:.1}` de Rust. Les deux n'arrondissent pas pareil.
 - **HTTP** : cargo réunit les options de reqwest de toutes les crates. Un client du serveur appelle `no_gzip`, `no_brotli` et `no_deflate`.
 - **Client de studio** : règles en tête de `radio-client-core`. Un `async fn` ne fait rien avant `spawn` ; les événements arrivent sur le fil du réseau ou de l'automation. Fermer une session ne rend pas l'antenne : `can_close`, puis `release_air`. La reprise de session TLS reste coupée, sinon l'empreinte du certificat n'est plus vérifiée.
@@ -89,6 +92,8 @@ Réécriture du serveur et du poste en Rust, sur la branche `rust`. La version C
 - S3 : en-têtes techniques différents (`User-Agent`, `Expect`). Un nom d'hôte accentué reste en punycode.
 - Une prise de voix est une seule transaction : le numéro de synchronisation avance d'un au lieu de deux.
 - Un événement ou une liste d'actions illisible est sauté, comme à l'antenne.
+- API : pas d'en-tête `Server: Kestrel`, `Content-Length` au lieu d'un corps en morceaux, 401 au lieu de 403 pour un corps du mauvais type sans jeton, 415 pour un JSON qui n'est pas en UTF-8. Le QR code a le même contenu, dessiné autrement.
+- API : 64 Ko au plus pour un corps de connexion, 4 096 connexions par port. Les dates du journal d'audit s'écrivent `AAAA-MM-JJ` ou `MM/JJ/AAAA`.
 
 ## Bugs du C# corrigés ici
 
@@ -149,6 +154,14 @@ Réécriture du serveur et du poste en Rust, sur la branche `rust`. La version C
 | Import mAirList : la pénalité est multipliée par 10 à chaque import ; des clés en double le font échouer | gardée ; la première compte |
 | Envoi d'un fichier au nom trop long : erreur 500 et reste sur le disque | refusé proprement |
 | `secrets.key` reste vide si le disque est plein à sa création | effacé |
+| Connexion : le temps de réponse révèle si un compte existe | même durée |
+| Connexion : des essais envoyés ensemble passent la limite de tentatives | comptés dès le départ |
+| Un mot de passe rangé vide accepte n'importe quel mot de passe | refusé |
+| MariaDB : « jose » modifie ses propres droits en écrivant « josé » | refusé |
+| Une session peut reprendre après une déconnexion simultanée | refusé |
+| Une durée trop grande dans les réglages arrête le serveur | erreur claire |
+| Audit : ligne perdue si le nom tapé est trop long (MariaDB) ; un client peut écrire de fausses lignes au journal | gardée ; impossible |
+| Deux premiers démarrages simultanés créent deux secrets de connexion | un seul |
 
 ## Comportements gardés, à trancher
 
@@ -173,6 +186,7 @@ Les changer modifierait des fichiers, ou ce que voient les auditeurs ou l'opéra
 - **Durées** : « Retour du son après mm:ss » perd les heures ; les alertes disent « 60 s » et non « 1 min ».
 - **Prise d'antenne par un studio** : le titre coupé n'a pas de ligne au journal de diffusion.
 - **mAirList** : une pénalité négative arrête l'import en cours de route ; les noms de script se coupent sur `/`.
+- **Limite de tentatives** : en IPv6, comptée par adresse exacte et non par réseau `/64`.
 
 ## Vérifier
 
@@ -187,4 +201,11 @@ Le client de studio contre un vrai serveur C# (`dotnet publish src/Server/Radio.
 
 ```bash
 RADIO_CSHARP_SERVER=…/radio-server.dll cargo test -p radio-client-core --test live_server -- --ignored --test-threads=3
+```
+
+Les tests du serveur avec MariaDB, et ceux où le vrai serveur C# reprend une installation écrite en Rust. Sans ces variables, ils ne vérifient rien et comptent comme réussis :
+
+```bash
+dotnet build tools/reference-server-api -c Release
+RADIO_TEST_MARIADB="Server=127.0.0.1;Port=3306;User=root;Password=" RADIO_REFERENCE_API=…/Radio.Server.Tests.dll cargo test -p radio-server-api
 ```

@@ -1,0 +1,5 @@
+== https GET /api/health
+200
+content-type: application/json; charset=utf-8
+{"status":"Ok","uptimeSeconds":0,"station":null,"airState":null,"tls":{"port":<tls_port>,"fingerprintSha256":"<fingerprint>","selfSigned":true},"hostingMode":"single","hostedStations":[]}
+

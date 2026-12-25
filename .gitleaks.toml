@@ -14,3 +14,8 @@ id = "generic-api-key"
   [[rules.allowlists]]
   description = "Cles de couleur du poste"
   paths = ['''src/Client/Radio\.Client\.Presentation/ViewModels/VoiceTrackViewModel\.cs$''']
+
+# Une installation d'essai complete, creee par rust/tools/reference-server-api : ses cles et ses jetons n'ont jamais servi ailleurs.
+[[allowlists]]
+description = "Installation d'essai de l'API Rust"
+paths = ['''^rust/crates/radio-server-api/tests/golden/installation\.json$''']

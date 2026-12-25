@@ -1,0 +1,19 @@
+# Limitation des tentatives, derrière un mandataire de confiance.
+{"trusted":"127.0.0.0/8","throttle":{"account":3,"address":5}}
+{"user":{"username":"julie","displayName":"Julie","password":"motdepasse1","role":1,"isEnabled":true}}
+{"POST":"/api/auth/login","body":{"username":"julie","password":"a"},"headers":{"X-Forwarded-For":"203.0.113.7"}}
+{"POST":"/api/auth/login","body":{"username":"JULIE","password":"a"},"headers":{"X-Forwarded-For":"203.0.113.7"}}
+{"POST":"/api/auth/login","body":{"username":"julie","password":"motdepasse1"},"headers":{"X-Forwarded-For":"203.0.113.7"},"keep":{"julie":"token"},"note":"les échecs sont oubliés"}
+{"POST":"/api/auth/login","body":{"username":"julie","password":"a"},"headers":{"X-Forwarded-For":"203.0.113.7"}}
+{"POST":"/api/auth/login","body":{"username":"julie","password":"a"},"headers":{"X-Forwarded-For":"203.0.113.7"}}
+{"POST":"/api/auth/login","body":{"username":"julie","password":"a","clientName":"poste"},"headers":{"X-Forwarded-For":"203.0.113.7"}}
+{"POST":"/api/auth/login","body":{"username":"julie","password":"motdepasse1","clientName":"poste"},"headers":{"X-Forwarded-For":"203.0.113.7"}}
+{"POST":"/api/auth/login","body":{"username":"julie","password":"motdepasse1"},"headers":{"X-Forwarded-For":"203.0.113.8"},"keep":{"julie_2":"token"},"note":"une autre adresse"}
+{"POST":"/api/auth/login","body":{"username":"paul","password":"a"},"headers":{"X-Forwarded-For":"203.0.113.7"},"note":"l'adresse à son tour"}
+{"POST":"/api/auth/login","body":{"username":"zoé","password":"a"},"headers":{"X-Forwarded-For":"203.0.113.7"}}
+{"POST":"/api/auth/login","body":{"username":"x","password":""},"headers":{"X-Forwarded-For":"10.0.0.1, 203.0.113.7"},"note":"seule la dernière adresse vaut"}
+{"POST":"/api/auth/login","body":{"username":"paul","password":"a"},"headers":{"X-Forwarded-For":"2001:DB8::1"}}
+{"POST":"/api/auth/login","body":{"username":"paul","password":"a"},"headers":{"X-Forwarded-For":"[2001:db8::2]:4711"}}
+{"POST":"/api/auth/login","body":{"username":"paul","password":"a"},"headers":{"X-Forwarded-For":"203.0.113.9:4711"}}
+{"POST":"/api/auth/login","body":{"username":"paul","password":"a"},"headers":{"X-Forwarded-For":"inconnu"}}
+{"dump":"SELECT `User`, `Action`, `StationId`, `Details`, `RemoteAddress`, `Success` FROM `Audit` ORDER BY `Id`"}

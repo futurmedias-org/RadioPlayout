@@ -1,0 +1,651 @@
+== GET /.well-known/openid-configuration
+200
+cache-control: public, max-age=300
+content-type: application/json; charset=utf-8
+{"issuer":"https://radio.example.org","authorization_endpoint":"https://radio.example.org/oidc/authorize","token_endpoint":"https://radio.example.org/oidc/token","userinfo_endpoint":"https://radio.example.org/oidc/userinfo","jwks_uri":"https://radio.example.org/oidc/jwks","response_types_supported":["code"],"response_modes_supported":["query"],"grant_types_supported":["authorization_code"],"subject_types_supported":["public"],"id_token_signing_alg_values_supported":["RS256"],"scopes_supported":["openid","profile","email"],"token_endpoint_auth_methods_supported":["client_secret_basic","client_secret_post"],"claims_supported":["iss","sub","aud","exp","iat","auth_time","nonce","azp","name","preferred_username","email"],"code_challenge_methods_supported":["S256"],"request_parameter_supported":false,"request_uri_parameter_supported":false}
+
+== GET /oidc/jwks
+200
+cache-control: public, max-age=300
+content-type: application/json; charset=utf-8
+{"keys":[{"kty":"RSA","use":"sig","alg":"RS256","kid":"<kid>","n":"<n>","e":"AQAB"}]}
+
+== GET /oidc/inconnue
+404
+
+== GET /oidc/token
+403
+content-type: application/json; charset=utf-8
+{"error":"accès refusé","detail":"cette route n'a pas de décision d'accès","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== GET /oidc/authorize
+400
+cache-control: no-store
+content-security-policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+content-type: text/html; charset=utf-8
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+referrer-policy: no-referrer
+x-content-type-options: nosniff
+x-frame-options: DENY
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Demande refus&#233;e · Radio Playout</title><link rel="stylesheet" href="/admin/assets/admin.css?v=f7f683ffe5cd"></head><body class="bare"><main class="bare-card"><h1>Demande refus&#233;e</h1><p>Cette application n&#39;est pas d&#233;clar&#233;e sur ce serveur, ou l&#39;adresse de retour demand&#233;e n&#39;est pas la sienne.</p><p><a class="btn btn-primary" href="/admin">Revenir à l'administration</a></p></main></body></html>
+
+== GET /oidc/authorize?client_id=absent&redirect_uri=https://wiki.example.org/auth/oidc.callback
+400
+cache-control: no-store
+content-security-policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+content-type: text/html; charset=utf-8
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+referrer-policy: no-referrer
+x-content-type-options: nosniff
+x-frame-options: DENY
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Demande refus&#233;e · Radio Playout</title><link rel="stylesheet" href="/admin/assets/admin.css?v=f7f683ffe5cd"></head><body class="bare"><main class="bare-card"><h1>Demande refus&#233;e</h1><p>Cette application n&#39;est pas d&#233;clar&#233;e sur ce serveur, ou l&#39;adresse de retour demand&#233;e n&#39;est pas la sienne.</p><p><a class="btn btn-primary" href="/admin">Revenir à l'administration</a></p></main></body></html>
+
+== GET /oidc/authorize?client_id=wiki&redirect_uri=https://wiki.example.org/auth/oidc.callback/
+400
+cache-control: no-store
+content-security-policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+content-type: text/html; charset=utf-8
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+referrer-policy: no-referrer
+x-content-type-options: nosniff
+x-frame-options: DENY
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Demande refus&#233;e · Radio Playout</title><link rel="stylesheet" href="/admin/assets/admin.css?v=f7f683ffe5cd"></head><body class="bare"><main class="bare-card"><h1>Demande refus&#233;e</h1><p>Cette application n&#39;est pas d&#233;clar&#233;e sur ce serveur, ou l&#39;adresse de retour demand&#233;e n&#39;est pas la sienne.</p><p><a class="btn btn-primary" href="/admin">Revenir à l'administration</a></p></main></body></html>
+
+== GET /oidc/authorize?client_id=wiki&client_id=wiki&redirect_uri=https://wiki.example.org/auth/oidc.callback
+302
+cache-control: no-store
+content-security-policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+location: https://wiki.example.org/auth/oidc.callback?error=invalid_request&error_description=param%C3%A8tre%20r%C3%A9p%C3%A9t%C3%A9
+permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+referrer-policy: no-referrer
+x-content-type-options: nosniff
+x-frame-options: DENY
+
+== GET /oidc/authorize?client_id=wiki   (en clair)
+403
+cache-control: no-store
+content-security-policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+content-type: text/html; charset=utf-8
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+referrer-policy: no-referrer
+x-content-type-options: nosniff
+x-frame-options: DENY
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Connexion chiffrée requise</title><link rel="stylesheet" href="/admin/assets/admin.css?v=f7f683ffe5cd"></head><body class="bare"><main class="bare-card"><h1>Connexion chiffrée requise</h1><p>L'administration du serveur ne s'ouvre que par une connexion chiffrée (HTTPS) : un mot de passe ne doit jamais traverser le réseau en clair.</p><p>Ce serveur n'écoute pas en HTTPS : passez par l'ingress (ou le mandataire) qui chiffre la connexion, et déclarez-le dans <code>RADIO_TRUSTED_PROXIES</code>.</p></main></body></html>
+
+== GET <base>
+302
+cache-control: no-store
+content-security-policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+location: https://wiki.example.org/auth/oidc.callback?error=unsupported_response_type&error_description=seul%20le%20code%20d%27autorisation%20est%20pris%20en%20charge
+permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+referrer-policy: no-referrer
+x-content-type-options: nosniff
+x-frame-options: DENY
+
+== GET <base>&state=a&state=b
+302
+cache-control: no-store
+content-security-policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+location: https://wiki.example.org/auth/oidc.callback?error=invalid_request&error_description=param%C3%A8tre%20r%C3%A9p%C3%A9t%C3%A9&state=a
+permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+referrer-policy: no-referrer
+x-content-type-options: nosniff
+x-frame-options: DENY
+
+== GET <base>&request=x&state=%C3%A9tat%2F4%202%2B
+302
+cache-control: no-store
+content-security-policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+location: https://wiki.example.org/auth/oidc.callback?error=request_not_supported&error_description=param%C3%A8tre%20request%20non%20pris%20en%20charge&state=%C3%A9tat%2F4%202%2B
+permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+referrer-policy: no-referrer
+x-content-type-options: nosniff
+x-frame-options: DENY
+
+== GET <base>&request_uri=x
+302
+cache-control: no-store
+content-security-policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+location: https://wiki.example.org/auth/oidc.callback?error=request_uri_not_supported&error_description=param%C3%A8tre%20request_uri%20non%20pris%20en%20charge
+permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+referrer-policy: no-referrer
+x-content-type-options: nosniff
+x-frame-options: DENY
+
+== GET <base>&response_type=token&state=
+302
+cache-control: no-store
+content-security-policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+location: https://wiki.example.org/auth/oidc.callback?error=unsupported_response_type&error_description=seul%20le%20code%20d%27autorisation%20est%20pris%20en%20charge&state=
+permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+referrer-policy: no-referrer
+x-content-type-options: nosniff
+x-frame-options: DENY
+
+== GET <base>&response_type=code&response_mode=fragment
+302
+cache-control: no-store
+content-security-policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+location: https://wiki.example.org/auth/oidc.callback?error=invalid_request&error_description=response_mode%20non%20pris%20en%20charge
+permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+referrer-policy: no-referrer
+x-content-type-options: nosniff
+x-frame-options: DENY
+
+== GET <base>&response_type=code&scope=profile
+302
+cache-control: no-store
+content-security-policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+location: https://wiki.example.org/auth/oidc.callback?error=invalid_scope&error_description=le%20scope%20openid%20est%20obligatoire
+permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+referrer-policy: no-referrer
+x-content-type-options: nosniff
+x-frame-options: DENY
+
+== GET <base>&response_type=code&scope=openid&code_challenge=court&code_challenge_method=S256
+302
+cache-control: no-store
+content-security-policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+location: https://wiki.example.org/auth/oidc.callback?error=invalid_request&error_description=PKCE%20%3A%20seule%20la%20m%C3%A9thode%20S256%20est%20prise%20en%20charge
+permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+referrer-policy: no-referrer
+x-content-type-options: nosniff
+x-frame-options: DENY
+
+== GET <base>&response_type=code&scope=openid&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=plain
+302
+cache-control: no-store
+content-security-policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+location: https://wiki.example.org/auth/oidc.callback?error=invalid_request&error_description=PKCE%20%3A%20seule%20la%20m%C3%A9thode%20S256%20est%20prise%20en%20charge
+permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+referrer-policy: no-referrer
+x-content-type-options: nosniff
+x-frame-options: DENY
+
+== GET <base>&response_type=code&scope=openid%20profile%20email&state=%C3%A9tat%2F4%202%2B&nonce=le%20nonce
+200
+cache-control: no-store
+content-security-policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+content-type: text/html; charset=utf-8
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+referrer-policy: no-referrer
+x-content-type-options: nosniff
+x-frame-options: DENY
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><meta http-equiv="refresh" content="0;url=/oidc/authorize?client_id=wiki&amp;redirect_uri=https%3A%2F%2Fwiki.example.org%2Fauth%2Foidc.callback&amp;response_type=code&amp;scope=openid%20profile%20email&amp;state=%C3%A9tat%2F4%202%2B&amp;nonce=le%20nonce&amp;relais=1"><title>Connexion · Radio Playout</title><link rel="stylesheet" href="/admin/assets/admin.css?v=f7f683ffe5cd"></head><body class="bare"><main class="bare-card"><h1>Connexion à Wiki &amp; &lt;docs&gt;</h1><p>Vérification de votre session sur ce serveur…</p><p><a class="btn btn-primary" href="/oidc/authorize?client_id=wiki&amp;redirect_uri=https%3A%2F%2Fwiki.example.org%2Fauth%2Foidc.callback&amp;response_type=code&amp;scope=openid%20profile%20email&amp;state=%C3%A9tat%2F4%202%2B&amp;nonce=le%20nonce&amp;relais=1">Continuer</a></p></main></body></html>
+
+== GET <relais>
+302
+cache-control: no-store
+content-security-policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+location: /admin/login?rd=%2Foidc%2Fauthorize%3Fclient_id%3Dwiki%26redirect_uri%3Dhttps%253A%252F%252Fwiki.example.org%252Fauth%252Foidc.callback%26response_type%3Dcode%26scope%3Dopenid%2520profile%2520email%26state%3D%25C3%25A9tat%252F4%25202%252B%26nonce%3Dle%2520nonce%26relais%3D2
+permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+referrer-policy: no-referrer
+x-content-type-options: nosniff
+x-frame-options: DENY
+
+== GET <relais>&prompt=none
+302
+cache-control: no-store
+content-security-policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+location: https://wiki.example.org/auth/oidc.callback?error=login_required&error_description=aucune%20session%20ouverte&state=%C3%A9tat%2F4%202%2B
+permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+referrer-policy: no-referrer
+x-content-type-options: nosniff
+x-frame-options: DENY
+
+== connexion web de admin
+302
+cache-control: no-cache,no-store
+expires: Thu, 01 Jan 1970 00:00:00 GMT
+location: /admin
+pragma: no-cache
+set-cookie: radio_admin=<admin>; path=/; samesite=strict; httponly
+
+== connexion web de Julie É.
+302
+cache-control: no-cache,no-store
+expires: Thu, 01 Jan 1970 00:00:00 GMT
+location: /admin
+pragma: no-cache
+set-cookie: radio_admin=<julie>; path=/; samesite=strict; httponly
+
+== connexion web de neuf
+302
+cache-control: no-cache,no-store
+expires: Thu, 01 Jan 1970 00:00:00 GMT
+location: /admin
+pragma: no-cache
+set-cookie: radio_admin=<neuf>; path=/; samesite=strict; httponly
+
+== GET <demande>&relais=2
+200
+cache-control: no-store
+content-security-policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+content-type: text/html; charset=utf-8
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+referrer-policy: no-referrer
+x-content-type-options: nosniff
+x-frame-options: DENY
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><meta http-equiv="refresh" content="0;url=/oidc/authorize?client_id=wiki&amp;redirect_uri=https%3A%2F%2Fwiki.example.org%2Fauth%2Foidc.callback&amp;response_type=code&amp;scope=openid%20profile%20email&amp;state=%C3%A9tat%2F4%202%2B&amp;nonce=le%20nonce&amp;relais=1"><title>Connexion · Radio Playout</title><link rel="stylesheet" href="/admin/assets/admin.css?v=f7f683ffe5cd"></head><body class="bare"><main class="bare-card"><h1>Connexion à Wiki &amp; &lt;docs&gt;</h1><p>Vérification de votre session sur ce serveur…</p><p><a class="btn btn-primary" href="/oidc/authorize?client_id=wiki&amp;redirect_uri=https%3A%2F%2Fwiki.example.org%2Fauth%2Foidc.callback&amp;response_type=code&amp;scope=openid%20profile%20email&amp;state=%C3%A9tat%2F4%202%2B&amp;nonce=le%20nonce&amp;relais=1">Continuer</a></p></main></body></html>
+
+== GET <demande>
+302
+cache-control: no-store
+content-security-policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+location: https://wiki.example.org/auth/oidc.callback?code=<code_1>&state=%C3%A9tat%2F4%202%2B
+permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+referrer-policy: no-referrer
+x-content-type-options: nosniff
+x-frame-options: DENY
+
+== GET <demande>
+302
+cache-control: no-store
+content-security-policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+location: https://wiki.example.org/auth/oidc.callback?error=access_denied&error_description=ce%20compte%20n%27a%20pas%20acc%C3%A8s%20%C3%A0%20cette%20application&state=%C3%A9tat%2F4%202%2B
+permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+referrer-policy: no-referrer
+x-content-type-options: nosniff
+x-frame-options: DENY
+
+== GET <demande>&prompt=login
+302
+cache-control: no-store
+content-security-policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+location: https://wiki.example.org/auth/oidc.callback?error=login_required&error_description=une%20nouvelle%20connexion%20est%20demand%C3%A9e&state=%C3%A9tat%2F4%202%2B
+permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+referrer-policy: no-referrer
+x-content-type-options: nosniff
+x-frame-options: DENY
+
+== GET <demande>&max_age=0x
+302
+cache-control: no-store
+content-security-policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+location: https://wiki.example.org/auth/oidc.callback?error=login_required&error_description=une%20nouvelle%20connexion%20est%20demand%C3%A9e&state=%C3%A9tat%2F4%202%2B
+permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+referrer-policy: no-referrer
+x-content-type-options: nosniff
+x-frame-options: DENY
+
+== GET <demande>&max_age=1000
+302
+cache-control: no-store
+content-security-policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+location: https://wiki.example.org/auth/oidc.callback?code=<code_2>&state=%C3%A9tat%2F4%202%2B
+permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+referrer-policy: no-referrer
+x-content-type-options: nosniff
+x-frame-options: DENY
+
+== GET /oidc/authorize?client_id=outil&redirect_uri=https%3A%2F%2Foutil.example.org%2Fretour%3Fa%3D1&response_type=code&scope=openid&state=s
+302
+cache-control: no-store
+content-security-policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+location: https://outil.example.org/retour?a=1&error=access_denied&error_description=ce%20compte%20n%27a%20pas%20acc%C3%A8s%20%C3%A0%20cette%20application&state=s
+permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+referrer-policy: no-referrer
+x-content-type-options: nosniff
+x-frame-options: DENY
+
+== GET /oidc/authorize?client_id=outil&redirect_uri=https%3A%2F%2Foutil.example.org%2Fretour%3Fa%3D1&response_type=code&scope=openid&state=s
+302
+cache-control: no-store
+content-security-policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+location: https://outil.example.org/retour?a=1&code=<code_outil>&state=s
+permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+referrer-policy: no-referrer
+x-content-type-options: nosniff
+x-frame-options: DENY
+
+== GET <demande>&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256
+302
+cache-control: no-store
+content-security-policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+location: https://wiki.example.org/auth/oidc.callback?code=<code_pkce>&state=%C3%A9tat%2F4%202%2B
+permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+referrer-policy: no-referrer
+x-content-type-options: nosniff
+x-frame-options: DENY
+
+== GET <demande>&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256
+302
+cache-control: no-store
+content-security-policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+location: https://wiki.example.org/auth/oidc.callback?code=<code_pkce_2>&state=%C3%A9tat%2F4%202%2B
+permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+referrer-policy: no-referrer
+x-content-type-options: nosniff
+x-frame-options: DENY
+
+== POST /oidc/token
+400
+cache-control: no-store
+content-type: application/json; charset=utf-8
+pragma: no-cache
+{"error":"invalid_request","error_description":"formulaire attendu"}
+
+== POST /oidc/token
+400
+cache-control: no-store
+content-type: application/json; charset=utf-8
+pragma: no-cache
+{"error":"invalid_request","error_description":"formulaire attendu"}
+
+== POST /oidc/token
+401
+cache-control: no-store
+content-type: application/json; charset=utf-8
+pragma: no-cache
+{"error":"invalid_client"}
+
+== POST /oidc/token
+401
+cache-control: no-store
+content-type: application/json; charset=utf-8
+pragma: no-cache
+{"error":"invalid_client"}
+
+== POST /oidc/token
+400
+cache-control: no-store
+content-type: application/json; charset=utf-8
+pragma: no-cache
+{"error":"unsupported_grant_type"}
+
+== POST /oidc/token
+200
+cache-control: no-store
+content-type: application/json; charset=utf-8
+pragma: no-cache
+{"access_token":"<acces>","token_type":"Bearer","expires_in":300,"id_token":"<identite>","scope":"openid profile email"}
+
+{"alg":"RS256","typ":"JWT","kid":"<kid>"}
+{"sub":"2","name":"Julie Martin","preferred_username":"Julie \u00C9.","email":"julie-e\u002B2@radio.example.org","iss":"https://radio.example.org","aud":"wiki","azp":"wiki","iat":<now>,"exp":<now+5min>,"auth_time":<now>,"nonce":"le nonce"}
+
+== GET /oidc/userinfo
+200
+cache-control: no-store
+content-type: application/json; charset=utf-8
+pragma: no-cache
+{"sub":"2","name":"Julie Martin","preferred_username":"Julie É.","email":"julie-e+2@radio.example.org"}
+
+== POST /oidc/userinfo
+200
+cache-control: no-store
+content-type: application/json; charset=utf-8
+pragma: no-cache
+{"sub":"2","name":"Julie Martin","preferred_username":"Julie É.","email":"julie-e+2@radio.example.org"}
+
+== GET /oidc/userinfo
+401
+cache-control: no-store
+content-type: application/json; charset=utf-8
+pragma: no-cache
+www-authenticate: Bearer error="invalid_token"
+{"error":"invalid_token"}
+
+== GET /oidc/userinfo
+401
+cache-control: no-store
+content-type: application/json; charset=utf-8
+pragma: no-cache
+www-authenticate: Bearer error="invalid_token"
+{"error":"invalid_token"}
+
+== GET /oidc/userinfo   (en clair)
+400
+cache-control: no-store
+content-type: application/json; charset=utf-8
+pragma: no-cache
+{"error":"invalid_request","error_description":"connexion chiffrée requise"}
+
+== GET /oidc/userinfo
+200
+cache-control: no-store
+content-type: application/json; charset=utf-8
+pragma: no-cache
+{"sub":"2","name":"Julie Martin","preferred_username":"Julie É.","email":"julie-e+2@radio.example.org"}
+
+== POST /oidc/token   (rejoué)
+400
+cache-control: no-store
+content-type: application/json; charset=utf-8
+pragma: no-cache
+{"error":"invalid_grant"}
+
+== GET /oidc/userinfo   (et le jeton est retiré)
+401
+cache-control: no-store
+content-type: application/json; charset=utf-8
+pragma: no-cache
+www-authenticate: Bearer error="invalid_token"
+{"error":"invalid_token"}
+
+== POST /oidc/token
+400
+cache-control: no-store
+content-type: application/json; charset=utf-8
+pragma: no-cache
+{"error":"invalid_grant"}
+
+== POST /oidc/token
+200
+cache-control: no-store
+content-type: application/json; charset=utf-8
+pragma: no-cache
+{"access_token":"<acces_2>","token_type":"Bearer","expires_in":300,"id_token":"<identite_2>","scope":"openid profile email"}
+
+== POST /oidc/token   (sans la preuve)
+400
+cache-control: no-store
+content-type: application/json; charset=utf-8
+pragma: no-cache
+{"error":"invalid_grant"}
+
+== POST /oidc/token
+400
+cache-control: no-store
+content-type: application/json; charset=utf-8
+pragma: no-cache
+{"error":"invalid_request","error_description":"un seul moyen d'authentifier l'application"}
+
+== POST /oidc/token
+401
+cache-control: no-store
+content-type: application/json; charset=utf-8
+pragma: no-cache
+www-authenticate: Basic realm="oidc"
+{"error":"invalid_client"}
+
+== POST /oidc/token
+401
+cache-control: no-store
+content-type: application/json; charset=utf-8
+pragma: no-cache
+www-authenticate: Basic realm="oidc"
+{"error":"invalid_client"}
+
+== POST /oidc/token   (code d'une autre application)
+400
+cache-control: no-store
+content-type: application/json; charset=utf-8
+pragma: no-cache
+{"error":"invalid_grant"}
+
+== POST /oidc/token
+401
+cache-control: no-store
+content-type: application/json; charset=utf-8
+pragma: no-cache
+{"error":"invalid_client"}
+
+== POST /oidc/token   (en clair)
+400
+cache-control: no-store
+content-type: application/json; charset=utf-8
+pragma: no-cache
+{"error":"invalid_request","error_description":"connexion chiffrée requise"}
+
+== GET <demande>
+302
+cache-control: no-store
+content-security-policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+location: https://wiki.example.org/auth/oidc.callback?code=<code_3>&state=%C3%A9tat%2F4%202%2B
+permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+referrer-policy: no-referrer
+x-content-type-options: nosniff
+x-frame-options: DENY
+
+== POST /oidc/token
+400
+cache-control: no-store
+content-type: application/json; charset=utf-8
+pragma: no-cache
+{"error":"invalid_grant"}
+
+== GET /oidc/userinfo
+401
+cache-control: no-store
+content-type: application/json; charset=utf-8
+pragma: no-cache
+www-authenticate: Bearer error="invalid_token"
+{"error":"invalid_token"}
+
+== GET <relais>
+302
+cache-control: no-cache,no-store
+content-security-policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+expires: Thu, 01 Jan 1970 00:00:00 GMT
+location: /admin/login?rd=%2Foidc%2Fauthorize%3Fclient_id%3Dwiki%26redirect_uri%3Dhttps%253A%252F%252Fwiki.example.org%252Fauth%252Foidc.callback%26response_type%3Dcode%26scope%3Dopenid%2520profile%2520email%26state%3D%25C3%25A9tat%252F4%25202%252B%26nonce%3Dle%2520nonce%26relais%3D2
+permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+pragma: no-cache
+referrer-policy: no-referrer
+set-cookie: radio_admin=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; samesite=strict; httponly
+x-content-type-options: nosniff
+x-frame-options: DENY
+
+== POST /oidc/token
+401
+cache-control: no-store
+content-type: application/json; charset=utf-8
+pragma: no-cache
+{"error":"invalid_client"}
+
+== POST /oidc/token
+401
+cache-control: no-store
+content-type: application/json; charset=utf-8
+pragma: no-cache
+{"error":"invalid_client"}
+
+== POST /oidc/token
+401
+cache-control: no-store
+content-type: application/json; charset=utf-8
+pragma: no-cache
+{"error":"invalid_client"}
+
+== POST /oidc/token
+401
+cache-control: no-store
+content-type: application/json; charset=utf-8
+pragma: no-cache
+{"error":"invalid_client"}
+
+== POST /oidc/token
+429
+cache-control: no-store
+content-type: application/json; charset=utf-8
+pragma: no-cache
+retry-after: 900
+{"error":"invalid_request","error_description":"trop de tentatives"}
+
+| ? | oidc.connexion | <null> | refusée : application inconnue | 127.0.0.1 | 0
+| ? | oidc.connexion | <null> | refusée : application inconnue | 127.0.0.1 | 0
+| ? | oidc.connexion | <null> | wiki : refusée, adresse de retour non déclarée | 127.0.0.1 | 0
+| admin | login | <null> | administration web | 127.0.0.1 | 1
+| Julie É. | login | <null> | administration web | 127.0.0.1 | 1
+| neuf | login | <null> | administration web | 127.0.0.1 | 1
+| Julie É. | oidc.connexion | <null> | wiki : accordée | 127.0.0.1 | 1
+| neuf | oidc.connexion | <null> | wiki : refusée, droit applications.wiki manquant | 127.0.0.1 | 0
+| Julie É. | oidc.connexion | <null> | wiki : accordée | 127.0.0.1 | 1
+| Julie É. | oidc.connexion | <null> | outil : refusée, droit applications.outil manquant | 127.0.0.1 | 0
+| admin | oidc.connexion | <null> | outil : accordée | 127.0.0.1 | 1
+| Julie É. | oidc.connexion | <null> | wiki : accordée | 127.0.0.1 | 1
+| Julie É. | oidc.connexion | <null> | wiki : accordée | 127.0.0.1 | 1
+| ? | oidc.jeton | <null> | refusé : application inconnue | 127.0.0.1 | 0
+| wiki | oidc.jeton | <null> | refusé : mauvais secret | 127.0.0.1 | 0
+| wiki | oidc.jeton | <null> | refusé : code déjà utilisé, jeton retiré | 127.0.0.1 | 0
+| wiki | oidc.jeton | <null> | refusé : adresse de retour différente | 127.0.0.1 | 0
+| wiki | oidc.jeton | <null> | refusé : preuve PKCE fausse | 127.0.0.1 | 0
+| wiki | oidc.jeton | <null> | refusé : mauvais secret | 127.0.0.1 | 0
+| ? | oidc.jeton | <null> | refusé : application inconnue | 127.0.0.1 | 0
+| wiki | oidc.jeton | <null> | refusé : code d'une autre application | 127.0.0.1 | 0
+| ? | oidc.jeton | <null> | refusé : application inconnue | 127.0.0.1 | 0
+| Julie É. | oidc.connexion | <null> | wiki : accordée | 127.0.0.1 | 1
+| Julie É. | oidc.jeton | <null> | wiki : refusé, compte modifié depuis l'accord | 127.0.0.1 | 0
+| outil | oidc.jeton | <null> | refusé : mauvais secret | 127.0.0.1 | 0
+| outil | oidc.jeton | <null> | refusé : mauvais secret | 127.0.0.1 | 0
+| outil | oidc.jeton | <null> | refusé : mauvais secret | 127.0.0.1 | 0
+| outil | oidc.jeton | <null> | refusé : mauvais secret | 127.0.0.1 | 0
+| outil | oidc.jeton | <null> | refusé : trop de tentatives | 127.0.0.1 | 0
+
