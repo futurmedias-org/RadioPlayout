@@ -217,7 +217,8 @@ fn no_gesture_is_written_by_hand_in_displayed_strings() {
 /// Permis : un argument de l'affichage du catalogue ; ou un geste au format des reglages qui n'est pas lui-meme la valeur affichee.
 fn allowed(source: &str, literal: &Literal) -> bool {
     let before = source[..literal.start].trim_end();
-    let displayed = ["Display(", "DisplayText(", "display(", "display_text("];
+    // `display(&format!(` est le `Display($"…")` du C#.
+    let displayed = ["Display(", "DisplayText(", "display(", "display_text(", "display(&format!("];
     if displayed.iter().any(|call| before.ends_with(call)) {
         return true;
     }

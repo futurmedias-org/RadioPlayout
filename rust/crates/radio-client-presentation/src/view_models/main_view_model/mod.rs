@@ -36,6 +36,7 @@ mod playback;
 mod technical;
 
 pub use decks::{CueLoader, deck_cues};
+pub(crate) use edit::kind_of;
 pub use insertion::MediaDropHandler;
 pub use playback::{hour_end_summary, is_top};
 

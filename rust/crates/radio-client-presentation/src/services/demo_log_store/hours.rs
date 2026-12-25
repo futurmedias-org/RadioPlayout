@@ -214,23 +214,6 @@ pub(super) fn take_line(entries: &mut Vec<LogEntryDto>, index: usize) -> LogEntr
     gone
 }
 
-/// Compte une edition de plus, a la main.
-pub(super) fn edited_by(mut hour: LogHourDto, user: &str) -> LogHourDto {
-    hour.is_manually_edited = true;
-    hour.version += 1;
-    hour.edited_by = owned(user);
-    hour.edited_at_utc = Some(DateTime::utc_now());
-    hour
-}
-
-/// Edition de demonstration, sans nouvelle version.
-fn touched(mut hour: LogHourDto) -> LogHourDto {
-    hour.is_manually_edited = true;
-    hour.edited_by = owned(DEMO_USER);
-    hour.edited_at_utc = Some(DateTime::utc_now());
-    hour
-}
-
 pub(super) fn line_ms(kind: ItemKind, file: &str, cues: &CuePointsDto, duration_ms: i32) -> i32 {
     air_time::line_ms(kind, Some(file), cues, duration_ms)
 }
@@ -245,6 +228,23 @@ fn escape(text: &str) -> String {
 }
 
 impl State {
+    /// Compte une edition de plus, a la main.
+    pub(super) fn edited(&self, mut hour: LogHourDto) -> LogHourDto {
+        hour.is_manually_edited = true;
+        hour.version += 1;
+        hour.edited_by = owned(&self.options.current_user);
+        hour.edited_at_utc = Some(self.now());
+        hour
+    }
+
+    /// Edition de demonstration, sans nouvelle version.
+    fn touched(&self, mut hour: LogHourDto) -> LogHourDto {
+        hour.is_manually_edited = true;
+        hour.edited_by = owned(DEMO_USER);
+        hour.edited_at_utc = Some(self.now());
+        hour
+    }
+
     pub(super) fn new_id(&mut self) -> i64 {
         self.next_id += 1;
         self.next_id - 1
@@ -289,7 +289,7 @@ impl State {
     /// Heures de la periode, generees a la premiere lecture : la journee courante et le lendemain (en entier, ses voix se preparent la veille). Au-dela, rien, pour montrer
     /// les heures non generees.
     pub(super) fn hours_in(&mut self, station_id: i32, from: DateTime, to: DateTime) -> Vec<LogHourDto> {
-        let now = DateTime::utc_now();
+        let now = self.now();
         let today = now.in_zone(self.options.time_zone).date();
         let generated = (now - hours(30))..midnight_utc(today + Days::new(2), self.options.time_zone);
         let mut found = Vec::new();
@@ -388,7 +388,8 @@ impl State {
         };
         hour.entries.insert(at, line);
         // Comme le serveur, l'heure modifiee a la main le dit dans sa ligne d'audit.
-        Ok(self.store_edit(touched(hour)))
+        let hour = self.touched(hour);
+        Ok(self.store_edit(hour))
     }
 
     pub(super) fn replace_entry(&mut self, entry_id: i64) -> Result<LogHourDto> {
@@ -452,7 +453,8 @@ impl State {
                 Some(placed)
             }
         };
-        Ok(self.store(touched(hour)))
+        let hour = self.touched(hour);
+        Ok(self.store(hour))
     }
 
     /// Ligne voice track deposee, inseree avant (elle reprend l'heure de la ligne) ou apres une ligne (marqueurs revises du precedent).
@@ -497,7 +499,8 @@ impl State {
             }
             hour.entries.insert(index + 1, line);
         }
-        Ok(self.store_timed(touched(hour)))
+        let hour = self.touched(hour);
+        Ok(self.store_timed(hour))
     }
 
     // ------------------------------------------------------------------ import / export
@@ -563,7 +566,7 @@ impl State {
             station_id,
             hour_start_utc: hour_start,
             clock_name: owned("import"),
-            generated_at_utc: Some(DateTime::utc_now()),
+            generated_at_utc: Some(self.now()),
             entries,
             log_list_id: list,
             is_manually_edited: true,

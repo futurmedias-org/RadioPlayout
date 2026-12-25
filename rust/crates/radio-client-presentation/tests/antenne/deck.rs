@@ -328,3 +328,71 @@ fn the_simulated_automation_still_chains_in_auto_while_the_operator_transport_is
     );
     assert_eq!(on_air.state.get(), DeckState::Fading);
 }
+
+// ---- compte a rebours d'intro (`ExtendedMarkersTests.cs`)
+
+/// Deck qui joue un titre de 3:05 dont la ligne porte une intro de 8 s.
+fn with_intro() -> Rc<DeckViewModel> {
+    let deck = DeckViewModel::new("A", "F1", DeckActions::new(|_| {}, |_| {}, |_| {}));
+    deck.item.set(Some(PlaylistItemViewModel::new(
+        1,
+        ItemType::Music,
+        "Dua Lipa",
+        "Houdini",
+        seconds(185),
+        seconds(8),
+        seconds(0),
+        "Current",
+    )));
+    deck.state.set(DeckState::Playing);
+    deck
+}
+
+fn intro_cues(intro2_ms: Option<i32>, intro3_ms: Option<i32>) -> MediaCueDto {
+    let cues = CuePointsDto {
+        cue_out_ms: Some(185_000),
+        intro_end_ms: Some(8000),
+        outro_start_ms: Some(179_000),
+        segue_ms: Some(181_000),
+        intro2_ms,
+        intro3_ms,
+        ..CuePointsDto::default()
+    };
+    MediaCueDto {
+        media_item_id: 1,
+        duration_ms: 185_000,
+        auto: cues.clone(),
+        effective: cues,
+        ..MediaCueDto::default()
+    }
+}
+
+#[test]
+fn deck_intro_countdown_moves_to_the_next_intro_point() {
+    let deck = with_intro();
+    deck.set_cues(Some(&intro_cues(Some(12_000), Some(16_000))));
+    assert_eq!(deck.intro_points_ms(), [8000, 12_000, 16_000]);
+    for (at, label, left) in [(2, "INTRO 1", "6"), (9, "INTRO 2", "3"), (13, "INTRO 3", "3")] {
+        deck.position.set(seconds(at));
+        assert!(deck.is_in_intro(), "a {at} s");
+        assert_eq!((deck.intro_label().as_str(), deck.intro_seconds_text().as_str()), (label, left));
+    }
+    assert_eq!(deck.intro_remaining(), seconds(3));
+    deck.position.set(seconds(17));
+    assert!(!deck.is_in_intro(), "plus aucun point d'intro devant");
+    assert_eq!(deck.intro_seconds_text(), "");
+}
+
+#[test]
+fn deck_with_a_single_intro_keeps_the_plain_label_and_no_cues_falls_back_to_the_line() {
+    let deck = with_intro();
+    deck.set_cues(Some(&intro_cues(None, None)));
+    deck.position.set(seconds(3));
+    assert_eq!((deck.intro_label().as_str(), deck.intro_seconds_text().as_str()), ("INTRO", "5"));
+    deck.set_cues(None);
+    assert!(deck.intro_points_ms().is_empty());
+    assert!(deck.is_in_intro(), "l'intro de la ligne sert de repli");
+    assert_eq!(deck.intro_seconds_text(), "5");
+    deck.position.set(seconds(9));
+    assert!(!deck.is_in_intro());
+}

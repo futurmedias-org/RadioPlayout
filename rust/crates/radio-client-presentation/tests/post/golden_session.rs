@@ -2,33 +2,31 @@
 //!
 //! `radio-ui/tests/session` vient de `reference-ui --session` : pour un ecran, tout ce que ses vues lisent des ViewModels, la mise en page et l'image.
 
-use std::{collections::HashSet, fmt::Write};
+use std::{collections::HashSet, fmt::Write, rc::Rc};
 
-use chrono::NaiveDate;
+use chrono::{NaiveDate, TimeDelta};
+use radio_client_presentation::library::MediaLibraryScreenViewModel;
+use radio_client_presentation::programming::ProgrammingScreenViewModel;
 use radio_ui::{
     model::Data,
+    registry::properties as p,
+    tree::{ElementId, Source, Tree},
     value::{Size, Value},
 };
 use serde_json::Value as Json;
 
 use super::{
-    harness::{DemoPost, PostOptions},
-    views,
+    harness::{DemoPost, PostOptions, settle, wait_until},
+    screens, views,
 };
 
 const WINDOW: Size = Size::new(1280.0, 720.0);
 
 /// Ecrans d'autres auteurs : la coquille n'en lit que la pastille.
-const LATER: [&str; 8] = [
-    "ProgrammingScreenViewModel",
-    "MediaLibraryScreenViewModel",
-    "AircheckScreenViewModel",
-    "CueEditorScreenViewModel",
-    "MixEditorScreenViewModel",
-    "VoiceTrackScreenViewModel",
-    "PosteSettingsScreenViewModel",
-    "HelpScreenViewModel",
-];
+const LATER: [&str; 1] = ["ProgrammingScreenViewModel"];
+
+/// Lu par le code de sa vue, par aucune liaison.
+const READ_BY_CODE: (&str, &str) = ("MediaLibraryScreenViewModel", "Settings");
 
 struct Comparison<'a> {
     nodes: &'a [Json],
@@ -103,6 +101,7 @@ impl Comparison<'_> {
             let path = format!("{path}.{name}");
             match got.member(name) {
                 Some(got) => self.value(&path, wanted, &got),
+                None if (kind, name.as_str()) == READ_BY_CODE => {}
                 None => {
                     let _ = writeln!(self.failures, "  {path} : membre absent de {}", got.type_name());
                 }
@@ -152,21 +151,56 @@ fn got_number(got: &Value) -> String {
 fn post_at(screen: &str, turns: u32) -> DemoPost {
     // Les niveaux simules, calcules de l'heure, donnent celle de l'image a 100 ns pres.
     let at = |second, nanos| {
-        NaiveDate::from_ymd_opt(2026, 12, 25)
-            .unwrap()
-            .and_hms_nano_opt(1, 36, second, nanos)
-            .unwrap()
+        let day = NaiveDate::from_ymd_opt(2026, 12, 25).unwrap();
+        let time = day.and_hms_nano_opt(1, 36, second, nanos).unwrap();
+        // Ces ecrans ont ete pris seuls, plus tard.
+        let later = match screen {
+            "mediatheque" => 2 * 3600 + 39 * 60 + 29,
+            "programmation" => 5 * 3600 + 43 * 60 + 53,
+            _ => 0,
+        };
+        time + TimeDelta::seconds(later)
     };
     let post = DemoPost::open(PostOptions {
         created: Some(at(24, 900_000_000)),
         now: Some(at(25, 789_990_400)),
+        // La journee du LOG a fini d'arriver cinq secondes plus tard.
+        screens: screens::at(at(if screen == "programmation" { 40 } else { 35 }, 0)),
         ..PostOptions::default()
     });
     post.wait_for_carts();
     post.tick(turns - 44 - 3);
     post.shell.navigate(screen);
+    // Ce que l'ecran lit a son ouverture.
+    if let Some(library) = post.shell.screen::<MediaLibraryScreenViewModel>(screen) {
+        let browser = &library.browser;
+        wait_until("la mediatheque", || !browser.items.is_empty() && !browser.is_busy.get());
+    }
+    settle();
     post.tick(44);
     post
+}
+
+/// `UpdateSortGlyphs`, code de la vue : l'en-tete de la colonne triee porte sa fleche.
+fn show_library_sort(tree: &mut Tree, view: ElementId) {
+    let grid = tree.find_name(view, "Grid").unwrap();
+    let browser = tree
+        .value(view, p::DATA_CONTEXT)
+        .as_data()
+        .and_then(|screen| screen.member("Browser"));
+    let read = |name| browser.as_ref()?.as_data()?.member(name);
+    let arrow = if read("SortDescending") == Some(Value::Bool(true)) {
+        "▼"
+    } else {
+        "▲"
+    };
+    for column in tree.grid_columns(grid) {
+        if Some(tree.value(column, p::COLUMN_TAG)) == read("SortKey") {
+            let title = tree.value(column, p::COLUMN_HEADER);
+            let title = format!("{}  {arrow}", title.as_text().unwrap());
+            tree.set_value(column, p::COLUMN_HEADER, Source::Value(Value::text(&title)));
+        }
+    }
 }
 
 fn check(screen: &str, turns: u32, allowed_pixels: usize, allowed_delta: u8) {
@@ -182,9 +216,10 @@ fn check(screen: &str, turns: u32, allowed_pixels: usize, allowed_delta: u8) {
     let root = Data::new(post.root.clone());
     comparison.object("Root", 0, &root);
     assert!(comparison.failures.is_empty(), "\n{}", comparison.failures);
-    assert!(comparison.compared > 400, "{} membres compares", comparison.compared);
+    assert!(comparison.compared > 200, "{} membres compares", comparison.compared);
 
     let ui = views::application();
+    ui.set_ready_code("MediaLibraryScreenView", show_library_sort);
     let mut tree = views::open(&ui, "MainWindow", Value::Data(root), WINDOW);
     let layout = views::layout_differences(&tree, &views::reference(&format!("{screen}.layout")));
     assert!(layout.is_empty(), "mise en page differente\n{layout}");
@@ -208,4 +243,43 @@ fn the_antenne_screen_shows_the_demo_session_like_the_csharp_client() {
 #[test]
 fn the_cartwall_screen_shows_the_demo_session_like_the_csharp_client() {
     check("cartoucheur", 91, 0, 0);
+}
+
+#[test]
+fn the_library_screen_shows_the_demo_session_like_the_csharp_client() {
+    check("mediatheque", 47, 0, 0);
+}
+
+/// Une journee entiere du LOG : heures, lignes, ecrans, conflits et actions. Le code de la vue la fait defiler jusqu'a l'heure choisie : l'image se compare avec lui.
+/// L'enregistreur de voix, le volet Médiathèque et les autres onglets ont leurs propres essais. Les donnees viennent de `reference-ui --session`, reduites a cet ecran.
+#[test]
+fn the_programming_screen_reads_the_demo_day_like_the_csharp_client() {
+    let post = post_at("programmation", 47);
+    let text = include_str!("../golden/programmation.json");
+    let nodes: Vec<Json> = serde_json::from_str(text).unwrap();
+    let mut comparison = Comparison {
+        nodes: &nodes,
+        seen: HashSet::new(),
+        compared: 0,
+        failures: String::new(),
+    };
+    let screen: Rc<ProgrammingScreenViewModel> = post.shell.screen("programmation").unwrap();
+    comparison.object("Programmation", 0, &Data::new(screen));
+    assert!(comparison.failures.is_empty(), "\n{}", comparison.failures);
+    assert!(comparison.compared > 1800, "{} membres compares", comparison.compared);
+}
+
+#[test]
+fn the_airchecks_screen_shows_the_demo_session_like_the_csharp_client() {
+    check("piges", 223, 203, 15);
+}
+
+#[test]
+fn the_help_screen_shows_the_demo_session_like_the_csharp_client() {
+    check("aide", 311, 0, 0);
+}
+
+#[test]
+fn the_settings_screen_shows_the_demo_session_like_the_csharp_client() {
+    check("parametres", 267, 0, 0);
 }

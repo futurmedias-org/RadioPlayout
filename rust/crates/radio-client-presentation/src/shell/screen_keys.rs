@@ -1,5 +1,7 @@
 //! Gestes ecrits des ecrans d'edition : une touche du catalogue devient le geste texte de leurs ViewModels (« I », « Ctrl+S », « Shift+Left », « + »).
 
+use radio_ui::{model::Command, value::Value};
+
 use crate::{
     shell::shortcut_map::normalize,
     shortcuts::{KeyChord, KeyModifiers},
@@ -52,4 +54,10 @@ pub fn nudge_ms(chord: &KeyChord, step_ms: i32) -> Option<i32> {
 /// La touche demandee, avec ces modificateurs seulement.
 pub fn is(chord: &KeyChord, key: &str, modifiers: KeyModifiers) -> bool {
     chord.modifiers == modifiers && normalize(&chord.key) == normalize(key)
+}
+
+/// Execute une action si elle est possible. La touche est prise dans tous les cas.
+pub(crate) fn press(command: &Command) -> bool {
+    command.execute(&Value::Null);
+    true
 }

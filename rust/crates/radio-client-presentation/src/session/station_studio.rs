@@ -10,7 +10,7 @@ use std::{
 use radio_audio::{AudioError, recording::AudioInputBackend};
 use radio_automation::{
     PlaylistEntry,
-    voice_tracking::{VoiceOver, VoiceOverSession, VoiceTrack, VoiceTrackAudio, VoiceTrackOptions, VoiceTrackSession},
+    voice_tracking::{VoiceOverSession, VoiceTrackOptions, VoiceTrackSession},
 };
 use radio_client_core::{
     SharedConfig, StudioVoiceTrackAudio, audio_api_policy,
@@ -20,17 +20,12 @@ use radio_client_core::{
     voice_track_audio::VoiceTrackAudioOptions,
 };
 
-use super::StationAudio;
-use crate::{
-    abstractions::{Answer, Worker},
-    services::{demo_voice_over_session::DemoVoiceOverSession, demo_voice_track_session::DemoVoiceTrackSession, local_now},
+use super::{
+    StationAudio, VoiceOverFactory, VoiceOverTake, VoiceSessions, VoiceTrackFactory, VoiceTrackTake,
+    voice_sessions::{demo_voice_over, demo_voice_track},
 };
+use crate::{abstractions::Answer, services::local_now};
 
-/// Ouverture d'une voix entre deux elements, ou d'un seul.
-pub type VoiceTrackFactory =
-    Arc<dyn Fn(Option<PlaylistEntry>, Option<PlaylistEntry>) -> Result<Arc<dyn VoiceTrack>, AudioError> + Send + Sync>;
-/// Ouverture d'une voix posee pendant un element.
-pub type VoiceOverFactory = Arc<dyn Fn(PlaylistEntry) -> Result<Arc<dyn VoiceOver>, AudioError> + Send + Sync>;
 type Log = Arc<dyn Fn(&str) + Send + Sync>;
 
 /// Micro du voice tracking, ouvert a la premiere prise et garde.
@@ -100,11 +95,7 @@ impl Voices {
     }
 
     /// La session sur le vrai micro, ou `None` : une session de demonstration la remplace.
-    fn session<T: ?Sized>(
-        &self,
-        what: &str,
-        open: impl FnOnce(Arc<dyn VoiceTrackAudio>, PathBuf) -> Result<Arc<T>, AudioError>,
-    ) -> Option<Arc<T>> {
+    fn session<T>(&self, what: &str, open: impl FnOnce(Arc<StudioVoiceTrackAudio>, PathBuf) -> Result<T, AudioError>) -> Option<T> {
         let audio = self.audio()?;
         let opened = std::fs::create_dir_all(&self.takes)
             .map_err(|error| error.to_string())
@@ -116,16 +107,44 @@ impl Voices {
             .inspect_err(|error| self.say(&format!("{what} : session de demonstration ({error})")))
             .ok()
     }
+
+    /// Les prises du poste : micro reel si possible, sinon demonstration, et `simulated` le dit.
+    fn sessions(self: &Arc<Self>, simulated: &Arc<AtomicBool>) -> VoiceSessions {
+        let (voices, says) = (self.clone(), simulated.clone());
+        let tracks: VoiceTrackFactory = Arc::new(move |previous, next| {
+            let real = voices.session("Voice track", |audio, take| {
+                let session = VoiceTrackSession::new(previous.clone(), next.clone(), audio.clone(), take, VoiceTrackOptions::default())?;
+                Ok(VoiceTrackTake {
+                    session: Arc::new(session),
+                    live_wave: Some(audio.clone()),
+                    replay: Some(audio.clone()),
+                    audio: Some(audio),
+                })
+            });
+            says.store(real.is_none(), Ordering::Release);
+            real.map_or_else(|| demo_voice_track(previous, next), Ok)
+        });
+        let (voices, says) = (self.clone(), simulated.clone());
+        let overs: VoiceOverFactory = Arc::new(move |host| {
+            let real = voices.session("Voix posée", |audio, take| {
+                let session = VoiceOverSession::new(host.clone(), audio.clone(), take, VoiceTrackOptions::default())?;
+                Ok(VoiceOverTake {
+                    session: Arc::new(session),
+                    live_wave: Some(audio.clone()),
+                    replay: Some(audio),
+                })
+            });
+            says.store(real.is_none(), Ordering::Release);
+            Ok(real.unwrap_or_else(|| demo_voice_over(host)))
+        });
+        VoiceSessions::new(tracks, overs)
+    }
 }
 
 /// D'ou viennent les outils : le moteur du poste, ou des outils fournis (tests, poste sans audio).
 enum Tools {
     Studio(Arc<Voices>),
-    Fixed {
-        mix: Arc<dyn MixAudition>,
-        voice_tracks: VoiceTrackFactory,
-        voice_overs: VoiceOverFactory,
-    },
+    Fixed(Arc<dyn MixAudition>),
 }
 
 /// Outils d'ecoute et de prise des editeurs (cue, mix, voice track), sur le bus PFL : jamais a l'antenne. Sans micro, les sessions de demonstration prennent
@@ -137,8 +156,7 @@ pub struct StationStudio {
     pub pfl_audition: Arc<dyn CueAudition>,
     pub listen: Arc<ListenVolumes>,
     tools: Tools,
-    /// L'ouverture d'un micro peut attendre le systeme.
-    worker: Worker,
+    sessions: VoiceSessions,
     simulated: Arc<AtomicBool>,
     mix: OnceLock<(Arc<MixAuditioner>, Arc<dyn MixAudition>)>,
 }
@@ -157,12 +175,8 @@ impl StationStudio {
         voice_tracks: VoiceTrackFactory,
         voice_overs: VoiceOverFactory,
     ) -> Self {
-        let tools = Tools::Fixed {
-            mix,
-            voice_tracks,
-            voice_overs,
-        };
-        Self::build(cue.clone(), cue, Arc::new(ListenVolumes::new()), tools)
+        let sessions = VoiceSessions::new(voice_tracks, voice_overs);
+        Self::build(cue.clone(), cue, Arc::new(ListenVolumes::new()), Tools::Fixed(mix), sessions)
     }
 
     /// Outils du poste sur son moteur audio. `microphone` : pilote d'entree, `None` pour des prises simulees ; `config` : entree et traitement du micro,
@@ -178,7 +192,7 @@ impl StationStudio {
         let takes = chosen
             .filter(|dir| !dir.trim().is_empty())
             .map_or_else(|| data_dir.join("vt"), PathBuf::from);
-        let voices = Voices {
+        let voices = Arc::new(Voices {
             audio: audio.clone(),
             microphone,
             config,
@@ -187,22 +201,32 @@ impl StationStudio {
             opened: Mutex::default(),
             stale: AtomicBool::default(),
             closed: AtomicBool::default(),
-        };
-        Self::build(
+        });
+        let simulated = Arc::default();
+        let sessions = voices.sessions(&simulated);
+        let studio = Self::build(
             audio.cue_audition.clone(),
             audio.pfl_audition.clone(),
             audio.listen.clone(),
-            Tools::Studio(Arc::new(voices)),
-        )
+            Tools::Studio(voices),
+            sessions,
+        );
+        Self { simulated, ..studio }
     }
 
-    fn build(cue: Arc<dyn CueAudition>, pfl: Arc<dyn CueAudition>, listen: Arc<ListenVolumes>, tools: Tools) -> Self {
+    fn build(
+        cue: Arc<dyn CueAudition>,
+        pfl: Arc<dyn CueAudition>,
+        listen: Arc<ListenVolumes>,
+        tools: Tools,
+        sessions: VoiceSessions,
+    ) -> Self {
         Self {
             cue_audition: cue,
             pfl_audition: pfl,
             listen,
             tools,
-            worker: Worker::new("prises"),
+            sessions,
             simulated: Arc::default(),
             mix: OnceLock::new(),
         }
@@ -212,7 +236,7 @@ impl StationStudio {
     pub fn has_microphone(&self) -> bool {
         match &self.tools {
             Tools::Studio(voices) => voices.microphone.is_some(),
-            Tools::Fixed { .. } => true,
+            Tools::Fixed(_) => true,
         }
     }
 
@@ -224,7 +248,7 @@ impl StationStudio {
     /// Ecoute des transitions de l'editeur de mix (deux players sur le bus PFL).
     pub fn mix_audition(&self) -> Arc<dyn MixAudition> {
         let voices = match &self.tools {
-            Tools::Fixed { mix, .. } => return mix.clone(),
+            Tools::Fixed(mix) => return mix.clone(),
             Tools::Studio(voices) => voices,
         };
         let (_, listened) = self.mix.get_or_init(|| {
@@ -235,68 +259,23 @@ impl StationStudio {
         listened.clone()
     }
 
+    /// Prises de voix du poste, et le fil de leurs ordres.
+    pub fn sessions(&self) -> VoiceSessions {
+        self.sessions.clone()
+    }
+
     /// Voix entre deux elements (ou sur un seul) : micro reel si possible, sinon demonstration.
     pub fn voice_track_session(
         &self,
         previous: Option<PlaylistEntry>,
         next: Option<PlaylistEntry>,
-    ) -> Answer<Result<Arc<dyn VoiceTrack>, AudioError>> {
-        let simulated = self.simulated.clone();
-        match &self.tools {
-            Tools::Fixed { voice_tracks, .. } => {
-                let open = voice_tracks.clone();
-                self.open(move || open(previous, next))
-            }
-            Tools::Studio(voices) => {
-                let voices = voices.clone();
-                self.open(move || {
-                    let (before, after) = (previous.clone(), next.clone());
-                    let real = voices.session("Voice track", |audio, take| {
-                        let session = VoiceTrackSession::new(before, after, audio, take, VoiceTrackOptions::default())?;
-                        Ok(Arc::new(session) as Arc<dyn VoiceTrack>)
-                    });
-                    simulated.store(real.is_none(), Ordering::Release);
-                    match real {
-                        Some(session) => Ok(session),
-                        None => Ok(Arc::new(DemoVoiceTrackSession::new(previous, next, None)?)),
-                    }
-                })
-            }
-        }
+    ) -> Answer<Result<VoiceTrackTake, AudioError>> {
+        self.sessions.track(previous, next)
     }
 
     /// Voix posee pendant un element : micro reel si possible, sinon demonstration.
-    pub fn voice_over_session(&self, host: PlaylistEntry) -> Answer<Result<Arc<dyn VoiceOver>, AudioError>> {
-        let simulated = self.simulated.clone();
-        match &self.tools {
-            Tools::Fixed { voice_overs, .. } => {
-                let open = voice_overs.clone();
-                self.open(move || open(host))
-            }
-            Tools::Studio(voices) => {
-                let voices = voices.clone();
-                self.open(move || {
-                    let on = host.clone();
-                    let real = voices.session("Voix posée", |audio, take| {
-                        let session = VoiceOverSession::new(on, audio, take, VoiceTrackOptions::default())?;
-                        Ok(Arc::new(session) as Arc<dyn VoiceOver>)
-                    });
-                    simulated.store(real.is_none(), Ordering::Release);
-                    Ok(real.unwrap_or_else(|| Arc::new(DemoVoiceOverSession::new(host, None))))
-                })
-            }
-        }
-    }
-
-    fn open<T: ?Sized + Send + Sync + 'static>(
-        &self,
-        open: impl FnOnce() -> Result<Arc<T>, AudioError> + Send + 'static,
-    ) -> Answer<Result<Arc<T>, AudioError>> {
-        let answer = self.worker.run(open);
-        Box::pin(async move {
-            let interrupted = || Err(AudioError::InvalidOperation("Ouverture de la prise interrompue.".to_owned()));
-            answer.await.unwrap_or_else(interrupted)
-        })
+    pub fn voice_over_session(&self, host: PlaylistEntry) -> Answer<Result<VoiceOverTake, AudioError>> {
+        self.sessions.over(host)
     }
 
     /// Micro ou traitement de la voix changes dans Paramètres : la prochaine session rouvre l'entree (la prise en cours garde les siens).
@@ -311,9 +290,9 @@ impl StationStudio {
         let mix = self.mix.get().map(|(mix, _)| mix.clone());
         let voices = match &self.tools {
             Tools::Studio(voices) => Some(voices.clone()),
-            Tools::Fixed { .. } => None,
+            Tools::Fixed(_) => None,
         };
-        drop(self.worker.run(move || {
+        drop(self.sessions.run(move || {
             if let Some(voices) = voices {
                 voices.closed.store(true, Ordering::Release);
                 voices.opened.lock().unwrap_or_else(PoisonError::into_inner).take();

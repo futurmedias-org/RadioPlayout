@@ -20,7 +20,7 @@ use radio_client_core::{
     media_store::MediaStore,
     voice_track_store::{LocalVoiceTrackStore, VoiceTrackJournalEntry},
 };
-use radio_contracts::{AccountAccess, ProcessingState, UserDto, UserRole, VoiceTrackDto, perm};
+use radio_contracts::{AccountAccess, DateTime, ProcessingState, UserDto, UserRole, VoiceTrackDto, perm};
 
 use super::{ServerLinks, SessionIdentity, SessionStores, StationAudio, StationSession, StationStudio, sample_station};
 use crate::{
@@ -29,7 +29,7 @@ use crate::{
     services::{
         AuditionPflPlayer, CartwallRemote, DialogService, FileResolver, SingleSkinManager, SkinManager, UiClock,
         demo_cue_store::DemoCueStore,
-        demo_log_store::{DemoLogOptions, DemoLogStore},
+        demo_log_store::{Clock, DemoLogOptions, DemoLogStore},
         demo_media_cue_store::DemoMediaCueStore,
         demo_media_store::{DemoMediaStore, DurationReader},
         local_now,
@@ -67,6 +67,9 @@ impl DemoFiles {
     }
 }
 
+/// Regle le LOG de la demonstration avant que le poste ne le lise.
+pub type DemoLogSetup = Rc<dyn Fn(&Arc<DemoLogStore>)>;
+
 /// Ce qui change d'un poste a l'autre.
 #[derive(Default)]
 pub struct DemoOptions {
@@ -79,6 +82,8 @@ pub struct DemoOptions {
     pub access: Option<AccountAccess>,
     /// Instant de l'ouverture, vu du poste ; `None` : maintenant.
     pub now: Option<NaiveDateTime>,
+    /// Recoit le LOG de la demonstration, pour la faire jouer un serveur plus ancien.
+    pub log: Option<DemoLogSetup>,
 }
 
 pub fn create(
@@ -117,7 +122,8 @@ pub fn create(
         let sound = (!sounds.is_empty()).then(|| sounds[i % sounds.len()].as_str());
         cues.register(item.id, &item.title, &item.artist, item.duration, sound);
     }
-    let media = Arc::new(DemoMediaStore::new(sounds, options.duration_reader));
+    let store_clock = options.now.map_or_else(|| Arc::new(DateTime::utc_now) as Clock, fixed_clock);
+    let media = Arc::new(DemoMediaStore::with_clock(sounds, options.duration_reader, store_clock));
     wire_playlist(&main, &cues, &media, audio);
     wire_cartwall(&cartwall, &media);
 
@@ -130,10 +136,14 @@ pub fn create(
     main.may_edit_playlist.set(rights.can(perm::ANTENNE_PLAYLIST, Some(STATION_CODE)));
     main.may_manage_hours.set(rights.can(perm::ANTENNE_HEURES, Some(STATION_CODE)));
 
+    let log = Arc::new(log_store(files, &media, &account.username, options.now));
+    if let Some(receive) = options.log {
+        receive(&log);
+    }
     let stores = SessionStores {
         cues,
         media: media.clone(),
-        log: Arc::new(log_store(files, &media, &account.username)),
+        log,
         voice_tracks: Arc::new(files.voice_tracks.clone()),
         airchecks: Arc::new(DemoAircheckStore::new(STATION_CODE, local_now)),
     };
@@ -224,9 +234,15 @@ fn wire_cartwall(cartwall: &CartwallViewModel, media: &Arc<DemoMediaStore>) {
     cartwall.set_media_searcher(Some(searcher(media)));
 }
 
+/// Magasins arretes a cet instant du poste.
+fn fixed_clock(now: NaiveDateTime) -> Clock {
+    let at = zone_to_utc(now, machine_zone());
+    Arc::new(move || at)
+}
+
 /// LOG de demonstration : un element insere depuis la mediatheque est bien celui choisi, une voix deposee remplit l'emplacement avec son fichier, sa duree et
 /// son auteur.
-fn log_store(files: &DemoFiles, media: &Arc<DemoMediaStore>, user: &str) -> DemoLogStore {
+fn log_store(files: &DemoFiles, media: &Arc<DemoMediaStore>, user: &str, now: Option<NaiveDateTime>) -> DemoLogStore {
     let name_of = |file: &String| {
         Path::new(file)
             .file_name()
@@ -248,6 +264,7 @@ fn log_store(files: &DemoFiles, media: &Arc<DemoMediaStore>, user: &str) -> Demo
                     .map(|voice| voice_track(voice, &author))
             })),
             media: Some(media.clone()),
+            now: now.map(fixed_clock),
             ..DemoLogOptions::default()
         },
     )

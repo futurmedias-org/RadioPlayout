@@ -2,6 +2,7 @@ use std::{
     cell::{Cell, RefCell},
     collections::{HashMap, VecDeque},
     fmt,
+    path::PathBuf,
     rc::{Rc, Weak},
     sync::{Arc, Mutex, MutexGuard, PoisonError},
 };
@@ -409,6 +410,22 @@ impl ConsoleService {
             }
             None => self.connect(&mapping.host, mapping.port, mapping.framing, Some(mapping.capture_enabled)),
         }
+    }
+
+    /// Bascule la capture de la liaison ouverte, sans attendre son fil ; l'enregistrement des réglages la conserve.
+    pub fn set_capture_enabled(&self, enabled: bool) {
+        if let Some(link) = self.link() {
+            drop(self.worker.run(move || link.set_capture_enabled(enabled)));
+        }
+    }
+
+    /// Fichier que la capture est en train d'ecrire, demande apres les ordres deja donnes a la liaison.
+    pub fn capture_file(&self) -> Answer<Option<PathBuf>> {
+        let Some(link) = self.link() else {
+            return Box::pin(std::future::ready(None));
+        };
+        let file = self.worker.run(move || link.capture_file());
+        Box::pin(async move { file.await.flatten() })
     }
 
     fn receive(&self, message: Message) {

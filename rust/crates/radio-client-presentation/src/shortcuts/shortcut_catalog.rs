@@ -15,7 +15,7 @@ use std::{
 use indexmap::IndexMap;
 use radio_contracts::text;
 use radio_ui::{
-    bindable_enum,
+    bindable, bindable_enum,
     model::{Command, ToValue},
     value::Value,
 };
@@ -69,6 +69,8 @@ pub struct KeyUse {
     pub action: &'static str,
     pub deviation: Option<&'static str>,
 }
+
+bindable!(record KeyUse { fn display, fn action_text });
 
 impl KeyUse {
     pub fn display(&self) -> String {
@@ -712,6 +714,11 @@ pub fn meaning_of(gesture: &str) -> Option<&'static KeyMeaning> {
 /// Touches d'une fenetre, dans l'ordre de l'inventaire.
 pub fn uses_in(scope: ShortcutScope) -> Vec<&'static KeyUse> {
     USES.iter().filter(|u| u.scope == scope).collect()
+}
+
+/// Les memes, pour une vue.
+pub fn keys_in(scope: ShortcutScope) -> Vec<Rc<KeyUse>> {
+    uses_in(scope).into_iter().copied().map(Rc::new).collect()
 }
 
 /// Touches qui contredisent leur sens unique.

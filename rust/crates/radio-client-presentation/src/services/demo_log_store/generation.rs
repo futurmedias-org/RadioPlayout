@@ -172,7 +172,7 @@ impl Draft<'_> {
             };
             return self.push(line);
         }
-        let now = DateTime::utc_now();
+        let now = self.state.now();
         let minutes = 17 * 60 + (self.entries.len() as i64 * 3) % 50;
         let midnight = DateTime::from_ticks(now.ticks() - now.time_of_day_ticks(), now.kind());
         let at = (midnight - days(1)).add_ms(minutes * MINUTE);
@@ -270,7 +270,8 @@ impl State {
         let zone = self.options.time_zone;
         let local = start.in_zone(zone).hour();
         let voiced = VOICED.contains(&local);
-        let loaded = start < DateTime::utc_now() - hours(1);
+        let now = self.now();
+        let loaded = start < now - hours(1);
         let mut draft = Draft {
             state: self,
             rng: DotnetRandom::new(seed ^ date_hash(start)),
@@ -324,7 +325,7 @@ impl State {
             hour_start_utc: start,
             clock_id: Some(1),
             clock_name: owned("Standard musique + habillage"),
-            generated_at_utc: Some(DateTime::utc_now()),
+            generated_at_utc: Some(now),
             state: i32::from(loaded),
             entries: draft.entries,
             conflicts: draft.conflicts,
@@ -490,7 +491,7 @@ impl State {
                     hour_start_utc: hour,
                     clock_id: Some(5),
                     clock_name: owned("Écran pub"),
-                    generated_at_utc: Some(DateTime::utc_now()),
+                    generated_at_utc: Some(self.now()),
                     planned_ms: 90_000,
                     entries,
                     log_list_id: id,
@@ -503,7 +504,7 @@ impl State {
 
     /// La generation en cours, ou la derniere finie depuis moins d'une heure.
     pub(super) fn current_generation(&self) -> Option<GenerationJobDto> {
-        let recent = DateTime::utc_now() - hours(1);
+        let recent = self.now() - hours(1);
         let known = |j: &&GenerationJobDto| j.state == GenerationJobState::Running || j.finished_utc.is_some_and(|at| at > recent);
         self.last_job.as_ref().filter(known).cloned()
     }
@@ -534,9 +535,10 @@ impl Running<'_> {
     fn end(&mut self, error: &str) {
         if let Some(mut job) = self.job.take() {
             job.state = GenerationJobState::Failed;
-            job.finished_utc = Some(DateTime::utc_now());
+            let mut state = lock(self.state);
+            job.finished_utc = Some(state.now());
             job.error = owned(error);
-            lock(self.state).last_job = Some(job);
+            state.last_job = Some(job);
         }
     }
 }
@@ -559,7 +561,7 @@ impl DemoLogStore {
             let mut state = lock(&self.state);
             let zone = state.options.time_zone;
             if let Some(job) = state.last_job.as_ref().filter(|j| j.state == GenerationJobState::Running) {
-                let message = tracked_generation::busy(job, zone, DateTime::utc_now());
+                let message = tracked_generation::busy(job, zone, state.now());
                 return Err(Error::GenerationInProgress(Box::new(GenerationRunning {
                     message,
                     running: Some(job.clone()),
@@ -582,7 +584,7 @@ impl DemoLogStore {
                 station_id,
                 state: GenerationJobState::Running,
                 requested_by: state.options.current_user.clone(),
-                started_utc: DateTime::utc_now(),
+                started_utc: state.now(),
                 request: GenerationRequestDto {
                     all_lists: Some(all),
                     ..request.clone()
@@ -662,9 +664,10 @@ impl DemoLogStore {
         if !all {
             done.lists = None;
         }
+        let finished = lock(&self.state).now();
         running.advance(progress, |job| {
             job.state = GenerationJobState::Succeeded;
-            job.finished_utc = Some(DateTime::utc_now());
+            job.finished_utc = Some(finished);
             job.step = GenerationStep::Done;
             job.hours_done = job.hours_total;
             job.report = Some(done.clone());

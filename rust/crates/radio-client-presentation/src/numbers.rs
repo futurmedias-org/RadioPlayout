@@ -44,6 +44,15 @@ pub fn parse_plain(text: &str) -> Option<f64> {
     if is_plain { text.parse().ok() } else { None }
 }
 
+/// `double.TryParse(text, NumberStyles.Float, InvariantCulture)`, sans l'infini ni « NaN » : signe, point et exposant.
+pub fn parse_float(text: &str) -> Option<f64> {
+    let text = text.trim();
+    let is_number = text
+        .bytes()
+        .all(|b| b.is_ascii_digit() || matches!(b, b'.' | b'+' | b'-' | b'e' | b'E'));
+    if is_number { text.parse().ok() } else { None }
+}
+
 /// `value.ToString("N0", fr-FR)` : milliers separes par une espace fine insecable.
 pub fn french_integer(value: i64) -> String {
     let digits = value.unsigned_abs().to_string();

@@ -6,7 +6,9 @@ pub mod sample_station;
 mod station_audio;
 mod station_session;
 mod station_studio;
+mod voice_sessions;
 
 pub use station_audio::StationAudio;
 pub use station_session::{ServerLinks, SessionIdentity, SessionStores, StationSession};
-pub use station_studio::{StationStudio, VoiceOverFactory, VoiceTrackFactory};
+pub use station_studio::StationStudio;
+pub use voice_sessions::{VoiceOverFactory, VoiceOverTake, VoiceSessions, VoiceTrackFactory, VoiceTrackTake};

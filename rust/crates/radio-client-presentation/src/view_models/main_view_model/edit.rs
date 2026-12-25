@@ -37,7 +37,7 @@ pub(super) fn entry_timing(timing: ItemTiming) -> EntryTiming {
 }
 
 /// Nature pour la regle : une Commande ne prend jamais l'antenne (ni depart estime, ni barriere).
-fn kind_of(item: ItemType) -> ItemKind {
+pub(crate) fn kind_of(item: ItemType) -> ItemKind {
     match item {
         ItemType::Music => ItemKind::Music,
         ItemType::Jingle => ItemKind::Jingle,

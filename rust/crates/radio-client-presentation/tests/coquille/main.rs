@@ -8,6 +8,7 @@ mod harness;
 
 mod cartwall_fill;
 mod cartwall_view_model;
+mod console_fakes;
 mod console_service;
 mod detached_screen;
 mod keyboard;

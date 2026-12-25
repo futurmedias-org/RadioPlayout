@@ -161,7 +161,7 @@ impl State {
     // ------------------------------------------------------------------ campagnes
 
     pub(super) fn campaigns(&self, include_ended: bool) -> Vec<AdCampaignDto> {
-        let cutoff = (DateTime::utc_now().in_zone(self.options.time_zone) - days(1)).date();
+        let cutoff = (self.now().in_zone(self.options.time_zone) - days(1)).date();
         let mut shown: Vec<_> = self
             .campaigns
             .iter()
@@ -203,7 +203,7 @@ impl State {
         let Some(c) = self.campaigns.iter().find(|c| c.id == campaign_id) else {
             return invalid(format!("Campagne #{campaign_id} inconnue"));
         };
-        let now = DateTime::utc_now();
+        let now = self.now();
         let mut booked = 0;
         let mut plays = Vec::new();
         for hour in slots_of_hours(from, to) {

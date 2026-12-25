@@ -3,6 +3,8 @@
 mod bindings;
 mod golden_session;
 mod harness;
+mod imports_band;
 mod lifetime;
+mod screens;
 mod updates;
 mod views;

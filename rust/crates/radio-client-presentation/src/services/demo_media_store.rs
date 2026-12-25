@@ -22,6 +22,7 @@ use radio_contracts::{
 };
 
 use super::category_rules;
+use super::demo_log_store::Clock;
 use crate::dotnet_random::DotnetRandom;
 use crate::support::{blocking, count, days, hours, lock, owned, report};
 use crate::text_order::TextKey;
@@ -71,6 +72,7 @@ pub struct DemoMediaStore {
 }
 
 struct State {
+    clock: Clock,
     options: DemoMediaOptions,
     next_id: i64,
     categories: Vec<CategoryDto>,
@@ -210,7 +212,13 @@ fn root_folder(id: i32, name: &str) -> VirtualFolderDto {
 impl DemoMediaStore {
     /// `demo_files` : fichiers lisibles repartis sur les elements (vide : des chemins de serveur). Sans `duration_reader`, seul un WAV donne sa duree, les autres sont estimes.
     pub fn new(demo_files: &[String], duration_reader: Option<DurationReader>) -> Self {
+        Self::with_clock(demo_files, duration_reader, Arc::new(DateTime::utc_now))
+    }
+
+    /// Comme `new`, a l'heure de `clock` (session de demonstration ouverte a un instant choisi).
+    pub fn with_clock(demo_files: &[String], duration_reader: Option<DurationReader>, clock: Clock) -> Self {
         let mut state = State {
+            clock,
             options: DemoMediaOptions::default(),
             next_id: 1,
             categories: categories(),
@@ -268,7 +276,7 @@ impl DemoMediaStore {
         let mut state = lock(&self.state);
         for i in 1..=items {
             let id = state.new_id();
-            let now = DateTime::utc_now();
+            let now = (state.clock)();
             let item = MediaDetailDto {
                 title: format!("{} {i}", category.name),
                 artist: "Radio Démo".to_owned(),
@@ -459,7 +467,7 @@ impl State {
 
     fn seed(&mut self, demo_files: &[String]) {
         let mut rng = DotnetRandom::new(11);
-        let now = DateTime::utc_now();
+        let now = (self.clock)();
         let file = |id: i64| match demo_files.len() {
             0 => format!("/srv/audio/demo/{id}.mp3"),
             n => demo_files[(id % n as i64) as usize].clone(),
@@ -645,7 +653,7 @@ impl State {
         }
         let missing = count(self.items.values().filter(|m| m.is_missing).count());
         let disabled = count(self.items.values().filter(|m| !m.is_enabled && !m.is_missing).count());
-        let week = DateTime::utc_now() - days(7);
+        let week = (self.clock)() - days(7);
         let recent = count(self.items.values().filter(|m| m.added_at >= week).count());
         nodes.push(node("special", None, "États", missing + disabled));
         nodes.push(filtered("recent", "Ajoutés depuis 7 jours", recent));
@@ -659,7 +667,7 @@ impl State {
     }
 
     fn page(&self, q: &MediaQueryDto) -> MediaPageDto {
-        let now = DateTime::utc_now();
+        let now = (self.clock)();
         let filter = q.filter.as_deref();
         let words = text::upper(q.text.as_deref().unwrap_or_default());
         let words: Vec<_> = if text::is_blank(Some(&words)) {
@@ -706,7 +714,7 @@ impl State {
 
     fn history(&self, id: i64, take: i32) -> Option<MediaHistoryDto> {
         let d = self.items.get(&id)?;
-        let now = DateTime::utc_now();
+        let now = (self.clock)();
         let mut rng = DotnetRandom::new(id as i32);
         let mut at = d.last_played_at.unwrap_or(now - days(3));
         let mut entries = Vec::new();
@@ -769,7 +777,7 @@ impl State {
             daypart_hours_mask: r.daypart_hours_mask,
             daypart_days_mask: r.daypart_days_mask,
             gain_override_db: r.gain_override_db,
-            updated_at: DateTime::utc_now(),
+            updated_at: (self.clock)(),
             week_mask: week_masks::normalize(r.week_mask.as_deref()).map(str::to_owned),
             ..d.clone()
         };
@@ -802,7 +810,7 @@ impl State {
             artist = asked(&r.artist).unwrap_or(artist);
         }
         let id = self.new_id();
-        let now = DateTime::utc_now();
+        let now = (self.clock)();
         let stored = format!("/srv/audio/demo/{}/{file_name}", category.code.to_lowercase());
         let item = MediaDetailDto {
             title,
@@ -893,11 +901,12 @@ impl State {
     }
 
     fn set_enabled(&mut self, id: i64, enabled: bool) -> bool {
+        let now = (self.clock)();
         let Some(d) = self.items.get_mut(&id).filter(|d| d.is_enabled != enabled) else {
             return false;
         };
         d.is_enabled = enabled;
-        d.updated_at = DateTime::utc_now();
+        d.updated_at = now;
         true
     }
 
@@ -958,6 +967,7 @@ impl State {
                 group.ids.push(d.id);
             }
             // Dans l'ordre des groupes, comme l'annulation les rendra.
+            let now = (self.clock)();
             for id in groups.values().flat_map(|g| g.ids.clone()).collect::<Vec<_>>() {
                 let Some(d) = self.items.get(&id) else { continue };
                 let kind = media_move_rules::kind_after_move(d.kind, category.kind);
@@ -974,7 +984,7 @@ impl State {
                     d.category_id = Some(category.id);
                     d.category_name = Some(category.name.clone());
                     d.kind = kind;
-                    d.updated_at = DateTime::utc_now();
+                    d.updated_at = now;
                     d.secondary_category_ids = kept;
                 }
                 moved.insert(id);

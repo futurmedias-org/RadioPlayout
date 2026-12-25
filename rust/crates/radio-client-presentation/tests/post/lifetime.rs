@@ -11,7 +11,7 @@ use radio_ui::{
 
 use super::{
     harness::{DemoPost, LiveOptions, PostOptions, station, wait_until},
-    views,
+    screens, views,
 };
 
 /// Se sert de l'antenne : ecrans, recherche, cartouches, volumes, bandeaux et palette.
@@ -42,7 +42,10 @@ fn dead<T>(what: &str, object: &Weak<T>) {
 
 #[test]
 fn closing_a_post_frees_every_view_model() {
-    let post = DemoPost::new();
+    let post = DemoPost::open(PostOptions {
+        screens: screens::all(),
+        ..PostOptions::default()
+    });
     use_everything(&post, &post.shell.clone());
     let live = post.live(LiveOptions {
         stations: ["RADIO", "ROCK"].map(|code| station(code, "Ma Radio", ON_AIR)).to_vec(),
@@ -84,7 +87,10 @@ fn closing_a_post_frees_every_view_model() {
 
 #[test]
 fn a_window_does_not_keep_the_antenna_it_showed() {
-    let post = DemoPost::new();
+    let post = DemoPost::open(PostOptions {
+        screens: screens::all(),
+        ..PostOptions::default()
+    });
     let ui = views::application();
     let mut tree = views::open(
         &ui,

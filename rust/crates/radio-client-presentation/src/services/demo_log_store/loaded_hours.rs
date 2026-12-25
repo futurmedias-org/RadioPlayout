@@ -9,7 +9,7 @@ use radio_contracts::{
     loaded_hour_reload as reload,
 };
 
-use super::hours::{edited_by, music};
+use super::hours::music;
 use super::seed::POOL;
 use super::{State, conflict, invalid, unsupported};
 use crate::dotnet_random::DotnetRandom;
@@ -72,7 +72,7 @@ impl State {
         }
         self.calls.loaded_regenerations += 1;
         self.calls.last_preview_token = token.map(str::to_owned);
-        let now = DateTime::utc_now();
+        let now = self.now();
         let refused = |why: &str| Ok(LoadedHourRegenerationDto::refused(hour_start, why));
         let Some(hour) = self.hours.get(&hour_start.ticks()).cloned() else {
             return refused("heure pas encore générée : générez la programmation d'abord");
@@ -284,7 +284,7 @@ impl State {
         // Heure chargee (contrat 1.31) : marquee tant qu'elle n'a pas commence ; la demonstration juge sur l'horloge (le serveur, sur la playlist).
         let loaded = self.ensured(hour_start).filter(|h| h.state == 1 && self.options.loaded_free_hours);
         let hour = match loaded {
-            Some(hour) if free_hour_on_air_rules::before_its_start(hour_start, DateTime::utc_now()) => hour,
+            Some(hour) if free_hour_on_air_rules::before_its_start(hour_start, self.now()) => hour,
             Some(_) => {
                 return conflict(format!(
                     "L'heure de {label} a déjà commencé à l'antenne : elle ne peut plus être {verb} heure libre."
@@ -306,7 +306,7 @@ impl State {
                 "L'heure qui suit celle de {label} est déjà chargée dans la playlist d'antenne : {label} ne peut plus être {verb} heure libre. {way}"
             ));
         }
-        let hour = edited_by(LogHourDto { is_free, ..hour }, &self.options.current_user);
+        let hour = self.edited(LogHourDto { is_free, ..hour });
         Ok(self.store_timed(hour))
     }
 
@@ -325,7 +325,7 @@ impl State {
                 Some(_) => format!("L'heure de {label} est déjà chargée dans la playlist d'antenne{what}."),
             });
         }
-        if hour_start + hours(1) <= DateTime::utc_now() {
+        if hour_start + hours(1) <= self.now() {
             return conflict(format!("L'heure de {label} est passée{what}."));
         }
         Ok(hour)

@@ -27,10 +27,10 @@ use radio_automation::{
 use radio_client_core::{ClientConfig, SharedConfig};
 use radio_client_presentation::{
     abstractions::{Answer, BrowserLauncher, ClipboardService, FilePickerService, FolderLauncher, flush_disk, start},
-    services::{AppUpdateService, ConsoleService, DialogService, ManualUiClock, answered, local_now},
+    services::{AppUpdateService, ConfirmRequest, ConsoleService, DialogService, ManualUiClock, answered, local_now},
     session::{
         ServerLinks, SessionIdentity, SessionStores, StationAudio, StationSession, demo_media,
-        demo_station_factory::{self, DemoFiles, DemoOptions},
+        demo_station_factory::{self, DemoFiles, DemoLogSetup, DemoOptions},
     },
     shell::{
         AntennaSwitchOptions, DialogHostViewModel, Page, ReadStations, RootViewModel, ScreenModules, ShellOptions, ShellViewModel,
@@ -193,6 +193,38 @@ impl FilePickerService for RecordingFilePicker {
     }
 }
 
+/// Dialogues de la fenetre et selecteurs du systeme, comme les donne la racine de composition.
+struct PostDialogs {
+    host: Rc<DialogHostViewModel>,
+    files: Rc<RecordingFilePicker>,
+}
+
+impl DialogService for PostDialogs {
+    fn confirm(&self, request: ConfirmRequest) -> Answer<bool> {
+        self.host.confirm(request)
+    }
+
+    fn info(&self, title: &str, message: &str) -> Answer<()> {
+        self.host.info(title, message)
+    }
+
+    fn pick_file(&self, _filter: &str, initial_directory: Option<&str>) -> Answer<Option<String>> {
+        written(self.files.pick_file("Choisir un fichier", &[], initial_directory))
+    }
+
+    fn save_file(&self, _filter: &str, suggested_name: &str) -> Answer<Option<String>> {
+        written(self.files.save_file("Enregistrer", suggested_name, &[]))
+    }
+
+    fn pick_folder(&self, title: &str, initial_directory: Option<&str>) -> Answer<Option<String>> {
+        written(self.files.pick_folder(title, initial_directory))
+    }
+}
+
+fn written(answer: Answer<Option<PathBuf>>) -> Answer<Option<String>> {
+    Box::pin(async move { Some(answer.await?.to_string_lossy().into_owned()) })
+}
+
 /// Liaison de console fictive : « connectée » des `start`, trames emises a la demande.
 pub struct FakeConsoleLink {
     pub options: DhdRm2200dOptions,
@@ -337,6 +369,7 @@ impl AudioDecoder for Wav {
     }
 }
 
+type ConsoleScreens = Box<dyn FnOnce(ScreenModules, &Rc<ConsoleService>) -> ScreenModules>;
 type PrepareSession = Box<dyn FnOnce(&Rc<StationSession>)>;
 
 /// Ce qui change d'un poste de test a l'autre.
@@ -351,6 +384,8 @@ pub struct PostOptions {
     /// Instant ou la station de demonstration s'est construite, un peu avant.
     pub created: Option<NaiveDateTime>,
     pub screens: ScreenModules,
+    /// Ajoute les ecrans qui commandent la console du poste.
+    pub console_screens: Option<ConsoleScreens>,
     pub console: ConsoleMapping,
     pub updates: Option<Rc<AppUpdateService>>,
     /// Barre de titre d'une antenne reliee : la demonstration n'en a pas.
@@ -358,6 +393,8 @@ pub struct PostOptions {
     /// Retouche la session avant que la coquille ne l'ouvre.
     pub prepare: Option<PrepareSession>,
     pub gestures: Option<indexmap::IndexMap<String, String>>,
+    /// Recoit le LOG de la demonstration.
+    pub log: Option<DemoLogSetup>,
 }
 
 pub struct DemoPost {
@@ -416,6 +453,7 @@ impl DemoPost {
                 role: options.role,
                 access: options.access,
                 now: options.created.or(Some(opening)),
+                log: options.log,
                 ..DemoOptions::default()
             },
         );
@@ -445,6 +483,10 @@ impl DemoPost {
             Rc<RecordingFolders>,
             Rc<RecordingBrowser>,
         )>::default();
+        let screens = match options.console_screens {
+            Some(add) => add(options.screens, &console),
+            None => options.screens,
+        };
         let shell = ShellViewModel::new(
             session.clone(),
             clock.clone(),
@@ -453,11 +495,15 @@ impl DemoPost {
             browser.clone(),
             options.gestures.as_ref(),
             ShellOptions {
+                dialogs: Some(Rc::new(PostDialogs {
+                    host: dialogs.clone(),
+                    files: files.clone(),
+                })),
                 files: Some(files.clone()),
                 clipboard: Some(clipboard.clone()),
                 folders: Some(folders.clone()),
                 console: Some(console.clone()),
-                screens: options.screens,
+                screens,
                 updates: options.updates,
                 antenna: options.antenna,
                 ..ShellOptions::new(config.clone(), data_dir.clone())
@@ -642,6 +688,10 @@ impl DemoPost {
             self.browser.clone(),
             None,
             ShellOptions {
+                dialogs: Some(Rc::new(PostDialogs {
+                    host: self.dialogs.clone(),
+                    files: self.files.clone(),
+                })),
                 files: Some(self.files.clone()),
                 clipboard: Some(self.clipboard.clone()),
                 folders: Some(self.folders.clone()),

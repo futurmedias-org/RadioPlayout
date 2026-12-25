@@ -17,6 +17,7 @@ mod live_microphone;
 mod live_station_binder;
 mod local_air_guard;
 mod main_view_model;
+mod media_drop;
 mod playlist_cleanup;
 mod reload_loaded_hour;
 mod screen_groups;

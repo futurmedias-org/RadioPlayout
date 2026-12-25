@@ -328,7 +328,7 @@ fn a_voice_track_is_heard_at_full_level_whatever_the_other_settings() {
         },
         ..PlaylistEntry::default()
     };
-    let session = wait(studio.voice_track_session(Some(previous), None)).unwrap();
+    let session = wait(studio.voice_track_session(Some(previous), None)).unwrap().session;
     assert!(!studio.last_session_simulated());
     session.start_preview().unwrap();
 

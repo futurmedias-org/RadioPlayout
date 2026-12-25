@@ -4,7 +4,7 @@ use radio_client_core::Result;
 use radio_contracts::{DateTime, LogEntryDto, LogHourDto, LogListDto, ScreenMovePreviewDto, ScreenMoveTiming, free_hour_rules};
 use radio_contracts::{screen_blocks, screen_in_hour_rules};
 
-use super::hours::{edited_by, retime};
+use super::hours::retime;
 use super::{State, conflict, invalid, unsupported};
 use crate::support::{count, ms_between};
 use crate::view_models::time_text::item_label;
@@ -45,7 +45,8 @@ impl State {
                 state: 0,
                 ..screen.clone()
             };
-            self.put(list, edited_by(empty, &self.options.current_user));
+            let empty = self.edited(empty);
+            self.put(list, empty);
         }
         let before = hour.entries.len();
         hour.entries.retain(|e| screen_of(e) != Some(list));
@@ -73,9 +74,10 @@ impl State {
         }
         if let Some(mut screen) = self.hour_of(list, hour_start).filter(|s| rank < s.entries.len()).cloned() {
             screen.entries.remove(rank);
-            self.put(list, edited_by(screen, &self.options.current_user));
+            let screen = self.edited(screen);
+            self.put(list, screen);
         }
-        let hour = edited_by(hour, &self.options.current_user);
+        let hour = self.edited(hour);
         Ok(self.store_timed(hour))
     }
 
@@ -108,7 +110,7 @@ impl State {
                 _ => {}
             }
         }
-        let hour = edited_by(LogHourDto { entries, ..hour }, &self.options.current_user);
+        let hour = self.edited(LogHourDto { entries, ..hour });
         Ok(self.store_timed(hour))
     }
 

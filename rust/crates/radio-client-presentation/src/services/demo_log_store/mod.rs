@@ -66,8 +66,10 @@ pub struct DemoLogOptions {
     pub bulk_removal: bool,
     /// La reponse du prochain retrait groupe se perd : `Some(true)` apres avoir retire, `Some(false)` avant.
     pub lose_next_bulk_answer: Option<bool>,
-    /// Heure du « serveur » pour les lignes passees du retrait groupe ; `None` : maintenant.
+    /// Heure du « serveur » pour les lignes passees du retrait groupe ; `None` : celle de la demonstration.
     pub bulk_now: Option<Clock>,
+    /// Heure de la demonstration ; `None` : celle de la machine.
+    pub now: Option<Clock>,
     /// Fuseau de la demonstration : celui du poste.
     pub time_zone: TimeZone,
 }
@@ -90,8 +92,15 @@ impl Default for DemoLogOptions {
             bulk_removal: true,
             lose_next_bulk_answer: None,
             bulk_now: None,
+            now: None,
             time_zone: machine_zone(),
         }
+    }
+}
+
+impl DemoLogOptions {
+    fn now(&self) -> DateTime {
+        self.now.as_ref().map_or_else(DateTime::utc_now, |now| now())
     }
 }
 
@@ -193,6 +202,12 @@ fn slots_of_hours(from: DateTime, to: DateTime) -> impl Iterator<Item = DateTime
     std::iter::successors(Some(from), |t| Some(t.add_ms(3_600_000))).take_while(move |t| *t < to)
 }
 
+impl State {
+    fn now(&self) -> DateTime {
+        self.options.now()
+    }
+}
+
 impl Default for DemoLogStore {
     fn default() -> Self {
         Self::new(7)
@@ -216,7 +231,7 @@ impl DemoLogStore {
     }
 
     pub fn with_options(seed: i32, options: DemoLogOptions) -> Self {
-        let today = DateTime::utc_now().in_zone(options.time_zone).date();
+        let today = options.now().in_zone(options.time_zone).date();
         DemoLogStore {
             state: Mutex::new(State {
                 seed,
@@ -416,8 +431,8 @@ impl LogStore for DemoLogStore {
     }
 
     async fn remove_entries(&self, _station_id: i32, entry_ids: &[i64]) -> Result<LogEntriesRemovalDto> {
-        let clock = self.options().bulk_now;
-        let now = clock.map_or_else(DateTime::utc_now, |clock| clock());
+        let options = self.options();
+        let now = options.bulk_now.as_ref().map_or_else(|| options.now(), |clock| clock());
         lock(&self.state).remove_entries(entry_ids, now)
     }
 

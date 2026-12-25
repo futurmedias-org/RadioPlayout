@@ -48,6 +48,35 @@ pub fn day(date: NaiveDate) -> String {
     )
 }
 
+/// « jeudi 1 octobre 2026 ».
+pub fn long_day(date: NaiveDate) -> String {
+    const DAYS: [&str; 7] = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"];
+    const MONTHS: [&str; 12] = [
+        "janvier",
+        "février",
+        "mars",
+        "avril",
+        "mai",
+        "juin",
+        "juillet",
+        "août",
+        "septembre",
+        "octobre",
+        "novembre",
+        "décembre",
+    ];
+    let day = DAYS[date.weekday().num_days_from_monday() as usize];
+    format!("{day} {} {} {}", date.day(), MONTHS[date.month0() as usize], date.year())
+}
+
+/// « jeu. 1 oct. ».
+pub fn short_date(date: NaiveDate) -> String {
+    const MONTHS: [&str; 12] = [
+        "janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc.",
+    ];
+    format!("{} {} {}", short_day(date), date.day(), MONTHS[date.month0() as usize])
+}
+
 /// « jeu. 01/10/2026 13:21:00 ».
 pub fn day_and_time(time: NaiveDateTime) -> String {
     format!("{}/{:04} {}", day(time.date()), time.year(), time_of_day(time))

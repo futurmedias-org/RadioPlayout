@@ -69,7 +69,7 @@ impl State {
             return invalid(format!("période invalide : de 1 à {} jours", voice_slot_rules::MAX_DAYS));
         }
         let zone = self.options.time_zone;
-        let now = DateTime::utc_now();
+        let now = self.now();
         let day = |n: i32| from.checked_add_days(Days::new(n.unsigned_abs().into())).unwrap_or(NaiveDate::MAX);
         let mut result = Vec::new();
         for date in (0..days_count).map(day) {
@@ -247,7 +247,7 @@ impl State {
                 "L'heure de {local} est déjà chargée dans la playlist d'antenne : sa voix ne se prépare plus ici (posez-la dans la playlist)."
             ));
         }
-        if hour.hour_start_utc <= DateTime::utc_now() {
+        if hour.hour_start_utc <= self.now() {
             return conflict(format!("L'heure de {local} est commencée ou passée : sa voix ne se prépare plus."));
         }
         Ok(hour)
@@ -286,7 +286,7 @@ impl State {
             }
             p.air_length_ms = line_ms(p.kind, &p.file_path, &p.cues, p.duration_ms);
         }
-        let at = DateTime::utc_now();
+        let at = self.now();
         slot.media_item_id = Some(request.media_item_id);
         slot.kind = ItemKind::Voicetrack;
         slot.title = if voice.title.is_empty() {
@@ -343,7 +343,7 @@ impl State {
         Ok(self.store_timed(LogHourDto {
             entries,
             edited_by,
-            edited_at_utc: Some(DateTime::utc_now()),
+            edited_at_utc: Some(self.now()),
             ..hour
         }))
     }

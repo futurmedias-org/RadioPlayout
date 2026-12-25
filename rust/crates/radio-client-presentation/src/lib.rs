@@ -102,13 +102,19 @@
 #![recursion_limit = "512"]
 
 pub mod abstractions;
+pub mod airchecks;
 pub mod antenne;
 pub mod dotnet_random;
+pub mod editors;
+pub mod help;
+pub mod library;
 pub mod local_time;
 pub mod messaging;
 pub mod numbers;
+pub mod programming;
 pub mod services;
 pub mod session;
+pub mod settings;
 pub mod shell;
 pub mod shortcuts;
 mod static_members;

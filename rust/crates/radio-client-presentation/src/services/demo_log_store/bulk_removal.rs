@@ -6,7 +6,7 @@ use radio_client_core::{Error, Result};
 use radio_contracts::log_bulk_removal::{self as rules, LogEntriesRemovalDto, LogEntryRemovalLineDto};
 use radio_contracts::{DateTime, LogEntryDto, LogHourDto, LogListDto};
 
-use super::hours::{edited_by, take_line};
+use super::hours::take_line;
 use super::{State, invalid, unsupported};
 use crate::support::count;
 
@@ -79,7 +79,7 @@ impl State {
                 continue;
             }
             hour.entries.iter_mut().enumerate().for_each(|(i, e)| e.position = count(i));
-            hour = edited_by(hour, &self.options.current_user);
+            hour = self.edited(hour);
             if list == LogListDto::MAIN_ID {
                 hour = self.store_timed(hour);
             } else {
