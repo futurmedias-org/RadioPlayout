@@ -19,4 +19,5 @@ rust/crates/*/tests/golden/** -text
 
 # Code tiers et code genere : hors statistiques, replies dans les differences
 native/radioaudio/miniaudio.h linguist-vendored
+rust/vendor/** linguist-vendored
 src/Server/Radio.Server.Data/Migrations/** linguist-generated

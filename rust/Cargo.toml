@@ -1,6 +1,7 @@
 [workspace]
 resolver = "3"
 members = ["crates/*"]
+exclude = ["vendor"]
 
 [workspace.package]
 version = "0.6.0"
@@ -29,6 +30,10 @@ serde = "1"
 serde_json = { version = "1", features = ["float_roundtrip", "preserve_order", "raw_value"] }
 uuid = "1"
 windows = "0.62"
+
+# Voir vendor/README.md : une dependance inutile de cette crate bloquait une version corrigee de thread_local.
+[patch.crates-io]
+skia-bindings = { path = "vendor/skia-bindings" }
 
 [workspace.lints.rust]
 unused_must_use = "deny"
