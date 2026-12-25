@@ -82,3 +82,24 @@ fn every_screen_shows_the_demo_session_like_the_csharp_client() {
     }
     assert!(failures.is_empty(), "\n{failures}");
 }
+
+/// Un ecran plus petit que la fenetre : elle garde sa mise en page minimale depuis le coin en haut a gauche, et deborde a droite et en bas, comme dans le poste C#.
+#[test]
+fn a_window_below_its_smallest_size_overflows_to_the_right_and_bottom() {
+    let (mut tree, _session) = open("antenne");
+    let mut placed = |size: Size| {
+        let root = tree.root().unwrap();
+        for (property, length) in [(p::WIDTH, size.width), (p::HEIGHT, size.height)] {
+            tree.set_value(root, property, Source::Value(Value::Double(length)));
+        }
+        tree.layout(size);
+        let mut pending = vec![root];
+        let mut bounds = Vec::new();
+        while let Some(id) = pending.pop() {
+            bounds.push(tree.bounds(id));
+            pending.extend(&tree.element(id).visual_children);
+        }
+        bounds
+    };
+    assert_eq!(placed(Size::new(1024.0, 680.0)), placed(Size::new(1280.0, 720.0)));
+}

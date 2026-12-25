@@ -360,6 +360,12 @@ fn arrange_core(tree: &mut Tree, id: ElementId, slot: Rect) {
 
     // La marge n'est pas arrondie ici : `Layoutable` l'arrondit pour les tailles seulement.
     let (mut x, mut y) = (slot.x + outer.left, slot.y + outer.top);
+    // Sur un ecran plus petit que sa taille minimale, une fenetre deborde a droite et en bas ; un autre element serait centre.
+    let (horizontal, vertical) = if tree.is_window(id) {
+        (HorizontalAlignment::Left, VerticalAlignment::Top)
+    } else {
+        (horizontal, vertical)
+    };
     match horizontal {
         HorizontalAlignment::Center | HorizontalAlignment::Stretch => x += (available.width - size.width) / 2.0,
         HorizontalAlignment::Right => x += available.width - size.width,
