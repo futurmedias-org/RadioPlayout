@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Écrit les fichiers de référence de crates/radio-server-core/tests/golden avec le vrai Radio.Server.Core :
+       dotnet run -c Release (depuis ce dossier) -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <NoWarn>$(NoWarn);CS8618;CS1591;EF1002</NoWarn>
+    <StartupObject>Program</StartupObject>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="AWSSDK.S3" Version="4.0.104.10" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="8.0.33" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="8.0.33" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="8.0.33" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="8.0.33" />
+    <PackageReference Include="Pomelo.EntityFrameworkCore.MySql" Version="8.0.3" />
+    <PackageReference Include="MySqlConnector" Version="2.6.2" />
+    <PackageReference Include="TagLibSharp" Version="2.3.0" />
+    <PackageReference Include="System.IO.Ports" Version="8.0.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../../../src/Shared/Radio.Audio/**/*.cs" Exclude="../../../src/Shared/Radio.Audio/obj/**;../../../src/Shared/Radio.Audio/bin/**" LinkBase="ref/audio" />
+    <Compile Include="../../../src/Shared/Radio.Contracts/**/*.cs" Exclude="../../../src/Shared/Radio.Contracts/obj/**;../../../src/Shared/Radio.Contracts/bin/**" LinkBase="ref/contracts" />
+    <Compile Include="../../../src/Shared/Radio.Automation/**/*.cs" Exclude="../../../src/Shared/Radio.Automation/obj/**;../../../src/Shared/Radio.Automation/bin/**" LinkBase="ref/automation" />
+    <Compile Include="../../../src/Server/Radio.Server.Data/**/*.cs" Exclude="../../../src/Server/Radio.Server.Data/obj/**;../../../src/Server/Radio.Server.Data/bin/**" LinkBase="ref/data" />
+    <Compile Include="../../../src/Server/Radio.Server.Encoders/**/*.cs" Exclude="../../../src/Server/Radio.Server.Encoders/obj/**;../../../src/Server/Radio.Server.Encoders/bin/**" LinkBase="ref/encoders" />
+    <Compile Include="../../../src/Server/Radio.Server.Core/**/*.cs" Exclude="../../../src/Server/Radio.Server.Core/obj/**;../../../src/Server/Radio.Server.Core/bin/**" LinkBase="ref/core" />
+    <!-- Le faux service S3 des tests C# : les requêtes du vrai AWSSDK.S3 y sont relevées. -->
+    <Compile Include="../../../tests/Radio.Server.Tests/Airchecks/FakeS3.cs" LinkBase="ref/tests" />
+  </ItemGroup>
+</Project>

@@ -23,8 +23,8 @@ Réécriture du serveur et du poste en Rust, sur la branche `rust`. La version C
 | `radio-automation` | `Radio.Automation` | fait |
 | `radio-server-data` | `Radio.Server.Data` | fait |
 | `radio-server-encoders` | `Radio.Server.Encoders` | fait |
-| `radio-server-core` | `Radio.Server.Core` | en cours |
-| `radio-server-*` | `Radio.Server.Api`, `Host` | à faire |
+| `radio-server-core` | `Radio.Server.Core` | fait ; une station complète n'a pas encore tourné |
+| `radio-server-api`, `radio-server-host` | `Radio.Server.Api`, `Radio.Server.Host` | en cours |
 | `radio-client-native-audio`, `radio-client-audio` | `Radio.Client.NativeAudio`, `Radio.Client.Audio` | fait ; jamais essayé avec une vraie carte son |
 | `radio-client-core` | `Radio.Client.Core` | fait, essayé avec le vrai serveur C# |
 | `radio-client-presentation` | `Radio.Client.Presentation` | en cours |
@@ -40,6 +40,8 @@ Réécriture du serveur et du poste en Rust, sur la branche `rust`. La version C
 | `tools/reference-encoders` | requêtes Icecast / SHOUTcast, arguments FFmpeg, now-playing, piges, chaîne Stereo Tool simulée (`crates/radio-server-encoders/tests/golden`) |
 | `tools/reference-client-audio` | rééchantillonnage, lecture WAV / AIFF et conversions de NAudio (`crates/radio-client-audio/tests/golden`), comparés échantillon par échantillon |
 | `tools/reference-automation` | JSON, planificateurs, horaires, consoles et décisions du moteur sur 170 scénarios (`crates/radio-automation/tests/golden`) |
+| `tools/reference-scheduling` | génération, retouches et chargement de journées sur des bases tirées au hasard : 10 scénarios, 2 100 opérations (`crates/radio-server-core/tests/golden/scheduling`) |
+| `tools/reference-server-core` | requêtes S3, alertes Discord, comptes rendus, secrets, reprise mAirList, playlist et secours (`crates/radio-server-core/tests/golden`) |
 | `tools/reference-client-core` | plus de 280 requêtes du client C#, `client.json`, thèmes, cartoucheur et journaux (`crates/radio-client-core/tests/golden`) |
 | `tools/reference-ui` | la capture et la mise en page d'un écran rendu par le vrai poste |
 
@@ -54,6 +56,9 @@ Réécriture du serveur et du poste en Rust, sur la branche `rust`. La version C
 - **Son du poste** : `radio-client-native-audio` charge à l'exécution la même bibliothèque `radioaudio` que le C# (`native/radioaudio`, binaires dans `src/Client/Radio.Client.NativeAudio/runtimes`). À livrer à côté de l'exécutable, avec sa licence, et à garder quand `src/` disparaîtra.
 - **Interface** : Skia est figé à la version m88, celle de SkiaSharp 2.88.9 ; une version plus récente change les bords arrondis.
 - **Automation** : règles en tête de `radio-automation`. Le verrou de la playlist n'est pas réentrant ; un abonné n'arrête pas le moteur depuis un événement ; `ActionEngine` se crée dans un runtime tokio.
+- **Cœur du serveur** : règles en tête de `radio-server-core`, avec l'ordre de création et d'arrêt d'une station. Après avoir écrit les réglages S3 ou un webhook, appeler `refresh`.
+- **Nombres** : `text::fixed` est le format `0.0` de .NET ; `F1` est `{:.1}` de Rust. Les deux n'arrondissent pas pareil.
+- **HTTP** : cargo réunit les options de reqwest de toutes les crates. Un client du serveur appelle `no_gzip`, `no_brotli` et `no_deflate`.
 - **Client de studio** : règles en tête de `radio-client-core`. Un `async fn` ne fait rien avant `spawn` ; les événements arrivent sur le fil du réseau ou de l'automation. Fermer une session ne rend pas l'antenne : `can_close`, puis `release_air`. La reprise de session TLS reste coupée, sinon l'empreinte du certificat n'est plus vérifiée.
 
 ## Tests C# pas encore portés
@@ -62,11 +67,7 @@ Réécriture du serveur et du poste en Rust, sur la branche `rust`. La version C
 
 | Test | Attend |
 |---|---|
-| `GridRotationTests.Resolver_prefers_month_then_week_cycle_then_default_and_exceptions_still_win` | `radio-server-core` |
-| `Codec_drives_extension_content_type_and_download_name` (lignes `AircheckCatalog`) | `radio-server-core` |
-| `Settings_without_the_quality_field_read_as_the_default…` (ligne `ServerSettingsStore`) | `radio-server-core` |
-| `MariaDbTests` : `Two_stations…`, `Media_pages…`, `Moving_items…`, `A_condition_slot…`, `A_rewrite_by_an_old_poste…` ; `PlaylistStore`, `DurableWriter`, `MediaLibraryService`, `Scheduling/*` | `radio-server-core` |
-| Reste de `RelayTests`, `OutputHealthTests`, `EncoderProfileServiceTests`, `SecoursEndToEndTests`, `AircheckArchive*Tests`, `AircheckRemoteListenTests`, `AircheckS3BoundariesTests`, `StationPathsTests` | `radio-server-core` |
+| `AircheckRemoteListenTests`, 3 `AircheckS3BoundariesTests`, `StationAlertWatcherTests`, `VoiceSlotApi`, 7 `GenerationJobs`, `FreeHourRestart`, `StationDeletion`, `MultiStationHosting` | `radio-server-api` |
 | Reste de `StereoToolApiTests`, `AircheckApiTests`, `PigesS3AdminPageTests`, `AdminWebStationTests` | `radio-server-api` |
 | `SessionRulesTests` : délai de revérification, désactivation, valeurs hors limites, « rester connecté » | `radio-server-api` |
 | `Screen_header_text_is_the_name_in_capitals…` (lignes du modèle de vue) | `radio-client-presentation` |
@@ -83,6 +84,11 @@ Réécriture du serveur et du poste en Rust, sur la branche `rust`. La version C
 - Étiquettes audio : quelques durées et débits plus justes que TagLibSharp (liste dans `crates/radio-server-data/tests/tag_reader.rs`).
 - Un `trustedServers` illisible dans `client.json` devient une entrée vide ; le C# s'arrête. Un texte nul y est relu et réécrit `""`.
 - Un serveur HTTPS dont la clé est P-521 est refusé.
+- Alertes : le nom technique d'une erreur de base diffère. Textes des lecteurs XML et JSON aussi.
+- Relevés : à égalité de diffusions, l'ordre peut changer.
+- S3 : en-têtes techniques différents (`User-Agent`, `Expect`). Un nom d'hôte accentué reste en punycode.
+- Une prise de voix est une seule transaction : le numéro de synchronisation avance d'un au lieu de deux.
+- Un événement ou une liste d'actions illisible est sauté, comme à l'antenne.
 
 ## Bugs du C# corrigés ici
 
@@ -123,6 +129,26 @@ Réécriture du serveur et du poste en Rust, sur la branche `rust`. La version C
 | WAV au bloc `fmt ` abîmé : pas de forme d'onde | lue quand même |
 | Prise de voix sur un bus plein : micro et premier player gardés | rendus |
 | Cartoucheur : si la copie locale ne s'écrit pas, une lecture ou un envoi pourtant réussi échoue | simple avertissement |
+| Génération : un titre de durée nulle la fait tourner sans fin | elle s'arrête et le signale |
+| Code de liste comparé tel que tapé : `" main "` crée une seconde liste MAIN | comparé dans sa forme rangée |
+| Poser, remplir ou effacer une voix écrase une heure changée entre-temps | refusé |
+| Deux prises de voix simultanées du même nom s'écrasent | deux fichiers |
+| Heure recalculée ou rechargée en plusieurs écritures : une panne au milieu laisse un écran publicitaire marqué « intégré » que personne ne diffuse | une transaction |
+| MariaDB : une génération rejouée donne un autre tirage pour la même graine | même tirage |
+| Playlist : gain, intro, outro et titre modifiés jamais enregistrés | enregistrés |
+| Le serveur et un studio peuvent prendre l'antenne au même moment | un seul |
+| Silence : le bouche-trou d'urgence passe au titre suivant même si le son est revenu | il vérifie |
+| Secours : une sortie reste ouverte après un démarrage raté ; une station retirée peut continuer à diffuser | fermées |
+| Journal : une opération qui échoue bloque toutes les suivantes ; un enregistrement refusé peut être annoncé réussi | écartée ; dit |
+| Suppression d'un titre : annoncée comme échouée alors qu'elle est faite, si la programmation échoue ensuite | réussie, avec une note |
+| Piges S3 : le dossier illisible d'une station arrête la copie de toutes ; une liste vide ou en HTML est prise pour « aucun fichier » | les autres continuent ; erreur |
+| Alertes : une date de démarrage dans le futur les rend muettes ; le refus d'une ancienne adresse bloque la nouvelle 10 minutes | corrigé |
+| Compte rendu XML : un caractère de contrôle fait échouer l'export | retiré |
+| Icecast de la maison : il écrase une sortie manuelle nommée `web-auto` | `web-auto-2` |
+| Auditeurs : `/live` est confondu avec `/jazz/live` | point de montage exact |
+| Import mAirList : la pénalité est multipliée par 10 à chaque import ; des clés en double le font échouer | gardée ; la première compte |
+| Envoi d'un fichier au nom trop long : erreur 500 et reste sur le disque | refusé proprement |
+| `secrets.key` reste vide si le disque est plein à sa création | effacé |
 
 ## Comportements gardés, à trancher
 
@@ -142,6 +168,11 @@ Les changer modifierait des fichiers, ou ce que voient les auditeurs ou l'opéra
 - **Lot du journal de diffusion refusé par le serveur** : il bloque la file, la liaison reste « dégradée ».
 - **`client.json` abîmé** : remplacé par les réglages par défaut, sans message.
 - **Fichier de voix dont le nom contient `"`** : l'envoi échoue (macOS, Linux).
+- **Programmation** : un genre et une ambiance de même texte partagent une taille de réserve ; l'historique ignore la séparation des titres ; une voix libre insérée recalcule l'heure sans les écrans des événements ; un import refusé laisse une heure vide.
+- **Suppression** : une station supprimée laisse ses piges archivées et son nom dans les webhooks ; supprimer un original promeut toutes ses copies.
+- **Durées** : « Retour du son après mm:ss » perd les heures ; les alertes disent « 60 s » et non « 1 min ».
+- **Prise d'antenne par un studio** : le titre coupé n'a pas de ligne au journal de diffusion.
+- **mAirList** : une pénalité négative arrête l'import en cours de route ; les noms de script se coupent sur `/`.
 
 ## Vérifier
 

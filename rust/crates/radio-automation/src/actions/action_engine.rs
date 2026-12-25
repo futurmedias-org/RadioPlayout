@@ -306,6 +306,15 @@ impl ActionEngine {
         }));
     }
 
+    /// Arrete la boucle et attend sa fin ; la liste en cours est annulee. Les declencheurs externes restent possibles.
+    pub async fn stop(&self) {
+        let timer = lock(&self.timer).take();
+        if let Some(timer) = timer {
+            timer.abort();
+            _ = timer.await;
+        }
+    }
+
     /// Execute les evenements dus. Retourne le nombre d'evenements tires (rates compris).
     pub async fn tick(&self) -> usize {
         self.shared.tick().await

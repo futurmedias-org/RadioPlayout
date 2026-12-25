@@ -2005,6 +2005,41 @@ dependencies = [
 ]
 
 [[package]]
+name = "radio-server-core"
+version = "0.6.0"
+dependencies = [
+ "async-trait",
+ "base64 0.22.1",
+ "chrono",
+ "flate2",
+ "futures-util",
+ "indexmap",
+ "md-5",
+ "radio-audio",
+ "radio-automation",
+ "radio-contracts",
+ "radio-server-core",
+ "radio-server-data",
+ "radio-server-encoders",
+ "rcgen",
+ "regex",
+ "reqwest",
+ "ring 0.17.14",
+ "roxmltree",
+ "serde",
+ "serde_json",
+ "sha2",
+ "thiserror 2.0.24",
+ "tokio",
+ "tokio-rustls",
+ "tokio-util",
+ "tracing",
+ "tracing-subscriber",
+ "unicode-normalization",
+ "uuid",
+]
+
+[[package]]
 name = "radio-server-data"
 version = "0.6.0"
 dependencies = [
@@ -3230,6 +3265,7 @@ dependencies = [
  "bytes",
  "futures-core",
  "futures-sink",
+ "futures-util",
  "pin-project-lite",
  "tokio",
 ]

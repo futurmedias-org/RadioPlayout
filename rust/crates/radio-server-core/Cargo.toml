@@ -1,0 +1,53 @@
+[package]
+name = "radio-server-core"
+description = "Coeur du serveur : médiathèque, alertes, piges, comptes rendus, réglages"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+# Points d'entree des tests (membres « internal » de la version C#).
+testing = []
+
+[dependencies]
+async-trait = "0.1"
+base64 = "0.22"
+chrono.workspace = true
+futures-util = { version = "0.3", default-features = false, features = ["std"] }
+indexmap.workspace = true
+# Content-MD5 des envois S3 : c'est une somme de controle du protocole, pas une protection.
+md-5 = "0.11"
+radio-audio.workspace = true
+radio-automation.workspace = true
+radio-contracts.workspace = true
+radio-server-data.workspace = true
+radio-server-encoders.workspace = true
+regex = "1"
+# HTTP/1.1 seul, ring et les racines du systeme, comme radio-server-encoders.
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls-native-roots", "stream"] }
+ring = "0.17"
+roxmltree = "0.21"
+serde = { workspace = true, features = ["derive"] }
+serde_json.workspace = true
+sha2 = "0.11"
+thiserror = "2"
+tokio = { version = "1", features = ["fs", "io-util", "macros", "net", "process", "rt", "sync", "time"] }
+tokio-util = { version = "0.7", default-features = false, features = ["io", "rt"] }
+tracing = "0.1"
+unicode-normalization = "0.1"
+uuid = { workspace = true, features = ["v4"] }
+
+[dev-dependencies]
+flate2 = "1"
+radio-audio = { workspace = true, features = ["testing"] }
+rcgen = { version = "0.14", default-features = false, features = ["ring"] }
+radio-server-core = { path = ".", features = ["testing"] }
+radio-server-encoders = { workspace = true, features = ["testing"] }
+tokio = { version = "1", features = ["rt-multi-thread"] }
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12"] }
+tracing-subscriber = { version = "0.3", default-features = false, features = ["registry", "std"] }
