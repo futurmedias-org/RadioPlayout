@@ -20,7 +20,7 @@ Réécriture du serveur et du poste en Rust, sur la branche `rust`. La version C
 | `radio-contracts` | `Radio.Contracts` | fait |
 | `radio-audio` | `Radio.Audio` | fait |
 | `radio-ui` | Avalonia (la partie utilisée par le poste) | en cours : les 34 vues s'affichent au pixel près, sans données ; restent les liaisons, la saisie et la fenêtre ([architecture](crates/radio-ui/ARCHITECTURE.md)) |
-| `radio-automation` | `Radio.Automation` | en cours |
+| `radio-automation` | `Radio.Automation` | fait |
 | `radio-server-data` | `Radio.Server.Data` | fait |
 | `radio-server-encoders` | `Radio.Server.Encoders` | fait |
 | `radio-server-core` | `Radio.Server.Core` | en cours |
@@ -37,6 +37,7 @@ Réécriture du serveur et du poste en Rust, sur la branche `rust`. La version C
 | `tools/reference-data` | la base (SQLite et MariaDB) remplie puis relue par le C#, et les étiquettes des fichiers audio (`crates/radio-server-data/tests/golden`) |
 | `tools/reference-encoders` | requêtes Icecast / SHOUTcast, arguments FFmpeg, now-playing, piges, chaîne Stereo Tool simulée (`crates/radio-server-encoders/tests/golden`) |
 | `tools/reference-client-audio` | rééchantillonnage, lecture WAV / AIFF et conversions de NAudio (`crates/radio-client-audio/tests/golden`), comparés échantillon par échantillon |
+| `tools/reference-automation` | JSON, planificateurs, horaires, consoles et décisions du moteur sur 170 scénarios (`crates/radio-automation/tests/golden`) |
 | `tools/reference-ui` | la capture et la mise en page d'un écran rendu par le vrai poste |
 
 ## Règles entre crates
@@ -49,6 +50,7 @@ Réécriture du serveur et du poste en Rust, sur la branche `rust`. La version C
 - **Encodeurs** : règles en tête de `radio-server-encoders`. Objets à créer dans un runtime tokio multi-thread ; `spawn_blocking` pour `AudioLogger::rotate`, `StereoToolEngine::dispose` et `SignalRouter::dispose`.
 - **Son du poste** : `radio-client-native-audio` charge à l'exécution la même bibliothèque `radioaudio` que le C# (`native/radioaudio`, binaires dans `src/Client/Radio.Client.NativeAudio/runtimes`). À livrer à côté de l'exécutable, avec sa licence, et à garder quand `src/` disparaîtra.
 - **Interface** : Skia est figé à la version m88, celle de SkiaSharp 2.88.9 ; une version plus récente change les bords arrondis.
+- **Automation** : règles en tête de `radio-automation`. Le verrou de la playlist n'est pas réentrant ; un abonné n'arrête pas le moteur depuis un événement ; `ActionEngine` se crée dans un runtime tokio.
 
 ## Tests C# pas encore portés
 
@@ -56,8 +58,6 @@ Réécriture du serveur et du poste en Rust, sur la branche `rust`. La version C
 
 | Test | Attend |
 |---|---|
-| `CueNoneRulesTests.Without_segue_the_engine_plays_to_the_cue_out_with_no_overlap` | `radio-automation` |
-| `Anchor_offset_is_zero_without_anchor_and_measured_from_cue_in` (lignes `PlaylistEntry`) | `radio-automation` |
 | `GridRotationTests.Resolver_prefers_month_then_week_cycle_then_default_and_exceptions_still_win` | `radio-server-core` |
 | `Codec_drives_extension_content_type_and_download_name` (lignes `AircheckCatalog`) | `radio-server-core` |
 | `Settings_without_the_quality_field_read_as_the_default…` (ligne `ServerSettingsStore`) | `radio-server-core` |
@@ -97,6 +97,12 @@ Réécriture du serveur et du poste en Rust, sur la branche `rust`. La version C
 | WASAPI : sortie débranchée, le redémarrage ne fait rien | elle redémarre |
 | Fichiers AIFF : 8 bits lus à l'envers, clic à la fin, certains fichiers refusés | lus correctement |
 | Fichier rééchantillonné : reste de l'ancienne position après un déplacement | reparti à neuf |
+| Un fichier illisible peut faire sauter le titre chargé juste après lui, pourtant bon | l'erreur est rattachée à son propre fichier |
+| Reprise sur « extraits à venir » : l'élément est perdu | rendu d'abord |
+| Tapis en boucle : il s'arrête à la fin du fichier après une reprise ou un redémarrage | il continue de boucler |
+| Un événement à l'horaire illisible fait disparaître tous les suivants | ils sont gardés, le mauvais est signalé |
+| Cartouche en boucle dont le fichier disparaît : un incident toutes les 10 ms | un seul incident |
+| Cartoucheur fermé : ses players ne sont jamais rendus | rendus |
 
 ## Comportements gardés, à trancher
 
@@ -106,6 +112,10 @@ Les changer modifierait des fichiers, ou ce que voient les auditeurs ou l'opéra
 - **Modèles de titre** : `{duration}` perd les heures (1 h 01 min 05 s donne `1:05`) ; un `{title}` écrit dans un nom d'artiste est remplacé aussi.
 - **ASIO** : quand le pilote demande un redémarrage (taille de tampon changée dans son panneau), la demande est acceptée puis ignorée.
 - **Carte son débranchée** : rien ne prévient l'opérateur.
+- **Événement manqué** : le retard toléré se compte depuis l'heure prévue, pas depuis l'heure de déclenchement.
+- **« Lancer une liste »** : compté comme exécuté même si la liste n'existe pas ou est refusée.
+- **Ligne « Commande » en tête de file** : après une reprise, elle est marquée « dépassé » et ne s'exécute jamais.
+- **Tapis en boucle** : après un redémarrage, il n'est pas repris s'il a déjà joué plus longtemps que son fichier.
 - **Webhooks rapprochés** : ils peuvent arriver dans le désordre.
 
 ## Vérifier

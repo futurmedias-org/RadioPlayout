@@ -1,0 +1,1051 @@
+0|6|VT : avant Titre 🎵 long 763|/v/prise.wav|167|0,167,-,-,167,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- - 0 167 - Prise presque vide : 167 ms de voix après rognage.
+0|6|VT : avant Titre 🎵 long 763|/v/prise.wav|167|0,167,-,-,167,-,0,1200,-,-,-|0|-|0|0|2|-|-|-|-|-|- - 0 167 - Prise presque vide : 167 ms de voix après rognage.
+  -
+  -,/v/prise.wav,VT : pendant A 754,167,0,167,0,-30.000,1168,4121,-1.750 Prise presque vide : 167 ms de voix après rognage. / La voix dépasse la fin de « A 754 » de 0,2 s : elle continue seule sur le suivant, qui n'est pas baissé.
+  -,/v/prise.wav,VT : pendant A 754,167,0,167,0,-30.000,1168,4121,-1.750 Prise presque vide : 167 ms de voix après rognage. / La voix dépasse la fin de « A 754 » de 0,2 s : elle continue seule sur le suivant, qui n'est pas baissé. 0 0 167
+  3
+    1|7|A 754|/m/754.wav|0|0,-,-,-,-,-,-,325,-,-,-|0|-|0|0|2|639264564000000000|-|639264616406270000|639264602279740000|-|-
+    3|6|VT : avant Titre 🎵 long 763|/v/prise.wav|167|0,167,-,-,167,-,0,1200,-,-,-|0|-|0|0|2|-|-|-|-|-|-
+    2|10|Titre 🎵 long 763|command:PlayNext|76513|0,67317,12162,34701,73781,-,-,1000,-,-,3087|0|639264599371080000|2000|0|3|639264564000000000|-|639264620407480000|-|-|-
+0|6|VT : après Été indien 784|/v/prise.wav|79139|5049,78066,-,-,78066,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 912,-,-,-,179010,-,2577,475,1750,-,- 5049 78066 -4137 231076 Silence de tête de 5,5 s avant la voix : il a été rogné, vérifiez le début de la prise. / Voice track long : 73 s de voix (seuil 45 s). / « Été indien 784 » est coupé de 57,1 s par la voix : son enchaînement est avancé.
+0|6|VT : après Été indien 784|/v/prise.wav|79139|5049,78066,-,-,78066,-,0,950,-,-,-|0|-|0|0|2|-|-|-|-|-|- 912,-,-,-,236125,-,9226,475,1750,-,- 5049 78066 -4137 231076 Silence de tête de 5,5 s avant la voix : il a été rogné, vérifiez le début de la prise. / Voice track long : 73 s de voix (seuil 45 s).
+  -1.250 5000 4005
+  -,/v/prise.wav,VT : pendant Été indien 784,79139,5049,78066,80801,-30.000,5000,4560,-3.000 Silence de tête de 5,5 s avant la voix : il a été rogné, vérifiez le début de la prise. / Voice track long : 73 s de voix (seuil 45 s).
+  -,/v/prise.wav,VT : pendant Été indien 784,79139,5049,78066,164197,-30.000,5000,4560,-3.000 Silence de tête de 5,5 s avant la voix : il a été rogné, vérifiez le début de la prise. / Voice track long : 73 s de voix (seuil 45 s). / La voix dépasse la fin de « Été indien 784 » de 2,0 s : elle continue seule sur le suivant, qui n'est pas baissé. 0 235213 2001
+  3
+    1|10|Été indien 784|command:PlayNext|365209|912,-,-,-,236125,-,9226,475,1750,-,-|1|639264651690320000|3000|2|3|-|Écran pub H15|-|-|639264628472560000|-
+    3|6|VT : après Été indien 784|/v/prise.wav|79139|5049,78066,-,-,78066,-,0,950,-,-,-|0|-|0|0|2|-|-|-|-|-|Précédent déjà lancé : ses marqueurs n'ont pas été modifiés.
+    2|7|A 312|/m/312.wav|302935|0,-,3586,-,-,19087,-,-375,-,-,-|1|639264614791790000|1000|0|1|639264600000000000|-|-|639264624808920000|639264637813660000|-
+0|6|VT : après Titre 🎵 long 824|/v/prise.wav|505|0,505,-,-,505,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 486,213662,-,-,105947,-,3517,475,-,-,- 0 505 486 213662 Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage. / « Titre 🎵 long 824 » est coupé de 107,7 s par la voix : son enchaînement est avancé.
+0|6|VT : après Titre 🎵 long 824|/v/prise.wav|505|0,505,-,-,505,-,0,1200,-,-,-|0|-|0|0|2|-|-|-|-|-|- 486,213662,-,-,196033,-,3517,475,-,-,- 0 505 486 213662 Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage.
+  -30.000 446 2907
+  -,/v/import.wav,VT : pendant Titre 🎵 long 824,505,0,505,157341,-30.000,4003,5000,4.250 
+  -,/v/import.wav,VT : pendant Titre 🎵 long 824,505,0,505,213176,-30.000,4003,5000,4.250 La voix dépasse la fin de « Titre 🎵 long 824 » de 0,5 s : elle continue seule sur le suivant, qui n'est pas baissé. 0 213176 505
+  3
+    1|6|Titre 🎵 long 824|/m/824.wav|227381|486,213662,-,-,-,-,9277,475,-,-,-|0|-|3000|2|1|639264636000000000|-|639264611481190000|639264619236320000|639264611805050000|-
+    3|6|VT : après Titre 🎵 long 824|/v/prise.wav|505|0,505,-,-,505,-,0,1200,-,-,-|0|-|0|0|2|-|-|-|-|-|Précédent déjà lancé : ses marqueurs n'ont pas été modifiés.
+    2|4|Été indien 269|/m/269.wav|43824|332,-,5304,-,-,-,-,825,-,-,-|0|-|1000|0|3|-|-|639264646133120000|-|-|-
+0|6|VT : Été indien 554 -> News 12h 69|/v/prise.wav|27266|2691,25835,-,-,2691,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 1,147,-,-,147,-,-,100,-,-,- 2691 25835 -2690 -2544 Voice track long : 23,1 s de voix (seuil 1 s). / « News 12h 69 » a été lancé moins de 300 ms après le début de la voix : vous parlez dès l'intro. / La voix dépasse la fin d'intro de « News 12h 69 » de 23,1 s : le début du chant sera couvert.
+0|6|VT : Été indien 554 -> News 12h 69|/v/prise.wav|27266|2691,25835,-,-,25835,-,0,1200,-,-,-|0|-|0|0|2|-|-|-|-|-|- 1,147,-,-,147,-,-,100,-,-,- 2691 25835 -2690 -2544 Voice track long : 23,1 s de voix (seuil 1 s).
+  -
+  -,/v/import.wav,VT : pendant Été indien 554,27266,0,27266,146,-30.000,5000,1737,-12.000 La voix dépasse la fin de « Été indien 554 » de 27,3 s : elle continue seule sur le suivant, qui n'est pas baissé.
+  -,/v/import.wav,VT : pendant Été indien 554,27266,0,27266,146,-30.000,5000,1737,-12.000 La voix dépasse la fin de « Été indien 554 » de 27,3 s : elle continue seule sur le suivant, qui n'est pas baissé. 0 146 27266
+  3
+    1|0|Été indien 554|/m/554.wav|0|1,147,-,-,147,-,-,100,-,-,-|0|-|1000|2|3|-|-|639264607305530000|-|-|à la main
+    3|6|VT : Été indien 554 -> News 12h 69|/v/prise.wav|27266|2691,25835,-,-,25835,-,0,1200,-,-,-|0|-|0|0|2|-|-|-|-|-|Précédent déjà lancé : ses marqueurs n'ont pas été modifiés.
+    2|9|News 12h 69|http://flux/69|241833|673,129131,245,187107,-,-,-,0,-,2942,-|2|639264630213490000|4000|0|1|639264636000000000|-|-|-|-|-
+0|6|VT : Été indien 92 -> News 12h 645|/v/prise.wav|73|66,73,-,-,73,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 1424,185484,-,-,-,2675,-,175,1702,1401,- 66 73 1358 185418 Prise presque vide : 7 ms de voix après rognage.
+0|6|VT : Été indien 92 -> News 12h 645|/v/prise.wav|73|66,73,-,-,73,-,0,1200,-,-,-|0|-|0|0|2|-|-|-|-|-|- 1424,185484,-,-,-,2675,-,175,1702,1401,- 66 73 1358 185418 Prise presque vide : 7 ms de voix après rognage.
+  -30.000 5000 5000
+  -,/v/import.wav,VT : pendant Été indien 92,73,0,73,16871,-12.500,5000,5000,12.000 
+  -,/v/import.wav,VT : pendant Été indien 92,73,0,73,184060,-12.500,5000,5000,12.000 La voix dépasse la fin de « Été indien 92 » de 0,1 s : elle continue seule sur le suivant, qui n'est pas baissé. 0 184060 73
+  3
+    3|6|VT : Été indien 92 -> News 12h 645|/v/prise.wav|73|66,73,-,-,73,-,0,1200,-,-,-|0|-|0|0|2|-|-|-|-|-|-
+    1|9|Été indien 92|http://flux/92|320236|1424,185484,-,-,-,2675,-,175,1702,1401,-|0|-|0|0|3|-|Écran pub H15|-|-|639264620887750000|-
+    2|4|News 12h 645|/m/645.wav|0|0,-,9050,-,42,-,-,850,-,-,-|0|-|3000|0|1|-|Écran pub H45|639264621164010000|-|-|log
+0|6|VT : News 12h 63 -> Été indien 302|/v/prise.wav|387|162,325,-,-,325,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,42195,-,26245,32157,-,459,250,-,-,- 162 325 -162 35449 Prise presque vide : 163 ms de voix après rognage.
+0|6|VT : News 12h 63 -> Été indien 302|/v/prise.wav|387|162,325,-,-,325,-,0,1200,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,42195,-,26245,35611,-,21051,250,-,-,- 162 325 -162 35449 Prise presque vide : 163 ms de voix après rognage.
+  -
+  -,/v/prise.wav,VT : pendant News 12h 63,387,162,325,35611,-21.750,5000,5000,-5.250 Prise presque vide : 163 ms de voix après rognage. / La voix dépasse la fin de « News 12h 63 » de 0,2 s : elle continue seule sur le suivant, qui n'est pas baissé.
+  -,/v/prise.wav,VT : pendant News 12h 63,387,162,325,35611,-21.750,5000,5000,-5.250 Prise presque vide : 163 ms de voix après rognage. / La voix dépasse la fin de « News 12h 63 » de 0,2 s : elle continue seule sur le suivant, qui n'est pas baissé. 0 35611 163
+  3
+    3|6|VT : News 12h 63 -> Été indien 302|/v/prise.wav|387|162,325,-,-,325,-,0,1200,-,-,-|0|-|0|0|2|-|-|-|-|-|-
+    1|1|News 12h 63|/m/63.wav|64398|0,42195,-,26245,35611,-,21051,250,-,-,-|1|639264652928390000|2000|0|3|-|-|639264648628640000|639264600740780000|-|-
+    2|0|Été indien 302|/m/302.wav|203734|0,104255,-,56479,106994,-,-,575,-,995,-|0|-|3000|0|0|639264636000000000|Écran pub H45|-|-|639264617055750000|
+0|6|VT : Été indien 884 -> Titre 🎵 long 592|/v/prise.wav|32444|2111,32090,-,-,24241,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 2733,221197,-,-,246765,-,-,425,-,-,- 2111 32090 622 219086 
+0|6|VT : Été indien 884 -> Titre 🎵 long 592|/v/prise.wav|32444|2111,32090,-,-,32090,-,0,-525,-,-,-|0|-|0|0|2|-|-|-|-|-|- 2733,221197,-,-,54731,-,840,425,-,-,- 2111 32090 622 219086 « Été indien 884 » est coupé de 166,5 s par la voix : son enchaînement est avancé.
+  -
+  -,/v/import.wav,VT : pendant Été indien 884,32444,0,32444,218464,-30.000,2328,2749,-12.000 La voix dépasse la fin de « Été indien 884 » de 32,4 s : elle continue seule sur le suivant, qui n'est pas baissé.
+  -,/v/import.wav,VT : pendant Été indien 884,32444,0,32444,218464,-30.000,2328,2749,-12.000 La voix dépasse la fin de « Été indien 884 » de 32,4 s : elle continue seule sur le suivant, qui n'est pas baissé. 0 218464 32444
+  3
+    1|1|Été indien 884|/m/884.wav|321077|2733,221197,-,-,246765,-,-,425,-,-,-|0|-|4000|0|2|-|-|-|639264638607190000|639264652699950000|-
+    3|6|VT : Été indien 884 -> Titre 🎵 long 592|/v/prise.wav|32444|2111,32090,-,-,32090,-,0,-525,-,-,-|0|-|0|0|2|-|-|-|-|-|-
+    2|8|Titre 🎵 long 592|hook:1|275326|1847,-,18708,-,242323,7612,-,100,-,6581,-|2|639264608995150000|3000|0|2|-|-|-|639264617125970000|639264645625460000|-
+0|6|VT : avant Été indien 512|/v/prise.wav|40119|1471,37868,-,-,21207,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- - 1471 37868 - Voice track long : 36,4 s de voix (seuil 1 s).
+0|6|VT : avant Été indien 512|/v/prise.wav|40119|1471,37868,-,-,37868,-,0,400,-,-,-|0|-|0|0|2|-|-|-|-|-|- - 1471 37868 - Voice track long : 36,4 s de voix (seuil 1 s).
+  -3.000 3119 2092
+  -,/v/prise.wav,VT : pendant News 12h 367,40119,1471,37868,49026,-28.750,2160,5000,12.000 Voice track long : 36,4 s de voix (seuil 1 s). / La voix dépasse la fin de « News 12h 367 » de 1,5 s : elle continue seule sur le suivant, qui n'est pas baissé.
+  -,/v/prise.wav,VT : pendant News 12h 367,40119,1471,37868,83913,-28.750,2160,5000,12.000 Voice track long : 36,4 s de voix (seuil 1 s). / La voix dépasse la fin de « News 12h 367 » de 36,4 s : elle continue seule sur le suivant, qui n'est pas baissé. 0 83913 36397
+  3
+    1|0|News 12h 367|/m/367.wav|148741|2593,86506,-,-,-,21339,20886,-550,-,-,-|0|-|3000|1|3|639264564000000000|-|639264626200430000|639264600036600000|639264635743350000|-
+    3|6|VT : avant Été indien 512|/v/prise.wav|40119|1471,37868,-,-,37868,-,0,400,-,-,-|0|-|0|0|2|-|-|-|-|-|-
+    2|8|Été indien 512|hook:4|110623|0,104463,-,-,72192,-,-,-875,-,-,-|0|-|3000|0|1|639264600000000000|-|639264652955070000|-|-|-
+0|6|VT : avant Titre 🎵 long 277|/v/prise.wav|61038|671,60366,-,-,52306,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- - 671 60366 - Voice track long : 59,7 s de voix (seuil 45 s).
+0|6|VT : avant Titre 🎵 long 277|/v/prise.wav|61038|671,60366,-,-,23264,-,0,1200,-,-,-|0|-|0|0|2|-|-|-|-|-|- - 671 60366 - Voice track long : 59,7 s de voix (seuil 45 s).
+  -30.000 1495 792
+  -,/v/prise.wav,VT : pendant Titre 🎵 long 530,61038,671,60366,12335,-2.000,610,5000,-12.000 Voice track long : 59,7 s de voix (seuil 45 s). / La voix dépasse la fin de « Titre 🎵 long 530 » de 59,7 s : elle continue seule sur le suivant, qui n'est pas baissé.
+  -,/v/prise.wav,VT : pendant Titre 🎵 long 530,61038,671,60366,12335,-2.000,610,5000,-12.000 Voice track long : 59,7 s de voix (seuil 45 s). / La voix dépasse la fin de « Titre 🎵 long 530 » de 59,7 s : elle continue seule sur le suivant, qui n'est pas baissé. 0 12335 59695
+  3
+    1|0|Titre 🎵 long 530|/m/530.wav|14755|119,12454,508,-,13484,-,726,-200,-,-,-|0|-|0|1|2|-|-|-|639264647998500000|-|
+    3|6|VT : avant Titre 🎵 long 277|/v/prise.wav|61038|671,60366,-,-,23264,-,0,1200,-,-,-|0|-|0|0|2|-|-|-|-|-|-
+    2|6|Titre 🎵 long 277|/m/277.wav|220981|0,124125,-,-,-,-,3,450,-,-,3554|0|-|4000|0|2|-|-|639264648259160000|639264596449830000|-|-
+0|6|VT : avant Titre 🎵 long 21|/v/prise.wav|23708|6803,22649,-,-,10561,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- - 6803 22649 - Silence de tête de 7 s avant la voix : il a été rogné, vérifiez le début de la prise.
+0|6|VT : avant Titre 🎵 long 21|/v/prise.wav|23708|6803,22649,-,-,22649,-,0,-1200,-,-,-|0|-|0|0|2|-|-|-|-|-|- - 6803 22649 - Silence de tête de 7 s avant la voix : il a été rogné, vérifiez le début de la prise.
+  -
+  -,/v/import.wav,VT : pendant Titre 🎵 long 611,23708,0,23708,254545,-30.000,5000,2553,-12.000 
+  -,/v/import.wav,VT : pendant Titre 🎵 long 611,23708,0,23708,108598,-30.000,5000,2553,-12.000  0 286650 0
+  L'élément suivant (id 3) n'est plus dans la playlist.
+    1|0|Titre 🎵 long 611|/m/611.wav|286650|0,-,-,32532,-,-,-,125,-,-,-|0|-|0|0|0|-|-|639264617573140000|-|-|
+    2|0|Titre 🎵 long 21|/m/21.wav|29428|0,27933,-,-,28433,4194,-,925,-,-,-|0|-|2000|0|3|639264564000000000|-|639264633323530000|-|639264635387030000|-
+0|6|VT : avant News 12h 602|/v/prise.wav|49654|4992,47137,-,-,46759,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- - 4992 47137 - Silence de tête de 5,3 s avant la voix : il a été rogné, vérifiez le début de la prise. / Voice track long : 42,1 s de voix (seuil 1 s).
+0|6|VT : avant News 12h 602|/v/prise.wav|49654|4992,47137,-,-,47137,-,0,-400,-,-,-|0|-|0|0|2|-|-|-|-|-|- - 4992 47137 - Silence de tête de 5,3 s avant la voix : il a été rogné, vérifiez le début de la prise. / Voice track long : 42,1 s de voix (seuil 1 s).
+  -
+  -,/v/import.wav,Météo,49654,0,49654,64665,-29.500,4993,4323,12.000 
+  -,/v/import.wav,Météo,49654,0,49654,81924,-29.500,4993,4323,12.000  0 227525 0
+  3
+    1|10|« Citation » 134|command:PlayNext|227525|0,-,6940,-,-,-,16004,-650,-,-,-|1|639264611693950000|1000|2|0|-|-|-|-|639264632877040000|-
+    3|6|VT : avant News 12h 602|/v/prise.wav|49654|4992,47137,-,-,47137,-,0,-400,-,-,-|0|-|0|0|2|-|-|-|-|-|-
+    2|7|News 12h 602|/m/602.wav|0|0,684,10025,-,407,-,3756,-300,-,-,-|1|639264596818930000|3000|0|1|-|-|-|-|-|
+0|6|VT : avant Été indien 756|/v/prise.wav|625|0,625,-,-,625,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- - 0 625 - Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage.
+0|6|VT : avant Été indien 756|/v/prise.wav|625|0,625,-,-,625,-,0,1175,-,-,-|0|-|0|0|2|-|-|-|-|-|- - 0 625 - Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage.
+  -30.000 1253 5000
+  -,/v/import.wav,VT : pendant « Citation » 61,625,0,625,124644,-30.000,5000,1946,12.000 La voix dépasse la fin de « « Citation » 61 » de 0,6 s : elle continue seule sur le suivant, qui n'est pas baissé.
+  -,/v/import.wav,VT : pendant « Citation » 61,625,0,625,124644,-30.000,5000,1946,12.000 La voix dépasse la fin de « « Citation » 61 » de 0,6 s : elle continue seule sur le suivant, qui n'est pas baissé. 0 124644 625
+  3
+    1|0|« Citation » 61|/m/61.wav|136046|0,126858,-,116411,124644,-,-,900,-,4481,-|0|-|1000|2|0|639264564000000000|Écran pub H15|-|-|639264617153290000|-
+    3|6|VT : avant Été indien 756|/v/prise.wav|625|0,625,-,-,625,-,0,1175,-,-,-|0|-|0|0|2|-|-|-|-|-|-
+    2|6|Été indien 756|/m/756.wav|0|0,-,-,0,95,-,35222,350,-,-,1754|1|639264601620340000|0|0|1|639264600000000000|-|-|-|639264639657880000|-
+0|6|VT : A 96 -> Été indien 19|/v/prise.wav|82887|5933,82694,-,-,18576,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 80,-,-,-,118801,-,4668,125,-,-,- 5933 82694 -5853 143375 Silence de tête de 6 s avant la voix : il a été rogné, vérifiez le début de la prise. / Voice track long : 76,8 s de voix (seuil 1 s). / « A 96 » est coupé de 30,5 s par la voix : son enchaînement est avancé.
+0|6|VT : A 96 -> Été indien 19|/v/prise.wav|82887|5933,82694,-,-,12597,-,0,-100,-,-,-|0|-|0|0|2|-|-|-|-|-|- 80,-,-,-,33269,-,4668,125,-,-,- 5933 82694 -5853 143375 Silence de tête de 6 s avant la voix : il a été rogné, vérifiez le début de la prise. / Voice track long : 76,8 s de voix (seuil 1 s). / « A 96 » est coupé de 116 s par la voix : son enchaînement est avancé.
+  -4.500 5000 1382
+  -,/v/import.wav,VT : pendant A 96,82887,0,82887,76529,-5.750,4151,1924,-5.500 La voix dépasse la fin de « A 96 » de 10,2 s : elle continue seule sur le suivant, qui n'est pas baissé.
+  -,/v/import.wav,VT : pendant A 96,82887,0,82887,12334,-5.750,4151,1924,-5.500  0 149228 0
+  3
+    1|4|A 96|/m/96.wav|196475|80,-,-,-,149308,-,-,125,-,-,-|0|-|4000|1|2|-|-|-|-|-|-
+    3|6|VT : A 96 -> Été indien 19|/v/prise.wav|82887|5933,82694,-,-,12597,-,0,-100,-,-,-|0|-|0|0|2|-|-|-|-|-|-
+    2|8|Été indien 19|hook:5|194852|443,-,-,103290,-,-,33703,675,-,-,-|1|639264594277320000|0|0|0|639264636000000000|Écran pub H15|-|639264602936700000|-|-
+0|6|VT : News 12h 292 -> « Citation » 161|/v/prise.wav|15880|0,14854,-,-,14854,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,43280,7380,-,-,35988,-,1000,-,-,1358 0 14854 0 43280 Voice track long : 14,9 s de voix (seuil 1 s).
+0|6|VT : News 12h 292 -> « Citation » 161|/v/prise.wav|15880|0,14854,-,-,14854,-,0,-375,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,43280,7380,-,-,35988,-,1000,-,-,1358 0 14854 0 43280 Voice track long : 14,9 s de voix (seuil 1 s).
+  -25.500 2107 2845
+  -,/v/prise.wav,VT : pendant News 12h 292,15880,0,14854,14972,-30.000,3977,2461,6.750 Voice track long : 14,9 s de voix (seuil 1 s).
+  -,/v/prise.wav,VT : pendant News 12h 292,15880,0,14854,43280,-30.000,3977,2461,6.750 Voice track long : 14,9 s de voix (seuil 1 s). / La voix dépasse la fin de « News 12h 292 » de 14,9 s : elle continue seule sur le suivant, qui n'est pas baissé. 0 43280 14854
+  3
+    1|0|News 12h 292|/m/292.wav|54749|0,43280,7380,-,-,35988,-,1000,-,-,1358|0|-|1000|1|0|639264564000000000|Écran pub H45|-|-|639264642782470000|-
+    3|6|VT : News 12h 292 -> « Citation » 161|/v/prise.wav|15880|0,14854,-,-,14854,-,0,-375,-,-,-|0|-|0|0|2|-|-|-|-|-|Précédent déjà chargé dans un lecteur : ses marqueurs n'ont pas été modifiés.
+    2|4|« Citation » 161|/m/161.wav|126213|0,119519,-,-,64669,-,-,250,-,-,-|0|-|1000|0|2|-|-|-|-|639264647003690000|-
+0|6|VT : « Citation » 515 -> News 12h 263|/v/prise.wav|79102|4590,77714,-,-,4590,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,137503,-,37858,84619,-,1120,250,-,-,- 4590 77714 -4590 132913 Voice track long : 73,1 s de voix (seuil 45 s). / « News 12h 263 » a été lancé moins de 300 ms après le début de la voix : vous parlez dès l'intro. / « « Citation » 515 » est coupé de 52,9 s par la voix : son enchaînement est avancé.
+0|6|VT : « Citation » 515 -> News 12h 263|/v/prise.wav|79102|4590,77714,-,-,77714,-,0,-1200,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,137503,-,37858,-,-,-,250,-,-,- 4590 77714 -4590 132913 Voice track long : 73,1 s de voix (seuil 45 s).
+  -30.000 4687 5000
+  -,/v/prise.wav,VT : pendant « Citation » 515,79102,4590,77714,44557,-30.000,5000,268,12.000 Voice track long : 73,1 s de voix (seuil 45 s).
+  -,/v/prise.wav,VT : pendant « Citation » 515,79102,4590,77714,29028,-30.000,5000,268,12.000 Voice track long : 73,1 s de voix (seuil 45 s). 0 137503 0
+  « « Citation » 515 » est déjà lancé : le voice track ne peut plus passer avant lui.
+    1|10|« Citation » 515|command:PlayNext|233522|0,137503,-,37858,-,-,-,250,-,-,-|2|639264618696680000|2000|2|2|639264564000000000|-|-|-|-|log
+    2|5|News 12h 263|/m/263.wav|197488|0,190667,-,-,153031,38293,-,725,-,-,-|0|639264611221280000|0|0|3|-|Écran pub H45|639264630823230000|639264624872860000|639264616062070000|-
+0|6|VT : News 12h 14 -> « Citation » 790|/v/prise.wav|314|139,306,-,-,306,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,-,7956,12709,-,-,-,0,-,1718,- 139 306 -139 20110 Prise presque vide : 167 ms de voix après rognage.
+0|6|VT : News 12h 14 -> « Citation » 790|/v/prise.wav|314|139,306,-,-,306,-,0,-1200,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,-,7956,12709,-,-,-,0,-,1718,- 139 306 -139 20110 Prise presque vide : 167 ms de voix après rognage.
+  -
+  -,/v/import.wav,VT : pendant News 12h 14,314,0,314,20249,-30.000,1339,873,-12.000 La voix dépasse la fin de « News 12h 14 » de 0,3 s : elle continue seule sur le suivant, qui n'est pas baissé.
+  -,/v/import.wav,VT : pendant News 12h 14,314,0,314,20249,-30.000,1339,873,-12.000 La voix dépasse la fin de « News 12h 14 » de 0,3 s : elle continue seule sur le suivant, qui n'est pas baissé. 0 20249 314
+  3
+    1|4|News 12h 14|/m/14.wav|20249|0,-,7956,12709,-,-,-,0,-,1718,-|0|-|3000|1|0|639264600000000000|Écran pub H45|-|-|-|-
+    3|6|VT : News 12h 14 -> « Citation » 790|/v/prise.wav|314|139,306,-,-,306,-,0,-1200,-,-,-|0|-|0|0|2|-|-|-|-|-|-
+    2|0|« Citation » 790|/m/790.wav|68531|1399,-,2632,-,-,36836,19789,500,877,-,-|0|-|1000|0|3|639264636000000000|-|639264644513320000|639264631895510000|-|log
+0|6|VT : Été indien 975 -> Titre 🎵 long 161|/v/prise.wav|598|0,598,-,-,598,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,-,-,-,26253,14620,624,-600,-,1699,- 0 598 0 29829 Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage.
+0|6|VT : Été indien 975 -> Titre 🎵 long 161|/v/prise.wav|598|0,598,-,-,598,-,0,-1200,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,-,-,-,29829,14620,-,-600,-,1699,- 0 598 0 29829 Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage.
+  -
+  -,/v/prise.wav,VT : pendant Été indien 975,598,0,598,29829,-30.000,2185,3073,12.000 Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage. / La voix dépasse la fin de « Été indien 975 » de 0,6 s : elle continue seule sur le suivant, qui n'est pas baissé.
+  -,/v/prise.wav,VT : pendant Été indien 975,598,0,598,29829,-30.000,2185,3073,12.000 Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage. / La voix dépasse la fin de « Été indien 975 » de 0,6 s : elle continue seule sur le suivant, qui n'est pas baissé. 0 29829 598
+  « Été indien 975 » est déjà lancé : le voice track ne peut plus passer avant lui.
+    1|1|Été indien 975|/m/975.wav|41364|0,-,-,-,29829,14620,-,-600,-,1699,-|1|639264602772310000|1000|2|2|-|-|-|-|639264639454620000|log
+    2|6|Titre 🎵 long 161|/m/161.wav|281808|0,-,-,-,-,-,2631,-250,-,-,-|1|639264620736570000|0|0|2|-|Écran pub H45|639264614765460000|-|-|
+0|6|VT : après Été indien 440|/v/prise.wav|21273|6528,21273,-,-,21273,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,-,15830,-,52,33206,-,350,-,-,- 6528 21273 -6528 -6528 Silence de tête de 6,9 s avant la voix : il a été rogné, vérifiez le début de la prise.
+0|6|VT : après Été indien 440|/v/prise.wav|21273|6528,21273,-,-,21273,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,-,15830,-,52,33206,-,350,-,-,- 6528 21273 -6528 -6528 Silence de tête de 6,9 s avant la voix : il a été rogné, vérifiez le début de la prise.
+  -
+  -,/v/prise.wav,VT : pendant Été indien 440,21273,6528,21273,0,-6.000,1496,5000,-12.000 Silence de tête de 6,9 s avant la voix : il a été rogné, vérifiez le début de la prise. / La voix dépasse la fin de « Été indien 440 » de 14,7 s : elle continue seule sur le suivant, qui n'est pas baissé.
+  -,/v/prise.wav,VT : pendant Été indien 440,21273,6528,21273,0,-6.000,1496,5000,-12.000 Silence de tête de 6,9 s avant la voix : il a été rogné, vérifiez le début de la prise. / La voix dépasse la fin de « Été indien 440 » de 14,7 s : elle continue seule sur le suivant, qui n'est pas baissé. 0 0 14745
+  « Été indien 440 » est déjà lancé : le voice track ne peut plus passer avant lui.
+    1|1|Été indien 440|/m/440.wav|0|0,-,15830,-,52,33206,-,350,-,-,-|0|-|4000|2|1|639264636000000000|-|-|-|639264615637950000|-
+    2|9|News 12h 960|http://flux/960|175095|0,-,-,-,-,27410,-,950,-,-,-|0|-|1000|0|1|-|-|639264612349500000|639264636370960000|-|-
+0|6|VT : Été indien 338 -> « Citation » 909|/v/prise.wav|177|0,20,-,-,20,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 510,16227,-,-,3180,-,3182,650,-,-,- 0 20 510 14841 Prise presque vide : 20 ms de voix après rognage.
+0|6|VT : Été indien 338 -> « Citation » 909|/v/prise.wav|177|0,20,-,-,20,-,0,-625,-,-,-|0|-|0|0|2|-|-|-|-|-|- 510,16227,-,-,14841,-,10677,650,-,-,- 0 20 510 14841 Prise presque vide : 20 ms de voix après rognage.
+  -30.000 4687 2839
+  -,/v/prise.wav,VT : pendant Été indien 338,177,0,20,14331,-30.000,66,5000,-12.000 Prise presque vide : 20 ms de voix après rognage. / La voix dépasse la fin de « Été indien 338 » de 0,0 s : elle continue seule sur le suivant, qui n'est pas baissé.
+  -,/v/prise.wav,VT : pendant Été indien 338,177,0,20,14331,-30.000,66,5000,-12.000 Prise presque vide : 20 ms de voix après rognage. / La voix dépasse la fin de « Été indien 338 » de 0,0 s : elle continue seule sur le suivant, qui n'est pas baissé. 0 14331 20
+  3
+    1|0|Été indien 338|/m/338.wav|15990|510,16227,-,-,14841,-,10677,650,-,-,-|0|-|10677|0|0|-|Écran pub H15|-|-|-|-
+    3|6|VT : Été indien 338 -> « Citation » 909|/v/prise.wav|177|0,20,-,-,20,-,0,-625,-,-,-|0|-|0|0|2|-|-|-|-|-|-
+    2|0|« Citation » 909|/m/909.wav|147126|0,128254,11972,-,128195,-,-,-775,710,-,-|0|-|3000|0|2|-|-|-|-|-|-
+0|6|VT : Titre 🎵 long 725 -> Été indien 568|/v/prise.wav|240|0,240,-,-,240,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,-,-,-,19935,14034,4536,725,-,-,1624 0 240 0 223278 Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage. / « Titre 🎵 long 725 » est coupé de 203,3 s par la voix : son enchaînement est avancé.
+0|6|VT : Titre 🎵 long 725 -> Été indien 568|/v/prise.wav|240|0,240,-,-,240,-,0,1200,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,-,-,-,191668,14034,4536,725,-,-,1624 0 240 0 223278 Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage. / « Titre 🎵 long 725 » est coupé de 31,6 s par la voix : son enchaînement est avancé.
+  -30.000 1393 3014
+  -,/v/import.wav,Météo,240,0,240,223278,-30.000,4744,3266,9.500 La voix dépasse la fin de « Titre 🎵 long 725 » de 0,2 s : elle continue seule sur le suivant, qui n'est pas baissé.
+  -,/v/import.wav,Météo,240,0,240,2908,-30.000,4744,3266,9.500  0 223278 0
+  3
+    3|6|VT : Titre 🎵 long 725 -> Été indien 568|/v/prise.wav|240|0,240,-,-,240,-,0,1200,-,-,-|0|-|0|0|2|-|-|-|-|-|-
+    1|7|Titre 🎵 long 725|/m/725.wav|223278|0,-,-,-,-,14034,-,725,-,-,1624|0|-|0|0|3|-|-|-|-|-|-
+    2|8|Été indien 568|hook:2|313870|334,221676,-,-,-,-,-,825,287,-,-|2|639264638898300000|3000|0|3|-|Écran pub H45|639264619872070000|-|-|log
+0|6|VT : avant A 338|/v/prise.wav|73453|1909,71836,-,-,7775,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- - 1909 71836 - Voice track long : 69,9 s de voix (seuil 45 s).
+0|6|VT : avant A 338|/v/prise.wav|73453|1909,71836,-,-,25720,-,0,-1200,-,-,-|0|-|0|0|2|-|-|-|-|-|- - 1909 71836 - Voice track long : 69,9 s de voix (seuil 45 s).
+  -30.000 5000 4573
+  -,/v/prise.wav,VT : pendant A 750,73453,1909,71836,7326,-30.000,5000,4035,12.000 Voice track long : 69,9 s de voix (seuil 45 s). / La voix dépasse la fin de « A 750 » de 69,9 s : elle continue seule sur le suivant, qui n'est pas baissé.
+  -,/v/prise.wav,VT : pendant A 750,73453,1909,71836,7326,-30.000,5000,4035,12.000 Voice track long : 69,9 s de voix (seuil 45 s). / La voix dépasse la fin de « A 750 » de 69,9 s : elle continue seule sur le suivant, qui n'est pas baissé. 0 7326 69927
+  3
+    1|8|A 750|hook:7|11797|1903,-,10555,-,9229,14356,-,-350,-,-,3093|1|639264595274280000|3000|2|2|639264636000000000|-|-|639264644952130000|-|-
+    3|6|VT : avant A 338|/v/prise.wav|73453|1909,71836,-,-,25720,-,0,-1200,-,-,-|0|-|0|0|2|-|-|-|-|-|-
+    2|8|A 338|hook:12|238603|0,-,-,-,122462,-,8410,-900,-,-,-|1|639264608136750000|2000|0|1|-|Écran pub H15|-|639264635173350000|-|-
+0|6|VT : « Citation » 154 -> Titre 🎵 long 531|/v/prise.wav|58341|0,56861,-,-,56861,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,160056,-,-,94522,-,4956,-1000,-,-,3735 0 56861 0 160056 Voice track long : 56,9 s de voix (seuil 1 s). / « « Citation » 154 » est coupé de 65,5 s par la voix : son enchaînement est avancé.
+0|6|VT : « Citation » 154 -> Titre 🎵 long 531|/v/prise.wav|58341|0,56861,-,-,10650,-,0,1000,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,160056,-,-,-,-,-,-1000,-,-,3735 0 56861 0 160056 Voice track long : 56,9 s de voix (seuil 1 s).
+  -4.750 204 5000
+  -,/v/prise.wav,VT : pendant « Citation » 154,58341,0,56861,7146,-21.250,5000,867,-0.250 Voice track long : 56,9 s de voix (seuil 1 s).
+  -,/v/prise.wav,VT : pendant « Citation » 154,58341,0,56861,80295,-21.250,5000,867,-0.250 Voice track long : 56,9 s de voix (seuil 1 s). 0 160056 0
+  3
+    1|8|« Citation » 154|hook:0|252851|0,160056,-,-,-,-,-,-1000,-,-,3735|0|-|1000|0|2|-|-|-|-|-|-
+    3|6|VT : « Citation » 154 -> Titre 🎵 long 531|/v/prise.wav|58341|0,56861,-,-,10650,-,0,1000,-,-,-|0|-|0|0|2|-|-|-|-|-|-
+    2|1|Titre 🎵 long 531|/m/531.wav|139507|0,74971,-,-,-,-,29835,-650,-,-,-|2|639264626465680000|3000|0|2|639264636000000000|Écran pub H45|-|-|639264602706170000|-
+0|6|VT : « Citation » 544 -> News 12h 23|/v/prise.wav|7013|1360,6291,-,-,6291,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 2804,-,4400,-,71334,-,2162,-450,-,-,- 1360 6291 1444 156998 Voice track long : 4,9 s de voix (seuil 1 s). / « « Citation » 544 » est coupé de 87 s par la voix : son enchaînement est avancé.
+0|6|VT : « Citation » 544 -> News 12h 23|/v/prise.wav|7013|1360,6291,-,-,6291,-,0,-75,-,-,-|0|-|0|0|2|-|-|-|-|-|- 2804,-,4400,-,120964,-,2162,-450,-,-,- 1360 6291 1444 156998 Voice track long : 4,9 s de voix (seuil 1 s). / « « Citation » 544 » est coupé de 37,4 s par la voix : son enchaînement est avancé.
+  -30.000 3753 4439
+  -,/v/prise.wav,VT : pendant « Citation » 544,7013,1360,6291,106584,-30.000,3268,2682,12.000 Voice track long : 4,9 s de voix (seuil 1 s).
+  -,/v/prise.wav,VT : pendant « Citation » 544,7013,1360,6291,155554,-30.000,3268,2682,12.000 Voice track long : 4,9 s de voix (seuil 1 s). / La voix dépasse la fin de « « Citation » 544 » de 4,9 s : elle continue seule sur le suivant, qui n'est pas baissé. 0 155554 4931
+  3
+    3|6|VT : « Citation » 544 -> News 12h 23|/v/prise.wav|7013|1360,6291,-,-,6291,-,0,-75,-,-,-|0|-|0|0|2|-|-|-|-|-|-
+    1|0|« Citation » 544|/m/544.wav|180583|2804,-,4400,-,158358,-,-,-450,-,-,-|2|639264611927090000|4000|0|1|639264564000000000|Écran pub H45|639264617745340000|-|-|-
+    2|0|News 12h 23|/m/23.wav|163045|644,-,-,60166,115334,-,-,75,-,-,-|0|-|1000|0|3|-|-|-|-|-|-
+0|6|VT : News 12h 370 -> Été indien 254|/v/prise.wav|272|0,272,-,-,272,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 753,-,6712,-,8183,-,-,-225,-,-,2814 0 272 753 8183 Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage.
+0|6|VT : News 12h 370 -> Été indien 254|/v/prise.wav|272|0,272,-,-,272,-,0,-1050,-,-,-|0|-|0|0|2|-|-|-|-|-|- 753,-,6712,-,8183,-,-,-225,-,-,2814 0 272 753 8183 Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage.
+  -14.250 5000 633
+  -,/v/import.wav,VT : pendant News 12h 370,272,0,272,7430,-12.250,631,4338,4.750 La voix dépasse la fin de « News 12h 370 » de 0,3 s : elle continue seule sur le suivant, qui n'est pas baissé.
+  -,/v/import.wav,VT : pendant News 12h 370,272,0,272,7430,-12.250,631,4338,4.750 La voix dépasse la fin de « News 12h 370 » de 0,3 s : elle continue seule sur le suivant, qui n'est pas baissé. 0 7430 272
+  3
+    1|10|News 12h 370|command:PlayNext|8264|753,-,6712,-,8183,-,-,-225,-,-,2814|0|-|2000|0|0|-|-|639264639953690000|-|-|-
+    3|6|VT : News 12h 370 -> Été indien 254|/v/prise.wav|272|0,272,-,-,272,-,0,-1050,-,-,-|0|-|0|0|2|-|-|-|-|-|-
+    2|10|Été indien 254|command:PlayNext|281829|0,249348,3556,-,-,32986,-,700,-,6033,-|1|639264629323730000|0|0|0|-|-|-|-|-|log
+0|6|VT : après News 12h 267|/v/prise.wav|173|0,173,-,-,173,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,-,19368,790,3770,-,11080,25,-,-,2269 0 173 0 3432 Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage.
+0|6|VT : après News 12h 267|/v/prise.wav|173|0,173,-,-,173,-,0,200,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,-,19368,790,3770,-,11080,25,-,-,2269 0 173 0 3432 Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage.
+  -30.000 855 1709
+  -,/v/import.wav,Météo,173,0,173,3432,-22.500,5000,2141,12.000 La voix dépasse la fin de « News 12h 267 » de 0,2 s : elle continue seule sur le suivant, qui n'est pas baissé.
+  -,/v/import.wav,Météo,173,0,173,3432,-22.500,5000,2141,12.000 La voix dépasse la fin de « News 12h 267 » de 0,2 s : elle continue seule sur le suivant, qui n'est pas baissé. 0 3432 173
+  3
+    1|1|News 12h 267|/m/267.wav|3432|0,-,19368,790,3770,-,11080,25,-,-,2269|2|639264651141700000|3000|2|0|639264636000000000|-|639264622925730000|639264596668090000|-|-
+    3|6|VT : après News 12h 267|/v/prise.wav|173|0,173,-,-,173,-,0,200,-,-,-|0|-|0|0|2|-|-|-|-|-|Précédent déjà lancé : ses marqueurs n'ont pas été modifiés.
+    2|8|« Citation » 192|hook:9|247404|0,-,17070,-,-,-,36262,525,344,2404,3410|1|639264609120640000|4000|0|2|639264636000000000|Écran pub H45|-|639264634723820000|639264647014950000|-
+0|6|VT : « Citation » 708 -> Titre 🎵 long 67|/v/prise.wav|589|0,589,-,-,589,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,-,17238,-,17513,-,963,275,-,-,- 0 589 0 346353 Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage. / « « Citation » 708 » est coupé de 328,8 s par la voix : son enchaînement est avancé.
+0|6|VT : « Citation » 708 -> Titre 🎵 long 67|/v/prise.wav|589|0,589,-,-,589,-,0,-325,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,-,17238,-,35151,-,963,275,-,-,- 0 589 0 346353 Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage. / « « Citation » 708 » est coupé de 311,2 s par la voix : son enchaînement est avancé.
+  -21.500 5000 5000
+  -,/v/prise.wav,VT : pendant « Citation » 708,589,0,589,135173,-30.000,5000,5000,4.000 Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage.
+  -,/v/prise.wav,VT : pendant « Citation » 708,589,0,589,225317,-30.000,5000,5000,4.000 Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage. 0 346353 0
+  3
+    1|10|« Citation » 708|command:PlayNext|346353|0,-,17238,-,-,-,16813,275,-,-,-|0|639264647997700000|2000|2|0|639264672000000000|-|639264602281590000|-|639264648473310000|-
+    3|6|VT : « Citation » 708 -> Titre 🎵 long 67|/v/prise.wav|589|0,589,-,-,589,-,0,-325,-,-,-|0|-|0|0|2|-|-|-|-|-|Précédent déjà lancé : ses marqueurs n'ont pas été modifiés.
+    2|6|Titre 🎵 long 67|/m/67.wav|342798|28,-,-,-,242818,-,16278,-350,1920,3634,-|0|-|0|0|2|-|Écran pub H45|639264624437210000|-|639264634274120000|-
+0|6|VT : « Citation » 732 -> « Citation » 592|/v/prise.wav|85|0,85,-,-,85,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 1056,312841,16138,-,99733,-,1508,-125,-,-,- 0 85 1056 312841 Prise presque vide : 85 ms de voix après rognage. / « « Citation » 732 » est coupé de 213,1 s par la voix : son enchaînement est avancé.
+0|6|VT : « Citation » 732 -> « Citation » 592|/v/prise.wav|85|0,85,-,-,85,-,0,625,-,-,-|0|-|0|0|2|-|-|-|-|-|- 1056,312841,16138,-,137284,-,1508,-125,-,-,- 0 85 1056 312841 Prise presque vide : 85 ms de voix après rognage. / « « Citation » 732 » est coupé de 175,6 s par la voix : son enchaînement est avancé.
+  -30.000 4579 2944
+  -,/v/prise.wav,VT : pendant « Citation » 732,85,0,85,175324,-9.750,1783,1335,-12.000 Prise presque vide : 85 ms de voix après rognage.
+  -,/v/prise.wav,VT : pendant « Citation » 732,85,0,85,256292,-9.750,1783,1335,-12.000 Prise presque vide : 85 ms de voix après rognage. 0 311785 0
+  3
+    1|10|« Citation » 732|command:PlayNext|357565|1056,312841,16138,-,325843,-,-,-125,-,-,-|1|-|1000|1|2|639264672000000000|-|639264649536660000|639264631148420000|639264651561070000|-
+    3|6|VT : « Citation » 732 -> « Citation » 592|/v/prise.wav|85|0,85,-,-,85,-,0,625,-,-,-|0|-|0|0|2|-|-|-|-|-|Précédent déjà chargé dans un lecteur : ses marqueurs n'ont pas été modifiés.
+    2|5|« Citation » 592|/m/592.wav|232586|0,-,12299,-,-,-,17162,725,-,-,-|0|-|0|0|3|-|-|-|-|639264612594090000|log
+0|6|VT : avant News 12h 546|/v/prise.wav|33251|6616,30927,-,-,30927,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- - 6616 30927 - Silence de tête de 6,8 s avant la voix : il a été rogné, vérifiez le début de la prise.
+0|6|VT : avant News 12h 546|/v/prise.wav|33251|6616,30927,-,-,30927,-,0,-1200,-,-,-|0|-|0|0|2|-|-|-|-|-|- - 6616 30927 - Silence de tête de 6,8 s avant la voix : il a été rogné, vérifiez le début de la prise.
+  -30.000 5000 108
+  -,/v/import.wav,éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé,33251,0,33251,81430,-13.000,5000,3578,-12.000 
+  -,/v/import.wav,éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé,33251,0,33251,159387,-13.000,5000,3578,-12.000 La voix dépasse la fin de « « Citation » 481 » de 33,3 s : elle continue seule sur le suivant, qui n'est pas baissé. 0 159387 33251
+  3
+    1|0|« Citation » 481|/m/481.wav|216782|1330,160717,8954,-,185823,9911,31944,-300,-,990,-|0|-|0|1|2|-|-|-|-|639264651279990000|-
+    3|6|VT : avant News 12h 546|/v/prise.wav|33251|6616,30927,-,-,30927,-,0,-1200,-,-,-|0|-|0|0|2|-|-|-|-|-|-
+    2|10|News 12h 546|command:PlayNext|336391|1136,-,-,-,316179,31423,-,-700,1716,-,-|0|639264641956580000|1000|0|1|639264672000000000|-|-|-|639264621650550000|-
+0|6|VT : A 811 -> News 12h 48|/v/prise.wav|689|0,689,-,-,689,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 678,1066,8352,770,-,-,-,425,-,-,1318 0 689 678 1066 Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage.
+0|6|VT : A 811 -> News 12h 48|/v/prise.wav|689|0,689,-,-,689,-,0,-1200,-,-,-|0|-|0|0|2|-|-|-|-|-|- 678,1066,8352,770,-,-,-,425,-,-,1318 0 689 678 1066 Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage.
+  -
+  -,/v/import.wav,VT : pendant A 811,689,0,689,388,-11.500,5000,3916,-12.000 La voix dépasse la fin de « A 811 » de 0,7 s : elle continue seule sur le suivant, qui n'est pas baissé.
+  -,/v/import.wav,VT : pendant A 811,689,0,689,388,-11.500,5000,3916,-12.000 La voix dépasse la fin de « A 811 » de 0,7 s : elle continue seule sur le suivant, qui n'est pas baissé. 0 388 689
+  3
+    1|0|A 811|/m/811.wav|938|678,1066,8352,770,-,-,-,425,-,-,1318|0|-|3000|2|1|-|-|639264621782580000|-|639264595992770000|-
+    3|6|VT : A 811 -> News 12h 48|/v/prise.wav|689|0,689,-,-,689,-,0,-1200,-,-,-|0|-|0|0|2|-|-|-|-|-|Précédent déjà lancé : ses marqueurs n'ont pas été modifiés.
+    2|10|News 12h 48|command:PlayNext|42596|0,-,19118,-,-,-,-,450,-,-,2229|0|-|3000|0|0|-|-|-|-|-|-
+0|6|VT : « Citation » 697 -> News 12h 734|/v/prise.wav|635|0,635,-,-,635,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 1363,-,-,-,34556,-,4657,-100,-,-,- 0 635 1363 262534 Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage. / « « Citation » 697 » est coupé de 228 s par la voix : son enchaînement est avancé.
+0|6|VT : « Citation » 697 -> News 12h 734|/v/prise.wav|635|0,635,-,-,635,-,0,1200,-,-,-|0|-|0|0|2|-|-|-|-|-|- 1363,-,-,-,87865,-,4657,-100,-,-,- 0 635 1363 262534 Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage. / « « Citation » 697 » est coupé de 174,7 s par la voix : son enchaînement est avancé.
+  -27.000 5000 5000
+  -,/v/prise.wav,VT : pendant « Citation » 697,635,0,635,127919,-30.000,5000,5000,12.000 Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage.
+  -,/v/prise.wav,VT : pendant « Citation » 697,635,0,635,152333,-30.000,5000,5000,12.000 Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage. 0 261171 0
+  3
+    1|7|« Citation » 697|/m/697.wav|368143|1363,-,-,-,87865,-,4657,-100,-,-,-|0|-|4657|0|1|-|-|639264607019440000|639264619504040000|-|-
+    3|6|VT : « Citation » 697 -> News 12h 734|/v/prise.wav|635|0,635,-,-,635,-,0,1200,-,-,-|0|-|0|0|2|-|-|-|-|-|-
+    2|0|News 12h 734|/m/734.wav|163866|0,-,2713,-,-,-,-,-450,106,-,-|0|639264638454040000|4000|0|1|639264672000000000|Écran pub H45|-|-|-|log
+0|6|VT : A 967 -> Été indien 552|/v/prise.wav|71|0,71,-,-,71,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,44816,17548,52355,33171,-,-,200,-,6996,- 0 71 0 33171 Prise presque vide : 71 ms de voix après rognage.
+0|6|VT : A 967 -> Été indien 552|/v/prise.wav|71|0,71,-,-,71,-,0,-875,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,44816,17548,52355,33171,-,-,200,-,6996,- 0 71 0 33171 Prise presque vide : 71 ms de voix après rognage.
+  -2.000 5000 5000
+  -,/v/import.wav,Météo,71,0,71,33171,-30.000,1478,5000,-12.000 La voix dépasse la fin de « A 967 » de 0,1 s : elle continue seule sur le suivant, qui n'est pas baissé.
+  -,/v/import.wav,Météo,71,0,71,33171,-30.000,1478,5000,-12.000 La voix dépasse la fin de « A 967 » de 0,1 s : elle continue seule sur le suivant, qui n'est pas baissé. 0 33171 71
+  3
+    3|6|VT : A 967 -> Été indien 552|/v/prise.wav|71|0,71,-,-,71,-,0,-875,-,-,-|0|-|0|0|2|-|-|-|-|-|-
+    1|0|A 967|/m/967.wav|56044|0,44816,17548,52355,33171,-,-,200,-,6996,-|0|-|3000|0|2|639264564000000000|-|639264647620470000|-|639264601873480000|-
+    2|1|Été indien 552|/m/552.wav|0|0,-,-,-,-,-,-,-550,-,-,3005|0|-|3000|0|3|-|-|-|639264652667510000|639264611781040000|-
+0|6|VT : après Été indien 141|/v/prise.wav|532|0,532,-,-,532,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 1029,192610,-,-,112402,-,1079,725,-,7751,- 0 532 1029 192610 Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage. / « Été indien 141 » est coupé de 80,2 s par la voix : son enchaînement est avancé.
+0|6|VT : après Été indien 141|/v/prise.wav|532|0,532,-,-,532,-,0,475,-,-,-|0|-|0|0|2|-|-|-|-|-|- 1029,192610,-,-,221732,-,-,725,-,7751,- 0 532 1029 192610 Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage.
+  0.000 5000 5000
+  -,/v/import.wav,éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé,532,0,532,143990,-29.750,3217,2997,12.000 
+  -,/v/import.wav,éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé,532,0,532,23284,-29.750,3217,2997,12.000  0 191581 0
+  3
+    1|9|Été indien 141|http://flux/141|262460|1029,192610,-,-,221732,-,-,725,-,7751,-|0|-|1000|1|0|-|-|-|-|-|-
+    3|6|VT : après Été indien 141|/v/prise.wav|532|0,532,-,-,532,-,0,475,-,-,-|0|-|0|0|2|-|-|-|-|-|Précédent déjà chargé dans un lecteur : ses marqueurs n'ont pas été modifiés.
+    2|9|A 70|http://flux/70|208829|0,160134,5596,-,205922,-,-,-800,155,7085,-|0|-|2000|0|0|639264564000000000|-|-|-|-|-
+0|6|VT : Été indien 182 -> Été indien 656|/v/prise.wav|60942|7051,60355,-,-,11228,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 253,-,18018,-,176093,3310,-,275,-,1079,- 7051 60355 -6798 169042 Silence de tête de 7,1 s avant la voix : il a été rogné, vérifiez le début de la prise. / Voice track long : 53,3 s de voix (seuil 45 s).
+0|6|VT : Été indien 182 -> Été indien 656|/v/prise.wav|60942|7051,60355,-,-,60355,-,0,-1200,-,-,-|0|-|0|0|2|-|-|-|-|-|- 253,-,18018,-,111112,3310,121,275,-,1079,- 7051 60355 -6798 169042 Silence de tête de 7,1 s avant la voix : il a été rogné, vérifiez le début de la prise. / Voice track long : 53,3 s de voix (seuil 45 s). / « Été indien 182 » est coupé de 65 s par la voix : son enchaînement est avancé.
+  -19.250 4479 1068
+  -,/v/import.wav,Météo,60942,0,60942,48340,-30.000,5000,5000,-12.000 
+  -,/v/import.wav,Météo,60942,0,60942,105620,-30.000,5000,5000,-12.000  0 175840 0
+  3
+    1|1|Été indien 182|/m/182.wav|346433|253,-,18018,-,176093,3310,-,275,-,1079,-|0|-|2000|1|3|639264636000000000|Écran pub H45|-|639264604215120000|-|-
+    3|6|VT : Été indien 182 -> Été indien 656|/v/prise.wav|60942|7051,60355,-,-,60355,-,0,-1200,-,-,-|0|-|0|0|2|-|-|-|-|-|-
+    2|0|Été indien 656|/m/656.wav|227334|0,-,-,-,174832,-,-,700,-,-,-|0|-|0|0|2|639264672000000000|-|-|-|639264623284170000|
+0|6|VT : avant Titre 🎵 long 443|/v/prise.wav|456|12,456,-,-,456,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- - 12 456 - Prise presque vide : 444 ms de voix après rognage.
+0|6|VT : avant Titre 🎵 long 443|/v/prise.wav|456|12,456,-,-,456,-,0,-1200,-,-,-|0|-|0|0|2|-|-|-|-|-|- - 12 456 - Prise presque vide : 444 ms de voix après rognage.
+  -26.250 3099 2449
+  -,/v/import.wav,Météo,456,0,456,159843,-18.750,5000,5000,-12.000 La voix dépasse la fin de « « Citation » 106 » de 0,5 s : elle continue seule sur le suivant, qui n'est pas baissé.
+  -,/v/import.wav,Météo,456,0,456,122211,-18.750,5000,5000,-12.000  0 159843 0
+  « « Citation » 106 » est déjà chargé dans un lecteur : le voice track ne peut plus passer avant lui.
+    1|7|« Citation » 106|/m/106.wav|296594|0,159843,12445,-,-,34458,-,-975,-,-,-|0|-|0|1|0|-|Écran pub H15|639264600771400000|-|-|-
+    2|7|Titre 🎵 long 443|/m/443.wav|813|0,1594,-,-,-,-,-,975,-,12,-|1|-|4000|0|0|-|-|-|-|-|-
+0|6|VT : après « Citation » 904|/v/prise.wav|353|0,353,-,-,353,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,-,-,-,-,32820,14811,-825,-,5532,- 0 353 0 14559 Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage.
+0|6|VT : après « Citation » 904|/v/prise.wav|353|0,353,-,-,353,-,0,-1200,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,-,-,-,-,32820,14811,-825,-,5532,- 0 353 0 14559 Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage.
+  -30.000 2873 5000
+  -,/v/prise.wav,VT : pendant « Citation » 904,353,0,353,14559,-14.500,1452,2377,-10.750 Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage. / La voix dépasse la fin de « « Citation » 904 » de 0,4 s : elle continue seule sur le suivant, qui n'est pas baissé.
+  -,/v/prise.wav,VT : pendant « Citation » 904,353,0,353,14559,-14.500,1452,2377,-10.750 Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage. / La voix dépasse la fin de « « Citation » 904 » de 0,4 s : elle continue seule sur le suivant, qui n'est pas baissé. 0 14559 353
+  3
+    1|0|« Citation » 904|/m/904.wav|14559|0,-,-,-,-,32820,14811,-825,-,5532,-|0|-|3000|1|0|639264636000000000|-|-|-|-|-
+    3|6|VT : après « Citation » 904|/v/prise.wav|353|0,353,-,-,353,-,0,-1200,-,-,-|0|-|0|0|2|-|-|-|-|-|-
+    2|0|Titre 🎵 long 738|/m/738.wav|319763|0,-,-,-,-,-,-,-925,1246,5948,-|1|639264632303790000|1000|0|2|-|Écran pub H15|639264631791390000|-|639264619767260000|-
+0|6|VT : Été indien 863 -> Titre 🎵 long 466|/v/prise.wav|60868|3184,58850,-,-,58850,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 1975,-,-,23519,22353,-,-,-100,-,-,- 3184 58850 -1209 19169 Voice track long : 55,7 s de voix (seuil 45 s).
+0|6|VT : Été indien 863 -> Titre 🎵 long 466|/v/prise.wav|60868|3184,58850,-,-,27269,-,0,50,-,-,-|0|-|0|0|2|-|-|-|-|-|- 1975,-,-,23519,22353,-,-,-100,-,-,- 3184 58850 -1209 19169 Voice track long : 55,7 s de voix (seuil 45 s).
+  -21.250 4054 5000
+  -,/v/prise.wav,VT : pendant Été indien 863,60868,3184,58850,20378,-30.000,4116,5000,12.000 Voice track long : 55,7 s de voix (seuil 45 s). / La voix dépasse la fin de « Été indien 863 » de 55,7 s : elle continue seule sur le suivant, qui n'est pas baissé.
+  -,/v/prise.wav,VT : pendant Été indien 863,60868,3184,58850,20378,-30.000,4116,5000,12.000 Voice track long : 55,7 s de voix (seuil 45 s). / La voix dépasse la fin de « Été indien 863 » de 55,7 s : elle continue seule sur le suivant, qui n'est pas baissé. 0 20378 55666
+  3
+    1|5|Été indien 863|/m/863.wav|32520|1975,-,-,23519,22353,-,-,-100,-,-,-|1|639264646899540000|2000|0|3|-|-|639264592448880000|-|-|-
+    3|6|VT : Été indien 863 -> Titre 🎵 long 466|/v/prise.wav|60868|3184,58850,-,-,27269,-,0,50,-,-,-|0|-|0|0|2|-|-|-|-|-|-
+    2|0|Titre 🎵 long 466|/m/466.wav|211099|1561,-,-,126435,170915,-,-,800,920,-,2683|1|639264640854110000|4000|0|3|-|-|-|-|-|-
+0|6|VT : après News 12h 270|/v/prise.wav|438|0,438,-,-,438,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,249451,-,-,82757,-,4942,-25,1326,-,- 0 438 0 249451 Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage. / « News 12h 270 » est coupé de 166,7 s par la voix : son enchaînement est avancé.
+0|6|VT : après News 12h 270|/v/prise.wav|438|0,438,-,-,438,-,0,-950,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,249451,-,-,-,-,-,-25,1326,-,- 0 438 0 249451 Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage.
+  -
+  -,/v/prise.wav,VT : pendant News 12h 270,438,0,438,136193,-30.000,1512,5000,-4.500 Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage.
+  -,/v/prise.wav,VT : pendant News 12h 270,438,0,438,96416,-30.000,1512,5000,-4.500 Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage. 0 249451 0
+  3
+    1|4|News 12h 270|/m/270.wav|366187|0,249451,-,-,-,-,-,-25,1326,-,-|0|-|1000|1|3|639264564000000000|-|-|639264604718350000|639264620675590000|-
+    3|6|VT : après News 12h 270|/v/prise.wav|438|0,438,-,-,438,-,0,-950,-,-,-|0|-|0|0|2|-|-|-|-|-|Précédent déjà chargé dans un lecteur : ses marqueurs n'ont pas été modifiés.
+    2|5|News 12h 741|/m/741.wav|384839|0,253873,10065,-,-,-,-,250,-,-,-|0|-|3000|0|1|639264564000000000|-|-|-|-|-
+0|6|VT : après News 12h 756|/v/prise.wav|613|0,613,-,-,613,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,283590,-,-,76439,-,2167,-425,-,815,- 0 613 0 283590 Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage. / « News 12h 756 » est coupé de 207,2 s par la voix : son enchaînement est avancé.
+0|6|VT : après News 12h 756|/v/prise.wav|613|0,613,-,-,613,-,0,-1150,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,283590,-,-,144340,-,2167,-425,-,815,- 0 613 0 283590 Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage. / « News 12h 756 » est coupé de 139,3 s par la voix : son enchaînement est avancé.
+  -29.500 326 5000
+  -,/v/import.wav,VT : pendant News 12h 756,613,0,613,216016,-30.000,2080,5000,7.250 
+  -,/v/import.wav,VT : pendant News 12h 756,613,0,613,267050,-30.000,2080,5000,7.250  0 283590 0
+  3
+    1|0|News 12h 756|/m/756.wav|332241|0,283590,-,-,144340,-,2167,-425,-,815,-|0|-|2167|0|3|-|-|639264635510480000|-|639264623710080000|-
+    3|6|VT : après News 12h 756|/v/prise.wav|613|0,613,-,-,613,-,0,-1150,-,-,-|0|-|0|0|2|-|-|-|-|-|-
+    2|7|« Citation » 92|/m/92.wav|103701|2068,-,-,-,-,-,-,875,-,-,-|0|-|3000|0|3|-|-|-|-|-|-
+0|6|VT : « Citation » 524 -> News 12h 750|/v/prise.wav|586|0,586,-,-,586,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 2318,81453,17511,-,-,-,-,275,-,-,1762 0 586 2318 81453 Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage.
+0|6|VT : « Citation » 524 -> News 12h 750|/v/prise.wav|586|0,586,-,-,586,-,0,-375,-,-,-|0|-|0|0|2|-|-|-|-|-|- 2318,81453,17511,-,-,-,-,275,-,-,1762 0 586 2318 81453 Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage.
+  -
+  -,/v/prise.wav,VT : pendant « Citation » 524,586,0,586,11901,-30.000,2124,3970,-12.000 Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage.
+  -,/v/prise.wav,VT : pendant « Citation » 524,586,0,586,79135,-30.000,2124,3970,-12.000 Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage. / La voix dépasse la fin de « « Citation » 524 » de 0,6 s : elle continue seule sur le suivant, qui n'est pas baissé. 0 79135 586
+  L'élément suivant (id 3) n'est plus dans la playlist.
+    1|1|« Citation » 524|/m/524.wav|120196|2318,81453,17511,-,-,-,-,275,-,-,1762|2|639264646567220000|0|2|0|-|-|639264628962740000|-|-|-
+    2|0|News 12h 750|/m/750.wav|232743|2800,-,-,-,-,-,-,-50,-,-,-|0|-|4000|0|1|-|Écran pub H45|639264635347760000|-|-|-
+0|6|VT : Été indien 611 -> News 12h 319|/v/prise.wav|175|0,175,-,-,175,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,-,5711,-,33,-,-,-625,1733,-,1506 0 175 0 0 Prise presque vide : 175 ms de voix après rognage.
+0|6|VT : Été indien 611 -> News 12h 319|/v/prise.wav|175|0,175,-,-,175,-,0,1200,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,-,5711,-,33,-,-,-625,1733,-,1506 0 175 0 0 Prise presque vide : 175 ms de voix après rognage.
+  -26.500 5000 5000
+  -,/v/import.wav,éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé,175,0,175,0,-15.000,3163,5000,-12.000 La voix dépasse la fin de « Été indien 611 » de 0,2 s : elle continue seule sur le suivant, qui n'est pas baissé.
+  -,/v/import.wav,éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé,175,0,175,0,-15.000,3163,5000,-12.000 La voix dépasse la fin de « Été indien 611 » de 0,2 s : elle continue seule sur le suivant, qui n'est pas baissé. 0 0 175
+  3
+    1|0|Été indien 611|/m/611.wav|0|0,-,5711,-,33,-,-,-625,1733,-,1506|0|-|4000|2|2|-|-|-|-|-|-
+    3|6|VT : Été indien 611 -> News 12h 319|/v/prise.wav|175|0,175,-,-,175,-,0,1200,-,-,-|0|-|0|0|2|-|-|-|-|-|Précédent déjà lancé : ses marqueurs n'ont pas été modifiés.
+    2|9|News 12h 319|http://flux/319|0|2123,-,-,-,292,-,30338,-350,-,-,-|0|-|0|0|0|639264600000000000|Écran pub H15|639264620487410000|-|-|-
+0|6|VT : A 128 -> News 12h 945|/v/prise.wav|277|124,277,-,-,277,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 2461,112429,-,-,99267,-,-,725,-,-,- 124 277 2337 99143 Prise presque vide : 153 ms de voix après rognage.
+0|6|VT : A 128 -> News 12h 945|/v/prise.wav|277|124,277,-,-,277,-,0,300,-,-,-|0|-|0|0|2|-|-|-|-|-|- 2461,112429,-,-,85059,-,4201,725,-,-,- 124 277 2337 99143 Prise presque vide : 153 ms de voix après rognage.
+  -30.000 4441 5000
+  -,/v/prise.wav,VT : pendant A 128,277,124,277,96806,-30.000,1080,5000,-12.000 Prise presque vide : 153 ms de voix après rognage. / La voix dépasse la fin de « A 128 » de 0,2 s : elle continue seule sur le suivant, qui n'est pas baissé.
+  -,/v/prise.wav,VT : pendant A 128,277,124,277,96806,-30.000,1080,5000,-12.000 Prise presque vide : 153 ms de voix après rognage. / La voix dépasse la fin de « A 128 » de 0,2 s : elle continue seule sur le suivant, qui n'est pas baissé. 0 96806 153
+  3
+    1|0|A 128|/m/128.wav|131141|2461,112429,-,-,99267,-,-,725,-,-,-|0|-|0|2|3|-|-|-|-|639264636082950000|-
+    3|6|VT : A 128 -> News 12h 945|/v/prise.wav|277|124,277,-,-,277,-,0,300,-,-,-|0|-|0|0|2|-|-|-|-|-|-
+    2|9|News 12h 945|http://flux/945|382029|2560,-,4224,-,372017,-,-,925,-,-,2964|0|-|3000|0|2|639264672000000000|-|-|-|-|-
+0|6|VT : après « Citation » 292|/v/prise.wav|23631|0,22992,-,-,22992,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,-,-,148963,181467,-,-,-775,-,-,- 0 22992 0 181467 Voice track long : 23 s de voix (seuil 1 s).
+0|6|VT : après « Citation » 292|/v/prise.wav|23631|0,22992,-,-,22992,-,0,-1200,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,-,-,148963,181467,-,-,-775,-,-,- 0 22992 0 181467 Voice track long : 23 s de voix (seuil 1 s).
+  -0.250 5000 5000
+  -,/v/prise.wav,VT : pendant « Citation » 292,23631,0,22992,125974,-12.750,1572,5000,12.000 Voice track long : 23 s de voix (seuil 1 s).
+  -,/v/prise.wav,VT : pendant « Citation » 292,23631,0,22992,181467,-12.750,1572,5000,12.000 Voice track long : 23 s de voix (seuil 1 s). / La voix dépasse la fin de « « Citation » 292 » de 23,0 s : elle continue seule sur le suivant, qui n'est pas baissé. 0 181467 22992
+  L'élément suivant (id 3) n'est plus dans la playlist.
+    1|0|« Citation » 292|/m/292.wav|241983|0,-,-,148963,181467,-,-,-775,-,-,-|1|-|1000|0|3|639264564000000000|-|639264619407020000|639264639309560000|-|-
+    2|7|News 12h 560|/m/560.wav|135022|0,-,2015,-,-,-,-,400,-,-,-|0|-|2000|0|3|-|-|639264596799190000|639264594106320000|-|-
+0|6|VT : avant News 12h 31|/v/prise.wav|41349|1688,39439,-,-,29966,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- - 1688 39439 - 
+0|6|VT : avant News 12h 31|/v/prise.wav|41349|1688,39439,-,-,35037,-,0,-1200,-,-,-|0|-|0|0|2|-|-|-|-|-|- - 1688 39439 - 
+  -
+  -,/v/import.wav,VT : pendant Titre 🎵 long 589,41349,0,41349,49875,-30.000,3859,2339,-12.000 
+  -,/v/import.wav,VT : pendant Titre 🎵 long 589,41349,0,41349,48138,-30.000,3859,2339,-12.000  0 135927 0
+  3
+    1|4|Titre 🎵 long 589|/m/589.wav|207564|310,136237,-,-,-,-,-,225,-,3865,-|2|639264604420940000|0|1|0|639264636000000000|Écran pub H15|639264624492200000|-|-|log
+    3|6|VT : avant News 12h 31|/v/prise.wav|41349|1688,39439,-,-,35037,-,0,-1200,-,-,-|0|-|0|0|2|-|-|-|-|-|-
+    2|8|News 12h 31|hook:1|70760|99,50257,-,-,-,-,-,-750,-,7649,896|1|639264611377880000|1000|0|2|-|Écran pub H45|-|-|639264598298300000|à la main
+0|6|VT : après Été indien 118|/v/prise.wav|74628|3123,73136,-,-,73136,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,997,-,-,-,125,-,200,-,-,- 3123 73136 -3123 -2126 Voice track long : 70 s de voix (seuil 45 s).
+0|6|VT : après Été indien 118|/v/prise.wav|74628|3123,73136,-,-,73136,-,0,-100,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,997,-,-,-,125,-,200,-,-,- 3123 73136 -3123 -2126 Voice track long : 70 s de voix (seuil 45 s).
+  -
+  -,/v/import.wav,éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé,74628,0,74628,997,-30.000,5000,3143,4.000 La voix dépasse la fin de « Été indien 118 » de 74,6 s : elle continue seule sur le suivant, qui n'est pas baissé.
+  -,/v/import.wav,éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé,74628,0,74628,997,-30.000,5000,3143,4.000 La voix dépasse la fin de « Été indien 118 » de 74,6 s : elle continue seule sur le suivant, qui n'est pas baissé. 0 997 74628
+  3
+    3|6|VT : après Été indien 118|/v/prise.wav|74628|3123,73136,-,-,73136,-,0,-100,-,-,-|0|-|0|0|2|-|-|-|-|-|-
+    1|0|Été indien 118|/m/118.wav|0|0,997,-,-,-,125,-,200,-,-,-|0|-|2000|0|0|-|-|639264639345100000|-|-|à la main
+    2|8|Été indien 274|hook:9|179042|0,175688,9658,-,134905,-,-,-675,-,-,212|1|639264605228190000|3000|0|2|639264564000000000|-|639264631922140000|-|-|à la main
+0|6|VT : Titre 🎵 long 96 -> News 12h 920|/v/prise.wav|11939|8602,10966,-,-,10966,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,-,-,86925,139027,-,-,975,-,-,- 8602 10966 -8602 130425 Silence de tête de 8,9 s avant la voix : il a été rogné, vérifiez le début de la prise. / Voice track long : 2,4 s de voix (seuil 1 s).
+0|6|VT : Titre 🎵 long 96 -> News 12h 920|/v/prise.wav|11939|8602,10966,-,-,10966,-,0,-650,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,-,-,86925,139027,-,-,975,-,-,- 8602 10966 -8602 130425 Silence de tête de 8,9 s avant la voix : il a été rogné, vérifiez le début de la prise. / Voice track long : 2,4 s de voix (seuil 1 s).
+  -28.250 2377 4901
+  -,/v/prise.wav,VT : pendant Titre 🎵 long 96,11939,8602,10966,67543,-5.500,1476,5000,-12.000 Silence de tête de 8,9 s avant la voix : il a été rogné, vérifiez le début de la prise. / Voice track long : 2,4 s de voix (seuil 1 s).
+  -,/v/prise.wav,VT : pendant Titre 🎵 long 96,11939,8602,10966,139027,-5.500,1476,5000,-12.000 Silence de tête de 8,9 s avant la voix : il a été rogné, vérifiez le début de la prise. / Voice track long : 2,4 s de voix (seuil 1 s). / La voix dépasse la fin de « Titre 🎵 long 96 » de 2,4 s : elle continue seule sur le suivant, qui n'est pas baissé. 0 139027 2364
+  3
+    1|0|Titre 🎵 long 96|/m/96.wav|142663|0,-,-,86925,139027,-,-,975,-,-,-|0|-|1000|0|2|-|Écran pub H15|639264648167200000|639264610759450000|-|-
+    3|6|VT : Titre 🎵 long 96 -> News 12h 920|/v/prise.wav|11939|8602,10966,-,-,10966,-,0,-650,-,-,-|0|-|0|0|2|-|-|-|-|-|-
+    2|0|News 12h 920|/m/920.wav|219416|890,-,11891,-,-,-,-,550,-,7698,-|0|-|0|0|0|639264564000000000|-|639264611750300000|-|639264592279850000|-
+0|6|VT : Été indien 587 -> A 79|/v/prise.wav|6294|0,6294,-,-,6294,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,-,-,-,133156,-,35024,-500,-,-,1994 0 6294 0 133156 Silence de tête de 6,3 s avant la voix : il a été rogné, vérifiez le début de la prise. / Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage. / Voice track long : 6,3 s de voix (seuil 1 s).
+0|6|VT : Été indien 587 -> A 79|/v/prise.wav|6294|0,6294,-,-,6294,-,0,-300,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,-,-,-,133156,-,35024,-500,-,-,1994 0 6294 0 133156 Silence de tête de 6,3 s avant la voix : il a été rogné, vérifiez le début de la prise. / Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage. / Voice track long : 6,3 s de voix (seuil 1 s).
+  -
+  -,/v/import.wav,Météo,6294,0,6294,17856,-30.000,5000,1078,-5.000 
+  -,/v/import.wav,Météo,6294,0,6294,116094,-30.000,5000,1078,-5.000  0 133156 0
+  3
+    1|4|Été indien 587|/m/587.wav|201409|0,-,-,-,133156,-,35024,-500,-,-,1994|0|-|0|0|3|-|-|639264596275050000|639264619011020000|-|à la main
+    3|6|VT : Été indien 587 -> A 79|/v/prise.wav|6294|0,6294,-,-,6294,-,0,-300,-,-,-|0|-|0|0|2|-|-|-|-|-|-
+    2|0|A 79|/m/79.wav|317808|1816,-,270,-,-,-,-,225,-,5151,-|0|-|1000|0|0|639264672000000000|Écran pub H45|639264606466590000|639264615575730000|639264653206780000|-
+0|6|VT : « Citation » 773 -> A 868|/v/prise.wav|126|0,126,-,-,126,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,191349,19228,106568,62198,-,4304,75,-,-,1526 0 126 0 136730 Prise presque vide : 126 ms de voix après rognage. / « « Citation » 773 » est coupé de 74,5 s par la voix : son enchaînement est avancé.
+0|6|VT : « Citation » 773 -> A 868|/v/prise.wav|126|0,126,-,-,126,-,0,50,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,191349,19228,106568,61649,-,4304,75,-,-,1526 0 126 0 136730 Prise presque vide : 126 ms de voix après rognage. / « « Citation » 773 » est coupé de 75,1 s par la voix : son enchaînement est avancé.
+  -30.000 824 4853
+  -,/v/prise.wav,VT : pendant « Citation » 773,126,0,126,42869,-30.000,759,4947,-12.000 Prise presque vide : 126 ms de voix après rognage.
+  -,/v/prise.wav,VT : pendant « Citation » 773,126,0,126,24188,-30.000,759,4947,-12.000 Prise presque vide : 126 ms de voix après rognage. 0 136730 0
+  3
+    1|0|« Citation » 773|/m/773.wav|213960|0,191349,19228,106568,136730,-,-,75,-,-,1526|2|-|0|2|1|639264672000000000|-|639264652078870000|-|-|-
+    3|6|VT : « Citation » 773 -> A 868|/v/prise.wav|126|0,126,-,-,126,-,0,50,-,-,-|0|-|0|0|2|-|-|-|-|-|Précédent déjà lancé : ses marqueurs n'ont pas été modifiés.
+    2|0|A 868|/m/868.wav|0|0,-,-,-,-,-,-,-350,-,-,-|0|-|1000|0|2|639264564000000000|Écran pub H15|639264619823480000|-|639264600149030000|-
+0|6|VT : avant News 12h 85|/v/prise.wav|84103|4854,83675,-,-,29503,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- - 4854 83675 - Silence de tête de 5 s avant la voix : il a été rogné, vérifiez le début de la prise. / Voice track long : 78,8 s de voix (seuil 45 s).
+0|6|VT : avant News 12h 85|/v/prise.wav|84103|4854,83675,-,-,4854,-,0,-1200,-,-,-|0|-|0|0|2|-|-|-|-|-|- - 4854 83675 - Silence de tête de 5 s avant la voix : il a été rogné, vérifiez le début de la prise. / Voice track long : 78,8 s de voix (seuil 45 s). / « News 12h 85 » a été lancé moins de 300 ms après le début de la voix : vous parlez dès l'intro.
+  -30.000 4203 3446
+  -,/v/import.wav,éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé,84103,0,84103,142276,-4.500,5000,3942,-10.250 La voix dépasse la fin de « « Citation » 69 » de 54,9 s : elle continue seule sur le suivant, qui n'est pas baissé.
+  -,/v/import.wav,éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé,84103,0,84103,171455,-4.500,5000,3942,-10.250 La voix dépasse la fin de « « Citation » 69 » de 84,1 s : elle continue seule sur le suivant, qui n'est pas baissé. 0 171455 84103
+  L'élément suivant (id 3) n'est plus dans la playlist.
+    1|0|« Citation » 69|/m/69.wav|171455|0,-,17704,-,-,-,-,475,-,-,-|0|-|4000|0|2|639264672000000000|-|639264629279470000|-|639264652400550000|à la main
+    2|8|News 12h 85|hook:6|158206|150,108668,-,-,-,-,-,350,-,2299,-|0|-|3000|0|2|-|-|639264601690100000|-|639264622354790000|-
+0|6|VT : avant News 12h 736|/v/prise.wav|61368|8246,60310,-,-,52200,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- - 8246 60310 - Silence de tête de 8,7 s avant la voix : il a été rogné, vérifiez le début de la prise. / Voice track long : 52,1 s de voix (seuil 1 s).
+0|6|VT : avant News 12h 736|/v/prise.wav|61368|8246,60310,-,-,9332,-,0,1200,-,-,-|0|-|0|0|2|-|-|-|-|-|- - 8246 60310 - Silence de tête de 8,7 s avant la voix : il a été rogné, vérifiez le début de la prise. / Voice track long : 52,1 s de voix (seuil 1 s). / La voix dépasse la fin d'intro de « News 12h 736 » de 35 s : le début du chant sera couvert.
+  -30.000 5000 5000
+  -,/v/prise.wav,VT : pendant News 12h 112,61368,8246,60310,47218,-10.750,5000,690,-12.000 Silence de tête de 8,7 s avant la voix : il a été rogné, vérifiez le début de la prise. / Voice track long : 52,1 s de voix (seuil 1 s). / La voix dépasse la fin de « News 12h 112 » de 52,1 s : elle continue seule sur le suivant, qui n'est pas baissé.
+  -,/v/prise.wav,VT : pendant News 12h 112,61368,8246,60310,47218,-10.750,5000,690,-12.000 Silence de tête de 8,7 s avant la voix : il a été rogné, vérifiez le début de la prise. / Voice track long : 52,1 s de voix (seuil 1 s). / La voix dépasse la fin de « News 12h 112 » de 52,1 s : elle continue seule sur le suivant, qui n'est pas baissé. 0 47218 52064
+  3
+    1|1|News 12h 112|/m/112.wav|59463|0,54449,6267,-,47218,-,-,-875,903,-,-|0|-|2000|0|0|-|-|-|-|-|-
+    3|6|VT : avant News 12h 736|/v/prise.wav|61368|8246,60310,-,-,9332,-,0,1200,-,-,-|0|-|0|0|2|-|-|-|-|-|-
+    2|0|News 12h 736|/m/736.wav|81361|1457,52592,17482,-,63454,-,-,-150,1411,-,-|0|-|0|0|3|-|Écran pub H15|-|-|-|-
+0|6|VT : « Citation » 331 -> Été indien 106|/v/prise.wav|81329|5418,81076,-,-,81076,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,-,-,-,6978,1988,319,-125,-,-,- 5418 81076 -5418 351248 Silence de tête de 5,8 s avant la voix : il a été rogné, vérifiez le début de la prise. / Voice track long : 75,7 s de voix (seuil 1 s). / « « Citation » 331 » est coupé de 349,7 s par la voix : son enchaînement est avancé.
+0|6|VT : « Citation » 331 -> Été indien 106|/v/prise.wav|81329|5418,81076,-,-,53245,-,0,1200,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,-,-,-,155210,1988,319,-125,-,-,- 5418 81076 -5418 351248 Silence de tête de 5,8 s avant la voix : il a été rogné, vérifiez le début de la prise. / Voice track long : 75,7 s de voix (seuil 1 s). / La voix dépasse la fin d'intro de « Été indien 106 » de 26,5 s : le début du chant sera couvert. / « « Citation » 331 » est coupé de 201,5 s par la voix : son enchaînement est avancé.
+  -30.000 5000 3315
+  -,/v/prise.wav,VT : pendant « Citation » 331,81329,5418,81076,233008,-30.000,5000,3558,12.000 Silence de tête de 5,8 s avant la voix : il a été rogné, vérifiez le début de la prise. / Voice track long : 75,7 s de voix (seuil 1 s).
+  -,/v/prise.wav,VT : pendant « Citation » 331,81329,5418,81076,244648,-30.000,5000,3558,12.000 Silence de tête de 5,8 s avant la voix : il a été rogné, vérifiez le début de la prise. / Voice track long : 75,7 s de voix (seuil 1 s). 0 356666 0
+  3
+    1|8|« Citation » 331|hook:5|357233|0,-,-,-,155210,1988,319,-125,-,-,-|0|639264595633450000|319|0|0|639264672000000000|-|-|-|-|à la main
+    3|6|VT : « Citation » 331 -> Été indien 106|/v/prise.wav|81329|5418,81076,-,-,53245,-,0,1200,-,-,-|0|-|0|0|2|-|-|-|-|-|-
+    2|10|Été indien 106|command:PlayNext|55331|0,-,1352,-,-,-,-,925,-,-,-|0|-|3000|0|0|639264636000000000|-|639264603098250000|-|-|-
+0|6|VT : après Été indien 434|/v/prise.wav|34408|6363,33459,-,-,33459,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 2919,113225,-,-,113225,-,-,175,-,-,- 6363 33459 -3444 106862 Silence de tête de 6,4 s avant la voix : il a été rogné, vérifiez le début de la prise.
+0|6|VT : après Été indien 434|/v/prise.wav|34408|6363,33459,-,-,33459,-,0,1200,-,-,-|0|-|0|0|2|-|-|-|-|-|- 2919,113225,-,-,-,-,-,175,-,-,- 6363 33459 -3444 106862 Silence de tête de 6,4 s avant la voix : il a été rogné, vérifiez le début de la prise.
+  -8.000 3827 5000
+  -,/v/prise.wav,VT : pendant Été indien 434,34408,6363,33459,36740,-1.500,2980,1567,-12.000 Silence de tête de 6,4 s avant la voix : il a été rogné, vérifiez le début de la prise.
+  -,/v/prise.wav,VT : pendant Été indien 434,34408,6363,33459,110306,-1.500,2980,1567,-12.000 Silence de tête de 6,4 s avant la voix : il a été rogné, vérifiez le début de la prise. / La voix dépasse la fin de « Été indien 434 » de 27,1 s : elle continue seule sur le suivant, qui n'est pas baissé. 0 110306 27096
+  « Été indien 434 » est déjà chargé dans un lecteur : le voice track ne peut plus passer avant lui.
+    1|7|Été indien 434|/m/434.wav|169971|2919,113225,-,-,-,-,-,175,-,-,-|0|-|0|1|2|639264636000000000|-|639264642312750000|-|-|-
+    2|4|News 12h 496|/m/496.wav|26214|0,19435,-,-,-,-,-,-500,-,4131,-|0|-|1000|0|1|639264564000000000|-|-|-|-|-
+0|6|VT : A 870 -> Été indien 579|/v/prise.wav|56102|3832,53865,-,-,53865,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,656,-,-,-,28047,-,950,-,-,1787 3832 53865 -3832 -3176 Voice track long : 50 s de voix (seuil 1 s).
+0|6|VT : A 870 -> Été indien 579|/v/prise.wav|56102|3832,53865,-,-,3832,-,0,1200,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,656,-,-,-,28047,-,950,-,-,1787 3832 53865 -3832 -3176 Voice track long : 50 s de voix (seuil 1 s). / « Été indien 579 » a été lancé moins de 300 ms après le début de la voix : vous parlez dès l'intro.
+  -30.000 5000 2640
+  -,/v/import.wav,VT : pendant A 870,56102,0,56102,656,0.000,4318,5000,-8.500 La voix dépasse la fin de « A 870 » de 56,1 s : elle continue seule sur le suivant, qui n'est pas baissé.
+  -,/v/import.wav,VT : pendant A 870,56102,0,56102,656,0.000,4318,5000,-8.500 La voix dépasse la fin de « A 870 » de 56,1 s : elle continue seule sur le suivant, qui n'est pas baissé. 0 656 56102
+  3
+    1|1|A 870|/m/870.wav|0|0,656,-,-,-,28047,-,950,-,-,1787|2|639264616474010000|3000|0|2|-|-|-|639264631478730000|639264632737470000|-
+    3|6|VT : A 870 -> Été indien 579|/v/prise.wav|56102|3832,53865,-,-,3832,-,0,1200,-,-,-|0|-|0|0|2|-|-|-|-|-|-
+    2|10|Été indien 579|command:PlayNext|135057|0,92736,-,-,80405,-,-,800,-,896,-|0|-|3000|0|0|639264564000000000|Écran pub H45|639264620768350000|639264615762690000|-|
+0|6|VT : après A 741|/v/prise.wav|360|273,336,-,-,336,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 1960,-,-,-,131840,-,1025,325,-,-,- 273 336 1687 131567 Prise presque vide : 63 ms de voix après rognage.
+0|6|VT : après A 741|/v/prise.wav|360|273,336,-,-,336,-,0,-1200,-,-,-|0|-|0|0|2|-|-|-|-|-|- 1960,-,-,-,119331,-,2419,325,-,-,- 273 336 1687 131567 Prise presque vide : 63 ms de voix après rognage.
+  -
+  -,/v/import.wav,VT : pendant A 741,360,0,360,72023,-30.000,4310,73,-0.250 
+  -,/v/import.wav,VT : pendant A 741,360,0,360,129880,-30.000,4310,73,-0.250 La voix dépasse la fin de « A 741 » de 0,4 s : elle continue seule sur le suivant, qui n'est pas baissé. 0 129880 360
+  3
+    1|9|A 741|http://flux/741|262540|1960,-,-,-,131840,-,1025,325,-,-,-|1|639264592265930000|3000|0|2|639264600000000000|-|639264626035980000|-|-|-
+    3|6|VT : après A 741|/v/prise.wav|360|273,336,-,-,336,-,0,-1200,-,-,-|0|-|0|0|2|-|-|-|-|-|-
+    2|0|« Citation » 414|/m/414.wav|342805|0,283328,14361,-,267485,-,-,-750,1298,-,-|1|639264598130430000|1000|0|0|-|-|639264644362110000|639264638422210000|-|-
+0|6|VT : Titre 🎵 long 586 -> News 12h 903|/v/prise.wav|595|0,595,-,-,595,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,212038,1192,206526,190623,-,5215,500,-,-,- 0 595 0 190623 Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage.
+0|6|VT : Titre 🎵 long 586 -> News 12h 903|/v/prise.wav|595|0,595,-,-,595,-,0,1075,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,212038,1192,206526,153932,-,1584,500,-,-,- 0 595 0 190623 Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage. / « Titre 🎵 long 586 » est coupé de 36,7 s par la voix : son enchaînement est avancé.
+  -
+  -,/v/prise.wav,VT : pendant Titre 🎵 long 586,595,0,595,59957,-30.000,3426,3362,-5.750 Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage.
+  -,/v/prise.wav,VT : pendant Titre 🎵 long 586,595,0,595,59785,-30.000,3426,3362,-5.750 Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage. 0 190623 0
+  3
+    1|1|Titre 🎵 long 586|/m/586.wav|236086|0,212038,1192,206526,153932,-,1584,500,-,-,-|0|-|1584|0|1|639264672000000000|-|-|639264635698980000|-|-
+    3|6|VT : Titre 🎵 long 586 -> News 12h 903|/v/prise.wav|595|0,595,-,-,595,-,0,1075,-,-,-|0|-|0|0|2|-|-|-|-|-|-
+    2|10|News 12h 903|command:PlayNext|164966|1734,135855,-,-,157876,-,2572,400,215,-,2950|0|-|2000|0|1|-|-|639264623288480000|-|639264640657080000|-
+0|6|VT : avant Titre 🎵 long 707|/v/prise.wav|73263|1489,70490,-,-,26837,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- - 1489 70490 - Voice track long : 69 s de voix (seuil 1 s). / La voix dépasse la fin d'intro de « Titre 🎵 long 707 » de 35,7 s : le début du chant sera couvert.
+0|6|VT : avant Titre 🎵 long 707|/v/prise.wav|73263|1489,70490,-,-,11847,-,0,150,-,-,-|0|-|0|0|2|-|-|-|-|-|- - 1489 70490 - Voice track long : 69 s de voix (seuil 1 s). / La voix dépasse la fin d'intro de « Titre 🎵 long 707 » de 50,7 s : le début du chant sera couvert.
+  -0.500 3113 5000
+  -,/v/prise.wav,VT : pendant News 12h 77,73263,1489,70490,34604,-27.750,5000,1266,-12.000 Voice track long : 69 s de voix (seuil 1 s).
+  -,/v/prise.wav,VT : pendant News 12h 77,73263,1489,70490,129201,-27.750,5000,1266,-12.000 Voice track long : 69 s de voix (seuil 1 s). / La voix dépasse la fin de « News 12h 77 » de 69,0 s : elle continue seule sur le suivant, qui n'est pas baissé. 0 129201 69001
+  3
+    1|0|News 12h 77|/m/77.wav|216209|638,129839,-,-,191186,-,-,-125,1907,-,-|0|-|1000|0|0|639264600000000000|Écran pub H15|639264592445370000|-|-|-
+    3|6|VT : avant Titre 🎵 long 707|/v/prise.wav|73263|1489,70490,-,-,11847,-,0,150,-,-,-|0|-|0|0|2|-|-|-|-|-|-
+    2|8|Titre 🎵 long 707|hook:5|281629|1071,281959,8980,66888,223526,-,-,-50,-,-,-|0|-|2000|0|1|639264564000000000|-|639264645168860000|639264619896300000|-|à la main
+0|6|VT : Titre 🎵 long 27 -> News 12h 598|/v/prise.wav|75501|3847,74747,-,-,56090,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,-,-,70624,195652,-,17281,-750,-,6379,- 3847 74747 -3847 191805 Voice track long : 70,9 s de voix (seuil 1 s). / La voix dépasse la fin d'intro de « News 12h 598 » de 3,4 s : le début du chant sera couvert.
+0|6|VT : Titre 🎵 long 27 -> News 12h 598|/v/prise.wav|75501|3847,74747,-,-,47912,-,0,1200,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,-,-,70624,195652,-,17281,-750,-,6379,- 3847 74747 -3847 191805 Voice track long : 70,9 s de voix (seuil 1 s). / La voix dépasse la fin d'intro de « News 12h 598 » de 11,6 s : le début du chant sera couvert.
+  -30.000 1313 1532
+  -,/v/prise.wav,VT : pendant Titre 🎵 long 27,75501,3847,74747,46270,-2.500,4645,5000,0.250 Voice track long : 70,9 s de voix (seuil 1 s).
+  -,/v/prise.wav,VT : pendant Titre 🎵 long 27,75501,3847,74747,53589,-2.500,4645,5000,0.250 Voice track long : 70,9 s de voix (seuil 1 s). 0 195652 0
+  3
+    3|6|VT : Titre 🎵 long 27 -> News 12h 598|/v/prise.wav|75501|3847,74747,-,-,47912,-,0,1200,-,-,-|0|-|0|0|2|-|-|-|-|-|-
+    1|7|Titre 🎵 long 27|/m/27.wav|233636|0,-,-,70624,195652,-,17281,-750,-,6379,-|0|-|4000|0|3|639264600000000000|-|-|-|-|à la main
+    2|5|News 12h 598|/m/598.wav|334788|0,-,15245,-,-,-,-,150,-,-,-|0|-|1000|0|0|-|-|-|639264639037360000|-|-
+0|6|VT : avant News 12h 68|/v/prise.wav|87|0,36,-,-,36,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- - 0 36 - Prise presque vide : 36 ms de voix après rognage.
+0|6|VT : avant News 12h 68|/v/prise.wav|87|0,36,-,-,36,-,0,-1200,-,-,-|0|-|0|0|2|-|-|-|-|-|- - 0 36 - Prise presque vide : 36 ms de voix après rognage.
+  -
+  -,/v/prise.wav,VT : pendant News 12h 385,87,0,36,63355,-30.000,5000,5000,10.250 Prise presque vide : 36 ms de voix après rognage.
+  -,/v/prise.wav,VT : pendant News 12h 385,87,0,36,165588,-30.000,5000,5000,10.250 Prise presque vide : 36 ms de voix après rognage. 0 216678 0
+  3
+    1|0|News 12h 385|/m/385.wav|263938|0,216678,-,-,-,-,22490,650,1450,-,-|0|-|3000|0|1|-|-|639264651920340000|639264610495570000|-|log
+    3|6|VT : avant News 12h 68|/v/prise.wav|87|0,36,-,-,36,-,0,-1200,-,-,-|0|-|0|0|2|-|-|-|-|-|-
+    2|7|News 12h 68|/m/68.wav|280287|1485,183392,-,233396,261853,-,-,-375,-,-,-|0|-|2000|0|2|-|-|639264629177810000|639264597893770000|-|-
+0|6|VT : après A 854|/v/prise.wav|217|44,110,-,-,110,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 2639,2813,-,-,-,-,34482,-225,1755,-,- 44 110 2595 2769 Prise presque vide : 66 ms de voix après rognage.
+0|6|VT : après A 854|/v/prise.wav|217|44,110,-,-,110,-,0,-1200,-,-,-|0|-|0|0|2|-|-|-|-|-|- 2639,2813,-,-,-,-,34482,-225,1755,-,- 44 110 2595 2769 Prise presque vide : 66 ms de voix après rognage.
+  -30.000 5000 3783
+  -,/v/prise.wav,VT : pendant A 854,217,44,110,174,-30.000,1048,3317,5.250 Prise presque vide : 66 ms de voix après rognage. / La voix dépasse la fin de « A 854 » de 0,1 s : elle continue seule sur le suivant, qui n'est pas baissé.
+  -,/v/prise.wav,VT : pendant A 854,217,44,110,174,-30.000,1048,3317,5.250 Prise presque vide : 66 ms de voix après rognage. / La voix dépasse la fin de « A 854 » de 0,1 s : elle continue seule sur le suivant, qui n'est pas baissé. 0 174 66
+  3
+    1|6|A 854|/m/854.wav|4262|2639,2813,-,-,-,-,34482,-225,1755,-,-|0|-|4000|0|2|-|Écran pub H15|639264643023080000|-|639264616296260000|à la main
+    3|6|VT : après A 854|/v/prise.wav|217|44,110,-,-,110,-,0,-1200,-,-,-|0|-|0|0|2|-|-|-|-|-|-
+    2|0|« Citation » 806|/m/806.wav|120948|2362,-,-,113804,112442,26850,30501,900,-,-,-|0|-|1000|0|3|639264564000000000|-|-|639264607364550000|-|-
+0|6|VT : après « Citation » 953|/v/prise.wav|12541|8768,10688,-,-,10688,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,48752,-,-,-,6157,-,800,-,-,- 8768 10688 -8768 39984 Silence de tête de 9 s avant la voix : il a été rogné, vérifiez le début de la prise.
+0|6|VT : après « Citation » 953|/v/prise.wav|12541|8768,10688,-,-,10688,-,0,175,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,48752,-,-,-,6157,-,800,-,-,- 8768 10688 -8768 39984 Silence de tête de 9 s avant la voix : il a été rogné, vérifiez le début de la prise.
+  -
+  -,/v/prise.wav,VT : pendant « Citation » 953,12541,8768,10688,48752,-3.750,2926,195,12.000 Silence de tête de 9 s avant la voix : il a été rogné, vérifiez le début de la prise. / La voix dépasse la fin de « « Citation » 953 » de 1,9 s : elle continue seule sur le suivant, qui n'est pas baissé.
+  -,/v/prise.wav,VT : pendant « Citation » 953,12541,8768,10688,48752,-3.750,2926,195,12.000 Silence de tête de 9 s avant la voix : il a été rogné, vérifiez le début de la prise. / La voix dépasse la fin de « « Citation » 953 » de 1,9 s : elle continue seule sur le suivant, qui n'est pas baissé. 0 48752 1920
+  L'élément suivant (id 3) n'est plus dans la playlist.
+    1|7|« Citation » 953|/m/953.wav|55489|0,48752,-,-,-,6157,-,800,-,-,-|0|-|1000|2|3|-|-|639264596476730000|639264610574560000|-|-
+    2|5|News 12h 625|/m/625.wav|250771|0,-,-,96160,132459,-,-,-325,-,-,-|1|639264651559790000|1000|0|0|-|-|639264631839860000|-|639264649955510000|-
+0|6|VT : Été indien 409 -> Été indien 657|/v/prise.wav|13830|676,12514,-,-,12514,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,-,-,-,-,-,-,-150,-,-,- 676 12514 -676 6250 
+0|6|VT : Été indien 409 -> Été indien 657|/v/prise.wav|13830|676,12514,-,-,12514,-,0,-1125,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,-,-,-,-,-,-,-150,-,-,- 676 12514 -676 6250 
+  0.000 393 5000
+  -,/v/prise.wav,VT : pendant Été indien 409,13830,676,12514,6926,-22.750,5000,169,-12.000 La voix dépasse la fin de « Été indien 409 » de 11,8 s : elle continue seule sur le suivant, qui n'est pas baissé.
+  -,/v/prise.wav,VT : pendant Été indien 409,13830,676,12514,6926,-22.750,5000,169,-12.000 La voix dépasse la fin de « Été indien 409 » de 11,8 s : elle continue seule sur le suivant, qui n'est pas baissé. 0 6926 11838
+  3
+    3|6|VT : Été indien 409 -> Été indien 657|/v/prise.wav|13830|676,12514,-,-,12514,-,0,-1125,-,-,-|0|-|0|0|2|-|-|-|-|-|-
+    1|0|Été indien 409|/m/409.wav|6926|0,-,-,-,-,-,-,-150,-,-,-|0|-|2000|0|1|639264672000000000|Écran pub H15|639264628643080000|-|-|-
+    2|4|Été indien 657|/m/657.wav|85540|0,61874,-,39098,57419,-,-,-950,-,154,-|0|-|3000|0|0|639264672000000000|-|639264603459380000|-|-|-
+0|6|VT : « Citation » 297 -> Été indien 467|/v/prise.wav|348|69,197,-,-,197,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,-,-,-,155205,-,-,925,-,-,- 69 197 -69 155136 Prise presque vide : 128 ms de voix après rognage.
+0|6|VT : « Citation » 297 -> Été indien 467|/v/prise.wav|348|69,197,-,-,197,-,0,375,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,-,-,-,66247,-,4944,925,-,-,- 69 197 -69 155136 Prise presque vide : 128 ms de voix après rognage. / « « Citation » 297 » est coupé de 89 s par la voix : son enchaînement est avancé.
+  -20.500 5000 1140
+  -,/v/import.wav,VT : pendant « Citation » 297,348,0,348,155205,-30.000,120,267,12.000 La voix dépasse la fin de « « Citation » 297 » de 0,3 s : elle continue seule sur le suivant, qui n'est pas baissé.
+  -,/v/import.wav,VT : pendant « Citation » 297,348,0,348,155205,-30.000,120,267,12.000 La voix dépasse la fin de « « Citation » 297 » de 0,3 s : elle continue seule sur le suivant, qui n'est pas baissé. 0 155205 348
+  L'élément suivant (id 3) n'est plus dans la playlist.
+    1|6|« Citation » 297|/m/297.wav|158510|0,-,-,-,155205,-,-,925,-,-,-|0|-|0|2|0|639264636000000000|-|-|639264602611090000|-|-
+    2|0|Été indien 467|/m/467.wav|287186|0,236368,-,-,-,-,-,-475,-,-,-|0|-|4000|0|1|639264636000000000|-|-|639264646147890000|639264634732080000|-
+0|6|VT : Titre 🎵 long 625 -> Été indien 927|/v/prise.wav|280|0,280,-,-,280,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,203256,14224,-,68021,38282,552,-250,-,-,- 0 280 0 203256 Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage. / « Titre 🎵 long 625 » est coupé de 135,2 s par la voix : son enchaînement est avancé.
+0|6|VT : Titre 🎵 long 625 -> Été indien 927|/v/prise.wav|280|0,280,-,-,280,-,0,-1200,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,203256,14224,-,88150,38282,552,-250,-,-,- 0 280 0 203256 Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage. / « Titre 🎵 long 625 » est coupé de 115,1 s par la voix : son enchaînement est avancé.
+  0.000 5000 1192
+  -,/v/prise.wav,VT : pendant Titre 🎵 long 625,280,0,280,197781,-25.000,5000,85,6.750 Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage.
+  -,/v/prise.wav,VT : pendant Titre 🎵 long 625,280,0,280,33121,-25.000,5000,85,6.750 Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage. 0 203256 0
+  3
+    1|5|Titre 🎵 long 625|/m/625.wav|249897|0,203256,14224,-,88150,38282,552,-250,-,-,-|0|-|552|0|3|-|-|639264639309380000|-|639264634050410000|à la main
+    3|6|VT : Titre 🎵 long 625 -> Été indien 927|/v/prise.wav|280|0,280,-,-,280,-,0,-1200,-,-,-|0|-|0|0|2|-|-|-|-|-|-
+    2|0|Été indien 927|/m/927.wav|397231|2792,228732,-,-,-,-,-,850,355,-,-|1|639264595989400000|2000|0|0|639264672000000000|-|-|639264604531250000|639264649067830000|-
+0|6|VT : après « Citation » 805|/v/prise.wav|56138|6891,54273,-,-,54273,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,-,-,-,77085,-,3303,-50,-,-,889 6891 54273 -6891 88293 Silence de tête de 7,2 s avant la voix : il a été rogné, vérifiez le début de la prise. / Voice track long : 47,4 s de voix (seuil 45 s).
+0|6|VT : après « Citation » 805|/v/prise.wav|56138|6891,54273,-,-,54273,-,0,1200,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,-,-,-,-,-,-,-50,-,-,889 6891 54273 -6891 88293 Silence de tête de 7,2 s avant la voix : il a été rogné, vérifiez le début de la prise. / Voice track long : 47,4 s de voix (seuil 45 s).
+  -8.750 1243 5000
+  -,/v/import.wav,VT : pendant « Citation » 805,56138,0,56138,21382,-30.000,1545,5000,-12.000 
+  -,/v/import.wav,VT : pendant « Citation » 805,56138,0,56138,72719,-30.000,1545,5000,-12.000 La voix dépasse la fin de « « Citation » 805 » de 33,7 s : elle continue seule sur le suivant, qui n'est pas baissé. 0 95184 33673
+  3
+    1|9|« Citation » 805|http://flux/805|95184|0,-,-,-,-,-,-,-50,-,-,889|0|-|1000|0|1|639264672000000000|Écran pub H15|639264643542760000|639264635074170000|639264647021990000|à la main
+    3|6|VT : après « Citation » 805|/v/prise.wav|56138|6891,54273,-,-,54273,-,0,1200,-,-,-|0|-|0|0|2|-|-|-|-|-|-
+    2|8|« Citation » 41|hook:0|64228|0,58531,-,-,36671,-,-,-125,-,-,-|0|-|3000|0|3|639264600000000000|-|639264629137810000|-|-|-
+0|6|VT : avant A 968|/v/prise.wav|692|0,692,-,-,692,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- - 0 692 - Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage.
+0|6|VT : avant A 968|/v/prise.wav|692|0,692,-,-,692,-,0,1200,-,-,-|0|-|0|0|2|-|-|-|-|-|- - 0 692 - Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage.
+  -30.000 5000 610
+  -,/v/prise.wav,VT : pendant Titre 🎵 long 824,692,0,692,86830,0.000,2316,2180,-12.000 Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage. / La voix dépasse la fin de « Titre 🎵 long 824 » de 0,7 s : elle continue seule sur le suivant, qui n'est pas baissé.
+  -,/v/prise.wav,VT : pendant Titre 🎵 long 824,692,0,692,86830,0.000,2316,2180,-12.000 Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage. / La voix dépasse la fin de « Titre 🎵 long 824 » de 0,7 s : elle continue seule sur le suivant, qui n'est pas baissé. 0 86830 692
+  3
+    1|7|Titre 🎵 long 824|/m/824.wav|86980|150,-,-,-,-,-,-,25,1050,-,-|1|639264611793470000|3000|0|2|639264600000000000|-|-|639264594951080000|-|-
+    3|6|VT : avant A 968|/v/prise.wav|692|0,692,-,-,692,-,0,1200,-,-,-|0|-|0|0|2|-|-|-|-|-|-
+    2|0|A 968|/m/968.wav|208104|0,-,2047,11210,-,-,-,325,-,-,-|1|639264618481950000|1000|0|0|-|-|-|-|-|-
+0|6|VT : avant Été indien 313|/v/prise.wav|137|0,137,-,-,137,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- - 0 137 - Prise presque vide : 137 ms de voix après rognage.
+0|6|VT : avant Été indien 313|/v/prise.wav|137|0,137,-,-,137,-,0,1200,-,-,-|0|-|0|0|2|-|-|-|-|-|- - 0 137 - Prise presque vide : 137 ms de voix après rognage.
+  -30.000 2743 5000
+  -,/v/import.wav,VT : pendant Titre 🎵 long 83,137,0,137,39001,-9.000,5000,2065,11.750 
+  -,/v/import.wav,VT : pendant Titre 🎵 long 83,137,0,137,80213,-9.000,5000,2065,11.750 La voix dépasse la fin de « Titre 🎵 long 83 » de 0,1 s : elle continue seule sur le suivant, qui n'est pas baissé. 0 80213 137
+  3
+    1|4|Titre 🎵 long 83|/m/83.wav|147524|0,80213,-,102821,-,-,-,-775,-,-,-|1|639264594053530000|0|0|1|-|-|-|-|-|-
+    3|6|VT : avant Été indien 313|/v/prise.wav|137|0,137,-,-,137,-,0,1200,-,-,-|0|-|0|0|2|-|-|-|-|-|-
+    2|0|Été indien 313|/m/313.wav|319757|0,-,19240,-,245155,-,26168,650,-,-,-|1|639264598601990000|3000|0|2|639264636000000000|-|-|639264599217990000|-|log
+0|6|VT : « Citation » 575 -> Été indien 810|/v/prise.wav|305|208,305,-,-,305,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,178110,-,-,100142,-,2501,75,140,-,- 208 305 -208 177902 Prise presque vide : 97 ms de voix après rognage. / « « Citation » 575 » est coupé de 78 s par la voix : son enchaînement est avancé.
+0|6|VT : « Citation » 575 -> Été indien 810|/v/prise.wav|305|208,305,-,-,305,-,0,-1200,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,178110,-,-,123502,-,2501,75,140,-,- 208 305 -208 177902 Prise presque vide : 97 ms de voix après rognage. / « « Citation » 575 » est coupé de 54,6 s par la voix : son enchaînement est avancé.
+  -30.000 2381 3876
+  -,/v/prise.wav,VT : pendant « Citation » 575,305,208,305,27841,-30.000,5000,3057,12.000 Prise presque vide : 97 ms de voix après rognage.
+  -,/v/prise.wav,VT : pendant « Citation » 575,305,208,305,43083,-30.000,5000,3057,12.000 Prise presque vide : 97 ms de voix après rognage. 0 178110 0
+  « « Citation » 575 » est déjà lancé : le voice track ne peut plus passer avant lui.
+    1|6|« Citation » 575|/m/575.wav|215706|0,178110,-,-,-,-,-,75,140,-,-|0|-|1000|2|3|-|-|639264611822070000|-|639264617535590000|
+    2|6|Été indien 810|/m/810.wav|364895|2660,-,-,-,-,-,16056,-275,-,-,-|1|639264619870150000|0|0|2|-|Écran pub H15|-|639264637644840000|639264622419370000|log
+0|6|VT : après Été indien 338|/v/prise.wav|461|0,461,-,-,461,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,-,-,-,-,-,-,375,-,-,- 0 461 0 178345 Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage.
+0|6|VT : après Été indien 338|/v/prise.wav|461|0,461,-,-,461,-,0,-1200,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,-,-,-,141479,-,3049,375,-,-,- 0 461 0 178345 Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage. / « Été indien 338 » est coupé de 36,9 s par la voix : son enchaînement est avancé.
+  -
+  -,/v/import.wav,Météo,461,0,461,149749,-30.000,4396,3258,-12.000 
+  -,/v/import.wav,Météo,461,0,461,99831,-30.000,4396,3258,-12.000  0 178345 0
+  3
+    1|0|Été indien 338|/m/338.wav|178345|0,-,-,-,-,-,-,375,-,-,-|0|-|3000|0|2|-|-|639264595112240000|-|-|-
+    3|6|VT : après Été indien 338|/v/prise.wav|461|0,461,-,-,461,-,0,-1200,-,-,-|0|-|0|0|2|-|-|-|-|-|-
+    2|8|News 12h 97|hook:2|325879|0,203629,-,-,-,-,5426,-100,841,7139,-|1|-|2000|0|2|639264672000000000|-|-|639264649385110000|-|à la main
+0|6|VT : Titre 🎵 long 45 -> Été indien 465|/v/prise.wav|88044|7361,85273,-,-,44542,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,285,9654,-,-,-,32055,75,-,7713,- 7361 85273 -7361 -7076 Silence de tête de 7,4 s avant la voix : il a été rogné, vérifiez le début de la prise. / Voice track long : 77,9 s de voix (seuil 1 s).
+0|6|VT : Titre 🎵 long 45 -> Été indien 465|/v/prise.wav|88044|7361,85273,-,-,85273,-,0,-1200,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,285,9654,-,-,-,32055,75,-,7713,- 7361 85273 -7361 -7076 Silence de tête de 7,4 s avant la voix : il a été rogné, vérifiez le début de la prise. / Voice track long : 77,9 s de voix (seuil 1 s).
+  -
+  -,/v/prise.wav,VT : pendant Titre 🎵 long 45,88044,7361,85273,285,-30.000,248,3320,-10.750 Silence de tête de 7,4 s avant la voix : il a été rogné, vérifiez le début de la prise. / Voice track long : 77,9 s de voix (seuil 1 s). / La voix dépasse la fin de « Titre 🎵 long 45 » de 77,9 s : elle continue seule sur le suivant, qui n'est pas baissé.
+  -,/v/prise.wav,VT : pendant Titre 🎵 long 45,88044,7361,85273,285,-30.000,248,3320,-10.750 Silence de tête de 7,4 s avant la voix : il a été rogné, vérifiez le début de la prise. / Voice track long : 77,9 s de voix (seuil 1 s). / La voix dépasse la fin de « Titre 🎵 long 45 » de 77,9 s : elle continue seule sur le suivant, qui n'est pas baissé. 0 285 77912
+  3
+    1|6|Titre 🎵 long 45|/m/45.wav|0|0,285,9654,-,-,-,32055,75,-,7713,-|0|-|32055|0|1|639264672000000000|-|639264640045390000|-|639264600601400000|-
+    3|6|VT : Titre 🎵 long 45 -> Été indien 465|/v/prise.wav|88044|7361,85273,-,-,85273,-,0,-1200,-,-,-|0|-|0|0|2|-|-|-|-|-|-
+    2|10|Été indien 465|command:PlayNext|224540|0,-,-,-,-,17544,-,100,-,-,869|0|-|1000|0|1|-|Écran pub H15|639264630925500000|-|639264647610850000|-
+0|6|VT : avant News 12h 242|/v/prise.wav|574|458,484,-,-,484,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- - 458 484 - Prise presque vide : 26 ms de voix après rognage.
+0|6|VT : avant News 12h 242|/v/prise.wav|574|458,484,-,-,484,-,0,-1200,-,-,-|0|-|0|0|2|-|-|-|-|-|- - 458 484 - Prise presque vide : 26 ms de voix après rognage.
+  -15.500 4460 4947
+  -,/v/import.wav,éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé,574,0,574,14289,-6.750,1364,5000,-12.000 La voix dépasse la fin de « Titre 🎵 long 953 » de 0,6 s : elle continue seule sur le suivant, qui n'est pas baissé.
+  -,/v/import.wav,éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé,574,0,574,14289,-6.750,1364,5000,-12.000 La voix dépasse la fin de « Titre 🎵 long 953 » de 0,6 s : elle continue seule sur le suivant, qui n'est pas baissé. 0 14289 574
+  3
+    1|0|Titre 🎵 long 953|/m/953.wav|16999|763,15052,3869,-,-,-,2507,-375,-,-,-|0|-|0|2|0|639264600000000000|Écran pub H45|-|-|639264619081920000|-
+    3|6|VT : avant News 12h 242|/v/prise.wav|574|458,484,-,-,484,-,0,-1200,-,-,-|0|-|0|0|2|-|-|-|-|-|-
+    2|8|News 12h 242|hook:6|188161|0,181324,-,-,-,29319,9327,375,-,-,-|2|639264640348990000|4000|0|3|639264600000000000|-|-|-|-|
+0|6|VT : après A 681|/v/prise.wav|79052|1052,79052,-,-,79052,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,-,-,-,121203,-,2202,675,-,7875,- 1052 79052 -1052 212281 Voice track long : 78 s de voix (seuil 45 s). / « A 681 » est coupé de 92,1 s par la voix : son enchaînement est avancé.
+0|6|VT : après A 681|/v/prise.wav|79052|1052,79052,-,-,79052,-,0,-975,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,-,-,-,113161,-,2202,675,-,7875,- 1052 79052 -1052 212281 Voice track long : 78 s de voix (seuil 45 s). / « A 681 » est coupé de 100,2 s par la voix : son enchaînement est avancé.
+  -3.750 5000 4118
+  -,/v/prise.wav,VT : pendant A 681,79052,1052,79052,66350,-30.000,5000,5000,-9.500 Voice track long : 78 s de voix (seuil 45 s).
+  -,/v/prise.wav,VT : pendant A 681,79052,1052,79052,193076,-30.000,5000,5000,-9.500 Voice track long : 78 s de voix (seuil 45 s). / La voix dépasse la fin de « A 681 » de 57,7 s : elle continue seule sur le suivant, qui n'est pas baissé. 0 213333 57743
+  3
+    1|6|A 681|/m/681.wav|213333|0,-,-,-,-,-,-,675,-,7875,-|0|-|0|1|3|639264600000000000|Écran pub H45|639264641516990000|639264610892000000|639264605180670000|-
+    3|6|VT : après A 681|/v/prise.wav|79052|1052,79052,-,-,79052,-,0,-975,-,-,-|0|-|0|0|2|-|-|-|-|-|Précédent déjà chargé dans un lecteur : ses marqueurs n'ont pas été modifiés.
+    2|0|A 447|/m/447.wav|329713|2434,328537,-,-,173563,-,-,-600,-,-,-|0|-|2000|0|1|639264636000000000|-|-|-|-|-
+0|6|VT : Été indien 826 -> News 12h 250|/v/prise.wav|70175|6342,69389,-,-,45999,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,245675,-,-,125041,11219,1250,175,-,-,- 6342 69389 -6342 239333 Silence de tête de 6,4 s avant la voix : il a été rogné, vérifiez le début de la prise. / Voice track long : 63 s de voix (seuil 45 s). / « Été indien 826 » est coupé de 120,6 s par la voix : son enchaînement est avancé.
+0|6|VT : Été indien 826 -> News 12h 250|/v/prise.wav|70175|6342,69389,-,-,8416,-,0,-1200,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,245675,-,-,184734,11219,1250,175,-,-,- 6342 69389 -6342 239333 Silence de tête de 6,4 s avant la voix : il a été rogné, vérifiez le début de la prise. / Voice track long : 63 s de voix (seuil 45 s). / « Été indien 826 » est coupé de 60,9 s par la voix : son enchaînement est avancé.
+  -18.750 896 5000
+  -,/v/prise.wav,VT : pendant Été indien 826,70175,6342,69389,87332,-9.750,1144,4388,-12.000 Silence de tête de 6,4 s avant la voix : il a été rogné, vérifiez le début de la prise. / Voice track long : 63 s de voix (seuil 45 s).
+  -,/v/prise.wav,VT : pendant Été indien 826,70175,6342,69389,191496,-9.750,1144,4388,-12.000 Silence de tête de 6,4 s avant la voix : il a été rogné, vérifiez le début de la prise. / Voice track long : 63 s de voix (seuil 45 s). / La voix dépasse la fin de « Été indien 826 » de 8,9 s : elle continue seule sur le suivant, qui n'est pas baissé. 0 245675 8868
+  3
+    1|4|Été indien 826|/m/826.wav|300058|0,245675,-,-,-,11219,-,175,-,-,-|2|639264635740590000|3000|2|1|-|-|639264598992880000|-|-|-
+    3|6|VT : Été indien 826 -> News 12h 250|/v/prise.wav|70175|6342,69389,-,-,8416,-,0,-1200,-,-,-|0|-|0|0|2|-|-|-|-|-|Précédent déjà lancé : ses marqueurs n'ont pas été modifiés.
+    2|0|News 12h 250|/m/250.wav|288090|1176,267267,-,180064,-,-,-,75,-,-,-|0|639264633247860000|3000|0|2|639264636000000000|-|639264650452840000|639264611332830000|639264601146870000|-
+0|6|VT : Titre 🎵 long 36 -> Été indien 650|/v/prise.wav|140|0,140,-,-,140,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,-,-,-,-,-,-,50,1887,-,- 0 140 0 140016 Prise presque vide : 140 ms de voix après rognage.
+0|6|VT : Titre 🎵 long 36 -> Été indien 650|/v/prise.wav|140|0,140,-,-,140,-,0,-500,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,-,-,-,82493,-,3167,50,1887,-,- 0 140 0 140016 Prise presque vide : 140 ms de voix après rognage. / « Titre 🎵 long 36 » est coupé de 57,5 s par la voix : son enchaînement est avancé.
+  -30.000 3242 4340
+  -,/v/prise.wav,VT : pendant Titre 🎵 long 36,140,0,140,140016,-19.750,1976,5000,12.000 Prise presque vide : 140 ms de voix après rognage. / La voix dépasse la fin de « Titre 🎵 long 36 » de 0,1 s : elle continue seule sur le suivant, qui n'est pas baissé.
+  -,/v/prise.wav,VT : pendant Titre 🎵 long 36,140,0,140,140016,-19.750,1976,5000,12.000 Prise presque vide : 140 ms de voix après rognage. / La voix dépasse la fin de « Titre 🎵 long 36 » de 0,1 s : elle continue seule sur le suivant, qui n'est pas baissé. 0 140016 140
+  3
+    1|4|Titre 🎵 long 36|/m/36.wav|140016|0,-,-,-,-,-,-,50,1887,-,-|0|-|2000|1|1|639264600000000000|-|639264622120220000|-|-|-
+    3|6|VT : Titre 🎵 long 36 -> Été indien 650|/v/prise.wav|140|0,140,-,-,140,-,0,-500,-,-,-|0|-|0|0|2|-|-|-|-|-|Précédent déjà chargé dans un lecteur : ses marqueurs n'ont pas été modifiés.
+    2|8|Été indien 650|hook:5|181903|0,128194,-,-,-,-,-,-750,-,-,-|0|-|3000|0|3|-|-|639264616261560000|639264639782420000|639264634831790000|-
+0|6|VT : après « Citation » 807|/v/prise.wav|192|0,82,-,-,82,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,-,-,-,33170,10697,1778,-200,-,-,- 0 82 0 123307 Prise presque vide : 82 ms de voix après rognage. / « « Citation » 807 » est coupé de 90,1 s par la voix : son enchaînement est avancé.
+0|6|VT : après « Citation » 807|/v/prise.wav|192|0,82,-,-,82,-,0,-500,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,-,-,-,-,10697,-,-200,-,-,- 0 82 0 123307 Prise presque vide : 82 ms de voix après rognage.
+  -30.000 2429 5000
+  -,/v/prise.wav,VT : pendant « Citation » 807,192,0,82,75469,-19.750,405,4730,-12.000 Prise presque vide : 82 ms de voix après rognage.
+  -,/v/prise.wav,VT : pendant « Citation » 807,192,0,82,123307,-19.750,405,4730,-12.000 Prise presque vide : 82 ms de voix après rognage. / La voix dépasse la fin de « « Citation » 807 » de 0,1 s : elle continue seule sur le suivant, qui n'est pas baissé. 0 123307 82
+  L'élément suivant (id 3) n'est plus dans la playlist.
+    1|9|« Citation » 807|http://flux/807|123307|0,-,-,-,-,10697,-,-200,-,-,-|0|-|3000|1|0|-|-|-|639264593441100000|-|à la main
+    2|1|« Citation » 905|/m/905.wav|64845|0,45363,-,-,-,-,22849,175,-,7599,-|0|-|1000|0|1|639264564000000000|Écran pub H45|639264626119840000|-|639264626700610000|-
+0|6|VT : avant A 552|/v/prise.wav|2464|0,2464,-,-,2464,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- - 0 2464 - Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage.
+0|6|VT : avant A 552|/v/prise.wav|2464|0,2464,-,-,2464,-,0,-1200,-,-,-|0|-|0|0|2|-|-|-|-|-|- - 0 2464 - Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage.
+  -15.000 5000 944
+  -,/v/import.wav,Météo,2464,0,2464,169356,-30.000,2397,3683,10.500 La voix dépasse la fin de « Titre 🎵 long 246 » de 2,5 s : elle continue seule sur le suivant, qui n'est pas baissé.
+  -,/v/import.wav,Météo,2464,0,2464,169356,-30.000,2397,3683,10.500 La voix dépasse la fin de « Titre 🎵 long 246 » de 2,5 s : elle continue seule sur le suivant, qui n'est pas baissé. 0 169356 2464
+  3
+    1|0|Titre 🎵 long 246|/m/246.wav|297902|1026,170382,7336,-,189799,-,-,-525,-,4295,-|0|-|3000|0|0|-|-|-|-|639264612092210000|-
+    3|6|VT : avant A 552|/v/prise.wav|2464|0,2464,-,-,2464,-,0,-1200,-,-,-|0|-|0|0|2|-|-|-|-|-|-
+    2|7|A 552|/m/552.wav|104214|1382,-,-,-,-,-,-,-725,1490,5410,918|0|-|4000|0|2|-|-|-|639264627357670000|-|-
+0|6|VT : avant Été indien 184|/v/prise.wav|75794|7898,74482,-,-,18273,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- - 7898 74482 - Silence de tête de 8,3 s avant la voix : il a été rogné, vérifiez le début de la prise. / Voice track long : 66,6 s de voix (seuil 1 s).
+0|6|VT : avant Été indien 184|/v/prise.wav|75794|7898,74482,-,-,74482,-,0,1200,-,-,-|0|-|0|0|2|-|-|-|-|-|- - 7898 74482 - Silence de tête de 8,3 s avant la voix : il a été rogné, vérifiez le début de la prise. / Voice track long : 66,6 s de voix (seuil 1 s).
+  -
+  -,/v/prise.wav,VT : pendant News 12h 245,75794,7898,74482,9455,-5.250,2326,5000,-12.000 Silence de tête de 8,3 s avant la voix : il a été rogné, vérifiez le début de la prise. / Voice track long : 66,6 s de voix (seuil 1 s). / La voix dépasse la fin de « News 12h 245 » de 66,6 s : elle continue seule sur le suivant, qui n'est pas baissé.
+  -,/v/prise.wav,VT : pendant News 12h 245,75794,7898,74482,9455,-5.250,2326,5000,-12.000 Silence de tête de 8,3 s avant la voix : il a été rogné, vérifiez le début de la prise. / Voice track long : 66,6 s de voix (seuil 1 s). / La voix dépasse la fin de « News 12h 245 » de 66,6 s : elle continue seule sur le suivant, qui n'est pas baissé. 0 9455 66584
+  3
+    1|7|News 12h 245|/m/245.wav|17322|1138,13023,-,10095,10593,-,-,250,-,-,2841|2|639264638090590000|2000|2|1|639264636000000000|-|-|-|639264632113790000|-
+    3|6|VT : avant Été indien 184|/v/prise.wav|75794|7898,74482,-,-,74482,-,0,1200,-,-,-|0|-|0|0|2|-|-|-|-|-|-
+    2|1|Été indien 184|/m/184.wav|353969|0,249645,-,-,-,-,-,-900,-,-,-|0|-|2000|0|0|-|-|639264641703370000|-|639264624917820000|-
+0|6|VT : Titre 🎵 long 480 -> « Citation » 845|/v/prise.wav|58|0,58,-,-,58,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,-,-,-,163021,-,-,-725,-,-,3832 0 58 0 163021 Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage.
+0|6|VT : Titre 🎵 long 480 -> « Citation » 845|/v/prise.wav|58|0,58,-,-,58,-,0,1200,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,-,-,-,65189,-,3752,-725,-,-,3832 0 58 0 163021 Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage. / « Titre 🎵 long 480 » est coupé de 97,8 s par la voix : son enchaînement est avancé.
+  -30.000 5000 1752
+  -,/v/prise.wav,VT : pendant Titre 🎵 long 480,58,0,58,53084,-30.000,1919,905,11.000 Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage.
+  -,/v/prise.wav,VT : pendant Titre 🎵 long 480,58,0,58,48009,-30.000,1919,905,11.000 Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage. 0 163021 0
+  3
+    1|9|Titre 🎵 long 480|http://flux/480|297060|0,-,-,-,163021,-,-,-725,-,-,3832|0|639264596008220000|2000|2|2|-|-|639264623077300000|639264646493020000|-|-
+    3|6|VT : Titre 🎵 long 480 -> « Citation » 845|/v/prise.wav|58|0,58,-,-,58,-,0,1200,-,-,-|0|-|0|0|2|-|-|-|-|-|Précédent déjà lancé : ses marqueurs n'ont pas été modifiés.
+    2|0|« Citation » 845|/m/845.wav|31432|181,-,-,-,23777,-,-,-475,-,-,-|0|-|2000|0|1|639264564000000000|Écran pub H45|639264612131940000|-|639264622749260000|-
+0|6|VT : après News 12h 837|/v/prise.wav|39552|4056,38170,-,-,38170,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 1310,254402,16848,-,203843,-,4021,-75,-,-,- 4056 38170 -2746 250346 Voice track long : 34,1 s de voix (seuil 1 s). / « News 12h 837 » est coupé de 50,6 s par la voix : son enchaînement est avancé.
+0|6|VT : après News 12h 837|/v/prise.wav|39552|4056,38170,-,-,38170,-,0,-1200,-,-,-|0|-|0|0|2|-|-|-|-|-|- 1310,254402,16848,-,69453,-,4021,-75,-,-,- 4056 38170 -2746 250346 Voice track long : 34,1 s de voix (seuil 1 s). / « News 12h 837 » est coupé de 184,9 s par la voix : son enchaînement est avancé.
+  -5.250 4034 1132
+  -,/v/prise.wav,VT : pendant News 12h 837,39552,4056,38170,138332,-30.000,4192,5000,12.000 Voice track long : 34,1 s de voix (seuil 1 s).
+  -,/v/prise.wav,VT : pendant News 12h 837,39552,4056,38170,214650,-30.000,4192,5000,12.000 Voice track long : 34,1 s de voix (seuil 1 s). 0 253092 0
+  3
+    1|6|News 12h 837|/m/837.wav|329657|1310,254402,16848,-,69453,-,4021,-75,-,-,-|1|639264624664630000|4021|0|2|-|-|-|-|639264623813410000|-
+    3|6|VT : après News 12h 837|/v/prise.wav|39552|4056,38170,-,-,38170,-,0,-1200,-,-,-|0|-|0|0|2|-|-|-|-|-|-
+    2|4|« Citation » 223|/m/223.wav|224506|0,-,-,-,-,-,-,725,-,2277,-|1|639264639628790000|3000|0|0|-|-|-|-|-|log
+0|6|VT : News 12h 746 -> Titre 🎵 long 872|/v/prise.wav|1332|1169,1332,-,-,1332,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 1545,-,-,-,183214,18517,3348,-475,-,-,- 1169 1332 376 305286 Prise presque vide : 163 ms de voix après rognage. / « News 12h 746 » est coupé de 123,2 s par la voix : son enchaînement est avancé.
+0|6|VT : News 12h 746 -> Titre 🎵 long 872|/v/prise.wav|1332|1169,1332,-,-,1332,-,0,1200,-,-,-|0|-|0|0|2|-|-|-|-|-|- 1545,-,-,-,110199,18517,3348,-475,-,-,- 1169 1332 376 305286 Prise presque vide : 163 ms de voix après rognage. / « News 12h 746 » est coupé de 196,3 s par la voix : son enchaînement est avancé.
+  -30.000 2449 5000
+  -,/v/import.wav,Météo,1332,0,1332,83393,-10.750,422,5000,6.500 
+  -,/v/import.wav,Météo,1332,0,1332,51308,-10.750,422,5000,6.500  0 304910 0
+  3
+    1|4|News 12h 746|/m/746.wav|306455|1545,-,-,-,-,18517,16802,-475,-,-,-|0|-|0|2|0|639264564000000000|Écran pub H45|639264599216580000|-|639264642976800000|-
+    3|6|VT : News 12h 746 -> Titre 🎵 long 872|/v/prise.wav|1332|1169,1332,-,-,1332,-,0,1200,-,-,-|0|-|0|0|2|-|-|-|-|-|Précédent déjà lancé : ses marqueurs n'ont pas été modifiés.
+    2|7|Titre 🎵 long 872|/m/872.wav|210094|0,184017,-,-,190474,-,4148,100,-,3285,-|0|-|0|0|1|-|-|-|-|639264595591240000|-
+0|6|VT : avant Été indien 521|/v/prise.wav|72182|5864,71554,-,-,21507,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- - 5864 71554 - Silence de tête de 6,2 s avant la voix : il a été rogné, vérifiez le début de la prise. / Voice track long : 65,7 s de voix (seuil 45 s). / La voix dépasse la fin d'intro de « Été indien 521 » de 48,4 s : le début du chant sera couvert.
+0|6|VT : avant Été indien 521|/v/prise.wav|72182|5864,71554,-,-,5864,-,0,1050,-,-,-|0|-|0|0|2|-|-|-|-|-|- - 5864 71554 - Silence de tête de 6,2 s avant la voix : il a été rogné, vérifiez le début de la prise. / Voice track long : 65,7 s de voix (seuil 45 s). / « Été indien 521 » a été lancé moins de 300 ms après le début de la voix : vous parlez dès l'intro. / La voix dépasse la fin d'intro de « Été indien 521 » de 64 s : le début du chant sera couvert.
+  -6.750 5000 5000
+  -,/v/import.wav,VT : pendant Titre 🎵 long 106,72182,0,72182,91331,-18.500,3627,322,12.000 La voix dépasse la fin de « Titre 🎵 long 106 » de 72,2 s : elle continue seule sur le suivant, qui n'est pas baissé.
+  -,/v/import.wav,VT : pendant Titre 🎵 long 106,72182,0,72182,91331,-18.500,3627,322,12.000 La voix dépasse la fin de « Titre 🎵 long 106 » de 72,2 s : elle continue seule sur le suivant, qui n'est pas baissé. 0 91331 72182
+  3
+    1|6|Titre 🎵 long 106|/m/106.wav|125914|0,91331,-,-,-,-,-,225,-,-,-|1|639264613938240000|3000|2|0|-|-|-|-|-|-
+    3|6|VT : avant Été indien 521|/v/prise.wav|72182|5864,71554,-,-,5864,-,0,1050,-,-,-|0|-|0|0|2|-|-|-|-|-|-
+    2|6|Été indien 521|/m/521.wav|366198|0,-,1659,-,230547,-,-,-150,-,-,-|0|-|1000|0|0|-|-|639264593259640000|-|-|-
+0|6|VT : après News 12h 13|/v/prise.wav|36|0,36,-,-,36,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 2819,-,-,-,110458,-,1167,-550,-,-,- 0 36 2819 301870 Prise presque vide : 36 ms de voix après rognage. / « News 12h 13 » est coupé de 191,4 s par la voix : son enchaînement est avancé.
+0|6|VT : après News 12h 13|/v/prise.wav|36|0,36,-,-,36,-,0,-1200,-,-,-|0|-|0|0|2|-|-|-|-|-|- 2819,-,-,-,-,-,-,-550,-,-,- 0 36 2819 301870 Prise presque vide : 36 ms de voix après rognage.
+  0.000 177 1487
+  -,/v/prise.wav,VT : pendant News 12h 13,36,0,36,63190,-27.000,2849,4289,12.000 Prise presque vide : 36 ms de voix après rognage.
+  -,/v/prise.wav,VT : pendant News 12h 13,36,0,36,219071,-27.000,2849,4289,12.000 Prise presque vide : 36 ms de voix après rognage. 0 299051 0
+  3
+    1|1|News 12h 13|/m/13.wav|301870|2819,-,-,-,-,-,-,-550,-,-,-|1|639264607679900000|1000|0|1|-|-|639264602842890000|-|-|-
+    3|6|VT : après News 12h 13|/v/prise.wav|36|0,36,-,-,36,-,0,-1200,-,-,-|0|-|0|0|2|-|-|-|-|-|-
+    2|10|« Citation » 848|command:PlayNext|238095|0,-,-,-,227335,-,-,325,-,-,-|0|-|3000|0|0|-|-|-|639264647781940000|639264593658570000|-
+0|6|VT : après Été indien 727|/v/prise.wav|44968|5281,43839,-,-,43839,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,230102,-,-,39002,-,3454,-875,959,-,- 5281 43839 -5281 224821 Silence de tête de 5,7 s avant la voix : il a été rogné, vérifiez le début de la prise. / « Été indien 727 » est coupé de 191,1 s par la voix : son enchaînement est avancé.
+0|6|VT : après Été indien 727|/v/prise.wav|44968|5281,43839,-,-,43839,-,0,1150,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,230102,-,-,193236,-,3454,-875,959,-,- 5281 43839 -5281 224821 Silence de tête de 5,7 s avant la voix : il a été rogné, vérifiez le début de la prise. / « Été indien 727 » est coupé de 36,9 s par la voix : son enchaînement est avancé.
+  -6.500 2679 5000
+  -,/v/prise.wav,VT : pendant Été indien 727,44968,5281,43839,10363,-28.250,2409,1154,12.000 Silence de tête de 5,7 s avant la voix : il a été rogné, vérifiez le début de la prise.
+  -,/v/prise.wav,VT : pendant Été indien 727,44968,5281,43839,184914,-28.250,2409,1154,12.000 Silence de tête de 5,7 s avant la voix : il a été rogné, vérifiez le début de la prise. 0 230102 0
+  3
+    1|7|Été indien 727|/m/727.wav|229117|0,230102,-,-,-,-,-,-875,959,-,-|0|-|1000|2|3|639264600000000000|Écran pub H45|-|-|-|-
+    3|6|VT : après Été indien 727|/v/prise.wav|44968|5281,43839,-,-,43839,-,0,1150,-,-,-|0|-|0|0|2|-|-|-|-|-|Précédent déjà lancé : ses marqueurs n'ont pas été modifiés.
+    2|0|« Citation » 635|/m/635.wav|313844|0,-,9237,-,189800,-,12745,300,-,-,-|0|-|1000|0|0|-|-|639264636803910000|639264595228000000|639264633848460000|-
+0|6|VT : après « Citation » 892|/v/prise.wav|77994|815,77994,-,-,77994,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,305719,-,312899,238614,-,-,950,1535,713,- 815 77994 -815 237799 Voice track long : 77,2 s de voix (seuil 45 s).
+0|6|VT : après « Citation » 892|/v/prise.wav|77994|815,77994,-,-,77994,-,0,-225,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,305719,-,312899,238614,-,-,950,1535,713,- 815 77994 -815 237799 Voice track long : 77,2 s de voix (seuil 45 s).
+  -30.000 1529 2980
+  -,/v/prise.wav,VT : pendant « Citation » 892,77994,815,77994,51406,-0.250,5000,3708,12.000 Voice track long : 77,2 s de voix (seuil 45 s).
+  -,/v/prise.wav,VT : pendant « Citation » 892,77994,815,77994,104587,-0.250,5000,3708,12.000 Voice track long : 77,2 s de voix (seuil 45 s). 0 238614 0
+  3
+    1|0|« Citation » 892|/m/892.wav|387004|0,305719,-,312899,238614,-,-,950,1535,713,-|0|-|4000|1|3|639264636000000000|-|639264627774630000|-|639264600553990000|-
+    3|6|VT : après « Citation » 892|/v/prise.wav|77994|815,77994,-,-,77994,-,0,-225,-,-,-|0|-|0|0|2|-|-|-|-|-|Précédent déjà chargé dans un lecteur : ses marqueurs n'ont pas été modifiés.
+    2|7|Été indien 684|/m/684.wav|84311|1866,51943,-,-,-,-,-,625,-,-,-|1|639264653019790000|3000|0|2|639264672000000000|-|-|-|-|log
+0|6|VT : avant Été indien 555|/v/prise.wav|624|256,290,-,-,290,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- - 256 290 - Prise presque vide : 34 ms de voix après rognage.
+0|6|VT : avant Été indien 555|/v/prise.wav|624|256,290,-,-,290,-,0,1075,-,-,-|0|-|0|0|2|-|-|-|-|-|- - 256 290 - Prise presque vide : 34 ms de voix après rognage.
+  -25.500 5000 4147
+  -,/v/prise.wav,VT : pendant Titre 🎵 long 401,624,256,290,6680,-24.750,1272,5000,11.500 Prise presque vide : 34 ms de voix après rognage. / La voix dépasse la fin de « Titre 🎵 long 401 » de 0,0 s : elle continue seule sur le suivant, qui n'est pas baissé.
+  -,/v/prise.wav,VT : pendant Titre 🎵 long 401,624,256,290,6680,-24.750,1272,5000,11.500 Prise presque vide : 34 ms de voix après rognage. / La voix dépasse la fin de « Titre 🎵 long 401 » de 0,0 s : elle continue seule sur le suivant, qui n'est pas baissé. 0 6680 34
+  « Titre 🎵 long 401 » est déjà lancé : le voice track ne peut plus passer avant lui.
+    1|0|Titre 🎵 long 401|/m/401.wav|12556|0,6680,18502,-,-,-,-,475,1868,-,-|2|639264614117870000|4000|2|2|-|-|-|639264608204190000|639264599641290000|-
+    2|9|Été indien 555|http://flux/555|72742|0,-,14216,39391,-,-,6719,-575,-,6702,-|1|639264617180720000|0|0|0|639264636000000000|Écran pub H15|639264592651000000|639264597949530000|-|-
+0|6|VT : avant Titre 🎵 long 177|/v/prise.wav|12687|6123,12058,-,-,12058,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- - 6123 12058 - Silence de tête de 6,2 s avant la voix : il a été rogné, vérifiez le début de la prise.
+0|6|VT : avant Titre 🎵 long 177|/v/prise.wav|12687|6123,12058,-,-,6123,-,0,850,-,-,-|0|-|0|0|2|-|-|-|-|-|- - 6123 12058 - Silence de tête de 6,2 s avant la voix : il a été rogné, vérifiez le début de la prise. / « Titre 🎵 long 177 » a été lancé moins de 300 ms après le début de la voix : vous parlez dès l'intro.
+  -
+  -,/v/prise.wav,VT : pendant A 427,12687,6123,12058,204499,0.000,5000,4613,-12.000 Silence de tête de 6,2 s avant la voix : il a été rogné, vérifiez le début de la prise.
+  -,/v/prise.wav,VT : pendant A 427,12687,6123,12058,109325,0.000,5000,4613,-12.000 Silence de tête de 6,2 s avant la voix : il a été rogné, vérifiez le début de la prise. 0 229505 0
+  3
+    1|5|A 427|/m/427.wav|396490|581,230086,-,-,-,-,-,575,-,-,-|0|-|3000|2|1|639264600000000000|-|-|-|-|-
+    3|6|VT : avant Titre 🎵 long 177|/v/prise.wav|12687|6123,12058,-,-,6123,-,0,850,-,-,-|0|-|0|0|2|-|-|-|-|-|-
+    2|0|Titre 🎵 long 177|/m/177.wav|278068|0,-,8441,211882,-,-,-,375,-,-,1308|0|-|3000|0|1|639264672000000000|Écran pub H15|-|639264620584890000|-|log
+0|6|VT : avant News 12h 822|/v/prise.wav|70098|144,67385,-,-,50673,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- - 144 67385 - Voice track long : 67,2 s de voix (seuil 1 s). / La voix dépasse la fin d'intro de « News 12h 822 » de 8,5 s : le début du chant sera couvert.
+0|6|VT : avant News 12h 822|/v/prise.wav|70098|144,67385,-,-,67385,-,0,-1200,-,-,-|0|-|0|0|2|-|-|-|-|-|- - 144 67385 - Voice track long : 67,2 s de voix (seuil 1 s).
+  -30.000 3980 5000
+  -,/v/import.wav,éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé,70098,0,70098,127094,-30.000,5000,3110,-8.500 La voix dépasse la fin de « Été indien 684 » de 70,1 s : elle continue seule sur le suivant, qui n'est pas baissé.
+  -,/v/import.wav,éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé,70098,0,70098,121829,-30.000,5000,3110,-8.500 La voix dépasse la fin de « Été indien 684 » de 64,8 s : elle continue seule sur le suivant, qui n'est pas baissé. 0 127094 64833
+  L'élément suivant (id 3) n'est plus dans la playlist.
+    1|9|Été indien 684|http://flux/684|239986|1267,231949,5906,234695,128361,-,-,350,-,-,-|2|639264642536950000|4000|1|0|-|-|639264638549160000|639264591220630000|639264599036510000|-
+    2|0|News 12h 822|/m/822.wav|307366|0,201748,8179,-,155728,-,-,700,-,-,-|0|-|4000|0|0|639264600000000000|Écran pub H15|-|-|639264628643220000|-
+0|6|VT : A 943 -> Été indien 183|/v/prise.wav|50378|4442,50332,-,-,46235,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,-,16838,-,122512,9026,3196,675,-,-,- 4442 50332 -4442 284643 Voice track long : 45,9 s de voix (seuil 1 s). / « A 943 » est coupé de 166,6 s par la voix : son enchaînement est avancé.
+0|6|VT : A 943 -> Été indien 183|/v/prise.wav|50378|4442,50332,-,-,50332,-,0,1200,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,-,16838,-,121904,9026,3196,675,-,-,- 4442 50332 -4442 284643 Voice track long : 45,9 s de voix (seuil 1 s). / « A 943 » est coupé de 167,2 s par la voix : son enchaînement est avancé.
+  -30.000 1038 4911
+  -,/v/import.wav,VT : pendant A 943,50378,0,50378,29580,-2.750,3598,5000,-4.750 
+  -,/v/import.wav,VT : pendant A 943,50378,0,50378,19541,-2.750,3598,5000,-4.750  0 289085 0
+  3
+    1|1|A 943|/m/943.wav|289085|0,-,16838,-,121904,9026,3196,675,-,-,-|2|639264635007300000|3196|0|2|-|-|-|-|-|-
+    3|6|VT : A 943 -> Été indien 183|/v/prise.wav|50378|4442,50332,-,-,50332,-,0,1200,-,-,-|0|-|0|0|2|-|-|-|-|-|-
+    2|5|Été indien 183|/m/183.wav|0|0,-,-,-,299,-,34729,275,-,4188,-|1|639264621859290000|4000|0|2|639264672000000000|-|639264623272800000|639264603423860000|-|à la main
+0|6|VT : après « Citation » 233|/v/prise.wav|637|0,637,-,-,637,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,-,-,161261,137794,10276,-,475,-,-,- 0 637 0 137794 Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage.
+0|6|VT : après « Citation » 233|/v/prise.wav|637|0,637,-,-,637,-,0,75,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,-,-,161261,137794,10276,-,475,-,-,- 0 637 0 137794 Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage.
+  -
+  -,/v/prise.wav,VT : pendant « Citation » 233,637,0,637,137794,-28.000,4838,5000,-4.000 Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage. / La voix dépasse la fin de « « Citation » 233 » de 0,6 s : elle continue seule sur le suivant, qui n'est pas baissé.
+  -,/v/prise.wav,VT : pendant « Citation » 233,637,0,637,137794,-28.000,4838,5000,-4.000 Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage. / La voix dépasse la fin de « « Citation » 233 » de 0,6 s : elle continue seule sur le suivant, qui n'est pas baissé. 0 137794 637
+  3
+    3|6|VT : après « Citation » 233|/v/prise.wav|637|0,637,-,-,637,-,0,75,-,-,-|0|-|0|0|2|-|-|-|-|-|-
+    1|1|« Citation » 233|/m/233.wav|199413|0,-,-,161261,137794,10276,-,475,-,-,-|0|-|3000|0|2|639264600000000000|-|639264605455440000|639264603722700000|-|-
+    2|6|Été indien 504|/m/504.wav|261044|0,149019,9706,218611,257507,21314,-,800,-,5424,-|0|-|1000|0|2|639264564000000000|-|-|-|639264600468150000|-
+0|6|VT : « Citation » 226 -> A 650|/v/prise.wav|390|246,390,-,-,390,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,133247,-,180505,171454,8155,-,-300,-,-,- 246 390 -246 133001 Prise presque vide : 144 ms de voix après rognage.
+0|6|VT : « Citation » 226 -> A 650|/v/prise.wav|390|246,390,-,-,390,-,0,-1200,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,133247,-,180505,171454,8155,-,-300,-,-,- 246 390 -246 133001 Prise presque vide : 144 ms de voix après rognage.
+  -26.500 3512 5000
+  -,/v/prise.wav,VT : pendant « Citation » 226,390,246,390,133247,-0.750,5000,5000,12.000 Prise presque vide : 144 ms de voix après rognage. / La voix dépasse la fin de « « Citation » 226 » de 0,1 s : elle continue seule sur le suivant, qui n'est pas baissé.
+  -,/v/prise.wav,VT : pendant « Citation » 226,390,246,390,133247,-0.750,5000,5000,12.000 Prise presque vide : 144 ms de voix après rognage. / La voix dépasse la fin de « « Citation » 226 » de 0,1 s : elle continue seule sur le suivant, qui n'est pas baissé. 0 133247 144
+  3
+    1|8|« Citation » 226|hook:6|232237|0,133247,-,180505,171454,8155,-,-300,-,-,-|0|-|0|1|0|-|-|-|639264617259880000|639264629449860000|-
+    3|6|VT : « Citation » 226 -> A 650|/v/prise.wav|390|246,390,-,-,390,-,0,-1200,-,-,-|0|-|0|0|2|-|-|-|-|-|-
+    2|1|A 650|/m/650.wav|265623|1300,-,-,247270,-,25064,-,-25,-,-,-|0|-|0|0|1|639264636000000000|-|639264605757420000|639264601325690000|-|-
+0|6|VT : « Citation » 878 -> « Citation » 905|/v/prise.wav|177|0,109,-,-,109,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,169462,-,-,40095,-,2385,175,-,-,- 0 109 0 169462 Prise presque vide : 109 ms de voix après rognage. / « « Citation » 878 » est coupé de 129,4 s par la voix : son enchaînement est avancé.
+0|6|VT : « Citation » 878 -> « Citation » 905|/v/prise.wav|177|0,109,-,-,109,-,0,1200,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,169462,-,-,223126,-,-,175,-,-,- 0 109 0 169462 Prise presque vide : 109 ms de voix après rognage.
+  -
+  -,/v/prise.wav,VT : pendant « Citation » 878,177,0,109,69635,-30.000,5000,5000,12.000 Prise presque vide : 109 ms de voix après rognage.
+  -,/v/prise.wav,VT : pendant « Citation » 878,177,0,109,78284,-30.000,5000,5000,12.000 Prise presque vide : 109 ms de voix après rognage. 0 169462 0
+  « « Citation » 878 » est déjà lancé : le voice track ne peut plus passer avant lui.
+    1|0|« Citation » 878|/m/878.wav|227101|0,169462,-,-,223126,-,-,175,-,-,-|1|639264650368830000|3000|2|3|639264564000000000|-|-|639264648683220000|639264600375430000|-
+    2|0|« Citation » 905|/m/905.wav|363794|1756,-,-,-,186279,-,-,-100,-,-,-|0|-|1000|0|0|639264564000000000|Écran pub H45|639264608126300000|639264598966360000|-|log
+0|6|VT : Titre 🎵 long 206 -> News 12h 23|/v/prise.wav|37689|6968,36487,-,-,6968,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,-,-,-,-,-,-,225,-,-,791 6968 36487 -6968 151016 Silence de tête de 7 s avant la voix : il a été rogné, vérifiez le début de la prise. / « News 12h 23 » a été lancé moins de 300 ms après le début de la voix : vous parlez dès l'intro. / La voix dépasse la fin d'intro de « News 12h 23 » de 22,4 s : le début du chant sera couvert.
+0|6|VT : Titre 🎵 long 206 -> News 12h 23|/v/prise.wav|37689|6968,36487,-,-,24061,-,0,-1200,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,-,-,-,86757,-,3602,225,-,-,791 6968 36487 -6968 151016 Silence de tête de 7 s avant la voix : il a été rogné, vérifiez le début de la prise. / La voix dépasse la fin d'intro de « News 12h 23 » de 5,4 s : le début du chant sera couvert. / « Titre 🎵 long 206 » est coupé de 71,2 s par la voix : son enchaînement est avancé.
+  -
+  -,/v/import.wav,VT : pendant Titre 🎵 long 206,37689,0,37689,14184,-30.000,5000,5000,-12.000 
+  -,/v/import.wav,VT : pendant Titre 🎵 long 206,37689,0,37689,157984,-30.000,5000,5000,-12.000 La voix dépasse la fin de « Titre 🎵 long 206 » de 37,7 s : elle continue seule sur le suivant, qui n'est pas baissé. 0 157984 37689
+  L'élément suivant (id 3) n'est plus dans la playlist.
+    1|5|Titre 🎵 long 206|/m/206.wav|157984|0,-,-,-,-,-,-,225,-,-,791|0|-|2000|0|2|639264564000000000|Écran pub H15|639264604898730000|-|-|-
+    2|0|News 12h 23|/m/23.wav|62373|0,-,7071,-,33949,-,14879,500,-,-,-|0|-|4000|0|2|639264672000000000|-|639264647376430000|-|-|-
+0|6|VT : Été indien 772 -> Titre 🎵 long 786|/v/prise.wav|140|0,105,-,-,105,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 1486,-,-,-,145220,-,4963,625,-,-,- 0 105 1486 313748 Prise presque vide : 105 ms de voix après rognage. / « Été indien 772 » est coupé de 168,5 s par la voix : son enchaînement est avancé.
+0|6|VT : Été indien 772 -> Titre 🎵 long 786|/v/prise.wav|140|0,105,-,-,105,-,0,575,-,-,-|0|-|0|0|2|-|-|-|-|-|- 1486,-,-,-,167310,-,4963,625,-,-,- 0 105 1486 313748 Prise presque vide : 105 ms de voix après rognage. / « Été indien 772 » est coupé de 146,4 s par la voix : son enchaînement est avancé.
+  -
+  -,/v/import.wav,Météo,140,0,140,78923,-15.750,3208,1242,2.750 
+  -,/v/import.wav,Météo,140,0,140,256751,-15.750,3208,1242,2.750  0 312262 0
+  3
+    3|6|VT : Été indien 772 -> Titre 🎵 long 786|/v/prise.wav|140|0,105,-,-,105,-,0,575,-,-,-|0|-|0|0|2|-|-|-|-|-|-
+    1|0|Été indien 772|/m/772.wav|313748|1486,-,-,-,-,-,-,625,-,-,-|2|639264645692260000|4000|0|2|-|-|639264616812210000|-|-|-
+    2|5|Titre 🎵 long 786|/m/786.wav|186919|2803,-,-,-,100745,-,-,-425,-,-,-|0|-|2000|0|2|639264636000000000|-|639264597064150000|-|639264609526170000|-
+0|6|VT : Titre 🎵 long 561 -> A 655|/v/prise.wav|116|0,116,-,-,116,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 2465,110,-,-,-,-,-,525,-,-,- 0 116 2465 2465 Prise presque vide : 116 ms de voix après rognage.
+0|6|VT : Titre 🎵 long 561 -> A 655|/v/prise.wav|116|0,116,-,-,116,-,0,-1200,-,-,-|0|-|0|0|2|-|-|-|-|-|- 2465,110,-,-,-,-,-,525,-,-,- 0 116 2465 2465 Prise presque vide : 116 ms de voix après rognage.
+  -
+  -,/v/prise.wav,VT : pendant Titre 🎵 long 561,116,0,116,0,-30.000,432,5000,-3.250 Prise presque vide : 116 ms de voix après rognage. / La voix dépasse la fin de « Titre 🎵 long 561 » de 0,1 s : elle continue seule sur le suivant, qui n'est pas baissé.
+  -,/v/prise.wav,VT : pendant Titre 🎵 long 561,116,0,116,0,-30.000,432,5000,-3.250 Prise presque vide : 116 ms de voix après rognage. / La voix dépasse la fin de « Titre 🎵 long 561 » de 0,1 s : elle continue seule sur le suivant, qui n'est pas baissé. 0 0 116
+  3
+    1|0|Titre 🎵 long 561|/m/561.wav|0|2465,110,-,-,-,-,-,525,-,-,-|0|-|4000|0|2|-|-|639264601813980000|639264596584430000|-|-
+    3|6|VT : Titre 🎵 long 561 -> A 655|/v/prise.wav|116|0,116,-,-,116,-,0,-1200,-,-,-|0|-|0|0|2|-|-|-|-|-|-
+    2|5|A 655|/m/655.wav|74072|2863,64731,9180,2872,40641,-,28067,-100,-,-,-|0|-|0|0|1|639264564000000000|-|-|-|-|-
+0|6|VT : avant Titre 🎵 long 648|/v/prise.wav|286|0,286,-,-,286,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- - 0 286 - Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage.
+0|6|VT : avant Titre 🎵 long 648|/v/prise.wav|286|0,286,-,-,286,-,0,-1050,-,-,-|0|-|0|0|2|-|-|-|-|-|- - 0 286 - Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage.
+  -
+  -,/v/prise.wav,VT : pendant A 16,286,0,286,82700,-30.000,5000,2298,-12.000 Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage.
+  -,/v/prise.wav,VT : pendant A 16,286,0,286,27,-30.000,5000,2298,-12.000 Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage. 0 153246 0
+  « A 16 » est déjà lancé : le voice track ne peut plus passer avant lui.
+    1|1|A 16|/m/16.wav|228777|0,206066,18745,-,153246,18350,14502,550,-,-,-|0|-|1000|2|3|639264600000000000|Écran pub H15|-|-|-|-
+    2|10|Titre 🎵 long 648|command:PlayNext|222742|0,187545,-,-,-,-,-,800,-,-,-|0|-|2000|0|2|-|-|-|639264609260630000|-|-
+0|6|VT : avant Été indien 443|/v/prise.wav|203|0,203,-,-,203,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- - 0 203 - Prise presque vide : 203 ms de voix après rognage.
+0|6|VT : avant Été indien 443|/v/prise.wav|203|0,203,-,-,203,-,0,-1200,-,-,-|0|-|0|0|2|-|-|-|-|-|- - 0 203 - Prise presque vide : 203 ms de voix après rognage.
+  -15.250 4880 1996
+  -,/v/prise.wav,VT : pendant Été indien 184,203,0,203,174663,-26.750,2798,4208,-12.000 Prise presque vide : 203 ms de voix après rognage. / La voix dépasse la fin de « Été indien 184 » de 0,2 s : elle continue seule sur le suivant, qui n'est pas baissé.
+  -,/v/prise.wav,VT : pendant Été indien 184,203,0,203,4322,-26.750,2798,4208,-12.000 Prise presque vide : 203 ms de voix après rognage. 0 174663 0
+  3
+    1|1|Été indien 184|/m/184.wav|174663|0,-,-,-,-,27475,-,0,-,-,-|0|-|0|0|0|639264672000000000|-|-|-|-|
+    3|6|VT : avant Été indien 443|/v/prise.wav|203|0,203,-,-,203,-,0,-1200,-,-,-|0|-|0|0|2|-|-|-|-|-|-
+    2|1|Été indien 443|/m/443.wav|263000|2613,-,-,-,146118,-,-,-400,-,-,-|2|639264652453770000|1000|0|2|639264564000000000|-|-|-|639264626123270000|-
+0|6|VT : Été indien 53 -> « Citation » 20|/v/prise.wav|302|67,97,-,-,97,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,182869,-,-,8178,-,3846,600,-,-,- 67 97 -67 182802 Prise presque vide : 30 ms de voix après rognage. / « Été indien 53 » est coupé de 174,7 s par la voix : son enchaînement est avancé.
+0|6|VT : Été indien 53 -> « Citation » 20|/v/prise.wav|302|67,97,-,-,97,-,0,1200,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,182869,-,-,150922,-,3846,600,-,-,- 67 97 -67 182802 Prise presque vide : 30 ms de voix après rognage. / « Été indien 53 » est coupé de 31,9 s par la voix : son enchaînement est avancé.
+  -30.000 4547 1097
+  -,/v/import.wav,VT : pendant Été indien 53,302,0,302,182869,-18.000,5000,5000,7.500 La voix dépasse la fin de « Été indien 53 » de 0,3 s : elle continue seule sur le suivant, qui n'est pas baissé.
+  -,/v/import.wav,VT : pendant Été indien 53,302,0,302,111003,-18.000,5000,5000,7.500  0 182869 0
+  « Été indien 53 » est déjà chargé dans un lecteur : le voice track ne peut plus passer avant lui.
+    1|0|Été indien 53|/m/53.wav|191931|0,182869,-,-,-,-,18852,600,-,-,-|0|639264645985620000|1000|1|1|639264636000000000|-|639264642563540000|639264625095430000|-|-
+    2|0|« Citation » 20|/m/20.wav|219244|191,182059,-,-,211113,-,-,-975,-,-,-|0|-|4000|0|0|-|Écran pub H15|-|639264615887770000|639264611514060000|-
+0|6|VT : News 12h 607 -> News 12h 790|/v/prise.wav|84057|6252,83695,-,-,51887,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,85780,-,-,-,-,8325,825,-,-,- 6252 83695 -6252 79528 Silence de tête de 6,6 s avant la voix : il a été rogné, vérifiez le début de la prise. / Voice track long : 77,4 s de voix (seuil 45 s).
+0|6|VT : News 12h 607 -> News 12h 790|/v/prise.wav|84057|6252,83695,-,-,83695,-,0,-800,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,85780,-,-,68578,-,4683,825,-,-,- 6252 83695 -6252 79528 Silence de tête de 6,6 s avant la voix : il a été rogné, vérifiez le début de la prise. / Voice track long : 77,4 s de voix (seuil 45 s).
+  -
+  -,/v/import.wav,VT : pendant News 12h 607,84057,0,84057,85780,-9.750,5000,5000,7.750 La voix dépasse la fin de « News 12h 607 » de 84,1 s : elle continue seule sur le suivant, qui n'est pas baissé.
+  -,/v/import.wav,VT : pendant News 12h 607,84057,0,84057,23383,-9.750,5000,5000,7.750 La voix dépasse la fin de « News 12h 607 » de 21,7 s : elle continue seule sur le suivant, qui n'est pas baissé. 0 85780 21660
+  L'élément suivant (id 3) n'est plus dans la playlist.
+    1|10|News 12h 607|command:PlayNext|113964|0,85780,-,-,-,-,8325,825,-,-,-|0|-|0|2|2|639264672000000000|-|639264619334960000|-|639264591901870000|-
+    2|0|News 12h 790|/m/790.wav|280982|1628,-,-,-,-,-,-,750,1621,-,-|0|-|0|0|0|-|Écran pub H15|639264638309120000|-|639264598264370000|-
+0|6|VT : Titre 🎵 long 80 -> « Citation » 405|/v/prise.wav|71|0,71,-,-,71,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,-,-,-,-,-,-,-875,-,-,- 0 71 0 385894 Prise presque vide : 71 ms de voix après rognage.
+0|6|VT : Titre 🎵 long 80 -> « Citation » 405|/v/prise.wav|71|0,71,-,-,71,-,0,-275,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,-,-,-,106098,-,3220,-875,-,-,- 0 71 0 385894 Prise presque vide : 71 ms de voix après rognage. / « Titre 🎵 long 80 » est coupé de 279,8 s par la voix : son enchaînement est avancé.
+  -10.750 5000 5000
+  -,/v/prise.wav,VT : pendant Titre 🎵 long 80,71,0,71,146411,-4.500,4927,5000,12.000 Prise presque vide : 71 ms de voix après rognage.
+  -,/v/prise.wav,VT : pendant Titre 🎵 long 80,71,0,71,170616,-4.500,4927,5000,12.000 Prise presque vide : 71 ms de voix après rognage. 0 385894 0
+  L'élément suivant (id 3) n'est plus dans la playlist.
+    1|9|Titre 🎵 long 80|http://flux/80|385894|0,-,-,-,-,-,-,-875,-,-,-|2|639264641409900000|0|1|2|639264564000000000|-|-|-|-|-
+    2|8|« Citation » 405|hook:10|19806|0,11740,-,-,-,-,-,-525,-,-,-|0|-|4000|0|2|-|Écran pub H45|639264638712770000|-|639264605791850000|à la main
+0|6|VT : avant News 12h 852|/v/prise.wav|24777|1535,22536,-,-,22536,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- - 1535 22536 - Voice track long : 21 s de voix (seuil 1 s).
+0|6|VT : avant News 12h 852|/v/prise.wav|24777|1535,22536,-,-,17744,-,0,1200,-,-,-|0|-|0|0|2|-|-|-|-|-|- - 1535 22536 - Voice track long : 21 s de voix (seuil 1 s).
+  -23.750 5000 5000
+  -,/v/prise.wav,VT : pendant A 261,24777,1535,22536,12810,-28.500,4113,5000,12.000 Voice track long : 21 s de voix (seuil 1 s).
+  -,/v/prise.wav,VT : pendant A 261,24777,1535,22536,99919,-28.500,4113,5000,12.000 Voice track long : 21 s de voix (seuil 1 s). / La voix dépasse la fin de « A 261 » de 21,0 s : elle continue seule sur le suivant, qui n'est pas baissé. 0 99919 21001
+  « A 261 » est déjà chargé dans un lecteur : le voice track ne peut plus passer avant lui.
+    1|5|A 261|/m/261.wav|132213|0,99919,-,-,-,-,22213,800,-,-,-|1|639264653464880000|0|1|2|639264600000000000|-|639264640560670000|-|-|à la main
+    2|9|News 12h 852|http://flux/852|102909|0,59956,-,-,99416,-,-,-200,-,-,-|0|-|3000|0|2|639264600000000000|Écran pub H45|-|639264618065300000|-|-
+0|6|VT : Été indien 497 -> « Citation » 811|/v/prise.wav|339|24,330,-,-,330,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,-,7680,-,76242,-,411,-525,-,-,1359 24 330 -24 178604 Prise presque vide : 306 ms de voix après rognage. / « Été indien 497 » est coupé de 102,4 s par la voix : son enchaînement est avancé.
+0|6|VT : Été indien 497 -> « Citation » 811|/v/prise.wav|339|24,330,-,-,330,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,-,7680,-,178628,-,-,-525,-,-,1359 24 330 -24 178604 Prise presque vide : 306 ms de voix après rognage.
+  -30.000 5000 4645
+  -,/v/prise.wav,VT : pendant Été indien 497,339,24,330,131329,-30.000,5000,4498,4.750 Prise presque vide : 306 ms de voix après rognage.
+  -,/v/prise.wav,VT : pendant Été indien 497,339,24,330,71443,-30.000,5000,4498,4.750 Prise presque vide : 306 ms de voix après rognage. 0 178628 0
+  3
+    1|1|Été indien 497|/m/497.wav|296053|0,-,7680,-,178628,-,-,-525,-,-,1359|0|-|4000|1|2|-|Écran pub H15|-|-|639264646858020000|-
+    3|6|VT : Été indien 497 -> « Citation » 811|/v/prise.wav|339|24,330,-,-,330,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|Précédent déjà chargé dans un lecteur : ses marqueurs n'ont pas été modifiés.
+    2|4|« Citation » 811|/m/811.wav|126150|0,85512,-,-,-,-,-,-725,-,-,-|0|-|4000|0|2|-|-|-|-|-|-
+0|6|VT : après A 357|/v/prise.wav|18847|5130,17650,-,-,17650,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,-,9443,-,106791,-,2814,1000,-,-,1975 5130 17650 -5130 384720 Silence de tête de 5,6 s avant la voix : il a été rogné, vérifiez le début de la prise. / Voice track long : 12,5 s de voix (seuil 1 s). / « A 357 » est coupé de 283,1 s par la voix : son enchaînement est avancé.
+0|6|VT : après A 357|/v/prise.wav|18847|5130,17650,-,-,17650,-,0,-1200,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,-,9443,-,47808,-,2814,1000,-,-,1975 5130 17650 -5130 384720 Silence de tête de 5,6 s avant la voix : il a été rogné, vérifiez le début de la prise. / Voice track long : 12,5 s de voix (seuil 1 s). / « A 357 » est coupé de 342 s par la voix : son enchaînement est avancé.
+  -30.000 5000 171
+  -,/v/prise.wav,VT : pendant A 357,18847,5130,17650,90253,-23.250,5000,5000,-12.000 Silence de tête de 5,6 s avant la voix : il a été rogné, vérifiez le début de la prise. / Voice track long : 12,5 s de voix (seuil 1 s).
+  -,/v/prise.wav,VT : pendant A 357,18847,5130,17650,248721,-23.250,5000,5000,-12.000 Silence de tête de 5,6 s avant la voix : il a été rogné, vérifiez le début de la prise. / Voice track long : 12,5 s de voix (seuil 1 s). 0 389850 0
+  « A 357 » est déjà chargé dans un lecteur : le voice track ne peut plus passer avant lui.
+    1|4|A 357|/m/357.wav|389850|0,-,9443,-,-,-,-,1000,-,-,1975|1|639264647499970000|3000|1|1|639264636000000000|Écran pub H15|-|639264616126140000|639264637450920000|-
+    2|4|News 12h 446|/m/446.wav|12360|1558,-,-,-,7440,-,9226,-400,-,-,-|1|639264651155250000|2000|0|3|-|-|-|-|-|-
+0|6|VT : avant News 12h 210|/v/prise.wav|655|0,655,-,-,655,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- - 0 655 - Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage.
+0|6|VT : avant News 12h 210|/v/prise.wav|655|0,655,-,-,655,-,0,-1075,-,-,-|0|-|0|0|2|-|-|-|-|-|- - 0 655 - Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage.
+  -
+  -,/v/prise.wav,VT : pendant Été indien 267,655,0,655,252,-30.000,5000,5000,12.000 Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage. / La voix dépasse la fin de « Été indien 267 » de 0,7 s : elle continue seule sur le suivant, qui n'est pas baissé.
+  -,/v/prise.wav,VT : pendant Été indien 267,655,0,655,252,-30.000,5000,5000,12.000 Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage. / La voix dépasse la fin de « Été indien 267 » de 0,7 s : elle continue seule sur le suivant, qui n'est pas baissé. 0 252 655
+  L'élément suivant (id 3) n'est plus dans la playlist.
+    1|10|Été indien 267|command:PlayNext|0|0,860,10313,1,252,-,-,650,-,-,-|0|-|3000|2|0|-|-|639264614286690000|639264604217420000|639264616141280000|-
+    2|0|News 12h 210|/m/210.wav|158920|0,118868,-,-,122538,32160,-,-850,-,7091,-|1|639264612600170000|4000|0|2|639264672000000000|-|639264653611400000|-|-|-
+0|6|VT : avant Été indien 422|/v/prise.wav|552|206,298,-,-,298,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- - 206 298 - Prise presque vide : 92 ms de voix après rognage.
+0|6|VT : avant Été indien 422|/v/prise.wav|552|206,298,-,-,298,-,0,-1200,-,-,-|0|-|0|0|2|-|-|-|-|-|- - 206 298 - Prise presque vide : 92 ms de voix après rognage.
+  -
+  -,/v/import.wav,Météo,552,0,552,120546,-30.000,5000,938,-12.000 La voix dépasse la fin de « Titre 🎵 long 989 » de 0,6 s : elle continue seule sur le suivant, qui n'est pas baissé.
+  -,/v/import.wav,Météo,552,0,552,3418,-30.000,5000,938,-12.000  0 120546 0
+  3
+    1|8|Titre 🎵 long 989|hook:4|223564|0,218184,-,59591,120546,-,-,250,-,-,1720|0|-|2000|2|2|639264600000000000|-|-|-|639264637848770000|-
+    3|6|VT : avant Été indien 422|/v/prise.wav|552|206,298,-,-,298,-,0,-1200,-,-,-|0|-|0|0|2|-|-|-|-|-|-
+    2|0|Été indien 422|/m/422.wav|357514|0,-,-,-,-,-,-,-800,-,-,-|0|-|3000|0|0|-|Écran pub H15|639264637496850000|-|-|
+0|6|VT : avant A 208|/v/prise.wav|41738|5888,41215,-,-,41215,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- - 5888 41215 - Silence de tête de 6,3 s avant la voix : il a été rogné, vérifiez le début de la prise.
+0|6|VT : avant A 208|/v/prise.wav|41738|5888,41215,-,-,41215,-,0,1200,-,-,-|0|-|0|0|2|-|-|-|-|-|- - 5888 41215 - Silence de tête de 6,3 s avant la voix : il a été rogné, vérifiez le début de la prise.
+  -30.000 5000 5000
+  -,/v/import.wav,éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé,41738,0,41738,99242,-30.000,5000,595,-12.000 La voix dépasse la fin de « Titre 🎵 long 761 » de 41,7 s : elle continue seule sur le suivant, qui n'est pas baissé.
+  -,/v/import.wav,éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé,41738,0,41738,99242,-30.000,5000,595,-12.000 La voix dépasse la fin de « Titre 🎵 long 761 » de 41,7 s : elle continue seule sur le suivant, qui n'est pas baissé. 0 99242 41738
+  3
+    1|6|Titre 🎵 long 761|/m/761.wav|165428|0,-,-,-,99242,31943,14659,-275,-,5362,108|0|-|4000|1|1|639264564000000000|-|639264647490360000|-|-|-
+    3|6|VT : avant A 208|/v/prise.wav|41738|5888,41215,-,-,41215,-,0,1200,-,-,-|0|-|0|0|2|-|-|-|-|-|-
+    2|1|A 208|/m/208.wav|171242|2575,133633,-,-,166434,-,-,-500,-,-,-|0|-|2000|0|1|-|-|639264598847050000|-|-|-
+0|6|VT : « Citation » 747 -> News 12h 959|/v/prise.wav|3361|0,3361,-,-,3361,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 1844,-,-,-,117563,-,4415,-875,-,2079,- 0 3361 1844 189156 Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage. / Voice track long : 3,4 s de voix (seuil 1 s). / « « Citation » 747 » est coupé de 71,6 s par la voix : son enchaînement est avancé.
+0|6|VT : « Citation » 747 -> News 12h 959|/v/prise.wav|3361|0,3361,-,-,3361,-,0,1200,-,-,-|0|-|0|0|2|-|-|-|-|-|- 1844,-,-,-,181097,-,4415,-875,-,2079,- 0 3361 1844 189156 Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage. / Voice track long : 3,4 s de voix (seuil 1 s).
+  -23.000 2878 3845
+  -,/v/prise.wav,VT : pendant « Citation » 747,3361,0,3361,48341,-30.000,5000,5000,10.000 Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage. / Voice track long : 3,4 s de voix (seuil 1 s).
+  -,/v/prise.wav,VT : pendant « Citation » 747,3361,0,3361,112269,-30.000,5000,5000,10.000 Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage. / Voice track long : 3,4 s de voix (seuil 1 s). 0 187312 0
+  L'élément suivant (id 3) n'est plus dans la playlist.
+    1|0|« Citation » 747|/m/747.wav|300493|1844,-,-,-,189156,-,-,-875,-,2079,-|0|-|1000|1|1|-|-|639264616938620000|639264616772380000|-|-
+    2|0|News 12h 959|/m/959.wav|306990|1926,-,-,-,-,-,37178,-675,330,-,-|1|639264594091490000|2000|0|2|639264600000000000|-|639264637878620000|-|-|-
+0|6|VT : avant Titre 🎵 long 514|/v/prise.wav|21016|1681,20887,-,-,20887,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- - 1681 20887 - Voice track long : 19,2 s de voix (seuil 1 s).
+0|6|VT : avant Titre 🎵 long 514|/v/prise.wav|21016|1681,20887,-,-,20887,-,0,-1200,-,-,-|0|-|0|0|2|-|-|-|-|-|- - 1681 20887 - Voice track long : 19,2 s de voix (seuil 1 s).
+  0.000 3917 4917
+  -,/v/prise.wav,VT : pendant Été indien 709,21016,1681,20887,973,-30.000,3338,3228,5.000 Voice track long : 19,2 s de voix (seuil 1 s). / La voix dépasse la fin de « Été indien 709 » de 19,2 s : elle continue seule sur le suivant, qui n'est pas baissé.
+  -,/v/prise.wav,VT : pendant Été indien 709,21016,1681,20887,973,-30.000,3338,3228,5.000 Voice track long : 19,2 s de voix (seuil 1 s). / La voix dépasse la fin de « Été indien 709 » de 19,2 s : elle continue seule sur le suivant, qui n'est pas baissé. 0 973 19206
+  3
+    1|0|Été indien 709|/m/709.wav|0|0,973,-,-,-,-,-,-675,-,1102,3751|1|639264616865590000|1000|2|2|639264672000000000|-|639264653739590000|-|-|-
+    3|6|VT : avant Titre 🎵 long 514|/v/prise.wav|21016|1681,20887,-,-,20887,-,0,-1200,-,-,-|0|-|0|0|2|-|-|-|-|-|-
+    2|0|Titre 🎵 long 514|/m/514.wav|21019|0,-,6623,5981,19067,-,-,925,-,-,997|1|639264622972300000|0|0|1|639264636000000000|-|-|639264649307380000|-|-
+0|6|VT : Titre 🎵 long 767 -> « Citation » 192|/v/prise.wav|316|0,316,-,-,316,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,-,15561,-,91330,-,3439,-800,-,-,1383 0 316 0 223268 Prise presque vide : 316 ms de voix après rognage. / « Titre 🎵 long 767 » est coupé de 131,9 s par la voix : son enchaînement est avancé.
+0|6|VT : Titre 🎵 long 767 -> « Citation » 192|/v/prise.wav|316|0,316,-,-,316,-,0,-1200,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,-,15561,-,41161,-,3439,-800,-,-,1383 0 316 0 223268 Prise presque vide : 316 ms de voix après rognage. / « Titre 🎵 long 767 » est coupé de 182,1 s par la voix : son enchaînement est avancé.
+  -20.000 3768 5000
+  -,/v/prise.wav,VT : pendant Titre 🎵 long 767,316,0,316,53859,-30.000,1995,3675,-3.000 Prise presque vide : 316 ms de voix après rognage.
+  -,/v/prise.wav,VT : pendant Titre 🎵 long 767,316,0,316,60700,-30.000,1995,3675,-3.000 Prise presque vide : 316 ms de voix après rognage. 0 223268 0
+  L'élément suivant (id 3) n'est plus dans la playlist.
+    1|7|Titre 🎵 long 767|/m/767.wav|336125|0,-,15561,-,223268,-,-,-800,-,-,1383|0|-|4000|0|0|-|Écran pub H15|639264608837920000|-|-|-
+    2|6|« Citation » 192|/m/192.wav|113722|1576,-,6542,-,87494,21012,5919,-600,-,-,-|0|-|2000|0|0|-|Écran pub H45|639264647615480000|639264643132610000|-|-
+0|6|VT : Titre 🎵 long 246 -> A 724|/v/prise.wav|5720|0,5720,-,-,5720,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,-,-,276689,38158,-,2928,-250,-,-,- 0 5720 0 354192 Silence de tête de 5,7 s avant la voix : il a été rogné, vérifiez le début de la prise. / Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage. / Voice track long : 5,7 s de voix (seuil 1 s). / « Titre 🎵 long 246 » est coupé de 316 s par la voix : son enchaînement est avancé.
+0|6|VT : Titre 🎵 long 246 -> A 724|/v/prise.wav|5720|0,5720,-,-,5720,-,0,-725,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,-,-,276689,-,-,-,-250,-,-,- 0 5720 0 354192 Silence de tête de 5,7 s avant la voix : il a été rogné, vérifiez le début de la prise. / Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage. / Voice track long : 5,7 s de voix (seuil 1 s).
+  -
+  -,/v/prise.wav,VT : pendant Titre 🎵 long 246,5720,0,5720,71946,0.000,3534,5000,-7.000 Silence de tête de 5,7 s avant la voix : il a été rogné, vérifiez le début de la prise. / Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage. / Voice track long : 5,7 s de voix (seuil 1 s).
+  -,/v/prise.wav,VT : pendant Titre 🎵 long 246,5720,0,5720,21082,0.000,3534,5000,-7.000 Silence de tête de 5,7 s avant la voix : il a été rogné, vérifiez le début de la prise. / Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage. / Voice track long : 5,7 s de voix (seuil 1 s). 0 354192 0
+  3
+    1|9|Titre 🎵 long 246|http://flux/246|354192|0,-,-,276689,-,-,-,-250,-,-,-|0|-|2000|0|1|-|Écran pub H15|-|-|639264633152740000|à la main
+    3|6|VT : Titre 🎵 long 246 -> A 724|/v/prise.wav|5720|0,5720,-,-,5720,-,0,-725,-,-,-|0|-|0|0|2|-|-|-|-|-|-
+    2|0|A 724|/m/724.wav|154376|633,-,-,-,97071,23475,-,100,-,-,-|0|-|4000|0|2|-|-|-|-|-|-
+0|6|VT : A 39 -> « Citation » 789|/v/prise.wav|76359|1154,76082,-,-,58674,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 1621,190674,1643,-,-,-,431,-775,-,-,- 1154 76082 467 189520 Voice track long : 74,9 s de voix (seuil 1 s).
+0|6|VT : A 39 -> « Citation » 789|/v/prise.wav|76359|1154,76082,-,-,23947,-,0,-1125,-,-,-|0|-|0|0|2|-|-|-|-|-|- 1621,190674,1643,-,-,-,431,-775,-,-,- 1154 76082 467 189520 Voice track long : 74,9 s de voix (seuil 1 s).
+  -30.000 1236 5000
+  -,/v/import.wav,VT : pendant A 39,76359,0,76359,189053,-28.000,1093,2673,2.000 La voix dépasse la fin de « A 39 » de 76,4 s : elle continue seule sur le suivant, qui n'est pas baissé.
+  -,/v/import.wav,VT : pendant A 39,76359,0,76359,28862,-28.000,1093,2673,2.000  0 189053 0
+  L'élément suivant (id 3) n'est plus dans la playlist.
+    1|0|A 39|/m/39.wav|247422|1621,190674,1643,-,-,-,431,-775,-,-,-|0|-|0|0|1|639264564000000000|-|639264599537590000|-|-|-
+    2|0|« Citation » 789|/m/789.wav|350312|0,-,-,-,226198,-,-,-550,-,-,2018|0|-|3000|0|0|-|-|639264596712360000|639264625241430000|-|-
+0|6|VT : après « Citation » 179|/v/prise.wav|50361|74,50266,-,-,50266,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,-,-,-,140435,-,1546,-575,-,-,- 74 50266 -74 143035 Voice track long : 50,2 s de voix (seuil 45 s).
+0|6|VT : après « Citation » 179|/v/prise.wav|50361|74,50266,-,-,50266,-,0,-1200,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,-,-,-,115448,-,1546,-575,-,-,- 74 50266 -74 143035 Voice track long : 50,2 s de voix (seuil 45 s). / « « Citation » 179 » est coupé de 27,7 s par la voix : son enchaînement est avancé.
+  -30.000 294 3423
+  -,/v/prise.wav,VT : pendant « Citation » 179,50361,74,50266,18416,-30.000,5000,5000,5.500 Voice track long : 50,2 s de voix (seuil 45 s).
+  -,/v/prise.wav,VT : pendant « Citation » 179,50361,74,50266,88091,-30.000,5000,5000,5.500 Voice track long : 50,2 s de voix (seuil 45 s). 0 143109 0
+  3
+    1|6|« Citation » 179|/m/179.wav|143109|0,-,-,-,-,-,20876,-575,-,-,-|0|-|4000|2|3|639264636000000000|-|-|-|-|à la main
+    3|6|VT : après « Citation » 179|/v/prise.wav|50361|74,50266,-,-,50266,-,0,-1200,-,-,-|0|-|0|0|2|-|-|-|-|-|-
+    2|0|News 12h 413|/m/413.wav|30967|105,22023,8476,-,30297,-,1372,-325,-,-,-|0|-|4000|0|1|639264600000000000|-|639264609045610000|639264613167750000|-|-
+0|6|VT : News 12h 711 -> « Citation » 713|/v/prise.wav|7779|5805,7509,-,-,7509,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 2540,2215,-,-,1948,-,-,-525,-,-,- 5805 7509 -3265 -3265 Silence de tête de 6,3 s avant la voix : il a été rogné, vérifiez le début de la prise. / Voice track long : 1,7 s de voix (seuil 1 s).
+0|6|VT : News 12h 711 -> « Citation » 713|/v/prise.wav|7779|5805,7509,-,-,7509,-,0,1200,-,-,-|0|-|0|0|2|-|-|-|-|-|- 2540,2215,-,-,1948,-,-,-525,-,-,- 5805 7509 -3265 -3265 Silence de tête de 6,3 s avant la voix : il a été rogné, vérifiez le début de la prise. / Voice track long : 1,7 s de voix (seuil 1 s).
+  -30.000 557 5000
+  -,/v/prise.wav,VT : pendant News 12h 711,7779,5805,7509,0,-30.000,5000,5000,-11.500 Silence de tête de 6,3 s avant la voix : il a été rogné, vérifiez le début de la prise. / Voice track long : 1,7 s de voix (seuil 1 s). / La voix dépasse la fin de « News 12h 711 » de 1,7 s : elle continue seule sur le suivant, qui n'est pas baissé.
+  -,/v/prise.wav,VT : pendant News 12h 711,7779,5805,7509,0,-30.000,5000,5000,-11.500 Silence de tête de 6,3 s avant la voix : il a été rogné, vérifiez le début de la prise. / Voice track long : 1,7 s de voix (seuil 1 s). / La voix dépasse la fin de « News 12h 711 » de 1,7 s : elle continue seule sur le suivant, qui n'est pas baissé. 0 0 1704
+  3
+    1|0|News 12h 711|/m/711.wav|3745|2540,2215,-,-,1948,-,-,-525,-,-,-|0|-|4000|2|2|-|-|639264605583440000|639264623799870000|-|-
+    3|6|VT : News 12h 711 -> « Citation » 713|/v/prise.wav|7779|5805,7509,-,-,7509,-,0,1200,-,-,-|0|-|0|0|2|-|-|-|-|-|-
+    2|9|« Citation » 713|http://flux/713|120442|0,-,18211,75472,90002,11572,-,-825,1116,6893,-|0|-|1000|0|0|639264600000000000|-|639264624912430000|-|639264611484660000|-
+0|6|VT : après A 534|/v/prise.wav|574|0,574,-,-,574,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 1781,15529,-,-,13373,-,2988,-175,-,-,- 0 574 1781 15529 Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage.
+0|6|VT : après A 534|/v/prise.wav|574|0,574,-,-,574,-,0,1175,-,-,-|0|-|0|0|2|-|-|-|-|-|- 1781,15529,-,-,-,-,-,-175,-,-,- 0 574 1781 15529 Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage.
+  -
+  -,/v/prise.wav,VT : pendant A 534,574,0,574,13748,-3.500,1621,5000,12.000 Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage. / La voix dépasse la fin de « A 534 » de 0,6 s : elle continue seule sur le suivant, qui n'est pas baissé.
+  -,/v/prise.wav,VT : pendant A 534,574,0,574,13748,-3.500,1621,5000,12.000 Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage. / La voix dépasse la fin de « A 534 » de 0,6 s : elle continue seule sur le suivant, qui n'est pas baissé. 0 13748 574
+  3
+    1|0|A 534|/m/534.wav|16926|1781,15529,-,-,-,-,-,-175,-,-,-|1|639264611663060000|2000|2|1|639264636000000000|-|-|-|639264605408030000|-
+    3|6|VT : après A 534|/v/prise.wav|574|0,574,-,-,574,-,0,1175,-,-,-|0|-|0|0|2|-|-|-|-|-|-
+    2|9|News 12h 552|http://flux/552|201725|0,-,-,-,-,21426,22860,-600,-,-,2032|0|-|4000|0|0|-|-|-|639264591672040000|-|-
+0|6|VT : News 12h 180 -> A 64|/v/prise.wav|157|0,157,-,-,157,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 2715,79511,-,-,46426,-,4532,75,-,-,- 0 157 2715 79511 Prise presque vide : 157 ms de voix après rognage. / « News 12h 180 » est coupé de 33,1 s par la voix : son enchaînement est avancé.
+0|6|VT : News 12h 180 -> A 64|/v/prise.wav|157|0,157,-,-,157,-,0,975,-,-,-|0|-|0|0|2|-|-|-|-|-|- 2715,79511,-,-,-,-,9789,75,-,-,- 0 157 2715 79511 Prise presque vide : 157 ms de voix après rognage.
+  -
+  -,/v/import.wav,éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé,157,0,157,76796,-30.000,4037,5000,-12.000 La voix dépasse la fin de « News 12h 180 » de 0,2 s : elle continue seule sur le suivant, qui n'est pas baissé.
+  -,/v/import.wav,éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé,157,0,157,76796,-30.000,4037,5000,-12.000 La voix dépasse la fin de « News 12h 180 » de 0,2 s : elle continue seule sur le suivant, qui n'est pas baissé. 0 76796 157
+  3
+    1|10|News 12h 180|command:PlayNext|107982|2715,79511,-,-,-,-,9789,75,-,-,-|1|639264631041470000|4000|2|0|639264636000000000|Écran pub H45|639264647260580000|-|-|
+    3|6|VT : News 12h 180 -> A 64|/v/prise.wav|157|0,157,-,-,157,-,0,975,-,-,-|0|-|0|0|2|-|-|-|-|-|Précédent déjà lancé : ses marqueurs n'ont pas été modifiés.
+    2|4|A 64|/m/64.wav|91183|2645,82367,610,-,57323,-,-,-200,1917,-,1877|0|-|2000|0|0|-|Écran pub H15|639264650065210000|-|-|-
+0|6|VT : News 12h 174 -> Titre 🎵 long 118|/v/prise.wav|451|62,354,-,-,354,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,-,1111,-,67256,-,2436,-225,-,-,- 62 354 -62 215555 Prise presque vide : 292 ms de voix après rognage. / « News 12h 174 » est coupé de 148,4 s par la voix : son enchaînement est avancé.
+0|6|VT : News 12h 174 -> Titre 🎵 long 118|/v/prise.wav|451|62,354,-,-,354,-,0,1200,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,-,1111,-,64755,-,2436,-225,-,-,- 62 354 -62 215555 Prise presque vide : 292 ms de voix après rognage. / « News 12h 174 » est coupé de 150,9 s par la voix : son enchaînement est avancé.
+  -
+  -,/v/prise.wav,VT : pendant News 12h 174,451,62,354,165771,-28.000,2123,403,-12.000 Prise presque vide : 292 ms de voix après rognage.
+  -,/v/prise.wav,VT : pendant News 12h 174,451,62,354,132034,-28.000,2123,403,-12.000 Prise presque vide : 292 ms de voix après rognage. 0 215617 0
+  3
+    1|7|News 12h 174|/m/174.wav|341450|0,-,1111,-,64755,-,2436,-225,-,-,-|0|-|2436|0|1|639264564000000000|-|-|639264622037980000|-|-
+    3|6|VT : News 12h 174 -> Titre 🎵 long 118|/v/prise.wav|451|62,354,-,-,354,-,0,1200,-,-,-|0|-|0|0|2|-|-|-|-|-|-
+    2|0|Titre 🎵 long 118|/m/118.wav|0|0,-,-,-,-,4192,-,850,-,-,-|1|639264643499160000|0|0|2|-|-|-|-|-|-
+0|6|VT : News 12h 435 -> News 12h 760|/v/prise.wav|50420|945,50410,-,-,3472,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,-,14571,-,-,-,-,850,782,2915,- 945 50410 -945 295470 Voice track long : 49,5 s de voix (seuil 1 s).
+0|6|VT : News 12h 435 -> News 12h 760|/v/prise.wav|50420|945,50410,-,-,4551,-,0,-425,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,-,14571,-,72657,-,2339,850,782,2915,- 945 50410 -945 295470 Voice track long : 49,5 s de voix (seuil 1 s). / « News 12h 435 » est coupé de 223,8 s par la voix : son enchaînement est avancé.
+  -30.000 2387 4643
+  -,/v/prise.wav,VT : pendant News 12h 435,50420,945,50410,14994,-21.500,3027,5000,-12.000 Voice track long : 49,5 s de voix (seuil 1 s).
+  -,/v/prise.wav,VT : pendant News 12h 435,50420,945,50410,27787,-21.500,3027,5000,-12.000 Voice track long : 49,5 s de voix (seuil 1 s). 0 296415 0
+  L'élément suivant (id 3) n'est plus dans la playlist.
+    1|9|News 12h 435|http://flux/435|296415|0,-,14571,-,-,-,-,850,782,2915,-|0|-|1000|2|2|-|-|-|639264624734180000|-|-
+    2|0|News 12h 760|/m/760.wav|322008|122,221527,-,-,-,-,-,625,-,-,-|0|-|2000|0|2|639264636000000000|Écran pub H15|-|-|-|-
+0|6|VT : News 12h 854 -> « Citation » 354|/v/prise.wav|459|263,279,-,-,279,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,132778,3013,-,49350,-,3014,-900,-,-,- 263 279 -263 128002 Prise presque vide : 16 ms de voix après rognage. / « News 12h 854 » est coupé de 78,9 s par la voix : son enchaînement est avancé.
+0|6|VT : News 12h 854 -> « Citation » 354|/v/prise.wav|459|263,279,-,-,279,-,0,-900,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,132778,3013,-,128265,-,37544,-900,-,-,- 263 279 -263 128002 Prise presque vide : 16 ms de voix après rognage.
+  -30.000 5000 5000
+  -,/v/import.wav,VT : pendant News 12h 854,459,0,459,128265,-15.000,5000,2752,-12.000 La voix dépasse la fin de « News 12h 854 » de 0,5 s : elle continue seule sur le suivant, qui n'est pas baissé.
+  -,/v/import.wav,VT : pendant News 12h 854,459,0,459,128265,-15.000,5000,2752,-12.000 La voix dépasse la fin de « News 12h 854 » de 0,5 s : elle continue seule sur le suivant, qui n'est pas baissé. 0 128265 459
+  « News 12h 854 » est déjà lancé : le voice track ne peut plus passer avant lui.
+    1|0|News 12h 854|/m/854.wav|140098|0,132778,3013,-,128265,-,37544,-900,-,-,-|0|-|1000|2|1|-|-|639264638770180000|-|639264627667010000|-
+    2|0|« Citation » 354|/m/354.wav|209502|0,-,-,172035,178632,-,33570,-875,-,-,-|1|639264600456390000|3000|0|3|639264600000000000|Écran pub H15|639264630941170000|-|-|-
+0|6|VT : avant « Citation » 370|/v/prise.wav|694|0,694,-,-,694,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- - 0 694 - Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage.
+0|6|VT : avant « Citation » 370|/v/prise.wav|694|0,694,-,-,694,-,0,1200,-,-,-|0|-|0|0|2|-|-|-|-|-|- - 0 694 - Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage.
+  -23.500 5000 2253
+  -,/v/prise.wav,VT : pendant A 897,694,0,694,14436,-30.000,4343,1361,-12.000 Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage. / La voix dépasse la fin de « A 897 » de 0,7 s : elle continue seule sur le suivant, qui n'est pas baissé.
+  -,/v/prise.wav,VT : pendant A 897,694,0,694,14436,-30.000,4343,1361,-12.000 Prise presque vide : aucune voix détectée, le fichier est gardé sans rognage. / La voix dépasse la fin de « A 897 » de 0,7 s : elle continue seule sur le suivant, qui n'est pas baissé. 0 14436 694
+  3
+    1|0|A 897|/m/897.wav|23757|0,14969,-,-,14436,33396,-,525,-,1789,-|1|639264609771960000|0|2|0|-|-|639264597441350000|639264595576290000|-|-
+    3|6|VT : avant « Citation » 370|/v/prise.wav|694|0,694,-,-,694,-,0,1200,-,-,-|0|-|0|0|2|-|-|-|-|-|-
+    2|6|« Citation » 370|/m/370.wav|394040|1262,-,-,-,-,-,-,-500,1533,2279,-|0|-|0|0|0|-|-|-|-|-|-
+0|6|VT : A 724 -> Été indien 12|/v/prise.wav|22655|7173,22048,-,-,22048,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 2224,-,13388,-,151984,-,2156,-150,-,-,- 7173 22048 -4949 254915 Silence de tête de 7,4 s avant la voix : il a été rogné, vérifiez le début de la prise. / « A 724 » est coupé de 110,1 s par la voix : son enchaînement est avancé.
+0|6|VT : A 724 -> Été indien 12|/v/prise.wav|22655|7173,22048,-,-,22048,-,0,-1200,-,-,-|0|-|0|0|2|-|-|-|-|-|- 2224,-,13388,-,107634,-,2156,-150,-,-,- 7173 22048 -4949 254915 Silence de tête de 7,4 s avant la voix : il a été rogné, vérifiez le début de la prise. / « A 724 » est coupé de 154,5 s par la voix : son enchaînement est avancé.
+  -7.750 5000 5000
+  -,/v/prise.wav,VT : pendant A 724,22655,7173,22048,174761,-2.500,2519,5000,-12.000 Silence de tête de 7,4 s avant la voix : il a été rogné, vérifiez le début de la prise.
+  -,/v/prise.wav,VT : pendant A 724,22655,7173,22048,116421,-2.500,2519,5000,-12.000 Silence de tête de 7,4 s avant la voix : il a été rogné, vérifiez le début de la prise. 0 259864 0
+  3
+    1|6|A 724|/m/724.wav|262088|2224,-,13388,-,-,-,-,-150,-,-,-|1|639264626557000000|4000|2|3|-|-|-|-|639264643080030000|
+    3|6|VT : A 724 -> Été indien 12|/v/prise.wav|22655|7173,22048,-,-,22048,-,0,-1200,-,-,-|0|-|0|0|2|-|-|-|-|-|Précédent déjà lancé : ses marqueurs n'ont pas été modifiés.
+    2|8|Été indien 12|hook:1|155002|1277,-,-,-,83316,-,-,950,1161,-,-|0|-|4000|0|0|-|-|639264591868730000|-|-|
+0|6|VT : Titre 🎵 long 475 -> Titre 🎵 long 370|/v/prise.wav|601|253,408,-,-,408,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,-,-,-,20776,-,-,-625,-,6142,- 253 408 -253 20523 Prise presque vide : 155 ms de voix après rognage.
+0|6|VT : Titre 🎵 long 475 -> Titre 🎵 long 370|/v/prise.wav|601|253,408,-,-,408,-,0,1200,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,-,-,-,20776,-,-,-625,-,6142,- 253 408 -253 20523 Prise presque vide : 155 ms de voix après rognage.
+  -
+  -,/v/import.wav,éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé,601,0,601,20776,-6.750,5000,5000,12.000 La voix dépasse la fin de « Titre 🎵 long 475 » de 0,6 s : elle continue seule sur le suivant, qui n'est pas baissé.
+  -,/v/import.wav,éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé,601,0,601,20776,-6.750,5000,5000,12.000 La voix dépasse la fin de « Titre 🎵 long 475 » de 0,6 s : elle continue seule sur le suivant, qui n'est pas baissé. 0 20776 601
+  3
+    1|8|Titre 🎵 long 475|hook:12|32488|0,-,-,-,20776,-,-,-625,-,6142,-|0|-|4000|2|3|639264672000000000|-|-|-|-|-
+    3|6|VT : Titre 🎵 long 475 -> Titre 🎵 long 370|/v/prise.wav|601|253,408,-,-,408,-,0,1200,-,-,-|0|-|0|0|2|-|-|-|-|-|Précédent déjà lancé : ses marqueurs n'ont pas été modifiés.
+    2|1|Titre 🎵 long 370|/m/370.wav|45621|0,44938,-,-,-,-,-,-850,-,14,-|1|639264591465550000|4000|0|3|639264672000000000|Écran pub H15|-|-|-|-
+0|6|VT : « Citation » 645 -> Été indien 2|/v/prise.wav|62515|8075,61757,-,-,12360,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 570,-,-,-,-,-,-,-650,-,-,3104 8075 61757 -7505 130830 Silence de tête de 8,1 s avant la voix : il a été rogné, vérifiez le début de la prise. / Voice track long : 53,7 s de voix (seuil 1 s). / La voix dépasse la fin d'intro de « Été indien 2 » de 48,5 s : le début du chant sera couvert.
+0|6|VT : « Citation » 645 -> Été indien 2|/v/prise.wav|62515|8075,61757,-,-,61757,-,0,725,-,-,-|0|-|0|0|2|-|-|-|-|-|- 570,-,-,-,80309,-,1167,-650,-,-,3104 8075 61757 -7505 130830 Silence de tête de 8,1 s avant la voix : il a été rogné, vérifiez le début de la prise. / Voice track long : 53,7 s de voix (seuil 1 s). / « « Citation » 645 » est coupé de 58,6 s par la voix : son enchaînement est avancé.
+  -11.000 1115 5000
+  -,/v/import.wav,VT : pendant « Citation » 645,62515,0,62515,78127,-30.000,3547,1433,12.000 La voix dépasse la fin de « « Citation » 645 » de 2,3 s : elle continue seule sur le suivant, qui n'est pas baissé.
+  -,/v/import.wav,VT : pendant « Citation » 645,62515,0,62515,83379,-30.000,3547,1433,12.000 La voix dépasse la fin de « « Citation » 645 » de 7,6 s : elle continue seule sur le suivant, qui n'est pas baissé. 0 138335 7559
+  3
+    1|7|« Citation » 645|/m/645.wav|138905|570,-,-,-,80309,-,1167,-650,-,-,3104|0|-|1167|0|0|-|-|639264598811620000|-|639264629512790000|-
+    3|6|VT : « Citation » 645 -> Été indien 2|/v/prise.wav|62515|8075,61757,-,-,61757,-,0,725,-,-,-|0|-|0|0|2|-|-|-|-|-|-
+    2|1|Été indien 2|/m/2.wav|30493|0,22838,907,-,-,-,-,-625,-,-,1631|0|-|2000|0|1|639264636000000000|-|-|-|-|-
+0|6|VT : après « Citation » 693|/v/prise.wav|14466|7381,12957,-,-,12957,-,0,0,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,741,-,-,437,-,-,100,-,-,- 7381 12957 -7381 -6944 Silence de tête de 7,4 s avant la voix : il a été rogné, vérifiez le début de la prise. / Voice track long : 5,6 s de voix (seuil 1 s).
+0|6|VT : après « Citation » 693|/v/prise.wav|14466|7381,12957,-,-,12957,-,0,-1200,-,-,-|0|-|0|0|2|-|-|-|-|-|- 0,741,-,-,437,-,-,100,-,-,- 7381 12957 -7381 -6944 Silence de tête de 7,4 s avant la voix : il a été rogné, vérifiez le début de la prise. / Voice track long : 5,6 s de voix (seuil 1 s).
+  -15.500 5000 570
+  -,/v/import.wav,éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé,14466,0,14466,437,-30.000,5000,5000,-12.000 La voix dépasse la fin de « « Citation » 693 » de 14,5 s : elle continue seule sur le suivant, qui n'est pas baissé.
+  -,/v/import.wav,éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé,14466,0,14466,437,-30.000,5000,5000,-12.000 La voix dépasse la fin de « « Citation » 693 » de 14,5 s : elle continue seule sur le suivant, qui n'est pas baissé. 0 437 14466
+  3
+    1|0|« Citation » 693|/m/693.wav|0|0,741,-,-,437,-,-,100,-,-,-|0|-|2000|0|2|639264600000000000|Écran pub H15|-|639264596878670000|-|-
+    3|6|VT : après « Citation » 693|/v/prise.wav|14466|7381,12957,-,-,12957,-,0,-1200,-,-,-|0|-|0|0|2|-|-|-|-|-|-
+    2|7|Titre 🎵 long 106|/m/106.wav|270937|0,-,-,-,237811,-,-,725,-,-,3341|0|-|0|0|1|-|-|639264600643830000|639264625206400000|-|-

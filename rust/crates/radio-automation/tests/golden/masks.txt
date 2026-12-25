@@ -1,0 +1,31 @@
+heures all -> 0
+heures ALL -> 0
+heures  -> 0
+heures   -> 0
+heures 6-9,12,18 -> 267200
+heures 0 -> 1
+heures 23 -> 8388608
+heures 24 -> ERREUR Plage d'heures invalide : 24
+heures 9-6 -> ERREUR Plage d'heures invalide : 9-6
+heures a -> ERREUR The input string 'a' was not in a correct format.
+heures  5 , 7 - 8 -> 416
+heures 1- -> ERREUR The input string '' was not in a correct format.
+heures -1 -> ERREUR The input string '' was not in a correct format.
+heures 1-2-3 -> 6
+heures +4 -> 16
+heures 99999999999 -> ERREUR Value was either too large or too small for an Int32.
+heures , -> 0
+heures 6-9,,1 -> 962
+jours all -> 127
+jours  -> 127
+jours lun,mar -> 6
+jours MON, tue -> 6
+jours 0,6 -> 65
+jours we -> 65
+jours weekend -> 65
+jours semaine -> 62
+jours weekdays,dim -> 63
+jours 7 -> ERREUR Jour inconnu : 7
+jours lundi -> ERREUR Jour inconnu : lundi
+jours LUN -> 2
+jours é -> ERREUR Jour inconnu : é
