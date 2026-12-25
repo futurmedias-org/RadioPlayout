@@ -37,12 +37,57 @@ fn round_trip<T: Serialize + DeserializeOwned + Default + PartialEq + std::fmt::
         let value: T = options
             .from_str(expected)
             .unwrap_or_else(|e| panic!("{name} {label} {mode} : {e}\n{expected}"));
-        assert_eq!(options.to_string(&value).unwrap(), expected, "{name} {label} {mode}");
+        let expected = with_top_lists(expected);
+        assert_eq!(options.to_string(&value).unwrap(), *expected, "{name} {label} {mode}");
         if label == "vide" {
             assert_eq!(value, T::default(), "{name} : valeur par défaut");
             assert_eq!(json::from_str::<T>("{}").unwrap(), value, "{name} : objet vide");
         }
     }
+}
+
+/// Seul écart voulu avec le C#, qui perd le contenu des palmarès (`{}`) : ils portent leurs champs, vides quand on relit son JSON.
+fn with_top_lists(expected: &str) -> std::borrow::Cow<'_, str> {
+    if !expected.contains(r#"opTitles":[{},{}]"#) {
+        return expected.into();
+    }
+    expected
+        .replace(
+            r#""topTitles":[{},{}]"#,
+            r#""topTitles":[{"artist":"","title":"","plays":0},{"artist":"","title":"","plays":0}]"#,
+        )
+        .replace(
+            r#""topArtists":[{},{}]"#,
+            r#""topArtists":[{"artist":"","plays":0},{"artist":"","plays":0}]"#,
+        )
+        .replace(
+            r#""TopTitles":[{},{}]"#,
+            r#""TopTitles":[{"Artist":"","Title":"","Plays":0},{"Artist":"","Title":"","Plays":0}]"#,
+        )
+        .replace(
+            r#""TopArtists":[{},{}]"#,
+            r#""TopArtists":[{"Artist":"","Plays":0},{"Artist":"","Plays":0}]"#,
+        )
+        .into()
+}
+
+#[test]
+fn the_report_summary_carries_its_top_lists() {
+    let summary = ReportSummaryDto {
+        top_titles: vec![TopTitleDto {
+            artist: "Angèle".into(),
+            title: "Bruxelles je t'aime".into(),
+            plays: 2,
+        }],
+        top_artists: vec![TopArtistDto {
+            artist: "Angèle".into(),
+            plays: 3,
+        }],
+        ..Default::default()
+    };
+    let json = HTTP.to_string(&summary).unwrap();
+    assert!(json.contains(r#""plays":2}]"#) && json.contains(r#""plays":3}]"#), "{json}");
+    assert_eq!(HTTP.from_str::<ReportSummaryDto>(&json).unwrap(), summary);
 }
 
 macro_rules! records {

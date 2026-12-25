@@ -108,7 +108,8 @@ struct PlayerRt {
     duck: DuckEnvelope,
     overlay: CueTrack,
     duck_track: CueTrack,
-    last_underrun_frame: i64,
+    /// Position du dernier manque signale ; `None` = aucun depuis le depart.
+    last_underrun_frame: Option<i64>,
 }
 
 /// Fondu en cours. Copie locale pendant le mixage.
@@ -268,7 +269,7 @@ impl Player {
                 duck: DuckEnvelope::UNITY,
                 overlay: CueTrack::default(),
                 duck_track: CueTrack::default(),
-                last_underrun_frame: i64::MIN,
+                last_underrun_frame: None,
             }),
             ring: RtExclusive::new(ring_consumer),
         });
@@ -562,7 +563,13 @@ impl Player {
 
     /// Appele par le bus quand le rendu de ce player a echoue sur le thread audio.
     pub(crate) fn fault_from_rt(&self) {
-        self.shared.set_state(PlayerState::Error);
+        // Un load() vient de reprendre le player : la panne concerne l'ancien element.
+        let failed = self.shared.state.try_update(Ordering::SeqCst, Ordering::SeqCst, |state| {
+            (state != PlayerState::Loading as i32).then_some(PlayerState::Error as i32)
+        });
+        if failed.is_err() {
+            return;
+        }
         self.play_pending.store(false, Ordering::Release);
         self.pending_start_offset.store(-1, Ordering::Release);
     }
@@ -594,7 +601,9 @@ impl Player {
         let mut state = self.state();
 
         if state == PlayerState::Ready && self.play_pending.load(Ordering::Acquire) {
-            self.begin_playback(rt, now_ticks, events);
+            if !self.begin_playback(rt, now_ticks, events) {
+                return Ok(()); // un load() vient d'arriver : le nouvel element partira quand il sera pret
+            }
             state = PlayerState::Playing;
         }
         if state != PlayerState::Playing {
@@ -686,9 +695,12 @@ impl Player {
                 self.finish_playback(now_ticks, AudioEventKind::PlayerEnded, events);
             } else {
                 self.underruns.fetch_add(1, Ordering::Release);
-                // 1 evenement par seconde max. La soustraction deborde comme dans la version C# : `last_underrun_frame` part de i64::MIN.
-                if position.wrapping_sub(rt.last_underrun_frame) > i64::from(shared.format.sample_rate) {
-                    rt.last_underrun_frame = position;
+                // 1 evenement par seconde de lecture au plus. La version C# n'en envoie jamais (soustraction qui deborde).
+                let due = rt
+                    .last_underrun_frame
+                    .is_none_or(|last| position - last > i64::from(shared.format.sample_rate));
+                if due {
+                    rt.last_underrun_frame = Some(position);
                     let missing = (frames_to_render - read) as i64;
                     events.post(AudioEvent::new(AudioEventKind::Underrun, self.id(), position, now_ticks, missing));
                 }
@@ -813,7 +825,9 @@ impl Player {
         track
     }
 
-    fn begin_playback(&self, rt: &mut PlayerRt, now_ticks: i64, events: &mut RtEventSink<'_>) {
+    /// Ready -> Playing. Faux si un `load()` a repris le player entre-temps : la demande de lecture (et son fondu d'entree) reste alors
+    /// posee pour le nouvel element. La version C# ecrase l'etat Loading dans ce cas.
+    fn begin_playback(&self, rt: &mut PlayerRt, now_ticks: i64, events: &mut RtEventSink<'_>) -> bool {
         self.play_pending.store(false, Ordering::Release);
         self.position_frames.store(0, Ordering::Release);
         self.paused.store(false, Ordering::Release);
@@ -830,21 +844,31 @@ impl Player {
             stage: 0,
         };
         rt.segue_emitted = false;
-        rt.last_underrun_frame = i64::MIN;
+        rt.last_underrun_frame = None;
         let fade_in_frames = self.pending_fade_in_frames.load(Ordering::Acquire);
         if fade_in_frames > 0 {
             rt.envelope.gain = 0.0;
             let curve = FadeCurve::from_i32(self.pending_fade_in_curve.load(Ordering::Acquire));
             rt.envelope.start(1.0, fade_in_frames, curve);
+        }
+        if !self.shared.change_state(PlayerState::Ready, PlayerState::Playing) {
+            self.play_pending.store(true, Ordering::Release);
+            return false;
+        }
+        if fade_in_frames > 0 {
             self.pending_fade_in_frames.store(0, Ordering::Release);
         }
-        self.shared.set_state(PlayerState::Playing);
         let latency = now_ticks - self.play_issued_ticks.load(Ordering::Relaxed);
         events.post(AudioEvent::new(AudioEventKind::PlayerStarted, self.id(), 0, now_ticks, latency));
+        true
     }
 
+    /// Playing -> Ended. Sans effet si un `load()` a repris le player entre-temps : l'ancien element est deja remplace, et ecraser l'etat
+    /// Loading ferait abandonner le nouveau par le decodeur (le player resterait bloque ; c'est le cas de la version C#).
     fn finish_playback(&self, now_ticks: i64, kind: AudioEventKind, events: &mut RtEventSink<'_>) {
-        self.shared.set_state(PlayerState::Ended);
+        if !self.shared.change_state(PlayerState::Playing, PlayerState::Ended) {
+            return;
+        }
         self.pending_start_offset.store(-1, Ordering::Release);
         events.post(AudioEvent::new(
             kind,
@@ -900,6 +924,13 @@ impl Shared {
 
     fn set_state(&self, state: PlayerState) {
         self.state.store(state as i32, Ordering::SeqCst);
+    }
+
+    /// Passe de `from` a `to` ; faux, sans rien changer, si l'etat n'est plus `from`.
+    fn change_state(&self, from: PlayerState, to: PlayerState) -> bool {
+        self.state
+            .compare_exchange(from as i32, to as i32, Ordering::SeqCst, Ordering::SeqCst)
+            .is_ok()
     }
 
     fn is_disposed(&self) -> bool {
@@ -1069,11 +1100,71 @@ impl Shared {
     }
 
     fn signal_ready(&self) {
-        let _ = self.state.compare_exchange(
-            PlayerState::Loading as i32,
-            PlayerState::Ready as i32,
-            Ordering::SeqCst,
-            Ordering::SeqCst,
+        self.change_state(PlayerState::Loading, PlayerState::Ready);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::decoding::AudioDecoder;
+    use crate::mixing::RenderStats;
+
+    struct NoDecoder;
+    impl AudioDecoderFactory for NoDecoder {
+        fn supports(&self, _path: &str) -> bool {
+            false
+        }
+        fn open(&self, path: &str, _target: AudioFormat) -> Result<Box<dyn AudioDecoder>, AudioError> {
+            Err(AudioError::InvalidData(path.to_owned()))
+        }
+    }
+
+    /// Force l'ordre fautif : le thread audio a lu l'etat `seen`, un `load()` passe en Loading, puis le thread audio change d'etat.
+    fn load_slips_in(seen: PlayerState, then: impl Fn(&Player, &mut PlayerRt, &mut RtEventSink<'_>)) -> (Player, usize) {
+        let player = Player::new(1, AudioFormat::STUDIO48, Arc::new(NoDecoder), 512, 1, Box::new(|_| {})).unwrap();
+        let (mut events, mut posted) = SpscRingBuffer::new(16).unwrap().split();
+        let stats = RenderStats::default();
+        player.play_pending.store(true, Ordering::Release);
+        player.pending_fade_in_frames.store(480, Ordering::Release);
+        player.shared.set_state(seen);
+        player.shared.set_state(PlayerState::Loading);
+        {
+            let shared = player.shared.clone();
+            let mut rt = shared.rt.try_enter().unwrap();
+            then(&player, &mut rt, &mut RtEventSink::new(&mut events, &stats));
+        }
+        let count = std::iter::from_fn(|| posted.try_pop()).count();
+        (player, count)
+    }
+
+    fn assert_new_item_kept((player, events): (Player, usize)) {
+        assert_eq!(player.state(), PlayerState::Loading, "le nouvel element reste a charger");
+        assert!(player.play_pending.load(Ordering::Acquire), "et partira des qu'il sera pret");
+        assert_eq!(
+            player.pending_fade_in_frames.load(Ordering::Acquire),
+            480,
+            "avec son fondu d'entree"
         );
+        assert_eq!(events, 0, "rien n'est annonce pour l'element remplace");
+    }
+
+    #[test]
+    fn a_load_during_the_end_of_an_item_keeps_the_new_item() {
+        assert_new_item_kept(load_slips_in(PlayerState::Playing, |p, _, events| {
+            p.finish_playback(0, AudioEventKind::PlayerEnded, events)
+        }));
+    }
+
+    #[test]
+    fn a_load_during_the_start_of_an_item_keeps_the_new_item() {
+        assert_new_item_kept(load_slips_in(PlayerState::Ready, |p, rt, events| {
+            assert!(!p.begin_playback(rt, 0, events));
+        }));
+    }
+
+    #[test]
+    fn a_load_during_a_render_fault_keeps_the_new_item() {
+        assert_new_item_kept(load_slips_in(PlayerState::Playing, |p, _, _| p.fault_from_rt()));
     }
 }

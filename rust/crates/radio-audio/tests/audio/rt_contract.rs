@@ -370,3 +370,60 @@ fn item_gain_is_applied() {
     rig.render();
     assert_close!(rig.mix[0], 0.5, 1e-4);
 }
+
+/// Propre a Rust : un `load()` pendant le bloc ou l'element precedent se termine. Test de charge ; l'ordre fautif lui-meme, trop rare pour
+/// tomber ici a coup sur, est force dans les tests de `players/player.rs`. De grands blocs elargissent la fenetre.
+#[test]
+fn a_load_during_the_last_block_of_an_item_is_never_lost() {
+    use std::sync::atomic::{AtomicBool, Ordering};
+    const BIG: usize = 32768;
+    let engine = engine(AudioEngineOptions {
+        max_buffer_frames: BIG,
+        player_ring_seconds: 2,
+        ..Default::default()
+    });
+    let bus = engine.create_bus("test").unwrap();
+    let player = engine.create_player(&bus).unwrap();
+    let running = AtomicBool::new(true);
+    let wait = |done: &dyn Fn() -> bool| {
+        let limit = std::time::Instant::now() + Duration::from_secs(2);
+        while !done() && std::time::Instant::now() < limit {
+            std::hint::spin_loop();
+        }
+        done()
+    };
+    let mut lost = Vec::new();
+    std::thread::scope(|scope| {
+        scope.spawn(|| {
+            let mut mix = vec![0.0; BIG * 2];
+            while running.load(Ordering::Relaxed) {
+                bus.render(&mut mix, BIG);
+            }
+        });
+        for i in 0..500u32 {
+            // Deux blocs : le second est le dernier. Le `load()` y tombe apres un delai propre a chaque tour.
+            player.load(item("const:0.5:40000")).unwrap();
+            player.play().unwrap();
+            if !wait(&|| matches!(player.position_frames(), p if p == BIG as i64 || p == 40000)) {
+                lost.push((i, player.state(), player.position_frames()));
+                break;
+            }
+            for _ in 0..(i % 150) * 10 {
+                std::hint::spin_loop();
+            }
+            player.load(item("const:0.5:20000")).unwrap();
+            player.play().unwrap();
+            if !wait(&|| player.state() == PlayerState::Ended && player.position_frames() == 20000) {
+                lost.push((i, player.state(), player.position_frames()));
+                if lost.len() == 3 {
+                    break;
+                }
+            }
+        }
+        running.store(false, Ordering::Relaxed);
+    });
+    assert!(
+        lost.is_empty(),
+        "elements charges mais jamais joues (tour, etat, position) : {lost:?}"
+    );
+}

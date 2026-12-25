@@ -452,7 +452,11 @@ fn a_starved_player_behaves_the_same() {
         rig.events
     );
     decoders.release.store(true, Ordering::Relaxed);
-    assert_eq!(seen, text("starved.txt"));
+    // Seul ecart voulu : le manque est annonce, une fois, ce que la version C# oublie (soustraction qui deborde).
+    let kind = format!("{:?} ", AudioEventKind::Underrun);
+    let (underruns, rest): (Vec<&str>, Vec<&str>) = seen.split_inclusive('\n').partition(|line| line.starts_with(&kind));
+    assert_eq!(underruns.len(), 1, "{seen}");
+    assert_eq!(rest.concat(), text("starved.txt"));
 }
 
 /// Titre fabrique : silence, montee, plateau, creux, plateau, fondu, silence.

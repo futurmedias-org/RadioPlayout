@@ -1,6 +1,6 @@
 # Radio Playout en Rust
 
-Réécriture du serveur et du poste en Rust, sur la branche `rust`. La version C# de `src/` reste la référence : le portage reprend son comportement, il ne le change pas.
+Réécriture du serveur et du poste en Rust, sur la branche `rust`. La version C# de `src/` sert de référence : le portage reprend son comportement, sauf ses bugs, corrigés ici seulement et listés plus bas.
 
 ## Règles
 
@@ -67,8 +67,16 @@ Réécriture du serveur et du poste en Rust, sur la branche `rust`. La version C
 - `1e999` est refusé au lieu d'être lu comme l'infini.
 - Les fuseaux sont des noms IANA, pas des identifiants Windows.
 - Un texte coupé au milieu d'un emoji perd l'emoji entier.
-- Un interblocage MariaDB pendant l'incrément des versions fait rejouer la transaction ; le C# l'avale, et l'enregistrement est perdu.
 - Étiquettes audio : quelques durées et débits plus justes que TagLibSharp (liste dans `crates/radio-server-data/tests/tag_reader.rs`).
+
+## Bugs du C# corrigés ici
+
+| Bug du C# | Ici |
+|---|---|
+| Interblocage MariaDB pendant l'incrément des versions : l'erreur est avalée, l'enregistrement est annoncé mais perdu | la transaction est rejouée |
+| `load()` pendant le bloc où un élément commence ou se termine : le player peut rester bloqué | le nouvel élément est gardé et partira |
+| Manque de données audio : jamais signalé (`Underrun`), donc aucun incident « sous-alimentation du player » | signalé, une fois par seconde de lecture au plus |
+| Résumé des rapports : titres et artistes les plus diffusés vides (`{}`) dans l'API | `{"artist","title","plays"}` et `{"artist","plays"}` |
 
 ## Vérifier
 

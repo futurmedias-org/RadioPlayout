@@ -109,6 +109,23 @@ record! {
 }
 
 record! {
+    /// Titre le plus diffuse d'un resume. La version C# en fait un tuple, que `System.Text.Json` ecrit `{}` : ses valeurs n'arrivent jamais.
+    pub struct TopTitleDto {
+        pub artist: String,
+        pub title: String,
+        pub plays: i32,
+    }
+}
+
+record! {
+    /// Artiste le plus diffuse d'un resume (meme remarque que [`TopTitleDto`]).
+    pub struct TopArtistDto {
+        pub artist: String,
+        pub plays: i32,
+    }
+}
+
+record! {
     /// Resume d'une periode : temps de musique, nombre de titres, repartition par type, titres les plus diffuses.
     pub struct ReportSummaryDto {
         pub from_utc: DateTime,
@@ -118,8 +135,8 @@ record! {
         pub music_ms: i64,
         pub total_ms: i64,
         pub by_kind: IndexMap<ItemKind, i32>,
-        pub top_titles: Vec<(String, String, i32)>,
-        pub top_artists: Vec<(String, i32)>,
+        pub top_titles: Vec<TopTitleDto>,
+        pub top_artists: Vec<TopArtistDto>,
         pub missing_rights_data: i32,
     }
 }

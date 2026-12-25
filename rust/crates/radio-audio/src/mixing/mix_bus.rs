@@ -20,7 +20,12 @@ pub(crate) struct RtEventSink<'a> {
     stats: &'a RenderStats,
 }
 
-impl RtEventSink<'_> {
+impl<'a> RtEventSink<'a> {
+    #[cfg(test)]
+    pub fn new(queue: &'a mut RingProducer<AudioEvent>, stats: &'a RenderStats) -> Self {
+        RtEventSink { queue, stats }
+    }
+
     /// Depose l'evenement ; file pleine (pompe bloquee) : il est perdu et compte.
     pub fn post(&mut self, event: AudioEvent) {
         if !self.queue.try_push(event) {

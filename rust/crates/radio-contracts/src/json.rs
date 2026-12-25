@@ -615,25 +615,6 @@ impl Wire for Uuid {
     }
 }
 
-/// Tuple nommé du C# : ses éléments sont des champs, que `System.Text.Json` n'écrit pas. Il part vide (`{}`) et se relit vide ; voir `ReportSummaryDto`.
-macro_rules! tuples {
-    ($(($($t:ident),*))*) => {$(
-        impl Wire for ($($t,)*) {
-            fn absent() -> Self {
-                Default::default()
-            }
-            fn write<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-                serializer.serialize_map(Some(0))?.end()
-            }
-            fn read<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-                <IndexMap<String, serde_json::Value> as Wire>::read(deserializer).map(|_| Self::absent())
-            }
-        }
-    )*};
-}
-
-tuples!((String, String, i32)(String, i32));
-
 /// Donnée libre (`object`) relue telle quelle.
 impl Wire for serde_json::Value {
     fn absent() -> Self {

@@ -28,7 +28,7 @@ pub mod voice_tracking;
 
 pub use air_safety::{
     AsRunExportFormat, AsRunReportLineDto, AudioLoggerStatusDto, HealthCheckDto, HealthReportDto, HealthStatus, ReportSummaryDto,
-    SilenceStateDto,
+    SilenceStateDto, TopArtistDto, TopTitleDto,
 };
 pub use airchecks::{AircheckDayDto, AircheckHourDto, AircheckSettingsDto, AircheckSettingsUpdateDto, aircheck_conventions};
 pub use api::{
