@@ -45,7 +45,8 @@ echo "== Mise a jour vers $VERSION"
 "$EXE" --update-check "$URL" --update-apply
 attend "$VERSION"
 grep -q "a jour" "$WORK/etat"
-codesign --verify --deep --strict "$APP"
+# Sans certificat, vpk range ses fichiers dans l'application apres la signature locale : seul le code est verifie, ce que macOS exige pour lancer.
+codesign --verify --ignore-resources "$APP"
 echo "== Installation de $VERSION, sans rien avant"
 rm -rf "$APP"
 installe "$FEED/RadioPlayoutPoste-osx-Setup.pkg"

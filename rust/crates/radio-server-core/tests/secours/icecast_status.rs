@@ -52,6 +52,12 @@ fn an_unreadable_answer_says_nothing_about_the_source() {
 async fn the_monitor_polls_the_server_and_says_when_it_no_longer_answers() {
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let port = i32::from(listener.local_addr().unwrap().port());
+    // Le serveur ne repond qu'ensuite : un releve tres rapide ne peut pas passer devant.
+    let monitor = IcecastStatusMonitor::new(Duration::from_millis(20));
+    assert!(
+        !monitor.latest("127.0.0.1", port).reachable(),
+        "rien n'est encore lu, et l'appel n'attend pas"
+    );
     let server = tokio::spawn(async move {
         loop {
             let (mut client, _) = listener.accept().await.unwrap();
@@ -67,11 +73,6 @@ async fn the_monitor_polls_the_server_and_says_when_it_no_longer_answers() {
             });
         }
     });
-    let monitor = IcecastStatusMonitor::new(Duration::from_millis(20));
-    assert!(
-        !monitor.latest("127.0.0.1", port).reachable(),
-        "rien n'est encore lu, et l'appel n'attend pas"
-    );
     wait_until("premier releve", 10.0, || monitor.latest("127.0.0.1", port).has_source("/radio")).await;
     server.abort();
     wait_until("serveur arrete", 10.0, || !monitor.latest("127.0.0.1", port).reachable()).await;
