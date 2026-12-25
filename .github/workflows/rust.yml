@@ -40,7 +40,9 @@ jobs:
           restore-keys: rust-${{ runner.os }}-
       - run: cargo fmt --check
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
-      - run: cargo test --workspace --locked
+      # Skia choisit ses calculs selon le processeur : le noter aide a lire un ecart d'image.
+      - run: lscpu | grep -E 'Model name|Flags' | grep -oE 'Model name.*|avx2|avx512[a-z]+' | sort -u
+      - run: cargo test --workspace --locked --no-fail-fast
 
   # Le code propre a Windows et a macOS (sorties son). Les runners n'ont pas de carte son : les essais sur du vrai materiel restent a la main.
   poste:
