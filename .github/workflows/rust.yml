@@ -72,7 +72,7 @@ jobs:
             rust/target
           key: rust-${{ runner.os }}-${{ hashFiles('rust/Cargo.lock', 'rust/rust-toolchain.toml') }}
           restore-keys: rust-${{ runner.os }}-
-      - run: cargo test --locked -p radio-contracts -p radio-audio -p radio-client-audio -p radio-client-native-audio
+      - run: cargo test --locked -p radio-contracts -p radio-audio -p radio-client-audio -p radio-client-native-audio -p radio-client-core
       # Media Foundation, le decodeur de repli de Windows.
       - if: runner.os == 'Windows'
         run: |

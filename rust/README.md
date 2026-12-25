@@ -26,7 +26,9 @@ Réécriture du serveur et du poste en Rust, sur la branche `rust`. La version C
 | `radio-server-core` | `Radio.Server.Core` | en cours |
 | `radio-server-*` | `Radio.Server.Api`, `Host` | à faire |
 | `radio-client-native-audio`, `radio-client-audio` | `Radio.Client.NativeAudio`, `Radio.Client.Audio` | fait ; jamais essayé avec une vraie carte son |
-| `radio-client-*` | `Radio.Client.Core`, `Presentation`, `Desktop` | à faire |
+| `radio-client-core` | `Radio.Client.Core` | fait, essayé avec le vrai serveur C# |
+| `radio-client-presentation` | `Radio.Client.Presentation` | en cours |
+| `radio-client-desktop` | `Radio.Client.Desktop` | à faire |
 
 ## Références produites par le C#
 
@@ -38,6 +40,7 @@ Réécriture du serveur et du poste en Rust, sur la branche `rust`. La version C
 | `tools/reference-encoders` | requêtes Icecast / SHOUTcast, arguments FFmpeg, now-playing, piges, chaîne Stereo Tool simulée (`crates/radio-server-encoders/tests/golden`) |
 | `tools/reference-client-audio` | rééchantillonnage, lecture WAV / AIFF et conversions de NAudio (`crates/radio-client-audio/tests/golden`), comparés échantillon par échantillon |
 | `tools/reference-automation` | JSON, planificateurs, horaires, consoles et décisions du moteur sur 170 scénarios (`crates/radio-automation/tests/golden`) |
+| `tools/reference-client-core` | plus de 280 requêtes du client C#, `client.json`, thèmes, cartoucheur et journaux (`crates/radio-client-core/tests/golden`) |
 | `tools/reference-ui` | la capture et la mise en page d'un écran rendu par le vrai poste |
 
 ## Règles entre crates
@@ -51,6 +54,7 @@ Réécriture du serveur et du poste en Rust, sur la branche `rust`. La version C
 - **Son du poste** : `radio-client-native-audio` charge à l'exécution la même bibliothèque `radioaudio` que le C# (`native/radioaudio`, binaires dans `src/Client/Radio.Client.NativeAudio/runtimes`). À livrer à côté de l'exécutable, avec sa licence, et à garder quand `src/` disparaîtra.
 - **Interface** : Skia est figé à la version m88, celle de SkiaSharp 2.88.9 ; une version plus récente change les bords arrondis.
 - **Automation** : règles en tête de `radio-automation`. Le verrou de la playlist n'est pas réentrant ; un abonné n'arrête pas le moteur depuis un événement ; `ActionEngine` se crée dans un runtime tokio.
+- **Client de studio** : règles en tête de `radio-client-core`. Un `async fn` ne fait rien avant `spawn` ; les événements arrivent sur le fil du réseau ou de l'automation. Fermer une session ne rend pas l'antenne : `can_close`, puis `release_air`. La reprise de session TLS reste coupée, sinon l'empreinte du certificat n'est plus vérifiée.
 
 ## Tests C# pas encore portés
 
@@ -66,7 +70,7 @@ Réécriture du serveur et du poste en Rust, sur la branche `rust`. La version C
 | Reste de `StereoToolApiTests`, `AircheckApiTests`, `PigesS3AdminPageTests`, `AdminWebStationTests` | `radio-server-api` |
 | `SessionRulesTests` : délai de revérification, désactivation, valeurs hors limites, « rester connecté » | `radio-server-api` |
 | `Screen_header_text_is_the_name_in_capitals…` (lignes du modèle de vue) | `radio-client-presentation` |
-| `The_generated_json_context_alone_handles_the_second_factor_messages` (contexte JSON du poste) | `radio-client-core` |
+| `MediaBrowser`, `MediaImport`, `Waveform`, `TimeText`, `Wording`, `Clock`, `AutoTransportLock`, `LocalAirGuard` ; parties modèle de vue de `SessionStay`, `SessionExpiry`, `StationNotHosted`, `Connect*`, `Settings`, `LiveMicrophone`, `ListenVolume` ; `The_voice_track_tab_and_the_slot_recorder…` | `radio-client-presentation` |
 | `ThemeManifestTests.Every_manifest_brush_is_a_mutable_resource_of_the_application_with_its_origin_value`, `ThemeApplyTests`, `ThemeDesignerTests` | `radio-client-desktop` |
 
 ## Écarts admis avec le C#
@@ -77,6 +81,8 @@ Réécriture du serveur et du poste en Rust, sur la branche `rust`. La version C
 - Les fuseaux sont des noms IANA, pas des identifiants Windows.
 - Un texte coupé au milieu d'un emoji perd l'emoji entier.
 - Étiquettes audio : quelques durées et débits plus justes que TagLibSharp (liste dans `crates/radio-server-data/tests/tag_reader.rs`).
+- Un `trustedServers` illisible dans `client.json` devient une entrée vide ; le C# s'arrête. Un texte nul y est relu et réécrit `""`.
+- Un serveur HTTPS dont la clé est P-521 est refusé.
 
 ## Bugs du C# corrigés ici
 
@@ -103,6 +109,20 @@ Réécriture du serveur et du poste en Rust, sur la branche `rust`. La version C
 | Un événement à l'horaire illisible fait disparaître tous les suivants | ils sont gardés, le mauvais est signalé |
 | Cartouche en boucle dont le fichier disparaît : un incident toutes les 10 ms | un seul incident |
 | Cartoucheur fermé : ses players ne sont jamais rendus | rendus |
+| Prise d'antenne interrompue après l'accord du serveur : le verrou reste pris et personne ne diffuse | le verrou est rendu |
+| Prise d'antenne : pendant la copie des premiers titres, le bail n'est pas renouvelé et l'antenne peut être perdue | renouvelé |
+| Réponse à un battement envoyé avant la prise : lue comme « antenne reprise » par le serveur | ignorée |
+| Antenne reprise par le serveur : le moteur du poste baisse le son sans jamais s'arrêter ; un arrêt différé peut couper un moteur plus récent | il s'arrête, et n'arrête que lui |
+| Nouvelle connexion : l'ancienne liaison peut marquer la nouvelle déconnectée | ignorée |
+| `client.json` : deux raccourcis qui ne diffèrent que par la casse, ou `detachedScreens` nul, font perdre les réglages | réglages gardés |
+| Journal de diffusion ou de voix coupé par une panne de courant : la ligne suivante est perdue aussi | gardée |
+| Session : ancien jeton effacé avant que le coffre soit écrit ; fichier temporaire lisible par d'autres ; jeton laissé actif après une reprise ratée | corrigé |
+| Linux : si le dossier de données n'existe pas, les réglages vont dans un dossier relatif | chemin complet |
+| Téléchargement partagé : celui qui l'a demandé le premier annule, et les autres échouent | il continue tant que quelqu'un attend |
+| Cache audio : un fichier plus gros que la limite est effacé juste après sa copie | gardé |
+| WAV au bloc `fmt ` abîmé : pas de forme d'onde | lue quand même |
+| Prise de voix sur un bus plein : micro et premier player gardés | rendus |
+| Cartoucheur : si la copie locale ne s'écrit pas, une lecture ou un envoi pourtant réussi échoue | simple avertissement |
 
 ## Comportements gardés, à trancher
 
@@ -117,6 +137,11 @@ Les changer modifierait des fichiers, ou ce que voient les auditeurs ou l'opéra
 - **Ligne « Commande » en tête de file** : après une reprise, elle est marquée « dépassé » et ne s'exécute jamais.
 - **Tapis en boucle** : après un redémarrage, il n'est pas repris s'il a déjà joué plus longtemps que son fichier.
 - **Webhooks rapprochés** : ils peuvent arriver dans le désordre.
+- **Cache audio du poste** : deux fichiers du serveur qui ne diffèrent que par la casse partagent une copie ; un téléchargement repris ne vérifie pas que le fichier n'a pas changé.
+- **Antenne rendue** : le titre en train de baisser n'est pas écrit au journal de diffusion.
+- **Lot du journal de diffusion refusé par le serveur** : il bloque la file, la liaison reste « dégradée ».
+- **`client.json` abîmé** : remplacé par les réglages par défaut, sans message.
+- **Fichier de voix dont le nom contient `"`** : l'envoi échoue (macOS, Linux).
 
 ## Vérifier
 
@@ -125,4 +150,10 @@ cd rust
 cargo fmt --check
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
+```
+
+Le client de studio contre un vrai serveur C# (`dotnet publish src/Server/Radio.Server.Host`), avec .NET et FFmpeg :
+
+```bash
+RADIO_CSHARP_SERVER=…/radio-server.dll cargo test -p radio-client-core --test live_server -- --ignored --test-threads=3
 ```

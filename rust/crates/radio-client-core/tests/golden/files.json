@@ -1,0 +1,16 @@
+{
+  "cartwall": "{\n  \"version\": 1,\n  \"mode\": \"Solo\",\n  \"defaultFadeOutMs\": 500,\n  \"pages\": [\n    {\n      \"id\": \"2890b3b67349448db0ea5ad834eadaf5\",\n      \"name\": \"JINGLES\",\n      \"columns\": 4,\n      \"rows\": 3,\n      \"cells\": [],\n      \"capacity\": 12\n    },\n    {\n      \"id\": \"d129ecce8da84d90ab9167ff7b8d4d3e\",\n      \"name\": \"PAGE 2\",\n      \"columns\": 4,\n      \"rows\": 3,\n      \"cells\": [],\n      \"capacity\": 12\n    }\n  ]\n}",
+  "coffre_ecrit": "{\n  \"serverUrl\": \"https://studio.example:8443/\",\n  \"username\": \"\\u00E9lodie\",\n  \"renewalToken\": \"renouvellement-factice\",\n  \"bearerToken\": \"porteur-factice\",\n  \"savedUtc\": \"2026-12-24T18:00:00Z\"\n}",
+  "coffre_ecrit_sans": "{\n  \"serverUrl\": \"http://a\",\n  \"username\": \"u\",\n  \"renewalToken\": null,\n  \"bearerToken\": null,\n  \"savedUtc\": \"2026-01-01T00:00:00Z\"\n}",
+  "coffre_lu_abime": null,
+  "coffre_lu_casse": "http://a|u|nul|b|0001-01-01T00:00:00.0000000|True|True",
+  "coffre_lu_complet": "http://a|é|r|b|2026-12-24T18:00:00.0000000Z|True|True",
+  "coffre_lu_nul": null,
+  "coffre_lu_sans_adresse": "|u|r|nul|0001-01-01T00:00:00.0000000|True|False",
+  "coffre_lu_sans_jeton": "http://a|u|nul|nul|0001-01-01T00:00:00.0000000|True|True",
+  "coffre_lu_vide": null,
+  "file_abimee": "a,c",
+  "file_accusee": "{\"clientKey\":\"a\",\"mediaItemId\":5,\"playlistEntryId\":1,\"kind\":0,\"title\":\"\\u00C9t\\u00E9\",\"artist\":\"A \\u0022b\\u0022\",\"startedAtUtc\":\"2026-12-24T18:00:00Z\",\"endedAtUtc\":null,\"playedMs\":1000,\"source\":\"client\",\"holderName\":\"Studio\",\"note\":null,\"listenersStart\":null,\"listenersEnd\":null}\n{\"clientKey\":\"c\",\"mediaItemId\":5,\"playlistEntryId\":1,\"kind\":0,\"title\":\"\\u00C9t\\u00E9\",\"artist\":\"A \\u0022b\\u0022\",\"startedAtUtc\":\"2026-12-24T18:00:00Z\",\"endedAtUtc\":null,\"playedMs\":1000,\"source\":\"client\",\"holderName\":\"Studio\",\"note\":null,\"listenersStart\":null,\"listenersEnd\":null}\n",
+  "file_ecrite": "{\"clientKey\":\"a\",\"mediaItemId\":5,\"playlistEntryId\":1,\"kind\":0,\"title\":\"\\u00C9t\\u00E9\",\"artist\":\"A \\u0022b\\u0022\",\"startedAtUtc\":\"2026-12-24T18:00:00Z\",\"endedAtUtc\":null,\"playedMs\":1000,\"source\":\"client\",\"holderName\":\"Studio\",\"note\":null,\"listenersStart\":null,\"listenersEnd\":null}\n{\"clientKey\":\"b\",\"mediaItemId\":5,\"playlistEntryId\":1,\"kind\":0,\"title\":\"\\u00C9t\\u00E9\",\"artist\":\"A \\u0022b\\u0022\",\"startedAtUtc\":\"2026-12-24T18:00:00Z\",\"endedAtUtc\":null,\"playedMs\":1000,\"source\":\"client\",\"holderName\":\"Studio\",\"note\":null,\"listenersStart\":null,\"listenersEnd\":null}\n{\"clientKey\":\"c\",\"mediaItemId\":5,\"playlistEntryId\":1,\"kind\":0,\"title\":\"\\u00C9t\\u00E9\",\"artist\":\"A \\u0022b\\u0022\",\"startedAtUtc\":\"2026-12-24T18:00:00Z\",\"endedAtUtc\":null,\"playedMs\":1000,\"source\":\"client\",\"holderName\":\"Studio\",\"note\":null,\"listenersStart\":null,\"listenersEnd\":null}\n",
+  "file_vide": ""
+}
