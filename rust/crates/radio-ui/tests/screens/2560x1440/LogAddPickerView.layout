@@ -1,0 +1,151 @@
+0 Window - 0 0 2560 1440
+1 Panel - 0 0 2560 1440
+2 Border PART_TransparencyFallback 0 0 2560 1440
+2 Border - 0 0 2560 1440
+2 Panel - 0 0 2560 1440
+2 VisualLayerManager - 0 0 2560 1440
+3 ChromeOverlayLayer - 0 0 2560 1440
+4 TitleBar - cache
+3 ContentPresenter PART_ContentPresenter 0 0 2560 1440
+4 LogAddPickerView - 0 0 2560 1440
+5 ContentPresenter PART_ContentPresenter 0 0 2560 1440
+6 Border Card 0 0 2560 1440
+7 Grid - 1 1 2558 1438
+8 Grid - 14 12 2536 32
+9 Icon - 0 8 15 15
+9 TextBlock - 23 6 2481 19
+9 Button ClosePickerButton 2504 0 32 32
+10 ContentPresenter PART_ContentPresenter 0 0 32 32
+11 Icon - 9 9 14 14
+8 TextBlock PickerWhere 14 46 2530 15
+8 Border - 12 69 2534 36
+9 Grid - 1 1 2532 34
+10 Icon - 10 10 14 14
+10 TextBox PickerSearch 32 0 2500 34
+11 DataValidationErrors - 0 0 2500 34
+12 DockPanel - 0 0 2500 34
+13 ContentControl InlineDataValidationContentControl cache
+13 ContentPresenter PART_ContentPresenter 0 0 2500 34
+14 Panel - 0 0 2500 34
+15 Border PART_BorderElement 0 0 2500 34
+15 Border - 0 0 2500 34
+16 Grid - 0 0 2500 34
+17 ContentPresenter - 0 0 0 34
+17 DockPanel PART_InnerDockPanel 0 8 2500 18
+18 TextBlock PART_FloatingWatermark cache
+18 ScrollViewer PART_ScrollViewer 0 0 2500 18
+19 Grid - 0 0 2500 18
+20 ScrollContentPresenter PART_ContentPresenter 0 0 2500 18
+21 Panel - 0 0 2500 18
+22 TextBlock PART_Watermark 0 0 2500 18
+22 TextPresenter PART_TextPresenter 0 0 2500 18
+20 ScrollBar PART_HorizontalScrollBar cache
+20 ScrollBar PART_VerticalScrollBar cache
+20 Panel PART_ScrollBarsSeparator 2500 18 0 0
+17 ContentPresenter - 2500 0 0 34
+8 ItemsControl PickerKinds 12 111 2534 0
+9 Border - 0 0 2534 0
+10 ItemsPresenter PART_ItemsPresenter 0 0 2534 0
+11 WrapPanel - 0 0 2534 0
+8 Grid - 12 117 2534 32
+9 Button PickerCategoryButton 0 0 2498 32
+10 ContentPresenter PART_ContentPresenter 0 0 2498 32
+11 Grid - 1231 8 36 16
+12 Border - 0 4 8 8
+12 TextBlock PickerCategoryText 16 0 0 16
+12 Icon - 24 2 12 12
+9 Button PickerCategoryClear 2502 0 32 32
+10 ContentPresenter PART_ContentPresenter 0 0 32 32
+11 Icon - 10 10 12 12
+8 Border PickerCategoryTree 12 157 2534 1184
+9 CategoryTreePicker - 0 0 2534 1184
+10 ContentPresenter PART_ContentPresenter 0 0 2534 1184
+11 Grid Root 0 0 2534 1184
+12 Border SearchFrame 0 0 2534 32
+13 Grid - 0 0 2534 32
+14 Icon - 10 9 14 14
+14 TextBox SearchBox 32 0 2466 32
+15 DataValidationErrors - 0 0 2466 32
+16 DockPanel - 0 0 2466 32
+17 ContentControl InlineDataValidationContentControl cache
+17 ContentPresenter PART_ContentPresenter 0 0 2466 32
+18 Panel - 0 0 2466 32
+19 Border PART_BorderElement 0 0 2466 32
+19 Border - 0 0 2466 32
+20 Grid - 0 0 2466 32
+21 ContentPresenter - 0 0 0 32
+21 DockPanel PART_InnerDockPanel 0 4 2466 24
+22 TextBlock PART_FloatingWatermark cache
+22 ScrollViewer PART_ScrollViewer 0 0 2466 24
+23 Grid - 0 0 2466 24
+24 ScrollContentPresenter PART_ContentPresenter 0 0 2466 24
+25 Panel - 0 0 2466 24
+26 TextBlock PART_Watermark 0 2 2466 19
+26 TextPresenter PART_TextPresenter 0 2 2466 19
+24 ScrollBar PART_HorizontalScrollBar cache
+24 ScrollBar PART_VerticalScrollBar cache
+24 Panel PART_ScrollBarsSeparator 2466 24 0 0
+21 ContentPresenter - 2466 0 0 32
+14 Button ClearSearch 2498 0 32 32
+15 ContentPresenter PART_ContentPresenter 0 0 32 32
+16 Icon - 10 10 12 12
+12 StackPanel - 0 40 2534 58
+13 Border - 0 0 164 40
+14 UniformGrid - 4 4 156 32
+15 RadioButton MusicOnly 0 0 78 32
+16 Border RootBorder 0 0 78 32
+17 Grid - 0 0 78 32
+18 Grid - 0 0 20 32
+19 Ellipse OuterEllipse 0 6 20 20
+19 Ellipse CheckOuterEllipse 0 6 20 20
+19 Ellipse CheckGlyph 6 12 8 8
+18 ContentPresenter PART_ContentPresenter 28 8 50 16
+19 AccessText - 0 0 50 16
+15 RadioButton AllKinds 78 0 70 32
+16 Border RootBorder 0 0 70 32
+17 Grid - 0 0 70 32
+18 Grid - 0 0 20 32
+19 Ellipse OuterEllipse 0 6 20 20
+19 Ellipse CheckOuterEllipse 0 6 20 20
+19 Ellipse CheckGlyph 6 12 8 8
+18 ContentPresenter PART_ContentPresenter 28 8 42 16
+19 AccessText - 0 0 42 16
+13 TextBlock SummaryText 2 44 2530 14
+12 Panel - 0 104 2534 1058
+13 ListBox List 0 0 2534 1058
+14 Border border 0 0 2534 1058
+15 ScrollViewer PART_ScrollViewer 0 0 2534 1058
+16 Grid - 0 0 2534 1058
+17 ScrollContentPresenter PART_ContentPresenter 0 0 2534 1058
+18 ItemsPresenter PART_ItemsPresenter 0 0 2534 1058
+19 VirtualizingStackPanel - 1267 529 0 0
+17 ScrollBar PART_HorizontalScrollBar cache
+17 ScrollBar PART_VerticalScrollBar cache
+17 Panel PART_ScrollBarsSeparator 2534 1058 0 0
+13 TextBlock NoMatch 1267 522 0 15
+12 Grid Footer 0 1170 2534 14
+13 TextBlock HintLine 2 0 2524 14
+13 Button AcceptButton cache
+8 ListBox PickerResults 6 157 2546 1188
+9 Border border 0 0 2546 1188
+10 ScrollViewer PART_ScrollViewer 0 0 2546 1188
+11 Grid - 0 0 2546 1188
+12 ScrollContentPresenter PART_ContentPresenter 0 0 2546 1188
+13 ItemsPresenter PART_ItemsPresenter 0 0 2546 1188
+14 VirtualizingStackPanel - 1273 594 0 0
+12 ScrollBar PART_HorizontalScrollBar cache
+12 ScrollBar PART_VerticalScrollBar cache
+12 Panel PART_ScrollBarsSeparator 2546 1188 0 0
+8 TextBlock PickerSelection 14 1351 2530 14
+8 TextBlock PickerStatus 14 1371 2530 15
+8 Grid - 12 1394 2534 32
+9 Button PickerEndButton 0 0 1263 32
+10 ContentPresenter PART_ContentPresenter 0 0 1263 32
+11 StackPanel - 579 8 106 16
+12 Icon - 0 2 13 13
+12 TextBlock - 19 0 87 16
+9 Button PickerConfirmButton 1271 0 1263 32
+10 ContentPresenter PART_ContentPresenter 0 0 1263 32
+11 StackPanel - 608 8 47 16
+12 TextBlock - 0 0 0 16
+12 TextBlock - 7 0 40 15

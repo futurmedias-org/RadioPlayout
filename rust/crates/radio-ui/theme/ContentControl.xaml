@@ -1,0 +1,14 @@
+<!-- Gabarit que le code d'Avalonia donne aux ContentControl sans theme (UserControl compris). -->
+<ControlTemplate xmlns="https://github.com/avaloniaui" TargetType="ContentControl">
+  <ContentPresenter Name="PART_ContentPresenter"
+                    Background="{TemplateBinding Background}"
+                    BackgroundSizing="{TemplateBinding BackgroundSizing}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}"
+                    CornerRadius="{TemplateBinding CornerRadius}"
+                    ContentTemplate="{TemplateBinding ContentTemplate}"
+                    Content="{TemplateBinding Content}"
+                    Padding="{TemplateBinding Padding}"
+                    VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                    HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}" />
+</ControlTemplate>

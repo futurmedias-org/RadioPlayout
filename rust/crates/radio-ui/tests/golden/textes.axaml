@@ -1,0 +1,53 @@
+<!-- Retour a la ligne, troncature, alignement, interligne, espacement, morceaux. -->
+<Window xmlns="https://github.com/avaloniaui" xmlns:c="using:Radio.Client.Desktop.Controls" Width="700" Height="520" Background="#10141C">
+  <Window.Styles>
+    <Style Selector="TextBlock"><Setter Property="Foreground" Value="#E8ECF3" /><Setter Property="FontSize" Value="13" /></Style>
+    <Style Selector="Border.b"><Setter Property="Background" Value="#1B2230" /><Setter Property="HorizontalAlignment" Value="Left" /><Setter Property="Margin" Value="0,0,0,6" /></Style>
+  </Window.Styles>
+  <Grid ColumnDefinitions="*,*,*" Margin="8" ColumnSpacing="10">
+    <StackPanel>
+      <Border Classes="b" Width="150"><TextBlock TextWrapping="Wrap" Text="Un texte assez long pour passer à la ligne, plusieurs fois même : l’antenne n’attend pas." /></Border>
+      <Border Classes="b" Width="150"><TextBlock TextWrapping="Wrap" TextAlignment="Center" Text="Un texte centré, qui passe lui aussi à la ligne." /></Border>
+      <Border Classes="b" Width="150"><TextBlock TextWrapping="Wrap" TextAlignment="Right" Text="Aligné à droite, avec des chiffres : 12 345,67 €" /></Border>
+      <Border Classes="b" Width="150"><TextBlock TextTrimming="CharacterEllipsis" Text="Un titre beaucoup trop long pour sa case" /></Border>
+      <Border Classes="b" Width="150"><TextBlock TextTrimming="WordEllipsis" Text="Un titre beaucoup trop long pour sa case" /></Border>
+      <Border Classes="b" Width="150"><TextBlock TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" Text="Deux lignes au plus pour ce texte qui en demanderait bien davantage si on le laissait faire." /></Border>
+      <Border Classes="b" Width="150"><TextBlock TextWrapping="Wrap" MaxLines="2" Text="Deux lignes au plus pour ce texte qui en demanderait bien davantage si on le laissait faire." /></Border>
+      <Border Classes="b" Width="150" Height="30"><TextBlock TextWrapping="Wrap" TextTrimming="CharacterEllipsis" Text="Une hauteur limitée coupe le texte à la dernière ligne entière, avec trois points." /></Border>
+      <Border Classes="b" Width="70"><TextBlock TextWrapping="Wrap" Text="Anticonstitutionnellement long" /></Border>
+      <Border Classes="b" Width="70"><TextBlock TextWrapping="WrapWithOverflow" Text="Anticonstitutionnellement long" /></Border>
+    </StackPanel>
+    <StackPanel Grid.Column="1">
+      <Border Classes="b"><TextBlock LineHeight="26" Text="Interligne imposé" /></Border>
+      <Border Classes="b" Width="150"><TextBlock LineHeight="22" TextWrapping="Wrap" Text="Interligne imposé sur plusieurs lignes de texte" /></Border>
+      <Border Classes="b"><TextBlock LetterSpacing="2.5" FontSize="11" FontWeight="SemiBold" Text="ESPACEMENT" /></Border>
+      <Border Classes="b" Width="120"><TextBlock LetterSpacing="1" TextTrimming="CharacterEllipsis" Text="ESPACEMENT TRONQUÉ" /></Border>
+      <Border Classes="b"><TextBlock><Run Text="Morceaux " /><Run FontWeight="Bold" Foreground="#FFB300" Text="de styles" /><Run Text=" différents" FontSize="18" /></TextBlock></Border>
+      <Border Classes="b" Width="150"><TextBlock TextWrapping="Wrap">Texte et <Run FontWeight="Bold">gras</Run> mêlés, <Run Foreground="#2F6FED">en couleur</Run>, sur deux lignes</TextBlock></Border>
+      <Border Classes="b"><TextBlock>Première<LineBreak />Seconde</TextBlock></Border>
+      <Border Classes="b"><TextBlock Text="Ligne&#10;puis&#10;&#10;vide" /></Border>
+      <Border Classes="b"><TextBlock Padding="6,3.5,2,1" Background="#2F6FED" Text="Marge intérieure" /></Border>
+      <Border Classes="b" Width="150" Height="34"><TextBlock VerticalAlignment="Center" HorizontalAlignment="Right" Text="Placé" /></Border>
+      <Border Classes="b" Width="150" Height="10"><TextBlock VerticalAlignment="Center" Text="Trop haut" /></Border>
+      <Border Classes="b"><TextBlock FontStyle="Italic" Text="Italique simulé" /></Border>
+      <Border Classes="b"><TextBlock Text="" /></Border>
+      <Border Classes="b"><TextBlock Text="   espaces   " /></Border>
+    </StackPanel>
+    <StackPanel Grid.Column="2">
+      <Border Classes="b"><TextBlock FontWeight="Thin" Text="Thin 100 → 400" /></Border>
+      <Border Classes="b"><TextBlock FontWeight="Medium" Text="Medium 500" /></Border>
+      <Border Classes="b"><TextBlock FontWeight="SemiBold" Text="SemiBold 600" /></Border>
+      <Border Classes="b"><TextBlock FontWeight="Black" Text="Black 900" /></Border>
+      <Border Classes="b"><TextBlock FontFamily="avares://Radio.Client.Desktop/Design/Fonts#JetBrains Mono" FontSize="22" Text="12:34:56" /></Border>
+      <Border Classes="b" Opacity="0.5"><TextBlock Text="À demi transparent" /></Border>
+      <Border Classes="b"><TextBlock Foreground="#80FFFFFF" Text="Couleur transparente" /></Border>
+      <Border Classes="b"><TextBlock FontSize="40" FontWeight="Bold" Text="Ågrave" /></Border>
+      <Border Classes="b"><TextBlock FontSize="9.5" Text="Tout petit : é è ù ç œ « guillemets »" /></Border>
+      <Border Classes="b" Width="160"><c:FitTextBlock MaxFontSize="20" MinFontSize="10" MaxLines="2" Text="Un texte qui rétrécit pour tenir sur deux lignes" /></Border>
+      <Border Classes="b" Width="60"><c:FitTextBlock MaxFontSize="14" MinFontSize="9" MaxLines="1" Text="Interminablement" /></Border>
+      <Border Classes="b" Width="180"><TextBlock TextWrapping="Wrap" Text="https://exemple.fr/chemin/tres-long/sans-espace?a=1&amp;b=2, puis (parenthèses) et aujourd’hui !" /></Border>
+      <Border Classes="b" Width="160"><TextBlock TextAlignment="Justify" TextWrapping="Wrap" Text="Un texte justifié étend ses espaces jusqu’au bord droit de la case." /></Border>
+      <Border Classes="b"><TextBlock LineSpacing="6" Text="Espace&#10;entre lignes" /></Border>
+    </StackPanel>
+  </Grid>
+</Window>

@@ -3,7 +3,7 @@
 use std::path::{Path, PathBuf};
 
 use radio_ui::text::FontFace;
-use skia_safe::{AlphaType, Color, ColorType, Data, Image, ImageInfo, Paint, image::CachingHint, surfaces};
+use skia_safe::{AlphaType, Color, ColorType, Data, Image, ImageInfo, Paint, Surface, image::CachingHint};
 
 const WIDTH: i32 = 400;
 const HEIGHT: i32 = 240;
@@ -26,7 +26,7 @@ fn pixels(image: &Image) -> Vec<[u8; 4]> {
 
 #[test]
 fn text_is_identical_to_avalonia_to_the_pixel() {
-    let mut surface = surfaces::raster_n32_premul((WIDTH, HEIGHT)).unwrap();
+    let mut surface = Surface::new_raster_n32_premul((WIDTH, HEIGHT)).unwrap();
     let canvas = surface.canvas();
     let background = [0x10, 0x14, 0x1c, 0xff];
     canvas.clear(Color::from_rgb(0x10, 0x14, 0x1c));

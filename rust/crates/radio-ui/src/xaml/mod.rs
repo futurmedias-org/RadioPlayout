@@ -64,6 +64,8 @@ pub enum XamlNode {
     Object(XamlObject),
     /// Texte, blancs normalises comme en XAML : suites reduites a une espace, bords contre une balise ou une fin de ligne retires.
     Text(String),
+    /// Blancs entre deux objets : une espace dans un texte enrichi (`<Run/> <Run/>`), rien ailleurs.
+    Blank,
 }
 
 impl XamlObject {
@@ -90,16 +92,40 @@ impl XamlObject {
     pub fn objects(&self) -> impl Iterator<Item = &XamlObject> {
         self.content.iter().filter_map(|n| match n {
             XamlNode::Object(object) => Some(object),
-            XamlNode::Text(_) => None,
+            XamlNode::Text(_) | XamlNode::Blank => None,
         })
     }
 }
 
+/// Un fichier lu : son objet racine, et les prefixes d'espaces de noms que citent ses selecteurs et ses extensions.
+#[derive(Debug, Clone, PartialEq)]
+pub struct XamlDocument {
+    pub root: XamlObject,
+    pub prefixes: Vec<(String, String)>,
+}
+
 /// Lit un fichier AXAML.
 pub fn parse(source: &str) -> Result<XamlObject, XamlError> {
+    parse_document(source).map(|document| document.root)
+}
+
+/// Lit un fichier AXAML et ses prefixes.
+pub fn parse_document(source: &str) -> Result<XamlDocument, XamlError> {
     let source = source.strip_prefix('\u{feff}').unwrap_or(source);
     let document = roxmltree::Document::parse(source)?;
-    object(&document, document.root_element())
+    let mut prefixes: Vec<(String, String)> = Vec::new();
+    for namespace in document
+        .descendants()
+        .filter(roxmltree::Node::is_element)
+        .flat_map(|n| n.namespaces())
+    {
+        let prefix = namespace.name().unwrap_or_default();
+        if !prefixes.iter().any(|(p, _)| p == prefix) {
+            prefixes.push((prefix.to_owned(), namespace.uri().to_owned()));
+        }
+    }
+    let root = object(&document, document.root_element())?;
+    Ok(XamlDocument { root, prefixes })
 }
 
 fn qualified(namespace: Option<&str>, name: &str) -> XamlName {
@@ -166,10 +192,17 @@ fn content(
                 nodes.push(XamlNode::Text(text.to_owned()));
             } else if !text.trim_matches(is_blank).is_empty() {
                 nodes.push(XamlNode::Text(collapse(text)));
+            } else {
+                nodes.push(XamlNode::Blank);
             }
         }
     }
     if !preserve {
+        nodes.dedup_by(|a, b| *a == XamlNode::Blank && *b == XamlNode::Blank);
+        if nodes.first() == Some(&XamlNode::Blank) {
+            nodes.remove(0);
+        }
+        nodes.pop_if(|last| *last == XamlNode::Blank);
         if let Some(XamlNode::Text(first)) = nodes.first_mut() {
             *first = first.trim_start_matches(is_blank).to_owned();
         }

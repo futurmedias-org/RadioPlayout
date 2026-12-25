@@ -1,0 +1,81 @@
+<!-- Priorites des valeurs, selecteurs, ressources, gabarits : chaque carre prend la couleur de la regle qui l'emporte. -->
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Width="420" Height="300" Background="#10141C">
+  <Window.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Dark"><SolidColorBrush x:Key="Selon.Theme" Color="#445566" /></ResourceDictionary>
+        <ResourceDictionary x:Key="Light"><SolidColorBrush x:Key="Selon.Theme" Color="#FFFFFF" /></ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+      <SolidColorBrush x:Key="Rouge" Color="#D91F32" />
+      <Color x:Key="Teinte">#2F6FED</Color>
+      <SolidColorBrush x:Key="Bleu" Color="{StaticResource Teinte}" />
+      <x:Double x:Key="Cote">18</x:Double>
+      <Thickness x:Key="Ecart">2,3</Thickness>
+      <ControlTheme x:Key="Carte" TargetType="ContentControl">
+        <Setter Property="Background" Value="#333333" />
+        <Setter Property="Padding" Value="4" />
+        <Setter Property="Template">
+          <ControlTemplate>
+            <Border Name="PART_Fond" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" BorderThickness="2" BorderBrush="#666666">
+              <ContentPresenter Name="PART_Contenu" Background="#111111" Content="{TemplateBinding Content}" />
+            </Border>
+          </ControlTemplate>
+        </Setter>
+        <Style Selector="^.vive"><Setter Property="Background" Value="#AA5500" /></Style>
+        <Style Selector="^.vive /template/ Border#PART_Fond"><Setter Property="BorderBrush" Value="#FFCC00" /></Style>
+        <Style Selector="^:disabled /template/ ContentPresenter#PART_Contenu"><Setter Property="Opacity" Value="0.4" /></Style>
+      </ControlTheme>
+      <ControlTheme x:Key="CarteHaute" TargetType="ContentControl" BasedOn="{StaticResource Carte}">
+        <Setter Property="MinHeight" Value="44" />
+        <Setter Property="Background" Value="#224422" />
+      </ControlTheme>
+    </ResourceDictionary>
+  </Window.Resources>
+  <Window.Styles>
+    <Style Selector="Border.c"><Setter Property="Width" Value="{StaticResource Cote}" /><Setter Property="Height" Value="{StaticResource Cote}" /><Setter Property="Margin" Value="{StaticResource Ecart}" /><Setter Property="Background" Value="#555555" /></Style>
+    <Style Selector="Border.rouge"><Setter Property="Background" Value="{StaticResource Rouge}" /></Style>
+    <Style Selector="Border.bleu"><Setter Property="Background" Value="{DynamicResource Bleu}" /></Style>
+    <Style Selector="Border.rouge.bleu"><Setter Property="Background" Value="#8A2BE2" /></Style>
+    <Style Selector="Border#Nomme"><Setter Property="Background" Value="#00B894" /></Style>
+    <Style Selector="StackPanel.directs &gt; Border"><Setter Property="Background" Value="#E17055" /></Style>
+    <Style Selector="StackPanel.descend Border.c"><Setter Property="Background" Value="#0984E3" /></Style>
+    <Style Selector=":is(Border).tout"><Setter Property="Background" Value="#FDCB6E" /></Style>
+    <Style Selector="StackPanel.sauf Border:not(.non)"><Setter Property="Background" Value="#6C5CE7" /></Style>
+    <Style Selector="StackPanel.rangs Border:nth-child(2n+1)"><Setter Property="Background" Value="#00CEC9" /></Style>
+    <Style Selector="StackPanel.rangs Border:nth-last-child(1)"><Setter Property="Background" Value="#FF7675" /></Style>
+    <Style Selector="Border.imbrique">
+      <Setter Property="Background" Value="#2D3436" />
+      <Style Selector="^:disabled"><Setter Property="Background" Value="#B2BEC3" /></Style>
+      <Style Selector="^.actif"><Setter Property="Background" Value="#55EFC4" /><Style Selector="^:not(.muet)"><Setter Property="Height" Value="24" /></Style></Style>
+      <Style Selector="^.parent &gt; Border"><Setter Property="Background" Value="#FF00AA" /><Setter Property="Margin" Value="4" /></Style>
+    </Style>
+    <Style Selector="Border.a, Border.b"><Setter Property="Background" Value="#74B9FF" /></Style>
+  </Window.Styles>
+  <StackPanel Margin="10" Spacing="4">
+    <StackPanel Orientation="Horizontal">
+      <Border Classes="c" />
+      <Border Classes="c rouge" />
+      <Border Classes="c bleu" />
+      <Border Classes="c bleu rouge" />
+      <Border Classes="c rouge" Background="White" />
+      <Border Classes="c rouge" Name="Nomme" />
+      <Border Classes="c" Background="{DynamicResource Selon.Theme}" />
+      <Border Classes="c a" />
+      <Border Classes="c b" />
+    </StackPanel>
+    <StackPanel Orientation="Horizontal" Classes="directs"><Border Classes="c" /><Panel><Border Classes="c" /></Panel><Border Classes="c tout" /></StackPanel>
+    <StackPanel Orientation="Horizontal" Classes="descend"><Border Classes="c" /><Panel><Border Classes="c" /></Panel><Border Classes="tout" Width="10" /></StackPanel>
+    <StackPanel Orientation="Horizontal" Classes="sauf"><Border Classes="c" /><Border Classes="c non" /><Border Classes="c" /></StackPanel>
+    <StackPanel Orientation="Horizontal" Classes="rangs"><Border Classes="c" /><Border Classes="c" /><Border Classes="c" /><Border Classes="c" /></StackPanel>
+    <StackPanel Orientation="Horizontal">
+      <Border Classes="c imbrique" /><Border Classes="c imbrique" IsEnabled="False" /><Border Classes="c imbrique actif" /><Border Classes="c imbrique actif muet" /><Border Classes="c imbrique parent"><Border /></Border>
+    </StackPanel>
+    <StackPanel Orientation="Horizontal" Spacing="6">
+      <ContentControl Theme="{StaticResource Carte}"><Border Width="20" Height="12" Background="#EEEEEE" /></ContentControl>
+      <ContentControl Theme="{StaticResource Carte}" Classes="vive" Padding="9,2"><Border Width="20" Height="12" Background="#EEEEEE" /></ContentControl>
+      <ContentControl Theme="{StaticResource CarteHaute}" IsEnabled="False"><Border Width="20" Height="12" Background="#EEEEEE" /></ContentControl>
+      <ContentControl Theme="{StaticResource CarteHaute}" Background="#004488"><ContentControl.ContentTemplate><DataTemplate><Border Width="30" Height="8" Background="#99FF99" /></DataTemplate></ContentControl.ContentTemplate>x</ContentControl>
+      <StackPanel TextElement.Foreground="#FFB300" TextElement.FontSize="17"><TextBlock>hérité</TextBlock><TextBlock FontSize="10" Foreground="{StaticResource Rouge}">local</TextBlock></StackPanel>
+    </StackPanel>
+  </StackPanel>
+</Window>

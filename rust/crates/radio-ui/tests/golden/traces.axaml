@@ -1,0 +1,144 @@
+<!-- Icones, figures, traces et decoupes par un trace. -->
+<Window xmlns="https://github.com/avaloniaui" xmlns:c="using:Radio.Client.Desktop.Controls" Width="640" Height="330" Background="#10141C" Foreground="#E8ECF3">
+  <StackPanel Margin="12" Spacing="12">
+    <WrapPanel ItemSpacing="8" LineSpacing="8">
+      <c:Icon Key="Icon.activity" />
+      <c:Icon Key="Icon.alarm-clock" />
+      <c:Icon Key="Icon.anchor" />
+      <c:Icon Key="Icon.archive" Width="24" Height="24" />
+      <c:Icon Key="Icon.arrow-down" />
+      <c:Icon Key="Icon.arrow-left" Width="15" Height="13" Foreground="#FFB300" StrokeThickness="1.5" />
+      <c:Icon Key="Icon.arrow-up" />
+      <c:Icon Key="Icon.audio-lines" />
+      <c:Icon Key="Icon.audio-waveform" />
+      <c:Icon Key="Icon.bell-off" Width="40" Height="22" Opacity="0.6" />
+      <c:Icon Key="Icon.bell" Width="24" Height="24" />
+      <c:Icon Key="Icon.blend" />
+      <c:Icon Key="Icon.cable" Width="15" Height="13" Foreground="#FFB300" StrokeThickness="1.5" />
+      <c:Icon Key="Icon.calendar-clock" />
+      <c:Icon Key="Icon.check" />
+      <c:Icon Key="Icon.chevron-down" />
+      <c:Icon Key="Icon.chevron-left" />
+      <c:Icon Key="Icon.chevron-right" Width="24" Height="24" />
+      <c:Icon Key="Icon.chevron-up" />
+      <c:Icon Key="Icon.circle-alert" Width="15" Height="13" Foreground="#FFB300" StrokeThickness="1.5" />
+      <c:Icon Key="Icon.circle-check" Width="40" Height="22" Opacity="0.6" />
+      <c:Icon Key="Icon.circle-dot" />
+      <c:Icon Key="Icon.circle-play" />
+      <c:Icon Key="Icon.circle-stop" />
+      <c:Icon Key="Icon.circle-x" Width="24" Height="24" />
+      <c:Icon Key="Icon.clock" />
+      <c:Icon Key="Icon.cloud-off" Width="15" Height="13" Foreground="#FFB300" StrokeThickness="1.5" />
+      <c:Icon Key="Icon.cloud" />
+      <c:Icon Key="Icon.command" />
+      <c:Icon Key="Icon.corner-down-right" />
+      <c:Icon Key="Icon.cpu" />
+      <c:Icon Key="Icon.database" Width="40" Height="22" Opacity="0.6" />
+      <c:Icon Key="Icon.disc-3" />
+      <c:Icon Key="Icon.ellipsis" Width="15" Height="13" Foreground="#FFB300" StrokeThickness="1.5" />
+      <c:Icon Key="Icon.external-link" />
+      <c:Icon Key="Icon.eye" />
+      <c:Icon Key="Icon.file-audio" />
+      <c:Icon Key="Icon.file-plus" />
+      <c:Icon Key="Icon.filter" Width="24" Height="24" />
+      <c:Icon Key="Icon.flag" />
+      <c:Icon Key="Icon.folder" Width="15" Height="13" Foreground="#FFB300" StrokeThickness="1.5" />
+      <c:Icon Key="Icon.folder-plus" />
+      <c:Icon Key="Icon.gauge" Width="40" Height="22" Opacity="0.6" />
+      <c:Icon Key="Icon.grip-vertical" />
+      <c:Icon Key="Icon.hard-drive" />
+      <c:Icon Key="Icon.headphones" Width="24" Height="24" />
+      <c:Icon Key="Icon.history" />
+      <c:Icon Key="Icon.hourglass" Width="15" Height="13" Foreground="#FFB300" StrokeThickness="1.5" />
+      <c:Icon Key="Icon.import" />
+      <c:Icon Key="Icon.info" />
+      <c:Icon Key="Icon.key-round" />
+      <c:Icon Key="Icon.keyboard" />
+      <c:Icon Key="Icon.layout-grid" Width="24" Height="24" />
+      <c:Icon Key="Icon.library-big" Width="40" Height="22" Opacity="0.6" />
+      <c:Icon Key="Icon.list-end" Width="15" Height="13" Foreground="#FFB300" StrokeThickness="1.5" />
+      <c:Icon Key="Icon.list-music" />
+      <c:Icon Key="Icon.list-plus" />
+      <c:Icon Key="Icon.list-start" />
+      <c:Icon Key="Icon.list" />
+      <c:Icon Key="Icon.loader-circle" Width="24" Height="24" />
+      <c:Icon Key="Icon.lock-open" />
+      <c:Icon Key="Icon.lock" Width="15" Height="13" Foreground="#FFB300" StrokeThickness="1.5" />
+      <c:Icon Key="Icon.log-in" />
+      <c:Icon Key="Icon.log-out" />
+      <c:Icon Key="Icon.megaphone" Width="40" Height="22" Opacity="0.6" />
+      <c:Icon Key="Icon.mic-off" />
+      <c:Icon Key="Icon.mic" Width="24" Height="24" />
+      <c:Icon Key="Icon.minus" />
+      <c:Icon Key="Icon.monitor" Width="15" Height="13" Foreground="#FFB300" StrokeThickness="1.5" />
+      <c:Icon Key="Icon.moon" />
+      <c:Icon Key="Icon.move-horizontal" />
+      <c:Icon Key="Icon.music" />
+      <c:Icon Key="Icon.newspaper" />
+      <c:Icon Key="Icon.octagon-alert" Width="24" Height="24" />
+      <c:Icon Key="Icon.panel-right" />
+      <c:Icon Key="Icon.pause" Width="40" Height="22" Opacity="0.6" />
+      <c:Icon Key="Icon.pin" />
+      <c:Icon Key="Icon.play" />
+      <c:Icon Key="Icon.plug-zap" />
+      <c:Icon Key="Icon.plus" />
+      <c:Icon Key="Icon.podcast" Width="24" Height="24" />
+      <c:Icon Key="Icon.power" />
+      <c:Icon Key="Icon.radio-tower" Width="15" Height="13" Foreground="#FFB300" StrokeThickness="1.5" />
+      <c:Icon Key="Icon.radio" />
+      <c:Icon Key="Icon.refresh-cw" />
+      <c:Icon Key="Icon.repeat" />
+      <c:Icon Key="Icon.rotate-ccw" Width="40" Height="22" Opacity="0.6" />
+      <c:Icon Key="Icon.satellite-dish" Width="24" Height="24" />
+      <c:Icon Key="Icon.save" />
+      <c:Icon Key="Icon.scan" Width="15" Height="13" Foreground="#FFB300" StrokeThickness="1.5" />
+      <c:Icon Key="Icon.search" />
+      <c:Icon Key="Icon.send-horizontal" />
+      <c:Icon Key="Icon.server" />
+      <c:Icon Key="Icon.settings" />
+      <c:Icon Key="Icon.shield-check" Width="24" Height="24" />
+      <c:Icon Key="Icon.signal" />
+      <c:Icon Key="Icon.skip-back" Width="15" Height="13" Foreground="#FFB300" StrokeThickness="1.5" />
+      <c:Icon Key="Icon.skip-forward" Width="40" Height="22" Opacity="0.6" />
+      <c:Icon Key="Icon.sliders-horizontal" />
+      <c:Icon Key="Icon.sparkles" />
+      <c:Icon Key="Icon.square" />
+      <c:Icon Key="Icon.sun" Width="24" Height="24" />
+      <c:Icon Key="Icon.tag" />
+      <c:Icon Key="Icon.timer" Width="15" Height="13" Foreground="#FFB300" StrokeThickness="1.5" />
+      <c:Icon Key="Icon.trash-2" />
+      <c:Icon Key="Icon.trending-down" />
+      <c:Icon Key="Icon.trending-up" />
+      <c:Icon Key="Icon.triangle-alert" />
+      <c:Icon Key="Icon.undo-2" Width="40" Height="22" Opacity="0.6" />
+      <c:Icon Key="Icon.upload" />
+      <c:Icon Key="Icon.user-round" Width="15" Height="13" Foreground="#FFB300" StrokeThickness="1.5" />
+      <c:Icon Key="Icon.user" />
+      <c:Icon Key="Icon.volume-1" />
+      <c:Icon Key="Icon.volume-2" />
+      <c:Icon Key="Icon.volume-x" />
+      <c:Icon Key="Icon.waves" Width="24" Height="24" />
+      <c:Icon Key="Icon.wifi-off" />
+      <c:Icon Key="Icon.wifi" Width="15" Height="13" Foreground="#FFB300" StrokeThickness="1.5" />
+      <c:Icon Key="Icon.x" />
+      <c:Icon Key="Icon.zap" Width="40" Height="22" Opacity="0.6" />
+      <c:Icon Key="Icon.zoom-in" />
+      <c:Icon Key="Icon.zoom-out" />
+    </WrapPanel>
+    <WrapPanel ItemSpacing="14" LineSpacing="10">
+      <Rectangle Width="40" Height="24" Fill="#2F6FED" />
+      <Rectangle Width="40" Height="24" Fill="#2F6FED" RadiusX="6" RadiusY="4" Stroke="#FFB300" StrokeThickness="2" />
+      <Ellipse Width="30" Height="24" Fill="#D91F32" />
+      <Ellipse Width="24" Height="24" Stroke="#D91F32" StrokeThickness="3" />
+      <Line StartPoint="0,0" EndPoint="30,20" Stroke="#00B894" StrokeThickness="2" />
+      <Path Data="M4 13A8 8 0 1 0 20 13Z M8 2 C 10 6, 14 6, 16 2 Q 18 0 20 4 H 24 V 10" Stroke="White" StrokeThickness="1.5" />
+      <Path Data="F1 M0 0 L20 0 L20 20 L0 20Z M5 5 L15 5 L15 15 L5 15Z" Fill="#6C5CE7" />
+      <Path Data="M0 0 L20 0 L20 20 L0 20Z M5 5 L15 5 L15 15 L5 15Z" Fill="#6C5CE7" />
+      <Path Data="M0 0 L10 5 L0 10 Z" Fill="#FDCB6E" Width="30" Height="24" Stretch="Uniform" />
+      <Path Data="M0 0 L10 5 L0 10 Z" Fill="#FDCB6E" Width="30" Height="24" Stretch="Fill" />
+      <Path Data="M2 2 L10 5 L2 10 Z" Stroke="#FDCB6E" StrokeThickness="2" Width="40" Height="24" Stretch="UniformToFill" StrokeJoin="Round" />
+      <Border Width="40" Height="40" Background="#00CEC9"><Border.Clip><EllipseGeometry Rect="4,4,30,30" /></Border.Clip></Border>
+      <PathIcon Data="M0 0 L10 5 L0 10 Z" Width="20" Height="20" />
+    </WrapPanel>
+  </StackPanel>
+</Window>

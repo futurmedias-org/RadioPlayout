@@ -1,0 +1,34 @@
+<!-- Boutons de l'application, dans toutes leurs variantes et leurs etats. -->
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:Radio.Client.Desktop.Controls" Width="820" Height="470" Background="{StaticResource Brush.Bg}">
+  <StackPanel Margin="12" Spacing="10">
+    <StackPanel Orientation="Horizontal" Spacing="8">
+      <Button Content="Normal" /><Button Classes="primary" Content="Principal" /><Button Classes="ghost" Content="Fantome" /><Button Classes="destructive" Content="Supprimer" />
+      <Button IsEnabled="False" Content="Normal" /><Button IsEnabled="False" Classes="primary" Content="Principal" /><Button IsEnabled="False" Classes="ghost" Content="Fantome" /><Button IsEnabled="False" Classes="destructive" Content="Supprimer" />
+    </StackPanel>
+    <StackPanel Orientation="Horizontal" Spacing="8">
+      <Button Classes="small" Content="Petit" /><Button Classes="small primary" Content="Principal" /><Button Classes="small ghost" Content="Fantome" /><Button Classes="small destructive" Content="Supprimer" />
+      <Button Classes="icon"><c:Icon Key="Icon.plus" /></Button><Button Classes="ghost icon"><c:Icon Key="Icon.search" /></Button><Button Classes="ghost icon small"><c:Icon Key="Icon.x" Width="14" Height="14" /></Button>
+      <Button Classes="primary"><StackPanel Orientation="Horizontal" Spacing="8"><c:Icon Key="Icon.play" /><TextBlock Text="Lancer" /></StackPanel></Button>
+      <Button Width="120" HorizontalContentAlignment="Left">A gauche</Button><Button Height="50">Haut</Button><Button FontSize="18" Padding="20,2">Grand _texte</Button>
+    </StackPanel>
+    <StackPanel Orientation="Horizontal" Spacing="8">
+      <Button Classes="air" Width="150" Content="Air" /><Button Classes="air playnext" Width="150" Content="Suivant" /><Button Classes="air fade" Width="150" Content="Fondu" /><Button Classes="air stop" Width="150" Content="Stop" />
+    </StackPanel>
+    <StackPanel Orientation="Horizontal" Spacing="8">
+      <Button Classes="air" IsEnabled="False" Width="150" Content="Air" /><Button Classes="air playnext" IsEnabled="False" Width="150" Content="Suivant" /><Button Classes="air fade" IsEnabled="False" Width="150" Content="Fondu" /><Button Classes="air stop" IsEnabled="False" Width="150" Content="Stop" />
+    </StackPanel>
+    <Border Classes="segmented" HorizontalAlignment="Left"><StackPanel Orientation="Horizontal">
+      <Button Classes="segment" Content="Un" /><Button Classes="segment selected" Content="Deux" /><Button Classes="segment selected live" Content="Direct" /><Button Classes="segment selected auto" Content="Auto" /><Button Classes="segment selected assist" Content="Assiste" /><Button Classes="segment" IsEnabled="False" Content="Non" />
+    </StackPanel></Border>
+    <StackPanel Orientation="Horizontal" Spacing="8">
+      <ToggleButton Content="Bascule" /><ToggleButton IsChecked="True" Content="Bascule" /><ToggleButton Classes="ghost" Content="Bascule" /><ToggleButton Classes="ghost" IsChecked="True" Content="Bascule" /><ToggleButton Classes="small" IsChecked="True" Content="Petite" /><ToggleButton IsEnabled="False" IsChecked="True" Content="Bascule" />
+      <RepeatButton Content="Repete" /><Button Opacity="0.4" Classes="primary" Content="Pale" />
+    </StackPanel>
+    <StackPanel Orientation="Horizontal" Spacing="8">
+      <Button Content="Menu"><Button.Flyout><Flyout><TextBlock Text="jamais vu" /></Flyout></Button.Flyout></Button>
+      <Button><Grid ColumnDefinitions="Auto,8,*"><TextBlock Text="F5" Classes="kbd" /><TextBlock Grid.Column="2" Text="Rafraichir" /></Grid></Button>
+      <Button Background="#6C5CE7" Foreground="#FDCB6E" BorderBrush="White" BorderThickness="2" CornerRadius="0" Content="Local" />
+      <SplitButton Content="Partage" /><DropDownButton Content="Deroule" />
+    </StackPanel>
+  </StackPanel>
+</Window>

@@ -1,0 +1,1407 @@
+enum AccessibilityView Default=0,Raw=1,Control=2,Content=3
+enum AcrylicBackgroundSource None=0,Digger=1
+enum AlignmentX Left=0,Center=1,Right=2
+enum AlignmentY Top=0,Center=1,Bottom=2
+enum AutoCompleteFilterMode None=0,StartsWith=1,StartsWithCaseSensitive=2,StartsWithOrdinal=3,StartsWithOrdinalCaseSensitive=4,Contains=5,ContainsCaseSensitive=6,ContainsOrdinal=7,ContainsOrdinalCaseSensitive=8,Equals=9,EqualsCaseSensitive=10,EqualsOrdinal=11,EqualsOrdinalCaseSensitive=12,Custom=13
+enum AutomationControlType None=0,Button=1,Calendar=2,CheckBox=3,ComboBox=4,ComboBoxItem=5,Edit=6,Hyperlink=7,Image=8,ListItem=9,List=10,Menu=11,MenuBar=12,MenuItem=13,ProgressBar=14,RadioButton=15,ScrollBar=16,Slider=17,Spinner=18,StatusBar=19,Tab=20,TabItem=21,Text=22,ToolBar=23,ToolTip=24,Tree=25,TreeItem=26,Custom=27,Group=28,Thumb=29,DataGrid=30,DataItem=31,Document=32,SplitButton=33,Window=34,Pane=35,Header=36,HeaderItem=37,Table=38,TitleBar=39,Separator=40,Expander=41
+enum AutomationLandmarkType Banner=0,Complementary=1,ContentInfo=2,Region=3,Form=4,Main=5,Navigation=6,Search=7
+enum AutomationLiveSetting Off=0,Polite=1,Assertive=2
+enum BackgroundSizing InnerBorderEdge=0,OuterBorderEdge=1,CenterBorder=2
+enum BaselineAlignment Top=0,Center=1,Bottom=2,Baseline=3,TextTop=4,TextBottom=5,Subscript=6,Superscript=7
+enum BitmapBlendingMode Unspecified=0,SourceOver=1,Source=2,Destination=3,DestinationOver=4,SourceIn=5,DestinationIn=6,SourceOut=7,DestinationOut=8,SourceAtop=9,DestinationAtop=10,Xor=11,Plus=12,Screen=13,Overlay=14,Darken=15,Lighten=16,ColorDodge=17,ColorBurn=18,HardLight=19,SoftLight=20,Difference=21,Exclusion=22,Multiply=23,Hue=24,Saturation=25,Color=26,Luminosity=27
+enum CalendarDatePickerFormat Long=0,Short=1,Custom=2
+enum CalendarMode Month=0,Year=1,Decade=2
+enum CalendarSelectionMode SingleDate=0,SingleRange=1,MultipleRange=2,None=3
+enum ClickMode Release=0,Press=1
+enum ContainerSizing Normal=0,Width=1,Height=2,WidthAndHeight=3
+enum DataGridClipboardCopyMode None=0,ExcludeHeader=1,IncludeHeader=2
+enum DataGridGridLinesVisibility None=0,Horizontal=1,Vertical=2,All=3
+enum DataGridHeadersVisibility None=0,Column=1,Row=2,All=3
+enum DataGridRowDetailsVisibilityMode VisibleWhenSelected=0,Visible=1,Collapsed=2
+enum DataGridSelectionMode Extended=0,Single=1
+enum DateTimePickerPanelType Year=0,Month=1,Day=2,Hour=3,Minute=4,TimePeriod=5,Second=6
+enum DayOfWeek Sunday=0,Monday=1,Tuesday=2,Wednesday=3,Thursday=4,Friday=5,Saturday=6
+enum DensityStyle Normal=0,Compact=1
+enum Dock Left=0,Bottom=1,Right=2,Top=3
+enum ExpandDirection Down=0,Up=1,Left=2,Right=3
+enum ExtendClientAreaChromeHints NoChrome=0,SystemChrome=1,Default=2,PreferSystemChrome=2,OSXThickTitleBar=8
+enum FillMode None=0,Forward=1,Backward=2,Both=3
+enum FillRule EvenOdd=0,NonZero=1
+enum FlowDirection LeftToRight=0,RightToLeft=1
+enum FlyoutShowMode Standard=0,Transient=1,TransientWithDismissOnPointerMoveAway=2
+enum FontStretch UltraCondensed=1,ExtraCondensed=2,Condensed=3,SemiCondensed=4,Normal=5,SemiExpanded=6,Expanded=7,ExtraExpanded=8,UltraExpanded=9
+enum FontStyle Normal=0,Italic=1,Oblique=2
+enum FontWeight Thin=100,ExtraLight=200,UltraLight=200,Light=300,SemiLight=350,Normal=400,Regular=400,Medium=500,DemiBold=600,SemiBold=600,Bold=700,ExtraBold=800,UltraBold=800,Black=900,Heavy=900,Solid=900,ExtraBlack=950,UltraBlack=950
+enum GeometryCombineMode Union=0,Intersect=1,Xor=2,Exclude=3
+enum GradientSpreadMethod Pad=0,Reflect=1,Repeat=2
+enum GridResizeBehavior BasedOnAlignment=0,CurrentAndNext=1,PreviousAndCurrent=2,PreviousAndNext=3
+enum GridResizeDirection Auto=0,Columns=1,Rows=2
+enum HorizontalAlignment Stretch=0,Left=1,Center=2,Right=3
+enum IsOffscreenBehavior Default=0,Onscreen=1,Offscreen=2,FromClip=3
+enum KeyboardNavigationMode Continue=0,Cycle=1,Contained=2,Once=3,None=4,Local=5
+enum Location Left=0,Right=1
+enum MenuItemToggleType None=0,CheckBox=1,Radio=2
+enum NativeMenuItemToggleType None=0,CheckBox=1,Radio=2
+enum NotificationPosition TopLeft=0,TopRight=1,BottomLeft=2,BottomRight=3,TopCenter=4,BottomCenter=5
+enum NotificationType Information=0,Success=1,Warning=2,Error=3
+enum NumberStyles None=0,AllowLeadingWhite=1,AllowTrailingWhite=2,AllowLeadingSign=4,Integer=7,AllowTrailingSign=8,AllowParentheses=16,AllowDecimalPoint=32,AllowThousands=64,Number=111,AllowExponent=128,Float=167,AllowCurrencySymbol=256,Currency=383,Any=511,AllowHexSpecifier=512,HexNumber=515,AllowBinarySpecifier=1024,BinaryNumber=1027
+enum Orientation Horizontal=0,Vertical=1
+enum PenLineCap Flat=0,Round=1,Square=2
+enum PenLineJoin Bevel=0,Miter=1,Round=2
+enum PlacementMode Pointer=0,Bottom=1,Right=2,Left=3,Top=4,Center=5,AnchorAndGravity=6,TopEdgeAlignedLeft=7,TopEdgeAlignedRight=8,BottomEdgeAlignedLeft=9,BottomEdgeAlignedRight=10,LeftEdgeAlignedTop=11,LeftEdgeAlignedBottom=12,RightEdgeAlignedTop=13,RightEdgeAlignedBottom=14,Custom=15
+enum PlaybackDirection Normal=0,Reverse=1,Alternate=2,AlternateReverse=3
+enum PopupAnchor None=0,Top=1,Bottom=2,VerticalMask=3,Left=4,TopLeft=5,BottomLeft=6,Right=8,TopRight=9,BottomRight=10,HorizontalMask=12,AllMask=15
+enum PopupGravity None=0,Top=1,Bottom=2,Left=4,TopLeft=5,BottomLeft=6,Right=8,TopRight=9,BottomRight=10
+enum PopupPositionerConstraintAdjustment None=0,SlideX=1,SlideY=2,FlipX=4,FlipY=8,ResizeX=16,ResizeY=32,All=63
+enum PullDirection TopToBottom=0,BottomToTop=1,LeftToRight=2,RightToLeft=3
+enum RefreshVisualizerOrientation Auto=0,Normal=1,Rotate90DegreesCounterclockwise=2,Rotate270DegreesCounterclockwise=3
+enum RefreshVisualizerState Idle=0,Peeking=1,Interacting=2,Pending=3,Refreshing=4
+enum ScrollBarVisibility Disabled=0,Auto=1,Hidden=2,Visible=3
+enum SelectionMode Single=0,Multiple=1,Toggle=2,AlwaysSelected=4
+enum SizeToContent Manual=0,Width=1,Height=2,WidthAndHeight=3
+enum SizingMode Local=0,Remote=1
+enum SnapPointsAlignment Near=0,Center=1,Far=2
+enum SnapPointsType None=0,Mandatory=1,MandatorySingle=2
+enum SplitViewDisplayMode Inline=0,CompactInline=1,Overlay=2,CompactOverlay=3
+enum SplitViewPanePlacement Left=0,Right=1,Top=2,Bottom=3
+enum Stretch None=0,Fill=1,Uniform=2,UniformToFill=3
+enum StretchDirection UpOnly=0,DownOnly=1,Both=2
+enum SweepDirection CounterClockwise=0,Clockwise=1
+enum SystemDecorations None=0,BorderOnly=1,Full=2
+enum TextAlignment Left=0,Center=1,Right=2,Start=3,End=4,DetectFromContent=5,Justify=6
+enum TextDecorationLocation Underline=0,Overline=1,Strikethrough=2,Baseline=3
+enum TextDecorationUnit FontRecommended=0,FontRenderingEmSize=1,Pixel=2
+enum TextWrapping NoWrap=0,Wrap=1,WrapWithOverflow=2
+enum TickBarPlacement Left=0,Top=1,Right=2,Bottom=3
+enum TickPlacement None=0,TopLeft=1,BottomRight=2,Outside=3
+enum TileMode None=0,FlipX=1,FlipY=2,FlipXY=3,Tile=4
+enum ValidSpinDirections None=0,Increase=1,Decrease=2
+enum VerticalAlignment Stretch=0,Top=1,Center=2,Bottom=3
+enum Win32HitTestValue Nowhere=0,Client=1,Caption=2,MinButton=8,MaxButton=9,Left=10,Right=11,Top=12,TopLeft=13,TopRight=14,Bottom=15,BottomLeft=16,BottomRight=17,Close=20
+enum WindowClosingBehavior OwnerAndChildWindows=0,OwnerWindowOnly=1
+enum WindowStartupLocation Manual=0,CenterScreen=1,CenterOwner=2
+enum WindowState Normal=0,Minimized=1,Maximized=2,FullScreen=3
+enum WrapPanelItemsAlignment Start=0,Center=1,End=2
+property 0 AutomationProperties AcceleratorKey String 0 null
+property 1 AutomationProperties AccessibilityView enum:AccessibilityView 0 0
+property 2 AutomationProperties AccessKey String 0 null
+property 3 AutomationProperties AutomationId String 0 null
+property 4 AutomationProperties ControlTypeOverride enum:AutomationControlType 0 null
+property 5 AutomationProperties HelpText String 0 null
+property 6 AutomationProperties LandmarkType enum:AutomationLandmarkType 0 null
+property 7 AutomationProperties HeadingLevel Int32 0 0
+property 8 AutomationProperties IsColumnHeader Boolean 0 False
+property 9 AutomationProperties IsRequiredForForm Boolean 0 False
+property 10 AutomationProperties IsRowHeader Boolean 0 False
+property 11 AutomationProperties IsOffscreenBehavior enum:IsOffscreenBehavior 0 0
+property 12 AutomationProperties ItemStatus String 0 null
+property 13 AutomationProperties ItemType String 0 null
+property 14 AutomationProperties LabeledBy Control 0 null
+property 15 AutomationProperties LiveSetting enum:AutomationLiveSetting 0 0
+property 16 AutomationProperties Name String 0 null
+property 17 AutomationProperties PositionInSet Int32 0 -1
+property 18 AutomationProperties SizeOfSet Int32 0 -1
+property 19 Design Height Double 0 0
+property 20 Design Width Double 0 0
+property 21 Design DataContext Object 0 null
+property 22 Design PreviewWith Control 0 null
+property 23 Design DesignStyle IStyle 0 null
+property 24 ToolTip ToolTip ToolTip 0 null
+property 25 NativeDock Menu NativeMenu 0 null
+property 26 TextSearch Text String 0 null
+property 27 TextSearch TextBinding IBinding 0 null
+property 28 Win32Properties NonClientHitTestResult enum:Win32HitTestValue 1 1
+property 29 DragDrop AllowDrop Boolean 1 False
+property 30 Gestures IsHoldingEnabled Boolean 0 True
+property 31 Gestures IsHoldWithMouseEnabled Boolean 0 False
+property 32 KeyboardNavigation TabIndex Int32 0 2147483647
+property 33 KeyboardNavigation TabNavigation enum:KeyboardNavigationMode 0 0
+property 34 KeyboardNavigation TabOnceActiveElement IInputElement 0 null
+property 35 KeyboardNavigation IsTabStop Boolean 0 True
+property 36 Container Name String 0 null
+property 37 Container Sizing enum:ContainerSizing 0 0
+property 38 Animatable Transitions Transitions 0 null
+property 39 Animation Duration TimeSpan 0 ?
+property 40 Animation IterationCount IterationCount 0 ?
+property 41 Animation PlaybackDirection enum:PlaybackDirection 0 ?
+property 42 Animation FillMode enum:FillMode 0 ?
+property 43 Animation Easing Easing 0 ?
+property 44 Animation Delay TimeSpan 0 ?
+property 45 Animation DelayBetweenIterations TimeSpan 0 ?
+property 46 Animation SpeedRatio Double 0 ?
+property 47 Animation Children KeyFrames 0 ?
+property 48 KeyFrame Setters AvaloniaList<IAnimationSetter> 0 ?
+property 49 KeyFrame KeyTime TimeSpan 0 ?
+property 50 KeyFrame Cue Cue 0 ?
+property 51 KeyFrame KeySpline KeySpline 0 ?
+property 52 KeySpline ControlPointX1 Double 0 ?
+property 53 KeySpline ControlPointY1 Double 0 ?
+property 54 KeySpline ControlPointX2 Double 0 ?
+property 55 KeySpline ControlPointY2 Double 0 ?
+property 56 TransitionBase Duration TimeSpan 0 ?
+property 57 TransitionBase Delay TimeSpan 0 ?
+property 58 TransitionBase Easing Easing 0 ?
+property 59 TransitionBase Property AvaloniaProperty 0 ?
+property 60 StyledElement DataContext Object 1 null
+property 61 StyledElement ActualThemeVariant ThemeVariant 1 null
+property 62 StyledElement RequestedThemeVariant ThemeVariant 0 null
+property 63 Application Name String 0 ?
+property 64 Application DataTemplates DataTemplates 0 ?
+property 65 Application Resources IResourceDictionary 0 ?
+property 66 Application Styles Styles 0 ?
+property 67 Application ApplicationLifetime IApplicationLifetime 0 ?
+property 68 Visual IsVisible Boolean 0 True
+property 69 DataGridColumn CellTheme ControlTheme 0 ?
+property 70 DataGridColumn Header Object 0 ?
+property 71 DataGridColumn HeaderTemplate IDataTemplate 0 ?
+property 72 DataGridColumn Width DataGridLength 0 ?
+property 73 DataGridColumn CanUserReorder Boolean 0 ?
+property 74 DataGridColumn CanUserResize Boolean 0 ?
+property 75 DataGridColumn CanUserSort Boolean 0 ?
+property 76 DataGridColumn DisplayIndex Int32 0 ?
+property 77 DataGridColumn CellStyleClasses Classes 0 ?
+property 78 DataGridColumn IsReadOnly Boolean 0 ?
+property 79 DataGridColumn MaxWidth Double 0 ?
+property 80 DataGridColumn MinWidth Double 0 ?
+property 81 DataGridColumn ClipboardContentBinding IBinding 0 ?
+property 82 DataGridColumn SortMemberPath String 0 ?
+property 83 DataGridColumn Tag Object 0 ?
+property 84 DataGridColumn CustomSortComparer IComparer 0 ?
+property 85 DefinitionBase SharedSizeGroup String 0 null
+property 86 NativeMenu Parent NativeMenuItem 0 ?
+property 87 NativeMenu IsNativeMenuExported Boolean 0 False
+property 88 NativeMenu Menu NativeMenu 0 null
+property 89 NativeMenu Items IList<NativeMenuItemBase> 0 ?
+property 90 NativeMenuItemBase Parent NativeMenu 0 ?
+property 91 FlyoutBase IsOpen Boolean 0 ?
+property 92 FlyoutBase Target Control 0 ?
+property 93 FlyoutBase AttachedFlyout FlyoutBase 0 null
+property 94 SplitViewTemplateSettings ClosedPaneWidth Double 0 0
+property 95 SplitViewTemplateSettings PaneColumnGridLength GridLength 0 ?
+property 96 SplitViewTemplateSettings ClosedPaneHeight Double 0 0
+property 97 SplitViewTemplateSettings PaneRowGridLength GridLength 0 ?
+property 98 ProgressBarTemplateSettings ContainerAnimationStartPosition Double 0 ?
+property 99 ProgressBarTemplateSettings ContainerAnimationEndPosition Double 0 ?
+property 100 ProgressBarTemplateSettings Container2AnimationStartPosition Double 0 ?
+property 101 ProgressBarTemplateSettings Container2AnimationEndPosition Double 0 ?
+property 102 ProgressBarTemplateSettings Container2Width Double 0 ?
+property 103 ProgressBarTemplateSettings ContainerWidth Double 0 ?
+property 104 ProgressBarTemplateSettings IndeterminateStartingOffset Double 0 ?
+property 105 ProgressBarTemplateSettings IndeterminateEndingOffset Double 0 ?
+property 106 Button Command ICommand 0 null
+property 107 Button CommandParameter Object 0 null
+property 108 TrayIcon Icons TrayIcons 0 null
+property 109 TrayIcon Menu NativeMenu 0 null
+property 110 Window Icon WindowIcon 0 null
+property 111 TrayIcon ToolTipText String 0 null
+property 112 KeyBinding Command ICommand 0 null
+property 113 KeyBinding CommandParameter Object 0 null
+property 114 KeyBinding Gesture KeyGesture 0 null
+property 115 DrawingImage Drawing Drawing 0 null
+property 116 ExperimentalAcrylicMaterial TintColor Color 0 ?
+property 117 ExperimentalAcrylicMaterial BackgroundSource enum:AcrylicBackgroundSource 0 0
+property 118 ExperimentalAcrylicMaterial TintOpacity Double 0 0.8
+property 119 ExperimentalAcrylicMaterial MaterialOpacity Double 0 0.5
+property 120 ExperimentalAcrylicMaterial PlatformTransparencyCompensationLevel Double 0 0
+property 121 ExperimentalAcrylicMaterial FallbackColor Color 0 ?
+property 122 Geometry Transform Transform 0 null
+property 123 GradientStop Offset Double 0 0
+property 124 GradientStop Color Color 0 ?
+property 125 CroppedBitmap Source IImage 0 null
+property 126 CroppedBitmap SourceRect PixelRect 0 ?
+property 127 PathFigure IsClosed Boolean 0 True
+property 128 PathFigure IsFilled Boolean 0 True
+property 129 PathFigure Segments PathSegments 0 ?
+property 130 PathFigure StartPoint Point 0 ?
+property 131 PathSegment IsStroked Boolean 0 True
+property 132 Pen Brush IBrush 0 null
+property 133 Pen Thickness Double 0 1
+property 134 Pen DashStyle IDashStyle 0 null
+property 135 Pen LineCap enum:PenLineCap 0 0
+property 136 Pen LineJoin enum:PenLineJoin 0 0
+property 137 Pen MiterLimit Double 0 10
+property 138 TextDecoration Location enum:TextDecorationLocation 0 0
+property 139 TextDecoration Stroke IBrush 0 null
+property 140 TextDecoration StrokeThicknessUnit enum:TextDecorationUnit 0 0
+property 141 TextDecoration StrokeDashArray AvaloniaList<Double> 0 null
+property 142 TextDecoration StrokeDashOffset Double 0 0
+property 143 TextDecoration StrokeThickness Double 0 1
+property 144 TextDecoration StrokeLineCap enum:PenLineCap 0 0
+property 145 TextDecoration StrokeOffset Double 0 0
+property 146 TextDecoration StrokeOffsetUnit enum:TextDecorationUnit 0 0
+property 147 StyleBase Children IList<IStyle> 0 ?
+property 148 StyleBase Resources IResourceDictionary 0 ?
+property 149 StyleBase Setters IList<SetterBase> 0 ?
+property 150 StyleBase Animations IList<IAnimation> 0 ?
+property 151 Styles Resources IResourceDictionary 0 ?
+property 152 ColumnDefinition MaxWidth Double 0 Infinity
+property 153 ColumnDefinition MinWidth Double 0 0
+property 154 ColumnDefinition Width GridLength 0 ?
+property 155 DataGridBoundColumn Binding IBinding 0 ?
+property 156 DataGridTemplateColumn CellTemplate IDataTemplate 0 ?
+property 157 DataGridTemplateColumn CellEditingTemplate IDataTemplate 0 ?
+property 158 NativeMenuItem Menu NativeMenu 0 null
+property 159 NativeMenuItem Icon Bitmap 0 null
+property 160 NativeMenuItem Header String 0 null
+property 161 NativeMenuItem ToolTip String 0 null
+property 162 NativeMenuItem Gesture KeyGesture 0 null
+property 163 MenuItem IsChecked Boolean 0 False
+property 164 NativeMenuItem ToggleType enum:NativeMenuItemToggleType 0 0
+property 165 NativeMenuItem IsEnabled Boolean 0 True
+property 166 Popup Placement enum:PlacementMode 0 1
+property 167 Popup HorizontalOffset Double 0 0
+property 168 Popup VerticalOffset Double 0 0
+property 169 Popup PlacementAnchor enum:PopupAnchor 0 0
+property 170 Popup PlacementGravity enum:PopupGravity 0 0
+property 171 Popup CustomPopupPlacementCallback CustomPopupPlacementCallback 0 null
+property 172 PopupFlyoutBase ShowMode enum:FlyoutShowMode 0 0
+property 173 Popup OverlayDismissEventPassThrough Boolean 0 False
+property 174 Popup OverlayInputPassThroughElement IInputElement 0 null
+property 175 Popup PlacementConstraintAdjustment enum:PopupPositionerConstraintAdjustment 0 63
+property 176 ResourceDictionary Keys ICollection<Object> 0 ?
+property 177 ResourceDictionary Values ICollection<Object> 0 ?
+property 178 ResourceDictionary MergedDictionaries IList<IResourceProvider> 0 ?
+property 179 ResourceDictionary ThemeDictionaries IDictionary<ThemeVariant+IThemeVariantProvider> 0 ?
+property 180 RowDefinition MaxHeight Double 0 Infinity
+property 181 RowDefinition MinHeight Double 0 0
+property 182 RowDefinition Height GridLength 0 ?
+property 183 ArcSegment IsLargeArc Boolean 0 False
+property 184 ArcSegment Point Point 0 ?
+property 185 ArcSegment RotationAngle Double 0 0
+property 186 ArcSegment Size Size 0 ?
+property 187 ArcSegment SweepDirection enum:SweepDirection 0 1
+property 188 BezierSegment Point1 Point 0 ?
+property 189 BezierSegment Point2 Point 0 ?
+property 190 BezierSegment Point3 Point 0 ?
+property 191 Brush Opacity Double 0 1
+property 192 Brush Transform ITransform 0 null
+property 193 Brush TransformOrigin RelativePoint 0 0%,0%
+property 194 CombinedGeometry Geometry1 Geometry 0 null
+property 195 CombinedGeometry Geometry2 Geometry 0 null
+property 196 CombinedGeometry GeometryCombineMode enum:GeometryCombineMode 0 0
+property 197 DashStyle Dashes AvaloniaList<Double> 0 null
+property 198 DashStyle Offset Double 0 0
+property 199 DrawingGroup Opacity Double 0 1
+property 200 DrawingGroup Transform Transform 0 null
+property 201 DrawingGroup ClipGeometry Geometry 0 null
+property 202 DrawingGroup OpacityMask IBrush 0 null
+property 203 DrawingGroup Children DrawingCollection 0 ?
+property 204 EllipseGeometry Rect Rect 0 ?
+property 205 EllipseGeometry RadiusX Double 0 0
+property 206 EllipseGeometry RadiusY Double 0 0
+property 207 EllipseGeometry Center Point 0 ?
+property 208 GeometryDrawing Geometry Geometry 0 null
+property 209 GeometryDrawing Brush IBrush 0 #00ffffff
+property 210 GeometryDrawing Pen IPen 0 null
+property 211 GeometryGroup Children GeometryCollection 0 ?
+property 212 GeometryGroup FillRule enum:FillRule 0 0
+property 213 GlyphRunDrawing Foreground IBrush 0 null
+property 214 GlyphRunDrawing GlyphRun GlyphRun 0 null
+property 215 ImageDrawing ImageSource IImage 0 null
+property 216 ImageDrawing Rect Rect 0 ?
+property 217 LineGeometry StartPoint Point 0 ?
+property 218 LineGeometry EndPoint Point 0 ?
+property 219 LineSegment Point Point 0 ?
+property 220 PolyBezierSegment Points Points 0 ?
+property 221 PolyLineSegment Points IList<Point> 0 null
+property 222 PolylineGeometry Points IList<Point> 0 ?
+property 223 PolylineGeometry IsFilled Boolean 0 False
+property 224 QuadraticBezierSegment Point1 Point 0 ?
+property 225 QuadraticBezierSegment Point2 Point 0 ?
+property 226 RectangleGeometry RadiusX Double 0 0
+property 227 RectangleGeometry RadiusY Double 0 0
+property 228 RectangleGeometry Rect Rect 0 ?
+property 229 StyledElement Name String 0 ?
+property 230 StyledElement Parent StyledElement 0 ?
+property 231 StyledElement TemplatedParent AvaloniaObject 0 ?
+property 232 StyledElement Theme ControlTheme 0 null
+property 233 StyledElement Classes Classes 0 ?
+property 234 StyledElement Styles Styles 0 ?
+property 235 StyledElement Resources IResourceDictionary 0 ?
+property 236 ContainerQuery Query StyleQuery 0 ?
+property 237 ContainerQuery Name String 0 ?
+property 238 ControlTheme TargetType Type 0 ?
+property 239 ControlTheme BasedOn ControlTheme 0 ?
+property 240 Style Selector Selector 0 ?
+property 241 ColorPaletteResources Accent Color 0 ?
+property 242 ColorPaletteResources AltHigh Color 0 ?
+property 243 ColorPaletteResources AltLow Color 0 ?
+property 244 ColorPaletteResources AltMedium Color 0 ?
+property 245 ColorPaletteResources AltMediumHigh Color 0 ?
+property 246 ColorPaletteResources AltMediumLow Color 0 ?
+property 247 ColorPaletteResources BaseHigh Color 0 ?
+property 248 ColorPaletteResources BaseLow Color 0 ?
+property 249 ColorPaletteResources BaseMedium Color 0 ?
+property 250 ColorPaletteResources BaseMediumHigh Color 0 ?
+property 251 ColorPaletteResources BaseMediumLow Color 0 ?
+property 252 ColorPaletteResources ChromeAltLow Color 0 ?
+property 253 ColorPaletteResources ChromeBlackHigh Color 0 ?
+property 254 ColorPaletteResources ChromeBlackLow Color 0 ?
+property 255 ColorPaletteResources ChromeBlackMedium Color 0 ?
+property 256 ColorPaletteResources ChromeBlackMediumLow Color 0 ?
+property 257 ColorPaletteResources ChromeDisabledHigh Color 0 ?
+property 258 ColorPaletteResources ChromeDisabledLow Color 0 ?
+property 259 ColorPaletteResources ChromeGray Color 0 ?
+property 260 ColorPaletteResources ChromeHigh Color 0 ?
+property 261 ColorPaletteResources ChromeLow Color 0 ?
+property 262 ColorPaletteResources ChromeMedium Color 0 ?
+property 263 ColorPaletteResources ChromeMediumLow Color 0 ?
+property 264 ColorPaletteResources ChromeWhite Color 0 ?
+property 265 ColorPaletteResources ErrorText Color 0 ?
+property 266 ColorPaletteResources ListLow Color 0 ?
+property 267 ColorPaletteResources ListMedium Color 0 ?
+property 268 ColorPaletteResources RegionColor Color 0 ?
+property 269 FluentTheme DensityStyle enum:DensityStyle 0 ?
+property 270 FluentTheme Palettes IDictionary<ThemeVariant+ColorPaletteResources> 0 ?
+property 271 ToggleButton IsThreeState Boolean 0 False
+property 272 TextElement FontFamily FontFamily 1 $Default
+property 273 TextElement FontSize Double 1 12
+property 274 TextElement FontStyle enum:FontStyle 1 0
+property 275 TextElement FontWeight enum:FontWeight 1 400
+property 276 TextElement FontStretch enum:FontStretch 1 5
+property 277 TextElement Foreground IBrush 1 #ff000000
+property 278 Border Background IBrush 0 null
+property 279 TextElement FontFeatures FontFeatureCollection 1 null
+property 280 Flyout Content Object 0 null
+property 281 Flyout ContentTemplate IDataTemplate 0 null
+property 282 Flyout FlyoutPresenterTheme ControlTheme 0 null
+property 283 Flyout FlyoutPresenterClasses Classes 0 ?
+property 284 MenuFlyout ItemsSource IEnumerable 0 null
+property 285 MenuFlyout ItemTemplate IDataTemplate 0 null
+property 286 ItemsControl ItemContainerTheme ControlTheme 0 null
+property 287 MenuFlyout FlyoutPresenterClasses Classes 0 ?
+property 288 MenuFlyout Items ItemCollection 0 ?
+property 289 BlurEffect Radius Double 0 5
+property 290 DropShadowEffectBase BlurRadius Double 0 5
+property 291 DropShadowEffectBase Color Color 0 ?
+property 292 DropShadowEffectBase Opacity Double 0 1
+property 293 GradientBrush SpreadMethod enum:GradientSpreadMethod 0 0
+property 294 GradientBrush GradientStops GradientStops 0 null
+property 295 MatrixTransform Matrix Matrix 0 ?
+property 296 PathGeometry Figures PathFigures 0 ?
+property 297 PathGeometry FillRule enum:FillRule 0 0
+property 298 Rotate3DTransform AngleX Double 0 0
+property 299 Rotate3DTransform AngleY Double 0 0
+property 300 Rotate3DTransform AngleZ Double 0 0
+property 301 Rotate3DTransform CenterX Double 0 0
+property 302 Rotate3DTransform CenterY Double 0 0
+property 303 Rotate3DTransform CenterZ Double 0 0
+property 304 Rotate3DTransform Depth Double 0 0
+property 305 RotateTransform Angle Double 0 0
+property 306 RotateTransform CenterX Double 0 0
+property 307 RotateTransform CenterY Double 0 0
+property 308 ScaleTransform ScaleX Double 0 1
+property 309 ScaleTransform ScaleY Double 0 1
+property 310 SkewTransform AngleX Double 0 0
+property 311 SkewTransform AngleY Double 0 0
+property 312 SolidColorBrush Color Color 0 ?
+property 313 TileBrush AlignmentX enum:AlignmentX 0 1
+property 314 TileBrush AlignmentY enum:AlignmentY 0 1
+property 315 TileBrush DestinationRect RelativeRect 0 ?
+property 316 TileBrush SourceRect RelativeRect 0 ?
+property 317 TileBrush Stretch enum:Stretch 0 2
+property 318 TileBrush TileMode enum:TileMode 0 0
+property 319 TransformGroup Children Transforms 0 null
+property 320 TranslateTransform X Double 0 0
+property 321 TranslateTransform Y Double 0 0
+property 322 Visual Bounds Rect 0 ?
+property 323 Visual ClipToBounds Boolean 0 False
+property 324 Visual Clip Geometry 0 null
+property 325 Visual Opacity Double 0 1
+property 326 Visual OpacityMask IBrush 0 null
+property 327 Visual Effect IEffect 0 null
+property 328 Visual HasMirrorTransform Boolean 0 ?
+property 329 Visual RenderTransform ITransform 0 null
+property 330 Visual RenderTransformOrigin RelativePoint 0 50%,50%
+property 331 Visual FlowDirection enum:FlowDirection 1 0
+property 332 Visual VisualParent Visual 0 ?
+property 333 Visual ZIndex Int32 0 0
+property 334 Inline TextDecorations TextDecorationCollection 1 null
+property 335 Inline BaselineAlignment enum:BaselineAlignment 0 3
+property 336 ScrollGestureRecognizer CanHorizontallyScroll Boolean 0 ?
+property 337 ScrollGestureRecognizer CanVerticallyScroll Boolean 0 ?
+property 338 ScrollGestureRecognizer IsScrollInertiaEnabled Boolean 0 ?
+property 339 ScrollGestureRecognizer ScrollStartDistance Int32 0 ?
+property 340 PullGestureRecognizer PullDirection enum:PullDirection 0 0
+property 341 Layoutable DesiredSize Size 0 ?
+property 342 Layoutable Width Double 0 NaN
+property 343 Layoutable Height Double 0 NaN
+property 344 Layoutable MinWidth Double 0 0
+property 345 Layoutable MaxWidth Double 0 Infinity
+property 346 Layoutable MinHeight Double 0 0
+property 347 Layoutable MaxHeight Double 0 Infinity
+property 348 Layoutable Margin Thickness 0 0,0,0,0
+property 349 Layoutable HorizontalAlignment enum:HorizontalAlignment 0 0
+property 350 Layoutable VerticalAlignment enum:VerticalAlignment 0 0
+property 351 Layoutable UseLayoutRounding Boolean 1 True
+property 352 ConicGradientBrush Center RelativePoint 0 50%,50%
+property 353 ConicGradientBrush Angle Double 0 0
+property 354 DrawingBrush Drawing Drawing 0 null
+property 355 DropShadowDirectionEffect ShadowDepth Double 0 5
+property 356 DropShadowDirectionEffect Direction Double 0 315
+property 357 DropShadowEffect OffsetX Double 0 3.5355
+property 358 DropShadowEffect OffsetY Double 0 3.5355
+property 359 ImageBrush Source IImageBrushSource 0 null
+property 360 LinearGradientBrush StartPoint RelativePoint 0 0%,0%
+property 361 LinearGradientBrush EndPoint RelativePoint 0 100%,100%
+property 362 RadialGradientBrush Center RelativePoint 0 50%,50%
+property 363 RadialGradientBrush GradientOrigin RelativePoint 0 50%,50%
+property 364 RadialGradientBrush Radius Double 0 0.5
+property 365 RadialGradientBrush RadiusX RelativeScalar 0 ?
+property 366 RadialGradientBrush RadiusY RelativeScalar 0 ?
+property 367 VisualBrush Visual Visual 0 null
+property 368 InlineUIContainer Child Control 0 null
+property 369 Run Text String 0 null
+property 370 Span Inlines InlineCollection 0 null
+property 371 InputElement Focusable Boolean 0 False
+property 372 InputElement IsEnabled Boolean 0 True
+property 373 InputElement IsEffectivelyEnabled Boolean 0 ?
+property 374 InputElement Cursor Cursor 1 null
+property 375 InputElement IsKeyboardFocusWithin Boolean 0 ?
+property 376 InputElement IsFocused Boolean 0 ?
+property 377 InputElement IsHitTestVisible Boolean 0 True
+property 378 InputElement IsPointerOver Boolean 0 ?
+property 379 InputElement KeyBindings List<KeyBinding> 0 ?
+property 380 InputElement GestureRecognizers GestureRecognizerCollection 0 ?
+property 381 Control FocusAdorner ITemplate<Control> 0 null
+property 382 Control Tag Object 0 null
+property 383 Control ContextMenu ContextMenu 0 null
+property 384 Control ContextFlyout FlyoutBase 0 null
+property 385 Control DataTemplates DataTemplates 0 ?
+property 386 Decorator Child Control 0 null
+property 387 Decorator Padding Thickness 0 0,0,0,0
+property 388 Image Source IImage 0 null
+property 389 Image BlendMode enum:BitmapBlendingMode 0 0
+property 390 Image Stretch enum:Stretch 0 2
+property 391 Image StretchDirection enum:StretchDirection 0 2
+property 392 Panel Children Controls 0 ?
+property 393 Border BackgroundSizing enum:BackgroundSizing 0 2
+property 394 Border BorderBrush IBrush 0 null
+property 395 Border BorderThickness Thickness 0 0,0,0,0
+property 396 Border CornerRadius CornerRadius 0 0,0,0,0
+property 397 Border BoxShadow BoxShadows 0 ?
+property 398 TextBlock TextAlignment enum:TextAlignment 1 3
+property 399 TextBlock TextWrapping enum:TextWrapping 1 0
+property 400 TextBlock TextTrimming TextTrimming 1 ?
+property 401 TextBlock LineHeight Double 1 NaN
+property 402 TextBlock MaxLines Int32 1 0
+property 403 ContentPresenter Child Control 0 ?
+property 404 ContentControl Content Object 0 null
+property 405 ContentControl ContentTemplate IDataTemplate 0 null
+property 406 ContentControl HorizontalContentAlignment enum:HorizontalAlignment 0 0
+property 407 ContentControl VerticalContentAlignment enum:VerticalAlignment 0 0
+property 408 ContentPresenter RecognizesAccessKey Boolean 0 False
+property 409 ItemsControl ItemsPanel ITemplate<Panel> 0 ?
+property 410 TextPresenter ShowSelectionHighlight Boolean 0 True
+property 411 TextBox CaretIndex Int32 0 0
+property 412 TextPresenter RevealPassword Boolean 0 False
+property 413 TextPresenter PasswordChar Char 0 ?
+property 414 TextPresenter SelectionBrush IBrush 0 null
+property 415 TextPresenter SelectionForegroundBrush IBrush 0 null
+property 416 TextPresenter CaretBrush IBrush 0 null
+property 417 TextBox CaretBlinkInterval TimeSpan 0 ?
+property 418 TextBox SelectionStart Int32 0 0
+property 419 TextBox SelectionEnd Int32 0 0
+property 420 TextBlock Text String 0 null
+property 421 TextPresenter PreeditText String 0 null
+property 422 TextPresenter PreeditTextCursorPosition Int32 0 null
+property 423 TextBlock LetterSpacing Double 1 0
+property 424 TextPresenter FontFamily FontFamily 0 ?
+property 425 TextPresenter FontFeatures FontFeatureCollection 0 ?
+property 426 TextPresenter FontSize Double 0 ?
+property 427 TextPresenter FontStyle enum:FontStyle 0 ?
+property 428 TextPresenter FontWeight enum:FontWeight 0 ?
+property 429 TextPresenter FontStretch enum:FontStretch 0 ?
+property 430 TextPresenter Foreground IBrush 0 ?
+property 431 Popup WindowManagerAddShadowHint Boolean 0 False
+property 432 Popup Child Control 0 null
+property 433 Popup InheritsTransform Boolean 0 False
+property 434 Popup IsOpen Boolean 0 False
+property 435 Popup PlacementRect Rect 0 null
+property 436 Popup PlacementTarget Control 0 null
+property 437 Popup IsLightDismissEnabled Boolean 0 False
+property 438 Popup Topmost Boolean 0 False
+property 439 Popup TakesFocusFromNativeControl Boolean 0 True
+property 440 Popup ShouldUseOverlayLayer Boolean 0 False
+property 441 Popup IsUsingOverlayLayer Boolean 0 ?
+property 442 Popup DependencyResolver IAvaloniaDependencyResolver 0 ?
+property 443 TemplatedControl Template IControlTemplate 0 null
+property 444 TemplatedControl IsTemplateFocusTarget Boolean 0 False
+property 445 RangeBase Minimum Double 0 0
+property 446 RangeBase Maximum Double 0 100
+property 447 RangeBase Value Double 0 0
+property 448 ScrollBar ViewportSize Double 0 NaN
+property 449 ScrollBar Orientation enum:Orientation 0 1
+property 450 Track Thumb Thumb 0 null
+property 451 Track IncreaseButton Button 0 null
+property 452 Track DecreaseButton Button 0 null
+property 453 Track IsDirectionReversed Boolean 0 False
+property 454 Track IgnoreThumbDrag Boolean 0 False
+property 455 Track DeferThumbDrag Boolean 0 False
+property 456 RemoteWidget Mode enum:SizingMode 0 ?
+property 457 Shape Fill IBrush 0 null
+property 458 Shape Stretch enum:Stretch 0 0
+property 459 Shape Stroke IBrush 0 null
+property 460 Shape StrokeDashArray AvaloniaList<Double> 0 null
+property 461 Shape StrokeDashOffset Double 0 0
+property 462 Shape StrokeThickness Double 0 0
+property 463 Shape StrokeLineCap enum:PenLineCap 0 0
+property 464 Shape StrokeJoin enum:PenLineJoin 0 1
+property 465 Shape StrokeMiterLimit Double 0 10
+property 466 TextBlock BaselineOffset Double 1 0
+property 467 TextBlock LineSpacing Double 1 0
+property 468 TextBlock Inlines InlineCollection 0 ?
+property 469 TickBar Fill IBrush 0 null
+property 470 TickBar Minimum Double 0 0
+property 471 TickBar Maximum Double 0 0
+property 472 TickBar TickFrequency Double 0 0
+property 473 TickBar Orientation enum:Orientation 0 0
+property 474 TickBar Ticks AvaloniaList<Double> 0 null
+property 475 TickBar IsDirectionReversed Boolean 0 False
+property 476 TickBar Placement enum:TickBarPlacement 0 0
+property 477 TickBar ReservedSpace Rect 0 ?
+property 478 Viewbox Stretch enum:Stretch 0 2
+property 479 Viewbox StretchDirection enum:StretchDirection 0 2
+property 480 ViewboxContainer Child Control 0 ?
+property 481 TextBox Watermark String 0 null
+property 482 AutoCompleteBox MinimumPrefixLength Int32 0 1
+property 483 AutoCompleteBox MinimumPopulateDelay TimeSpan 0 ?
+property 484 AutoCompleteBox MaxDropDownHeight Double 0 Infinity
+property 485 AutoCompleteBox IsTextCompletionEnabled Boolean 0 False
+property 486 AutoCompleteBox ItemTemplate IDataTemplate 0 null
+property 487 TextBox ClearSelectionOnLostFocus Boolean 0 True
+property 488 AutoCompleteBox IsDropDownOpen Boolean 0 False
+property 489 AutoCompleteBox SelectedItem Object 0 null
+property 490 AutoCompleteBox SearchText String 0 ?
+property 491 AutoCompleteBox FilterMode enum:AutoCompleteFilterMode 0 1
+property 492 AutoCompleteBox ItemFilter AutoCompleteFilterPredicate<Object> 0 null
+property 493 AutoCompleteBox TextFilter AutoCompleteFilterPredicate<String> 0 ?
+property 494 AutoCompleteBox ItemSelector AutoCompleteSelector<Object> 0 null
+property 495 AutoCompleteBox TextSelector AutoCompleteSelector<String> 0 null
+property 496 AutoCompleteBox ItemsSource IEnumerable 0 null
+property 497 AutoCompleteBox AsyncPopulator Func<String+CancellationToken+Task`1> 0 null
+property 498 TextBox MaxLength Int32 0 0
+property 499 TextBox InnerLeftContent Object 0 null
+property 500 TextBox InnerRightContent Object 0 null
+property 501 AutoCompleteBox ValueMemberBinding IBinding 0 ?
+property 502 Calendar FirstDayOfWeek enum:DayOfWeek 0 1
+property 503 Calendar IsTodayHighlighted Boolean 0 True
+property 504 Calendar HeaderBackground IBrush 0 null
+property 505 Calendar DisplayMode enum:CalendarMode 0 0
+property 506 Calendar SelectionMode enum:CalendarSelectionMode 0 0
+property 507 Calendar AllowTapRangeSelection Boolean 0 True
+property 508 Calendar SelectedDate DateTime 0 null
+property 509 Calendar DisplayDate DateTime 0 ?
+property 510 Calendar DisplayDateStart DateTime 0 null
+property 511 Calendar DisplayDateEnd DateTime 0 null
+property 512 Calendar SelectedDates SelectedDatesCollection 0 ?
+property 513 Calendar BlackoutDates CalendarBlackoutDatesCollection 0 ?
+property 514 CalendarDatePicker DisplayDate DateTime 0 ?
+property 515 CalendarDatePicker DisplayDateStart DateTime 0 null
+property 516 CalendarDatePicker DisplayDateEnd DateTime 0 null
+property 517 CalendarDatePicker FirstDayOfWeek enum:DayOfWeek 0 0
+property 518 CalendarDatePicker IsDropDownOpen Boolean 0 False
+property 519 CalendarDatePicker IsTodayHighlighted Boolean 0 False
+property 520 CalendarDatePicker SelectedDate DateTime 0 null
+property 521 CalendarDatePicker SelectedDateFormat enum:CalendarDatePickerFormat 0 1
+property 522 CalendarDatePicker CustomDateFormatString String 0 d
+property 523 CalendarDatePicker Text String 0 null
+property 524 TextBox UseFloatingWatermark Boolean 0 False
+property 525 CalendarDatePicker BlackoutDates CalendarBlackoutDatesCollection 0 ?
+property 526 Canvas Left Double 0 NaN
+property 527 Canvas Top Double 0 NaN
+property 528 Canvas Right Double 0 NaN
+property 529 Canvas Bottom Double 0 NaN
+property 530 DataGrid CanUserReorderColumns Boolean 0 False
+property 531 DataGrid CanUserResizeColumns Boolean 0 False
+property 532 DataGrid CanUserSortColumns Boolean 0 True
+property 533 DataGrid ColumnHeaderHeight Double 0 NaN
+property 534 DataGrid ColumnWidth DataGridLength 0 ?
+property 535 DataGrid RowTheme ControlTheme 0 null
+property 536 DataGrid CellTheme ControlTheme 0 null
+property 537 DataGrid ColumnHeaderTheme ControlTheme 0 null
+property 538 DataGrid RowGroupTheme ControlTheme 0 null
+property 539 DataGrid FrozenColumnCount Int32 0 0
+property 540 DataGrid GridLinesVisibility enum:DataGridGridLinesVisibility 0 0
+property 541 DataGrid HeadersVisibility enum:DataGridHeadersVisibility 0 0
+property 542 DataGrid HorizontalGridLinesBrush IBrush 0 null
+property 543 DataGrid HorizontalScrollBarVisibility enum:ScrollBarVisibility 0 0
+property 544 DataGrid IsReadOnly Boolean 0 False
+property 545 DataGrid AreRowGroupHeadersFrozen Boolean 0 True
+property 546 ScrollViewer IsScrollInertiaEnabled Boolean 0 True
+property 547 DataGrid IsValid Boolean 0 ?
+property 548 DataGrid MaxColumnWidth Double 0 Infinity
+property 549 DataGrid MinColumnWidth Double 0 20
+property 550 DataGrid RowBackground IBrush 0 null
+property 551 DataGrid RowHeight Double 0 NaN
+property 552 DataGrid RowHeaderWidth Double 0 NaN
+property 553 DataGrid SelectionMode enum:DataGridSelectionMode 0 0
+property 554 DataGrid VerticalGridLinesBrush IBrush 0 null
+property 555 DataGrid VerticalScrollBarVisibility enum:ScrollBarVisibility 0 0
+property 556 DataGrid DropLocationIndicatorTemplate ITemplate<Control> 0 null
+property 557 DataGrid SelectedIndex Int32 0 ?
+property 558 DataGrid SelectedItem Object 0 ?
+property 559 DataGrid ClipboardCopyMode enum:DataGridClipboardCopyMode 0 1
+property 560 DataGrid AutoGenerateColumns Boolean 0 False
+property 561 DataGrid ItemsSource IEnumerable 0 null
+property 562 DataGrid AreRowDetailsFrozen Boolean 0 False
+property 563 DataGrid RowDetailsTemplate IDataTemplate 0 null
+property 564 DataGrid RowDetailsVisibilityMode enum:DataGridRowDetailsVisibilityMode 0 0
+property 565 DataGrid CollectionView IDataGridCollectionView 0 ?
+property 566 DataGrid Columns ObservableCollection<DataGridColumn> 0 ?
+property 567 DataGrid CurrentColumn DataGridColumn 0 ?
+property 568 DataGrid SelectedItems IList 0 ?
+property 569 DataGridRow Header Object 0 null
+property 570 DataGridRow IsSelected Boolean 0 ?
+property 571 DataGridRow IsValid Boolean 0 ?
+property 572 DataGridRow DetailsTemplate IDataTemplate 0 null
+property 573 DataGridRow AreDetailsVisible Boolean 0 False
+property 574 DataGridRow Index Int32 0 ?
+property 575 DataGridRowGroupHeader IsItemCountVisible Boolean 0 False
+property 576 DataGridRowGroupHeader ItemCountFormat String 0 null
+property 577 DataGridRowGroupHeader PropertyName String 0 null
+property 578 DataGridRowGroupHeader IsPropertyNameVisible Boolean 0 False
+property 579 DataGridRowGroupHeader SublevelIndent Double 0 20
+property 580 DatePicker DayFormat String 0 %d
+property 581 DatePicker DayVisible Boolean 0 True
+property 582 DatePicker MaxYear DateTimeOffset 0 ?
+property 583 DatePicker MinYear DateTimeOffset 0 ?
+property 584 DatePicker MonthFormat String 0 MMMM
+property 585 DatePicker MonthVisible Boolean 0 True
+property 586 DatePicker YearFormat String 0 yyyy
+property 587 DatePicker YearVisible Boolean 0 True
+property 588 DatePicker SelectedDate DateTimeOffset 0 null
+property 589 DockPanel Dock enum:Dock 0 0
+property 590 DockPanel LastChildFill Boolean 0 True
+property 591 DockPanel HorizontalSpacing Double 0 0
+property 592 DockPanel VerticalSpacing Double 0 0
+property 593 ExperimentalAcrylicBorder Material ExperimentalAcrylicMaterial 0 null
+property 594 Grid ShowGridLines Boolean 0 False
+property 595 Grid RowSpacing Double 0 0
+property 596 Grid ColumnSpacing Double 0 0
+property 597 Grid Column Int32 0 0
+property 598 Grid Row Int32 0 0
+property 599 Grid ColumnSpan Int32 0 1
+property 600 Grid RowSpan Int32 0 1
+property 601 Grid IsSharedSizeScope Boolean 0 False
+property 602 Grid ColumnDefinitions ColumnDefinitions 0 ?
+property 603 Grid RowDefinitions RowDefinitions 0 ?
+property 604 ItemsControl ItemCount Int32 0 ?
+property 605 ItemsControl ItemsSource IEnumerable 0 null
+property 606 ItemsControl ItemTemplate IDataTemplate 0 null
+property 607 ItemsControl DisplayMemberBinding IBinding 0 null
+property 608 ItemsControl Items ItemCollection 0 ?
+property 609 ItemsControl ItemsView ItemsSourceView 0 ?
+property 610 LayoutTransformControl LayoutTransform ITransform 0 null
+property 611 LayoutTransformControl UseRenderTransform Boolean 0 False
+property 612 NativeMenuBar EnableMenuItemClickForwarding Boolean 0 False
+property 613 WindowNotificationManager Position enum:NotificationPosition 0 1
+property 614 WindowNotificationManager MaxItems Int32 0 5
+property 615 ButtonSpinner AllowSpin Boolean 0 True
+property 616 ButtonSpinner ButtonSpinnerLocation enum:Location 0 1
+property 617 ButtonSpinner ShowButtonSpinner Boolean 0 True
+property 618 NumericUpDown ClipValueToMinMax Boolean 0 False
+property 619 NumericUpDown NumberFormat NumberFormatInfo 0 ?
+property 620 NumericUpDown FormatString String 0 ""
+property 621 NumericUpDown Increment Decimal 0 1.0
+property 622 NumericUpDown IsReadOnly Boolean 0 False
+property 623 NumericUpDown Maximum Decimal 0 79228162514264337593543950335
+property 624 NumericUpDown Minimum Decimal 0 -79228162514264337593543950335
+property 625 NumericUpDown ParsingNumberStyle enum:NumberStyles 0 511
+property 626 NumericUpDown Text String 0 null
+property 627 NumericUpDown TextConverter IValueConverter 0 null
+property 628 NumericUpDown Value Decimal 0 null
+property 629 NumericUpDown Watermark String 0 null
+property 630 ScrollContentPresenter CanHorizontallyScroll Boolean 0 False
+property 631 ScrollContentPresenter CanVerticallyScroll Boolean 0 False
+property 632 ScrollContentPresenter Extent Size 0 ?
+property 633 ScrollViewer Offset Vector 0 ?
+property 634 ScrollContentPresenter Viewport Size 0 ?
+property 635 ScrollViewer HorizontalSnapPointsType enum:SnapPointsType 0 0
+property 636 ScrollViewer VerticalSnapPointsType enum:SnapPointsType 0 0
+property 637 ScrollViewer HorizontalSnapPointsAlignment enum:SnapPointsAlignment 0 0
+property 638 ScrollViewer VerticalSnapPointsAlignment enum:SnapPointsAlignment 0 0
+property 639 ScrollViewer IsScrollChainingEnabled Boolean 0 True
+property 640 AccessText ShowAccessKey Boolean 1 False
+property 641 CalendarItem DayTitleTemplate ITemplate<Control> 0 null
+property 642 DataGridDetailsPresenter ContentHeight Double 0 0
+property 643 DateTimePickerPanel ItemHeight Double 0 40
+property 644 DateTimePickerPanel PanelType enum:DateTimePickerPanelType 0 0
+property 645 DateTimePickerPanel ItemFormat String 0 yyyy
+property 646 DateTimePickerPanel ShouldLoop Boolean 0 False
+property 647 DateTimePickerPanel MinimumValue Int32 0 ?
+property 648 DateTimePickerPanel MaximumValue Int32 0 ?
+property 649 DateTimePickerPanel SelectedValue Int32 0 ?
+property 650 DateTimePickerPanel Increment Int32 0 ?
+property 651 DateTimePickerPanel Offset Vector 0 ?
+property 652 DateTimePickerPanel CanHorizontallyScroll Boolean 0 ?
+property 653 DateTimePickerPanel CanVerticallyScroll Boolean 0 ?
+property 654 RangeBase SmallChange Double 0 1
+property 655 RangeBase LargeChange Double 0 10
+property 656 UniformGrid Rows Int32 0 0
+property 657 UniformGrid Columns Int32 0 0
+property 658 UniformGrid FirstColumn Int32 0 0
+property 659 UniformGrid RowSpacing Double 0 0
+property 660 UniformGrid ColumnSpacing Double 0 0
+property 661 VisualLayerManager ChromeOverlayLayer ChromeOverlayLayer 0 null
+property 662 VisualLayerManager IsPopup Boolean 0 ?
+property 663 RelativePanel Above Object 0 null
+property 664 RelativePanel AlignBottomWithPanel Boolean 0 False
+property 665 RelativePanel AlignBottomWith Object 0 null
+property 666 RelativePanel AlignHorizontalCenterWithPanel Boolean 0 False
+property 667 Object AlignHorizontalCenterWith Object 0 ?
+property 668 RelativePanel AlignLeftWithPanel Boolean 0 False
+property 669 RelativePanel AlignLeftWith Object 0 null
+property 670 RelativePanel AlignRightWithPanel Boolean 0 False
+property 671 RelativePanel AlignRightWith Object 0 null
+property 672 RelativePanel AlignTopWithPanel Boolean 0 False
+property 673 RelativePanel AlignTopWith Object 0 null
+property 674 RelativePanel AlignVerticalCenterWithPanel Boolean 0 False
+property 675 RelativePanel AlignVerticalCenterWith Object 0 null
+property 676 RelativePanel Below Object 0 null
+property 677 RelativePanel LeftOf Object 0 null
+property 678 RelativePanel RightOf Object 0 null
+property 679 SelectableTextBlock SelectedText String 0 ?
+property 680 TextBox SelectionBrush IBrush 0 null
+property 681 TextBox SelectionForegroundBrush IBrush 0 null
+property 682 SelectableTextBlock CanCopy Boolean 0 ?
+property 683 Arc StartAngle Double 0 0
+property 684 Arc SweepAngle Double 0 0
+property 685 Line StartPoint Point 0 ?
+property 686 Line EndPoint Point 0 ?
+property 687 Path Data Geometry 0 null
+property 688 Polygon Points IList<Point> 0 null
+property 689 Polygon FillRule enum:FillRule 0 0
+property 690 Polyline Points IList<Point> 0 null
+property 691 Polyline FillRule enum:FillRule 0 0
+property 692 Rectangle RadiusX Double 0 0
+property 693 Rectangle RadiusY Double 0 0
+property 694 Sector StartAngle Double 0 0
+property 695 Sector SweepAngle Double 0 0
+property 696 StackPanel Spacing Double 0 0
+property 697 StackPanel Orientation enum:Orientation 0 1
+property 698 StackPanel AreHorizontalSnapPointsRegular Boolean 0 False
+property 699 StackPanel AreVerticalSnapPointsRegular Boolean 0 False
+property 700 TextBox IsInactiveSelectionHighlightEnabled Boolean 0 True
+property 701 TextBox AcceptsReturn Boolean 0 False
+property 702 TextBox AcceptsTab Boolean 0 False
+property 703 TextBox IsReadOnly Boolean 0 False
+property 704 TextBox PasswordChar Char 0 ?
+property 705 TextBox CaretBrush IBrush 0 null
+property 706 TextBox MaxLines Int32 0 0
+property 707 TextBox MinLines Int32 0 0
+property 708 TextBox NewLine String 0 ?
+property 709 TextBox RevealPassword Boolean 0 False
+property 710 TextBox CanCut Boolean 0 ?
+property 711 TextBox CanPaste Boolean 0 ?
+property 712 TextBox IsUndoEnabled Boolean 0 True
+property 713 TextBox UndoLimit Int32 0 10
+property 714 TextBox CanUndo Boolean 0 ?
+property 715 TextBox CanRedo Boolean 0 ?
+property 716 TextBox SelectedText String 0 ?
+property 717 TimePicker MinuteIncrement Int32 0 1
+property 718 TimePicker SecondIncrement Int32 0 1
+property 719 TimePicker ClockIdentifier String 0 12HourClock
+property 720 TimePicker UseSeconds Boolean 0 False
+property 721 TimePicker SelectedTime TimeSpan 0 null
+property 722 WrapPanel ItemSpacing Double 0 0
+property 723 WrapPanel LineSpacing Double 0 0
+property 724 WrapPanel Orientation enum:Orientation 0 0
+property 725 WrapPanel ItemsAlignment enum:WrapPanelItemsAlignment 0 0
+property 726 WrapPanel ItemWidth Double 0 NaN
+property 727 WrapPanel ItemHeight Double 0 NaN
+property 728 Button ClickMode enum:ClickMode 0 0
+property 729 HotKeyManager HotKey KeyGesture 0 null
+property 730 Button IsDefault Boolean 0 False
+property 731 Button IsCancel Boolean 0 False
+property 732 Button IsPressed Boolean 0 ?
+property 733 Button Flyout FlyoutBase 0 null
+property 734 DataGridCell IsValid Boolean 0 ?
+property 735 DataGridColumnHeader SeparatorBrush IBrush 0 null
+property 736 DataGridColumnHeader AreSeparatorsVisible Boolean 0 True
+property 737 DataValidationErrors Errors IEnumerable<Object> 0 null
+property 738 DataValidationErrors HasErrors Boolean 0 False
+property 739 DataValidationErrors ErrorConverter Func<Object+Object> 0 null
+property 740 DataValidationErrors ErrorTemplate IDataTemplate 0 null
+property 741 DataValidationErrors Owner Control 0 ?
+property 742 DatePickerPresenter Date DateTimeOffset 0 ?
+property 743 GridSplitter ResizeDirection enum:GridResizeDirection 0 0
+property 744 GridSplitter ResizeBehavior enum:GridResizeBehavior 0 0
+property 745 GridSplitter ShowsPreview Boolean 0 False
+property 746 GridSplitter KeyboardIncrement Double 0 10
+property 747 GridSplitter DragIncrement Double 0 1
+property 748 GridSplitter PreviewContent ITemplate<Control> 0 null
+property 749 Label Target IInputElement 0 null
+property 750 SelectingItemsControl IsSelected Boolean 0 False
+property 751 MaskedTextBox AsciiOnly Boolean 0 False
+property 752 MaskedTextBox Culture CultureInfo 0 ?
+property 753 MaskedTextBox HidePromptOnLeave Boolean 0 False
+property 754 MaskedTextBox MaskCompleted Boolean 0 ?
+property 755 MaskedTextBox MaskFull Boolean 0 ?
+property 756 MaskedTextBox Mask String 0 ""
+property 757 MaskedTextBox PromptChar Char 0 ?
+property 758 MaskedTextBox ResetOnPrompt Boolean 0 True
+property 759 MaskedTextBox ResetOnSpace Boolean 0 True
+property 760 NotificationCard IsClosing Boolean 0 ?
+property 761 NotificationCard IsClosed Boolean 0 False
+property 762 NotificationCard NotificationType enum:NotificationType 0 0
+property 763 NotificationCard CloseOnClick Boolean 0 False
+property 764 PathIcon Data Geometry 0 null
+property 765 AdornerLayer AdornedElement Visual 0 null
+property 766 AdornerLayer IsClipEnabled Boolean 0 True
+property 767 AdornerLayer Adorner Control 0 null
+property 768 AdornerLayer DefaultFocusAdorner ITemplate<Control> 0 null
+property 769 DataGridFrozenGrid IsFrozen Boolean 0 False
+property 770 DataGridRowHeader SeparatorBrush IBrush 0 null
+property 771 DataGridRowHeader AreSeparatorsVisible Boolean 0 False
+property 772 HeaderedContentControl Header Object 0 null
+property 773 HeaderedContentControl HeaderTemplate IDataTemplate 0 null
+property 774 HeaderedItemsControl HeaderTemplate IDataTemplate 0 null
+property 775 LightDismissOverlayLayer InputPassThroughElement IInputElement 0 ?
+property 776 PopupRoot Transform Transform 0 null
+property 777 ScrollBar Visibility enum:ScrollBarVisibility 0 3
+property 778 ScrollBar IsExpanded Boolean 0 ?
+property 779 ScrollBar AllowAutoHide Boolean 0 True
+property 780 ScrollBar HideDelay TimeSpan 0 ?
+property 781 ScrollBar ShowDelay TimeSpan 0 ?
+property 782 SelectingItemsControl AutoScrollToSelectedItem Boolean 0 True
+property 783 SelectingItemsControl SelectedIndex Int32 0 ?
+property 784 SelectingItemsControl SelectedItem Object 0 ?
+property 785 SelectingItemsControl SelectedValue Object 0 null
+property 786 SelectingItemsControl SelectedValueBinding IBinding 0 null
+property 787 SelectingItemsControl IsTextSearchEnabled Boolean 0 False
+property 788 SelectingItemsControl WrapSelection Boolean 0 False
+property 789 ProgressBar IsIndeterminate Boolean 0 False
+property 790 ProgressBar ShowProgressText Boolean 0 False
+property 791 ProgressBar ProgressTextFormat String 0 {1:0}%
+property 792 ProgressBar Orientation enum:Orientation 0 0
+property 793 ProgressBar Percentage Double 0 ?
+property 794 RefreshContainer Visualizer RefreshVisualizer 0 ?
+property 795 RefreshContainer PullDirection enum:PullDirection 0 0
+property 796 RefreshVisualizer RefreshVisualizerState enum:RefreshVisualizerState 0 ?
+property 797 RefreshVisualizer Orientation enum:RefreshVisualizerOrientation 0 ?
+property 798 ReversibleStackPanel ReverseOrder Boolean 0 False
+property 799 ScrollViewer BringIntoViewOnFocusChange Boolean 0 True
+property 800 ScrollViewer LargeChange Size 0 ?
+property 801 ScrollViewer SmallChange Size 0 ?
+property 802 ScrollViewer ScrollBarMaximum Vector 0 ?
+property 803 ScrollViewer HorizontalScrollBarVisibility enum:ScrollBarVisibility 0 0
+property 804 ScrollViewer VerticalScrollBarVisibility enum:ScrollBarVisibility 0 1
+property 805 ScrollViewer AllowAutoHide Boolean 0 True
+property 806 ScrollViewer IsDeferredScrollingEnabled Boolean 0 False
+property 807 Slider IsSnapToTickEnabled Boolean 0 False
+property 808 Slider TickFrequency Double 0 0
+property 809 Slider TickPlacement enum:TickPlacement 0 0
+property 810 Spinner ValidSpinDirection enum:ValidSpinDirections 0 3
+property 811 SplitView CompactPaneLength Double 0 48
+property 812 SplitView DisplayMode enum:SplitViewDisplayMode 0 2
+property 813 SplitView IsPaneOpen Boolean 0 False
+property 814 SplitView OpenPaneLength Double 0 320
+property 815 SplitView PaneBackground IBrush 0 null
+property 816 SplitView PanePlacement enum:SplitViewPanePlacement 0 0
+property 817 SplitView Pane Object 0 null
+property 818 SplitView PaneTemplate IDataTemplate 0 null
+property 819 SplitView UseLightDismissOverlayMode Boolean 0 False
+property 820 SplitView TemplateSettings SplitViewTemplateSettings 0 ?
+property 821 TimePickerPresenter Time TimeSpan 0 ?
+property 822 ToolTip Tip Object 0 null
+property 823 ToolTip IsOpen Boolean 0 False
+property 824 ToolTip Placement enum:PlacementMode 0 0
+property 825 ToolTip HorizontalOffset Double 0 0
+property 826 ToolTip VerticalOffset Double 0 20
+property 827 ToolTip CustomPopupPlacementCallback CustomPopupPlacementCallback 0 null
+property 828 ToolTip ShowDelay Int32 0 400
+property 829 ToolTip BetweenShowDelay Int32 0 100
+property 830 ToolTip ShowOnDisabled Boolean 1 False
+property 831 ToolTip ServiceEnabled Boolean 1 True
+property 832 TopLevel ClientSize Size 0 ?
+property 833 TopLevel FrameSize Size 0 ?
+property 834 TopLevel PointerOverElement IInputElement 0 null
+property 835 TopLevel TransparencyLevelHint IReadOnlyList<WindowTransparencyLevel> 0 ?
+property 836 TopLevel ActualTransparencyLevel WindowTransparencyLevel 0 ?
+property 837 TopLevel TransparencyBackgroundFallback IBrush 0 #ffffffff
+property 838 TopLevel SystemBarColor SolidColorBrush 1 null
+property 839 TopLevel AutoSafeAreaPadding Boolean 0 True
+property 840 TransitioningContentControl PageTransition IPageTransition 0 ?
+property 841 TransitioningContentControl IsTransitionReversed Boolean 0 False
+property 842 TreeView SelectedItems IList 0 ?
+property 843 SelectingItemsControl SelectionMode enum:SelectionMode 0 0
+property 844 VirtualizingStackPanel AreHorizontalSnapPointsRegular Boolean 0 False
+property 845 VirtualizingStackPanel AreVerticalSnapPointsRegular Boolean 0 False
+property 846 VirtualizingStackPanel CacheLength Double 0 0
+property 847 Carousel PageTransition IPageTransition 0 null
+property 848 ComboBox IsDropDownOpen Boolean 0 False
+property 849 ComboBox IsEditable Boolean 0 False
+property 850 ComboBox MaxDropDownHeight Double 0 200
+property 851 ComboBox SelectionBoxItem Object 0 ?
+property 852 ComboBox PlaceholderText String 0 null
+property 853 ComboBox PlaceholderForeground IBrush 0 null
+property 854 ComboBox SelectionBoxItemTemplate IDataTemplate 0 null
+property 855 Expander ContentTransition IPageTransition 0 null
+property 856 Expander ExpandDirection enum:ExpandDirection 0 0
+property 857 Expander IsExpanded Boolean 0 False
+property 858 HyperlinkButton IsVisited Boolean 0 False
+property 859 HyperlinkButton NavigateUri Uri 0 null
+property 860 ListBox Scroll IScrollable 0 ?
+property 861 SelectingItemsControl SelectedItems IList 0 ?
+property 862 SelectingItemsControl Selection ISelectionModel 0 ?
+property 863 MenuBase IsOpen Boolean 0 ?
+property 864 ToggleButton IsChecked Boolean 0 False
+property 865 RepeatButton Interval Int32 0 100
+property 866 RepeatButton Delay Int32 0 300
+property 867 TabControl TabStripPlacement enum:Dock 0 3
+property 868 TabControl SelectedContent Object 0 ?
+property 869 TabControl SelectedContentTemplate IDataTemplate 0 ?
+property 870 TabItem TabStripPlacement enum:Dock 0 ?
+property 871 ToggleSplitButton IsChecked Boolean 0 False
+property 872 TreeViewItem IsExpanded Boolean 0 False
+property 873 TreeViewItem Level Int32 0 ?
+property 874 WindowBase IsActive Boolean 0 ?
+property 875 WindowBase Owner WindowBase 0 ?
+property 876 WindowBase Topmost Boolean 0 False
+property 877 MenuItem Icon Object 0 null
+property 878 MenuItem InputGesture KeyGesture 0 null
+property 879 MenuItem IsSubMenuOpen Boolean 0 False
+property 880 MenuItem StaysOpenOnClick Boolean 0 False
+property 881 MenuItem ToggleType enum:MenuItemToggleType 0 0
+property 882 RadioButton GroupName String 0 null
+property 883 ToggleSwitch OffContent Object 0 Off
+property 884 ToggleSwitch OffContentTemplate IDataTemplate 0 null
+property 885 ToggleSwitch OnContent Object 0 On
+property 886 ToggleSwitch OnContentTemplate IDataTemplate 0 null
+property 887 ToggleSwitch KnobTransitions Transitions 0 null
+property 888 Window SizeToContent enum:SizeToContent 0 0
+property 889 Window ExtendClientAreaToDecorationsHint Boolean 0 False
+property 890 Window ExtendClientAreaChromeHints enum:ExtendClientAreaChromeHints 0 2
+property 891 Window ExtendClientAreaTitleBarHeightHint Double 0 -1
+property 892 Window IsExtendedIntoWindowDecorations Boolean 0 ?
+property 893 Window WindowDecorationMargin Thickness 0 ?
+property 894 Window OffScreenMargin Thickness 0 ?
+property 895 Window SystemDecorations enum:SystemDecorations 0 2
+property 896 Window ShowActivated Boolean 0 True
+property 897 Window ShowInTaskbar Boolean 0 True
+property 898 Window ClosingBehavior enum:WindowClosingBehavior 0 0
+property 899 Window WindowState enum:WindowState 0 0
+property 900 Window Title String 0 Window
+property 901 Window WindowStartupLocation enum:WindowStartupLocation 0 0
+property 902 Window CanResize Boolean 0 True
+property 903 Window CanMinimize Boolean 0 True
+property 904 Window CanMaximize Boolean 0 True
+property 905 Window OwnedWindows IReadOnlyList<Window> 0 ?
+property 906 Window Position PixelPoint 0 ?
+type Avalonia.Automation AutomationProperties Object AutomationProperties - AcceleratorKey=0,AccessibilityView=1,AccessKey=2,AutomationId=3,ControlTypeOverride=4,HelpText=5,LandmarkType=6,HeadingLevel=7,IsColumnHeader=8,IsRequiredForForm=9,IsRowHeader=10,IsOffscreenBehavior=11,ItemStatus=12,ItemType=13,LabeledBy=14,LiveSetting=15,Name=16,PositionInSet=17,SizeOfSet=18
+type Avalonia AvaloniaObject Object AvaloniaObject - -
+events AvaloniaObject PropertyChanged
+type Avalonia.Controls Design Object Design - Height=19,Width=20,DataContext=21,PreviewWith=22,DesignStyle=23
+type Avalonia.Controls.Diagnostics ToolTipDiagnostics Object ToolTipDiagnostics - ToolTip=24
+type Avalonia.Controls NativeDock Object NativeDock - Menu=25
+type Avalonia.Controls.Primitives TextSearch Object TextSearch - Text=26,TextBinding=27
+type Avalonia.Controls Win32Properties Object Win32Properties - NonClientHitTestResult=28
+type Avalonia.Input DragDrop Object DragDrop - AllowDrop=29
+type Avalonia.Input Gestures Object Gestures - IsHoldingEnabled=30,IsHoldWithMouseEnabled=31
+type Avalonia.Input KeyboardNavigation Object KeyboardNavigation - TabIndex=32,TabNavigation=33,TabOnceActiveElement=34,IsTabStop=35
+type Avalonia.Styling Container Object Container - Name=36,Sizing=37
+type Avalonia.Animation Animatable AvaloniaObject Animatable - Transitions=38
+type Avalonia.Animation Animation AvaloniaObject Animation Children Duration=39,IterationCount=40,PlaybackDirection=41,FillMode=42,Easing=43,Delay=44,DelayBetweenIterations=45,SpeedRatio=46,Children=47
+type Avalonia.Animation KeyFrame AvaloniaObject KeyFrame Setters Setters=48,KeyTime=49,Cue=50,KeySpline=51
+type Avalonia.Animation KeySpline AvaloniaObject KeySpline - ControlPointX1=52,ControlPointY1=53,ControlPointX2=54,ControlPointY2=55
+type Avalonia.Animation TransitionBase AvaloniaObject TransitionBase - Duration=56,Delay=57,Easing=58,Property=59
+type Avalonia Application AvaloniaObject Application - DataContext=60,ActualThemeVariant=61,RequestedThemeVariant=62,Name=63,DataTemplates=64,Resources=65,Styles=66,ApplicationLifetime=67
+events Application ResourcesChanged,UrlsOpened,ActualThemeVariantChanged
+type Avalonia.Controls DataGridColumn AvaloniaObject DataGridColumn - IsVisible=68,CellTheme=69,Header=70,HeaderTemplate=71,Width=72,CanUserReorder=73,CanUserResize=74,CanUserSort=75,DisplayIndex=76,CellStyleClasses=77,IsReadOnly=78,MaxWidth=79,MinWidth=80,ClipboardContentBinding=81,SortMemberPath=82,Tag=83,CustomSortComparer=84
+events DataGridColumn HeaderPointerPressed,HeaderPointerReleased
+type Avalonia.Controls DefinitionBase AvaloniaObject DefinitionBase - SharedSizeGroup=85
+type Avalonia.Controls NativeMenu AvaloniaObject NativeMenu Items Parent=86,IsNativeMenuExported=87,Menu=88,Items=89
+events NativeMenu NeedsUpdate,Opening,Closed
+type Avalonia.Controls NativeMenuItemBase AvaloniaObject NativeMenuItemBase - Parent=90
+type Avalonia.Controls.Primitives FlyoutBase AvaloniaObject FlyoutBase - IsOpen=91,Target=92,AttachedFlyout=93
+events FlyoutBase Opened,Closed
+type Avalonia.Controls.Primitives SplitViewTemplateSettings AvaloniaObject SplitViewTemplateSettings - ClosedPaneWidth=94,PaneColumnGridLength=95,ClosedPaneHeight=96,PaneRowGridLength=97
+type Avalonia.Controls ProgressBarTemplateSettings AvaloniaObject ProgressBarTemplateSettings - ContainerAnimationStartPosition=98,ContainerAnimationEndPosition=99,Container2AnimationStartPosition=100,Container2AnimationEndPosition=101,Container2Width=102,ContainerWidth=103,IndeterminateStartingOffset=104,IndeterminateEndingOffset=105
+type Avalonia.Controls ResourceProvider AvaloniaObject ResourceProvider - -
+events ResourceProvider OwnerChanged
+type Avalonia.Controls TrayIcon AvaloniaObject TrayIcon - Command=106,CommandParameter=107,Icons=108,Menu=109,Icon=110,ToolTipText=111,IsVisible=68
+events TrayIcon Clicked
+type Avalonia.Input KeyBinding AvaloniaObject KeyBinding - Command=112,CommandParameter=113,Gesture=114
+type Avalonia.Media Drawing AvaloniaObject Drawing - -
+type Avalonia.Media DrawingImage AvaloniaObject DrawingImage Drawing Drawing=115
+events DrawingImage Invalidated
+type Avalonia.Media ExperimentalAcrylicMaterial AvaloniaObject ExperimentalAcrylicMaterial - TintColor=116,BackgroundSource=117,TintOpacity=118,MaterialOpacity=119,PlatformTransparencyCompensationLevel=120,FallbackColor=121
+events ExperimentalAcrylicMaterial Invalidated
+type Avalonia.Media Geometry AvaloniaObject Geometry - Transform=122
+events Geometry Changed
+type Avalonia.Media GradientStop AvaloniaObject GradientStop - Offset=123,Color=124
+type Avalonia.Media.Imaging CroppedBitmap AvaloniaObject CroppedBitmap - Source=125,SourceRect=126
+events CroppedBitmap Invalidated
+type Avalonia.Media PathFigure AvaloniaObject PathFigure Segments IsClosed=127,IsFilled=128,Segments=129,StartPoint=130
+type Avalonia.Media PathSegment AvaloniaObject PathSegment - IsStroked=131
+type Avalonia.Media Pen AvaloniaObject Pen - Brush=132,Thickness=133,DashStyle=134,LineCap=135,LineJoin=136,MiterLimit=137
+type Avalonia.Media TextDecoration AvaloniaObject TextDecoration - Location=138,Stroke=139,StrokeThicknessUnit=140,StrokeDashArray=141,StrokeDashOffset=142,StrokeThickness=143,StrokeLineCap=144,StrokeOffset=145,StrokeOffsetUnit=146
+type Avalonia.Styling StyleBase AvaloniaObject StyleBase - Children=147,Resources=148,Setters=149,Animations=150
+events StyleBase OwnerChanged
+type Avalonia.Styling Styles AvaloniaObject Styles - Resources=151
+events Styles CollectionChanged,OwnerChanged
+type Avalonia.Controls ColumnDefinition DefinitionBase ColumnDefinition - MaxWidth=152,MinWidth=153,Width=154
+type Avalonia.Controls DataGridBoundColumn DataGridColumn DataGridBoundColumn - Binding=155
+type Avalonia.Controls DataGridTemplateColumn DataGridColumn DataGridTemplateColumn CellTemplate CellTemplate=156,CellEditingTemplate=157
+type Avalonia.Controls NativeMenuItem NativeMenuItemBase NativeMenuItem Menu Menu=158,Icon=159,Header=160,ToolTip=161,Gesture=162,IsChecked=163,ToggleType=164,Command=106,CommandParameter=107,IsEnabled=165,IsVisible=68
+events NativeMenuItem Click
+type Avalonia.Controls.Primitives PopupFlyoutBase FlyoutBase PopupFlyoutBase - Placement=166,HorizontalOffset=167,VerticalOffset=168,PlacementAnchor=169,PlacementGravity=170,CustomPopupPlacementCallback=171,ShowMode=172,OverlayDismissEventPassThrough=173,OverlayInputPassThroughElement=174,PlacementConstraintAdjustment=175
+events PopupFlyoutBase Closing,Opening
+type Avalonia.Controls ResourceDictionary ResourceProvider ResourceDictionary - Keys=176,Values=177,MergedDictionaries=178,ThemeDictionaries=179
+type Avalonia.Controls RowDefinition DefinitionBase RowDefinition - MaxHeight=180,MinHeight=181,Height=182
+type Avalonia.Media ArcSegment PathSegment ArcSegment - IsLargeArc=183,Point=184,RotationAngle=185,Size=186,SweepDirection=187
+type Avalonia.Media BezierSegment PathSegment BezierSegment - Point1=188,Point2=189,Point3=190
+type Avalonia.Media Brush Animatable Brush - Opacity=191,Transform=192,TransformOrigin=193
+type Avalonia.Media CombinedGeometry Geometry CombinedGeometry - Geometry1=194,Geometry2=195,GeometryCombineMode=196
+type Avalonia.Media DashStyle Animatable DashStyle - Dashes=197,Offset=198
+type Avalonia.Media DrawingGroup Drawing DrawingGroup Children Opacity=199,Transform=200,ClipGeometry=201,OpacityMask=202,Children=203
+type Avalonia.Media Effect Animatable Effect - -
+events Effect Invalidated
+type Avalonia.Media EllipseGeometry Geometry EllipseGeometry - Rect=204,RadiusX=205,RadiusY=206,Center=207
+type Avalonia.Media GeometryDrawing Drawing GeometryDrawing Geometry Geometry=208,Brush=209,Pen=210
+type Avalonia.Media GeometryGroup Geometry GeometryGroup Children Children=211,FillRule=212
+type Avalonia.Media GlyphRunDrawing Drawing GlyphRunDrawing - Foreground=213,GlyphRun=214
+type Avalonia.Media ImageDrawing Drawing ImageDrawing - ImageSource=215,Rect=216
+type Avalonia.Media LineGeometry Geometry LineGeometry - StartPoint=217,EndPoint=218
+type Avalonia.Media LineSegment PathSegment LineSegment - Point=219
+type Avalonia.Media PolyBezierSegment PathSegment PolyBezierSegment Points Points=220
+type Avalonia.Media PolyLineSegment PathSegment PolyLineSegment - Points=221
+type Avalonia.Media PolylineGeometry Geometry PolylineGeometry Points Points=222,IsFilled=223
+type Avalonia.Media QuadraticBezierSegment PathSegment QuadraticBezierSegment - Point1=224,Point2=225
+type Avalonia.Media RectangleGeometry Geometry RectangleGeometry - RadiusX=226,RadiusY=227,Rect=228
+type Avalonia.Media StreamGeometry Geometry StreamGeometry - -
+type Avalonia.Media Transform Animatable Transform - -
+events Transform Changed
+type Avalonia StyledElement Animatable StyledElement - DataContext=60,Name=229,Parent=230,TemplatedParent=231,Theme=232,Classes=233,Styles=234,Resources=235
+events StyledElement AttachedToLogicalTree,DetachedFromLogicalTree,DataContextChanged,Initialized,ResourcesChanged,ActualThemeVariantChanged
+type Avalonia.Styling ContainerQuery StyleBase ContainerQuery - Query=236,Name=237
+type Avalonia.Styling ControlTheme StyleBase ControlTheme - TargetType=238,BasedOn=239
+type Avalonia.Styling Style StyleBase Style - Selector=240
+type Avalonia.Themes.Fluent ColorPaletteResources ResourceProvider ColorPaletteResources - Accent=241,AltHigh=242,AltLow=243,AltMedium=244,AltMediumHigh=245,AltMediumLow=246,BaseHigh=247,BaseLow=248,BaseMedium=249,BaseMediumHigh=250,BaseMediumLow=251,ChromeAltLow=252,ChromeBlackHigh=253,ChromeBlackLow=254,ChromeBlackMedium=255,ChromeBlackMediumLow=256,ChromeDisabledHigh=257,ChromeDisabledLow=258,ChromeGray=259,ChromeHigh=260,ChromeLow=261,ChromeMedium=262,ChromeMediumLow=263,ChromeWhite=264,ErrorText=265,ListLow=266,ListMedium=267,RegionColor=268
+type Avalonia.Themes.Fluent FluentTheme Styles FluentTheme - DensityStyle=269,Palettes=270
+type Avalonia.Animation BoolTransition Transition`1 BoolTransition - -
+type Avalonia.Animation BoxShadowsTransition Transition`1 BoxShadowsTransition - -
+type Avalonia.Animation BrushTransition Transition`1 BrushTransition - -
+type Avalonia.Animation ColorTransition Transition`1 ColorTransition - -
+type Avalonia.Animation CornerRadiusTransition Transition`1 CornerRadiusTransition - -
+type Avalonia.Animation DoubleTransition Transition`1 DoubleTransition - -
+type Avalonia.Animation EffectTransition Transition`1 EffectTransition - -
+type Avalonia.Animation FloatTransition Transition`1 FloatTransition - -
+type Avalonia.Animation IntegerTransition Transition`1 IntegerTransition - -
+type Avalonia.Animation PointTransition Transition`1 PointTransition - -
+type Avalonia.Animation RelativePointTransition Transition`1 RelativePointTransition - -
+type Avalonia.Animation SizeTransition Transition`1 SizeTransition - -
+type Avalonia.Animation ThicknessTransition Transition`1 ThicknessTransition - -
+type Avalonia.Animation TransformOperationsTransition Transition`1 TransformOperationsTransition - -
+type Avalonia.Animation VectorTransition Transition`1 VectorTransition - -
+type Avalonia.Controls DataGridCheckBoxColumn DataGridBoundColumn DataGridCheckBoxColumn - IsThreeState=271
+type Avalonia.Controls DataGridTextColumn DataGridBoundColumn DataGridTextColumn - FontFamily=272,FontSize=273,FontStyle=274,FontWeight=275,FontStretch=276,Foreground=277
+type Avalonia.Controls.Documents TextElement StyledElement TextElement - Background=278,FontFamily=272,FontFeatures=279,FontSize=273,FontStyle=274,FontWeight=275,FontStretch=276,Foreground=277
+type Avalonia.Controls Flyout PopupFlyoutBase Flyout Content Content=280,ContentTemplate=281,FlyoutPresenterTheme=282,FlyoutPresenterClasses=283
+type Avalonia.Controls MenuFlyout PopupFlyoutBase MenuFlyout Items ItemsSource=284,ItemTemplate=285,ItemContainerTheme=286,FlyoutPresenterTheme=282,FlyoutPresenterClasses=287,Items=288
+type Avalonia.Controls NativeMenuItemSeparator NativeMenuItem NativeMenuItemSeparator Menu -
+type Avalonia.Input.GestureRecognizers GestureRecognizer StyledElement GestureRecognizer - -
+type Avalonia.Media BlurEffect Effect BlurEffect - Radius=289
+type Avalonia.Media DropShadowEffectBase Effect DropShadowEffectBase - BlurRadius=290,Color=291,Opacity=292
+type Avalonia.Media GradientBrush Brush GradientBrush GradientStops SpreadMethod=293,GradientStops=294
+type Avalonia.Media MatrixTransform Transform MatrixTransform - Matrix=295
+type Avalonia.Media PathGeometry StreamGeometry PathGeometry Figures Figures=296,FillRule=297
+type Avalonia.Media Rotate3DTransform Transform Rotate3DTransform - AngleX=298,AngleY=299,AngleZ=300,CenterX=301,CenterY=302,CenterZ=303,Depth=304
+type Avalonia.Media RotateTransform Transform RotateTransform - Angle=305,CenterX=306,CenterY=307
+type Avalonia.Media ScaleTransform Transform ScaleTransform - ScaleX=308,ScaleY=309
+type Avalonia.Media SkewTransform Transform SkewTransform - AngleX=310,AngleY=311
+type Avalonia.Media SolidColorBrush Brush SolidColorBrush - Color=312
+type Avalonia.Media TileBrush Brush TileBrush - AlignmentX=313,AlignmentY=314,DestinationRect=315,SourceRect=316,Stretch=317,TileMode=318
+type Avalonia.Media TransformGroup Transform TransformGroup Children Children=319
+type Avalonia.Media TranslateTransform Transform TranslateTransform - X=320,Y=321
+type Avalonia Visual StyledElement Visual - Bounds=322,ClipToBounds=323,Clip=324,IsVisible=68,Opacity=325,OpacityMask=326,Effect=327,HasMirrorTransform=328,RenderTransform=329,RenderTransformOrigin=330,FlowDirection=331,VisualParent=332,ZIndex=333
+events Visual AttachedToVisualTree,DetachedFromVisualTree
+type Avalonia.Controls.Documents Inline TextElement Inline - TextDecorations=334,BaselineAlignment=335
+type Avalonia.Input.GestureRecognizers ScrollGestureRecognizer GestureRecognizer ScrollGestureRecognizer - CanHorizontallyScroll=336,CanVerticallyScroll=337,IsScrollInertiaEnabled=338,ScrollStartDistance=339
+type Avalonia.Input PinchGestureRecognizer GestureRecognizer PinchGestureRecognizer - -
+type Avalonia.Input PullGestureRecognizer GestureRecognizer PullGestureRecognizer - PullDirection=340
+type Avalonia.Layout Layoutable Visual Layoutable - DesiredSize=341,Width=342,Height=343,MinWidth=344,MaxWidth=345,MinHeight=346,MaxHeight=347,Margin=348,HorizontalAlignment=349,VerticalAlignment=350,UseLayoutRounding=351
+events Layoutable EffectiveViewportChanged,LayoutUpdated
+type Avalonia.Media ConicGradientBrush GradientBrush ConicGradientBrush GradientStops Center=352,Angle=353
+type Avalonia.Media DrawingBrush TileBrush DrawingBrush - Drawing=354
+type Avalonia.Media DropShadowDirectionEffect DropShadowEffectBase DropShadowDirectionEffect - ShadowDepth=355,Direction=356
+type Avalonia.Media DropShadowEffect DropShadowEffectBase DropShadowEffect - OffsetX=357,OffsetY=358
+type Avalonia.Media ImageBrush TileBrush ImageBrush - Source=359
+type Avalonia.Media LinearGradientBrush GradientBrush LinearGradientBrush GradientStops StartPoint=360,EndPoint=361
+type Avalonia.Media RadialGradientBrush GradientBrush RadialGradientBrush GradientStops Center=362,GradientOrigin=363,Radius=364,RadiusX=365,RadiusY=366
+type Avalonia.Media VisualBrush TileBrush VisualBrush - Visual=367
+type Avalonia.Controls.Documents InlineUIContainer Inline InlineUIContainer Child Child=368
+type Avalonia.Controls.Documents LineBreak Inline LineBreak - -
+type Avalonia.Controls.Documents Run Inline Run Text Text=369
+type Avalonia.Controls.Documents Span Inline Span Inlines Inlines=370
+type Avalonia.Interactivity Interactive Layoutable Interactive - -
+type Avalonia.Controls.Documents Bold Span Bold Inlines -
+default Bold 275 700
+type Avalonia.Controls.Documents Italic Span Italic Inlines -
+default Italic 274 1
+type Avalonia.Controls.Documents Underline Span Underline Inlines -
+default Underline 334 ?
+type Avalonia.Input InputElement Interactive InputElement - Focusable=371,IsEnabled=372,IsEffectivelyEnabled=373,Cursor=374,IsKeyboardFocusWithin=375,IsFocused=376,IsHitTestVisible=377,IsPointerOver=378,IsTabStop=35,TabIndex=32,KeyBindings=379,GestureRecognizers=380
+events InputElement GotFocus,LostFocus,KeyDown,KeyUp,TextInput,TextInputMethodClientRequested,PointerEntered,PointerExited,PointerMoved,PointerPressed,PointerReleased,PointerCaptureLost,PointerWheelChanged,Tapped,Holding,DoubleTapped
+type Avalonia.Controls Control InputElement Control - FocusAdorner=381,Tag=382,ContextMenu=383,ContextFlyout=384,DataTemplates=385
+events Control ContextRequested,Loaded,Unloaded,SizeChanged
+type Avalonia.Controls Decorator Control Decorator Child Child=386,Padding=387
+type Avalonia.Controls Image Control Image Source Source=388,BlendMode=389,Stretch=390,StretchDirection=391
+default Image 4 8
+type Avalonia.Controls NativeControlHost Control NativeControlHost - -
+type Avalonia.Controls Panel Control Panel Children Background=278,Children=392
+type Avalonia.Controls.Presenters ContentPresenter Control ContentPresenter - Background=278,BackgroundSizing=393,BorderBrush=394,BorderThickness=395,CornerRadius=396,BoxShadow=397,Foreground=277,FontFamily=272,FontSize=273,FontStyle=274,FontWeight=275,FontStretch=276,TextAlignment=398,TextWrapping=399,TextTrimming=400,LineHeight=401,MaxLines=402,Child=403,Content=404,ContentTemplate=405,HorizontalContentAlignment=406,VerticalContentAlignment=407,Padding=387,RecognizesAccessKey=408
+type Avalonia.Controls.Presenters ItemsPresenter Control ItemsPresenter - ItemsPanel=409
+type Avalonia.Controls.Presenters TextPresenter Control TextPresenter Text ShowSelectionHighlight=410,CaretIndex=411,RevealPassword=412,PasswordChar=413,SelectionBrush=414,SelectionForegroundBrush=415,CaretBrush=416,CaretBlinkInterval=417,SelectionStart=418,SelectionEnd=419,Text=420,PreeditText=421,PreeditTextCursorPosition=422,TextAlignment=398,TextWrapping=399,LineHeight=401,LetterSpacing=423,Background=278,FontFamily=424,FontFeatures=425,FontSize=426,FontStyle=427,FontWeight=428,FontStretch=429,Foreground=430
+events TextPresenter CaretBoundsChanged
+default TextPresenter 420 ""
+type Avalonia.Controls.Primitives Popup Control Popup Child WindowManagerAddShadowHint=431,Child=432,InheritsTransform=433,IsOpen=434,PlacementAnchor=169,PlacementConstraintAdjustment=175,PlacementGravity=170,Placement=166,PlacementMode=166,PlacementRect=435,PlacementTarget=436,CustomPopupPlacementCallback=171,OverlayDismissEventPassThrough=173,OverlayInputPassThroughElement=174,HorizontalOffset=167,IsLightDismissEnabled=437,VerticalOffset=168,Topmost=438,TakesFocusFromNativeControl=439,ShouldUseOverlayLayer=440,IsUsingOverlayLayer=441,DependencyResolver=442
+events Popup Closed,Opened
+type Avalonia.Controls.Primitives TemplatedControl Control TemplatedControl - Background=278,BackgroundSizing=393,BorderBrush=394,BorderThickness=395,CornerRadius=396,FontFamily=272,FontFeatures=279,FontSize=273,FontStyle=274,FontWeight=275,FontStretch=276,Foreground=277,Padding=387,Template=443,IsTemplateFocusTarget=444
+events TemplatedControl TemplateApplied
+default TemplatedControl 323 True
+type Avalonia.Controls.Primitives Track Control Track Thumb Minimum=445,Maximum=446,Value=447,ViewportSize=448,Orientation=449,Thumb=450,IncreaseButton=451,DecreaseButton=452,IsDirectionReversed=453,IgnoreThumbDrag=454,DeferThumbDrag=455
+type Avalonia.Controls.Remote RemoteWidget Control RemoteWidget - Mode=456
+type Avalonia.Controls.Shapes Shape Control Shape - Fill=457,Stretch=458,Stroke=459,StrokeDashArray=460,StrokeDashOffset=461,StrokeThickness=462,StrokeLineCap=463,StrokeJoin=464,StrokeMiterLimit=465
+type Avalonia.Controls TextBlock Control TextBlock Inlines Background=278,Padding=387,FontFamily=272,FontSize=273,FontStyle=274,FontWeight=275,FontStretch=276,Foreground=277,BaselineOffset=466,LineHeight=401,LineSpacing=467,LetterSpacing=423,MaxLines=402,Text=420,TextAlignment=398,TextWrapping=399,TextTrimming=400,TextDecorations=334,FontFeatures=279,Inlines=468
+default TextBlock 323 True
+type Avalonia.Controls TickBar Control TickBar - Fill=469,Minimum=470,Maximum=471,TickFrequency=472,Orientation=473,Ticks=474,IsDirectionReversed=475,Placement=476,ReservedSpace=477
+type Avalonia.Controls Viewbox Control Viewbox Child Stretch=478,StretchDirection=479,Child=386
+default Viewbox 323 True
+type Avalonia.Controls ViewboxContainer Control ViewboxContainer - Child=480
+type Avalonia.Controls AutoCompleteBox TemplatedControl AutoCompleteBox - CaretIndex=411,Watermark=481,MinimumPrefixLength=482,MinimumPopulateDelay=483,MaxDropDownHeight=484,IsTextCompletionEnabled=485,ItemTemplate=486,ClearSelectionOnLostFocus=487,IsDropDownOpen=488,SelectedItem=489,Text=420,SearchText=490,FilterMode=491,ItemFilter=492,TextFilter=493,ItemSelector=494,TextSelector=495,ItemsSource=496,AsyncPopulator=497,MaxLength=498,InnerLeftContent=499,InnerRightContent=500,ValueMemberBinding=501
+events AutoCompleteBox TextChanged,Populating,Populated,DropDownOpening,DropDownOpened,DropDownClosing,DropDownClosed,SelectionChanged
+default AutoCompleteBox 420 ""
+default AutoCompleteBox 371 True
+default AutoCompleteBox 35 False
+type Avalonia.Controls Border Decorator Border Child Background=278,BackgroundSizing=393,BorderBrush=394,BorderThickness=395,CornerRadius=396,BoxShadow=397
+type Avalonia.Controls Calendar TemplatedControl Calendar - FirstDayOfWeek=502,IsTodayHighlighted=503,HeaderBackground=504,DisplayMode=505,SelectionMode=506,AllowTapRangeSelection=507,SelectedDate=508,DisplayDate=509,DisplayDateStart=510,DisplayDateEnd=511,SelectedDates=512,BlackoutDates=513
+events Calendar SelectedDatesChanged,DisplayDateChanged,DisplayModeChanged
+type Avalonia.Controls CalendarDatePicker TemplatedControl CalendarDatePicker - DisplayDate=514,DisplayDateStart=515,DisplayDateEnd=516,FirstDayOfWeek=517,IsDropDownOpen=518,IsTodayHighlighted=519,SelectedDate=520,SelectedDateFormat=521,CustomDateFormatString=522,Text=523,Watermark=481,UseFloatingWatermark=524,HorizontalContentAlignment=406,VerticalContentAlignment=407,BlackoutDates=525
+events CalendarDatePicker CalendarClosed,CalendarOpened,DateValidationError,SelectedDateChanged
+default CalendarDatePicker 371 True
+type Avalonia.Controls Canvas Panel Canvas Children Left=526,Top=527,Right=528,Bottom=529
+type Avalonia.Controls.Chrome CaptionButtons TemplatedControl CaptionButtons - -
+type Avalonia.Controls.Chrome TitleBar TemplatedControl TitleBar - -
+type Avalonia.Controls ContentControl TemplatedControl ContentControl Content Content=404,ContentTemplate=405,HorizontalContentAlignment=406,VerticalContentAlignment=407
+default ContentControl 443 ?
+type Avalonia.Controls DataGrid TemplatedControl DataGrid - CanUserReorderColumns=530,CanUserResizeColumns=531,CanUserSortColumns=532,ColumnHeaderHeight=533,ColumnWidth=534,RowTheme=535,CellTheme=536,ColumnHeaderTheme=537,RowGroupTheme=538,FrozenColumnCount=539,GridLinesVisibility=540,HeadersVisibility=541,HorizontalGridLinesBrush=542,HorizontalScrollBarVisibility=543,IsReadOnly=544,AreRowGroupHeadersFrozen=545,IsScrollInertiaEnabled=546,IsValid=547,MaxColumnWidth=548,MinColumnWidth=549,RowBackground=550,RowHeight=551,RowHeaderWidth=552,SelectionMode=553,VerticalGridLinesBrush=554,VerticalScrollBarVisibility=555,DropLocationIndicatorTemplate=556,SelectedIndex=557,SelectedItem=558,ClipboardCopyMode=559,AutoGenerateColumns=560,ItemsSource=561,AreRowDetailsFrozen=562,RowDetailsTemplate=563,RowDetailsVisibilityMode=564,CollectionView=565,Columns=566,CurrentColumn=567,SelectedItems=568
+events DataGrid HorizontalScroll,VerticalScroll,AutoGeneratingColumn,BeginningEdit,CellEditEnded,CellEditEnding,CellPointerPressed,ColumnDisplayIndexChanged,ColumnReordered,ColumnReordering,CurrentCellChanged,LoadingRow,PreparingCellForEdit,RowEditEnded,RowEditEnding,SelectionChanged,Sorting,UnloadingRow,LoadingRowDetails,RowDetailsVisibilityChanged,UnloadingRowDetails,LoadingRowGroup,UnloadingRowGroup,CopyingRowClipboardContent
+default DataGrid 371 True
+type Avalonia.Controls DataGridRow TemplatedControl DataGridRow - Header=569,IsSelected=570,IsValid=571,DetailsTemplate=572,AreDetailsVisible=573,Index=574
+default DataGridRow 35 False
+default DataGridRow 11 3
+type Avalonia.Controls DataGridRowGroupHeader TemplatedControl DataGridRowGroupHeader - IsItemCountVisible=575,ItemCountFormat=576,PropertyName=577,IsPropertyNameVisible=578,SublevelIndent=579
+default DataGridRowGroupHeader 35 False
+type Avalonia.Controls DatePicker TemplatedControl DatePicker - DayFormat=580,DayVisible=581,MaxYear=582,MinYear=583,MonthFormat=584,MonthVisible=585,YearFormat=586,YearVisible=587,SelectedDate=588
+events DatePicker SelectedDateChanged
+type Avalonia.Controls DockPanel Panel DockPanel Children Dock=589,LastChildFill=590,HorizontalSpacing=591,VerticalSpacing=592
+type Avalonia.Controls ExperimentalAcrylicBorder Decorator ExperimentalAcrylicBorder Child CornerRadius=396,Material=593
+type Avalonia.Controls Grid Panel Grid Children ShowGridLines=594,RowSpacing=595,ColumnSpacing=596,Column=597,Row=598,ColumnSpan=599,RowSpan=600,IsSharedSizeScope=601,ColumnDefinitions=602,RowDefinitions=603
+type Avalonia.Controls IconElement TemplatedControl IconElement - -
+type Avalonia.Controls ItemsControl TemplatedControl ItemsControl Items ItemContainerTheme=286,ItemCount=604,ItemsPanel=409,ItemsSource=605,ItemTemplate=606,DisplayMemberBinding=607,Items=608,ItemsView=609
+events ItemsControl PreparingContainer,ContainerPrepared,ContainerIndexChanged,ContainerClearing
+type Avalonia.Controls LayoutTransformControl Decorator LayoutTransformControl Child LayoutTransform=610,UseRenderTransform=611
+default LayoutTransformControl 323 True
+type Avalonia.Controls NativeMenuBar TemplatedControl NativeMenuBar - EnableMenuItemClickForwarding=612
+default NativeMenuBar 443 ?
+type Avalonia.Controls.Notifications WindowNotificationManager TemplatedControl WindowNotificationManager - Position=613,MaxItems=614
+type Avalonia.Controls NumericUpDown TemplatedControl NumericUpDown - AllowSpin=615,ButtonSpinnerLocation=616,ShowButtonSpinner=617,ClipValueToMinMax=618,NumberFormat=619,FormatString=620,Increment=621,IsReadOnly=622,Maximum=623,Minimum=624,ParsingNumberStyle=625,Text=626,TextConverter=627,Value=628,Watermark=629,HorizontalContentAlignment=406,VerticalContentAlignment=407,TextAlignment=398,InnerLeftContent=499,InnerRightContent=500
+events NumericUpDown Spinned,ValueChanged
+default NumericUpDown 371 True
+default NumericUpDown 35 False
+default NumericUpDown 33 5
+type Avalonia.Controls.Presenters ScrollContentPresenter ContentPresenter ScrollContentPresenter - CanHorizontallyScroll=630,CanVerticallyScroll=631,Extent=632,Offset=633,Viewport=634,HorizontalSnapPointsType=635,VerticalSnapPointsType=636,HorizontalSnapPointsAlignment=637,VerticalSnapPointsAlignment=638,IsScrollChainingEnabled=639
+default ScrollContentPresenter 323 True
+type Avalonia.Controls.Primitives AccessText TextBlock AccessText Inlines ShowAccessKey=640
+type Avalonia.Controls.Primitives CalendarItem TemplatedControl CalendarItem - HeaderBackground=504,DayTitleTemplate=641
+type Avalonia.Controls.Primitives ChromeOverlayLayer Panel ChromeOverlayLayer Children -
+type Avalonia.Controls.Primitives DataGridCellsPresenter Panel DataGridCellsPresenter Children -
+type Avalonia.Controls.Primitives DataGridColumnHeadersPresenter Panel DataGridColumnHeadersPresenter Children -
+type Avalonia.Controls.Primitives DataGridDetailsPresenter Panel DataGridDetailsPresenter Children ContentHeight=642
+type Avalonia.Controls.Primitives DataGridRowsPresenter Panel DataGridRowsPresenter Children -
+type Avalonia.Controls.Primitives DateTimePickerPanel Panel DateTimePickerPanel Children ItemHeight=643,PanelType=644,ItemFormat=645,ShouldLoop=646,MinimumValue=647,MaximumValue=648,SelectedValue=649,Increment=650,Offset=651,CanHorizontallyScroll=652,CanVerticallyScroll=653
+events DateTimePickerPanel ScrollInvalidated,SelectionChanged
+default DateTimePickerPanel 278 #00ffffff
+default DateTimePickerPanel 371 True
+type Avalonia.Controls.Primitives PickerPresenterBase TemplatedControl PickerPresenterBase - -
+events PickerPresenterBase Confirmed,Dismissed
+type Avalonia.Controls.Primitives RangeBase TemplatedControl RangeBase - Minimum=445,Maximum=446,Value=447,SmallChange=654,LargeChange=655
+events RangeBase ValueChanged
+type Avalonia.Controls.Primitives Thumb TemplatedControl Thumb - -
+events Thumb DragStarted,DragDelta,DragCompleted
+type Avalonia.Controls.Primitives UniformGrid Panel UniformGrid Children Rows=656,Columns=657,FirstColumn=658,RowSpacing=659,ColumnSpacing=660
+type Avalonia.Controls.Primitives VisualLayerManager Decorator VisualLayerManager Child ChromeOverlayLayer=661,IsPopup=662
+type Avalonia.Controls RelativePanel Panel RelativePanel Children Above=663,AlignBottomWithPanel=664,AlignBottomWith=665,AlignHorizontalCenterWithPanel=666,AlignHorizontalCenterWith=667,AlignLeftWithPanel=668,AlignLeftWith=669,AlignRightWithPanel=670,AlignRightWith=671,AlignTopWithPanel=672,AlignTopWith=673,AlignVerticalCenterWithPanel=674,AlignVerticalCenterWith=675,Below=676,LeftOf=677,RightOf=678
+default RelativePanel 323 True
+type Avalonia.Controls SelectableTextBlock TextBlock SelectableTextBlock Inlines SelectionStart=418,SelectionEnd=419,SelectedText=679,SelectionBrush=680,SelectionForegroundBrush=681,CanCopy=682
+events SelectableTextBlock CopyingToClipboard
+default SelectableTextBlock 371 True
+type Avalonia.Controls Separator TemplatedControl Separator - -
+type Avalonia.Controls.Shapes Arc Shape Arc - StartAngle=683,SweepAngle=684
+default Arc 462 1
+type Avalonia.Controls.Shapes Ellipse Shape Ellipse - -
+type Avalonia.Controls.Shapes Line Shape Line - StartPoint=685,EndPoint=686
+default Line 462 1
+type Avalonia.Controls.Shapes Path Shape Path - Data=687
+type Avalonia.Controls.Shapes Polygon Shape Polygon - Points=688,FillRule=689
+type Avalonia.Controls.Shapes Polyline Shape Polyline - Points=690,FillRule=691
+default Polyline 462 1
+type Avalonia.Controls.Shapes Rectangle Shape Rectangle - RadiusX=692,RadiusY=693
+type Avalonia.Controls.Shapes Sector Shape Sector - StartAngle=694,SweepAngle=695
+default Sector 462 1
+type Avalonia.Controls StackPanel Panel StackPanel Children Spacing=696,Orientation=697,AreHorizontalSnapPointsRegular=698,AreVerticalSnapPointsRegular=699
+events StackPanel HorizontalSnapPointsChanged,VerticalSnapPointsChanged
+type Avalonia.Controls TextBox TemplatedControl TextBox Text IsInactiveSelectionHighlightEnabled=700,ClearSelectionOnLostFocus=487,AcceptsReturn=701,AcceptsTab=702,CaretIndex=411,IsReadOnly=703,PasswordChar=704,SelectionBrush=680,SelectionForegroundBrush=681,CaretBrush=705,CaretBlinkInterval=417,SelectionStart=418,SelectionEnd=419,MaxLength=498,MaxLines=706,MinLines=707,Text=420,TextAlignment=398,HorizontalContentAlignment=406,VerticalContentAlignment=407,TextWrapping=399,LineHeight=401,LetterSpacing=423,Watermark=481,UseFloatingWatermark=524,NewLine=708,InnerLeftContent=499,InnerRightContent=500,RevealPassword=709,CanCut=710,CanCopy=682,CanPaste=711,IsUndoEnabled=712,UndoLimit=713,CanUndo=714,CanRedo=715,SelectedText=716
+events TextBox CopyingToClipboard,CuttingToClipboard,PastingFromClipboard,TextChanged,TextChanging
+default TextBox 371 True
+type Avalonia.Controls ThemeVariantScope Decorator ThemeVariantScope Child ActualThemeVariant=61,RequestedThemeVariant=62
+type Avalonia.Controls TimePicker TemplatedControl TimePicker - MinuteIncrement=717,SecondIncrement=718,ClockIdentifier=719,UseSeconds=720,SelectedTime=721
+events TimePicker SelectedTimeChanged
+type Avalonia.Controls VirtualizingPanel Panel VirtualizingPanel Children -
+type Avalonia.Controls WrapPanel Panel WrapPanel Children ItemSpacing=722,LineSpacing=723,Orientation=724,ItemsAlignment=725,ItemWidth=726,ItemHeight=727
+type Avalonia.Controls Button ContentControl Button Content ClickMode=728,Command=106,HotKey=729,CommandParameter=107,IsDefault=730,IsCancel=731,IsPressed=732,Flyout=733
+events Button Click
+default Button 371 True
+type Avalonia.Controls DataGridCell ContentControl DataGridCell Content IsValid=734
+default DataGridCell 371 True
+default DataGridCell 35 False
+default DataGridCell 11 3
+type Avalonia.Controls DataGridColumnHeader ContentControl DataGridColumnHeader Content SeparatorBrush=735,AreSeparatorsVisible=736
+events DataGridColumnHeader LeftClick
+default DataGridColumnHeader 35 False
+default DataGridColumnHeader 11 3
+type Avalonia.Controls DataValidationErrors ContentControl DataValidationErrors Content Errors=737,HasErrors=738,ErrorConverter=739,ErrorTemplate=740,Owner=741
+type Avalonia.Controls DatePickerPresenter PickerPresenterBase DatePickerPresenter - Date=742,DayFormat=580,DayVisible=581,MaxYear=582,MinYear=583,MonthFormat=584,MonthVisible=585,YearFormat=586,YearVisible=587
+default DatePickerPresenter 33 1
+type Avalonia.Controls FlyoutPresenter ContentControl FlyoutPresenter Content -
+type Avalonia.Controls GridSplitter Thumb GridSplitter - ResizeDirection=743,ResizeBehavior=744,ShowsPreview=745,KeyboardIncrement=746,DragIncrement=747,PreviewContent=748
+type Avalonia.Controls Label ContentControl Label Content Target=749
+default Label 35 False
+type Avalonia.Controls ListBoxItem ContentControl ListBoxItem Content IsSelected=750
+default ListBoxItem 371 True
+default ListBoxItem 11 3
+type Avalonia.Controls MaskedTextBox TextBox TextBox Text AsciiOnly=751,Culture=752,HidePromptOnLeave=753,MaskCompleted=754,MaskFull=755,Mask=756,PromptChar=757,ResetOnPrompt=758,ResetOnSpace=759
+type Avalonia.Controls.Notifications NotificationCard ContentControl NotificationCard Content IsClosing=760,IsClosed=761,NotificationType=762,CloseOnClick=763
+events NotificationCard NotificationClosed
+type Avalonia.Controls PathIcon IconElement PathIcon - Data=764
+type Avalonia.Controls.Primitives AdornerLayer Canvas AdornerLayer Children AdornedElement=765,IsClipEnabled=766,Adorner=767,DefaultFocusAdorner=768
+type Avalonia.Controls.Primitives DataGridFrozenGrid Grid DataGridFrozenGrid Children IsFrozen=769
+type Avalonia.Controls.Primitives DataGridRowHeader ContentControl DataGridRowHeader Content SeparatorBrush=770,AreSeparatorsVisible=771
+default DataGridRowHeader 11 3
+type Avalonia.Controls.Primitives HeaderedContentControl ContentControl HeaderedContentControl Content Header=772,HeaderTemplate=773
+type Avalonia.Controls.Primitives HeaderedItemsControl ItemsControl HeaderedItemsControl Items Header=772,HeaderTemplate=774
+type Avalonia.Controls.Primitives LightDismissOverlayLayer Border LightDismissOverlayLayer Child InputPassThroughElement=775
+default LightDismissOverlayLayer 278 #00ffffff
+type Avalonia.Controls.Primitives OverlayLayer Canvas OverlayLayer Children -
+type Avalonia.Controls.Primitives OverlayPopupHost ContentControl OverlayPopupHost Content Transform=776
+default OverlayPopupHost 33 1
+type Avalonia.Controls.Primitives ScrollBar RangeBase ScrollBar - ViewportSize=448,Visibility=777,Orientation=449,IsExpanded=778,AllowAutoHide=779,HideDelay=780,ShowDelay=781
+events ScrollBar Scroll
+type Avalonia.Controls.Primitives SelectingItemsControl ItemsControl SelectingItemsControl Items AutoScrollToSelectedItem=782,SelectedIndex=783,SelectedItem=784,SelectedValue=785,SelectedValueBinding=786,IsSelected=750,IsTextSearchEnabled=787,WrapSelection=788
+events SelectingItemsControl SelectionChanged
+type Avalonia.Controls.Primitives TextSelectionHandle Thumb TextSelectionHandle - -
+type Avalonia.Controls.Primitives TextSelectorLayer Canvas TextSelectorLayer Children -
+type Avalonia.Controls ProgressBar RangeBase ProgressBar - IsIndeterminate=789,ShowProgressText=790,ProgressTextFormat=791,Orientation=792,Percentage=793
+type Avalonia.Controls RefreshContainer ContentControl RefreshContainer Content Visualizer=794,PullDirection=795
+events RefreshContainer RefreshRequested
+type Avalonia.Controls RefreshVisualizer ContentControl RefreshVisualizer Content RefreshVisualizerState=796,Orientation=797
+events RefreshVisualizer RefreshRequested
+type Avalonia.Controls ReversibleStackPanel StackPanel ReversibleStackPanel Children ReverseOrder=798
+type Avalonia.Controls ScrollViewer ContentControl ScrollViewer Content BringIntoViewOnFocusChange=799,Extent=632,Offset=633,Viewport=634,LargeChange=800,SmallChange=801,ScrollBarMaximum=802,HorizontalScrollBarVisibility=803,HorizontalSnapPointsType=635,VerticalSnapPointsType=636,HorizontalSnapPointsAlignment=637,VerticalSnapPointsAlignment=638,VerticalScrollBarVisibility=804,IsExpanded=778,AllowAutoHide=805,IsScrollChainingEnabled=639,IsScrollInertiaEnabled=546,IsDeferredScrollingEnabled=806
+events ScrollViewer ScrollChanged
+type Avalonia.Controls Slider RangeBase Slider - Orientation=449,IsDirectionReversed=453,IsSnapToTickEnabled=807,TickFrequency=808,TickPlacement=809,Ticks=474
+default Slider 449 0
+default Slider 371 True
+default Slider 4 17
+type Avalonia.Controls Spinner ContentControl Spinner Content ValidSpinDirection=810
+events Spinner Spin
+type Avalonia.Controls SplitButton ContentControl SplitButton Content Command=106,CommandParameter=107,Flyout=733,HotKey=729
+events SplitButton Click
+type Avalonia.Controls SplitView ContentControl SplitView Content CompactPaneLength=811,DisplayMode=812,IsPaneOpen=813,OpenPaneLength=814,PaneBackground=815,PanePlacement=816,Pane=817,PaneTemplate=818,UseLightDismissOverlayMode=819,TemplateSettings=820
+events SplitView PaneClosed,PaneClosing,PaneOpened,PaneOpening
+type Avalonia.Controls TimePickerPresenter PickerPresenterBase TimePickerPresenter - MinuteIncrement=717,SecondIncrement=718,ClockIdentifier=719,UseSeconds=720,Time=821
+default TimePickerPresenter 33 1
+type Avalonia.Controls ToolTip ContentControl ToolTip Content Tip=822,IsOpen=823,Placement=824,HorizontalOffset=825,VerticalOffset=826,CustomPopupPlacementCallback=827,ShowDelay=828,BetweenShowDelay=829,ShowOnDisabled=830,ServiceEnabled=831
+type Avalonia.Controls TopLevel ContentControl TopLevel Content ClientSize=832,FrameSize=833,PointerOverElement=834,TransparencyLevelHint=835,ActualTransparencyLevel=836,TransparencyBackgroundFallback=837,ActualThemeVariant=61,RequestedThemeVariant=62,SystemBarColor=838,AutoSafeAreaPadding=839
+events TopLevel Opened,Closed,ScalingChanged,BackRequested
+default TopLevel 33 1
+default TopLevel 37 3
+type Avalonia.Controls TransitioningContentControl ContentControl TransitioningContentControl Content PageTransition=840,IsTransitionReversed=841
+events TransitioningContentControl TransitionCompleted
+type Avalonia.Controls TreeView ItemsControl TreeView Items AutoScrollToSelectedItem=782,SelectedItem=784,SelectedItems=842,SelectionMode=843
+events TreeView SelectionChanged
+type Avalonia.Controls UserControl ContentControl UserControl Content -
+type Avalonia.Controls VirtualizingCarouselPanel VirtualizingPanel VirtualizingCarouselPanel Children -
+type Avalonia.Controls VirtualizingStackPanel VirtualizingPanel VirtualizingStackPanel Children Orientation=697,AreHorizontalSnapPointsRegular=844,AreVerticalSnapPointsRegular=845,CacheLength=846
+events VirtualizingStackPanel HorizontalSnapPointsChanged,VerticalSnapPointsChanged
+type Avalonia.Controls ButtonSpinner Spinner ButtonSpinner Content AllowSpin=615,ShowButtonSpinner=617,ButtonSpinnerLocation=616
+type Avalonia.Controls Carousel SelectingItemsControl Carousel Items PageTransition=847
+default Carousel 843 4
+type Avalonia.Controls ComboBox SelectingItemsControl ComboBox Items IsDropDownOpen=848,IsEditable=849,MaxDropDownHeight=850,SelectionBoxItem=851,PlaceholderText=852,PlaceholderForeground=853,HorizontalContentAlignment=406,VerticalContentAlignment=407,Text=420,SelectionBoxItemTemplate=854
+events ComboBox DropDownClosed,DropDownOpened
+default ComboBox 420 ""
+default ComboBox 787 True
+default ComboBox 371 True
+type Avalonia.Controls ComboBoxItem ListBoxItem ComboBoxItem Content -
+default ComboBoxItem 4 5
+type Avalonia.Controls DropDownButton Button DropDownButton Content -
+type Avalonia.Controls.Embedding EmbeddableControlRoot TopLevel EmbeddableControlRoot Content -
+type Avalonia.Controls Expander HeaderedContentControl Expander Content ContentTransition=855,ExpandDirection=856,IsExpanded=857
+events Expander Collapsed,Collapsing,Expanded,Expanding
+type Avalonia.Controls HyperlinkButton Button HyperlinkButton Content IsVisited=858,NavigateUri=859
+type Avalonia.Controls ListBox SelectingItemsControl ListBox Items Scroll=860,SelectedItems=861,Selection=862,SelectionMode=843
+default ListBox 33 3
+type Avalonia.Controls MenuBase SelectingItemsControl MenuBase Items IsOpen=863
+events MenuBase Opened,Closed
+type Avalonia.Controls.Primitives CalendarButton Button CalendarButton Content -
+events CalendarButton CalendarLeftMouseButtonDown,CalendarLeftMouseButtonUp
+type Avalonia.Controls.Primitives CalendarDayButton Button CalendarDayButton Content -
+events CalendarDayButton CalendarDayButtonMouseDown,CalendarDayButtonMouseUp
+type Avalonia.Controls.Primitives HeaderedSelectingItemsControl SelectingItemsControl HeaderedSelectingItemsControl Items Header=772,HeaderTemplate=774
+type Avalonia.Controls.Primitives TabStrip SelectingItemsControl TabStrip Items -
+default TabStrip 843 4
+type Avalonia.Controls.Primitives TabStripItem ListBoxItem TabStripItem Content -
+type Avalonia.Controls.Primitives ToggleButton Button ToggleButton Content IsChecked=864,IsThreeState=271
+events ToggleButton Checked,Unchecked,Indeterminate,IsCheckedChanged
+type Avalonia.Controls RepeatButton Button RepeatButton Content Interval=865,Delay=866
+type Avalonia.Controls TabControl SelectingItemsControl TabControl Items TabStripPlacement=867,HorizontalContentAlignment=406,VerticalContentAlignment=407,ContentTemplate=405,SelectedContent=868,SelectedContentTemplate=869
+default TabControl 843 4
+default TabControl 4 20
+type Avalonia.Controls TabItem HeaderedContentControl TabItem Content TabStripPlacement=870,IsSelected=750
+default TabItem 371 True
+default TabItem 4 21
+default TabItem 11 3
+type Avalonia.Controls ToggleSplitButton SplitButton SplitButton Content IsChecked=871
+events ToggleSplitButton IsCheckedChanged
+type Avalonia.Controls TreeViewItem HeaderedItemsControl TreeViewItem Items IsExpanded=872,IsSelected=750,Level=873
+events TreeViewItem Expanded,Collapsed
+default TreeViewItem 371 True
+default TreeViewItem 11 3
+type Avalonia.Controls WindowBase TopLevel WindowBase Content IsActive=874,Owner=875,Topmost=876
+events WindowBase Activated,Deactivated,PositionChanged,Resized
+default WindowBase 68 False
+type Avalonia.Controls CheckBox ToggleButton CheckBox Content -
+default CheckBox 4 3
+type Avalonia.Controls ContextMenu MenuBase ContextMenu Items HorizontalOffset=167,VerticalOffset=168,PlacementAnchor=169,PlacementConstraintAdjustment=175,PlacementGravity=170,Placement=166,PlacementMode=166,PlacementRect=435,WindowManagerAddShadowHint=431,PlacementTarget=436,CustomPopupPlacementCallback=171
+events ContextMenu Opening,Closing
+default ContextMenu 166 0
+default ContextMenu 1 2
+default ContextMenu 4 11
+type Avalonia.Controls Menu MenuBase Menu Items -
+default Menu 33 3
+default Menu 1 2
+default Menu 4 11
+type Avalonia.Controls MenuFlyoutPresenter MenuBase MenuFlyoutPresenter Items -
+type Avalonia.Controls MenuItem HeaderedSelectingItemsControl MenuItem Items Command=106,HotKey=729,CommandParameter=107,Icon=877,InputGesture=878,IsSubMenuOpen=879,StaysOpenOnClick=880,ToggleType=881,IsChecked=163,GroupName=882
+events MenuItem Click,PointerEnteredItem,PointerExitedItem,SubmenuOpened
+default MenuItem 371 True
+default MenuItem 11 3
+type Avalonia.Controls.Primitives PopupRoot WindowBase PopupRoot Content Transform=776,WindowManagerAddShadowHint=431
+default PopupRoot 278 #ffffffff
+type Avalonia.Controls RadioButton ToggleButton RadioButton Content GroupName=882
+type Avalonia.Controls ToggleSwitch ToggleButton ToggleSwitch Content OffContent=883,OffContentTemplate=884,OnContent=885,OnContentTemplate=886,KnobTransitions=887
+type Avalonia.Controls Window WindowBase Window Content SizeToContent=888,ExtendClientAreaToDecorationsHint=889,ExtendClientAreaChromeHints=890,ExtendClientAreaTitleBarHeightHint=891,IsExtendedIntoWindowDecorations=892,WindowDecorationMargin=893,OffScreenMargin=894,SystemDecorations=895,ShowActivated=896,ShowInTaskbar=897,ClosingBehavior=898,WindowState=899,Title=900,Icon=110,WindowStartupLocation=901,CanResize=902,CanMinimize=903,CanMaximize=904,OwnedWindows=905,Position=906
+events Window Closing
+default Window 278 #ffffffff

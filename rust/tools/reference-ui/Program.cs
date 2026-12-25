@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Reflection;
 using System.Text;
 using Avalonia;
 using Avalonia.Controls;
@@ -12,7 +13,9 @@ namespace Radio.ReferenceUi;
 
 /// <summary>
 /// reference-ui &lt;dossier de sortie&gt; &lt;fichier.axaml&gt;... : pour chaque fichier, « nom.png » (l'image) et « nom.layout » (un element par ligne :
-/// profondeur, type, nom, position dans le parent, taille). L'application est celle du poste : son theme, ses polices, ses controles.
+/// profondeur, type, nom, position dans le parent, taille ; « cache » et rien de son contenu pour un element cache). L'application est celle du poste : son theme, ses polices, ses controles.
+/// reference-ui --screens &lt;dossier&gt; [largeur hauteur [echelle en pour cent]] : la meme chose pour chaque vue du poste, sans ViewModel.
+/// reference-ui --types &lt;dossier&gt; : catalogue des types et proprietes lu par radio-ui (<see cref="TypeCatalog"/>).
 /// </summary>
 internal static class Program
 {
@@ -21,28 +24,78 @@ internal static class Program
         CultureInfo.CurrentCulture = CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("fr-FR");
         Environment.SetEnvironmentVariable("RADIO_REDUCED_MOTION", "1");
         AppBuilder.Configure<App>().UseSkia().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false }).With(Client.Desktop.Program.Fonts()).SetupWithoutStarting();
+        if (args is ["--types", var folder])
+        {
+            var avalonia = new[] { typeof(AvaloniaObject), typeof(Control), typeof(DataGrid), typeof(Avalonia.Themes.Fluent.FluentTheme) }.Select(t => t.Assembly).ToArray();
+            File.WriteAllText(Path.Combine(folder, "avalonia.txt"), TypeCatalog.Describe(avalonia));
+            File.WriteAllText(Path.Combine(folder, "application.txt"), TypeCatalog.Describe(typeof(App).Assembly));
+            return 0;
+        }
+        if (args is ["--screens", var screens, .. var size])
+        {
+            Directory.CreateDirectory(screens);
+            (double width, double height) = size is [var w, var h, ..] ? (int.Parse(w), int.Parse(h)) : (1280, 720);
+            double scale = size is [_, _, var percent] ? int.Parse(percent) / 100.0 : 1;
+            foreach (var view in typeof(App).Assembly.GetTypes().Where(t => t.IsSubclassOf(typeof(UserControl)) && t.Namespace?.Contains(".Views.") == true).OrderBy(t => t.Name))
+                Capture(new Window { Content = Activator.CreateInstance(view), Width = width, Height = height }, Path.Combine(screens, view.Name), scale);
+            return 0;
+        }
         string output = args[0];
         Directory.CreateDirectory(output);
         foreach (string file in args.Skip(1))
         {
             var root = AvaloniaRuntimeXamlLoader.Parse<Control>(File.ReadAllText(file), typeof(App).Assembly);
             var window = root as Window ?? new Window { Content = root, SizeToContent = SizeToContent.Manual, Width = 400, Height = 300 };
-            window.Show();
-            Dispatcher.UIThread.RunJobs();
-            string name = Path.Combine(output, Path.GetFileNameWithoutExtension(file));
-            window.CaptureRenderedFrame()!.Save(name + ".png");
-            var text = new StringBuilder();
-            Describe(window, 0, text);
-            File.WriteAllText(name + ".layout", text.ToString());
-            window.Close();
+            Capture(window, Path.Combine(output, Path.GetFileNameWithoutExtension(file)));
         }
         return 0;
+    }
+
+    private static void Capture(Window window, string name, double scale = 1)
+    {
+        if (scale != 1) SetScale(window, scale);
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+        // Une vue peut prendre le clavier a son ouverture ; le curseur clignote, l'image dependrait du moment.
+        window.FocusManager?.ClearFocus();
+        // Les transitions du theme durent jusqu'a deux dixiemes de seconde : l'image montre leur fin, pas l'instant ou on l'a prise.
+        for (int i = 0; i < 6; i++)
+        {
+            Thread.Sleep(60);
+            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+            Dispatcher.UIThread.RunJobs();
+        }
+        // Avalonia ne redessine que ce qui a change, et une decoupe change l'arrondi des bords lisses : l'image vient d'un dessin complet.
+        foreach (var visual in window.GetVisualDescendants()) visual.InvalidateVisual();
+        Dispatcher.UIThread.RunJobs();
+        AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+        window.CaptureRenderedFrame()!.Save(name + ".png");
+        var text = new StringBuilder();
+        Describe(window, 0, text);
+        File.WriteAllText(name + ".layout", text.ToString());
+        window.Close();
+    }
+
+    /// <summary>Echelle de l'ecran : la fenetre sans ecran d'Avalonia n'en a qu'une, que rien de public ne change.</summary>
+    private static void SetScale(Window window, double scale)
+    {
+        object platform = window.PlatformImpl!;
+        platform.GetType().GetField("<RenderScaling>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(platform, scale);
+        ((Action<double>?)platform.GetType().GetProperty("ScalingChanged")!.GetValue(platform))?.Invoke(scale);
     }
 
     private static void Describe(Visual visual, int depth, StringBuilder text)
     {
         var b = visual.Bounds;
-        text.Append(CultureInfo.InvariantCulture, $"{depth} {visual.GetType().Name} {(string.IsNullOrEmpty(visual.Name) ? "-" : visual.Name)} {b.X:0.####} {b.Y:0.####} {b.Width:0.####} {b.Height:0.####}\n");
-        foreach (var child in visual.GetVisualChildren()) Describe(child, depth + 1, text);
+        text.Append(CultureInfo.InvariantCulture, $"{depth} {visual.GetType().Name} {(string.IsNullOrEmpty(visual.Name) ? "-" : visual.Name)} ");
+        // Un element cache garde la place qu'il avait avant de l'etre : elle depend de l'ordre des mises en page, pas du fichier.
+        if (!visual.IsVisible)
+        {
+            text.Append("cache\n");
+            return;
+        }
+        text.Append(CultureInfo.InvariantCulture, $"{b.X:0.####} {b.Y:0.####} {b.Width:0.####} {b.Height:0.####}\n");
+        // Les poignees de selection de la fenetre n'existent que si un champ a eu le clavier.
+        foreach (var child in visual.GetVisualChildren().Where(child => child is not Avalonia.Controls.Primitives.TextSelectorLayer)) Describe(child, depth + 1, text);
     }
 }

@@ -1,0 +1,75 @@
+0 Window - 0 0 1280 720
+1 Panel - 0 0 1280 720
+2 Border PART_TransparencyFallback 0 0 1280 720
+2 Border - 0 0 1280 720
+2 Panel - 0 0 1280 720
+2 VisualLayerManager - 0 0 1280 720
+3 ChromeOverlayLayer - 0 0 1280 720
+4 TitleBar - cache
+3 ContentPresenter PART_ContentPresenter 0 0 1280 720
+4 CategoryTreePicker - 0 0 1280 720
+5 ContentPresenter PART_ContentPresenter 0 0 1280 720
+6 Grid Root 0 0 1280 720
+7 Border SearchFrame 0 0 1280 32
+8 Grid - 0 0 1280 32
+9 Icon - 10 9.3333 14 14
+9 TextBox SearchBox 32 0 1212 32
+10 DataValidationErrors - 0 0 1212 32
+11 DockPanel - 0 0 1212 32
+12 ContentControl InlineDataValidationContentControl cache
+12 ContentPresenter PART_ContentPresenter 0 0 1212 32
+13 Panel - 0 0 1212 32
+14 Border PART_BorderElement 0 0 1212 32
+14 Border - 0 0 1212 32
+15 Grid - 0 0 1212 32
+16 ContentPresenter - 0 0 0 32
+16 DockPanel PART_InnerDockPanel 0 4 1212 24
+17 TextBlock PART_FloatingWatermark cache
+17 ScrollViewer PART_ScrollViewer 0 0 1212 24
+18 Grid - 0 0 1212 24
+19 ScrollContentPresenter PART_ContentPresenter 0 0 1212 24
+20 Panel - 0 0 1212 24
+21 TextBlock PART_Watermark 0 2.6667 1212 19.3333
+21 TextPresenter PART_TextPresenter 0 2.6667 1212 18.6667
+19 ScrollBar PART_HorizontalScrollBar cache
+19 ScrollBar PART_VerticalScrollBar cache
+19 Panel PART_ScrollBarsSeparator 1212 24 0 0
+16 ContentPresenter - 1212 0 0 32
+9 Button ClearSearch 1244 0 32 32
+10 ContentPresenter PART_ContentPresenter 0 0 32 32
+11 Icon - 10 10 12 12
+7 StackPanel - 0 40 1280 58
+8 Border - 0 0 164 40
+9 UniformGrid - 4 4 156 32
+10 RadioButton MusicOnly 0 0 78 32
+11 Border RootBorder 0 0 78 32
+12 Grid - 0 0 78 32
+13 Grid - 0 0 20 32
+14 Ellipse OuterEllipse 0 6 20 20
+14 Ellipse CheckOuterEllipse 0 6 20 20
+14 Ellipse CheckGlyph 6 12 8 8
+13 ContentPresenter PART_ContentPresenter 28 8 50 16
+14 AccessText - 0 0 50 16
+10 RadioButton AllKinds 78 0 70 32
+11 Border RootBorder 0 0 70 32
+12 Grid - 0 0 70 32
+13 Grid - 0 0 20 32
+14 Ellipse OuterEllipse 0 6 20 20
+14 Ellipse CheckOuterEllipse 0 6 20 20
+14 Ellipse CheckGlyph 6 12 8 8
+13 ContentPresenter PART_ContentPresenter 28 8 42 16
+14 AccessText - 0 0 42 16
+8 TextBlock SummaryText 2 44 1276 14
+7 Panel - 0 104 1280 616
+8 ListBox List 0 0 1280 616
+9 Border border 0 0 1280 616
+10 ScrollViewer PART_ScrollViewer 0 0 1280 616
+11 Grid - 0 0 1280 616
+12 ScrollContentPresenter PART_ContentPresenter 0 0 1280 616
+13 ItemsPresenter PART_ItemsPresenter 0 0 1280 616
+14 VirtualizingStackPanel - 640 308 0 0
+12 ScrollBar PART_HorizontalScrollBar cache
+12 ScrollBar PART_VerticalScrollBar cache
+12 Panel PART_ScrollBarsSeparator 1280 616 0 0
+8 TextBlock NoMatch 640 300 0 15.3333
+7 Grid Footer cache

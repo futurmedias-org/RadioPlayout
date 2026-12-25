@@ -1,0 +1,18 @@
+0 Window - 0 0 800 640
+1 Panel - 0 0 800 640
+2 Border PART_TransparencyFallback 0 0 800 640
+2 Border - 0 0 800 640
+2 Panel - 0 0 800 640
+2 VisualLayerManager - 0 0 800 640
+3 ChromeOverlayLayer - 0 0 800 640
+4 TitleBar - cache
+3 ContentPresenter PART_ContentPresenter 0 0 800 640
+4 StackPanel - 16 16 768 608
+5 Waveform - 0 0 768 90
+5 Waveform - 0 98 334 60
+5 Waveform - 0 166 768 60
+5 Waveform - 0 234 768 100
+5 Waveform - 0 342 768 80
+5 Waveform - 0 430 768 70
+5 Waveform - 0 508 768 60
+5 Waveform - 34 576 700 30

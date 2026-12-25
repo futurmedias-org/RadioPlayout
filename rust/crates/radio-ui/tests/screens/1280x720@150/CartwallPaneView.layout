@@ -1,0 +1,41 @@
+0 Window - 0 0 1280 720
+1 Panel - 0 0 1280 720
+2 Border PART_TransparencyFallback 0 0 1280 720
+2 Border - 0 0 1280 720
+2 Panel - 0 0 1280 720
+2 VisualLayerManager - 0 0 1280 720
+3 ChromeOverlayLayer - 0 0 1280 720
+4 TitleBar - cache
+3 ContentPresenter PART_ContentPresenter 0 0 1280 720
+4 CartwallPaneView - 0 0 1280 720
+5 ContentPresenter PART_ContentPresenter 0 0 1280 720
+6 Border - 0 0 1280 720
+7 Grid - 1.3333 1.3333 1277.3333 717.3333
+8 Grid - 10 8 1257.3333 34
+9 ListBox - 0 17.3333 1092 0
+10 Border border 0 0 1092 0
+11 ScrollViewer PART_ScrollViewer 0 0 1092 0
+12 Grid - 0 0 1092 0
+13 ScrollContentPresenter PART_ContentPresenter 0 0 1092 0
+14 ItemsPresenter PART_ItemsPresenter 0 0 1092 0
+15 StackPanel - 0 0 1092 0
+13 ScrollBar PART_HorizontalScrollBar cache
+13 ScrollBar PART_VerticalScrollBar cache
+13 Panel PART_ScrollBarsSeparator 1092 0 0 0
+9 StackPanel - 1100 1.3333 157.3333 32
+10 Border - 0 0 119.3333 32
+11 StackPanel - 3.3333 3.3333 112.6667 25.3333
+12 Button - 0 1.3333 60 22
+13 ContentPresenter PART_ContentPresenter 0 0 60 22
+14 AccessText - 13.3333 3.3333 33.3333 15.3333
+12 Button - 62 1.3333 50.6667 22
+13 ContentPresenter PART_ContentPresenter 0 0 50.6667 22
+14 AccessText - 13.3333 3.3333 24 15.3333
+10 Button - 125.3333 0 32 32
+11 ContentPresenter PART_ContentPresenter 0 0 32 32
+12 Icon - 9.3333 9.3333 13.3333 13.3333
+8 ItemsControl - 6.6667 48 1264 639.3333
+9 Border - 0 0 1264 639.3333
+10 ItemsPresenter PART_ItemsPresenter 0 0 1264 639.3333
+11 UniformGrid - 0 0 1264 639.3333
+8 TextBlock - 12 695.3333 1253.3333 14

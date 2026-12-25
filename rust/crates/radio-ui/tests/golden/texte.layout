@@ -5,7 +5,7 @@
 2 Panel - 0 0 400 240
 2 VisualLayerManager - 0 0 400 240
 3 ChromeOverlayLayer - 0 0 400 240
-4 TitleBar - 0 0 0 0
+4 TitleBar - cache
 3 ContentPresenter PART_ContentPresenter 0 0 400 240
 4 StackPanel - 10 10 380 220
 5 TextBlock - 0 0 380 30

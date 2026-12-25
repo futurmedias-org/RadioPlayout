@@ -1,0 +1,26 @@
+<!-- Champs et reglages : saisie, cases, interrupteurs, listes fermees, curseurs, progressions, defilement. -->
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:Radio.Client.Desktop.Controls" Width="860" Height="640" Background="{StaticResource Brush.Bg}">
+  <Grid Margin="12" ColumnDefinitions="*,*,*" ColumnSpacing="16">
+    <StackPanel Spacing="8">
+      <TextBox Text="Un texte saisi" /><TextBox Watermark="Indication" /><TextBox Classes="search" Watermark="Rechercher" /><TextBox Text="Desactive" IsEnabled="False" /><TextBox Text="Lecture seule" IsReadOnly="True" />
+      <TextBox Text="secret" PasswordChar="&#x2022;" /><TextBox AcceptsReturn="True" TextWrapping="Wrap" Height="80" Text="Un texte sur plusieurs lignes, coupe a la largeur du champ, puis&#10;un retour." />
+      <TextBox Text="Un texte beaucoup trop long pour la largeur du champ, donc coupe" /><TextBox Text="Centre" TextAlignment="Center" /><TextBox Text="Haut" Height="50" VerticalContentAlignment="Top" />
+      <TextBox Text="Avec contenus"><TextBox.InnerLeftContent><c:Icon Key="Icon.search" Margin="8,0,0,0" /></TextBox.InnerLeftContent><TextBox.InnerRightContent><Button Classes="ghost icon small"><c:Icon Key="Icon.x" /></Button></TextBox.InnerRightContent></TextBox>
+      <NumericUpDown Value="12" /><NumericUpDown Value="12.5" FormatString="0.0" ShowButtonSpinner="False" />
+    </StackPanel>
+    <StackPanel Grid.Column="1" Spacing="8">
+      <CheckBox Content="Non" /><CheckBox Content="Oui" IsChecked="True" /><CheckBox Content="Peut-etre" IsThreeState="True" IsChecked="{x:Null}" /><CheckBox Content="Desactivee" IsChecked="True" IsEnabled="False" />
+      <RadioButton Content="Non" /><RadioButton Content="Oui" IsChecked="True" /><Panel><RadioButton Content="Desactive" IsChecked="True" IsEnabled="False" /></Panel>
+      <ToggleSwitch /><ToggleSwitch IsChecked="True" /><ToggleSwitch Content="Titre" OnContent="" OffContent="" IsChecked="True" /><ToggleSwitch IsChecked="True" IsEnabled="False" />
+      <ComboBox SelectedIndex="1" Width="180"><ComboBoxItem>Un</ComboBoxItem><ComboBoxItem>Deux</ComboBoxItem></ComboBox><ComboBox PlaceholderText="Choisir" HorizontalAlignment="Stretch"><ComboBoxItem>Un</ComboBoxItem></ComboBox><ComboBox IsEnabled="False" SelectedIndex="0"><ComboBoxItem>Un</ComboBoxItem></ComboBox>
+    </StackPanel>
+    <StackPanel Grid.Column="2" Spacing="8">
+      <Slider Value="30" Maximum="100" /><Slider Value="100" Maximum="100" IsEnabled="False" /><StackPanel Orientation="Horizontal" Height="90"><Slider Orientation="Vertical" Value="6" Maximum="10" /><ScrollBar Orientation="Vertical" Maximum="100" Value="20" ViewportSize="50" AllowAutoHide="False" /><ProgressBar Orientation="Vertical" Value="40" /></StackPanel>
+      <ProgressBar Value="0" /><ProgressBar Value="35" /><ProgressBar Value="100" /><ProgressBar Value="35" Height="8" ShowProgressText="True" />
+      <ScrollBar Orientation="Horizontal" Maximum="100" Value="50" ViewportSize="50" AllowAutoHide="False" />
+      <Separator /><Expander Header="Ferme" /><Expander Header="Ouvert" IsExpanded="True"><TextBlock Text="Contenu" /></Expander>
+      <TabControl><TabItem Header="Un"><TextBlock Text="Premier" /></TabItem><TabItem Header="Deux"><TextBlock Text="Second" /></TabItem></TabControl>
+      <c:ListenVolumeSlider />
+    </StackPanel>
+  </Grid>
+</Window>

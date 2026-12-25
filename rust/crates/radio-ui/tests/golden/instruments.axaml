@@ -1,0 +1,29 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="using:Radio.Client.Desktop.Controls" Width="720" Height="420">
+  <!-- Controles dessines par l'application : vumetres, frise d'une pige, cadran d'horloge, onde sans donnees. -->
+  <Grid ColumnDefinitions="*,*" ColumnSpacing="16" Margin="16">
+    <StackPanel Spacing="10">
+      <StackPanel Orientation="Horizontal" Spacing="12" Height="230">
+        <c:LevelMeter Width="20" />
+        <c:LevelMeter Width="20" PeakLeftDb="-12" RmsLeftDb="-24" PeakRightDb="-5" RmsRightDb="-14" />
+        <c:LevelMeter Width="44" ShowScale="True" PeakLeftDb="-1" RmsLeftDb="-6" PeakRightDb="0" RmsRightDb="-2" />
+        <c:LevelMeter Width="40" Height="150" ShowScale="True" PeakLeftDb="-33.5" RmsLeftDb="-45" PeakRightDb="-55" RmsRightDb="-58" />
+      </StackPanel>
+      <c:LevelMeter Orientation="Horizontal" Height="12" PeakLeftDb="-8" RmsLeftDb="-18" PeakRightDb="-2.5" RmsRightDb="-20" />
+      <c:LevelMeter Orientation="Horizontal" ShowScale="True" Height="30" PeakLeftDb="-20" RmsLeftDb="-30" PeakRightDb="-9" RmsRightDb="-9" />
+      <c:VolumeBars Width="84" Height="15" Value="62" Fill="{DynamicResource Brush.Cue}" Track="{DynamicResource Brush.Layer5}" HorizontalAlignment="Left" />
+    </StackPanel>
+    <StackPanel Grid.Column="1" Spacing="10">
+      <c:PigeTimeline />
+      <c:PigeTimeline PositionMs="1234567" RangeStartMs="600000" RangeEndMs="1500000" />
+      <c:PigeTimeline DurationMs="1500000" PositionMs="900000" RangeStartMs="300000" Width="250" />
+      <Grid ColumnDefinitions="180,*" Height="180">
+        <c:ClockWheel />
+        <c:ClockWheel Grid.Column="1" TargetMs="0" PlannedMs="5400000" />
+      </Grid>
+    </StackPanel>
+    <StackPanel Grid.ColumnSpan="2" VerticalAlignment="Bottom" Spacing="4">
+      <c:Waveform Height="24" />
+      <c:Waveform Height="40" EmptyText="forme d'onde non disponible : élément non analysé" />
+    </StackPanel>
+  </Grid>
+</Window>

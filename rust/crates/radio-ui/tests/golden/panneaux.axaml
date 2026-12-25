@@ -1,0 +1,46 @@
+<!-- Panneaux, alignements, marges, limites et arrondi des positions. -->
+<Window xmlns="https://github.com/avaloniaui" Width="640" Height="420" Background="#10141C">
+  <Window.Styles>
+    <Style Selector="Border"><Setter Property="Background" Value="#2F6FED" /><Setter Property="MinWidth" Value="6" /><Setter Property="MinHeight" Value="6" /></Style>
+    <Style Selector="Panel.zone"><Setter Property="Background" Value="#1B2230" /></Style>
+  </Window.Styles>
+  <Canvas>
+    <StackPanel Classes="zone" Canvas.Left="6" Canvas.Top="6" Width="121" Height="120" Spacing="5">
+      <Border Height="10.4" /><Border Height="10.4" Width="31.5" /><Border IsVisible="False" Height="20" /><Border Height="8" HorizontalAlignment="Right" Width="20" Margin="3.5,1.5" /><Border Height="8" HorizontalAlignment="Left" Width="20" />
+      <Border Height="8" MaxWidth="50" /><Border Height="8" Width="200" />
+    </StackPanel>
+    <StackPanel Classes="zone" Orientation="Horizontal" Canvas.Left="134" Canvas.Top="6" Height="60" Spacing="4.5">
+      <Border Width="10.4" /><Border Width="10.4" Height="31" /><Border Width="12" Height="9" VerticalAlignment="Bottom" /><Border Width="12" Height="9" VerticalAlignment="Top" Margin="0,2,3,0" /><Border Width="7" MinHeight="70" />
+    </StackPanel>
+    <DockPanel Classes="zone" Canvas.Left="230" Canvas.Top="6" Width="130" Height="90" HorizontalSpacing="3" VerticalSpacing="2">
+      <Border DockPanel.Dock="Left" Width="12" /><Border DockPanel.Dock="Top" Height="9" Background="#D91F32" /><Border DockPanel.Dock="Right" Width="15" Background="#00B894" /><Border DockPanel.Dock="Bottom" Height="11" Background="#FDCB6E" /><Border Background="#777777" />
+    </DockPanel>
+    <DockPanel Classes="zone" Canvas.Left="370" Canvas.Top="6" Width="80" Height="60" LastChildFill="False">
+      <Border DockPanel.Dock="Top" Height="9" /><Border Width="15" Background="#00B894" /><Border Width="90" Height="10" Background="#FDCB6E" />
+    </DockPanel>
+    <WrapPanel Classes="zone" Canvas.Left="460" Canvas.Top="6" Width="81" ItemSpacing="4" LineSpacing="3">
+      <Border Width="30" Height="10" /><Border Width="30" Height="16" /><Border Width="20.5" Height="10" /><Border IsVisible="False" Width="9" /><Border Width="40" Height="9" /><Border Width="100" Height="8" /><Border Width="10" Height="8" />
+    </WrapPanel>
+    <WrapPanel Classes="zone" Canvas.Left="550" Canvas.Top="6" Width="81" ItemWidth="22" ItemHeight="14" ItemsAlignment="Center">
+      <Border /><Border Margin="2" /><Border Width="10" /><Border /><Border Height="4" VerticalAlignment="Bottom" />
+    </WrapPanel>
+    <WrapPanel Classes="zone" Canvas.Left="460" Canvas.Top="80" Height="50" Orientation="Vertical" ItemsAlignment="End">
+      <Border Width="12" Height="20" /><Border Width="8" Height="20" /><Border Width="12" Height="20" />
+    </WrapPanel>
+    <UniformGrid Classes="zone" Canvas.Left="6" Canvas.Top="140" Width="100" Height="61" Columns="3" ColumnSpacing="4" RowSpacing="3">
+      <Border /><Border Margin="1" /><Border /><Border IsVisible="False" /><Border /><Border Width="9" />
+    </UniformGrid>
+    <UniformGrid Classes="zone" Canvas.Left="116" Canvas.Top="140" Rows="2" FirstColumn="1" Columns="4"><Border Width="9.4" Height="8" /><Border Width="14.6" Height="12" /><Border /><Border /></UniformGrid>
+    <UniformGrid Classes="zone" Canvas.Left="200" Canvas.Top="140" Width="61" Height="47"><Border /><Border Margin="1" /><Border /><Border /><Border /></UniformGrid>
+    <Panel Classes="zone" Canvas.Left="280" Canvas.Top="110" Width="101" Height="81">
+      <Border Margin="4" Background="#333A48" /><Border Width="21" Height="20" Background="#D91F32" /><Border Width="10" Height="10" HorizontalAlignment="Left" VerticalAlignment="Top" /><Border Width="10" Height="10" HorizontalAlignment="Right" VerticalAlignment="Bottom" /><Border MaxWidth="30" MaxHeight="4" VerticalAlignment="Bottom" />
+    </Panel>
+    <Border Canvas.Right="10" Canvas.Bottom="10" Padding="7.5,3.5" BorderThickness="1.5" BorderBrush="White" Background="#1B2230"><Border Width="40" Height="12" /></Border>
+    <Viewbox Canvas.Left="6" Canvas.Top="220" Width="90" Height="50"><StackPanel Orientation="Horizontal" Spacing="2"><Border Width="20" Height="30" /><Border Width="40" Height="10" Background="#D91F32" /></StackPanel></Viewbox>
+    <Viewbox Canvas.Left="110" Canvas.Top="220" Width="90" Height="50" Stretch="Fill"><Border Width="20" Height="30" /></Viewbox>
+    <Viewbox Canvas.Left="210" Canvas.Top="220" Width="90" Height="50" StretchDirection="DownOnly"><Border Width="20" Height="30" /></Viewbox>
+    <Canvas Classes="zone" Canvas.Left="310" Canvas.Top="220" Width="80" Height="50"><Border Canvas.Left="3.5" Canvas.Top="4" Width="10" Height="10" /><Border Canvas.Right="3" Canvas.Top="4" Width="10" Height="10" /><Border Canvas.Bottom="-4" Width="30" Height="10" /></Canvas>
+    <StackPanel Classes="zone" Canvas.Left="400" Canvas.Top="150" Width="99.5" UseLayoutRounding="False"><Border Height="10.5" /><Border Height="10.25" Width="30.5" Background="#D91F32" /></StackPanel>
+    <Panel Classes="zone" Canvas.Left="400" Canvas.Top="220" Width="90" Height="50" ClipToBounds="True"><Border Width="40" Height="40" Margin="-10,-10,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" /><Border ZIndex="-1" Background="#D91F32" Width="60" Height="30" /><Border ZIndex="2" Background="#00B894" Width="10" Height="10" /><Border Background="#EEEEEE" Width="16" Height="16" /></Panel>
+  </Canvas>
+</Window>

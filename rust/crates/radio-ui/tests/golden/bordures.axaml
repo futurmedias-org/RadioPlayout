@@ -1,0 +1,35 @@
+<!-- Fonds, bordures, coins, ombres, opacites et decoupes. -->
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Width="640" Height="440" Background="#10141C">
+  <Window.Styles>
+    <Style Selector="Border"><Setter Property="Width" Value="80" /><Setter Property="Height" Value="44" /><Setter Property="Background" Value="#222A3A" /><Setter Property="BorderBrush" Value="#FFB300" /></Style>
+  </Window.Styles>
+  <WrapPanel Margin="14" ItemSpacing="20" LineSpacing="18">
+    <Border CornerRadius="8" />
+    <Border CornerRadius="8" BorderThickness="1" />
+    <Border CornerRadius="8" BorderThickness="2" Background="{x:Null}" />
+    <Border CornerRadius="22" BorderThickness="3" BorderBrush="#80FF3A42" />
+    <Border CornerRadius="4,10,0,20" BorderThickness="1" />
+    <Border CornerRadius="60" BorderThickness="1" />
+    <Border BorderThickness="0,0,0,1" />
+    <Border BorderThickness="3,0,0,0" CornerRadius="6" />
+    <Border BorderThickness="1,2,3,4" CornerRadius="10,4,10,4" />
+    <Border BorderThickness="1" CornerRadius="8" BackgroundSizing="InnerBorderEdge" BorderBrush="#66FFFFFF" />
+    <Border BorderThickness="4" CornerRadius="8" BackgroundSizing="OuterBorderEdge" BorderBrush="#66FFFFFF" />
+    <Border BorderThickness="1.4" />
+    <Border BoxShadow="0 2 6 0 #59000000" Background="#FFFFFF" />
+    <Border CornerRadius="10" BoxShadow="0 18 48 0 #8C000000" Background="#DDDDDD" />
+    <Border CornerRadius="10" BoxShadow="3 4 8 2 #AAFF0000, -3 -4 8 -2 #AA00FF00" />
+    <Border CornerRadius="10" BoxShadow="inset 0 2 6 1 #CC000000" Background="#2F6FED" />
+    <Border BoxShadow="inset 4 0 0 0 #FFB300" BorderThickness="1" />
+    <Border Opacity="0.5" CornerRadius="6" BorderThickness="1"><Border Width="30" Height="20" Background="#FFFFFF" Opacity="0.5" /></Border>
+    <Border CornerRadius="12" ClipToBounds="True"><Border Width="60" Height="60" Background="#D91F32" HorizontalAlignment="Left" Margin="-6" /></Border>
+    <Border ClipToBounds="True"><Border Width="60" Height="60" Background="#D91F32" CornerRadius="20" HorizontalAlignment="Right" Margin="-6" /></Border>
+    <Border CornerRadius="6" Background="#40FFFFFF" BorderBrush="#40FFFFFF" BorderThickness="1" />
+    <Border CornerRadius="5" RenderTransform="rotate(-90deg)" BorderThickness="1" Width="30" />
+    <Border CornerRadius="5" RenderTransform="rotate(12deg) scale(0.9)" BorderThickness="1" />
+    <Border CornerRadius="5" RenderTransform="translate(3.5px, 2px)" RenderTransformOrigin="0,0" BorderThickness="1" />
+    <Border CornerRadius="6" Width="300" Height="100" BorderThickness="1" />
+    <Border CornerRadius="3" Width="7" Height="7" /><Border CornerRadius="4" Width="8" Height="8" BorderThickness="1" />
+    <Border Width="0" Height="20" /><Border Width="40" Height="1" /><Border Width="24" Height="24" CornerRadius="12" /><Border Opacity="0" />
+  </WrapPanel>
+</Window>

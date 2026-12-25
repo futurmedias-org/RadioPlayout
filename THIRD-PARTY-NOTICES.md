@@ -58,6 +58,7 @@ dynamiquement, et peut être remplacé par une version compatible sans recompile
 
 | Origine | Licence | Emploi |
 |---|---|---|
+| Avalonia 11.3.22 (AvaloniaUI OÜ) | MIT | Thème Fluent, copié sans changement, et algorithmes de mise en page, de style et de dessin portés en Rust dans `radio-ui` : [licence.md](rust/crates/radio-ui/theme/fluent/licence.md). |
 | NAudio (Mark Heath) | MIT | Lecture WAV / AIFF, conversions et ASIO de `radio-client-audio`, portés en Rust : [LICENSE-NAudio.txt](rust/crates/radio-client-audio/LICENSE-NAudio.txt). |
 | WDL Resampler (Cockos) | zlib | Rééchantillonneur, porté depuis la version C# de NAudio ; avis en tête du fichier. |
 

@@ -19,7 +19,7 @@ Réécriture du serveur et du poste en Rust, sur la branche `rust`. La version C
 |---|---|---|
 | `radio-contracts` | `Radio.Contracts` | fait |
 | `radio-audio` | `Radio.Audio` | fait |
-| `radio-ui` | Avalonia (la partie utilisée par le poste) | en cours : [architecture](crates/radio-ui/ARCHITECTURE.md) |
+| `radio-ui` | Avalonia (la partie utilisée par le poste) | en cours : les 34 vues s'affichent au pixel près, sans données ; restent les liaisons, la saisie et la fenêtre ([architecture](crates/radio-ui/ARCHITECTURE.md)) |
 | `radio-automation` | `Radio.Automation` | en cours |
 | `radio-server-data` | `Radio.Server.Data` | fait |
 | `radio-server-encoders` | `Radio.Server.Encoders` | fait |
@@ -48,6 +48,7 @@ Réécriture du serveur et du poste en Rust, sur la branche `rust`. La version C
 - **Base** : voir l'exemple et la table « EF Core → ici » en tête de `radio-server-data`. Une opération, un `db.context()`. Le bloc de `transaction!` peut être rejoué : il relit ses données. `update` et `delete` en masse n'incrémentent pas les versions de synchronisation : appeler `mark_changed`.
 - **Encodeurs** : règles en tête de `radio-server-encoders`. Objets à créer dans un runtime tokio multi-thread ; `spawn_blocking` pour `AudioLogger::rotate`, `StereoToolEngine::dispose` et `SignalRouter::dispose`.
 - **Son du poste** : `radio-client-native-audio` charge à l'exécution la même bibliothèque `radioaudio` que le C# (`native/radioaudio`, binaires dans `src/Client/Radio.Client.NativeAudio/runtimes`). À livrer à côté de l'exécutable, avec sa licence, et à garder quand `src/` disparaîtra.
+- **Interface** : Skia est figé à la version m88, celle de SkiaSharp 2.88.9 ; une version plus récente change les bords arrondis.
 
 ## Tests C# pas encore portés
 

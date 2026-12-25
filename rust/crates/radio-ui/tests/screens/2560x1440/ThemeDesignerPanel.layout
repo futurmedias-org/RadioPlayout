@@ -1,0 +1,103 @@
+0 Window - 0 0 2560 1440
+1 Panel - 0 0 2560 1440
+2 Border PART_TransparencyFallback 0 0 2560 1440
+2 Border - 0 0 2560 1440
+2 Panel - 0 0 2560 1440
+2 VisualLayerManager - 0 0 2560 1440
+3 ChromeOverlayLayer - 0 0 2560 1440
+4 TitleBar - cache
+3 ContentPresenter PART_ContentPresenter 0 0 2560 1440
+4 ThemeDesignerPanel - 0 0 2560 1440
+5 ContentPresenter PART_ContentPresenter 0 0 2560 1440
+6 StackPanel - 0 0 2560 1440
+7 Border - 0 0 2560 286
+8 StackPanel - 15 13 2530 260
+9 StackPanel - 0 0 2530 34
+10 TextBlock - 0 0 2530 16
+10 TextBlock - 0 19 2530 15
+9 Grid - 0 44 2530 34
+10 TextBox ThemeDescription 0 0 2382 34
+11 DataValidationErrors - 0 0 2382 34
+12 DockPanel - 0 0 2382 34
+13 ContentControl InlineDataValidationContentControl cache
+13 ContentPresenter PART_ContentPresenter 0 0 2382 34
+14 Panel - 0 0 2382 34
+15 Border PART_BorderElement 0 0 2382 34
+15 Border - 1 1 2380 32
+16 Grid - 0 0 2380 32
+17 ContentPresenter - 0 0 0 32
+17 DockPanel PART_InnerDockPanel 10 7 2360 18
+18 TextBlock PART_FloatingWatermark cache
+18 ScrollViewer PART_ScrollViewer 0 0 2360 18
+19 Grid - 0 0 2360 18
+20 ScrollContentPresenter PART_ContentPresenter 0 0 2360 18
+21 Panel - 0 0 2360 18
+22 TextBlock PART_Watermark 0 0 2360 18
+22 TextPresenter PART_TextPresenter 0 0 2360 18
+20 ScrollBar PART_HorizontalScrollBar cache
+20 ScrollBar PART_VerticalScrollBar cache
+20 Panel PART_ScrollBarsSeparator 2360 18 0 0
+17 ContentPresenter - 2380 0 0 32
+10 Button ThemeCreate 2390 1 140 32
+11 ContentPresenter PART_ContentPresenter 0 0 140 32
+12 StackPanel - 13 8 114 16
+13 Icon - 0 1 14 14
+13 TextBlock - 21 0 93 16
+9 Border ThemeError 0 88 2530 35
+10 Grid - 13 10 2504 15
+11 Icon - 0 1 14 14
+11 TextBlock - 24 0 2480 15
+9 Border ThemePreview 0 133 2530 103
+10 StackPanel - 15 13 2500 77
+11 Grid - 0 0 2500 13
+12 TextBlock - 0 0 226 13
+12 ItemsControl - 2500 0 0 13
+13 Border - 0 0 0 13
+14 ItemsPresenter PART_ItemsPresenter 0 0 0 13
+15 StackPanel - 0 0 0 13
+11 TextBlock ThemeCorrections 0 21 2500 14
+11 Grid - 0 43 2500 34
+12 TextBox ThemeName 0 0 2339 34
+13 DataValidationErrors - 0 0 2339 34
+14 DockPanel - 0 0 2339 34
+15 ContentControl InlineDataValidationContentControl cache
+15 ContentPresenter PART_ContentPresenter 0 0 2339 34
+16 Panel - 0 0 2339 34
+17 Border PART_BorderElement 0 0 2339 34
+17 Border - 1 1 2337 32
+18 Grid - 0 0 2337 32
+19 ContentPresenter - 0 0 0 32
+19 DockPanel PART_InnerDockPanel 10 7 2317 18
+20 TextBlock PART_FloatingWatermark cache
+20 ScrollViewer PART_ScrollViewer 0 0 2317 18
+21 Grid - 0 0 2317 18
+22 ScrollContentPresenter PART_ContentPresenter 0 0 2317 18
+23 Panel - 0 0 2317 18
+24 TextBlock PART_Watermark 0 0 2317 18
+24 TextPresenter PART_TextPresenter 0 0 2317 18
+22 ScrollBar PART_HorizontalScrollBar cache
+22 ScrollBar PART_VerticalScrollBar cache
+22 Panel PART_ScrollBarsSeparator 2317 18 0 0
+19 ContentPresenter - 2337 0 0 32
+12 Button ThemeKeep 2347 1 70 32
+13 ContentPresenter PART_ContentPresenter 0 0 70 32
+14 AccessText - 13 8 44 16
+12 Button ThemeDiscard 2425 1 75 32
+13 ContentPresenter PART_ContentPresenter 0 0 75 32
+14 AccessText - 13 8 49 16
+9 TextBlock ThemeStatus 0 246 2530 14
+7 Border - 0 300 2560 104
+8 StackPanel - 15 13 2530 78
+9 TextBlock - 0 0 2530 16
+9 Border ThemeOriginRow 0 22 2530 50
+10 Grid - 11 9 2508 32
+11 StackPanel - 0 0 2305 31
+12 TextBlock - 0 0 2305 16
+12 TextBlock - 0 17 2305 14
+11 Button ThemeOrigin 2315 0 193 32
+12 ContentPresenter PART_ContentPresenter 0 0 193 32
+13 AccessText - 13 8 167 16
+9 ItemsControl ThemePresets 0 78 2530 0
+10 Border - 0 0 2530 0
+11 ItemsPresenter PART_ItemsPresenter 0 0 2530 0
+12 StackPanel - 0 0 2530 0

@@ -1,0 +1,300 @@
+0 Window - 0 0 1280 720
+1 Panel - 0 0 1280 720
+2 Border PART_TransparencyFallback 0 0 1280 720
+2 Border - 0 0 1280 720
+2 Panel - 0 0 1280 720
+2 VisualLayerManager - 0 0 1280 720
+3 ChromeOverlayLayer - 0 0 1280 720
+4 TitleBar - cache
+3 ContentPresenter PART_ContentPresenter 0 0 1280 720
+4 GenerateDialog Self 0 0 1280 720
+5 ContentPresenter PART_ContentPresenter 0 0 1280 720
+6 Border - 160 10 960 700
+7 Grid - 0 0 960 700
+8 Grid - 20 16 928 37
+9 Border - 0 2 34 34
+10 Icon - 8 8 17 17
+9 StackPanel - 46 0 850 37
+10 TextBlock - 0 0 850 21
+10 TextBlock PeriodText 0 22 850 15
+9 Button - 896 0 32 32
+10 ContentPresenter PART_ContentPresenter 0 0 32 32
+11 Icon - 9 9 15 15
+8 Border - 0 63 960 1
+8 Grid - 0 64 960 553
+9 ScrollViewer - 0 0 310 553
+10 Grid - 0 0 310 553
+11 ScrollContentPresenter PART_ContentPresenter 0 0 310 553
+12 StackPanel - 20 14 274 525
+13 StackPanel - 0 0 274 49
+14 TextBlock - 0 0 274 13
+14 ComboBox - 0 17 274 32
+15 DataValidationErrors - 0 0 274 32
+16 DockPanel - 0 0 274 32
+17 ContentControl InlineDataValidationContentControl cache
+17 ContentPresenter PART_ContentPresenter 0 0 274 32
+18 Grid - 0 0 274 32
+19 Border Background 0 0 274 32
+19 Border HighlightBackground cache
+19 TextBlock PlaceholderTextBlock 12 7 230 16
+19 ContentControl ContentPresenter 12 5 230 20
+20 ContentPresenter PART_ContentPresenter 0 0 230 20
+19 TextBox PART_EditableTextBox cache
+19 Border DropDownOverlay cache
+19 PathIcon DropDownGlyph 252 10 12 12
+20 Border - 0 0 12 12
+21 Viewbox - 0 2.7313 12 6.5373
+22 ViewboxContainer - 0 0 2010 1095
+23 Path - 0 0 2010 1095
+19 Popup PART_Popup -16 0 274 32
+13 StackPanel - 0 59 274 157
+14 TextBlock - 0 0 274 13
+14 Grid - 0 17 274 78
+15 TextBlock - 0 11 14 14
+15 CalendarDatePicker FromPicker 22 0 252 36
+16 DataValidationErrors - 0 0 252 36
+17 DockPanel - 0 0 252 36
+18 ContentControl InlineDataValidationContentControl cache
+18 ContentPresenter PART_ContentPresenter 0 0 252 36
+19 Panel LayoutRoot 0 0 252 36
+20 Border Background 0 0 252 36
+20 Grid - 0 0 252 36
+21 TextBox PART_TextBox 1 1 224 34
+22 DataValidationErrors - 0 0 224 34
+23 DockPanel - 0 0 224 34
+24 ContentControl InlineDataValidationContentControl cache
+24 ContentPresenter PART_ContentPresenter 0 0 224 34
+25 Panel - 0 0 224 34
+26 Border PART_BorderElement 0 0 224 34
+26 Border - 0 0 224 34
+27 Grid - 0 0 224 34
+28 ContentPresenter - 0 0 0 34
+28 DockPanel PART_InnerDockPanel 4 4 216 26
+29 TextBlock PART_FloatingWatermark cache
+29 ScrollViewer PART_ScrollViewer 0 0 216 26
+30 Grid - 0 0 216 26
+31 ScrollContentPresenter PART_ContentPresenter 0 0 216 26
+32 Panel - 0 0 216 26
+33 TextBlock PART_Watermark 0 5 96 16
+33 TextPresenter PART_TextPresenter 0 5 0 16
+31 ScrollBar PART_HorizontalScrollBar cache
+31 ScrollBar PART_VerticalScrollBar cache
+31 Panel PART_ScrollBarsSeparator 216 26 0 0
+28 ContentPresenter - 224 0 0 34
+21 Button PART_Button 228 0 20 36
+22 Grid - 0 6 20 24
+23 Border Background 0 6 20 18
+23 Border - 0 0 20 7
+23 TextBlock - 2 8 15 15
+23 Ellipse - 8 2 3 3
+21 Popup PART_Popup 0 0 226 36
+15 TextBlock - 0 53 14 14
+15 CalendarDatePicker - 22 42 252 36
+16 DataValidationErrors - 0 0 252 36
+17 DockPanel - 0 0 252 36
+18 ContentControl InlineDataValidationContentControl cache
+18 ContentPresenter PART_ContentPresenter 0 0 252 36
+19 Panel LayoutRoot 0 0 252 36
+20 Border Background 0 0 252 36
+20 Grid - 0 0 252 36
+21 TextBox PART_TextBox 1 1 224 34
+22 DataValidationErrors - 0 0 224 34
+23 DockPanel - 0 0 224 34
+24 ContentControl InlineDataValidationContentControl cache
+24 ContentPresenter PART_ContentPresenter 0 0 224 34
+25 Panel - 0 0 224 34
+26 Border PART_BorderElement 0 0 224 34
+26 Border - 0 0 224 34
+27 Grid - 0 0 224 34
+28 ContentPresenter - 0 0 0 34
+28 DockPanel PART_InnerDockPanel 4 4 216 26
+29 TextBlock PART_FloatingWatermark cache
+29 ScrollViewer PART_ScrollViewer 0 0 216 26
+30 Grid - 0 0 216 26
+31 ScrollContentPresenter PART_ContentPresenter 0 0 216 26
+32 Panel - 0 0 216 26
+33 TextBlock PART_Watermark 0 5 96 16
+33 TextPresenter PART_TextPresenter 0 5 0 16
+31 ScrollBar PART_HorizontalScrollBar cache
+31 ScrollBar PART_VerticalScrollBar cache
+31 Panel PART_ScrollBarsSeparator 216 26 0 0
+28 ContentPresenter - 224 0 0 34
+21 Button PART_Button 228 0 20 36
+22 Grid - 0 6 20 24
+23 Border Background 0 6 20 18
+23 Border - 0 0 20 7
+23 TextBlock - 2 8 15 15
+23 Ellipse - 8 2 3 3
+21 Popup PART_Popup 0 0 226 36
+14 TextBlock - 0 103 274 14
+14 Border - 0 121 274 36
+15 UniformGrid - 4 4 266 28
+16 Button - 0 0 66 28
+17 ContentPresenter PART_ContentPresenter 0 0 66 28
+18 AccessText - 17 7 31 15
+16 Button - 66 0 66 28
+17 ContentPresenter PART_ContentPresenter 0 0 66 28
+18 AccessText - 13 7 40 15
+16 Button Horizon7 132 0 66 28
+17 ContentPresenter PART_ContentPresenter 0 0 66 28
+18 AccessText - 13 7 40 15
+16 Button - 198 0 66 28
+17 ContentPresenter PART_ContentPresenter 0 0 66 28
+18 AccessText - 13 7 40 15
+13 StackPanel - 0 226 274 49
+14 TextBlock - 0 0 274 13
+14 Grid - 0 17 274 32
+15 TextBlock - 0 9 14 14
+15 ComboBox - 22 0 115 32
+16 DataValidationErrors - 0 0 115 32
+17 DockPanel - 0 0 115 32
+18 ContentControl InlineDataValidationContentControl cache
+18 ContentPresenter PART_ContentPresenter 0 0 115 32
+19 Grid - 0 0 115 32
+20 Border Background 0 0 115 32
+20 Border HighlightBackground cache
+20 TextBlock PlaceholderTextBlock 12 7 71 16
+20 ContentControl ContentPresenter 12 5 71 20
+21 ContentPresenter PART_ContentPresenter 0 0 71 20
+20 TextBox PART_EditableTextBox cache
+20 Border DropDownOverlay cache
+20 PathIcon DropDownGlyph 93 10 12 12
+21 Border - 0 0 12 12
+22 Viewbox - 0 2.7313 12 6.5373
+23 ViewboxContainer - 0 0 2010 1095
+24 Path - 0 0 2010 1095
+20 Popup PART_Popup -16 0 115 32
+15 TextBlock - 145 9 7 14
+15 ComboBox - 160 0 114 32
+16 DataValidationErrors - 0 0 114 32
+17 DockPanel - 0 0 114 32
+18 ContentControl InlineDataValidationContentControl cache
+18 ContentPresenter PART_ContentPresenter 0 0 114 32
+19 Grid - 0 0 114 32
+20 Border Background 0 0 114 32
+20 Border HighlightBackground cache
+20 TextBlock PlaceholderTextBlock 12 7 70 16
+20 ContentControl ContentPresenter 12 5 70 20
+21 ContentPresenter PART_ContentPresenter 0 0 70 20
+20 TextBox PART_EditableTextBox cache
+20 Border DropDownOverlay cache
+20 PathIcon DropDownGlyph 92 10 12 12
+21 Border - 0 0 12 12
+22 Viewbox - 0 2.7313 12 6.5373
+23 ViewboxContainer - 0 0 2010 1095
+24 Path - 0 0 2010 1095
+20 Popup PART_Popup -16 0 114 32
+13 StackPanel - 0 285 274 181
+14 TextBlock - 0 0 274 13
+14 Grid - 0 19 274 43
+15 StackPanel - 0 0 222 43
+16 TextBlock - 0 0 222 16
+16 TextBlock - 0 16 222 27
+15 ToggleSwitch OverwriteSwitch 222 6 52 32
+16 Grid - 0 0 52 32
+17 ContentPresenter PART_ContentPresenter 0 0 52 0
+17 Grid - 0 0 52 32
+18 Grid SwitchAreaGrid 0 5 52 22
+18 ContentPresenter PART_OffContentPresenter 52 8 0 16
+19 TextBlock - 0 0 0 16
+18 ContentPresenter PART_OnContentPresenter 52 8 0 16
+19 TextBlock - 0 0 0 16
+18 Border OuterBorder 0 6 40 20
+18 Border SwitchKnobBounds 0 6 40 20
+18 Canvas PART_SwitchKnob 0 6 20 20
+19 Grid PART_MovingKnobs 0 0 20 20
+20 Ellipse SwitchKnobOn 5 5 10 10
+20 Ellipse SwitchKnobOff 5 5 10 10
+14 Grid - 0 68 274 59
+15 StackPanel - 0 0 222 59
+16 TextBlock - 0 0 222 32
+16 TextBlock - 0 32 222 27
+15 ToggleSwitch KeepManualSwitch 222 14 52 32
+16 Grid - 0 0 52 32
+17 ContentPresenter PART_ContentPresenter 0 0 52 0
+17 Grid - 0 0 52 32
+18 Grid SwitchAreaGrid 0 5 52 22
+18 ContentPresenter PART_OffContentPresenter 52 8 0 16
+19 TextBlock - 0 0 0 16
+18 ContentPresenter PART_OnContentPresenter 52 8 0 16
+19 TextBlock - 0 0 0 16
+18 Border OuterBorder 0 6 40 20
+18 Border SwitchKnobBounds 0 6 40 20
+18 Canvas PART_SwitchKnob 0 6 20 20
+19 Grid PART_MovingKnobs 0 0 20 20
+20 Ellipse SwitchKnobOn 5 5 10 10
+20 Ellipse SwitchKnobOff 5 5 10 10
+14 Expander - 0 133 133 48
+15 DockPanel - 0 0 133 48
+16 ToggleButton ExpanderHeader 0 0 133 48
+17 Border ToggleButtonBackground 0 0 133 48
+18 Grid ToggleButtonGrid 1 1 131 46
+19 ContentPresenter PART_ContentPresenter 12 0 47 46
+20 TextBlock - 0 15 47 16
+19 Border ExpandCollapseChevronBorder 91 7 32 32
+20 Path ExpandCollapseChevron 9 12 14 7
+16 Border ExpanderContent cache
+11 ScrollBar PART_HorizontalScrollBar cache
+11 ScrollBar PART_VerticalScrollBar cache
+11 Panel PART_ScrollBarsSeparator 310 553 0 0
+9 Border - 310 14 630 525
+10 Grid - 0 0 630 525
+11 StackPanel - 14 10 602 78
+12 TextBlock - 0 0 602 13
+12 TextBlock - 0 15 602 13
+12 TextBlock - 0 30 602 15
+12 TextBlock Summary 0 47 602 15
+12 TextBlock LastRunText 0 64 602 14
+11 ScrollViewer - 0 94 630 431
+12 Grid - 0 0 630 431
+13 ScrollContentPresenter PART_ContentPresenter 0 0 630 431
+14 StackPanel - 8 0 614 421
+15 ItemsControl PreviewGroups 0 0 614 0
+16 Border - 0 0 614 0
+17 ItemsPresenter PART_ItemsPresenter 0 0 614 0
+18 StackPanel - 0 0 614 0
+15 StackPanel - 0 6 614 80
+16 TextBlock ReportText 6 0 602 16
+16 StackPanel - 6 24 602 16
+17 Icon - 0 0 15 15
+17 TextBlock - 23 0 287 16
+16 Button - 0 48 18 26
+17 ContentPresenter PART_ContentPresenter 0 0 18 26
+16 ItemsControl - 0 80 614 0
+17 Border - 0 0 614 0
+18 ItemsPresenter PART_ItemsPresenter 0 0 614 0
+19 StackPanel - 0 0 614 0
+13 ScrollBar PART_HorizontalScrollBar cache
+13 ScrollBar PART_VerticalScrollBar cache
+13 Panel PART_ScrollBarsSeparator 630 431 0 0
+8 Grid Progress 20 617 920 23
+9 StackPanel - 0 0 920 23
+10 TextBlock - 0 0 920 15
+10 ProgressBar - 0 19 920 4
+11 Border ProgressBarRoot 0 0 920 4
+12 Panel - 0 0 920 4
+13 Panel DeterminateRoot 0 0 920 4
+14 Border PART_Indicator 0 0 0 4
+13 Panel IndeterminateRoot 0 0 920 4
+14 Border IndeterminateProgressBarIndicator 460 0 0 4
+14 Border IndeterminateProgressBarIndicator2 460 0 0 4
+13 LayoutTransformControl PART_LayoutTransformControl cache
+8 Grid - 20 652 920 32
+9 TextBlock StatusText 0 8 502 15
+9 StackPanel - 514 0 406 32
+10 Button - 0 0 110 32
+11 ContentPresenter PART_ContentPresenter 0 0 110 32
+12 StackPanel - 13 8 84 16
+13 TextBlock - 0 0 45 16
+13 TextBlock - 51 0 33 16
+10 Button - 118 0 110 32
+11 ContentPresenter PART_ContentPresenter 0 0 110 32
+12 StackPanel - 13 8 84 16
+13 Icon - 0 2 13 13
+13 TextBlock - 19 0 45 16
+13 TextBlock - 70 0 14 16
+10 Button RunButton 236 0 170 32
+11 ContentPresenter PART_ContentPresenter 0 0 170 32
+12 StackPanel - 45 8 80 16
+13 TextBlock - 0 0 0 16
+13 TextBlock - 7 0 73 16

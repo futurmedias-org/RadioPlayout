@@ -115,6 +115,8 @@ fn render_with_dsp_and_tap_does_not_allocate() {
     let tap = bus.add_tap("enc", 2.0).unwrap();
     let mut block = vec![0f32; 960];
     let mut sink = vec![0f32; 960];
+    // Le verrou du lecteur (cote consommateur, jamais le thread audio) se cree a sa premiere prise sous macOS, avec une allocation.
+    tap.read(&mut sink);
     assert_no_heap_call("le chemin de rendu avec DSP et prise n'alloue pas", || {
         for _ in 0..500 {
             bus.render(&mut block, 480);

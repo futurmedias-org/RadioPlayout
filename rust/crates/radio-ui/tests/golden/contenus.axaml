@@ -1,0 +1,50 @@
+<!-- Contenus : presentateurs, listes a elements ecrits dans le fichier, defilement, mise a l'echelle. -->
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:sys="using:System" Width="640" Height="460" Background="#10141C">
+  <Window.Styles>
+    <Style Selector="Border.b"><Setter Property="Background" Value="#2F6FED" /></Style>
+    <Style Selector="ContentControl"><Setter Property="Background" Value="#1B2230" /></Style>
+    <Style Selector="ItemsControl.alt > ContentPresenter:nth-child(2n)"><Setter Property="Background" Value="#2A3346" /></Style>
+    <Style Selector="ItemsControl.alt > ContentPresenter"><Setter Property="Padding" Value="6,2" /></Style>
+  </Window.Styles>
+  <Canvas>
+    <UniformGrid Columns="4" Width="300" Height="150" ColumnSpacing="5" RowSpacing="5" Canvas.Left="6" Canvas.Top="6">
+      <ContentControl Content="Gauche" />
+      <ContentControl Content="Centre" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
+      <ContentControl HorizontalContentAlignment="Right" VerticalContentAlignment="Bottom" Padding="4,3,2,1"><Border Classes="b" Width="21.5" Height="13" /></ContentControl>
+      <ContentControl HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Padding="6"><Border Classes="b" /></ContentControl>
+      <ContentControl Content="12.5" ContentTemplate="{x:Null}" />
+      <ContentControl><ContentControl.ContentTemplate><DataTemplate><TextBlock Text="modele" Foreground="#FFB300" /></DataTemplate></ContentControl.ContentTemplate>x</ContentControl>
+      <ContentControl />
+      <ContentPresenter Content="nu" Background="#D91F32" CornerRadius="8" BorderBrush="#FFFFFF" BorderThickness="2" Padding="5" />
+    </UniformGrid>
+    <ItemsControl Classes="alt" Width="120" Canvas.Left="320" Canvas.Top="6">
+      <sys:String>Un</sys:String><sys:String>Deux</sys:String><sys:String>Trois</sys:String><TextBlock Text="Quatre" /><sys:String>Cinq</sys:String>
+    </ItemsControl>
+    <ItemsControl Width="170" Canvas.Left="450" Canvas.Top="6">
+      <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="4" LineSpacing="3" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate><DataTemplate><Border Background="#2A3346" CornerRadius="6" Padding="7,3"><TextBlock Text="puce" FontSize="12" /></Border></DataTemplate></ItemsControl.ItemTemplate>
+      <sys:String>a</sys:String><sys:String>b</sys:String><sys:String>c</sys:String><sys:String>d</sys:String><sys:String>e</sys:String>
+    </ItemsControl>
+    <ScrollViewer Width="140" Height="90" Canvas.Left="6" Canvas.Top="170" Background="#1B2230">
+      <StackPanel Spacing="4"><Border Classes="b" Height="40" /><Border Classes="b" Height="40" Margin="6,0" /><Border Classes="b" Height="40" /></StackPanel>
+    </ScrollViewer>
+    <ScrollViewer Width="140" Height="90" Canvas.Left="154" Canvas.Top="170" Background="#1B2230" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Visible" AllowAutoHide="False">
+      <Border Classes="b" Height="140" Width="260" CornerRadius="20" Margin="5" />
+    </ScrollViewer>
+    <ScrollViewer Width="140" Height="90" Canvas.Left="302" Canvas.Top="170" Background="#1B2230" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Disabled">
+      <TextBlock TextWrapping="Wrap" Text="Un texte plus long que la fenetre, donc coupe en bas par le cadre du defilement qui ne defile pas ici, meme en insistant beaucoup." />
+    </ScrollViewer>
+    <ScrollViewer Width="140" Height="90" Canvas.Left="450" Canvas.Top="170" Background="#1B2230" HorizontalScrollBarVisibility="Hidden" Offset="30,25">
+      <Border Classes="b" Height="140" Width="260" CornerRadius="20" Margin="5" />
+    </ScrollViewer>
+    <Viewbox Width="100" Height="60" Canvas.Left="6" Canvas.Top="275"><Border Classes="b" Width="40" Height="40" CornerRadius="8"><TextBlock Text="Ab" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border></Viewbox>
+    <Viewbox Width="100" Height="60" Canvas.Left="120" Canvas.Top="275" Stretch="Fill"><Border Classes="b" Width="40" Height="40" CornerRadius="8" /></Viewbox>
+    <Viewbox Width="30" Height="60" Canvas.Left="230" Canvas.Top="275" StretchDirection="UpOnly"><Border Classes="b" Width="40" Height="40" /></Viewbox>
+    <ListBox Width="180" Height="120" Canvas.Left="280" Canvas.Top="275" SelectedIndex="1">
+      <ListBoxItem>Premier</ListBoxItem><ListBoxItem Content="Deuxieme" /><sys:String>Troisieme</sys:String><ListBoxItem IsEnabled="False">Quatrieme</ListBoxItem><sys:String>Cinquieme</sys:String>
+    </ListBox>
+    <ListBox Classes="dense" Width="160" Canvas.Left="470" Canvas.Top="275">
+      <ListBoxItem IsSelected="True">Dense</ListBoxItem><ListBoxItem Content="Liste" /><sys:String>Ligne</sys:String>
+    </ListBox>
+  </Canvas>
+</Window>
