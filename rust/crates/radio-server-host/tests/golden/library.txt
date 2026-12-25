@@ -1,0 +1,322 @@
+
+$ migrate
+INF Fournisseur {BASE}
+INF Schema pret (0 migration(s) en attente)
+= 0
+
+$ station add RADIO "Ma radio" --tz Europe/Paris
+INF Station RADIO creee (id 1, fuseau Europe/Paris)
+= 0
+
+$ station add AUTRE "Autre radio" --tz Europe/Brussels
+INF Station AUTRE creee (id 2, fuseau Europe/Brussels)
+= 0
+
+$ category add RADIO HIT Hits
+INF Categorie HIT (Music) creee
+= 0
+
+$ category add RADIO FLUX Flux --kind News
+INF Categorie FLUX (News) creee
+= 0
+
+$ scan RADIO
+WRN Aucune racine de scan : `root add` d'abord
+= 1
+
+$ root add RADIO {DIR}/un --category HIT
+INF Racine {DIR}/un ajoutee (id 1)
+= 0
+
+$ root add RADIO {DIR}/deux --kind Jingle
+INF Racine {DIR}/deux ajoutee (id 2)
+= 0
+
+$ scan RADIO {DIR}/un --no-analyze
+INF Scan {DIR}/un : 1 fichiers, +1 ~0 doublons 0 manquants 0 erreurs 0 en {DUREE}
+= 0
+
+$ scan RADIO {DIR}/deux --no-analyze
+INF Scan {DIR}/deux : 1 fichiers, +1 ~0 doublons 0 manquants 0 erreurs 0 en {DUREE}
+= 0
+
+$ scan RADIO {DIR}/trois --no-analyze
+INF Scan {DIR}/trois : 1 fichiers, +1 ~0 doublons 0 manquants 0 erreurs 0 en {DUREE}
+= 0
+
+$ scan RADIO {DIR}/un --no-analyze
+INF Scan {DIR}/un : 1 fichiers, +0 ~0 doublons 0 manquants 0 erreurs 0 en {DUREE}
+= 0
+
+$ scan RADIO {DIR}/absent --no-analyze
+ERR Scan en echec : {DIR}/absent
+INF Scan {DIR}/absent : 0 fichiers, +0 ~0 doublons 0 manquants 0 erreurs 1 en {DUREE}
+= 0
+
+$ stats RADIO
+Station RADIO : 3 elements, 0 manquants, 0 doublons, 0 analyses
+  Music           2  0.00:00:05
+  Jingle          1  0.00:00:04
+  dernier scan {DATE} : 0 vus, +0 ~0, 1 erreurs
+= 0
+
+? SELECT Id, StationId, Kind, Title, Artist, FilePath, DurationMs, CategoryId, SearchText, IsEnabled, IsMissing, Codec, SampleRate, AnalyzedAt FROM MediaItems ORDER BY Id
+Id=1 StationId=1 Kind=0 Title='Premier titre' Artist='Alpha' FilePath='{DIR}/un/Alpha - Premier titre.wav' DurationMs=4000 CategoryId=1 SearchText='alpha premier titre' IsEnabled=1 IsMissing=0 Codec='PCM Audio' SampleRate=8000 AnalyzedAt=NULL
+Id=2 StationId=1 Kind=1 Title='Été à Paris' Artist='Beta' FilePath='{DIR}/deux/Beta - Été à Paris.wav' DurationMs=4000 CategoryId=NULL SearchText='beta ete a paris' IsEnabled=1 IsMissing=0 Codec='PCM Audio' SampleRate=8000 AnalyzedAt=NULL
+Id=3 StationId=1 Kind=0 Title='Sans artiste' Artist='' FilePath='{DIR}/trois/Sans artiste.wav' DurationMs=1500 CategoryId=NULL SearchText='sans artiste' IsEnabled=1 IsMissing=0 Codec='PCM Audio' SampleRate=8000 AnalyzedAt=NULL
+
+$ search RADIO alpha
+     1  Music      Alpha                        Premier titre                            00:04  
+1 resultat(s) en {DUREE}
+= 0
+
+$ search RADIO ete paris
+     2  Jingle     Beta                         Été à Paris                              00:04  
+1 resultat(s) en {DUREE}
+= 0
+
+$ search RADIO titre --kind Jingle
+0 resultat(s) en {DUREE}
+= 0
+
+$ search RADIO e --take 1
+     3  Music                                   Sans artiste                             00:01  
+1 resultat(s) en {DUREE}
+= 0
+
+$ search RADIO rien du tout
+0 resultat(s) en {DUREE}
+= 0
+
+$ analyze "{DIR}/un/Alpha - Premier titre.wav"
+Alpha - Premier titre  [PCM Audio 8000 Hz 128 kbps]
+Duree         : 00:04.000
+Loudness      : -16.4 LUFS  LRA 0.0 LU  true peak -15.3 dBTP  ReplayGain -1.6 dB
+Cue-in        : 490 ms   cue-out : 3510 ms
+Fade-in       : —   outro : —   segue : —
+Analyse en {DUREE}
+= 0
+
+$ stream add RADIO "Journal national" https://exemple.test/journal.mp3 --duration 600 --category FLUX
+INF Flux #4 « Journal national » : https://exemple.test/journal.mp3 (600 s nominal)
+= 0
+
+$ stream add RADIO "Journal bis" https://exemple.test/journal.mp3
+INF Flux #4 « Journal bis » : https://exemple.test/journal.mp3 (3600 s nominal)
+= 0
+
+$ stream add RADIO Fichier /srv/audio/a.wav
+FTL Commande en echec
+Panne : URL attendue (http://, https://, icecast://, srt://, rtmp://, rtsp://, udp://)
+= 1
+
+$ stream add RADIO Flux https://exemple.test/a.mp3 --category INCONNUE
+FTL Commande en echec
+Panne : Categorie inconnue : INCONNUE
+= 1
+
+$ command add RADIO "Ecran" --actions "InsertList list=ECRAN15; PlayNext" --category FLUX
+INF Commande #5 « Ecran » : InsertList list=ECRAN15; PlayNext
+= 0
+
+$ command add RADIO "Ecran" --actions "NImporteQuoi x=1"
+FTL Commande en echec
+Panne : Action inconnue : NImporteQuoi
+= 1
+
+$ command add RADIO "Ecran"
+FTL Commande en echec
+Panne : --actions "Action1; Action2" obligatoire
+= 1
+
+? SELECT Id, Kind, Title, FilePath, DurationMs, AutoCueOutMs, CategoryId, SearchText, IsEnabled, IsMissing FROM MediaItems WHERE Id > 3 ORDER BY Id
+Id=4 Kind=9 Title='Journal bis' FilePath='https://exemple.test/journal.mp3' DurationMs=3600000 AutoCueOutMs=3600000 CategoryId=NULL SearchText='journal bis' IsEnabled=1 IsMissing=0
+Id=5 Kind=10 Title='Ecran' FilePath='command:InsertList list=ECRAN15; PlayNext' DurationMs=0 AutoCueOutMs=0 CategoryId=2 SearchText='ecran' IsEnabled=1 IsMissing=0
+
+$ mask RADIO 1
+#1 Alpha - Premier titre : 168/168 heures diffusables (aucune restriction)
+        0         1         2
+        012345678901234567890123
+  lun   ########################
+  mar   ########################
+  mer   ########################
+  jeu   ########################
+  ven   ########################
+  sam   ########################
+  dim   ########################
+= 0
+
+$ mask RADIO 1 --allow "lun,mar 6-9"
+#1 Alpha - Premier titre : 168/168 heures diffusables (aucune restriction)
+        0         1         2
+        012345678901234567890123
+  lun   ########################
+  mar   ########################
+  mer   ########################
+  jeu   ########################
+  ven   ########################
+  sam   ########################
+  dim   ########################
+= 0
+
+$ mask RADIO 1 --deny "all 0-5"
+#1 Alpha - Premier titre : 126/168 heures diffusables
+        0         1         2
+        012345678901234567890123
+  lun   ......##################
+  mar   ......##################
+  mer   ......##################
+  jeu   ......##################
+  ven   ......##################
+  sam   ......##################
+  dim   ......##################
+= 0
+
+$ mask RADIO 1 --deny "sam,dim 6,12,18"
+#1 Alpha - Premier titre : 120/168 heures diffusables
+        0         1         2
+        012345678901234567890123
+  lun   ......##################
+  mar   ......##################
+  mer   ......##################
+  jeu   ......##################
+  ven   ......##################
+  sam   .......#####.#####.#####
+  dim   .......#####.#####.#####
+= 0
+
+$ mask RADIO 1 --deny "all all"
+FTL Commande en echec
+Panne : Le masque ne laisse aucune heure de diffusion
+= 1
+
+$ mask RADIO 1 --deny lundi
+FTL Commande en echec
+Panne : Attendu « jours heures », ex. "lun,mar 6-9" ou "all 0-5"
+= 1
+
+$ mask RADIO 1 --deny "lundi 3"
+FTL Commande en echec
+Panne : Jour inconnu : lundi (0-6, lun..dim, all)
+= 1
+
+$ mask RADIO 1 --allow "lun a"
+FTL Commande en echec
+Panne : The input string 'a' was not in a correct format.
+= 1
+
+$ mask RADIO 1 --set 0101
+FTL Commande en echec
+Panne : --set attend 168 caracteres 0/1
+= 1
+
+$ mask RADIO 1 --clear
+#1 Alpha - Premier titre : 168/168 heures diffusables (aucune restriction)
+        0         1         2
+        012345678901234567890123
+  lun   ########################
+  mar   ########################
+  mer   ########################
+  jeu   ########################
+  ven   ########################
+  sam   ########################
+  dim   ########################
+= 0
+
+$ mask RADIO 99
+FTL Commande en echec
+Panne : Element #99 inconnu pour RADIO
+= 1
+
+$ mask RADIO un
+FTL Commande en echec
+Panne : The input string 'un' was not in a correct format.
+= 1
+
+$ mask AUTRE 1
+FTL Commande en echec
+Panne : Element #1 inconnu pour AUTRE
+= 1
+
+$ mask import RADIO {DIR}/masques.csv
+WRN Ligne 3 : element #99 inconnu, ignore
+INF 1 masque(s) de diffusion importe(s)
+= 0
+
+$ mask RADIO 1
+#1 Alpha - Premier titre : 25/168 heures diffusables
+        0         1         2
+        012345678901234567890123
+  lun   ........#####...........
+  mar   ........#####...........
+  mer   ........#####...........
+  jeu   ........#####...........
+  ven   ........#####...........
+  sam   ........................
+  dim   ........................
+= 0
+
+$ mask import RADIO {DIR}/casse.csv
+FTL Commande en echec
+Panne : Ligne 1 : attendu « id;masque de 168 caracteres 0/1 »
+= 1
+
+$ mask import RADIO {DIR}/absent.csv
+FTL Commande en echec
+Panne : Could not find file '{DIR}/absent.csv'.
+= 1
+
+$ media delete RADIO 2
+Supprimer « Beta — Été à Paris » ?
+Suppression définitive : la fiche et son fichier audio disparaissent du serveur, rien ne pourra être annulé. L'historique de diffusion et les relevés gardent le titre et l'artiste.
+Rien n'a ete supprime : relancez avec --confirm pour supprimer definitivement.
+= 1
+
+$ media delete RADIO 99
+WRN 1 element(s) inconnu(s) pour RADIO
+WRN Rien a supprimer
+= 1
+
+$ media delete RADIO deux
+FTL Commande en echec
+Panne : The input string 'deux' was not in a correct format.
+= 1
+
+$ media delete RADIO 2 99 --confirm
+INF Médiathèque 1 : #2 Beta — Été à Paris supprimé par ligne de commande ({DIR}/deux/Beta - Été à Paris.wav, fichier Deleted)
+WRN 1 element(s) inconnu(s) pour RADIO
+INF #2 Beta — Été à Paris supprime ({DIR}/deux/Beta - Été à Paris.wav : Deleted)
+= 0
+
+$ media delete RADIO 1 3 --confirm
+INF Médiathèque 1 : #1 Alpha — Premier titre supprimé par ligne de commande ({DIR}/un/Alpha - Premier titre.wav, fichier Deleted)
+INF Médiathèque 1 : #3 Sans artiste supprimé par ligne de commande ({DIR}/trois/Sans artiste.wav, fichier KeptOutside)
+INF #1 Alpha — Premier titre supprime ({DIR}/un/Alpha - Premier titre.wav : Deleted)
+INF #3 Sans artiste supprime ({DIR}/trois/Sans artiste.wav : KeptOutside)
+WRN fichier de « Sans artiste » gardé : hors des dossiers de la médiathèque
+= 0
+
+$ stats RADIO
+Station RADIO : 2 elements, 0 manquants, 0 doublons, 0 analyses
+  Stream          1  0.01:00:00
+  Command         1  0.00:00:00
+  dernier scan {DATE} : 0 vus, +0 ~0, 1 erreurs
+= 0
+
+$ media restore RADIO 4
+WRN #4  - Journal bis : deja diffusable
+= 1
+
+$ media restore RADIO 99
+FTL Commande en echec
+Panne : Element #99 inconnu pour RADIO
+= 1
+
+? SELECT Id, Title, FilePath, IsEnabled, IsMissing FROM MediaItems ORDER BY Id
+Id=4 Title='Journal bis' FilePath='https://exemple.test/journal.mp3' IsEnabled=1 IsMissing=0
+Id=5 Title='Ecran' FilePath='command:InsertList list=ECRAN15; PlayNext' IsEnabled=1 IsMissing=0
+
+? SELECT "User", Action, StationId, Details, Success FROM Audit ORDER BY Id
+User='ligne de commande' Action='media.delete' StationId=1 Details='#2 Beta — Été à Paris · {DIR}/deux/Beta - Été à Paris.wav · fichier supprimé' Success=1
+User='ligne de commande' Action='media.delete' StationId=1 Details='#1 Alpha — Premier titre · {DIR}/un/Alpha - Premier titre.wav · fichier supprimé' Success=1
+User='ligne de commande' Action='media.delete' StationId=1 Details='#3 Sans artiste · {DIR}/trois/Sans artiste.wav · fichier gardé (hors des dossiers de la médiathèque)' Success=1

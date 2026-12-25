@@ -11,7 +11,7 @@ use radio_contracts::{DateTime, text};
 use radio_server_data::{RadioDb, UserRow};
 use sha2::{Digest, Sha256};
 
-use super::BASE_PATH;
+use super::{Antiforgery, BASE_PATH, FlashCookie};
 use crate::data_protection::{KeyRing, Protector, Reader, write_string};
 use crate::error::Result;
 use crate::http::{Cookie, Ctx, SameSite};
@@ -32,6 +32,10 @@ pub struct AdminAuth {
     users: Arc<UserService>,
     now: Clock,
     keys: Arc<KeyRing>,
+    /// Jetons des formulaires.
+    pub antiforgery: Antiforgery,
+    /// Messages affiches apres une redirection.
+    pub flash: FlashCookie,
 }
 
 /// Contenu d'un cookie (`AuthenticationTicket`).
@@ -70,6 +74,8 @@ impl AdminAuth {
                     "v2",
                 ],
             ),
+            antiforgery: Antiforgery::new(Self::protector_of(&keys, &[Antiforgery::PURPOSE])),
+            flash: FlashCookie::new(Self::protector_of(&keys, &[FlashCookie::PURPOSE])),
             users,
             now,
             keys,

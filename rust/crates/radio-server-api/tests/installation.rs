@@ -230,14 +230,11 @@ async fn what_this_server_wrote_works_with_the_csharp_server() {
         clock: Some(system_clock()),
         ..own_secret(&clock)
     };
-    let api = ApiServer::start_with(options, context(db), common::web_login).await.unwrap();
+    let api = ApiServer::start(options, context(db)).await.unwrap();
     let http = Http::new(&api);
     let login = json!({ "username": "julie", "password": "motdepasse1", "clientName": "poste du studio", "remember": true });
     let login = http.post("/api/auth/login", login).await.json();
-    let form = "Username=julie&Password=motdepasse1";
-    let web = Http::bare(&api)
-        .send("POST", "/admin/login", "application/x-www-form-urlencoded", form)
-        .await;
+    let web = Http::bare(&api).web_login("julie", "motdepasse1").await;
     let ended = http.login("julie", "motdepasse1").await.json()["token"].clone();
     assert_eq!(
         http.bearer(ended.as_str().unwrap())

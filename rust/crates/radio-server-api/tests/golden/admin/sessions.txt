@@ -1,0 +1,1554 @@
+
+== prog GET /admin/mon-compte
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0 :
+cache-control: no-cache, no-store
+content-security-policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+content-type: text/html; charset=utf-8
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+pragma: no-cache
+referrer-policy: no-referrer
+x-content-type-options: nosniff
+x-frame-options: DENY
+cadre +0 <!doctype html>
+cadre +1 <html lang="fr">
+cadre +2 <head>
+cadre +3 <meta charset="utf-8">
+cadre +4 <meta content="width=device-width, initial-scale=1" name="viewport">
+cadre +5 <meta content="noindex, nofollow" name="robots">
+cadre +6 <meta content="light dark" name="color-scheme">
+cadre +7 <meta content="#14171B" name="theme-color">
+cadre +8 <title>Mon compte · Administration · Radio Playout</title>
+cadre +9 <link href="/admin/assets/admin.css?v=<version>" rel="stylesheet"></head>
+cadre +10 <body><a class="skip" href="#contenu">Aller au contenu</a>
+cadre +11 <header class="bridge"><button aria-label="Ouvrir le menu" class="icon-btn bridge-menu" popovertarget="nav" type="button">[icone 20 f0144708]</button> <a class="brand" href="/admin"><span class="brand-mark">[icone 20 363e9b61]</span><span>Radio Playout</span></a>
+cadre +12 <nav aria-label="Stations" class="presets"><a class="preset" href="/admin?station=RADIO" title="Radio de démonstration : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">RADIO</span> <span class="preset-state">AILLEURS</span></a></nav>
+cadre +13 <div class="bridge-tools">
+cadre +14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/mon-compte">
+cadre +15 <div aria-label="Thème de l'affichage" class="theme" role="group"><button aria-label="Suivre le système" aria-pressed="true" name="mode" title="Suivre le système" type="submit" value="system">[icone 15 5a215dc5]</button> <button aria-label="Toujours clair" aria-pressed="false" name="mode" title="Toujours clair" type="submit" value="light">[icone 15 b486a0e7]</button> <button aria-label="Toujours sombre" aria-pressed="false" name="mode" title="Toujours sombre" type="submit" value="dark">[icone 15 20de3462]</button></div>
+cadre +16 <input name="__af" type="hidden" value="<jeton>"></form>
+cadre +17 <a class="who" href="/admin/mon-compte"><strong>prog</strong></a>
+cadre +18 <form action="/admin/logout" class="inline-form" method="post"><button aria-label="Se déconnecter" class="icon-btn" title="Se déconnecter" type="submit">[icone 18 130f1c90]</button><input name="__af" type="hidden" value="<jeton>"></form>
+cadre +19 </div>
+cadre +20 </header>
+cadre +21 <div class="shell">
+cadre +22 <nav aria-label="Navigation" class="rail" id="nav" popover=""><button aria-label="Fermer le menu" class="icon-btn rail-close" popovertarget="nav" popovertargetaction="hide" type="button">[icone 20 9319b1b7]</button> <a href="/admin">[icone 18 8bdcc3fb] Tableau de bord</a>
+cadre +23 <div class="nav-group">Antenne</div>
+cadre +24 <a href="/admin/piges">[icone 18 1938c1b6] Piges</a>
+cadre +25 <div class="nav-group">Programmation</div>
+cadre +26 <a href="/admin/mediatheque">[icone 18 32165fa4] Médiathèque</a> <a href="/admin/voicetracks">[icone 18 598f5e3b] Voice tracks</a>
+cadre +27 <div class="nav-group">Moi</div>
+cadre +28 <a aria-current="page" href="/admin/mon-compte">[icone 18 756532ed] Mon compte</a> <a href="/admin/telecharger">[icone 18 547ec379] Télécharger le poste</a>
+cadre +29 <div class="rail-foot">
+cadre +30 <div>Serveur <span class="mono">test</span>, contrat <span class="mono"><version></span></div>
+cadre +31 <div>Heures affichées : heure du serveur</div>
+cadre +32 </div>
+cadre +33 </nav>
+cadre +34 <div class="main">
+cadre +35 </main>
+cadre +36 </div>
+cadre +37 </div>
+cadre +38 </body>
+cadre +39 </html>
+vue 0 :
+<main class="content" id="contenu">
+<div class="page-head">
+<h1>Mon compte</h1>
+</div>
+<div class="grid grid-2">
+<section class="card">
+<div class="card-head">
+<h2>Compte connecté</h2>
+</div>
+<div class="card-body">
+<dl class="kv">
+<dt>Identifiant</dt>
+<dd class="mono">prog</dd>
+<dt>Nom affiché</dt>
+<dd>prog</dd>
+<dt>Stations</dt>
+<dd>RADIO</dd>
+<dt>Dernière connexion</dt>
+<dd class="mono"><à l'instant></dd>
+</dl>
+</div>
+</section>
+<section class="card">
+<div class="card-head">
+<h2>Ce que vous pouvez faire</h2>
+</div>
+<div class="card-body stack">
+<ul class="perm-summary">
+<li><strong>Antenne</strong> <span class="muted">— RADIO :</span> Voir l'antenne, Piloter, Modifier la playlist, Charger ou retirer une heure, Prendre l'antenne en studio local, Lancer une action programmée.</li>
+<li><strong>Médiathèque</strong> <span class="muted">— RADIO :</span> Voir la médiathèque, Écouter et récupérer les sons, Régler les marqueurs, Ajouter des sons, Modifier une fiche, Classer, Supprimer des sons, Gérer les dossiers sources.</li>
+<li><strong>Programmation</strong> <span class="muted">— RADIO :</span> Voir la programmation, Modifier le log, Générer, Modifier les horloges, Modifier la grille, Modifier les règles, Modifier les campagnes, Modifier les événements.</li>
+<li><strong>Voice tracks</strong> <span class="muted">— RADIO :</span> Voir les voice tracks, Enregistrer une voix.</li>
+<li><strong>Cartwall</strong> <span class="muted">— RADIO :</span> Voir le cartwall, Modifier le cartwall.</li>
+<li><strong>Piges</strong> <span class="muted">— RADIO :</span> Voir la liste des piges, Écouter une pige, Télécharger une pige, Régler les piges.</li>
+<li><strong>Rapports</strong> <span class="muted">— RADIO :</span> Voir les rapports, Exporter les rapports.</li>
+<li><strong>Diffusion</strong> <span class="muted">— RADIO :</span> Voir les encodeurs, Modifier les encodeurs.</li>
+<li><strong>Traitement du son</strong> <span class="muted">— RADIO :</span> Voir l'état du traitement.</li>
+</ul>
+<p class="hint">Si un droit vient d'être modifié, il s'applique à vos sessions ouvertes en moins d'une minute.</p>
+</div>
+</section>
+<section class="card">
+<div class="card-head">
+<h2>Changer mon mot de passe</h2>
+</div>
+<form autocomplete="off" method="post">
+<div class="card-body form"><input autocomplete="username" hidden="" name="username" type="text" value="prog">
+<div class="field"><label for="current">Mot de passe actuel</label> <input autocomplete="current-password" id="current" maxlength="256" name="Current" required="" type="password"></div>
+<div class="field"><label for="new">Nouveau mot de passe</label> <input autocomplete="new-password" id="new" maxlength="256" minlength="8" name="NewPassword" required="" type="password"> <span class="hint">8 caractères au moins. Le même mot de passe sert au poste.</span></div>
+<div class="field"><label for="confirm">Nouveau mot de passe, encore</label> <input autocomplete="new-password" id="confirm" maxlength="256" minlength="8" name="Confirm" required="" type="password"></div>
+</div>
+<div class="card-foot"><button class="btn btn-primary" type="submit">Changer le mot de passe</button></div>
+<input name="__af" type="hidden" value="<jeton>"></form>
+</section>
+</div>
+
+== prog POST /admin/mon-compte
+302
+-> /admin/mon-compte
+cookie radio_admin=<…>; httponly; path=/; samesite=strict
+cookie radio_flash=<…>; httponly; path=/admin; samesite=strict
+en-têtes 1 :
+cache-control: no-cache,no-store
+content-security-policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+expires: Thu, 01 Jan 1970 00:00:00 GMT
+permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+pragma: no-cache
+referrer-policy: no-referrer
+x-content-type-options: nosniff
+x-frame-options: DENY
+
+== prog GET /admin/mon-compte
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 1, depuis la vue 0 :
++1 <div class="flash flash-ok" role="status">[icone 18 4f11eb18]
++2 <div>Mot de passe changé. Les autres sessions de ce compte dans l'administration web sont fermées.</div>
++3 </div>
+
+== prog GET /admin
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+cadre -8 <title>Mon compte · Administration · Radio Playout</title>
+cadre +8 <meta content="30" http-equiv="refresh">
+cadre +9 <title>Tableau de bord · Administration · Radio Playout</title>
+cadre -12 <nav aria-label="Stations" class="presets"><a class="preset" href="/admin?station=RADIO" title="Radio de démonstration : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">RADIO</span> <span class="preset-state">AILLEURS</span></a></nav>
+cadre +13 <nav aria-label="Stations" class="presets"><a aria-current="true" class="preset" href="/admin?station=RADIO" title="Radio de démonstration : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">RADIO</span> <span class="preset-state">AILLEURS</span></a></nav>
+cadre -14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/mon-compte">
+cadre +15 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin">
+cadre -22 <nav aria-label="Navigation" class="rail" id="nav" popover=""><button aria-label="Fermer le menu" class="icon-btn rail-close" popovertarget="nav" popovertargetaction="hide" type="button">[icone 20 9319b1b7]</button> <a href="/admin">[icone 18 8bdcc3fb] Tableau de bord</a>
+cadre +23 <nav aria-label="Navigation" class="rail" id="nav" popover=""><button aria-label="Fermer le menu" class="icon-btn rail-close" popovertarget="nav" popovertargetaction="hide" type="button">[icone 20 9319b1b7]</button> <a aria-current="page" href="/admin">[icone 18 8bdcc3fb] Tableau de bord</a>
+cadre -28 <a aria-current="page" href="/admin/mon-compte">[icone 18 756532ed] Mon compte</a> <a href="/admin/telecharger">[icone 18 547ec379] Télécharger le poste</a>
+cadre +29 <a href="/admin/mon-compte">[icone 18 756532ed] Mon compte</a> <a href="/admin/telecharger">[icone 18 547ec379] Télécharger le poste</a>
+vue 0 :
+<main class="content" id="contenu">
+<div class="status">
+<h1>[icone 28 8f913c0b]<span>Aucune antenne ne tourne sur ce serveur.</span></h1>
+<p>1 tenue(s) ailleurs. Lu à <span class="mono"><heure></span>, rafraîchi toutes les 30 secondes.</p>
+</div>
+<section aria-label="Fiche de Radio de démonstration" class="card station-card" id="fiche">
+<div class="card-head sheet-head">
+<h2>Radio de démonstration <span class="code">RADIO</span></h2>
+<div class="sheet-pills"><span class="pill pill-neutral">NON TENUE PAR CE SERVEUR</span></div>
+</div>
+<div class="card-body stack">
+<div class="grid grid-2">
+<div class="stack">
+<dl class="kv">
+<dt>Fuseau</dt>
+<dd>Europe/Paris</dd>
+<dt>Médiathèque</dt>
+<dd>0 élément(s)</dd>
+</dl>
+<p class="muted">Son état d'antenne et sa santé se lisent sur le serveur qui la tient (un processus radio-server par station).</p>
+</div>
+<div class="stack">
+<div>
+<div class="section-title">
+<h3>Alertes récentes</h3>
+<span class="caption muted">48 dernières heures</span></div>
+<p class="muted">Aucune alerte.</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section aria-label="Serveur" class="card">
+<dl class="facts server-facts">
+<div>
+<dt>Version du serveur</dt>
+<dd class="mono">test</dd>
+</div>
+<div>
+<dt>Contrat d'API</dt>
+<dd class="mono">1.39</dd>
+</div>
+<div>
+<dt>En marche depuis</dt>
+<dd><durée> <span class="note">démarré le <à l'instant></span></dd>
+</div>
+<div>
+<dt>Station tenue</dt>
+<dd>aucune <span class="note">1 station(s) autorisée(s) pour ce compte</span></dd>
+</div>
+</dl>
+</section>
+
+== prog GET /admin
+302
+-> /admin/login?rd=%2Fadmin
+cookie radio_admin=; expires=1970; httponly; path=/; samesite=strict
+en-têtes 1
+
+== prog GET /admin/login?rd=%2Fadmin
+200
+en-têtes 0
+cadre -8 <meta content="30" http-equiv="refresh">
+cadre -9 <title>Tableau de bord · Administration · Radio Playout</title>
+cadre +8 <title>Connexion · Radio Playout</title>
+cadre -11 <body><a class="skip" href="#contenu">Aller au contenu</a>
+cadre -12 <header class="bridge"><button aria-label="Ouvrir le menu" class="icon-btn bridge-menu" popovertarget="nav" type="button">[icone 20 f0144708]</button> <a class="brand" href="/admin"><span class="brand-mark">[icone 20 363e9b61]</span><span>Radio Playout</span></a>
+cadre -13 <nav aria-label="Stations" class="presets"><a aria-current="true" class="preset" href="/admin?station=RADIO" title="Radio de démonstration : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">RADIO</span> <span class="preset-state">AILLEURS</span></a></nav>
+cadre -14 <div class="bridge-tools">
+cadre -15 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin">
+cadre -16 <div aria-label="Thème de l'affichage" class="theme" role="group"><button aria-label="Suivre le système" aria-pressed="true" name="mode" title="Suivre le système" type="submit" value="system">[icone 15 5a215dc5]</button> <button aria-label="Toujours clair" aria-pressed="false" name="mode" title="Toujours clair" type="submit" value="light">[icone 15 b486a0e7]</button> <button aria-label="Toujours sombre" aria-pressed="false" name="mode" title="Toujours sombre" type="submit" value="dark">[icone 15 20de3462]</button></div>
+cadre -17 <input name="__af" type="hidden" value="<jeton>"></form>
+cadre -18 <a class="who" href="/admin/mon-compte"><strong>prog</strong></a>
+cadre -19 <form action="/admin/logout" class="inline-form" method="post"><button aria-label="Se déconnecter" class="icon-btn" title="Se déconnecter" type="submit">[icone 18 130f1c90]</button><input name="__af" type="hidden" value="<jeton>"></form>
+cadre -20 </div>
+cadre -21 </header>
+cadre -22 <div class="shell">
+cadre -23 <nav aria-label="Navigation" class="rail" id="nav" popover=""><button aria-label="Fermer le menu" class="icon-btn rail-close" popovertarget="nav" popovertargetaction="hide" type="button">[icone 20 9319b1b7]</button> <a aria-current="page" href="/admin">[icone 18 8bdcc3fb] Tableau de bord</a>
+cadre -24 <div class="nav-group">Antenne</div>
+cadre -25 <a href="/admin/piges">[icone 18 1938c1b6] Piges</a>
+cadre -26 <div class="nav-group">Programmation</div>
+cadre -27 <a href="/admin/mediatheque">[icone 18 32165fa4] Médiathèque</a> <a href="/admin/voicetracks">[icone 18 598f5e3b] Voice tracks</a>
+cadre -28 <div class="nav-group">Moi</div>
+cadre -29 <a href="/admin/mon-compte">[icone 18 756532ed] Mon compte</a> <a href="/admin/telecharger">[icone 18 547ec379] Télécharger le poste</a>
+cadre -30 <div class="rail-foot">
+cadre -31 <div>Serveur <span class="mono">test</span>, contrat <span class="mono"><version></span></div>
+cadre -32 <div>Heures affichées : heure du serveur</div>
+cadre -33 </div>
+cadre -34 </nav>
+cadre -35 <div class="main">
+cadre +10 <body class="bare">
+cadre -37 </div>
+cadre -38 </div>
+vue 0 :
+<main class="bare-card">
+<div class="brand"><span class="brand-mark">[icone 22 0b1a1ea2]</span><span>Radio Playout</span></div>
+<div>
+<h1>Connexion</h1>
+<p class="secondary">Administration du serveur, avec les identifiants du poste.</p>
+</div>
+<form autocomplete="on" class="form" method="post"><input name="rd" type="hidden" value="/admin">
+<div class="field"><label for="username">Identifiant</label> <input autocapitalize="none" autocomplete="username" autofocus="" id="username" maxlength="64" name="Username" required="" spellcheck="false" type="text"></div>
+<div class="field"><label for="password">Mot de passe</label> <input autocomplete="current-password" id="password" maxlength="256" name="Password" required="" type="password"></div>
+<button class="btn btn-primary" type="submit">[icone 16 9cd106dc] Se connecter</button><input name="__af" type="hidden" value="<jeton>"></form>
+<div class="bare-foot"><span>Session fermée après 2 h d'inactivité</span>
+<form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/login?rd=%2Fadmin">
+<div aria-label="Thème de l'affichage" class="theme" role="group"><button aria-label="Suivre le système" aria-pressed="true" name="mode" title="Suivre le système" type="submit" value="system">[icone 15 5a215dc5]</button> <button aria-label="Toujours clair" aria-pressed="false" name="mode" title="Toujours clair" type="submit" value="light">[icone 15 b486a0e7]</button> <button aria-label="Toujours sombre" aria-pressed="false" name="mode" title="Toujours sombre" type="submit" value="dark">[icone 15 20de3462]</button></div>
+<input name="__af" type="hidden" value="<jeton>"></form>
+</div>
+
+== anim GET /admin/mon-compte
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+cadre -8 <title>Connexion · Radio Playout</title>
+cadre +8 <title>Mon compte · Administration · Radio Playout</title>
+cadre -10 <body class="bare">
+cadre +10 <body><a class="skip" href="#contenu">Aller au contenu</a>
+cadre +11 <header class="bridge"><button aria-label="Ouvrir le menu" class="icon-btn bridge-menu" popovertarget="nav" type="button">[icone 20 f0144708]</button> <a class="brand" href="/admin"><span class="brand-mark">[icone 20 363e9b61]</span><span>Radio Playout</span></a>
+cadre +12 <nav aria-label="Stations" class="presets"><a class="preset" href="/admin?station=AUTRE" title="L'autre <radio> & Cie : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">AUTRE</span> <span class="preset-state">AILLEURS</span></a> <a class="preset" href="/admin?station=RADIO" title="Radio de démonstration : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">RADIO</span> <span class="preset-state">AILLEURS</span></a></nav>
+cadre +13 <div class="bridge-tools">
+cadre +14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/mon-compte">
+cadre +15 <div aria-label="Thème de l'affichage" class="theme" role="group"><button aria-label="Suivre le système" aria-pressed="true" name="mode" title="Suivre le système" type="submit" value="system">[icone 15 5a215dc5]</button> <button aria-label="Toujours clair" aria-pressed="false" name="mode" title="Toujours clair" type="submit" value="light">[icone 15 b486a0e7]</button> <button aria-label="Toujours sombre" aria-pressed="false" name="mode" title="Toujours sombre" type="submit" value="dark">[icone 15 20de3462]</button></div>
+cadre +16 <input name="__af" type="hidden" value="<jeton>"></form>
+cadre +17 <a class="who" href="/admin/mon-compte"><strong>anim</strong></a>
+cadre +18 <form action="/admin/logout" class="inline-form" method="post"><button aria-label="Se déconnecter" class="icon-btn" title="Se déconnecter" type="submit">[icone 18 130f1c90]</button><input name="__af" type="hidden" value="<jeton>"></form>
+cadre +19 </div>
+cadre +20 </header>
+cadre +21 <div class="shell">
+cadre +22 <nav aria-label="Navigation" class="rail" id="nav" popover=""><button aria-label="Fermer le menu" class="icon-btn rail-close" popovertarget="nav" popovertargetaction="hide" type="button">[icone 20 9319b1b7]</button> <a href="/admin">[icone 18 8bdcc3fb] Tableau de bord</a>
+cadre +23 <div class="nav-group">Programmation</div>
+cadre +24 <a href="/admin/voicetracks">[icone 18 598f5e3b] Voice tracks</a>
+cadre +25 <div class="nav-group">Moi</div>
+cadre +26 <a aria-current="page" href="/admin/mon-compte">[icone 18 756532ed] Mon compte</a> <a href="/admin/telecharger">[icone 18 547ec379] Télécharger le poste</a>
+cadre +27 <div class="rail-foot">
+cadre +28 <div>Serveur <span class="mono">test</span>, contrat <span class="mono"><version></span></div>
+cadre +29 <div>Heures affichées : heure du serveur</div>
+cadre +30 </div>
+cadre +31 </nav>
+cadre +32 <div class="main">
+cadre +34 </div>
+cadre +35 </div>
+vue 2 :
+<main class="content" id="contenu">
+<div class="page-head">
+<h1>Mon compte</h1>
+</div>
+<div class="grid grid-2">
+<section class="card">
+<div class="card-head">
+<h2>Compte connecté</h2>
+</div>
+<div class="card-body">
+<dl class="kv">
+<dt>Identifiant</dt>
+<dd class="mono">anim</dd>
+<dt>Nom affiché</dt>
+<dd>anim</dd>
+<dt>Stations</dt>
+<dd>AUTRE, RADIO</dd>
+<dt>Dernière connexion</dt>
+<dd class="mono"><à l'instant></dd>
+</dl>
+</div>
+</section>
+<section class="card">
+<div class="card-head">
+<h2>Ce que vous pouvez faire</h2>
+</div>
+<div class="card-body stack">
+<ul class="perm-summary">
+<li><strong>Antenne</strong> <span class="muted">— AUTRE, RADIO :</span> Voir l'antenne, Piloter, Modifier la playlist, Prendre l'antenne en studio local, Lancer une action programmée.</li>
+<li><strong>Médiathèque</strong> <span class="muted">— AUTRE, RADIO :</span> Voir la médiathèque, Écouter et récupérer les sons, Régler les marqueurs.</li>
+<li><strong>Programmation</strong> <span class="muted">— AUTRE, RADIO :</span> Voir la programmation.</li>
+<li><strong>Voice tracks</strong> <span class="muted">— AUTRE, RADIO :</span> Voir les voice tracks, Enregistrer une voix.</li>
+<li><strong>Cartwall</strong> <span class="muted">— AUTRE, RADIO :</span> Voir le cartwall, Modifier le cartwall.</li>
+<li><strong>Piges</strong> <span class="muted">— AUTRE, RADIO :</span> Voir la liste des piges, Écouter une pige, Télécharger une pige.</li>
+<li><strong>Diffusion</strong> <span class="muted">— AUTRE, RADIO :</span> Voir les encodeurs.</li>
+<li><strong>Traitement du son</strong> <span class="muted">— AUTRE, RADIO :</span> Voir l'état du traitement.</li>
+</ul>
+<p class="hint">Si un droit vient d'être modifié, il s'applique à vos sessions ouvertes en moins d'une minute.</p>
+</div>
+</section>
+<section class="card">
+<div class="card-head">
+<h2>Changer mon mot de passe</h2>
+</div>
+<form autocomplete="off" method="post">
+<div class="card-body form"><input autocomplete="username" hidden="" name="username" type="text" value="anim">
+<div class="field"><label for="current">Mot de passe actuel</label> <input autocomplete="current-password" id="current" maxlength="256" name="Current" required="" type="password"></div>
+<div class="field"><label for="new">Nouveau mot de passe</label> <input autocomplete="new-password" id="new" maxlength="256" minlength="8" name="NewPassword" required="" type="password"> <span class="hint">8 caractères au moins. Le même mot de passe sert au poste.</span></div>
+<div class="field"><label for="confirm">Nouveau mot de passe, encore</label> <input autocomplete="new-password" id="confirm" maxlength="256" minlength="8" name="Confirm" required="" type="password"></div>
+</div>
+<div class="card-foot"><button class="btn btn-primary" type="submit">Changer le mot de passe</button></div>
+<input name="__af" type="hidden" value="<jeton>"></form>
+</section>
+</div>
+
+== anim POST /admin/mon-compte
+400
+en-têtes 2 :
+cache-control: no-store
+content-security-policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+content-type: text/html; charset=utf-8
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+referrer-policy: no-referrer
+x-content-type-options: nosniff
+x-frame-options: DENY
+cadre -5 <meta content="noindex, nofollow" name="robots">
+cadre -6 <meta content="light dark" name="color-scheme">
+cadre -7 <meta content="#14171B" name="theme-color">
+cadre -8 <title>Mon compte · Administration · Radio Playout</title>
+cadre +5 <title>Formulaire expiré</title>
+cadre -10 <body><a class="skip" href="#contenu">Aller au contenu</a>
+cadre -11 <header class="bridge"><button aria-label="Ouvrir le menu" class="icon-btn bridge-menu" popovertarget="nav" type="button">[icone 20 f0144708]</button> <a class="brand" href="/admin"><span class="brand-mark">[icone 20 363e9b61]</span><span>Radio Playout</span></a>
+cadre -12 <nav aria-label="Stations" class="presets"><a class="preset" href="/admin?station=AUTRE" title="L'autre <radio> & Cie : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">AUTRE</span> <span class="preset-state">AILLEURS</span></a> <a class="preset" href="/admin?station=RADIO" title="Radio de démonstration : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">RADIO</span> <span class="preset-state">AILLEURS</span></a></nav>
+cadre -13 <div class="bridge-tools">
+cadre -14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/mon-compte">
+cadre -15 <div aria-label="Thème de l'affichage" class="theme" role="group"><button aria-label="Suivre le système" aria-pressed="true" name="mode" title="Suivre le système" type="submit" value="system">[icone 15 5a215dc5]</button> <button aria-label="Toujours clair" aria-pressed="false" name="mode" title="Toujours clair" type="submit" value="light">[icone 15 b486a0e7]</button> <button aria-label="Toujours sombre" aria-pressed="false" name="mode" title="Toujours sombre" type="submit" value="dark">[icone 15 20de3462]</button></div>
+cadre -16 <input name="__af" type="hidden" value="<jeton>"></form>
+cadre -17 <a class="who" href="/admin/mon-compte"><strong>anim</strong></a>
+cadre -18 <form action="/admin/logout" class="inline-form" method="post"><button aria-label="Se déconnecter" class="icon-btn" title="Se déconnecter" type="submit">[icone 18 130f1c90]</button><input name="__af" type="hidden" value="<jeton>"></form>
+cadre -19 </div>
+cadre -20 </header>
+cadre -21 <div class="shell">
+cadre -22 <nav aria-label="Navigation" class="rail" id="nav" popover=""><button aria-label="Fermer le menu" class="icon-btn rail-close" popovertarget="nav" popovertargetaction="hide" type="button">[icone 20 9319b1b7]</button> <a href="/admin">[icone 18 8bdcc3fb] Tableau de bord</a>
+cadre -23 <div class="nav-group">Programmation</div>
+cadre -24 <a href="/admin/voicetracks">[icone 18 598f5e3b] Voice tracks</a>
+cadre -25 <div class="nav-group">Moi</div>
+cadre -26 <a aria-current="page" href="/admin/mon-compte">[icone 18 756532ed] Mon compte</a> <a href="/admin/telecharger">[icone 18 547ec379] Télécharger le poste</a>
+cadre -27 <div class="rail-foot">
+cadre -28 <div>Serveur <span class="mono">test</span>, contrat <span class="mono"><version></span></div>
+cadre -29 <div>Heures affichées : heure du serveur</div>
+cadre -30 </div>
+cadre -31 </nav>
+cadre -32 <div class="main">
+cadre +7 <body class="bare">
+cadre -34 </div>
+cadre -35 </div>
+vue 3 :
+<main class="bare-card">
+<h1>Formulaire expiré</h1>
+<p>Ce formulaire n'est plus valable (session renouvelée, ouvert dans un autre onglet, ou envoyé depuis une autre page) : rien n'a été modifié.</p>
+<p><a class="btn btn-primary" href="/admin">Revenir à l'administration</a></p>
+
+== admin GET /admin/comptes/prog
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+cadre -5 <title>Formulaire expiré</title>
+cadre +5 <meta content="noindex, nofollow" name="robots">
+cadre +6 <meta content="light dark" name="color-scheme">
+cadre +7 <meta content="#14171B" name="theme-color">
+cadre +8 <title>Compte « prog » · Administration · Radio Playout</title>
+cadre -7 <body class="bare">
+cadre +10 <body><a class="skip" href="#contenu">Aller au contenu</a>
+cadre +11 <header class="bridge"><button aria-label="Ouvrir le menu" class="icon-btn bridge-menu" popovertarget="nav" type="button">[icone 20 f0144708]</button> <a class="brand" href="/admin"><span class="brand-mark">[icone 20 363e9b61]</span><span>Radio Playout</span></a>
+cadre +12 <nav aria-label="Stations" class="presets"><a class="preset" href="/admin?station=AUTRE" title="L'autre <radio> & Cie : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">AUTRE</span> <span class="preset-state">AILLEURS</span></a> <a class="preset" href="/admin?station=RADIO" title="Radio de démonstration : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">RADIO</span> <span class="preset-state">AILLEURS</span></a></nav>
+cadre +13 <div class="bridge-tools">
+cadre +14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/comptes/prog">
+cadre +15 <div aria-label="Thème de l'affichage" class="theme" role="group"><button aria-label="Suivre le système" aria-pressed="true" name="mode" title="Suivre le système" type="submit" value="system">[icone 15 5a215dc5]</button> <button aria-label="Toujours clair" aria-pressed="false" name="mode" title="Toujours clair" type="submit" value="light">[icone 15 b486a0e7]</button> <button aria-label="Toujours sombre" aria-pressed="false" name="mode" title="Toujours sombre" type="submit" value="dark">[icone 15 20de3462]</button></div>
+cadre +16 <input name="__af" type="hidden" value="<jeton>"></form>
+cadre +17 <a class="who" href="/admin/mon-compte"><strong>admin</strong> <span class="who-role">Super administrateur</span></a>
+cadre +18 <form action="/admin/logout" class="inline-form" method="post"><button aria-label="Se déconnecter" class="icon-btn" title="Se déconnecter" type="submit">[icone 18 130f1c90]</button><input name="__af" type="hidden" value="<jeton>"></form>
+cadre +19 </div>
+cadre +20 </header>
+cadre +21 <div class="shell">
+cadre +22 <nav aria-label="Navigation" class="rail" id="nav" popover=""><button aria-label="Fermer le menu" class="icon-btn rail-close" popovertarget="nav" popovertargetaction="hide" type="button">[icone 20 9319b1b7]</button> <a href="/admin">[icone 18 8bdcc3fb] Tableau de bord</a>
+cadre +23 <div class="nav-group">Antenne</div>
+cadre +24 <a href="/admin/diffusion">[icone 18 8b6eba33] Diffusion</a> <a href="/admin/stereotool">[icone 18 c19fa207] Stereo Tool</a> <a href="/admin/piges">[icone 18 1938c1b6] Piges</a>
+cadre +25 <div class="nav-group">Programmation</div>
+cadre +26 <a href="/admin/mediatheque">[icone 18 32165fa4] Médiathèque</a> <a href="/admin/voicetracks">[icone 18 598f5e3b] Voice tracks</a>
+cadre +27 <div class="nav-group">Tout le serveur</div>
+cadre +28 <a href="/admin/stations">[icone 18 c7b6d178] Stations</a> <a aria-current="page" href="/admin/comptes">[icone 18 5baf1ab2] Comptes</a> <a href="/admin/alertes">[icone 18 b032b137] Alertes</a> <a href="/admin/piges/s3">[icone 18 a18c77b8] Stockage S3 des piges</a> <a href="/admin/postes">[icone 18 f91496e9] Postes</a> <a href="/admin/journal">[icone 18 6344a127] Journal d'audit</a>
+cadre +29 <div class="nav-group">Moi</div>
+cadre +30 <a href="/admin/mon-compte">[icone 18 756532ed] Mon compte</a> <a href="/admin/telecharger">[icone 18 547ec379] Télécharger le poste</a>
+cadre +31 <div class="rail-foot">
+cadre +32 <div>Serveur <span class="mono">test</span>, contrat <span class="mono"><version></span></div>
+cadre +33 <div>Heures affichées : heure du serveur</div>
+cadre +34 </div>
+cadre +35 </nav>
+cadre +36 <div class="main">
+cadre +38 </div>
+cadre +39 </div>
+vue 0 :
+<main class="content" id="contenu">
+<div class="page-head"><a class="crumb" href="/admin/comptes">[icone 16 89ef84ae] Tous les comptes</a>
+<h1>Compte « prog »</h1>
+</div>
+<div class="grid grid-2">
+<section class="card">
+<div class="card-head">
+<h2>Profil</h2>
+<span class="pill pill-ok">ACTIF</span></div>
+<form action="/admin/comptes/prog?handler=Save" method="post">
+<div class="card-body form">
+<div class="form-grid">
+<div class="field"><span class="label">Identifiant</span> <span class="mono">prog</span> <span class="hint">Dernière connexion : <à l'instant></span></div>
+<div class="field"><label for="dn">Nom affiché</label> <input id="dn" maxlength="128" name="DisplayNameInput" type="text" value="prog"></div>
+<div class="field"><span class="label">État</span> <label class="check"><input checked="checked" name="EnabledInput" type="checkbox" value="true"> <span>Compte actif (peut se connecter)</span></label></div>
+</div>
+</div>
+<div class="card-foot"><button class="btn btn-primary" type="submit">Enregistrer</button></div>
+<input name="__af" type="hidden" value="<jeton>"></form>
+</section>
+<section class="card">
+<div class="card-head">
+<h2>Ce que ce compte peut faire</h2>
+</div>
+<div class="card-body stack">
+<ul class="perm-summary">
+<li><strong>Antenne</strong> <span class="muted">— RADIO :</span> Voir l'antenne, Piloter, Modifier la playlist, Charger ou retirer une heure, Prendre l'antenne en studio local, Lancer une action programmée.</li>
+<li><strong>Médiathèque</strong> <span class="muted">— RADIO :</span> Voir la médiathèque, Écouter et récupérer les sons, Régler les marqueurs, Ajouter des sons, Modifier une fiche, Classer, Supprimer des sons, Gérer les dossiers sources.</li>
+<li><strong>Programmation</strong> <span class="muted">— RADIO :</span> Voir la programmation, Modifier le log, Générer, Modifier les horloges, Modifier la grille, Modifier les règles, Modifier les campagnes, Modifier les événements.</li>
+<li><strong>Voice tracks</strong> <span class="muted">— RADIO :</span> Voir les voice tracks, Enregistrer une voix.</li>
+<li><strong>Cartwall</strong> <span class="muted">— RADIO :</span> Voir le cartwall, Modifier le cartwall.</li>
+<li><strong>Piges</strong> <span class="muted">— RADIO :</span> Voir la liste des piges, Écouter une pige, Télécharger une pige, Régler les piges.</li>
+<li><strong>Rapports</strong> <span class="muted">— RADIO :</span> Voir les rapports, Exporter les rapports.</li>
+<li><strong>Diffusion</strong> <span class="muted">— RADIO :</span> Voir les encodeurs, Modifier les encodeurs.</li>
+<li><strong>Traitement du son</strong> <span class="muted">— RADIO :</span> Voir l'état du traitement.</li>
+</ul>
+</div>
+</section>
+</div>
+<section class="card">
+<div class="card-head">
+<h2>Droits</h2>
+</div>
+<div class="card-body form perm-tools">
+<form action="/admin/comptes/prog?handler=Copy" class="perm-copy" method="post">
+<div class="field"><label for="copyfrom">Copier les droits d'un autre compte</label>
+<select id="copyfrom" name="CopyFrom">
+<option>Choisir un compte…</option>
+<option value="anim">anim — anim</option>
+<option value="limite">limite — limite</option>
+<option value="visiteur">visiteur — visiteur</option>
+</select>
+<span class="hint">Remplace toutes les règles de ce compte. Le drapeau de super administrateur ne se copie pas.</span></div>
+<button class="btn" type="submit">Copier</button><input name="__af" type="hidden" value="<jeton>"></form>
+</div>
+<form action="/admin/comptes/prog?handler=Rights" method="post">
+<div class="card-body form"><label class="check"><input name="SuperInput" type="checkbox" value="true"> <span><strong>Super administrateur</strong> : tous les droits, partout, sans que rien ne puisse les limiter ; seul un super administrateur accorde ce drapeau.</span></label>
+<p class="hint">Refusé par défaut. Un refus l'emporte toujours, y compris sur une autorisation donnée pour toutes les stations. Hériter : rien de particulier ici ; sur une station, c'est ce qui vaut pour toutes les stations.</p>
+<details class="perm-block" open="open">
+<summary><span class="perm-block-title">Toutes les stations</span></summary>
+<div class="perm-cats">
+<fieldset class="perm-cat">
+<legend>Antenne</legend>
+<p class="hint perm-cat-help">Voir et conduire ce qui part à l'antenne.</p>
+<div aria-label="Antenne" class="perm-quick" role="radiogroup"><label class="check"><input checked="checked" name="c|*|antenne" type="radio" value="none"> <span>Aucun</span></label> <label class="check"><input name="c|*|antenne" type="radio" value="all"> <span>Tout</span></label> <label class="check"><input name="c|*|antenne" type="radio" value="custom"> <span>Personnalisé</span></label></div>
+<ul class="perm-rows">
+<li>
+<div class="perm-name"><span>Voir l'antenne</span> <span class="hint">État en direct, playlist, santé de la station, alertes de silence.</span></div>
+<div aria-label="Voir l'antenne" class="perm-choice" role="radiogroup"><label class="check"><input name="p|*|antenne.voir" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|*|antenne.voir" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|*|antenne.voir" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Piloter</span> <span class="hint">Lancer le suivant, fondre, arrêter, mettre en pause, changer de mode.</span></div>
+<div aria-label="Piloter" class="perm-choice" role="radiogroup"><label class="check"><input name="p|*|antenne.piloter" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|*|antenne.piloter" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|*|antenne.piloter" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Modifier la playlist</span> <span class="hint">Insérer, déplacer, retirer des lignes, recycler, régler un enchaînement, poser une voix, charger l'heure suivante.</span></div>
+<div aria-label="Modifier la playlist" class="perm-choice" role="radiogroup"><label class="check"><input name="p|*|antenne.playlist" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|*|antenne.playlist" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|*|antenne.playlist" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Charger ou retirer une heure</span> <span class="hint">Choisir l'heure de log à charger, retirer une heure entière, vider ce qui reste à venir.</span></div>
+<div aria-label="Charger ou retirer une heure" class="perm-choice" role="radiogroup"><label class="check"><input name="p|*|antenne.heures" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|*|antenne.heures" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|*|antenne.heures" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Prendre l'antenne en studio local</span> <span class="hint">Faire jouer l'antenne par ce poste quand personne d'autre ne la tient.</span></div>
+<div aria-label="Prendre l'antenne en studio local" class="perm-choice" role="radiogroup"><label class="check"><input name="p|*|antenne.studio" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|*|antenne.studio" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|*|antenne.studio" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Forcer la prise d'antenne <span class="pill pill-warning">SENSIBLE</span></span> <span class="hint">Reprendre l'antenne à un autre studio qui la tient. Le geste est journalisé.</span></div>
+<div aria-label="Forcer la prise d'antenne" class="perm-choice" role="radiogroup"><label class="check"><input name="p|*|antenne.forcer" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|*|antenne.forcer" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|*|antenne.forcer" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Lancer une action programmée</span> <span class="hint">Déclencher une liste d'actions par bouton, raccourci, console ou appel extérieur.</span></div>
+<div aria-label="Lancer une action programmée" class="perm-choice" role="radiogroup"><label class="check"><input name="p|*|antenne.declencher" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|*|antenne.declencher" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|*|antenne.declencher" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+</ul>
+</fieldset>
+<fieldset class="perm-cat">
+<legend>Médiathèque</legend>
+<p class="hint perm-cat-help">Les sons de la station et leur classement.</p>
+<div aria-label="Médiathèque" class="perm-quick" role="radiogroup"><label class="check"><input checked="checked" name="c|*|mediatheque" type="radio" value="none"> <span>Aucun</span></label> <label class="check"><input name="c|*|mediatheque" type="radio" value="all"> <span>Tout</span></label> <label class="check"><input name="c|*|mediatheque" type="radio" value="custom"> <span>Personnalisé</span></label></div>
+<ul class="perm-rows">
+<li>
+<div class="perm-name"><span>Voir la médiathèque</span> <span class="hint">Chercher, parcourir, lire les fiches et l'historique de diffusion.</span></div>
+<div aria-label="Voir la médiathèque" class="perm-choice" role="radiogroup"><label class="check"><input name="p|*|mediatheque.voir" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|*|mediatheque.voir" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|*|mediatheque.voir" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Écouter et récupérer les sons</span> <span class="hint">Pré-écoute au poste, copie des fichiers vers un studio local.</span></div>
+<div aria-label="Écouter et récupérer les sons" class="perm-choice" role="radiogroup"><label class="check"><input name="p|*|mediatheque.ecouter" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|*|mediatheque.ecouter" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|*|mediatheque.ecouter" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Régler les marqueurs</span> <span class="hint">Début, fin, enchaînement, intro d'un titre.</span></div>
+<div aria-label="Régler les marqueurs" class="perm-choice" role="radiogroup"><label class="check"><input name="p|*|mediatheque.marqueurs" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|*|mediatheque.marqueurs" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|*|mediatheque.marqueurs" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Ajouter des sons</span> <span class="hint">Envoyer des fichiers depuis le poste.</span></div>
+<div aria-label="Ajouter des sons" class="perm-choice" role="radiogroup"><label class="check"><input name="p|*|mediatheque.ajouter" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|*|mediatheque.ajouter" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|*|mediatheque.ajouter" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Modifier une fiche</span> <span class="hint">Titre, artiste, année, masque horaire, catégorie d'une fiche.</span></div>
+<div aria-label="Modifier une fiche" class="perm-choice" role="radiogroup"><label class="check"><input name="p|*|mediatheque.modifier" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|*|mediatheque.modifier" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|*|mediatheque.modifier" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Classer</span> <span class="hint">Créer des catégories et des dossiers, déplacer des titres.</span></div>
+<div aria-label="Classer" class="perm-choice" role="radiogroup"><label class="check"><input name="p|*|mediatheque.classer" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|*|mediatheque.classer" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|*|mediatheque.classer" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Supprimer des sons <span class="pill pill-warning">SENSIBLE</span></span> <span class="hint">Supprimer définitivement une fiche et son fichier, ou remettre en diffusion une fiche hors diffusion.</span></div>
+<div aria-label="Supprimer des sons" class="perm-choice" role="radiogroup"><label class="check"><input name="p|*|mediatheque.supprimer" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|*|mediatheque.supprimer" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|*|mediatheque.supprimer" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Gérer les dossiers sources</span> <span class="hint">Dossiers scannés par le serveur, lancement et arrêt d'un scan.</span></div>
+<div aria-label="Gérer les dossiers sources" class="perm-choice" role="radiogroup"><label class="check"><input name="p|*|mediatheque.sources" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|*|mediatheque.sources" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|*|mediatheque.sources" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+</ul>
+</fieldset>
+<fieldset class="perm-cat">
+<legend>Programmation</legend>
+<p class="hint perm-cat-help">Ce que la station diffusera.</p>
+<div aria-label="Programmation" class="perm-quick" role="radiogroup"><label class="check"><input checked="checked" name="c|*|programmation" type="radio" value="none"> <span>Aucun</span></label> <label class="check"><input name="c|*|programmation" type="radio" value="all"> <span>Tout</span></label> <label class="check"><input name="c|*|programmation" type="radio" value="custom"> <span>Personnalisé</span></label></div>
+<ul class="perm-rows">
+<li>
+<div class="perm-name"><span>Voir la programmation</span> <span class="hint">Log, horloges, grille, règles, campagnes, événements.</span></div>
+<div aria-label="Voir la programmation" class="perm-choice" role="radiogroup"><label class="check"><input name="p|*|programmation.voir" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|*|programmation.voir" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|*|programmation.voir" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Modifier le log</span> <span class="hint">Remplacer, déplacer, insérer, retirer des lignes ; importer une heure ; gérer les listes.</span></div>
+<div aria-label="Modifier le log" class="perm-choice" role="radiogroup"><label class="check"><input name="p|*|programmation.log" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|*|programmation.log" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|*|programmation.log" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Générer</span> <span class="hint">Générer ou régénérer des heures de log.</span></div>
+<div aria-label="Générer" class="perm-choice" role="radiogroup"><label class="check"><input name="p|*|programmation.generer" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|*|programmation.generer" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|*|programmation.generer" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Modifier les horloges</span> <span class="hint">Horloges et séquences musicales.</span></div>
+<div aria-label="Modifier les horloges" class="perm-choice" role="radiogroup"><label class="check"><input name="p|*|programmation.horloges" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|*|programmation.horloges" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|*|programmation.horloges" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Modifier la grille</span> <span class="hint">Grille de la semaine et exceptions.</span></div>
+<div aria-label="Modifier la grille" class="perm-choice" role="radiogroup"><label class="check"><input name="p|*|programmation.grille" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|*|programmation.grille" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|*|programmation.grille" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Modifier les règles</span> <span class="hint">Séparations et pénalités de rotation.</span></div>
+<div aria-label="Modifier les règles" class="perm-choice" role="radiogroup"><label class="check"><input name="p|*|programmation.regles" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|*|programmation.regles" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|*|programmation.regles" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Modifier les campagnes</span> <span class="hint">Campagnes et écrans publicitaires.</span></div>
+<div aria-label="Modifier les campagnes" class="perm-choice" role="radiogroup"><label class="check"><input name="p|*|programmation.campagnes" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|*|programmation.campagnes" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|*|programmation.campagnes" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Modifier les événements</span> <span class="hint">Événements, liaisons, listes d'actions, leur export et leur import.</span></div>
+<div aria-label="Modifier les événements" class="perm-choice" role="radiogroup"><label class="check"><input name="p|*|programmation.evenements" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|*|programmation.evenements" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|*|programmation.evenements" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+</ul>
+</fieldset>
+<fieldset class="perm-cat">
+<legend>Voice tracks</legend>
+<p class="hint perm-cat-help">Les voix préparées à l'avance.</p>
+<div aria-label="Voice tracks" class="perm-quick" role="radiogroup"><label class="check"><input checked="checked" name="c|*|voix" type="radio" value="none"> <span>Aucun</span></label> <label class="check"><input name="c|*|voix" type="radio" value="all"> <span>Tout</span></label> <label class="check"><input name="c|*|voix" type="radio" value="custom"> <span>Personnalisé</span></label></div>
+<ul class="perm-rows">
+<li>
+<div class="perm-name"><span>Voir les voice tracks</span> <span class="hint">Voix enregistrées et emplacements du log à remplir.</span></div>
+<div aria-label="Voir les voice tracks" class="perm-choice" role="radiogroup"><label class="check"><input name="p|*|voix.voir" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|*|voix.voir" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|*|voix.voir" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Enregistrer une voix</span> <span class="hint">Enregistrer, poser une voix sur une ligne, remplir ou vider un emplacement.</span></div>
+<div aria-label="Enregistrer une voix" class="perm-choice" role="radiogroup"><label class="check"><input name="p|*|voix.enregistrer" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|*|voix.enregistrer" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|*|voix.enregistrer" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+</ul>
+</fieldset>
+<fieldset class="perm-cat">
+<legend>Cartwall</legend>
+<p class="hint perm-cat-help">Les touches de jingles du poste.</p>
+<div aria-label="Cartwall" class="perm-quick" role="radiogroup"><label class="check"><input checked="checked" name="c|*|cartwall" type="radio" value="none"> <span>Aucun</span></label> <label class="check"><input name="c|*|cartwall" type="radio" value="all"> <span>Tout</span></label> <label class="check"><input name="c|*|cartwall" type="radio" value="custom"> <span>Personnalisé</span></label></div>
+<ul class="perm-rows">
+<li>
+<div class="perm-name"><span>Voir le cartwall</span> <span class="hint">Disposition des touches de la station.</span></div>
+<div aria-label="Voir le cartwall" class="perm-choice" role="radiogroup"><label class="check"><input name="p|*|cartwall.voir" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|*|cartwall.voir" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|*|cartwall.voir" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Modifier le cartwall</span> <span class="hint">Changer le son et le libellé des touches.</span></div>
+<div aria-label="Modifier le cartwall" class="perm-choice" role="radiogroup"><label class="check"><input name="p|*|cartwall.modifier" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|*|cartwall.modifier" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|*|cartwall.modifier" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+</ul>
+</fieldset>
+<fieldset class="perm-cat">
+<legend>Piges</legend>
+<p class="hint perm-cat-help">Les enregistrements de ce qui a été diffusé.</p>
+<div aria-label="Piges" class="perm-quick" role="radiogroup"><label class="check"><input checked="checked" name="c|*|piges" type="radio" value="none"> <span>Aucun</span></label> <label class="check"><input name="c|*|piges" type="radio" value="all"> <span>Tout</span></label> <label class="check"><input name="c|*|piges" type="radio" value="custom"> <span>Personnalisé</span></label></div>
+<ul class="perm-rows">
+<li>
+<div class="perm-name"><span>Voir la liste des piges</span> <span class="hint">Heures enregistrées, durée de conservation et qualité.</span></div>
+<div aria-label="Voir la liste des piges" class="perm-choice" role="radiogroup"><label class="check"><input name="p|*|piges.voir" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|*|piges.voir" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|*|piges.voir" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Écouter une pige</span> <span class="hint">Lire une heure au poste, sans la garder.</span></div>
+<div aria-label="Écouter une pige" class="perm-choice" role="radiogroup"><label class="check"><input name="p|*|piges.ecouter" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|*|piges.ecouter" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|*|piges.ecouter" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Télécharger une pige <span class="pill pill-warning">SENSIBLE</span></span> <span class="hint">Enregistrer une heure dans un fichier. Chaque téléchargement est journalisé.</span></div>
+<div aria-label="Télécharger une pige" class="perm-choice" role="radiogroup"><label class="check"><input name="p|*|piges.telecharger" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|*|piges.telecharger" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|*|piges.telecharger" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Régler les piges</span> <span class="hint">Durée de conservation et qualité d'enregistrement.</span></div>
+<div aria-label="Régler les piges" class="perm-choice" role="radiogroup"><label class="check"><input name="p|*|piges.regler" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|*|piges.regler" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|*|piges.regler" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+</ul>
+</fieldset>
+<fieldset class="perm-cat">
+<legend>Rapports</legend>
+<p class="hint perm-cat-help">Le journal de diffusion.</p>
+<div aria-label="Rapports" class="perm-quick" role="radiogroup"><label class="check"><input checked="checked" name="c|*|rapports" type="radio" value="none"> <span>Aucun</span></label> <label class="check"><input name="c|*|rapports" type="radio" value="all"> <span>Tout</span></label> <label class="check"><input name="c|*|rapports" type="radio" value="custom"> <span>Personnalisé</span></label></div>
+<ul class="perm-rows">
+<li>
+<div class="perm-name"><span>Voir les rapports</span> <span class="hint">Résumé de ce qui a été diffusé sur une période.</span></div>
+<div aria-label="Voir les rapports" class="perm-choice" role="radiogroup"><label class="check"><input name="p|*|rapports.voir" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|*|rapports.voir" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|*|rapports.voir" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Exporter les rapports</span> <span class="hint">Fichiers pour les sociétés de droits d'auteur, CSV, XML.</span></div>
+<div aria-label="Exporter les rapports" class="perm-choice" role="radiogroup"><label class="check"><input name="p|*|rapports.exporter" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|*|rapports.exporter" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|*|rapports.exporter" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+</ul>
+</fieldset>
+<fieldset class="perm-cat">
+<legend>Diffusion</legend>
+<p class="hint perm-cat-help">Les sorties vers les auditeurs.</p>
+<div aria-label="Diffusion" class="perm-quick" role="radiogroup"><label class="check"><input checked="checked" name="c|*|diffusion" type="radio" value="none"> <span>Aucun</span></label> <label class="check"><input name="c|*|diffusion" type="radio" value="all"> <span>Tout</span></label> <label class="check"><input name="c|*|diffusion" type="radio" value="custom"> <span>Personnalisé</span></label></div>
+<ul class="perm-rows">
+<li>
+<div class="perm-name"><span>Voir les encodeurs</span> <span class="hint">Profils d'encodage, titres annoncés aux auditeurs. Les mots de passe ne sont jamais montrés.</span></div>
+<div aria-label="Voir les encodeurs" class="perm-choice" role="radiogroup"><label class="check"><input name="p|*|diffusion.voir" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|*|diffusion.voir" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|*|diffusion.voir" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Modifier les encodeurs</span> <span class="hint">Profils d'encodage et annonce des titres.</span></div>
+<div aria-label="Modifier les encodeurs" class="perm-choice" role="radiogroup"><label class="check"><input name="p|*|diffusion.encodeurs" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|*|diffusion.encodeurs" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|*|diffusion.encodeurs" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Gérer les sorties <span class="pill pill-warning">SENSIBLE</span></span> <span class="hint">Serveurs Icecast et SHOUTcast, mots de passe, essai de connexion.</span></div>
+<div aria-label="Gérer les sorties" class="perm-choice" role="radiogroup"><label class="check"><input name="p|*|diffusion.sorties" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|*|diffusion.sorties" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|*|diffusion.sorties" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+</ul>
+</fieldset>
+<fieldset class="perm-cat">
+<legend>Traitement du son</legend>
+<p class="hint perm-cat-help">Stereo Tool, entre l'antenne et les sorties.</p>
+<div aria-label="Traitement du son" class="perm-quick" role="radiogroup"><label class="check"><input checked="checked" name="c|*|traitement" type="radio" value="none"> <span>Aucun</span></label> <label class="check"><input name="c|*|traitement" type="radio" value="all"> <span>Tout</span></label> <label class="check"><input name="c|*|traitement" type="radio" value="custom"> <span>Personnalisé</span></label></div>
+<ul class="perm-rows">
+<li>
+<div class="perm-name"><span>Voir l'état du traitement</span> <span class="hint">Traité, contourné ou en secours.</span></div>
+<div aria-label="Voir l'état du traitement" class="perm-choice" role="radiogroup"><label class="check"><input name="p|*|traitement.voir" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|*|traitement.voir" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|*|traitement.voir" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Contourner le traitement <span class="pill pill-warning">SENSIBLE</span></span> <span class="hint">Passer le son brut à l'antenne, et revenir.</span></div>
+<div aria-label="Contourner le traitement" class="perm-choice" role="radiogroup"><label class="check"><input name="p|*|traitement.bypass" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|*|traitement.bypass" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|*|traitement.bypass" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Régler le traitement</span> <span class="hint">Réglages, presets, interface de Stereo Tool.</span></div>
+<div aria-label="Régler le traitement" class="perm-choice" role="radiogroup"><label class="check"><input name="p|*|traitement.regler" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|*|traitement.regler" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|*|traitement.regler" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Gérer la licence <span class="pill pill-warning">SENSIBLE</span></span> <span class="hint">Enregistrer ou retirer la clé de licence.</span></div>
+<div aria-label="Gérer la licence" class="perm-choice" role="radiogroup"><label class="check"><input name="p|*|traitement.licence" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|*|traitement.licence" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|*|traitement.licence" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+</ul>
+</fieldset>
+<fieldset class="perm-cat">
+<legend>Stations</legend>
+<p class="hint perm-cat-help">Les stations hébergées par ce serveur.</p>
+<div aria-label="Stations" class="perm-quick" role="radiogroup"><label class="check"><input checked="checked" name="c|*|stations" type="radio" value="none"> <span>Aucun</span></label> <label class="check"><input name="c|*|stations" type="radio" value="all"> <span>Tout</span></label> <label class="check"><input name="c|*|stations" type="radio" value="custom"> <span>Personnalisé</span></label></div>
+<ul class="perm-rows">
+<li>
+<div class="perm-name"><span>Voir l'hébergement</span> <span class="hint">État de la station sur ce serveur, raison d'un arrêt ou d'une erreur.</span></div>
+<div aria-label="Voir l'hébergement" class="perm-choice" role="radiogroup"><label class="check"><input name="p|*|stations.voir" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|*|stations.voir" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|*|stations.voir" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Modifier une station</span> <span class="hint">Nom et fuseau horaire.</span></div>
+<div aria-label="Modifier une station" class="perm-choice" role="radiogroup"><label class="check"><input name="p|*|stations.modifier" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|*|stations.modifier" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|*|stations.modifier" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Arrêter ou relancer une station <span class="pill pill-warning">SENSIBLE</span></span> <span class="hint">Désactiver une station l'arrête aussitôt.</span></div>
+<div aria-label="Arrêter ou relancer une station" class="perm-choice" role="radiogroup"><label class="check"><input name="p|*|stations.activer" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|*|stations.activer" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|*|stations.activer" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Créer une station <span class="pill pill-warning">SENSIBLE</span></span> <span class="hint">Une nouvelle station démarre toute seule.</span></div>
+<div aria-label="Créer une station" class="perm-choice" role="radiogroup"><label class="check"><input name="p|*|stations.creer" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|*|stations.creer" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|*|stations.creer" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Supprimer une station <span class="pill pill-warning">SENSIBLE</span></span> <span class="hint">Efface toutes ses données en base.</span></div>
+<div aria-label="Supprimer une station" class="perm-choice" role="radiogroup"><label class="check"><input name="p|*|stations.supprimer" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|*|stations.supprimer" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|*|stations.supprimer" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+</ul>
+</fieldset>
+<fieldset class="perm-cat">
+<legend>Comptes</legend>
+<p class="hint perm-cat-help">Qui peut entrer, et ce qu'il peut faire. On n'accorde jamais que ce qu'on détient.</p>
+<div aria-label="Comptes" class="perm-quick" role="radiogroup"><label class="check"><input checked="checked" name="c|*|comptes" type="radio" value="none"> <span>Aucun</span></label> <label class="check"><input name="c|*|comptes" type="radio" value="all"> <span>Tout</span></label> <label class="check"><input name="c|*|comptes" type="radio" value="custom"> <span>Personnalisé</span></label></div>
+<ul class="perm-rows">
+<li>
+<div class="perm-name"><span>Voir les comptes</span> <span class="hint">Liste, droits, dernière connexion.</span></div>
+<div aria-label="Voir les comptes" class="perm-choice" role="radiogroup"><label class="check"><input name="p|*|comptes.voir" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|*|comptes.voir" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|*|comptes.voir" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Créer un compte</span> <span class="hint">Un compte neuf n'a aucun droit.</span></div>
+<div aria-label="Créer un compte" class="perm-choice" role="radiogroup"><label class="check"><input name="p|*|comptes.creer" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|*|comptes.creer" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|*|comptes.creer" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Modifier un compte</span> <span class="hint">Nom affiché, activation.</span></div>
+<div aria-label="Modifier un compte" class="perm-choice" role="radiogroup"><label class="check"><input name="p|*|comptes.modifier" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|*|comptes.modifier" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|*|comptes.modifier" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Changer les droits <span class="pill pill-warning">SENSIBLE</span></span> <span class="hint">Accorder ce qu'on détient soi-même, retirer ou refuser le reste.</span></div>
+<div aria-label="Changer les droits" class="perm-choice" role="radiogroup"><label class="check"><input name="p|*|comptes.droits" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|*|comptes.droits" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|*|comptes.droits" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Réinitialiser l'accès <span class="pill pill-warning">SENSIBLE</span></span> <span class="hint">Mot de passe d'un autre compte, téléphone perdu.</span></div>
+<div aria-label="Réinitialiser l'accès" class="perm-choice" role="radiogroup"><label class="check"><input name="p|*|comptes.securite" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|*|comptes.securite" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|*|comptes.securite" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Supprimer un compte <span class="pill pill-warning">SENSIBLE</span></span> <span class="hint">Pour suspendre un accès, préférez la désactivation.</span></div>
+<div aria-label="Supprimer un compte" class="perm-choice" role="radiogroup"><label class="check"><input name="p|*|comptes.supprimer" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|*|comptes.supprimer" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|*|comptes.supprimer" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+</ul>
+</fieldset>
+<fieldset class="perm-cat">
+<legend>Serveur</legend>
+<p class="hint perm-cat-help">Ce qui vaut pour tout le serveur.</p>
+<div aria-label="Serveur" class="perm-quick" role="radiogroup"><label class="check"><input checked="checked" name="c|*|serveur" type="radio" value="none"> <span>Aucun</span></label> <label class="check"><input name="c|*|serveur" type="radio" value="all"> <span>Tout</span></label> <label class="check"><input name="c|*|serveur" type="radio" value="custom"> <span>Personnalisé</span></label></div>
+<ul class="perm-rows">
+<li>
+<div class="perm-name"><span>Lire le journal d'audit</span> <span class="hint">Toutes les actions sensibles, de tous les comptes.</span></div>
+<div aria-label="Lire le journal d'audit" class="perm-choice" role="radiogroup"><label class="check"><input name="p|*|serveur.journal" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|*|serveur.journal" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|*|serveur.journal" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Gérer les alertes</span> <span class="hint">Webhooks d'alerte, qui peuvent couvrir toutes les stations.</span></div>
+<div aria-label="Gérer les alertes" class="perm-choice" role="radiogroup"><label class="check"><input name="p|*|serveur.alertes" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|*|serveur.alertes" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|*|serveur.alertes" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Gérer les versions du poste</span> <span class="hint">Source des mises à jour du poste, vérification.</span></div>
+<div aria-label="Gérer les versions du poste" class="perm-choice" role="radiogroup"><label class="check"><input name="p|*|serveur.postes" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|*|serveur.postes" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|*|serveur.postes" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Gérer le stockage des piges <span class="pill pill-warning">SENSIBLE</span></span> <span class="hint">Compte S3 et clés d'accès.</span></div>
+<div aria-label="Gérer le stockage des piges" class="perm-choice" role="radiogroup"><label class="check"><input name="p|*|serveur.stockage" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|*|serveur.stockage" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|*|serveur.stockage" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+</ul>
+</fieldset>
+</div>
+</details>
+<details class="perm-block">
+<summary><span class="perm-block-title">AUTRE</span> <span class="muted">L'autre <radio> & Cie</span> <span class="hint">aucune exception</span></summary>
+<div class="perm-cats">
+<fieldset class="perm-cat">
+<legend>Antenne</legend>
+<p class="hint perm-cat-help">Voir et conduire ce qui part à l'antenne.</p>
+<div aria-label="Antenne" class="perm-quick" role="radiogroup"><label class="check"><input checked="checked" name="c|AUTRE|antenne" type="radio" value="inherit"> <span>Hériter</span></label> <label class="check"><input name="c|AUTRE|antenne" type="radio" value="none"> <span>Aucun</span></label> <label class="check"><input name="c|AUTRE|antenne" type="radio" value="all"> <span>Tout</span></label> <label class="check"><input name="c|AUTRE|antenne" type="radio" value="custom"> <span>Personnalisé</span></label></div>
+<ul class="perm-rows">
+<li>
+<div class="perm-name"><span>Voir l'antenne</span> <span class="hint">État en direct, playlist, santé de la station, alertes de silence.</span></div>
+<div aria-label="Voir l'antenne" class="perm-choice" role="radiogroup"><label class="check"><input name="p|AUTRE|antenne.voir" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|AUTRE|antenne.voir" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|AUTRE|antenne.voir" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Piloter</span> <span class="hint">Lancer le suivant, fondre, arrêter, mettre en pause, changer de mode.</span></div>
+<div aria-label="Piloter" class="perm-choice" role="radiogroup"><label class="check"><input name="p|AUTRE|antenne.piloter" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|AUTRE|antenne.piloter" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|AUTRE|antenne.piloter" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Modifier la playlist</span> <span class="hint">Insérer, déplacer, retirer des lignes, recycler, régler un enchaînement, poser une voix, charger l'heure suivante.</span></div>
+<div aria-label="Modifier la playlist" class="perm-choice" role="radiogroup"><label class="check"><input name="p|AUTRE|antenne.playlist" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|AUTRE|antenne.playlist" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|AUTRE|antenne.playlist" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Charger ou retirer une heure</span> <span class="hint">Choisir l'heure de log à charger, retirer une heure entière, vider ce qui reste à venir.</span></div>
+<div aria-label="Charger ou retirer une heure" class="perm-choice" role="radiogroup"><label class="check"><input name="p|AUTRE|antenne.heures" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|AUTRE|antenne.heures" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|AUTRE|antenne.heures" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Prendre l'antenne en studio local</span> <span class="hint">Faire jouer l'antenne par ce poste quand personne d'autre ne la tient.</span></div>
+<div aria-label="Prendre l'antenne en studio local" class="perm-choice" role="radiogroup"><label class="check"><input name="p|AUTRE|antenne.studio" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|AUTRE|antenne.studio" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|AUTRE|antenne.studio" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Forcer la prise d'antenne <span class="pill pill-warning">SENSIBLE</span></span> <span class="hint">Reprendre l'antenne à un autre studio qui la tient. Le geste est journalisé.</span></div>
+<div aria-label="Forcer la prise d'antenne" class="perm-choice" role="radiogroup"><label class="check"><input name="p|AUTRE|antenne.forcer" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|AUTRE|antenne.forcer" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|AUTRE|antenne.forcer" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Lancer une action programmée</span> <span class="hint">Déclencher une liste d'actions par bouton, raccourci, console ou appel extérieur.</span></div>
+<div aria-label="Lancer une action programmée" class="perm-choice" role="radiogroup"><label class="check"><input name="p|AUTRE|antenne.declencher" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|AUTRE|antenne.declencher" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|AUTRE|antenne.declencher" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+</ul>
+</fieldset>
+<fieldset class="perm-cat">
+<legend>Médiathèque</legend>
+<p class="hint perm-cat-help">Les sons de la station et leur classement.</p>
+<div aria-label="Médiathèque" class="perm-quick" role="radiogroup"><label class="check"><input checked="checked" name="c|AUTRE|mediatheque" type="radio" value="inherit"> <span>Hériter</span></label> <label class="check"><input name="c|AUTRE|mediatheque" type="radio" value="none"> <span>Aucun</span></label> <label class="check"><input name="c|AUTRE|mediatheque" type="radio" value="all"> <span>Tout</span></label> <label class="check"><input name="c|AUTRE|mediatheque" type="radio" value="custom"> <span>Personnalisé</span></label></div>
+<ul class="perm-rows">
+<li>
+<div class="perm-name"><span>Voir la médiathèque</span> <span class="hint">Chercher, parcourir, lire les fiches et l'historique de diffusion.</span></div>
+<div aria-label="Voir la médiathèque" class="perm-choice" role="radiogroup"><label class="check"><input name="p|AUTRE|mediatheque.voir" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|AUTRE|mediatheque.voir" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|AUTRE|mediatheque.voir" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Écouter et récupérer les sons</span> <span class="hint">Pré-écoute au poste, copie des fichiers vers un studio local.</span></div>
+<div aria-label="Écouter et récupérer les sons" class="perm-choice" role="radiogroup"><label class="check"><input name="p|AUTRE|mediatheque.ecouter" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|AUTRE|mediatheque.ecouter" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|AUTRE|mediatheque.ecouter" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Régler les marqueurs</span> <span class="hint">Début, fin, enchaînement, intro d'un titre.</span></div>
+<div aria-label="Régler les marqueurs" class="perm-choice" role="radiogroup"><label class="check"><input name="p|AUTRE|mediatheque.marqueurs" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|AUTRE|mediatheque.marqueurs" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|AUTRE|mediatheque.marqueurs" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Ajouter des sons</span> <span class="hint">Envoyer des fichiers depuis le poste.</span></div>
+<div aria-label="Ajouter des sons" class="perm-choice" role="radiogroup"><label class="check"><input name="p|AUTRE|mediatheque.ajouter" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|AUTRE|mediatheque.ajouter" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|AUTRE|mediatheque.ajouter" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Modifier une fiche</span> <span class="hint">Titre, artiste, année, masque horaire, catégorie d'une fiche.</span></div>
+<div aria-label="Modifier une fiche" class="perm-choice" role="radiogroup"><label class="check"><input name="p|AUTRE|mediatheque.modifier" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|AUTRE|mediatheque.modifier" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|AUTRE|mediatheque.modifier" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Classer</span> <span class="hint">Créer des catégories et des dossiers, déplacer des titres.</span></div>
+<div aria-label="Classer" class="perm-choice" role="radiogroup"><label class="check"><input name="p|AUTRE|mediatheque.classer" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|AUTRE|mediatheque.classer" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|AUTRE|mediatheque.classer" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Supprimer des sons <span class="pill pill-warning">SENSIBLE</span></span> <span class="hint">Supprimer définitivement une fiche et son fichier, ou remettre en diffusion une fiche hors diffusion.</span></div>
+<div aria-label="Supprimer des sons" class="perm-choice" role="radiogroup"><label class="check"><input name="p|AUTRE|mediatheque.supprimer" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|AUTRE|mediatheque.supprimer" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|AUTRE|mediatheque.supprimer" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Gérer les dossiers sources</span> <span class="hint">Dossiers scannés par le serveur, lancement et arrêt d'un scan.</span></div>
+<div aria-label="Gérer les dossiers sources" class="perm-choice" role="radiogroup"><label class="check"><input name="p|AUTRE|mediatheque.sources" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|AUTRE|mediatheque.sources" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|AUTRE|mediatheque.sources" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+</ul>
+</fieldset>
+<fieldset class="perm-cat">
+<legend>Programmation</legend>
+<p class="hint perm-cat-help">Ce que la station diffusera.</p>
+<div aria-label="Programmation" class="perm-quick" role="radiogroup"><label class="check"><input checked="checked" name="c|AUTRE|programmation" type="radio" value="inherit"> <span>Hériter</span></label> <label class="check"><input name="c|AUTRE|programmation" type="radio" value="none"> <span>Aucun</span></label> <label class="check"><input name="c|AUTRE|programmation" type="radio" value="all"> <span>Tout</span></label> <label class="check"><input name="c|AUTRE|programmation" type="radio" value="custom"> <span>Personnalisé</span></label></div>
+<ul class="perm-rows">
+<li>
+<div class="perm-name"><span>Voir la programmation</span> <span class="hint">Log, horloges, grille, règles, campagnes, événements.</span></div>
+<div aria-label="Voir la programmation" class="perm-choice" role="radiogroup"><label class="check"><input name="p|AUTRE|programmation.voir" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|AUTRE|programmation.voir" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|AUTRE|programmation.voir" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Modifier le log</span> <span class="hint">Remplacer, déplacer, insérer, retirer des lignes ; importer une heure ; gérer les listes.</span></div>
+<div aria-label="Modifier le log" class="perm-choice" role="radiogroup"><label class="check"><input name="p|AUTRE|programmation.log" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|AUTRE|programmation.log" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|AUTRE|programmation.log" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Générer</span> <span class="hint">Générer ou régénérer des heures de log.</span></div>
+<div aria-label="Générer" class="perm-choice" role="radiogroup"><label class="check"><input name="p|AUTRE|programmation.generer" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|AUTRE|programmation.generer" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|AUTRE|programmation.generer" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Modifier les horloges</span> <span class="hint">Horloges et séquences musicales.</span></div>
+<div aria-label="Modifier les horloges" class="perm-choice" role="radiogroup"><label class="check"><input name="p|AUTRE|programmation.horloges" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|AUTRE|programmation.horloges" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|AUTRE|programmation.horloges" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Modifier la grille</span> <span class="hint">Grille de la semaine et exceptions.</span></div>
+<div aria-label="Modifier la grille" class="perm-choice" role="radiogroup"><label class="check"><input name="p|AUTRE|programmation.grille" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|AUTRE|programmation.grille" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|AUTRE|programmation.grille" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Modifier les règles</span> <span class="hint">Séparations et pénalités de rotation.</span></div>
+<div aria-label="Modifier les règles" class="perm-choice" role="radiogroup"><label class="check"><input name="p|AUTRE|programmation.regles" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|AUTRE|programmation.regles" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|AUTRE|programmation.regles" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Modifier les campagnes</span> <span class="hint">Campagnes et écrans publicitaires.</span></div>
+<div aria-label="Modifier les campagnes" class="perm-choice" role="radiogroup"><label class="check"><input name="p|AUTRE|programmation.campagnes" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|AUTRE|programmation.campagnes" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|AUTRE|programmation.campagnes" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Modifier les événements</span> <span class="hint">Événements, liaisons, listes d'actions, leur export et leur import.</span></div>
+<div aria-label="Modifier les événements" class="perm-choice" role="radiogroup"><label class="check"><input name="p|AUTRE|programmation.evenements" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|AUTRE|programmation.evenements" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|AUTRE|programmation.evenements" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+</ul>
+</fieldset>
+<fieldset class="perm-cat">
+<legend>Voice tracks</legend>
+<p class="hint perm-cat-help">Les voix préparées à l'avance.</p>
+<div aria-label="Voice tracks" class="perm-quick" role="radiogroup"><label class="check"><input checked="checked" name="c|AUTRE|voix" type="radio" value="inherit"> <span>Hériter</span></label> <label class="check"><input name="c|AUTRE|voix" type="radio" value="none"> <span>Aucun</span></label> <label class="check"><input name="c|AUTRE|voix" type="radio" value="all"> <span>Tout</span></label> <label class="check"><input name="c|AUTRE|voix" type="radio" value="custom"> <span>Personnalisé</span></label></div>
+<ul class="perm-rows">
+<li>
+<div class="perm-name"><span>Voir les voice tracks</span> <span class="hint">Voix enregistrées et emplacements du log à remplir.</span></div>
+<div aria-label="Voir les voice tracks" class="perm-choice" role="radiogroup"><label class="check"><input name="p|AUTRE|voix.voir" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|AUTRE|voix.voir" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|AUTRE|voix.voir" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Enregistrer une voix</span> <span class="hint">Enregistrer, poser une voix sur une ligne, remplir ou vider un emplacement.</span></div>
+<div aria-label="Enregistrer une voix" class="perm-choice" role="radiogroup"><label class="check"><input name="p|AUTRE|voix.enregistrer" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|AUTRE|voix.enregistrer" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|AUTRE|voix.enregistrer" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+</ul>
+</fieldset>
+<fieldset class="perm-cat">
+<legend>Cartwall</legend>
+<p class="hint perm-cat-help">Les touches de jingles du poste.</p>
+<div aria-label="Cartwall" class="perm-quick" role="radiogroup"><label class="check"><input checked="checked" name="c|AUTRE|cartwall" type="radio" value="inherit"> <span>Hériter</span></label> <label class="check"><input name="c|AUTRE|cartwall" type="radio" value="none"> <span>Aucun</span></label> <label class="check"><input name="c|AUTRE|cartwall" type="radio" value="all"> <span>Tout</span></label> <label class="check"><input name="c|AUTRE|cartwall" type="radio" value="custom"> <span>Personnalisé</span></label></div>
+<ul class="perm-rows">
+<li>
+<div class="perm-name"><span>Voir le cartwall</span> <span class="hint">Disposition des touches de la station.</span></div>
+<div aria-label="Voir le cartwall" class="perm-choice" role="radiogroup"><label class="check"><input name="p|AUTRE|cartwall.voir" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|AUTRE|cartwall.voir" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|AUTRE|cartwall.voir" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Modifier le cartwall</span> <span class="hint">Changer le son et le libellé des touches.</span></div>
+<div aria-label="Modifier le cartwall" class="perm-choice" role="radiogroup"><label class="check"><input name="p|AUTRE|cartwall.modifier" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|AUTRE|cartwall.modifier" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|AUTRE|cartwall.modifier" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+</ul>
+</fieldset>
+<fieldset class="perm-cat">
+<legend>Piges</legend>
+<p class="hint perm-cat-help">Les enregistrements de ce qui a été diffusé.</p>
+<div aria-label="Piges" class="perm-quick" role="radiogroup"><label class="check"><input checked="checked" name="c|AUTRE|piges" type="radio" value="inherit"> <span>Hériter</span></label> <label class="check"><input name="c|AUTRE|piges" type="radio" value="none"> <span>Aucun</span></label> <label class="check"><input name="c|AUTRE|piges" type="radio" value="all"> <span>Tout</span></label> <label class="check"><input name="c|AUTRE|piges" type="radio" value="custom"> <span>Personnalisé</span></label></div>
+<ul class="perm-rows">
+<li>
+<div class="perm-name"><span>Voir la liste des piges</span> <span class="hint">Heures enregistrées, durée de conservation et qualité.</span></div>
+<div aria-label="Voir la liste des piges" class="perm-choice" role="radiogroup"><label class="check"><input name="p|AUTRE|piges.voir" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|AUTRE|piges.voir" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|AUTRE|piges.voir" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Écouter une pige</span> <span class="hint">Lire une heure au poste, sans la garder.</span></div>
+<div aria-label="Écouter une pige" class="perm-choice" role="radiogroup"><label class="check"><input name="p|AUTRE|piges.ecouter" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|AUTRE|piges.ecouter" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|AUTRE|piges.ecouter" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Télécharger une pige <span class="pill pill-warning">SENSIBLE</span></span> <span class="hint">Enregistrer une heure dans un fichier. Chaque téléchargement est journalisé.</span></div>
+<div aria-label="Télécharger une pige" class="perm-choice" role="radiogroup"><label class="check"><input name="p|AUTRE|piges.telecharger" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|AUTRE|piges.telecharger" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|AUTRE|piges.telecharger" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Régler les piges</span> <span class="hint">Durée de conservation et qualité d'enregistrement.</span></div>
+<div aria-label="Régler les piges" class="perm-choice" role="radiogroup"><label class="check"><input name="p|AUTRE|piges.regler" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|AUTRE|piges.regler" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|AUTRE|piges.regler" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+</ul>
+</fieldset>
+<fieldset class="perm-cat">
+<legend>Rapports</legend>
+<p class="hint perm-cat-help">Le journal de diffusion.</p>
+<div aria-label="Rapports" class="perm-quick" role="radiogroup"><label class="check"><input checked="checked" name="c|AUTRE|rapports" type="radio" value="inherit"> <span>Hériter</span></label> <label class="check"><input name="c|AUTRE|rapports" type="radio" value="none"> <span>Aucun</span></label> <label class="check"><input name="c|AUTRE|rapports" type="radio" value="all"> <span>Tout</span></label> <label class="check"><input name="c|AUTRE|rapports" type="radio" value="custom"> <span>Personnalisé</span></label></div>
+<ul class="perm-rows">
+<li>
+<div class="perm-name"><span>Voir les rapports</span> <span class="hint">Résumé de ce qui a été diffusé sur une période.</span></div>
+<div aria-label="Voir les rapports" class="perm-choice" role="radiogroup"><label class="check"><input name="p|AUTRE|rapports.voir" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|AUTRE|rapports.voir" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|AUTRE|rapports.voir" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Exporter les rapports</span> <span class="hint">Fichiers pour les sociétés de droits d'auteur, CSV, XML.</span></div>
+<div aria-label="Exporter les rapports" class="perm-choice" role="radiogroup"><label class="check"><input name="p|AUTRE|rapports.exporter" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|AUTRE|rapports.exporter" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|AUTRE|rapports.exporter" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+</ul>
+</fieldset>
+<fieldset class="perm-cat">
+<legend>Diffusion</legend>
+<p class="hint perm-cat-help">Les sorties vers les auditeurs.</p>
+<div aria-label="Diffusion" class="perm-quick" role="radiogroup"><label class="check"><input checked="checked" name="c|AUTRE|diffusion" type="radio" value="inherit"> <span>Hériter</span></label> <label class="check"><input name="c|AUTRE|diffusion" type="radio" value="none"> <span>Aucun</span></label> <label class="check"><input name="c|AUTRE|diffusion" type="radio" value="all"> <span>Tout</span></label> <label class="check"><input name="c|AUTRE|diffusion" type="radio" value="custom"> <span>Personnalisé</span></label></div>
+<ul class="perm-rows">
+<li>
+<div class="perm-name"><span>Voir les encodeurs</span> <span class="hint">Profils d'encodage, titres annoncés aux auditeurs. Les mots de passe ne sont jamais montrés.</span></div>
+<div aria-label="Voir les encodeurs" class="perm-choice" role="radiogroup"><label class="check"><input name="p|AUTRE|diffusion.voir" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|AUTRE|diffusion.voir" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|AUTRE|diffusion.voir" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Modifier les encodeurs</span> <span class="hint">Profils d'encodage et annonce des titres.</span></div>
+<div aria-label="Modifier les encodeurs" class="perm-choice" role="radiogroup"><label class="check"><input name="p|AUTRE|diffusion.encodeurs" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|AUTRE|diffusion.encodeurs" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|AUTRE|diffusion.encodeurs" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Gérer les sorties <span class="pill pill-warning">SENSIBLE</span></span> <span class="hint">Serveurs Icecast et SHOUTcast, mots de passe, essai de connexion.</span></div>
+<div aria-label="Gérer les sorties" class="perm-choice" role="radiogroup"><label class="check"><input name="p|AUTRE|diffusion.sorties" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|AUTRE|diffusion.sorties" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|AUTRE|diffusion.sorties" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+</ul>
+</fieldset>
+<fieldset class="perm-cat">
+<legend>Traitement du son</legend>
+<p class="hint perm-cat-help">Stereo Tool, entre l'antenne et les sorties.</p>
+<div aria-label="Traitement du son" class="perm-quick" role="radiogroup"><label class="check"><input checked="checked" name="c|AUTRE|traitement" type="radio" value="inherit"> <span>Hériter</span></label> <label class="check"><input name="c|AUTRE|traitement" type="radio" value="none"> <span>Aucun</span></label> <label class="check"><input name="c|AUTRE|traitement" type="radio" value="all"> <span>Tout</span></label> <label class="check"><input name="c|AUTRE|traitement" type="radio" value="custom"> <span>Personnalisé</span></label></div>
+<ul class="perm-rows">
+<li>
+<div class="perm-name"><span>Voir l'état du traitement</span> <span class="hint">Traité, contourné ou en secours.</span></div>
+<div aria-label="Voir l'état du traitement" class="perm-choice" role="radiogroup"><label class="check"><input name="p|AUTRE|traitement.voir" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|AUTRE|traitement.voir" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|AUTRE|traitement.voir" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Contourner le traitement <span class="pill pill-warning">SENSIBLE</span></span> <span class="hint">Passer le son brut à l'antenne, et revenir.</span></div>
+<div aria-label="Contourner le traitement" class="perm-choice" role="radiogroup"><label class="check"><input name="p|AUTRE|traitement.bypass" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|AUTRE|traitement.bypass" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|AUTRE|traitement.bypass" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Régler le traitement</span> <span class="hint">Réglages, presets, interface de Stereo Tool.</span></div>
+<div aria-label="Régler le traitement" class="perm-choice" role="radiogroup"><label class="check"><input name="p|AUTRE|traitement.regler" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|AUTRE|traitement.regler" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|AUTRE|traitement.regler" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Gérer la licence <span class="pill pill-warning">SENSIBLE</span></span> <span class="hint">Enregistrer ou retirer la clé de licence.</span></div>
+<div aria-label="Gérer la licence" class="perm-choice" role="radiogroup"><label class="check"><input name="p|AUTRE|traitement.licence" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|AUTRE|traitement.licence" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|AUTRE|traitement.licence" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+</ul>
+</fieldset>
+<fieldset class="perm-cat">
+<legend>Stations</legend>
+<p class="hint perm-cat-help">Les stations hébergées par ce serveur.</p>
+<div aria-label="Stations" class="perm-quick" role="radiogroup"><label class="check"><input checked="checked" name="c|AUTRE|stations" type="radio" value="inherit"> <span>Hériter</span></label> <label class="check"><input name="c|AUTRE|stations" type="radio" value="none"> <span>Aucun</span></label> <label class="check"><input name="c|AUTRE|stations" type="radio" value="all"> <span>Tout</span></label> <label class="check"><input name="c|AUTRE|stations" type="radio" value="custom"> <span>Personnalisé</span></label></div>
+<ul class="perm-rows">
+<li>
+<div class="perm-name"><span>Voir l'hébergement</span> <span class="hint">État de la station sur ce serveur, raison d'un arrêt ou d'une erreur.</span></div>
+<div aria-label="Voir l'hébergement" class="perm-choice" role="radiogroup"><label class="check"><input name="p|AUTRE|stations.voir" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|AUTRE|stations.voir" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|AUTRE|stations.voir" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Modifier une station</span> <span class="hint">Nom et fuseau horaire.</span></div>
+<div aria-label="Modifier une station" class="perm-choice" role="radiogroup"><label class="check"><input name="p|AUTRE|stations.modifier" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|AUTRE|stations.modifier" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|AUTRE|stations.modifier" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Arrêter ou relancer une station <span class="pill pill-warning">SENSIBLE</span></span> <span class="hint">Désactiver une station l'arrête aussitôt.</span></div>
+<div aria-label="Arrêter ou relancer une station" class="perm-choice" role="radiogroup"><label class="check"><input name="p|AUTRE|stations.activer" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|AUTRE|stations.activer" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|AUTRE|stations.activer" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+</ul>
+</fieldset>
+</div>
+</details>
+<details class="perm-block" open="open">
+<summary><span class="perm-block-title">RADIO</span> <span class="muted">Radio de démonstration</span> <span class="hint">exceptions posées</span></summary>
+<div class="perm-cats">
+<fieldset class="perm-cat">
+<legend>Antenne</legend>
+<p class="hint perm-cat-help">Voir et conduire ce qui part à l'antenne.</p>
+<div aria-label="Antenne" class="perm-quick" role="radiogroup"><label class="check"><input name="c|RADIO|antenne" type="radio" value="inherit"> <span>Hériter</span></label> <label class="check"><input name="c|RADIO|antenne" type="radio" value="none"> <span>Aucun</span></label> <label class="check"><input name="c|RADIO|antenne" type="radio" value="all"> <span>Tout</span></label> <label class="check"><input checked="checked" name="c|RADIO|antenne" type="radio" value="custom"> <span>Personnalisé</span></label></div>
+<ul class="perm-rows">
+<li>
+<div class="perm-name"><span>Voir l'antenne</span> <span class="hint">État en direct, playlist, santé de la station, alertes de silence.</span></div>
+<div aria-label="Voir l'antenne" class="perm-choice" role="radiogroup"><label class="check"><input checked="checked" name="p|RADIO|antenne.voir" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|RADIO|antenne.voir" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input name="p|RADIO|antenne.voir" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Piloter</span> <span class="hint">Lancer le suivant, fondre, arrêter, mettre en pause, changer de mode.</span></div>
+<div aria-label="Piloter" class="perm-choice" role="radiogroup"><label class="check"><input checked="checked" name="p|RADIO|antenne.piloter" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|RADIO|antenne.piloter" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input name="p|RADIO|antenne.piloter" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Modifier la playlist</span> <span class="hint">Insérer, déplacer, retirer des lignes, recycler, régler un enchaînement, poser une voix, charger l'heure suivante.</span></div>
+<div aria-label="Modifier la playlist" class="perm-choice" role="radiogroup"><label class="check"><input checked="checked" name="p|RADIO|antenne.playlist" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|RADIO|antenne.playlist" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input name="p|RADIO|antenne.playlist" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Charger ou retirer une heure</span> <span class="hint">Choisir l'heure de log à charger, retirer une heure entière, vider ce qui reste à venir.</span></div>
+<div aria-label="Charger ou retirer une heure" class="perm-choice" role="radiogroup"><label class="check"><input checked="checked" name="p|RADIO|antenne.heures" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|RADIO|antenne.heures" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input name="p|RADIO|antenne.heures" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Prendre l'antenne en studio local</span> <span class="hint">Faire jouer l'antenne par ce poste quand personne d'autre ne la tient.</span></div>
+<div aria-label="Prendre l'antenne en studio local" class="perm-choice" role="radiogroup"><label class="check"><input checked="checked" name="p|RADIO|antenne.studio" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|RADIO|antenne.studio" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input name="p|RADIO|antenne.studio" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Forcer la prise d'antenne <span class="pill pill-warning">SENSIBLE</span></span> <span class="hint">Reprendre l'antenne à un autre studio qui la tient. Le geste est journalisé.</span></div>
+<div aria-label="Forcer la prise d'antenne" class="perm-choice" role="radiogroup"><label class="check"><input name="p|RADIO|antenne.forcer" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|RADIO|antenne.forcer" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|RADIO|antenne.forcer" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Lancer une action programmée</span> <span class="hint">Déclencher une liste d'actions par bouton, raccourci, console ou appel extérieur.</span></div>
+<div aria-label="Lancer une action programmée" class="perm-choice" role="radiogroup"><label class="check"><input checked="checked" name="p|RADIO|antenne.declencher" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|RADIO|antenne.declencher" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input name="p|RADIO|antenne.declencher" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+</ul>
+</fieldset>
+<fieldset class="perm-cat">
+<legend>Médiathèque</legend>
+<p class="hint perm-cat-help">Les sons de la station et leur classement.</p>
+<div aria-label="Médiathèque" class="perm-quick" role="radiogroup"><label class="check"><input name="c|RADIO|mediatheque" type="radio" value="inherit"> <span>Hériter</span></label> <label class="check"><input name="c|RADIO|mediatheque" type="radio" value="none"> <span>Aucun</span></label> <label class="check"><input name="c|RADIO|mediatheque" type="radio" value="all"> <span>Tout</span></label> <label class="check"><input checked="checked" name="c|RADIO|mediatheque" type="radio" value="custom"> <span>Personnalisé</span></label></div>
+<ul class="perm-rows">
+<li>
+<div class="perm-name"><span>Voir la médiathèque</span> <span class="hint">Chercher, parcourir, lire les fiches et l'historique de diffusion.</span></div>
+<div aria-label="Voir la médiathèque" class="perm-choice" role="radiogroup"><label class="check"><input checked="checked" name="p|RADIO|mediatheque.voir" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|RADIO|mediatheque.voir" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input name="p|RADIO|mediatheque.voir" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Écouter et récupérer les sons</span> <span class="hint">Pré-écoute au poste, copie des fichiers vers un studio local.</span></div>
+<div aria-label="Écouter et récupérer les sons" class="perm-choice" role="radiogroup"><label class="check"><input checked="checked" name="p|RADIO|mediatheque.ecouter" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|RADIO|mediatheque.ecouter" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input name="p|RADIO|mediatheque.ecouter" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Régler les marqueurs</span> <span class="hint">Début, fin, enchaînement, intro d'un titre.</span></div>
+<div aria-label="Régler les marqueurs" class="perm-choice" role="radiogroup"><label class="check"><input checked="checked" name="p|RADIO|mediatheque.marqueurs" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|RADIO|mediatheque.marqueurs" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input name="p|RADIO|mediatheque.marqueurs" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Ajouter des sons</span> <span class="hint">Envoyer des fichiers depuis le poste.</span></div>
+<div aria-label="Ajouter des sons" class="perm-choice" role="radiogroup"><label class="check"><input checked="checked" name="p|RADIO|mediatheque.ajouter" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|RADIO|mediatheque.ajouter" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input name="p|RADIO|mediatheque.ajouter" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Modifier une fiche</span> <span class="hint">Titre, artiste, année, masque horaire, catégorie d'une fiche.</span></div>
+<div aria-label="Modifier une fiche" class="perm-choice" role="radiogroup"><label class="check"><input checked="checked" name="p|RADIO|mediatheque.modifier" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|RADIO|mediatheque.modifier" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input name="p|RADIO|mediatheque.modifier" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Classer</span> <span class="hint">Créer des catégories et des dossiers, déplacer des titres.</span></div>
+<div aria-label="Classer" class="perm-choice" role="radiogroup"><label class="check"><input checked="checked" name="p|RADIO|mediatheque.classer" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|RADIO|mediatheque.classer" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input name="p|RADIO|mediatheque.classer" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Supprimer des sons <span class="pill pill-warning">SENSIBLE</span></span> <span class="hint">Supprimer définitivement une fiche et son fichier, ou remettre en diffusion une fiche hors diffusion.</span></div>
+<div aria-label="Supprimer des sons" class="perm-choice" role="radiogroup"><label class="check"><input checked="checked" name="p|RADIO|mediatheque.supprimer" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|RADIO|mediatheque.supprimer" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input name="p|RADIO|mediatheque.supprimer" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Gérer les dossiers sources</span> <span class="hint">Dossiers scannés par le serveur, lancement et arrêt d'un scan.</span></div>
+<div aria-label="Gérer les dossiers sources" class="perm-choice" role="radiogroup"><label class="check"><input checked="checked" name="p|RADIO|mediatheque.sources" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|RADIO|mediatheque.sources" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input name="p|RADIO|mediatheque.sources" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+</ul>
+</fieldset>
+<fieldset class="perm-cat">
+<legend>Programmation</legend>
+<p class="hint perm-cat-help">Ce que la station diffusera.</p>
+<div aria-label="Programmation" class="perm-quick" role="radiogroup"><label class="check"><input name="c|RADIO|programmation" type="radio" value="inherit"> <span>Hériter</span></label> <label class="check"><input name="c|RADIO|programmation" type="radio" value="none"> <span>Aucun</span></label> <label class="check"><input name="c|RADIO|programmation" type="radio" value="all"> <span>Tout</span></label> <label class="check"><input checked="checked" name="c|RADIO|programmation" type="radio" value="custom"> <span>Personnalisé</span></label></div>
+<ul class="perm-rows">
+<li>
+<div class="perm-name"><span>Voir la programmation</span> <span class="hint">Log, horloges, grille, règles, campagnes, événements.</span></div>
+<div aria-label="Voir la programmation" class="perm-choice" role="radiogroup"><label class="check"><input checked="checked" name="p|RADIO|programmation.voir" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|RADIO|programmation.voir" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input name="p|RADIO|programmation.voir" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Modifier le log</span> <span class="hint">Remplacer, déplacer, insérer, retirer des lignes ; importer une heure ; gérer les listes.</span></div>
+<div aria-label="Modifier le log" class="perm-choice" role="radiogroup"><label class="check"><input checked="checked" name="p|RADIO|programmation.log" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|RADIO|programmation.log" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input name="p|RADIO|programmation.log" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Générer</span> <span class="hint">Générer ou régénérer des heures de log.</span></div>
+<div aria-label="Générer" class="perm-choice" role="radiogroup"><label class="check"><input checked="checked" name="p|RADIO|programmation.generer" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|RADIO|programmation.generer" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input name="p|RADIO|programmation.generer" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Modifier les horloges</span> <span class="hint">Horloges et séquences musicales.</span></div>
+<div aria-label="Modifier les horloges" class="perm-choice" role="radiogroup"><label class="check"><input checked="checked" name="p|RADIO|programmation.horloges" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|RADIO|programmation.horloges" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input name="p|RADIO|programmation.horloges" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Modifier la grille</span> <span class="hint">Grille de la semaine et exceptions.</span></div>
+<div aria-label="Modifier la grille" class="perm-choice" role="radiogroup"><label class="check"><input checked="checked" name="p|RADIO|programmation.grille" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|RADIO|programmation.grille" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input name="p|RADIO|programmation.grille" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Modifier les règles</span> <span class="hint">Séparations et pénalités de rotation.</span></div>
+<div aria-label="Modifier les règles" class="perm-choice" role="radiogroup"><label class="check"><input checked="checked" name="p|RADIO|programmation.regles" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|RADIO|programmation.regles" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input name="p|RADIO|programmation.regles" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Modifier les campagnes</span> <span class="hint">Campagnes et écrans publicitaires.</span></div>
+<div aria-label="Modifier les campagnes" class="perm-choice" role="radiogroup"><label class="check"><input checked="checked" name="p|RADIO|programmation.campagnes" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|RADIO|programmation.campagnes" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input name="p|RADIO|programmation.campagnes" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Modifier les événements</span> <span class="hint">Événements, liaisons, listes d'actions, leur export et leur import.</span></div>
+<div aria-label="Modifier les événements" class="perm-choice" role="radiogroup"><label class="check"><input checked="checked" name="p|RADIO|programmation.evenements" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|RADIO|programmation.evenements" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input name="p|RADIO|programmation.evenements" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+</ul>
+</fieldset>
+<fieldset class="perm-cat">
+<legend>Voice tracks</legend>
+<p class="hint perm-cat-help">Les voix préparées à l'avance.</p>
+<div aria-label="Voice tracks" class="perm-quick" role="radiogroup"><label class="check"><input name="c|RADIO|voix" type="radio" value="inherit"> <span>Hériter</span></label> <label class="check"><input name="c|RADIO|voix" type="radio" value="none"> <span>Aucun</span></label> <label class="check"><input name="c|RADIO|voix" type="radio" value="all"> <span>Tout</span></label> <label class="check"><input checked="checked" name="c|RADIO|voix" type="radio" value="custom"> <span>Personnalisé</span></label></div>
+<ul class="perm-rows">
+<li>
+<div class="perm-name"><span>Voir les voice tracks</span> <span class="hint">Voix enregistrées et emplacements du log à remplir.</span></div>
+<div aria-label="Voir les voice tracks" class="perm-choice" role="radiogroup"><label class="check"><input checked="checked" name="p|RADIO|voix.voir" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|RADIO|voix.voir" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input name="p|RADIO|voix.voir" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Enregistrer une voix</span> <span class="hint">Enregistrer, poser une voix sur une ligne, remplir ou vider un emplacement.</span></div>
+<div aria-label="Enregistrer une voix" class="perm-choice" role="radiogroup"><label class="check"><input checked="checked" name="p|RADIO|voix.enregistrer" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|RADIO|voix.enregistrer" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input name="p|RADIO|voix.enregistrer" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+</ul>
+</fieldset>
+<fieldset class="perm-cat">
+<legend>Cartwall</legend>
+<p class="hint perm-cat-help">Les touches de jingles du poste.</p>
+<div aria-label="Cartwall" class="perm-quick" role="radiogroup"><label class="check"><input name="c|RADIO|cartwall" type="radio" value="inherit"> <span>Hériter</span></label> <label class="check"><input name="c|RADIO|cartwall" type="radio" value="none"> <span>Aucun</span></label> <label class="check"><input name="c|RADIO|cartwall" type="radio" value="all"> <span>Tout</span></label> <label class="check"><input checked="checked" name="c|RADIO|cartwall" type="radio" value="custom"> <span>Personnalisé</span></label></div>
+<ul class="perm-rows">
+<li>
+<div class="perm-name"><span>Voir le cartwall</span> <span class="hint">Disposition des touches de la station.</span></div>
+<div aria-label="Voir le cartwall" class="perm-choice" role="radiogroup"><label class="check"><input checked="checked" name="p|RADIO|cartwall.voir" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|RADIO|cartwall.voir" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input name="p|RADIO|cartwall.voir" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Modifier le cartwall</span> <span class="hint">Changer le son et le libellé des touches.</span></div>
+<div aria-label="Modifier le cartwall" class="perm-choice" role="radiogroup"><label class="check"><input checked="checked" name="p|RADIO|cartwall.modifier" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|RADIO|cartwall.modifier" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input name="p|RADIO|cartwall.modifier" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+</ul>
+</fieldset>
+<fieldset class="perm-cat">
+<legend>Piges</legend>
+<p class="hint perm-cat-help">Les enregistrements de ce qui a été diffusé.</p>
+<div aria-label="Piges" class="perm-quick" role="radiogroup"><label class="check"><input name="c|RADIO|piges" type="radio" value="inherit"> <span>Hériter</span></label> <label class="check"><input name="c|RADIO|piges" type="radio" value="none"> <span>Aucun</span></label> <label class="check"><input name="c|RADIO|piges" type="radio" value="all"> <span>Tout</span></label> <label class="check"><input checked="checked" name="c|RADIO|piges" type="radio" value="custom"> <span>Personnalisé</span></label></div>
+<ul class="perm-rows">
+<li>
+<div class="perm-name"><span>Voir la liste des piges</span> <span class="hint">Heures enregistrées, durée de conservation et qualité.</span></div>
+<div aria-label="Voir la liste des piges" class="perm-choice" role="radiogroup"><label class="check"><input checked="checked" name="p|RADIO|piges.voir" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|RADIO|piges.voir" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input name="p|RADIO|piges.voir" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Écouter une pige</span> <span class="hint">Lire une heure au poste, sans la garder.</span></div>
+<div aria-label="Écouter une pige" class="perm-choice" role="radiogroup"><label class="check"><input checked="checked" name="p|RADIO|piges.ecouter" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|RADIO|piges.ecouter" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input name="p|RADIO|piges.ecouter" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Télécharger une pige <span class="pill pill-warning">SENSIBLE</span></span> <span class="hint">Enregistrer une heure dans un fichier. Chaque téléchargement est journalisé.</span></div>
+<div aria-label="Télécharger une pige" class="perm-choice" role="radiogroup"><label class="check"><input checked="checked" name="p|RADIO|piges.telecharger" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|RADIO|piges.telecharger" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input name="p|RADIO|piges.telecharger" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Régler les piges</span> <span class="hint">Durée de conservation et qualité d'enregistrement.</span></div>
+<div aria-label="Régler les piges" class="perm-choice" role="radiogroup"><label class="check"><input checked="checked" name="p|RADIO|piges.regler" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|RADIO|piges.regler" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input name="p|RADIO|piges.regler" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+</ul>
+</fieldset>
+<fieldset class="perm-cat">
+<legend>Rapports</legend>
+<p class="hint perm-cat-help">Le journal de diffusion.</p>
+<div aria-label="Rapports" class="perm-quick" role="radiogroup"><label class="check"><input name="c|RADIO|rapports" type="radio" value="inherit"> <span>Hériter</span></label> <label class="check"><input name="c|RADIO|rapports" type="radio" value="none"> <span>Aucun</span></label> <label class="check"><input name="c|RADIO|rapports" type="radio" value="all"> <span>Tout</span></label> <label class="check"><input checked="checked" name="c|RADIO|rapports" type="radio" value="custom"> <span>Personnalisé</span></label></div>
+<ul class="perm-rows">
+<li>
+<div class="perm-name"><span>Voir les rapports</span> <span class="hint">Résumé de ce qui a été diffusé sur une période.</span></div>
+<div aria-label="Voir les rapports" class="perm-choice" role="radiogroup"><label class="check"><input checked="checked" name="p|RADIO|rapports.voir" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|RADIO|rapports.voir" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input name="p|RADIO|rapports.voir" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Exporter les rapports</span> <span class="hint">Fichiers pour les sociétés de droits d'auteur, CSV, XML.</span></div>
+<div aria-label="Exporter les rapports" class="perm-choice" role="radiogroup"><label class="check"><input checked="checked" name="p|RADIO|rapports.exporter" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|RADIO|rapports.exporter" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input name="p|RADIO|rapports.exporter" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+</ul>
+</fieldset>
+<fieldset class="perm-cat">
+<legend>Diffusion</legend>
+<p class="hint perm-cat-help">Les sorties vers les auditeurs.</p>
+<div aria-label="Diffusion" class="perm-quick" role="radiogroup"><label class="check"><input name="c|RADIO|diffusion" type="radio" value="inherit"> <span>Hériter</span></label> <label class="check"><input name="c|RADIO|diffusion" type="radio" value="none"> <span>Aucun</span></label> <label class="check"><input name="c|RADIO|diffusion" type="radio" value="all"> <span>Tout</span></label> <label class="check"><input checked="checked" name="c|RADIO|diffusion" type="radio" value="custom"> <span>Personnalisé</span></label></div>
+<ul class="perm-rows">
+<li>
+<div class="perm-name"><span>Voir les encodeurs</span> <span class="hint">Profils d'encodage, titres annoncés aux auditeurs. Les mots de passe ne sont jamais montrés.</span></div>
+<div aria-label="Voir les encodeurs" class="perm-choice" role="radiogroup"><label class="check"><input checked="checked" name="p|RADIO|diffusion.voir" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|RADIO|diffusion.voir" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input name="p|RADIO|diffusion.voir" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Modifier les encodeurs</span> <span class="hint">Profils d'encodage et annonce des titres.</span></div>
+<div aria-label="Modifier les encodeurs" class="perm-choice" role="radiogroup"><label class="check"><input checked="checked" name="p|RADIO|diffusion.encodeurs" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|RADIO|diffusion.encodeurs" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input name="p|RADIO|diffusion.encodeurs" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Gérer les sorties <span class="pill pill-warning">SENSIBLE</span></span> <span class="hint">Serveurs Icecast et SHOUTcast, mots de passe, essai de connexion.</span></div>
+<div aria-label="Gérer les sorties" class="perm-choice" role="radiogroup"><label class="check"><input name="p|RADIO|diffusion.sorties" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|RADIO|diffusion.sorties" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|RADIO|diffusion.sorties" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+</ul>
+</fieldset>
+<fieldset class="perm-cat">
+<legend>Traitement du son</legend>
+<p class="hint perm-cat-help">Stereo Tool, entre l'antenne et les sorties.</p>
+<div aria-label="Traitement du son" class="perm-quick" role="radiogroup"><label class="check"><input name="c|RADIO|traitement" type="radio" value="inherit"> <span>Hériter</span></label> <label class="check"><input name="c|RADIO|traitement" type="radio" value="none"> <span>Aucun</span></label> <label class="check"><input name="c|RADIO|traitement" type="radio" value="all"> <span>Tout</span></label> <label class="check"><input checked="checked" name="c|RADIO|traitement" type="radio" value="custom"> <span>Personnalisé</span></label></div>
+<ul class="perm-rows">
+<li>
+<div class="perm-name"><span>Voir l'état du traitement</span> <span class="hint">Traité, contourné ou en secours.</span></div>
+<div aria-label="Voir l'état du traitement" class="perm-choice" role="radiogroup"><label class="check"><input checked="checked" name="p|RADIO|traitement.voir" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|RADIO|traitement.voir" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input name="p|RADIO|traitement.voir" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Contourner le traitement <span class="pill pill-warning">SENSIBLE</span></span> <span class="hint">Passer le son brut à l'antenne, et revenir.</span></div>
+<div aria-label="Contourner le traitement" class="perm-choice" role="radiogroup"><label class="check"><input name="p|RADIO|traitement.bypass" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|RADIO|traitement.bypass" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|RADIO|traitement.bypass" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Régler le traitement</span> <span class="hint">Réglages, presets, interface de Stereo Tool.</span></div>
+<div aria-label="Régler le traitement" class="perm-choice" role="radiogroup"><label class="check"><input name="p|RADIO|traitement.regler" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|RADIO|traitement.regler" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|RADIO|traitement.regler" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Gérer la licence <span class="pill pill-warning">SENSIBLE</span></span> <span class="hint">Enregistrer ou retirer la clé de licence.</span></div>
+<div aria-label="Gérer la licence" class="perm-choice" role="radiogroup"><label class="check"><input name="p|RADIO|traitement.licence" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|RADIO|traitement.licence" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|RADIO|traitement.licence" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+</ul>
+</fieldset>
+<fieldset class="perm-cat">
+<legend>Stations</legend>
+<p class="hint perm-cat-help">Les stations hébergées par ce serveur.</p>
+<div aria-label="Stations" class="perm-quick" role="radiogroup"><label class="check"><input checked="checked" name="c|RADIO|stations" type="radio" value="inherit"> <span>Hériter</span></label> <label class="check"><input name="c|RADIO|stations" type="radio" value="none"> <span>Aucun</span></label> <label class="check"><input name="c|RADIO|stations" type="radio" value="all"> <span>Tout</span></label> <label class="check"><input name="c|RADIO|stations" type="radio" value="custom"> <span>Personnalisé</span></label></div>
+<ul class="perm-rows">
+<li>
+<div class="perm-name"><span>Voir l'hébergement</span> <span class="hint">État de la station sur ce serveur, raison d'un arrêt ou d'une erreur.</span></div>
+<div aria-label="Voir l'hébergement" class="perm-choice" role="radiogroup"><label class="check"><input name="p|RADIO|stations.voir" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|RADIO|stations.voir" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|RADIO|stations.voir" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Modifier une station</span> <span class="hint">Nom et fuseau horaire.</span></div>
+<div aria-label="Modifier une station" class="perm-choice" role="radiogroup"><label class="check"><input name="p|RADIO|stations.modifier" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|RADIO|stations.modifier" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|RADIO|stations.modifier" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+<li>
+<div class="perm-name"><span>Arrêter ou relancer une station <span class="pill pill-warning">SENSIBLE</span></span> <span class="hint">Désactiver une station l'arrête aussitôt.</span></div>
+<div aria-label="Arrêter ou relancer une station" class="perm-choice" role="radiogroup"><label class="check"><input name="p|RADIO|stations.activer" type="radio" value="allow"> <span>Autoriser</span></label> <label class="check"><input name="p|RADIO|stations.activer" type="radio" value="deny"> <span>Refuser</span></label> <label class="check"><input checked="checked" name="p|RADIO|stations.activer" type="radio" value="inherit"> <span>Hériter</span></label></div>
+</li>
+</ul>
+</fieldset>
+</div>
+</details>
+</div>
+<div class="card-foot"><button class="btn btn-primary" type="submit">Enregistrer les droits</button></div>
+<input name="__af" type="hidden" value="<jeton>"></form>
+</section>
+<div class="grid grid-2">
+<section class="card">
+<div class="card-head">
+<h2>Réinitialiser le mot de passe</h2>
+</div>
+<form action="/admin/comptes/prog?handler=Password" autocomplete="off" method="post">
+<div class="card-body form">
+<div class="form-grid">
+<div class="field"><label for="rp">Nouveau mot de passe</label> <input autocomplete="new-password" id="rp" maxlength="256" minlength="8" name="ResetPassword" required="" type="password"></div>
+<div class="field"><label for="rc">Encore</label> <input autocomplete="new-password" id="rc" maxlength="256" minlength="8" name="ResetConfirm" required="" type="password"></div>
+</div>
+<p class="hint">Le mot de passe actuel n'est jamais affiché. Les sessions web ouvertes de ce compte sont fermées ; ses postes gardent leur jeton jusqu'à sa fin (12 h au plus).</p>
+</div>
+<div class="card-foot"><button class="btn btn-warning" type="submit">Réinitialiser</button></div>
+<input name="__af" type="hidden" value="<jeton>"></form>
+</section>
+<section class="card card-danger">
+<div class="card-head">
+<h2>Supprimer le compte</h2>
+</div>
+<div class="card-body">
+<form action="/admin/comptes/prog?handler=Delete" class="form" method="post"><label class="check"><input name="ConfirmDelete" type="checkbox" value="true"> <span>Je confirme la suppression définitive de « prog »</span></label>
+<p class="hint">Pour suspendre un accès sans perdre le compte, décochez plutôt « Compte actif ».</p>
+<div class="form-actions"><button class="btn btn-danger" type="submit">[icone 16 60b5a6a9] Supprimer</button></div>
+<input name="__af" type="hidden" value="<jeton>"></form>
+</div>
+</section>
+</div>
+
+== admin POST /admin/comptes/prog?handler=Save
+302
+-> /admin/comptes/prog
+cookie radio_flash=<…>; httponly; path=/admin; samesite=strict
+en-têtes 3 :
+cache-control: no-store
+content-security-policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+referrer-policy: no-referrer
+x-content-type-options: nosniff
+x-frame-options: DENY
+
+== admin GET /admin/comptes/prog
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 1, depuis la vue 0 :
++1 <div class="flash flash-ok" role="status">[icone 18 4f11eb18]
++2 <div>Compte « prog » enregistré.</div>
++3 </div>
+-8 <span class="pill pill-ok">ACTIF</span></div>
++11 <span class="pill pill-neutral">DÉSACTIVÉ</span></div>
+-14 <div class="field"><span class="label">État</span> <label class="check"><input checked="checked" name="EnabledInput" type="checkbox" value="true"> <span>Compte actif (peut se connecter)</span></label></div>
++17 <div class="field"><span class="label">État</span> <label class="check"><input name="EnabledInput" type="checkbox" value="true"> <span>Compte actif (peut se connecter)</span></label></div>
+-25 <ul class="perm-summary">
+-26 <li><strong>Antenne</strong> <span class="muted">— RADIO :</span> Voir l'antenne, Piloter, Modifier la playlist, Charger ou retirer une heure, Prendre l'antenne en studio local, Lancer une action programmée.</li>
+-27 <li><strong>Médiathèque</strong> <span class="muted">— RADIO :</span> Voir la médiathèque, Écouter et récupérer les sons, Régler les marqueurs, Ajouter des sons, Modifier une fiche, Classer, Supprimer des sons, Gérer les dossiers sources.</li>
+-28 <li><strong>Programmation</strong> <span class="muted">— RADIO :</span> Voir la programmation, Modifier le log, Générer, Modifier les horloges, Modifier la grille, Modifier les règles, Modifier les campagnes, Modifier les événements.</li>
+-29 <li><strong>Voice tracks</strong> <span class="muted">— RADIO :</span> Voir les voice tracks, Enregistrer une voix.</li>
+-30 <li><strong>Cartwall</strong> <span class="muted">— RADIO :</span> Voir le cartwall, Modifier le cartwall.</li>
+-31 <li><strong>Piges</strong> <span class="muted">— RADIO :</span> Voir la liste des piges, Écouter une pige, Télécharger une pige, Régler les piges.</li>
+-32 <li><strong>Rapports</strong> <span class="muted">— RADIO :</span> Voir les rapports, Exporter les rapports.</li>
+-33 <li><strong>Diffusion</strong> <span class="muted">— RADIO :</span> Voir les encodeurs, Modifier les encodeurs.</li>
+-34 <li><strong>Traitement du son</strong> <span class="muted">— RADIO :</span> Voir l'état du traitement.</li>
+-35 </ul>
++28 <p>Compte désactivé : il ne peut rien faire.</p>
+
+== prog GET /admin
+302
+-> /admin/login?rd=%2Fadmin
+cookie radio_admin=; expires=1970; httponly; path=/; samesite=strict
+en-têtes 1
+
+== prog GET /admin/login?rd=%2Fadmin
+200
+en-têtes 0
+cadre -8 <title>Compte « prog » · Administration · Radio Playout</title>
+cadre +8 <title>Connexion · Radio Playout</title>
+cadre -10 <body><a class="skip" href="#contenu">Aller au contenu</a>
+cadre -11 <header class="bridge"><button aria-label="Ouvrir le menu" class="icon-btn bridge-menu" popovertarget="nav" type="button">[icone 20 f0144708]</button> <a class="brand" href="/admin"><span class="brand-mark">[icone 20 363e9b61]</span><span>Radio Playout</span></a>
+cadre -12 <nav aria-label="Stations" class="presets"><a class="preset" href="/admin?station=AUTRE" title="L'autre <radio> & Cie : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">AUTRE</span> <span class="preset-state">AILLEURS</span></a> <a class="preset" href="/admin?station=RADIO" title="Radio de démonstration : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">RADIO</span> <span class="preset-state">AILLEURS</span></a></nav>
+cadre -13 <div class="bridge-tools">
+cadre -14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/comptes/prog">
+cadre -15 <div aria-label="Thème de l'affichage" class="theme" role="group"><button aria-label="Suivre le système" aria-pressed="true" name="mode" title="Suivre le système" type="submit" value="system">[icone 15 5a215dc5]</button> <button aria-label="Toujours clair" aria-pressed="false" name="mode" title="Toujours clair" type="submit" value="light">[icone 15 b486a0e7]</button> <button aria-label="Toujours sombre" aria-pressed="false" name="mode" title="Toujours sombre" type="submit" value="dark">[icone 15 20de3462]</button></div>
+cadre -16 <input name="__af" type="hidden" value="<jeton>"></form>
+cadre -17 <a class="who" href="/admin/mon-compte"><strong>admin</strong> <span class="who-role">Super administrateur</span></a>
+cadre -18 <form action="/admin/logout" class="inline-form" method="post"><button aria-label="Se déconnecter" class="icon-btn" title="Se déconnecter" type="submit">[icone 18 130f1c90]</button><input name="__af" type="hidden" value="<jeton>"></form>
+cadre -19 </div>
+cadre -20 </header>
+cadre -21 <div class="shell">
+cadre -22 <nav aria-label="Navigation" class="rail" id="nav" popover=""><button aria-label="Fermer le menu" class="icon-btn rail-close" popovertarget="nav" popovertargetaction="hide" type="button">[icone 20 9319b1b7]</button> <a href="/admin">[icone 18 8bdcc3fb] Tableau de bord</a>
+cadre -23 <div class="nav-group">Antenne</div>
+cadre -24 <a href="/admin/diffusion">[icone 18 8b6eba33] Diffusion</a> <a href="/admin/stereotool">[icone 18 c19fa207] Stereo Tool</a> <a href="/admin/piges">[icone 18 1938c1b6] Piges</a>
+cadre -25 <div class="nav-group">Programmation</div>
+cadre -26 <a href="/admin/mediatheque">[icone 18 32165fa4] Médiathèque</a> <a href="/admin/voicetracks">[icone 18 598f5e3b] Voice tracks</a>
+cadre -27 <div class="nav-group">Tout le serveur</div>
+cadre -28 <a href="/admin/stations">[icone 18 c7b6d178] Stations</a> <a aria-current="page" href="/admin/comptes">[icone 18 5baf1ab2] Comptes</a> <a href="/admin/alertes">[icone 18 b032b137] Alertes</a> <a href="/admin/piges/s3">[icone 18 a18c77b8] Stockage S3 des piges</a> <a href="/admin/postes">[icone 18 f91496e9] Postes</a> <a href="/admin/journal">[icone 18 6344a127] Journal d'audit</a>
+cadre -29 <div class="nav-group">Moi</div>
+cadre -30 <a href="/admin/mon-compte">[icone 18 756532ed] Mon compte</a> <a href="/admin/telecharger">[icone 18 547ec379] Télécharger le poste</a>
+cadre -31 <div class="rail-foot">
+cadre -32 <div>Serveur <span class="mono">test</span>, contrat <span class="mono"><version></span></div>
+cadre -33 <div>Heures affichées : heure du serveur</div>
+cadre -34 </div>
+cadre -35 </nav>
+cadre -36 <div class="main">
+cadre +10 <body class="bare">
+cadre -38 </div>
+cadre -39 </div>
+vue 0
+
+== anim GET /admin/alertes
+302
+-> /admin/refus?droit=serveur.alertes
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 3
+
+== anim GET /admin/refus?droit=serveur.alertes
+403
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+cadre -8 <title>Connexion · Radio Playout</title>
+cadre +8 <title>Accès refusé · Administration · Radio Playout</title>
+cadre -10 <body class="bare">
+cadre +10 <body><a class="skip" href="#contenu">Aller au contenu</a>
+cadre +11 <header class="bridge"><button aria-label="Ouvrir le menu" class="icon-btn bridge-menu" popovertarget="nav" type="button">[icone 20 f0144708]</button> <a class="brand" href="/admin"><span class="brand-mark">[icone 20 363e9b61]</span><span>Radio Playout</span></a>
+cadre +12 <nav aria-label="Stations" class="presets"><a class="preset" href="/admin?station=AUTRE" title="L'autre <radio> & Cie : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">AUTRE</span> <span class="preset-state">AILLEURS</span></a> <a class="preset" href="/admin?station=RADIO" title="Radio de démonstration : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">RADIO</span> <span class="preset-state">AILLEURS</span></a></nav>
+cadre +13 <div class="bridge-tools">
+cadre +14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/refus?droit=serveur.alertes">
+cadre +15 <div aria-label="Thème de l'affichage" class="theme" role="group"><button aria-label="Suivre le système" aria-pressed="true" name="mode" title="Suivre le système" type="submit" value="system">[icone 15 5a215dc5]</button> <button aria-label="Toujours clair" aria-pressed="false" name="mode" title="Toujours clair" type="submit" value="light">[icone 15 b486a0e7]</button> <button aria-label="Toujours sombre" aria-pressed="false" name="mode" title="Toujours sombre" type="submit" value="dark">[icone 15 20de3462]</button></div>
+cadre +16 <input name="__af" type="hidden" value="<jeton>"></form>
+cadre +17 <a class="who" href="/admin/mon-compte"><strong>anim</strong></a>
+cadre +18 <form action="/admin/logout" class="inline-form" method="post"><button aria-label="Se déconnecter" class="icon-btn" title="Se déconnecter" type="submit">[icone 18 130f1c90]</button><input name="__af" type="hidden" value="<jeton>"></form>
+cadre +19 </div>
+cadre +20 </header>
+cadre +21 <div class="shell">
+cadre +22 <nav aria-label="Navigation" class="rail" id="nav" popover=""><button aria-label="Fermer le menu" class="icon-btn rail-close" popovertarget="nav" popovertargetaction="hide" type="button">[icone 20 9319b1b7]</button> <a href="/admin">[icone 18 8bdcc3fb] Tableau de bord</a>
+cadre +23 <div class="nav-group">Programmation</div>
+cadre +24 <a href="/admin/voicetracks">[icone 18 598f5e3b] Voice tracks</a>
+cadre +25 <div class="nav-group">Moi</div>
+cadre +26 <a href="/admin/mon-compte">[icone 18 756532ed] Mon compte</a> <a href="/admin/telecharger">[icone 18 547ec379] Télécharger le poste</a>
+cadre +27 <div class="rail-foot">
+cadre +28 <div>Serveur <span class="mono">test</span>, contrat <span class="mono"><version></span></div>
+cadre +29 <div>Heures affichées : heure du serveur</div>
+cadre +30 </div>
+cadre +31 </nav>
+cadre +32 <div class="main">
+cadre +34 </div>
+cadre +35 </div>
+vue 0 :
+<main class="content" id="contenu">
+<div class="page-head">
+<h1>Accès refusé</h1>
+</div>
+<section class="card">
+<div class="card-head">
+<h2>Votre compte n'a pas accès à cette page</h2>
+</div>
+<div class="card-body stack">
+<p>Il faudrait le droit <strong>« Gérer les alertes »</strong>, ici ou sur cette station.</p>
+<p class="secondary">Demandez à une personne qui gère les comptes de vous l'accorder. Le détail de vos droits est dans <a href="/admin/mon-compte">Mon compte</a>.</p>
+<div class="form-actions"><a class="btn" href="/admin">Retour au tableau de bord</a></div>
+</div>
+</section>
+
+== admin GET /admin/comptes
+302
+-> /admin/refus?droit=comptes.voir
+cookie radio_admin=<…>; httponly; path=/; samesite=strict
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 1
+
+== admin GET /admin/refus?droit=comptes.voir
+403
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+cadre -14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/refus?droit=serveur.alertes">
+cadre +14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/refus?droit=comptes.voir">
+cadre -17 <a class="who" href="/admin/mon-compte"><strong>anim</strong></a>
+cadre +17 <a class="who" href="/admin/mon-compte"><strong>admin</strong></a>
+vue 1, depuis la vue 0 :
+-9 <p>Il faudrait le droit <strong>« Gérer les alertes »</strong>, ici ou sur cette station.</p>
++9 <p>Il faudrait le droit <strong>« Voir les comptes »</strong>, ici ou sur cette station.</p>
+
+== admin GET /admin
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+cadre -8 <title>Accès refusé · Administration · Radio Playout</title>
+cadre +8 <meta content="30" http-equiv="refresh">
+cadre +9 <title>Tableau de bord · Administration · Radio Playout</title>
+cadre -12 <nav aria-label="Stations" class="presets"><a class="preset" href="/admin?station=AUTRE" title="L'autre <radio> & Cie : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">AUTRE</span> <span class="preset-state">AILLEURS</span></a> <a class="preset" href="/admin?station=RADIO" title="Radio de démonstration : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">RADIO</span> <span class="preset-state">AILLEURS</span></a></nav>
+cadre +13 <nav aria-label="Stations" class="presets"><a aria-current="true" class="preset" href="/admin?station=AUTRE" title="L'autre <radio> & Cie : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">AUTRE</span> <span class="preset-state">AILLEURS</span></a> <a class="preset" href="/admin?station=RADIO" title="Radio de démonstration : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">RADIO</span> <span class="preset-state">AILLEURS</span></a></nav>
+cadre -14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/refus?droit=comptes.voir">
+cadre +15 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin">
+cadre -22 <nav aria-label="Navigation" class="rail" id="nav" popover=""><button aria-label="Fermer le menu" class="icon-btn rail-close" popovertarget="nav" popovertargetaction="hide" type="button">[icone 20 9319b1b7]</button> <a href="/admin">[icone 18 8bdcc3fb] Tableau de bord</a>
+cadre +23 <nav aria-label="Navigation" class="rail" id="nav" popover=""><button aria-label="Fermer le menu" class="icon-btn rail-close" popovertarget="nav" popovertargetaction="hide" type="button">[icone 20 9319b1b7]</button> <a aria-current="page" href="/admin">[icone 18 8bdcc3fb] Tableau de bord</a>
+vue 1, depuis la vue 0 :
+-3 <p>1 tenue(s) ailleurs. Lu à <span class="mono"><heure></span>, rafraîchi toutes les 30 secondes.</p>
++3 <p>2 tenue(s) ailleurs. Lu à <span class="mono"><heure></span>, rafraîchi toutes les 30 secondes.</p>
+-5 <section aria-label="Fiche de Radio de démonstration" class="card station-card" id="fiche">
++5 <section aria-label="Tableau d'antenne" class="card">
++6 <div class="table-wrap">
++7 <table class="table table-stack board">
++8 <thead>
++9 <tr>
++10 <th>Station</th>
++11 <th>État</th>
++12 <th class="now-cell">À l'antenne</th>
++13 <th class="right">Reste</th>
++14 <th>À regarder</th>
++15 </tr>
++16 </thead>
++17 <tbody>
++18 <tr aria-current="true">
++19 <td class="is-title"><a class="station-link" href="/admin?station=AUTRE#fiche">L'autre <radio> & Cie</a> <span class="code">AUTRE</span></td>
++20 <td class="state-cell" data-label="État"><span class="row"><span class="pill pill-neutral">NON TENUE PAR CE SERVEUR</span></span></td>
++21 <td class="now-cell is-blank" data-label="À l'antenne"><span class="muted">—</span></td>
++22 <td class="time-cell right" data-label="Reste"></td>
++23 <td class="look-cell" data-label="À regarder"><span class="quiet">Rien à signaler</span></td>
++24 </tr>
++25 <tr>
++26 <td class="is-title"><a class="station-link" href="/admin?station=RADIO#fiche">Radio de démonstration</a> <span class="code">RADIO</span></td>
++27 <td class="state-cell" data-label="État"><span class="row"><span class="pill pill-neutral">NON TENUE PAR CE SERVEUR</span></span></td>
++28 <td class="now-cell is-blank" data-label="À l'antenne"><span class="muted">—</span></td>
++29 <td class="time-cell right" data-label="Reste"></td>
++30 <td class="look-cell" data-label="À regarder"><span class="quiet">Rien à signaler</span></td>
++31 </tr>
++32 </tbody>
++33 </table>
++34 </div>
++35 </section>
++36 <section aria-label="Fiche de L'autre <radio> & Cie" class="card station-card" id="fiche">
+-7 <h2>Radio de démonstration <span class="code">RADIO</span></h2>
++38 <h2>L'autre <radio> & Cie <span class="code">AUTRE</span></h2>
+-48 <dd>aucune <span class="note">1 station(s) autorisée(s) pour ce compte</span></dd>
++79 <dd>aucune <span class="note">2 station(s) déclarée(s) sur ce serveur</span></dd>
+
+== `Audit` ORDER BY `Id`
+admin | login | <null> | administration web | 127.0.0.1 | 1
+prog | login | <null> | administration web | 127.0.0.1 | 1
+prog | login | <null> | administration web | 127.0.0.1 | 1
+prog | password.change | <null> | mot de passe changé (administration web) | 127.0.0.1 | 1
+anim | login | <null> | administration web | 127.0.0.1 | 1
+anim | login | <null> | administration web | 127.0.0.1 | 1
+admin | user.upsert | <null> | prog : actif → désactivé | 127.0.0.1 | 1
+anim | login | <null> | administration web | 127.0.0.1 | 1
+système | iam.migration | <null> | admin : ancien rôle Host, stations toutes → 19 règle(s) | <null> | 1

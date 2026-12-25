@@ -1,0 +1,151 @@
+# Mediatheque : ajout, recherche, arbre, fiches, points, fichier (plages et conditions), dossiers, deplacements, suppression, categories, cartoucheur.
+{"media":true,"hide":["last-modified","etag","comment"]}
+{"station":{"code":"DEMO","name":"Démo"}}
+{"station":{"code":"NORD","name":"Nord"}}
+{"user":{"username":"admin","displayName":"Admin","password":"motdepasse1","role":3,"isEnabled":true}}
+{"user":{"username":"prog","displayName":"Prog","password":"motdepasse2","role":2,"isEnabled":true,"allowedStations":["DEMO"]}}
+{"user":{"username":"vue","displayName":"Vue","password":"motdepasse3","role":0,"isEnabled":true,"allowedStations":["DEMO"]}}
+{"POST":"/api/auth/login","body":{"username":"admin","password":"motdepasse1","clientName":"poste"},"keep":{"admin":"token"}}
+{"POST":"/api/auth/login","body":{"username":"prog","password":"motdepasse2","clientName":"poste"},"keep":{"prog":"token"}}
+{"POST":"/api/auth/login","body":{"username":"vue","password":"motdepasse3","clientName":"poste"},"keep":{"vue":"token"}}
+{"file":"un.wav","seconds":2}
+{"file":"deux.wav","seconds":3}
+{"file":"pub.wav","seconds":1}
+{"file":"nord/lisez.txt","text":"le dossier existe"}
+# --- categories
+{"POST":"/api/stations/DEMO/categories","as":"{prog}","body":{"code":"TUBES","name":"Tubes","kind":0,"color":"#FF0000"}}
+{"POST":"/api/stations/DEMO/categories","as":"{prog}","body":{"code":"TUBES"},"note":"code pris"}
+{"POST":"/api/stations/DEMO/categories","as":"{prog}","body":{"code":"","kind":4}}
+{"POST":"/api/stations/DEMO/categories","as":"{prog}","body":{"code":"X","color":"rouge"}}
+{"POST":"/api/stations/DEMO/categories","as":"{prog}","text":"{","headers":{"Content-Type":"application/json"}}
+{"POST":"/api/stations/DEMO/categories","as":"{prog}"}
+{"POST":"/api/stations/DEMO/categories","as":"{vue}","body":{"code":"Y"}}
+{"POST":"/api/stations/NORD/categories","as":"{prog}","body":{"code":"Y"}}
+{"POST":"/api/stations/RIEN/categories","as":"{admin}","body":{"code":"Y"}}
+{"POST":"/api/stations/DEMO/categories","as":"{prog}","body":{"code":"PUB","name":"Publicités","kind":4}}
+{"POST":"/api/stations/DEMO/categories","as":"{prog}","body":{"code":"OR","name":"Vieil âge d'or"}}
+{"POST":"/api/stations/NORD/categories","as":"{admin}","body":{"code":"NORD"}}
+{"GET":"/api/stations/DEMO/categories","as":"{vue}"}
+# --- ajout de fichiers
+{"POST":"/api/stations/DEMO/media/upload?categoryId=1&fileName=Artiste%20-%20titre.wav","as":"{prog}","send":"un.wav","note":"aucune racine"}
+{"sql":"INSERT INTO ScanRoots (StationId,Path,`Recursive`,IsEnabled,Watch,DefaultKind) VALUES (1,'{dir}/media',1,1,1,0)"}
+{"sql":"INSERT INTO ScanRoots (StationId,Path,`Recursive`,IsEnabled,Watch,DefaultKind) VALUES (2,'{dir}/nord',1,1,1,0)"}
+{"POST":"/api/stations/DEMO/media/upload?categoryId=1&fileName=Artiste%20-%20titre.wav&length=384044","as":"{prog}","send":"un.wav"}
+{"POST":"/api/stations/DEMO/media/upload?categoryId=1&fileName=Artiste%20-%20titre.wav","as":"{prog}","send":"un.wav","note":"le meme"}
+{"POST":"/api/stations/DEMO/media/upload?categoryId=1&fileName=Deux.wav&keepFileTags=false&title=Deuxi%C3%A8me&artist=%C3%89lodie","as":"{prog}","send":"deux.wav"}
+{"POST":"/api/stations/DEMO/media/upload?categoryId=2&fileName=spot.wav","as":"{prog}","send":"pub.wav"}
+{"POST":"/api/stations/NORD/media/upload?categoryId=4&fileName=nord.wav","as":"{admin}","send":"pub.wav"}
+{"POST":"/api/stations/DEMO/media/upload?categoryId=4&fileName=a.wav","as":"{prog}","send":"un.wav","note":"categorie d'ailleurs"}
+{"POST":"/api/stations/DEMO/media/upload?categoryId=1&fileName=a.txt","as":"{prog}","text":"pas un son"}
+{"POST":"/api/stations/DEMO/media/upload?categoryId=1&fileName=..%2F..%2Fa.wav","as":"{prog}","text":"pas un son"}
+{"POST":"/api/stations/DEMO/media/upload?categoryId=1&fileName=a.wav&length=5","as":"{prog}","text":"pas un son"}
+{"POST":"/api/stations/DEMO/media/upload?categoryId=1&fileName=vide.wav","as":"{prog}"}
+{"POST":"/api/stations/DEMO/media/upload?categoryId=x&fileName=a.wav","as":"{prog}","text":"abc"}
+{"POST":"/api/stations/DEMO/media/upload?fileName=a.wav","as":"{prog}","text":"abc"}
+{"POST":"/api/stations/DEMO/media/upload?categoryId=1","as":"{prog}","text":"abc"}
+{"POST":"/api/stations/DEMO/media/upload?categoryId=1&fileName=a.wav","as":"{vue}","text":"abc"}
+{"dump":"SELECT Id,StationId,CategoryId,Kind,Title,Artist,FilePath,FileSize,DurationMs,SampleRate,Channels,Codec,SearchText,IsEnabled FROM MediaItems ORDER BY Id"}
+# --- lectures
+{"GET":"/api/stations/DEMO/media/search","as":"{vue}"}
+{"GET":"/api/stations/DEMO/media/search?q=elodie&take=1","as":"{vue}"}
+{"GET":"/api/stations/DEMO/media/search?kind=Ad","as":"{vue}"}
+{"GET":"/api/stations/DEMO/media/search?kind=nimporte&take=0","as":"{vue}"}
+{"GET":"/api/stations/DEMO/media/search?take=abc","as":"{vue}"}
+{"GET":"/api/stations/DEMO/media/tree","as":"{vue}"}
+{"GET":"/api/stations/DEMO/media/page?orderBy=title&desc=true&take=2","as":"{vue}"}
+{"GET":"/api/stations/DEMO/media/page?category=1&skip=1","as":"{vue}"}
+{"GET":"/api/stations/DEMO/media/page?filter=nimporte&orderBy=nimporte","as":"{vue}"}
+{"GET":"/api/stations/DEMO/media/page?desc=oui","as":"{vue}"}
+{"GET":"/api/stations/DEMO/media/page?secondary=true&folder=99","as":"{vue}"}
+{"GET":"/api/media/1","as":"{vue}"}
+{"GET":"/api/media/4","as":"{vue}","note":"autre station"}
+{"GET":"/api/media/99","as":"{vue}"}
+{"GET":"/api/media/abc","as":"{vue}"}
+{"GET":"/api/media/1/detail","as":"{vue}"}
+{"GET":"/api/media/1/history","as":"{vue}"}
+{"GET":"/api/media/1/cues","as":"{vue}"}
+{"GET":"/api/media/99/cues","as":"{vue}"}
+# --- le fichier
+{"sql":"UPDATE MediaItems SET FilePath='{dir}/absent.wav' WHERE Id=4"}
+{"GET":"/api/media/3/file","as":"{vue}","headers":{"If-None-Match":"\"x\""}}
+{"GET":"/api/media/3/file","as":"{vue}","headers":{"Range":"bytes=0-9"}}
+{"GET":"/api/media/3/file","as":"{vue}","headers":{"Range":"bytes=-5"}}
+{"GET":"/api/media/3/file","as":"{vue}","headers":{"Range":"bytes=192000-"}}
+{"GET":"/api/media/3/file","as":"{vue}","headers":{"Range":"bytes=500000-"}}
+{"GET":"/api/media/3/file","as":"{vue}","headers":{"Range":"bytes=0-1,5-6"}}
+{"GET":"/api/media/3/file","as":"{vue}","headers":{"Range":"octets=0-1"}}
+{"GET":"/api/media/3/file","as":"{vue}","headers":{"Range":"bytes=9-3"}}
+{"GET":"/api/media/3/file","as":"{vue}","headers":{"If-Modified-Since":"Fri, 01 Jan 2100 00:00:00 GMT"}}
+{"GET":"/api/media/3/file","as":"{vue}","headers":{"If-Modified-Since":"Fri, 01 Jan 2010 00:00:00 GMT","Range":"bytes=0-0"}}
+{"GET":"/api/media/3/file","as":"{vue}","headers":{"If-Unmodified-Since":"Fri, 01 Jan 2010 00:00:00 GMT"}}
+{"GET":"/api/media/3/file","as":"{vue}","headers":{"If-Range":"Fri, 01 Jan 2010 00:00:00 GMT","Range":"bytes=0-3"}}
+{"HEAD":"/api/media/3/file","as":"{vue}"}
+{"GET":"/api/media/4/file","as":"{admin}","note":"fichier absent"}
+{"GET":"/api/media/99/file","as":"{admin}"}
+{"GET":"/api/media/1/hook","as":"{vue}"}
+{"GET":"/api/media/3/file"}
+# --- points et fiche
+{"PUT":"/api/media/1/cues","as":"{prog}","body":{"cueInMs":100,"cueOutMs":1900,"introEndMs":500,"segueMs":1800,"gainOverrideDb":-1.5}}
+{"PUT":"/api/media/1/cues","as":"{prog}","body":{"cueInMs":1900,"cueOutMs":100}}
+{"PUT":"/api/media/1/cues","as":"{prog}","body":{"cueInMs":-5,"cueOutMs":999999}}
+{"PUT":"/api/media/1/cues","as":"{vue}","body":{"cueInMs":1}}
+{"PUT":"/api/media/99/cues","as":"{prog}","body":{"cueInMs":1}}
+{"GET":"/api/media/1/cues","as":"{vue}"}
+{"PUT":"/api/media/1","as":"{prog}","body":{"title":" Nouveau titre ","artist":"Zoé","album":"Album","year":1984,"genre":"Pop","bpm":120,"energy":3,"kind":0,"categoryId":1,"isEnabled":true,"daypartHoursMask":16777215,"daypartDaysMask":127}}
+{"PUT":"/api/media/1","as":"{prog}","body":{"title":"","artist":"","kind":0,"categoryId":4,"isEnabled":true,"daypartHoursMask":16777215,"daypartDaysMask":127}}
+{"PUT":"/api/media/1","as":"{prog}","body":{"title":"x","artist":"y","kind":0,"categoryId":77,"isEnabled":true,"daypartHoursMask":0,"daypartDaysMask":0,"startDate":"2030-01-02T00:00:00Z","endDate":"2029-01-02T00:00:00Z"}}
+{"PUT":"/api/media/1","as":"{prog}","body":{"title":7}}
+{"PUT":"/api/media/99","as":"{prog}","body":{"title":"x","artist":"y","kind":0,"isEnabled":true,"daypartHoursMask":0,"daypartDaysMask":0}}
+{"PUT":"/api/media/1","as":"{vue}","body":{"title":"x","artist":"y","kind":0,"isEnabled":true,"daypartHoursMask":0,"daypartDaysMask":0}}
+{"GET":"/api/media/1/detail","as":"{vue}"}
+# --- dossiers, categories secondaires, deplacements
+{"POST":"/api/stations/DEMO/media/folders","as":"{prog}","body":{"name":"Vacances d'été"}}
+{"POST":"/api/stations/DEMO/media/folders","as":"{prog}","body":{"name":"Juillet","parentId":1}}
+{"POST":"/api/stations/DEMO/media/folders","as":"{prog}","body":{"name":"Vacances d'été"}}
+{"POST":"/api/stations/DEMO/media/folders","as":"{prog}","body":{"name":""}}
+{"POST":"/api/stations/DEMO/media/folders","as":"{prog}","body":{"name":"x","parentId":99}}
+{"POST":"/api/stations/DEMO/media/folders/1/move","as":"{prog}","body":{"parentId":2}}
+{"POST":"/api/stations/DEMO/media/folders/2/move","as":"{prog}","body":{"parentId":null}}
+{"POST":"/api/stations/DEMO/media/folders/99/move","as":"{prog}","body":{"parentId":null}}
+{"POST":"/api/stations/DEMO/media/categories","as":"{prog}","body":{"ids":[2],"categoryId":3}}
+{"POST":"/api/stations/DEMO/media/categories","as":"{prog}","body":{"ids":[1,3,4,99],"categoryId":3}}
+{"POST":"/api/stations/DEMO/media/categories","as":"{prog}","body":{"ids":[1],"categoryId":3,"remove":true}}
+{"POST":"/api/stations/DEMO/media/categories","as":"{prog}","body":{"ids":[1],"categoryId":99}}
+{"GET":"/api/stations/DEMO/media/page?category=3&secondary=true","as":"{vue}"}
+{"POST":"/api/stations/DEMO/media/move","as":"{prog}","body":{"ids":[2],"folderId":1}}
+{"POST":"/api/stations/DEMO/media/move","as":"{prog}","body":{"ids":[1],"categoryId":3}}
+{"POST":"/api/stations/DEMO/media/move","as":"{prog}","body":{"ids":[1],"categoryId":2}}
+{"POST":"/api/stations/DEMO/media/move","as":"{prog}","body":{"ids":[1],"categoryId":2,"confirmed":true}}
+{"POST":"/api/stations/DEMO/media/move","as":"{prog}","body":{"ids":[]}}
+{"POST":"/api/stations/DEMO/media/move","as":"{prog}","body":{"ids":[4],"categoryId":1}}
+{"POST":"/api/stations/DEMO/media/move/undo","as":"{prog}","body":{"categories":[{"categoryId":1,"kind":0,"ids":[1]}],"folderId":1,"folderAdded":[1],"fromFolderId":null,"folderRemoved":[]}}
+{"POST":"/api/stations/DEMO/media/move","as":"{vue}","body":{"ids":[1],"categoryId":2}}
+{"GET":"/api/stations/DEMO/media/tree","as":"{vue}"}
+{"DELETE":"/api/stations/DEMO/media/folders/1","as":"{prog}"}
+{"DELETE":"/api/stations/DEMO/media/folders/1","as":"{prog}"}
+# --- suppression
+{"DELETE":"/api/stations/DEMO/media/2","as":"{prog}"}
+{"DELETE":"/api/stations/DEMO/media/4","as":"{prog}"}
+{"DELETE":"/api/stations/DEMO/media/99","as":"{prog}"}
+{"DELETE":"/api/stations/DEMO/media/2","as":"{vue}"}
+{"POST":"/api/stations/DEMO/media/2/restore","as":"{prog}"}
+{"POST":"/api/stations/DEMO/media/2/restore","as":"{prog}"}
+{"POST":"/api/stations/DEMO/media/delete","as":"{prog}","body":{"ids":[2,4,99]}}
+{"POST":"/api/stations/DEMO/media/delete","as":"{prog}","body":{"ids":[2],"confirmed":true}}
+{"POST":"/api/stations/DEMO/media/delete","as":"{prog}","body":{"ids":[]}}
+{"DELETE":"/api/stations/DEMO/categories/2","as":"{prog}"}
+{"DELETE":"/api/stations/DEMO/categories/3","as":"{prog}"}
+{"DELETE":"/api/stations/DEMO/categories/4","as":"{prog}"}
+{"GET":"/api/stations/DEMO/categories","as":"{vue}"}
+# --- cartoucheur
+{"GET":"/api/stations/DEMO/cartwall","as":"{vue}","hide":["id"]}
+{"PUT":"/api/stations/DEMO/cartwall","as":"{prog}","body":{"pages":[]}}
+{"PUT":"/api/stations/DEMO/cartwall","as":"{prog}","text":"pas du json","hide":["detail"]}
+{"PUT":"/api/stations/DEMO/cartwall","as":"{prog}","text":"","hide":["detail"]}
+{"PUT":"/api/stations/DEMO/cartwall","as":"{vue}","body":{"pages":[]}}
+{"GET":"/api/stations/DEMO/cartwall","as":"{vue}","hide":["id"]}
+# --- versions de synchronisation, journal, tables
+{"GET":"/api/stations/DEMO/sync","as":"{vue}"}
+{"GET":"/api/stations/NORD/sync","as":"{vue}"}
+{"dump":"SELECT Id,`User`,Action,StationId,Details,Success FROM Audit ORDER BY Id"}
+{"dump":"SELECT MediaItemId,CategoryId FROM MediaItemCategories ORDER BY 1,2"}

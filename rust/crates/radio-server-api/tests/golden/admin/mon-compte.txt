@@ -1,0 +1,178 @@
+
+== anim GET /admin/mon-compte
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0 :
+cache-control: no-cache, no-store
+content-security-policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+content-type: text/html; charset=utf-8
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+pragma: no-cache
+referrer-policy: no-referrer
+x-content-type-options: nosniff
+x-frame-options: DENY
+cadre +0 <!doctype html>
+cadre +1 <html lang="fr">
+cadre +2 <head>
+cadre +3 <meta charset="utf-8">
+cadre +4 <meta content="width=device-width, initial-scale=1" name="viewport">
+cadre +5 <meta content="noindex, nofollow" name="robots">
+cadre +6 <meta content="light dark" name="color-scheme">
+cadre +7 <meta content="#14171B" name="theme-color">
+cadre +8 <title>Mon compte · Administration · Radio Playout</title>
+cadre +9 <link href="/admin/assets/admin.css?v=<version>" rel="stylesheet"></head>
+cadre +10 <body><a class="skip" href="#contenu">Aller au contenu</a>
+cadre +11 <header class="bridge"><button aria-label="Ouvrir le menu" class="icon-btn bridge-menu" popovertarget="nav" type="button">[icone 20 f0144708]</button> <a class="brand" href="/admin"><span class="brand-mark">[icone 20 363e9b61]</span><span>Radio Playout</span></a>
+cadre +12 <nav aria-label="Stations" class="presets"><a class="preset" href="/admin?station=AUTRE" title="L'autre <radio> & Cie : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">AUTRE</span> <span class="preset-state">AILLEURS</span></a> <a class="preset" href="/admin?station=RADIO" title="Radio de démonstration : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">RADIO</span> <span class="preset-state">AILLEURS</span></a></nav>
+cadre +13 <div class="bridge-tools">
+cadre +14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/mon-compte">
+cadre +15 <div aria-label="Thème de l'affichage" class="theme" role="group"><button aria-label="Suivre le système" aria-pressed="true" name="mode" title="Suivre le système" type="submit" value="system">[icone 15 5a215dc5]</button> <button aria-label="Toujours clair" aria-pressed="false" name="mode" title="Toujours clair" type="submit" value="light">[icone 15 b486a0e7]</button> <button aria-label="Toujours sombre" aria-pressed="false" name="mode" title="Toujours sombre" type="submit" value="dark">[icone 15 20de3462]</button></div>
+cadre +16 <input name="__af" type="hidden" value="<jeton>"></form>
+cadre +17 <a class="who" href="/admin/mon-compte"><strong>anim</strong></a>
+cadre +18 <form action="/admin/logout" class="inline-form" method="post"><button aria-label="Se déconnecter" class="icon-btn" title="Se déconnecter" type="submit">[icone 18 130f1c90]</button><input name="__af" type="hidden" value="<jeton>"></form>
+cadre +19 </div>
+cadre +20 </header>
+cadre +21 <div class="shell">
+cadre +22 <nav aria-label="Navigation" class="rail" id="nav" popover=""><button aria-label="Fermer le menu" class="icon-btn rail-close" popovertarget="nav" popovertargetaction="hide" type="button">[icone 20 9319b1b7]</button> <a href="/admin">[icone 18 8bdcc3fb] Tableau de bord</a>
+cadre +23 <div class="nav-group">Programmation</div>
+cadre +24 <a href="/admin/voicetracks">[icone 18 598f5e3b] Voice tracks</a>
+cadre +25 <div class="nav-group">Moi</div>
+cadre +26 <a aria-current="page" href="/admin/mon-compte">[icone 18 756532ed] Mon compte</a> <a href="/admin/telecharger">[icone 18 547ec379] Télécharger le poste</a>
+cadre +27 <div class="rail-foot">
+cadre +28 <div>Serveur <span class="mono">test</span>, contrat <span class="mono"><version></span></div>
+cadre +29 <div>Heures affichées : heure du serveur</div>
+cadre +30 </div>
+cadre +31 </nav>
+cadre +32 <div class="main">
+cadre +33 </main>
+cadre +34 </div>
+cadre +35 </div>
+cadre +36 </body>
+cadre +37 </html>
+vue 0 :
+<main class="content" id="contenu">
+<div class="page-head">
+<h1>Mon compte</h1>
+</div>
+<div class="grid grid-2">
+<section class="card">
+<div class="card-head">
+<h2>Compte connecté</h2>
+</div>
+<div class="card-body">
+<dl class="kv">
+<dt>Identifiant</dt>
+<dd class="mono">anim</dd>
+<dt>Nom affiché</dt>
+<dd>anim</dd>
+<dt>Stations</dt>
+<dd>AUTRE, RADIO</dd>
+<dt>Dernière connexion</dt>
+<dd class="mono"><à l'instant></dd>
+</dl>
+</div>
+</section>
+<section class="card">
+<div class="card-head">
+<h2>Ce que vous pouvez faire</h2>
+</div>
+<div class="card-body stack">
+<ul class="perm-summary">
+<li><strong>Antenne</strong> <span class="muted">— AUTRE, RADIO :</span> Voir l'antenne, Piloter, Modifier la playlist, Prendre l'antenne en studio local, Lancer une action programmée.</li>
+<li><strong>Médiathèque</strong> <span class="muted">— AUTRE, RADIO :</span> Voir la médiathèque, Écouter et récupérer les sons, Régler les marqueurs.</li>
+<li><strong>Programmation</strong> <span class="muted">— AUTRE, RADIO :</span> Voir la programmation.</li>
+<li><strong>Voice tracks</strong> <span class="muted">— AUTRE, RADIO :</span> Voir les voice tracks, Enregistrer une voix.</li>
+<li><strong>Cartwall</strong> <span class="muted">— AUTRE, RADIO :</span> Voir le cartwall, Modifier le cartwall.</li>
+<li><strong>Piges</strong> <span class="muted">— AUTRE, RADIO :</span> Voir la liste des piges, Écouter une pige, Télécharger une pige.</li>
+<li><strong>Diffusion</strong> <span class="muted">— AUTRE, RADIO :</span> Voir les encodeurs.</li>
+<li><strong>Traitement du son</strong> <span class="muted">— AUTRE, RADIO :</span> Voir l'état du traitement.</li>
+</ul>
+<p class="hint">Si un droit vient d'être modifié, il s'applique à vos sessions ouvertes en moins d'une minute.</p>
+</div>
+</section>
+<section class="card">
+<div class="card-head">
+<h2>Changer mon mot de passe</h2>
+</div>
+<form autocomplete="off" method="post">
+<div class="card-body form"><input autocomplete="username" hidden="" name="username" type="text" value="anim">
+<div class="field"><label for="current">Mot de passe actuel</label> <input autocomplete="current-password" id="current" maxlength="256" name="Current" required="" type="password"></div>
+<div class="field"><label for="new">Nouveau mot de passe</label> <input autocomplete="new-password" id="new" maxlength="256" minlength="8" name="NewPassword" required="" type="password"> <span class="hint">8 caractères au moins. Le même mot de passe sert au poste.</span></div>
+<div class="field"><label for="confirm">Nouveau mot de passe, encore</label> <input autocomplete="new-password" id="confirm" maxlength="256" minlength="8" name="Confirm" required="" type="password"></div>
+</div>
+<div class="card-foot"><button class="btn btn-primary" type="submit">Changer le mot de passe</button></div>
+<input name="__af" type="hidden" value="<jeton>"></form>
+</section>
+</div>
+
+== anim POST /admin/mon-compte
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 1, depuis la vue 0 :
++1 <div class="flash flash-error" role="alert">[icone 18 f4c91d59]
++2 <div>Nouveau mot de passe de 8 caractères minimum.</div>
++3 </div>
+
+== anim POST /admin/mon-compte
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 2, depuis la vue 1 :
+-2 <div>Nouveau mot de passe de 8 caractères minimum.</div>
++2 <div>Mot de passe actuel incorrect.</div>
+
+== anim POST /admin/mon-compte
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 3, depuis la vue 2 :
+-2 <div>Mot de passe actuel incorrect.</div>
++2 <div>Les deux saisies du nouveau mot de passe diffèrent.</div>
+
+== anim POST /admin/mon-compte
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 1
+
+== anim POST /admin/mon-compte
+302
+-> /admin/mon-compte
+cookie radio_admin=<…>; httponly; path=/; samesite=strict
+cookie radio_flash=<…>; httponly; path=/admin; samesite=strict
+en-têtes 1 :
+cache-control: no-cache,no-store
+content-security-policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+expires: Thu, 01 Jan 1970 00:00:00 GMT
+permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+pragma: no-cache
+referrer-policy: no-referrer
+x-content-type-options: nosniff
+x-frame-options: DENY
+
+== anim GET /admin/mon-compte
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 4, depuis la vue 0 :
++1 <div class="flash flash-ok" role="status">[icone 18 4f11eb18]
++2 <div>Mot de passe changé. Les autres sessions de ce compte dans l'administration web sont fermées.</div>
++3 </div>
+
+== anim GET /admin/mon-compte
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 0
+
+== `Audit` ORDER BY `Id`
+anim | login | <null> | administration web | 127.0.0.1 | 1
+anim | password.change | <null> | Nouveau mot de passe de 8 caractères minimum. | 127.0.0.1 | 0
+anim | password.change | <null> | Mot de passe actuel incorrect. | 127.0.0.1 | 0
+anim | password.change | <null> | Nouveau mot de passe de 8 caractères minimum. | 127.0.0.1 | 0
+anim | password.change | <null> | mot de passe changé (administration web) | 127.0.0.1 | 1

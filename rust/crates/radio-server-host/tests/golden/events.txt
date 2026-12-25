@@ -1,0 +1,256 @@
+
+$ migrate
+INF Fournisseur {BASE}
+INF Schema pret (0 migration(s) en attente)
+= 0
+
+$ station add RADIO "Ma radio" --tz Europe/Paris
+INF Station RADIO creee (id 1, fuseau Europe/Paris)
+= 0
+
+$ event list RADIO
+Aucun evenement.
+= 0
+
+$ event add RADIO Flash --at 08:30 --days lun,mar --lead 60 --actions "InsertMedia id=12 position=Top timing=Hard; PlayNext" --from 2031-01-01
+INF Evenement Flash enregistre (id 1) : les lun., mar., à 8h, minute(s) 30 à partir du 01/01/2031 (avance 60 s) ; prochain Mon 06/01 08:30:00
+= 0
+
+$ event add RADIO Top --hourly 0,20,40 --hours 6-9 --second 5 --actions "InsertHook count=3" --from 2031-01-01
+INF Evenement Top enregistre (id 2) : tous les jours, à 6h, 7h, 8h, 9h, minute(s) 00,20,40 +5 s à partir du 01/01/2031 ; prochain Wed 01/01 06:00:05
+= 0
+
+$ event add RADIO Une --once 2031-06-01T10:00 --actions "PlayNext"
+INF Evenement Une enregistre (id 3) : une fois le {DATE}:00 ; prochain Sun 01/06 10:00:00
+= 0
+
+$ event add RADIO Passe --once "2021-06-01 10:00:30" --disabled --actions "PlayNext"
+INF Evenement Passe enregistre (id 4) : une fois le {DATE}:30 ; prochain —
+= 0
+
+$ event add RADIO Periode --at 23:59:59 --from 2031-03-01 --to 2031-03-31 --actions "SetMode mode=Auto"
+INF Evenement Periode enregistre (id 5) : tous les jours, à 23h, minute(s) 59 +59 s du 01/03/2031 au 31/03/2031 ; prochain Sat 01/03 23:59:59
+= 0
+
+$ event add RADIO Rien --actions "PlayNext"
+FTL Commande en echec
+Panne : Planification : --at HH:mm[:ss] | --hourly 0,20,40 [--hours 6-9] | --once yyyy-MM-ddTHH:mm
+= 1
+
+$ event add RADIO Rien --at 25:00 --actions "PlayNext"
+FTL Commande en echec
+Panne : String '25:00' was not recognized as a valid TimeOnly.
+= 1
+
+$ event add RADIO Rien --at 10:00
+FTL Commande en echec
+Panne : --actions "..." obligatoire
+= 1
+
+$ event add RADIO Rien --at 10:00 --days zzz --actions PlayNext
+FTL Commande en echec
+Panne : Jour inconnu : zzz
+= 1
+
+$ event add RADIO Rien --at 10:00 --from hier --actions PlayNext
+FTL Commande en echec
+Panne : String 'hier' was not recognized as a valid Date.
+= 1
+
+$ event add RADIO Rien --at 10:00 --actions "Danser"
+FTL Commande en echec
+Panne : Action inconnue : Danser
+= 1
+
+? SELECT Id, StationId, Name, IsEnabled, ScheduleKind, OnceLocal, DaysMask, HoursMask, Minutes, Second, FromDate, ToDate, LeadSeconds, ActionsXml, UpdatedBy FROM Events ORDER BY Id
+Id=1 StationId=1 Name='Flash' IsEnabled=1 ScheduleKind=2 OnceLocal=NULL DaysMask=6 HoursMask=256 Minutes='30' Second=0 FromDate='2031-01-01' ToDate=NULL LeadSeconds=60 ActionsXml='<ActionList version="1">
+  <InsertMedia mediaItemId="12" position="Top" timing="Hard" />
+  <PlayNext />
+</ActionList>' UpdatedBy='root'
+Id=2 StationId=1 Name='Top' IsEnabled=1 ScheduleKind=1 OnceLocal=NULL DaysMask=127 HoursMask=960 Minutes='0,20,40' Second=5 FromDate='2031-01-01' ToDate=NULL LeadSeconds=0 ActionsXml='<ActionList version="1">
+  <InsertHook count="3" position="Next" timing="Normal" />
+</ActionList>' UpdatedBy='root'
+Id=3 StationId=1 Name='Une' IsEnabled=1 ScheduleKind=0 OnceLocal='2031-06-01 10:00:00' DaysMask=0 HoursMask=0 Minutes='0' Second=0 FromDate=NULL ToDate=NULL LeadSeconds=0 ActionsXml='<ActionList version="1">
+  <PlayNext />
+</ActionList>' UpdatedBy='root'
+Id=4 StationId=1 Name='Passe' IsEnabled=0 ScheduleKind=0 OnceLocal='2021-06-01 10:00:30' DaysMask=0 HoursMask=0 Minutes='0' Second=0 FromDate=NULL ToDate=NULL LeadSeconds=0 ActionsXml='<ActionList version="1">
+  <PlayNext />
+</ActionList>' UpdatedBy='root'
+Id=5 StationId=1 Name='Periode' IsEnabled=1 ScheduleKind=1 OnceLocal=NULL DaysMask=127 HoursMask=8388608 Minutes='59' Second=59 FromDate='2031-03-01' ToDate='2031-03-31' LeadSeconds=0 ActionsXml='<ActionList version="1">
+  <SetMode mode="Auto" />
+</ActionList>' UpdatedBy='root'
+
+$ event test RADIO une
+Une : une fois le {DATE}:00
+Actions : PlayNext
+  Sun 01/06/2031 10:00:00  (actions a 10:00:00)
+  (plus d'occurrence)
+= 0
+
+$ event test RADIO Passe
+Passe : une fois le {DATE}:30
+Actions : PlayNext
+  (plus d'occurrence)
+= 0
+
+$ event test RADIO Periode --count 2
+Periode : tous les jours, à 23h, minute(s) 59 +59 s du 01/03/2031 au 31/03/2031
+Actions : SetMode mode=Auto
+  Sat 01/03/2031 23:59:59  (actions a 23:59:59)
+  Sun 02/03/2031 23:59:59  (actions a 23:59:59)
+= 0
+
+$ event test RADIO Absent
+FTL Commande en echec
+Panne : Evenement inconnu : Absent
+= 1
+
+$ event add RADIO flash --at 09:30 --actions "PlayNext" --from 2031-01-01
+INF Evenement flash enregistre (id 6) : tous les jours, à 9h, minute(s) 30 à partir du 01/01/2031 ; prochain Wed 01/01 09:30:00
+= 0
+
+$ event remove RADIO Top
+INF Evenement Top supprime
+= 0
+
+$ event remove RADIO Top
+INF Evenement Top inconnu
+= 0
+
+$ binding list RADIO
+Aucune liaison.
+= 0
+
+$ binding add RADIO Hotkey F5 --name "Jingle" --actions "TriggerCart page=A index=3"
+INF Liaison Hotkey:F5 enregistree (id 1)
+= 0
+
+$ binding add RADIO button 12 --disabled --actions "Fade seconds=2.5; SkipNext"
+INF Liaison Button:12 enregistree (id 2)
+= 0
+
+$ binding add RADIO Pedale 12 --actions "PlayNext"
+FTL Commande en echec
+Panne : Requested value 'Pedale' was not found.
+= 1
+
+$ binding add RADIO Hotkey F6
+FTL Commande en echec
+Panne : --actions "..." obligatoire
+= 1
+
+$ binding list RADIO
+   2 x Button       12                                        Fade seconds=2.5; SkipNext
+   1   Hotkey       F5                   Jingle               TriggerCart page=A index=3
+= 0
+
+$ binding remove RADIO 1
+INF Liaison supprimee
+= 0
+
+$ binding remove RADIO 1
+INF Liaison inconnue
+= 0
+
+$ binding remove RADIO un
+FTL Commande en echec
+Panne : The input string 'un' was not in a correct format.
+= 1
+
+$ actionlist list RADIO
+Aucune liste.
+= 0
+
+$ actionlist add RADIO Ouverture --actions "SetMode mode=Auto; PlayNext"
+INF Liste Ouverture enregistree (id 1)
+= 0
+
+$ actionlist add RADIO Ouverture --actions "PlayNext"
+INF Liste Ouverture enregistree (id 1)
+= 0
+
+$ actionlist list RADIO
+   1 Ouverture                PlayNext
+= 0
+
+$ event export RADIO {DIR}/evenements.xml
+INF Export ecrit : {DIR}/evenements.xml
+= 0
+
+& evenements.xml
+<RadioEvents version="1" station="RADIO" exportedUtc="{DATE}">
+  <Event name="Flash" enabled="true" kind="Weekly" days="6" hours="256" minutes="30" from="2031-01-01" lead="60">
+    <ActionList version="1">
+      <InsertMedia mediaItemId="12" position="Top" timing="Hard" />
+      <PlayNext />
+    </ActionList>
+  </Event>
+  <Event name="Passe" enabled="false" kind="Once" once="2021-06-01T10:00:30" minutes="0">
+    <ActionList version="1">
+      <PlayNext />
+    </ActionList>
+  </Event>
+  <Event name="Periode" enabled="true" kind="Daily" days="127" hours="8388608" minutes="59" second="59" from="2031-03-01" to="2031-03-31">
+    <ActionList version="1">
+      <SetMode mode="Auto" />
+    </ActionList>
+  </Event>
+  <Event name="Une" enabled="true" kind="Once" once="2031-06-01T10:00:00" minutes="0">
+    <ActionList version="1">
+      <PlayNext />
+    </ActionList>
+  </Event>
+  <Event name="flash" enabled="true" kind="Daily" days="127" hours="512" minutes="30" from="2031-01-01">
+    <ActionList version="1">
+      <PlayNext />
+    </ActionList>
+  </Event>
+  <Binding kind="Button" key="12" enabled="false">
+    <ActionList version="1">
+      <Fade seconds="2.5" />
+      <SkipNext />
+    </ActionList>
+  </Binding>
+  <List name="Ouverture">
+    <ActionList version="1" name="Ouverture">
+      <PlayNext />
+    </ActionList>
+  </List>
+</RadioEvents>
+$ actionlist remove RADIO Ouverture
+INF Liste Ouverture supprimee
+= 0
+
+$ actionlist remove RADIO Ouverture
+INF Liste Ouverture inconnue
+= 0
+
+$ event import RADIO {DIR}/evenements.xml
+INF Import : 5 evenement(s), 1 liaison(s), 1 liste(s)
+= 0
+
+$ event import RADIO {DIR}/evenements.xml --replace
+INF Import : 5 evenement(s), 1 liaison(s), 1 liste(s) (definitions precedentes remplacees)
+= 0
+
+$ event import RADIO {DIR}/absent.xml
+FTL Commande en echec
+Panne : Could not find file '{DIR}/absent.xml'.
+= 1
+
+$ actionlist list RADIO
+   3 Ouverture                PlayNext
+= 0
+
+$ binding list RADIO
+   4 x Button       12                                        Fade seconds=2.5; SkipNext
+= 0
+
+$ binding inconnue RADIO
+{AIDE}
+= 2
+
+$ event list ABSENTE
+FTL Commande en echec
+Panne : Station inconnue : ABSENTE
+= 1

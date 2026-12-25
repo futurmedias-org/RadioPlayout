@@ -8,6 +8,7 @@ use radio_automation::{Clock, Subscription};
 use radio_contracts::{DateTime, IncidentDto, TimeZone};
 use tokio::task::JoinHandle;
 use tokio_util::sync::CancellationToken;
+use tracing::Instrument;
 
 use super::event_service::EventService;
 use super::free_hour_event_host::{FreeHourEventHost, FreeHourOnAir};
@@ -150,17 +151,20 @@ impl StationActionsRunner {
         *lock(&self.subscriptions) = Some((entries, modes));
         self.core.engine.start();
         let (core, stop, every) = (Arc::clone(&self.core), self.stop.clone(), self.reload_every);
-        *lock(&self.reloader) = Some(tokio::spawn(async move {
-            let reloads = async {
-                loop {
-                    tokio::time::sleep(every).await;
-                    if let Err(error) = core.reload().await {
-                        tracing::warn!("Definitions d'actions non rechargees (base ?) : {error}");
+        *lock(&self.reloader) = Some(tokio::spawn(
+            async move {
+                let reloads = async {
+                    loop {
+                        tokio::time::sleep(every).await;
+                        if let Err(error) = core.reload().await {
+                            tracing::warn!("Definitions d'actions non rechargees (base ?) : {error}");
+                        }
                     }
-                }
-            };
-            stop.run_until_cancelled(reloads).await;
-        }));
+                };
+                stop.run_until_cancelled(reloads).await;
+            }
+            .in_current_span(),
+        ));
         self.core.engine.on_startup().await;
         Ok(())
     }

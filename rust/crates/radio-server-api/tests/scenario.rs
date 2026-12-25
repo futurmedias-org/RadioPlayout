@@ -5,7 +5,12 @@
 //! - `{"station":{…}}`, `{"user":{…}}`, `{"sql":"…"}` : la base ; `{"clock":secondes}` avance l'horloge des codes et des sessions ;
 //! - `{"GET":"/…","as":jeton,"cookie":session,"headers":{…},"body":…|"text":…|"form":{…},"tls":true,"keep":{"nom":"ou"},"note":"…"}` : une requete ;
 //! - `{"login":compte,"password":…,"as":"nom"}` : la page de connexion de l'administration web ;
-//! - `{"jwt":jeton}`, `{"dump":"SELECT …"}` : montre un jeton, une table ; `{"let":{"nom":"valeur"}}`.
+//! - `{"file":"chemin","seconds":2|"text":"…"}` : un son ou un texte dans le dossier de la base ; `"send":"chemin"` l'envoie comme corps d'une requete ;
+//! - `{"ws":"/ws/…","name":"nom"}`, `{"read":"nom","until":"state","holding":"…"}` : un poste a l'ecoute, et le prochain message de ce type (`close` : la fermeture) ;
+//! - `{"wait":ms}` ; `{"jwt":jeton}`, `{"dump":"SELECT …"}` : montre un jeton, une table ; `{"let":{"nom":"valeur"}}`.
+//!
+//! Configuration : `"air":"CODE"` met cette station a l'antenne (`"encoders"`, `"logger"`), `"media"` et `"updates"` donnent leurs dossiers, `"hide":[…]` tait des
+//! valeurs JSON et des en-tetes qui changent d'une fois a l'autre (positions, durees), aussi pour une seule etape. `{dir}` est le dossier de la base.
 //!
 //! `{nom}` reprend une valeur retenue, `{totp:nom:+1}` le code d'une cle, `{url:nom}` la valeur echappee. Dans le texte compare, une valeur retenue est remplacee
 //! par son nom et une date proche de maintenant par son ecart.
@@ -15,17 +20,25 @@ mod common;
 use std::collections::HashMap;
 use std::fmt::Write;
 use std::path::PathBuf;
+use std::sync::Arc;
+use std::time::Duration;
 
 use chrono::{Datelike, TimeDelta};
 use common::wire::{self, Answer};
+use common::ws::{Message, WsClient};
 use common::{TestClock, TestDatabase, context, options, port, port_of, sql};
+use radio_audio::analysis::AudioAnalyzer;
+use radio_audio::decoding::FfmpegDecoderFactory;
 use radio_contracts::{DateTime, UserRole, UserUpsertRequest, contract_version, json};
+use radio_server_api::hosting::{SingleStationHosting, StationHost, StationHostOptions};
 use radio_server_api::oidc::{OidcClient, OidcOptions};
 use radio_server_api::security::{LoginThrottleOptions, UserService, totp};
 use radio_server_api::{ApiServer, http};
 use radio_server_data::{DbError, DbRow, FromRow, Station, params};
+use regex::Regex;
 use ring::digest::{SHA256, digest};
 use serde_json::Value;
+use tokio_util::sync::CancellationToken;
 
 /// Un scenario joue contre le serveur Rust.
 struct Player<'a> {
@@ -34,6 +47,33 @@ struct Player<'a> {
     kept: Vec<(String, String)>,
     out: String,
     clock: Option<TestClock>,
+    host: Option<Arc<StationHost>>,
+    hidden: Vec<String>,
+    sockets: HashMap<String, WsClient>,
+}
+
+fn names(of: &Value, name: &str) -> Vec<String> {
+    let all = of[name].as_array().into_iter().flatten();
+    all.map(|n| n.as_str().unwrap().to_owned()).collect()
+}
+
+/// Signal carre a 480 Hz, en PCM 16 bits stereo : les memes octets que ceux du projet C#.
+fn wav(seconds: f64) -> Vec<u8> {
+    let frames = (seconds * 48000.0) as u32;
+    let mut out = Vec::from(*b"RIFF");
+    out.extend((36 + frames * 4).to_le_bytes());
+    out.extend(b"WAVEfmt ");
+    out.extend(16u32.to_le_bytes());
+    out.extend([1u16, 2].iter().flat_map(|n| n.to_le_bytes()));
+    out.extend([48000u32, 48000 * 4].iter().flat_map(|n| n.to_le_bytes()));
+    out.extend([4u16, 16].iter().flat_map(|n| n.to_le_bytes()));
+    out.extend(b"data");
+    out.extend((frames * 4).to_le_bytes());
+    for i in 0..frames {
+        let sample: i16 = if (i / 50).is_multiple_of(2) { 8000 } else { -8000 };
+        out.extend([sample; 2].iter().flat_map(|n| n.to_le_bytes()));
+    }
+    out
 }
 
 fn is_seed(line: &str) -> bool {
@@ -99,6 +139,8 @@ impl Player<'_> {
         for line in &lines[1..=seeds] {
             self.seed(&serde_json::from_str(line).unwrap()).await;
         }
+        self.keep("dir", self.base.dir.path().display().to_string());
+        self.hidden = names(&settings, "hide");
         let api = self.start(&settings).await;
         self.keep("port", port(&api).to_string());
         if let Some(address) = &api.https_address {
@@ -113,6 +155,9 @@ impl Player<'_> {
                 .await;
         }
         api.stop().await;
+        if let Some(host) = &self.host {
+            host.dispose().await;
+        }
         self.out
     }
 
@@ -150,9 +195,36 @@ impl Player<'_> {
                 ..OidcOptions::new(oidc["issuer"].as_str().unwrap(), oidc["domain"].as_str().unwrap(), clients)
             });
         }
-        ApiServer::start_with(options, context(&self.base.db), common::web_login)
-            .await
-            .unwrap()
+        let on = |name: &str| o[name].as_bool().unwrap_or(false);
+        let folder = |name: &str| {
+            std::fs::create_dir_all(dir.join(name)).unwrap();
+            dir.join(name)
+        };
+        let mut context = context(&self.base.db);
+        context.voice_track_root = dir.join("vt");
+        if let Some(code) = o["air"].as_str() {
+            let mut ctx = self.base.db.context();
+            let row = ctx.query::<Station>().filter("`Code` = ?", params![code]).first().await;
+            let options = StationHostOptions {
+                encoders: on("encoders"),
+                audio_logger: on("logger"),
+                decoders: None,
+                encoder_reload_every: Some(Duration::from_secs(3600)),
+                ..common::station::station_options(self.base)
+            };
+            let host = StationHost::start(row.unwrap().unwrap(), options, &self.base.db, &CancellationToken::new()).await;
+            let host = host.unwrap();
+            context.hosting = Arc::new(SingleStationHosting::new(Some(host.runtime().clone())));
+            self.host = Some(host);
+        }
+        if on("media") {
+            context.media_root = Some(folder("media"));
+            context.analyzer = Some(Arc::new(AudioAnalyzer::new(Arc::new(FfmpegDecoderFactory::new("ffmpeg")))));
+        }
+        if on("updates") {
+            context.updates_root = Some(folder("updates"));
+        }
+        ApiServer::start(options, context).await.unwrap()
     }
 
     async fn seed(&self, step: &Value) {
@@ -180,7 +252,7 @@ impl Player<'_> {
             "dump" => {
                 let rows: Vec<Shown> = self.base.db.context().rows(value.as_str().unwrap(), &params![]).await.unwrap();
                 for Shown(row) in rows {
-                    let row = self.mask(&row);
+                    let row = self.hide(self.mask(&row), step);
                     writeln!(self.out, "| {row}").unwrap();
                 }
                 self.out.push('\n');
@@ -209,20 +281,59 @@ impl Player<'_> {
             }
             "login" => {
                 let (user, password) = (value.as_str().unwrap(), step["password"].as_str().unwrap());
-                let body = format!("Username={}&Password={password}", http::url::escape(user));
-                let headers = [
-                    ("Host", "radio.test"),
-                    ("Connection", "close"),
-                    ("Content-Type", "application/x-www-form-urlencoded"),
-                    ("Content-Length", &body.len().to_string()),
-                ]
-                .map(|(n, v)| (n.to_owned(), v.to_owned()));
-                let answer = wire::send(port(api), false, "POST", "/admin/login", &headers, body.as_bytes()).await;
+                let answer = common::Http::bare(api).with("Host", "radio.test").web_login(user, password).await;
                 self.keep(step["as"].as_str().unwrap(), answer.read("cookie:radio_admin"));
-                self.show(&format!("connexion web de {user}"), &answer, true);
+                self.show(&format!("connexion web de {user}"), &answer, &Value::Null);
             }
+            "file" => {
+                let path = self.base.dir.join(value.as_str().unwrap());
+                std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+                let content = step["text"]
+                    .as_str()
+                    .map_or_else(|| wav(step["seconds"].as_f64().unwrap()), |t| t.as_bytes().to_vec());
+                std::fs::write(path, content).unwrap();
+            }
+            "wait" => tokio::time::sleep(Duration::from_millis(value.as_u64().unwrap())).await,
+            "ws" => {
+                let socket = WsClient::open(port(api), value.as_str().unwrap(), &[]).await;
+                let socket = socket.unwrap_or_else(|a| panic!("{} {}", a.status, a.text()));
+                self.sockets.insert(step["name"].as_str().unwrap().to_owned(), socket);
+            }
+            "read" => self.read(value.as_str().unwrap(), step).await,
             method => self.request(api, method, value.as_str().unwrap(), step).await,
         }
+    }
+
+    /// Attend un message de ce type (les autres passent), ou la fermeture.
+    async fn read(&mut self, name: &str, step: &Value) {
+        let (until, holding) = (step["until"].as_str().unwrap(), step["holding"].as_str().unwrap_or(""));
+        let start = format!("{{\"type\":\"{until}\"");
+        loop {
+            match self.sockets.get_mut(name).unwrap().next().await {
+                Message::Text(text) if text.starts_with(&start) && text.contains(holding) => {
+                    let text = self.hide(self.mask(&text), step);
+                    return writeln!(self.out, "== ws {until}\n{text}\n").unwrap();
+                }
+                Message::Text(_) => {}
+                Message::Close(code, reason) if until == "close" => {
+                    self.sockets.get_mut(name).unwrap().close().await;
+                    return writeln!(self.out, "== ws fermé\n{} {reason}\n", code.unwrap()).unwrap();
+                }
+                other => panic!("{other:?} avant {until}"),
+            }
+        }
+    }
+
+    fn hidden_in(&self, step: &Value) -> impl Iterator<Item = String> {
+        self.hidden.iter().cloned().chain(names(step, "hide"))
+    }
+
+    fn hide(&self, mut text: String, step: &Value) -> String {
+        for name in self.hidden_in(step) {
+            let value = Regex::new(&format!(r#""{name}": ?("[^"]*"|-?[0-9][-+.0-9eE]*|true|false)"#)).unwrap();
+            text = value.replace_all(&text, format!("\"{name}\":\"…\"")).into_owned();
+        }
+        text
     }
 
     async fn request(&mut self, api: &ApiServer, method: &str, target: &str, step: &Value) {
@@ -257,6 +368,10 @@ impl Player<'_> {
         for (name, value) in step["headers"].as_object().into_iter().flatten() {
             set(name, value.as_str());
         }
+        let body = match step["send"].as_str() {
+            Some(file) => std::fs::read(self.base.dir.join(file)).unwrap(),
+            None => body.into_bytes(),
+        };
         if !body.is_empty() || ["POST", "PUT"].contains(&method) {
             set("Content-Length", Some(&body.len().to_string()));
         }
@@ -266,7 +381,7 @@ impl Player<'_> {
         } else {
             port(api)
         };
-        let answer = wire::send(to, tls, method, target, &headers, body.as_bytes()).await;
+        let answer = wire::send(to, tls, method, target, &headers, &body).await;
         for (name, at) in step["keep"].as_object().into_iter().flatten() {
             let value = answer.read(at.as_str().unwrap());
             self.keep(name, value);
@@ -275,12 +390,13 @@ impl Player<'_> {
         self.show(
             &format!("{}{method} {target}{note}", if tls { "https " } else { "" }),
             &answer,
-            false,
+            step,
         );
     }
 
-    /// `login` : la connexion web, dont seules comptent la redirection et la session posee.
-    fn show(&mut self, title: &str, answer: &Answer, login: bool) {
+    /// Sans etape : la connexion web, dont seules comptent la redirection et la session posee.
+    fn show(&mut self, title: &str, answer: &Answer, step: &Value) {
+        let login = step.is_null();
         const TRANSPORT: [&str; 5] = ["date", "server", "content-length", "transfer-encoding", "connection"];
         const LOGIN: [&str; 5] = ["location", "cache-control", "pragma", "expires", "set-cookie"];
         let title = self.mask(title);
@@ -289,7 +405,8 @@ impl Player<'_> {
         headers.retain(|(n, _)| !login || LOGIN.contains(&n.as_str()));
         headers.sort_by(|a, b| a.0.cmp(&b.0));
         for (name, value) in headers {
-            let value = self.mask(value);
+            let hidden = self.hidden_in(step).any(|h| h == *name);
+            let value = if hidden { "…".to_owned() } else { self.mask(value) };
             writeln!(self.out, "{name}: {value}").unwrap();
         }
         if !answer.body.is_empty() && !login {
@@ -301,10 +418,11 @@ impl Player<'_> {
                 users.sort_by_key(|u| u["username"].as_str().unwrap().to_owned());
                 content = serde_json::to_vec(&users).unwrap();
             }
-            if kind.contains("json") || kind.starts_with("text/") {
-                content = self.mask(std::str::from_utf8(&content).unwrap()).into_bytes();
+            let text = ["json", "xml", "mpegurl"].iter().any(|k| kind.contains(k)) || kind.starts_with("text/");
+            if text {
+                content = self.hide(self.mask(std::str::from_utf8(&content).unwrap()), step).into_bytes();
             }
-            let readable = !kind.starts_with("font/") && content.len() < 20_000 && answer.header("content-encoding").is_none();
+            let readable = text && content.len() < 20_000 && answer.header("content-encoding").is_none();
             let shown = if readable {
                 String::from_utf8(content).unwrap()
             } else {
@@ -365,6 +483,13 @@ impl Player<'_> {
             text = text.replace(value, &format!("<{name}>"));
         }
         let mut text = near_dates(&text);
+        for (shape, with) in [
+            (r"\b\d\d/\d\d à \d\d:\d\d", "<jour>"),
+            (r"\b(en|après) \d+,\d s", "$1 … s"),
+            (r"\b\d\d:\d\d:\d\d UTC", "<heure> UTC"),
+        ] {
+            text = Regex::new(shape).unwrap().replace_all(&text, with).into_owned();
+        }
         for (from, to, with) in [("\"qrRows\":[", "]", ""), ("\"uptimeSeconds\":", ",", "0")] {
             if let Some(start) = text.find(from).map(|i| i + from.len()) {
                 let end = start + text[start..].find(to).unwrap();
@@ -437,6 +562,9 @@ async fn check(name: &str, base: TestDatabase) {
         kept: Vec::new(),
         out: String::new(),
         clock: None,
+        host: None,
+        hidden: Vec::new(),
+        sockets: HashMap::new(),
     };
     let ours = player.play(&file(&format!("scenarios/{name}.jsonl"))).await;
     let theirs = file(&format!("golden/{name}.txt"));
@@ -479,6 +607,11 @@ scenarios! {
     https => "https",
     https_only => "https-only",
     applications => "oidc",
+    media => "media",
+    programming => "programming",
+    hours_of_log => "log",
+    on_air => "air",
+    broadcast => "broadcast",
 }
 
 /// MariaDB repond comme SQLite, a la casse des noms pres.

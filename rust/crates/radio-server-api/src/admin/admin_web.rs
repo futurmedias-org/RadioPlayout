@@ -6,7 +6,7 @@ use axum::http::header::{
 use axum::http::{HeaderMap, HeaderValue, Method, StatusCode};
 use radio_contracts::perm;
 
-use super::{AdminAssets, AdminTheme};
+use super::{AdminAssets, AdminTheme, pages};
 use crate::http::{Ctx, Response, Routes, empty, html_reply};
 use crate::security::RouteDecision;
 use crate::support::html_encode;
@@ -76,6 +76,7 @@ pub struct AdminWeb;
 
 impl AdminWeb {
     pub(crate) fn map(routes: &mut Routes) {
+        pages::map(routes);
         routes.get(
             "/admin/assets/{name}",
             RouteDecision::Public("feuille de style et polices, pour la page de connexion aussi"),

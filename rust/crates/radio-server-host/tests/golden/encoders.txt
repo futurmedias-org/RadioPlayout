@@ -1,0 +1,134 @@
+
+$ migrate
+INF Fournisseur {BASE}
+INF Schema pret (0 migration(s) en attente)
+= 0
+
+$ station add RADIO "Ma radio" --tz Europe/Paris
+INF Station RADIO creee (id 1, fuseau Europe/Paris)
+= 0
+
+$ encoder list RADIO
+Aucun encodeur.
+= 0
+
+$ encoder add RADIO principal --host 127.0.0.1 --port 8000 --mount /radio --password secret --codec mp3 --bitrate 192
+INF Encodeur principal enregistre (id 1) : Icecast2 127.0.0.1:8000/radio MP3 192 kb/s
+INF Signal : traité (pris en compte par le serveur en marche sous 60 s)
+= 0
+
+$ encoder add RADIO principal --bitrate 128 --metadata delayed --delay 8
+INF Encodeur principal enregistre (id 1) : Icecast2 127.0.0.1:8000/radio MP3 128 kb/s
+INF Signal : traité (pris en compte par le serveur en marche sous 60 s)
+= 0
+
+$ encoder add RADIO mobile --kind shoutcast --host 127.0.0.1 --port 8010 --password secret --codec aac --bitrate 64 --mono --disabled
+INF Encodeur mobile enregistre (id 2) : Shoutcast 127.0.0.1:8010 AAC 64 kb/s
+INF Signal : traité (pris en compte par le serveur en marche sous 60 s)
+= 0
+
+$ encoder add RADIO brut --host 127.0.0.1 --port 8000 --mount /brut --password secret --codec flac --metadata-mount /radio --source brut --processor "sox - -"
+INF Encodeur brut enregistre (id 3) : Icecast2 127.0.0.1:8000/brut FLAC sans perte, titres -> /radio
+INF Signal : brut (pris en compte par le serveur en marche sous 60 s)
+= 0
+
+$ encoder add RADIO casse --host 127.0.0.1 --port 8000 --mount /x --password secret --codec wav
+FTL Commande en echec
+Panne : Codec inconnu : « wav » (mp3, aac, opus ou flac).
+= 1
+
+$ encoder add RADIO vide
+INF Encodeur vide enregistre (id 4) : Icecast2 localhost:8000/live MP3 128 kb/s
+INF Signal : traité (pris en compte par le serveur en marche sous 60 s)
+= 0
+
+$ encoder list RADIO
+  3   brut             Icecast2   127.0.0.1:8000/brut  FLAC sans perte 48000 Hz stereo  metadonnees Delayed 8 s  titres -> /radio  processeur : sox - -  signal brut
+  2 x mobile           Shoutcast  127.0.0.1:8010  AAC 64 kb/s 48000 Hz mono  metadonnees Delayed 8 s  signal traité
+  1   principal        Icecast2   127.0.0.1:8000/radio  MP3 128 kb/s 48000 Hz stereo  metadonnees Delayed 8 s  signal traité
+  4   vide             Icecast2   localhost:8000/live  MP3 128 kb/s 48000 Hz stereo  metadonnees Delayed 8 s  signal traité
+= 0
+
+? EncoderProfiles
+Id=1 StationId=1 Name='principal' IsEnabled=1 ServerKind=0 Host='127.0.0.1' Port=8000 Mount='/radio' User='source' Password='secret' Codec=0 BitrateKbps=128 SampleRate=48000 Channels=2 StreamName='Ma radio' Description=NULL Genre=NULL Url=NULL IsPublic=0 MetadataMode=2 MetadataDelaySeconds=8 ProcessorCommand=NULL ExtraFfmpegArgs=NULL MetadataMount=NULL SignalSource=0 RelayFromMount=NULL UpdatedAtUtc='{DATE}'
+Id=2 StationId=1 Name='mobile' IsEnabled=0 ServerKind=1 Host='127.0.0.1' Port=8010 Mount='/live' User='source' Password='secret' Codec=1 BitrateKbps=64 SampleRate=48000 Channels=1 StreamName='Ma radio' Description=NULL Genre=NULL Url=NULL IsPublic=0 MetadataMode=2 MetadataDelaySeconds=8 ProcessorCommand=NULL ExtraFfmpegArgs=NULL MetadataMount=NULL SignalSource=0 RelayFromMount=NULL UpdatedAtUtc='{DATE}'
+Id=3 StationId=1 Name='brut' IsEnabled=1 ServerKind=0 Host='127.0.0.1' Port=8000 Mount='/brut' User='source' Password='secret' Codec=3 BitrateKbps=128 SampleRate=48000 Channels=2 StreamName='Ma radio' Description=NULL Genre=NULL Url=NULL IsPublic=0 MetadataMode=2 MetadataDelaySeconds=8 ProcessorCommand='sox - -' ExtraFfmpegArgs=NULL MetadataMount='/radio' SignalSource=1 RelayFromMount=NULL UpdatedAtUtc='{DATE}'
+Id=4 StationId=1 Name='vide' IsEnabled=1 ServerKind=0 Host='localhost' Port=8000 Mount='/live' User='source' Password='' Codec=0 BitrateKbps=128 SampleRate=48000 Channels=2 StreamName='Ma radio' Description=NULL Genre=NULL Url=NULL IsPublic=0 MetadataMode=2 MetadataDelaySeconds=8 ProcessorCommand=NULL ExtraFfmpegArgs=NULL MetadataMount=NULL SignalSource=0 RelayFromMount=NULL UpdatedAtUtc='{DATE}'
+
+$ encoder relay RADIO principal /radio-secours
+FTL Commande en echec
+Panne : Relais refusé : aucune sortie Icecast de cette station ne diffuse vers /radio-secours : le relais n'a rien à recopier.
+= 1
+
+$ encoder relay RADIO absent /radio-secours
+FTL Commande en echec
+Panne : Sortie inconnue : absent
+= 1
+
+$ encoder list RADIO
+  3   brut             Icecast2   127.0.0.1:8000/brut  FLAC sans perte 48000 Hz stereo  metadonnees Delayed 8 s  titres -> /radio  processeur : sox - -  signal brut
+  2 x mobile           Shoutcast  127.0.0.1:8010  AAC 64 kb/s 48000 Hz mono  metadonnees Delayed 8 s  signal traité
+  1   principal        Icecast2   127.0.0.1:8000/radio  MP3 128 kb/s 48000 Hz stereo  metadonnees Delayed 8 s  signal traité
+  4   vide             Icecast2   localhost:8000/live  MP3 128 kb/s 48000 Hz stereo  metadonnees Delayed 8 s  signal traité
+= 0
+
+$ encoder relay RADIO principal off
+INF Sortie principal : relais retire, le serveur la reprend sous 60 s
+= 0
+
+$ encoder disable RADIO principal
+INF Encodeur principal desactive
+= 0
+
+$ encoder enable RADIO principal
+INF Encodeur principal active
+= 0
+
+$ encoder enable RADIO absent
+INF Encodeur absent inconnu
+= 0
+
+$ encoder remove RADIO mobile
+INF Encodeur mobile supprime
+= 0
+
+$ encoder remove RADIO mobile
+INF Encodeur mobile inconnu
+= 0
+
+$ encoder test RADIO absent
+FTL Commande en echec
+Panne : Encodeur inconnu : absent
+= 1
+
+$ encoder inconnue RADIO
+{AIDE}
+= 2
+
+$ nowplaying RADIO
+Format « {artist} - {title} », types Music, autres types : titre precedent conserve
+Texte — | JSON — | XML — | webhook —
+= 0
+
+$ nowplaying RADIO --format "{title} / {artist}" --kinds Music,news --text {DIR}/titre.txt --webhook https://exemple.test/titre --reset
+Format « {title} / {artist} », types Music,News, autres types : titre par defaut
+Texte {DIR}/titre.txt | JSON — | XML — | webhook https://exemple.test/titre
+= 0
+
+$ nowplaying RADIO
+Format « {title} / {artist} », types Music,News, autres types : titre par defaut
+Texte {DIR}/titre.txt | JSON — | XML — | webhook https://exemple.test/titre
+= 0
+
+$ nowplaying RADIO --kinds Musique
+FTL Commande en echec
+Panne : Requested value 'Musique' was not found.
+= 1
+
+$ nowplaying ABSENTE
+FTL Commande en echec
+Panne : Station inconnue : ABSENTE
+= 1
+
+? SELECT * FROM NowPlayingSettings
+StationId=1 TitleFormat='{title} / {artist}' DefaultDisplay='RADIO' Kinds='Music,News' ResetOnOtherKinds=1 TextFile='{DIR}/titre.txt' JsonFile=NULL XmlFile=NULL WebhookUrl='https://exemple.test/titre' UpdatedAtUtc='{DATE}'

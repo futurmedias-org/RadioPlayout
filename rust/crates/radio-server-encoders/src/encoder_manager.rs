@@ -3,6 +3,7 @@ use std::sync::{Arc, Mutex};
 use radio_contracts::{DateTime, EncoderProfileDto, EncoderStatusDto, ItemKind, NowPlayingDto};
 use tokio::runtime::Handle;
 use tokio::task::JoinHandle;
+use tracing::Instrument;
 
 use crate::now_playing::{NowPlayingExporter, NowPlayingOptions, now_playing_formatter};
 use crate::pcm_source::PcmSource;
@@ -234,7 +235,7 @@ impl EncoderManager {
         for encoder in encoders {
             encoder.set_metadata(&playing.display);
         }
-        Some(self.runtime.spawn(export))
+        Some(self.runtime.spawn(export.in_current_span()))
     }
 
     /// Arrete tous les encodeurs ensemble : aucune source ne reste connectee en silence le temps que les autres s'arretent (repli d'Icecast,
@@ -245,7 +246,7 @@ impl EncoderManager {
             .entries
             .into_iter()
             .flatten()
-            .map(|entry| self.runtime.spawn(async move { entry.encoder.dispose().await }))
+            .map(|entry| self.runtime.spawn(async move { entry.encoder.dispose().await }.in_current_span()))
             .collect();
         for task in stopping {
             // Un arret qui a panique ne retient pas les autres.

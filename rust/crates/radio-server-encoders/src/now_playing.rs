@@ -10,7 +10,7 @@ use std::time::Duration;
 use radio_contracts::{DateTime, ItemKind, NowPlayingDto, json, text};
 use reqwest::header::{CONTENT_TYPE, HeaderValue};
 
-use crate::support::{file_message, full_path, io_message, lock, with_path};
+use crate::support::{file_message, full_path, io_message, lock, lookup_message, with_path};
 
 /// Reglages de l'export du titre en cours : gabarit d'affichage, types d'elements qui mettent a jour le titre (les jingles et pubs gardent le titre
 /// precedent ou affichent le nom de la station), fichiers et webhook.
@@ -294,7 +294,7 @@ fn http_message(error: &reqwest::Error) -> String {
     while let Some(current) = cause {
         if let Some(io) = current.downcast_ref::<io::Error>() {
             let message = io_message(io);
-            let message = message.strip_prefix("failed to lookup address information: ").unwrap_or(&message);
+            let message = lookup_message(&message).unwrap_or(&message);
             let address = error.url().map(|u| {
                 format!(
                     " ({}:{})",

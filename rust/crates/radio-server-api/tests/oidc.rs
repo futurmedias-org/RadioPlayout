@@ -7,7 +7,7 @@ use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use chrono::TimeDelta;
 use common::wire::Answer;
-use common::{Http, TestClock, TestDatabase, account, add_station, audit, context, logs, options, user, web_login};
+use common::{Http, TestClock, TestDatabase, account, add_station, audit, context, logs, options, user};
 use radio_contracts::{PermissionRuleDto, UserRole, UserUpsertRequest};
 use radio_server_api::oidc::{OidcClient, OidcOptions, OidcSigner};
 use radio_server_api::security::UserService;
@@ -91,7 +91,7 @@ impl World {
         if let Some(api) = self.api.take() {
             api.stop().await;
         }
-        self.api = Some(ApiServer::start_with(options, context(&self.base.db), web_login).await.unwrap());
+        self.api = Some(ApiServer::start(options, context(&self.base.db)).await.unwrap());
     }
 
     fn api(&self) -> &ApiServer {
@@ -104,8 +104,7 @@ impl World {
 
     /// Un navigateur dont la session est ouverte.
     async fn browser(&self, name: &str, password: &str) -> Http {
-        let body = form(&[("Username", name), ("Password", password)]);
-        let answer = self.app().send("POST", "/admin/login", FORM, &body).await;
+        let answer = self.app().web_login(name, password).await;
         assert_eq!(answer.status, 302);
         self.app()
             .with("Cookie", &format!("radio_admin={}", answer.read("cookie:radio_admin")))

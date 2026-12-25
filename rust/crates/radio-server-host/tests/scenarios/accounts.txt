@@ -1,0 +1,35 @@
+$ migrate
+$ station add RADIO "Ma radio" --tz Europe/Paris
+$ station add AUTRE "Autre radio" --tz Europe/Paris
+$ user list
+$ user add alice --password "un-mot-de-passe-long" --name "Alice A" --super
+$ user add bob
+$ user add carl --password court
+$ user add bob --allow antenne.*,piges.voir@RADIO --deny antenne.forcer
+$ user add bob --allow piges.voir@NULLEPART
+$ user add bob --allow danser.dessus
+$ user add bob --allow antenne.voir --role host
+$ user set bob --role chef
+$ user add dora --password "un-mot-de-passe-long" --role programmer --stations RADIO,AUTRE
+$ user add eric --password "un-mot-de-passe-long" --role admin --disabled
+$ user list
+$ user show alice
+$ user show bob
+$ user show dora
+$ user show eric
+$ user show absent
+$ user set bob --clear --allow mediatheque.voir
+$ user show bob
+$ user disable alice
+$ user set alice --no-super
+$ user remove alice
+$ user disable bob
+$ user enable bob
+$ user enable absent
+$ user totp-reset bob
+$ user totp-reset absent
+$ user remove bob
+$ user remove bob
+$ user list
+? SELECT Id, Username, DisplayName, Role, IsEnabled, AllowedStations, IsSuperAdmin FROM Users ORDER BY Id
+? SELECT "User", Action, StationId, Details, Success FROM Audit ORDER BY Id

@@ -17,13 +17,14 @@ use radio_contracts::{
 use radio_server_data::{AsRunEntry, DbError, IncidentRow, MediaItem, RadioDb, RadioDbContext, list, params};
 use tokio::task::JoinHandle;
 use tokio_util::sync::CancellationToken;
+use tracing::Instrument;
 use uuid::Uuid;
 
 use crate::air_lock_service::{AirLockService, LockRequest};
 use crate::durable_writer::DurableWriter;
 use crate::error::{CoreError, Result};
 use crate::playlist_store::PlaylistStore;
-use crate::support::lock;
+use crate::support::{lock, spawn_blocking};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ServerAirState {
@@ -253,7 +254,7 @@ impl StationPlayoutService {
         *lock(&self.listener_count) = count;
     }
 
-    fn listeners_now(&self) -> Option<i32> {
+    pub fn listeners_now(&self) -> Option<i32> {
         let count = lock(&self.listener_count).clone();
         count.and_then(|count| count())
     }
@@ -324,20 +325,23 @@ impl StationPlayoutService {
         self.engine.start().map_err(|error| CoreError::invalid(error.to_string()))?;
         self.set_state(ServerAirState::Standby);
         let (service, stop, interval) = (Arc::downgrade(self), self.stop.clone(), self.options.check_interval);
-        *lock(&self.arbiter) = Some(tokio::spawn(async move {
-            let turns = async {
-                let mut next_prune = DateTime::default();
-                while let Some(service) = service.upgrade() {
-                    // Un abonne en panne ne doit pas arreter l'arbitre.
-                    if AssertUnwindSafe(service.turn(&mut next_prune)).catch_unwind().await.is_err() {
-                        tracing::error!("Arbitre : panne, il continue");
+        *lock(&self.arbiter) = Some(tokio::spawn(
+            async move {
+                let turns = async {
+                    let mut next_prune = DateTime::default();
+                    while let Some(service) = service.upgrade() {
+                        // Un abonne en panne ne doit pas arreter l'arbitre.
+                        if AssertUnwindSafe(service.turn(&mut next_prune)).catch_unwind().await.is_err() {
+                            tracing::error!("Arbitre : panne, il continue");
+                        }
+                        drop(service);
+                        tokio::time::sleep(interval).await;
                     }
-                    drop(service);
-                    tokio::time::sleep(interval).await;
-                }
-            };
-            stop.run_until_cancelled(turns).await;
-        }));
+                };
+                stop.run_until_cancelled(turns).await;
+            }
+            .in_current_span(),
+        ));
         Ok(())
     }
 
@@ -699,7 +703,7 @@ impl StationPlayoutService {
     pub async fn prepare_shutdown(&self) {
         let engine = Arc::clone(&self.engine);
         // L'arret attend la boucle du moteur, deux secondes au plus : hors des threads du runtime.
-        if tokio::task::spawn_blocking(move || engine.stop()).await.is_err() {
+        if spawn_blocking(move || engine.stop()).await.is_err() {
             tracing::warn!("Arret du moteur : panne");
         }
     }

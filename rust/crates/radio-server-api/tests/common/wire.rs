@@ -31,6 +31,24 @@ impl Answer {
         serde_json::from_slice(&self.body).unwrap_or_else(|e| panic!("{e} : {} {}", self.status, self.text()))
     }
 
+    /// Le DTO d'une reponse reussie.
+    #[track_caller]
+    pub fn dto<T: serde::de::DeserializeOwned>(&self) -> T {
+        assert_eq!(self.status, 200, "{}", self.text());
+        radio_contracts::json::WEB
+            .from_str(&self.text())
+            .unwrap_or_else(|e| panic!("{e} : {}", self.text()))
+    }
+
+    /// Le corps d'un refus avec ce code.
+    #[track_caller]
+    pub fn refusal(&self, status: u16) -> radio_contracts::ApiErrorDto {
+        assert_eq!(self.status, status, "{}", self.text());
+        radio_contracts::json::WEB
+            .from_str(&self.text())
+            .unwrap_or_else(|e| panic!("{e} : {}", self.text()))
+    }
+
     /// Le corps, decompresse.
     pub fn content(&self) -> Vec<u8> {
         let mut out = Vec::new();

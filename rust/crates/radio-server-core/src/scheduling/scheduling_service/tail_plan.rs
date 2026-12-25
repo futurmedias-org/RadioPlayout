@@ -17,7 +17,7 @@ use crate::scheduling::error::Result;
 use crate::scheduling::loaded_hour_tail::Occurrence;
 use crate::scheduling::log_generator::{HOUR_MS, HourPlan, HourRequest, LogGenerator, PlannedEntry, ResumePoint};
 use crate::scheduling::screen_reservation::{ScreenBreak, ScreenHour, screen_integration};
-use crate::support::lock;
+use crate::support::{compute, lock};
 
 /// Ce qu'il faut savoir d'une heure chargee pour tirer sa suite (complement ADR-0011 du 2026-11-08, [`SchedulingService::plan_loaded_tail`]).
 #[derive(Debug, Clone, Default)]
@@ -166,7 +166,7 @@ impl SchedulingService {
         let at_ms = request.at_ms.clamp(0, HOUR_MS);
         let now_ms = request.now_ms.unwrap_or(at_ms).min(at_ms);
         let breaks = screens.for_hour(hour, &already_in);
-        let mut plan = generator.generate_hour(HourRequest {
+        let to_draw = HourRequest {
             hour_start_utc: hour,
             clock: clock.clone(),
             grid_template: template.clone(),
@@ -182,7 +182,8 @@ impl SchedulingService {
                 stop_reserve_ms: request.stop_reserve_ms.max(0),
                 now_ms: Some(now_ms),
             }),
-        });
+        };
+        let mut plan = compute(|| generator.generate_hour(to_draw));
         let in_hour: Vec<i32> = plan.integrated.iter().map(|i| i.list_id).chain(already_in).collect();
         plan.conflicts.extend(screens.conflicts(hour, tz, &in_hour));
 

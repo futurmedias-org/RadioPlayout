@@ -23,11 +23,11 @@ Réécriture du serveur et du poste en Rust, sur la branche `rust`. La version C
 | `radio-automation` | `Radio.Automation` | fait |
 | `radio-server-data` | `Radio.Server.Data` | fait |
 | `radio-server-encoders` | `Radio.Server.Encoders` | fait |
-| `radio-server-core` | `Radio.Server.Core` | fait ; une station complète n'a pas encore tourné |
-| `radio-server-api` | `Radio.Server.Api` | en cours : comptes, sessions, double authentification et OIDC faits ; restent les routes d'antenne, le WebSocket et les pages |
-| `radio-server-host` | `Radio.Server.Host` | en cours |
+| `radio-server-core` | `Radio.Server.Core` | fait |
+| `radio-server-api` | `Radio.Server.Api` | fait |
+| `radio-server-host` | `Radio.Server.Host` | fait : programme `radio-server` |
 | `radio-client-native-audio`, `radio-client-audio` | `Radio.Client.NativeAudio`, `Radio.Client.Audio` | fait ; jamais essayé avec une vraie carte son |
-| `radio-client-core` | `Radio.Client.Core` | fait, essayé avec le vrai serveur C# |
+| `radio-client-core` | `Radio.Client.Core` | fait, essayé avec le serveur C# et le serveur Rust |
 | `radio-client-presentation` | `Radio.Client.Presentation` | fait ; médiathèque, programmation et éditeurs pas encore essayés dans une vraie fenêtre ni avec un vrai serveur ; image de la programmation et des éditeurs de points, de mix et de voix pas encore comparée au C# |
 | `radio-client-desktop` | `Radio.Client.Desktop` | en cours |
 
@@ -43,7 +43,10 @@ Réécriture du serveur et du poste en Rust, sur la branche `rust`. La version C
 | `tools/reference-automation` | JSON, planificateurs, horaires, consoles et décisions du moteur sur 170 scénarios (`crates/radio-automation/tests/golden`) |
 | `tools/reference-scheduling` | génération, retouches et chargement de journées sur des bases tirées au hasard : 10 scénarios, 2 100 opérations (`crates/radio-server-core/tests/golden/scheduling`) |
 | `tools/reference-server-core` | requêtes S3, alertes Discord, comptes rendus, secrets, reprise mAirList, playlist et secours (`crates/radio-server-core/tests/golden`) |
-| `tools/reference-server-api` | une installation entière (comptes, sessions, clés) et 470 échanges HTTP du serveur C# (`crates/radio-server-api/tests/golden`) ; `verify` fait reprendre par le C# une installation écrite en Rust |
+| `tools/reference-server-api` | une installation entière (comptes, sessions, clés), plus de 850 échanges HTTP et WebSocket du serveur C# et sa table des routes (`crates/radio-server-api/tests/golden`) ; `verify` fait reprendre par le C# une installation écrite en Rust |
+| `tools/reference-server-api`, `PageServer.cs` | 23 visites de l'administration web : pages, redirections, cookies et journal (`crates/radio-server-api/tests/golden/admin`), rejouées par `admin_pages` en UTC |
+| `tools/admin-captures.py` | les captures des pages d'administration des deux serveurs, comparées au pixel (Chromium) |
+| `tools/reference-server-host` | les commandes du programme C# : textes, code de sortie et base laissée (`crates/radio-server-host/tests/golden`) |
 | `tools/reference-client-core` | plus de 280 requêtes du client C#, `client.json`, thèmes, cartoucheur et journaux (`crates/radio-client-core/tests/golden`) |
 | `tools/reference-presentation` | ce que rendent les magasins de démonstration après les mêmes gestes (`crates/radio-client-presentation/tests/golden`) |
 | `tools/reference-clocks` | le plan d'une horloge et ses textes, sur 465 cas, dont des horloges tirées au hasard (`crates/radio-client-presentation/tests/golden/clock_*.jsonl`) |
@@ -73,9 +76,6 @@ Réécriture du serveur et du poste en Rust, sur la branche `rust`. La version C
 
 | Test | Attend |
 |---|---|
-| `AircheckRemoteListenTests`, 3 `AircheckS3BoundariesTests`, `StationAlertWatcherTests`, `VoiceSlotApi`, 7 `GenerationJobs`, `FreeHourRestart`, `StationDeletion`, `MultiStationHosting` | `radio-server-api` |
-| Reste de `StereoToolApiTests`, `AircheckApiTests`, `PigesS3AdminPageTests`, `AdminWebStationTests` | `radio-server-api` |
-| `SessionRulesTests` : délai de revérification, désactivation, valeurs hors limites, « rester connecté » | `radio-server-api` |
 | Fenêtre, souris, focus et clavier des écrans : déplacement et colonnes de la médiathèque, champs d'heure, glisser d'un créneau, curseurs, menus contextuels, `DoubleClickSheet`, `VoiceTrackMac`, captures et contrastes | `radio-client-desktop` |
 | Placement, barre de titre, focus, `KeyRouter`, gestes de menu, QR code, `LiveServer*`, `AntennaSwitchLive` | `radio-client-desktop` |
 | `ThemeManifestTests.Every_manifest_brush_is_a_mutable_resource_of_the_application_with_its_origin_value`, `ThemeApplyTests`, `ThemeDesignerTests` | `radio-client-desktop` |
@@ -96,6 +96,10 @@ Réécriture du serveur et du poste en Rust, sur la branche `rust`. La version C
 - Une prise de voix est une seule transaction : le numéro de synchronisation avance d'un au lieu de deux.
 - Un événement ou une liste d'actions illisible est sauté, comme à l'antenne.
 - API : pas d'en-tête `Server: Kestrel`, `Content-Length` au lieu d'un corps en morceaux, 401 au lieu de 403 pour un corps du mauvais type sans jeton, 415 pour un JSON qui n'est pas en UTF-8. Le QR code a le même contenu, dessiné autrement.
+- API : 404 là où le C# donnait une erreur 500 vide ; 400 ou 413 pour un envoi abîmé ou trop gros. WebSocket sans compression.
+- Métriques : pas de séries `dotnet_*` (les panneaux Grafana du ramasse-miettes restent vides) ; `process_*` sous Linux seulement.
+- Journaux du serveur : pas de pile d'appels ni de couleurs.
+- Administration web : un formulaire trop gros donne 413 ; le jeton anti-falsification n'est lu que dans le formulaire ; un message très long est raccourci.
 - API : 64 Ko au plus pour un corps de connexion, 4 096 connexions par port. Les dates du journal d'audit s'écrivent `AAAA-MM-JJ` ou `MM/JJ/AAAA`.
 - Poste : une commande grisée ne s'exécute jamais. Quelques détails techniques d'erreurs de réseau, de disque et de JSON diffèrent.
 - Poste : l'ancienne prise de voix est rendue avant l'ouverture de la nouvelle. Les fichiers et les cartes son se lisent hors du fil de l'interface ; les touches tapées pendant ce temps sont gardées.
@@ -168,6 +172,14 @@ Réécriture du serveur et du poste en Rust, sur la branche `rust`. La version C
 | Une durée trop grande dans les réglages arrête le serveur | erreur claire |
 | Audit : ligne perdue si le nom tapé est trop long (MariaDB) ; un client peut écrire de fausses lignes au journal | gardée ; impossible |
 | Deux premiers démarrages simultanés créent deux secrets de connexion | un seul |
+| Génération au démarrage (SQLite) : elle garde la base pour elle pendant tout le calcul, et les battements d'un studio à l'antenne sont refusés jusqu'à deux minutes | le calcul se fait sans bloquer la base |
+| Une heure de plus peut être générée après l'ordre d'arrêt | arrêt immédiat |
+| `PUT /rules/categories` accepte la catégorie d'une autre station | refusé |
+| Stereo Tool : les cookies de session sont transmis à son interface, et sa liaison reste ouverte quand le droit est retiré | ni l'un ni l'autre |
+| Import d'événements au XML abîmé, ou `/log/generate` avec un corps vide : erreur 500 | 400 ; aucune heure générée |
+| Port de l'API déjà pris : le serveur garde l'antenne sans API | antenne rendue, le programme s'arrête |
+| Commandes : valeur ignorée pour `station set --auto-generate*` et `encoder listen --source-timeout` ; ordre d'arguments documenté de `program` refusé | lue ; les deux ordres acceptés |
+| Administration web : un message identique au précédent, pas encore lu, disparaît | affiché |
 | Bouton MIC : mauvaise touche affichée au lancement si elle a été changée | la bonne |
 | Démonstration : durées de plus d'une heure tronquées, « LOG MODIFIÉ » affiché à tort, heure fixe perdue en retirant des titres | corrigé |
 | LOG : la réponse tardive d'un ancien jour ou d'une autre liste remplace ce qui est affiché ; listes en double ; sélection et blocs dépliés perdus pendant une relecture | ignorée ; une seule fois ; gardés |
@@ -205,6 +217,8 @@ Les changer modifierait des fichiers, ou ce que voient les auditeurs ou l'opéra
 - **Prise d'antenne par un studio** : le titre coupé n'a pas de ligne au journal de diffusion.
 - **mAirList** : une pénalité négative arrête l'import en cours de route ; les noms de script se coupent sur `/`.
 - **Limite de tentatives** : en IPv6, comptée par adresse exacte et non par réseau `/64`.
+- **Tableau de bord Grafana et `docs/kubernetes.md`** : ils citent encore les métriques `dotnet_*`.
+- **Fichiers de l'administration web** : compilés depuis `src/Server/Radio.Server.Api/Admin/Assets`, à déplacer quand `src/` disparaîtra.
 - **Médiathèque** : un clic sur un en-tête de colonne ne trie jamais.
 - **Éditeur de repères** : la ligne pointillée qui suit la souris est invisible.
 - **Cartoucheur** : après l'ajout d'une page, une touche peut encore jouer une cartouche de l'ancienne page.
@@ -235,6 +249,13 @@ Le client de studio contre un vrai serveur C# (`dotnet publish src/Server/Radio.
 
 ```bash
 RADIO_CSHARP_SERVER=…/radio-server.dll cargo test -p radio-client-core --test live_server -- --ignored --test-threads=3
+```
+
+Le même essai contre le serveur Rust, sans .NET :
+
+```bash
+cargo build -p radio-server-host
+RADIO_RUST_SERVER=$PWD/target/debug/radio-server cargo test -p radio-client-core --test live_server -- --ignored --test-threads=3
 ```
 
 Les tests du serveur avec MariaDB, et ceux où le vrai serveur C# reprend une installation écrite en Rust. Sans ces variables, ils ne vérifient rien et comptent comme réussis :

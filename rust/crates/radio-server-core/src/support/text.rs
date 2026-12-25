@@ -16,6 +16,15 @@ pub(crate) fn io_message(error: &io::Error) -> String {
     }
 }
 
+/// Texte d'une erreur de resolution, sans le prefixe de Rust. .NET ne distingue pas un nom inconnu d'un nom sans adresse.
+pub(crate) fn lookup_message(text: &str) -> Option<&str> {
+    let detail = text.strip_prefix("failed to lookup address information: ")?;
+    Some(match detail {
+        "No address associated with hostname" => "Name or service not known",
+        _ => detail,
+    })
+}
+
 /// `Convert.FromBase64String` : espaces et fins de ligne sautes, remplissage obligatoire.
 pub(crate) fn convert_from_base64(text: &str) -> Option<Vec<u8>> {
     let compact: String = text.chars().filter(|c| !matches!(c, ' ' | '\t' | '\r' | '\n')).collect();
@@ -176,4 +185,22 @@ pub(crate) fn xml_attribute(out: &mut String, name: &str, value: &str) -> Result
 pub(crate) fn minutes_seconds(span: TimeSpan) -> String {
     let seconds = span.ticks().unsigned_abs() / TICKS_PER_SECOND.unsigned_abs();
     format!("{:02}:{:02}", seconds / 60 % 60, seconds % 60)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_name_without_address_reads_like_an_unknown_name() {
+        let lookup = |detail: &str| lookup_message(&format!("failed to lookup address information: {detail}")).map(str::to_owned);
+        let unknown = Some("Name or service not known".to_owned());
+        assert_eq!(lookup("No address associated with hostname"), unknown);
+        assert_eq!(lookup("Name or service not known"), unknown);
+        assert_eq!(
+            lookup("Temporary failure in name resolution").as_deref(),
+            Some("Temporary failure in name resolution")
+        );
+        assert_eq!(lookup_message("Connection refused"), None);
+    }
 }

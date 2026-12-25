@@ -28,6 +28,8 @@ pub enum ListenerKind {
     Api,
     /// Seulement `/healthz/*`, tout le reste en 404 : joignable par le kubelet meme quand l'API en clair est fermee.
     Probes,
+    /// Seulement `/metrics`, tout le reste en 404 (ADR-0052).
+    Metrics,
 }
 
 pub struct Listener {

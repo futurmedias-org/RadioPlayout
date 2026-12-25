@@ -1,0 +1,47 @@
+{% extends "admin/layout.html" %}
+{% block content %}
+<p class="lede">Ce serveur propose à ses postes la version qui va avec lui : ils la téléchargent seuls et l'appliquent à leur sortie, jamais pendant l'antenne. L'installateur ne sert qu'à la première installation : tout compte le trouve sur <a href="/admin/telecharger">Télécharger le poste</a>, n'importe quel compte peut se connecter juste pour ça.</p>
+
+{% if !has_feed %}
+    <div class="flash flash-info">{{ ui::icon("server", 18) }}<div>Ce processus ne sert pas de flux de mise à jour.</div></div>
+{% else %}
+    <section class="card">
+        <div class="card-head">
+            <h2>Versions servies</h2>
+            {% if has_source %}
+                <form method="post" class="inline-form" action="{{ p.url("Check", []) }}">
+                    <button type="submit" class="btn btn-small">{{ ui::icon("refresh-cw", 16) }} Vérifier maintenant</button>
+                {{ p.token }}</form>
+            {% endif %}
+        </div>
+        <div class="table-wrap">
+            <table class="table table-stack">
+                <thead><tr><th>Système</th><th>Version servie</th><th>Installateur</th><th>Reprise</th></tr></thead>
+                <tbody>
+                {% for c in &channels %}
+                    <tr>
+                        <td class="is-title">{{ self::system_label(&c.channel) }}<span class="sub">{{ self::system_detail(&c.channel) }}</span></td>
+                        <td data-label="Version servie">
+                            {% if let Some(version) = &c.served_version %} <span class="mono">{{ version }}</span> {% else %} {{ ui::pill("AUCUNE", "warning") }} {% endif %}
+                        </td>
+                        <td data-label="Installateur">
+                            {% if let Some(file) = &c.setup_file %} <a class="btn btn-small" href="/updates/{{ self::escape(file) }}">{{ ui::icon("download", 16) }} Télécharger</a> {% else %} <span class="muted">—</span> {% endif %}
+                        </td>
+                        <td data-label="Reprise">
+                            <span>
+                                {% if !has_source %} <span class="muted">Déposé à la main</span> {% else if let Some(error) = &c.last_error %} {{ ui::pill("EN ÉCHEC", "error") }}<span class="sub">{{ error }}</span> {% else if let Some(held) = &c.held_because %} {{ ui::pill(&format!("{} EN ATTENTE", c.available_version.as_deref().unwrap_or_default()), "warning") }}<span class="sub">{{ held }}</span> {% else if c.last_check_utc.is_none() %} <span class="muted">Pas encore vérifiée</span> {% else if c.available_version.is_none() %} <span class="muted">Rien de publié pour ce système</span> {% else %} {{ ui::pill("À JOUR", "ok") }}<span class="sub">Vérifiée {{ ui::local_minutes(c.last_check_utc) }}</span> {% endif %}
+                            </span>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if has_source %}
+            <p class="muted">Les versions sont reprises automatiquement. Une version construite pour un serveur plus récent attend le déploiement de ce serveur.</p>
+        {% else %}
+            <p class="muted">Aucune source réglée (<code>RADIO_UPDATES_SOURCE</code>) : les versions se déposent à la main dans le dossier du flux.</p>
+        {% endif %}
+    </section>
+{% endif %}
+{% endblock %}

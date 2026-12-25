@@ -1,0 +1,339 @@
+
+== admin GET /admin/journal
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0 :
+cache-control: no-cache, no-store
+content-security-policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+content-type: text/html; charset=utf-8
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+pragma: no-cache
+referrer-policy: no-referrer
+x-content-type-options: nosniff
+x-frame-options: DENY
+cadre +0 <!doctype html>
+cadre +1 <html lang="fr">
+cadre +2 <head>
+cadre +3 <meta charset="utf-8">
+cadre +4 <meta content="width=device-width, initial-scale=1" name="viewport">
+cadre +5 <meta content="noindex, nofollow" name="robots">
+cadre +6 <meta content="light dark" name="color-scheme">
+cadre +7 <meta content="#14171B" name="theme-color">
+cadre +8 <title>Journal d'audit · Administration · Radio Playout</title>
+cadre +9 <link href="/admin/assets/admin.css?v=<version>" rel="stylesheet"></head>
+cadre +10 <body><a class="skip" href="#contenu">Aller au contenu</a>
+cadre +11 <header class="bridge"><button aria-label="Ouvrir le menu" class="icon-btn bridge-menu" popovertarget="nav" type="button">[icone 20 f0144708]</button> <a class="brand" href="/admin"><span class="brand-mark">[icone 20 363e9b61]</span><span>Radio Playout</span></a>
+cadre +12 <nav aria-label="Stations" class="presets"><a class="preset" href="/admin?station=AUTRE" title="L'autre <radio> & Cie : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">AUTRE</span> <span class="preset-state">AILLEURS</span></a> <a class="preset" href="/admin?station=RADIO" title="Radio de démonstration : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">RADIO</span> <span class="preset-state">AILLEURS</span></a></nav>
+cadre +13 <div class="bridge-tools">
+cadre +14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/journal">
+cadre +15 <div aria-label="Thème de l'affichage" class="theme" role="group"><button aria-label="Suivre le système" aria-pressed="true" name="mode" title="Suivre le système" type="submit" value="system">[icone 15 5a215dc5]</button> <button aria-label="Toujours clair" aria-pressed="false" name="mode" title="Toujours clair" type="submit" value="light">[icone 15 b486a0e7]</button> <button aria-label="Toujours sombre" aria-pressed="false" name="mode" title="Toujours sombre" type="submit" value="dark">[icone 15 20de3462]</button></div>
+cadre +16 <input name="__af" type="hidden" value="<jeton>"></form>
+cadre +17 <a class="who" href="/admin/mon-compte"><strong>admin</strong> <span class="who-role">Super administrateur</span></a>
+cadre +18 <form action="/admin/logout" class="inline-form" method="post"><button aria-label="Se déconnecter" class="icon-btn" title="Se déconnecter" type="submit">[icone 18 130f1c90]</button><input name="__af" type="hidden" value="<jeton>"></form>
+cadre +19 </div>
+cadre +20 </header>
+cadre +21 <div class="shell">
+cadre +22 <nav aria-label="Navigation" class="rail" id="nav" popover=""><button aria-label="Fermer le menu" class="icon-btn rail-close" popovertarget="nav" popovertargetaction="hide" type="button">[icone 20 9319b1b7]</button> <a href="/admin">[icone 18 8bdcc3fb] Tableau de bord</a>
+cadre +23 <div class="nav-group">Antenne</div>
+cadre +24 <a href="/admin/diffusion">[icone 18 8b6eba33] Diffusion</a> <a href="/admin/stereotool">[icone 18 c19fa207] Stereo Tool</a> <a href="/admin/piges">[icone 18 1938c1b6] Piges</a>
+cadre +25 <div class="nav-group">Programmation</div>
+cadre +26 <a href="/admin/mediatheque">[icone 18 32165fa4] Médiathèque</a> <a href="/admin/voicetracks">[icone 18 598f5e3b] Voice tracks</a>
+cadre +27 <div class="nav-group">Tout le serveur</div>
+cadre +28 <a href="/admin/stations">[icone 18 c7b6d178] Stations</a> <a href="/admin/comptes">[icone 18 5baf1ab2] Comptes</a> <a href="/admin/alertes">[icone 18 b032b137] Alertes</a> <a href="/admin/piges/s3">[icone 18 a18c77b8] Stockage S3 des piges</a> <a href="/admin/postes">[icone 18 f91496e9] Postes</a> <a aria-current="page" href="/admin/journal">[icone 18 6344a127] Journal d'audit</a>
+cadre +29 <div class="nav-group">Moi</div>
+cadre +30 <a href="/admin/mon-compte">[icone 18 756532ed] Mon compte</a> <a href="/admin/telecharger">[icone 18 547ec379] Télécharger le poste</a>
+cadre +31 <div class="rail-foot">
+cadre +32 <div>Serveur <span class="mono">test</span>, contrat <span class="mono"><version></span></div>
+cadre +33 <div>Heures affichées : heure du serveur</div>
+cadre +34 </div>
+cadre +35 </nav>
+cadre +36 <div class="main">
+cadre +37 </main>
+cadre +38 </div>
+cadre +39 </div>
+cadre +40 </body>
+cadre +41 </html>
+vue 0 :
+<main class="content" id="contenu">
+<div class="page-head">
+<h1>Journal d'audit</h1>
+</div>
+<p class="lede">Chaque action sensible des postes, de l'API et de cette administration laisse une ligne : qui, quoi, sur quelle station, depuis quelle adresse, réussie ou refusée. Les mots de passe et la licence Stereo Tool n'y figurent jamais.</p>
+<section class="card">
+<div class="card-head">
+<h2>Filtres</h2>
+</div>
+<form method="get">
+<div class="card-body">
+<div class="form-grid">
+<div class="field"><label for="du">Du</label><input id="du" name="du" type="date" value="<jour-7>"></div>
+<div class="field"><label for="au">Au (inclus)</label><input id="au" name="au" type="date" value="<jour+0>"></div>
+<div class="field"><label for="compte">Compte</label><input id="compte" maxlength="64" name="compte" placeholder="tous" spellcheck="false" type="text"></div>
+<div class="field"><label for="action">Action</label>
+<select id="action" name="action">
+<option>toutes</option>
+<option value="station.">station.* (toutes)</option>
+<option value="login">login</option>
+<option value="output.save">output.save</option>
+<option value="station.create">station.create</option>
+<option value="station.update">station.update</option>
+</select>
+</div>
+<div class="field"><label for="station">Station</label>
+<select id="station" name="station">
+<option>toutes</option>
+<option value="2">AUTRE</option>
+<option value="1">RADIO</option>
+</select>
+</div>
+<div class="field"><label for="issue">Issue</label>
+<select id="issue" name="issue">
+<option selected="selected">toutes</option>
+<option value="ok">réussies</option>
+<option value="refus">refusées</option>
+</select>
+</div>
+<div class="field"><label for="nombre">Lignes</label>
+<select id="nombre" name="nombre">
+<option value="100">100</option>
+<option selected="selected" value="200">200</option>
+<option value="500">500</option>
+<option value="1000">1000</option>
+</select>
+</div>
+</div>
+</div>
+<div class="card-foot"><button class="btn btn-primary" type="submit">Filtrer</button> <a class="btn btn-ghost" href="/admin/journal">Réinitialiser</a></div>
+</form>
+</section>
+<section class="card">
+<div class="card-head">
+<h2>Actions</h2>
+<span class="card-note">1 ligne(s)</span></div>
+<div class="table-wrap">
+<table class="table table-stack">
+<thead>
+<tr>
+<th>Date</th>
+<th>Compte</th>
+<th>Action</th>
+<th>Station</th>
+<th>Détail</th>
+<th>Adresse</th>
+<th>Issue</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="mono nowrap" data-label="Date"><à l'instant></td>
+<td class="mono" data-label="Compte">admin</td>
+<td class="mono" data-label="Action">login</td>
+<td class="mono" data-label="Station">—</td>
+<td class="small" data-label="Détail">administration web</td>
+<td class="mono muted small" data-label="Adresse">127.0.0.1</td>
+<td data-label="Issue"><span><span class="pill pill-ok">RÉUSSIE</span></span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+
+== admin GET /admin/journal?du=2024-01-01&au=2024-03-03
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+cadre -14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/journal">
+cadre +14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/journal?du=2024-01-01&au=2024-03-03">
+vue 1, depuis la vue 0 :
+-12 <div class="field"><label for="du">Du</label><input id="du" name="du" type="date" value="<jour-7>"></div>
+-13 <div class="field"><label for="au">Au (inclus)</label><input id="au" name="au" type="date" value="<jour+0>"></div>
++12 <div class="field"><label for="du">Du</label><input id="du" name="du" type="date" value="2024-01-01"></div>
++13 <div class="field"><label for="au">Au (inclus)</label><input id="au" name="au" type="date" value="2024-03-03"></div>
+-55 <span class="card-note">1 ligne(s)</span></div>
++55 <span class="card-note">3 ligne(s)</span></div>
+-71 <td class="mono nowrap" data-label="Date"><à l'instant></td>
+-72 <td class="mono" data-label="Compte">admin</td>
++71 <td class="mono nowrap" data-label="Date">03/03/2024 23:59:59</td>
++72 <td class="mono" data-label="Compte">prog</td>
+-74 <td class="mono" data-label="Station">—</td>
+-75 <td class="small" data-label="Détail">administration web</td>
+-76 <td class="mono muted small" data-label="Adresse">127.0.0.1</td>
++74 <td class="mono" data-label="Station">#99</td>
++75 <td class="small" data-label="Détail">poste & co</td>
++76 <td class="mono muted small" data-label="Adresse">192.0.2.2</td>
++77 <td data-label="Issue"><span><span class="pill pill-ok">RÉUSSIE</span></span></td>
++78 </tr>
++79 <tr>
++80 <td class="mono nowrap" data-label="Date">02/03/2024 23:59:59</td>
++81 <td class="mono" data-label="Compte">prog</td>
++82 <td class="mono" data-label="Action">station.update</td>
++83 <td class="mono" data-label="Station">AUTRE</td>
++84 <td class="small" data-label="Détail"></td>
++85 <td class="mono muted small" data-label="Adresse">192.0.2.1</td>
++86 <td data-label="Issue"><span><span class="pill pill-error">REFUSÉE</span></span></td>
++87 </tr>
++88 <tr>
++89 <td class="mono nowrap" data-label="Date">01/03/2024 23:59:59</td>
++90 <td class="mono" data-label="Compte">prog</td>
++91 <td class="mono" data-label="Action">station.create</td>
++92 <td class="mono" data-label="Station">RADIO</td>
++93 <td class="small" data-label="Détail">RADIO « <b> »</td>
++94 <td class="mono muted small" data-label="Adresse">192.0.2.0</td>
+
+== admin GET /admin/journal?du=2024%2D01%2D01&au=2024%2D03%2D03&action=&issue=&nombre=200&compte=%20PROG%20&station=1
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+cadre -14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/journal?du=2024-01-01&au=2024-03-03">
+cadre +14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/journal?du=2024-01-01&au=2024-03-03&action=&issue=&nombre=200&compte=%20PROG%20&station=1">
+vue 2, depuis la vue 0 :
+-12 <div class="field"><label for="du">Du</label><input id="du" name="du" type="date" value="<jour-7>"></div>
+-13 <div class="field"><label for="au">Au (inclus)</label><input id="au" name="au" type="date" value="<jour+0>"></div>
+-14 <div class="field"><label for="compte">Compte</label><input id="compte" maxlength="64" name="compte" placeholder="tous" spellcheck="false" type="text"></div>
++12 <div class="field"><label for="du">Du</label><input id="du" name="du" type="date" value="2024-01-01"></div>
++13 <div class="field"><label for="au">Au (inclus)</label><input id="au" name="au" type="date" value="2024-03-03"></div>
++14 <div class="field"><label for="compte">Compte</label><input id="compte" maxlength="64" name="compte" placeholder="tous" spellcheck="false" type="text" value=" PROG "></div>
+-29 <option value="1">RADIO</option>
++29 <option selected="selected" value="1">RADIO</option>
+-55 <span class="card-note">1 ligne(s)</span></div>
+-56 <div class="table-wrap">
+-57 <table class="table table-stack">
+-58 <thead>
+-59 <tr>
+-60 <th>Date</th>
+-61 <th>Compte</th>
+-62 <th>Action</th>
+-63 <th>Station</th>
+-64 <th>Détail</th>
+-65 <th>Adresse</th>
+-66 <th>Issue</th>
+-67 </tr>
+-68 </thead>
+-69 <tbody>
+-70 <tr>
+-71 <td class="mono nowrap" data-label="Date"><à l'instant></td>
+-72 <td class="mono" data-label="Compte">admin</td>
+-73 <td class="mono" data-label="Action">login</td>
+-74 <td class="mono" data-label="Station">—</td>
+-75 <td class="small" data-label="Détail">administration web</td>
+-76 <td class="mono muted small" data-label="Adresse">127.0.0.1</td>
+-77 <td data-label="Issue"><span><span class="pill pill-ok">RÉUSSIE</span></span></td>
+-78 </tr>
+-79 </tbody>
+-80 </table>
++55 <span class="card-note">0 ligne(s)</span></div>
++56 <div class="empty">
++57 <p class="empty-title">Aucune action sur cette période avec ces filtres.</p>
++58 <p>Élargissez la période, ou réinitialisez les filtres.</p>
+
+== admin GET /admin/journal?du=2024%2D01%2D01&au=2024%2D03%2D03&nombre=200&compte=&station=&action=station%2E&issue=refus
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+cadre -14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/journal?du=2024-01-01&au=2024-03-03&action=&issue=&nombre=200&compte=%20PROG%20&station=1">
+cadre +14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/journal?du=2024-01-01&au=2024-03-03&nombre=200&compte=&station=&action=station.&issue=refus">
+vue 3, depuis la vue 1 :
+-18 <option value="station.">station.* (toutes)</option>
++18 <option selected="selected" value="station.">station.* (toutes)</option>
+-34 <option selected="selected">toutes</option>
++34 <option>toutes</option>
+-36 <option value="refus">refusées</option>
++36 <option selected="selected" value="refus">refusées</option>
+-55 <span class="card-note">3 ligne(s)</span></div>
++55 <span class="card-note">1 ligne(s)</span></div>
+-71 <td class="mono nowrap" data-label="Date">03/03/2024 23:59:59</td>
+-72 <td class="mono" data-label="Compte">prog</td>
+-73 <td class="mono" data-label="Action">login</td>
+-74 <td class="mono" data-label="Station">#99</td>
+-75 <td class="small" data-label="Détail">poste & co</td>
+-76 <td class="mono muted small" data-label="Adresse">192.0.2.2</td>
+-77 <td data-label="Issue"><span><span class="pill pill-ok">RÉUSSIE</span></span></td>
+-78 </tr>
+-79 <tr>
+-87 </tr>
+-88 <tr>
+-89 <td class="mono nowrap" data-label="Date">01/03/2024 23:59:59</td>
+-90 <td class="mono" data-label="Compte">prog</td>
+-91 <td class="mono" data-label="Action">station.create</td>
+-92 <td class="mono" data-label="Station">RADIO</td>
+-93 <td class="small" data-label="Détail">RADIO « <b> »</td>
+-94 <td class="mono muted small" data-label="Adresse">192.0.2.0</td>
+-95 <td data-label="Issue"><span><span class="pill pill-ok">RÉUSSIE</span></span></td>
+
+== admin GET /admin/journal?du=2024%2D01%2D01&au=2024%2D03%2D03&compte=&station=&action=login&issue=ok&nombre=1000
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+cadre -14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/journal?du=2024-01-01&au=2024-03-03&nombre=200&compte=&station=&action=station.&issue=refus">
+cadre +14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/journal?du=2024-01-01&au=2024-03-03&compte=&station=&action=login&issue=ok&nombre=1000">
+vue 4, depuis la vue 3 :
+-18 <option selected="selected" value="station.">station.* (toutes)</option>
+-19 <option value="login">login</option>
++18 <option value="station.">station.* (toutes)</option>
++19 <option selected="selected" value="login">login</option>
+-35 <option value="ok">réussies</option>
+-36 <option selected="selected" value="refus">refusées</option>
++35 <option selected="selected" value="ok">réussies</option>
++36 <option value="refus">refusées</option>
+-42 <option selected="selected" value="200">200</option>
++42 <option value="200">200</option>
+-44 <option value="1000">1000</option>
++44 <option selected="selected" value="1000">1000</option>
+-71 <td class="mono nowrap" data-label="Date">02/03/2024 23:59:59</td>
++71 <td class="mono nowrap" data-label="Date">03/03/2024 23:59:59</td>
+-73 <td class="mono" data-label="Action">station.update</td>
+-74 <td class="mono" data-label="Station">AUTRE</td>
+-75 <td class="small" data-label="Détail"></td>
+-76 <td class="mono muted small" data-label="Adresse">192.0.2.1</td>
+-77 <td data-label="Issue"><span><span class="pill pill-error">REFUSÉE</span></span></td>
++73 <td class="mono" data-label="Action">login</td>
++74 <td class="mono" data-label="Station">#99</td>
++75 <td class="small" data-label="Détail">poste & co</td>
++76 <td class="mono muted small" data-label="Adresse">192.0.2.2</td>
++77 <td data-label="Issue"><span><span class="pill pill-ok">RÉUSSIE</span></span></td>
+
+== admin GET /admin/journal?du=2024-05-01&au=2024-01-01&nombre=7&issue=x&station=abc&compte=%3Cb%3E
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+cadre -14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/journal?du=2024-01-01&au=2024-03-03&compte=&station=&action=login&issue=ok&nombre=1000">
+cadre +14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/journal?du=2024-05-01&au=2024-01-01&nombre=7&issue=x&station=abc&compte=%3Cb%3E">
+vue 5, depuis la vue 2 :
+-13 <div class="field"><label for="au">Au (inclus)</label><input id="au" name="au" type="date" value="2024-03-03"></div>
+-14 <div class="field"><label for="compte">Compte</label><input id="compte" maxlength="64" name="compte" placeholder="tous" spellcheck="false" type="text" value=" PROG "></div>
++13 <div class="field"><label for="au">Au (inclus)</label><input id="au" name="au" type="date" value="2024-05-01"></div>
++14 <div class="field"><label for="compte">Compte</label><input id="compte" maxlength="64" name="compte" placeholder="tous" spellcheck="false" type="text" value="<b>"></div>
+-29 <option selected="selected" value="1">RADIO</option>
++29 <option value="1">RADIO</option>
+
+== admin GET /admin/journal?du=hier&au=2024-03-01
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+cadre -14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/journal?du=2024-05-01&au=2024-01-01&nombre=7&issue=x&station=abc&compte=%3Cb%3E">
+cadre +14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/journal?du=hier&au=2024-03-01">
+vue 6, depuis la vue 1 :
+-12 <div class="field"><label for="du">Du</label><input id="du" name="du" type="date" value="2024-01-01"></div>
+-13 <div class="field"><label for="au">Au (inclus)</label><input id="au" name="au" type="date" value="2024-03-03"></div>
++12 <div class="field"><label for="du">Du</label><input id="du" name="du" type="date" value="2024-03-01"></div>
++13 <div class="field"><label for="au">Au (inclus)</label><input id="au" name="au" type="date" value="<jour-7>"></div>
+-55 <span class="card-note">3 ligne(s)</span></div>
++55 <span class="card-note">4 ligne(s)</span></div>
++70 <tr>
++71 <td class="mono nowrap" data-label="Date">04/03/2024 23:59:59</td>
++72 <td class="mono" data-label="Compte">prog</td>
++73 <td class="mono" data-label="Action">output.save</td>
++74 <td class="mono" data-label="Station">—</td>
++75 <td class="small" data-label="Détail">NULL</td>
++76 <td class="mono muted small" data-label="Adresse">192.0.2.3</td>
++77 <td data-label="Issue"><span><span class="pill pill-ok">RÉUSSIE</span></span></td>
++78 </tr>
+
+== `Audit` ORDER BY `Id`
+prog | station.create | 1 | RADIO « <b> » | 192.0.2.0 | 1
+prog | station.update | 2 |  | 192.0.2.1 | 0
+prog | login | 99 | poste & co | 192.0.2.2 | 1
+prog | output.save | <null> | NULL | 192.0.2.3 | 1
+admin | login | <null> | administration web | 127.0.0.1 | 1

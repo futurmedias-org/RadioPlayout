@@ -44,13 +44,13 @@ async fn version(ctx: Ctx) -> Reply {
 async fn health(ctx: Ctx) -> Reply {
     let hosting = &*ctx.context.hosting;
     let (status, _) = hosted_health(hosting);
-    let stations = hosting.stations();
+    let stations = hosting.runtimes();
     let single = stations.first().filter(|_| hosting.mode() == "single");
     let dto = ServerHealthDto {
         status: status.name().unwrap_or_default().to_owned(),
         uptime_seconds: (DateTime::utc_now() - ctx.context.started_utc).num_seconds() as i32,
-        station: single.map(|s| s.code.clone()),
-        air_state: single.map(|s| s.air_state.clone()),
+        station: single.map(|s| s.station_code().to_owned()),
+        air_state: single.map(|s| s.service.state().to_string()),
         // Port et empreinte annonces en clair (ADR-0039) pour que le poste bascule en https et verifie ce qu'on lui presente.
         tls: ctx.tls.as_ref().map(|tls| HealthTlsDto {
             port: tls.port().into(),
@@ -58,7 +58,7 @@ async fn health(ctx: Ctx) -> Reply {
             self_signed: tls.self_signed,
         }),
         hosting_mode: Some(hosting.mode().to_owned()),
-        hosted_stations: Some(stations.iter().map(|s| s.code.clone()).collect()),
+        hosted_stations: Some(stations.iter().map(|s| s.station_code().to_owned()).collect()),
     };
     Ok(json_reply(status_code(status), &dto))
 }
@@ -95,13 +95,14 @@ fn hosted_health(hosting: &dyn StationHosting) -> (HealthStatus, Vec<String>) {
     let single = hosting.mode() == "single";
     let mut statuses = Vec::new();
     let mut failures = Vec::new();
-    for station in hosting.stations().into_iter().take(if single { 1 } else { usize::MAX }) {
-        let Some(report) = station.health else { continue };
+    for station in hosting.runtimes().into_iter().take(if single { 1 } else { usize::MAX }) {
+        let Some(health) = &station.health else { continue };
+        let report = health.evaluate();
         statuses.push(report.status);
         let failed = report.checks.iter().filter(|c| c.status == HealthStatus::Failed);
         failures.extend(failed.map(|c| match single {
             true => format!("{} : {}", c.name, c.message),
-            false => format!("{} {} : {}", station.code, c.name, c.message),
+            false => format!("{} {} : {}", station.station_code(), c.name, c.message),
         }));
     }
     let status = if single {

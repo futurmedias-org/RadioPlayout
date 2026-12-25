@@ -51,15 +51,16 @@ impl StopSignal {
     }
 }
 
-/// Demarre un thread nomme ; `above_normal` : priorite relevee (Windows seulement, comme .NET ailleurs).
+/// Demarre un thread nomme, dans le contexte de journal de l'appelant (la station) ; `above_normal` : priorite relevee (Windows seulement, comme .NET ailleurs).
 pub(crate) fn spawn(name: &str, above_normal: bool, body: impl FnOnce() + Send + 'static) -> JoinHandle<()> {
+    let station = tracing::Span::current();
     std::thread::Builder::new()
         .name(name.to_owned())
         .spawn(move || {
             if above_normal {
                 raise_priority();
             }
-            body();
+            station.in_scope(body);
         })
         .expect("le systeme refuse un nouveau thread")
 }

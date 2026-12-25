@@ -16,6 +16,11 @@ use serde_json::{Value, json};
 const REVERIFY: TimeDelta = TimeDelta::hours(2);
 const CATEGORIES: &str = "/api/stations/RADIO/categories";
 
+/// Une categorie a creer.
+fn category(code: &str) -> Value {
+    json!({ "code": code, "name": code })
+}
+
 /// Code redemande toutes les deux heures, a partir de maintenant : un jeton sans session se date avec l'horloge du systeme.
 async fn world() -> World {
     let mut world = World::new(TestDatabase::new().await, &DateTime::utc_now().to_string()).await;
@@ -75,7 +80,7 @@ async fn a_renewal_token_is_kept_only_as_its_hash_and_resuming_needs_no_password
         resumed["secondFactorDueUtc"], login["secondFactorDueUtc"],
         "la reprise ne repousse pas le code"
     );
-    assert_eq!(world.http().bearer(text(&resumed, "token")).get(CATEGORIES).await.status, 204);
+    assert_eq!(world.http().bearer(text(&resumed, "token")).get(CATEGORIES).await.status, 200);
     assert_eq!(sessions(&world).await.len(), 1);
     for forged in [
         "rs1.x.y",
@@ -98,11 +103,11 @@ async fn a_session_whose_code_is_due_reads_and_renews_but_changes_nothing_until_
     let enrolled = world.enroll("admin", "motdepasse2", false).await;
     assert_eq!(enrolled.login["renewalToken"], Value::Null);
     let http = world.http().bearer(text(&enrolled.login, "token"));
-    assert_eq!(http.post(CATEGORIES, json!({})).await.status, 204);
+    assert_eq!(http.post(CATEGORIES, category("C1")).await.status, 200);
 
     world.clock.advance(REVERIFY + TimeDelta::seconds(1));
-    assert_eq!(http.get(CATEGORIES).await.status, 204, "regarder reste possible");
-    let refused = http.post(CATEGORIES, json!({})).await;
+    assert_eq!(http.get(CATEGORIES).await.status, 200, "regarder reste possible");
+    let refused = http.post(CATEGORIES, category("C2")).await;
     assert_eq!(refusal(&refused), (403, codes::TOTP_SESSION_REQUIRED.into()));
     assert_eq!(text(&refused.json(), "permission"), perm::MEDIATHEQUE_CLASSER);
     assert_eq!(refusal(&http.get("/api/users").await), (403, codes::TOTP_SESSION_REQUIRED.into()));
@@ -117,7 +122,7 @@ async fn a_session_whose_code_is_due_reads_and_renews_but_changes_nothing_until_
     // Le renouvellement continue, et un jeton neuf ne vaut pas un code.
     let renewed = http.post("/api/auth/refresh", Value::Null).await.json();
     let http = world.http().bearer(text(&renewed, "token"));
-    assert_eq!(http.post(CATEGORIES, json!({})).await.status, 403);
+    assert_eq!(http.post(CATEGORIES, category("C3")).await.status, 403);
     let wrong = http
         .post("/api/auth/totp/session", json!({ "code": world.wrong_code(&enrolled.secret) }))
         .await;
@@ -125,8 +130,8 @@ async fn a_session_whose_code_is_due_reads_and_renews_but_changes_nothing_until_
     let code = world.code(&enrolled.secret, 0);
     assert_eq!(http.post("/api/auth/totp/session", json!({ "code": code })).await.status, 200);
     assert_eq!(
-        http.post(CATEGORIES, json!({})).await.status,
-        204,
+        http.post(CATEGORIES, category("C4")).await.status,
+        200,
         "dans ce processus, tout de suite"
     );
     assert_eq!(sessions(&world).await.len(), 1);
@@ -143,13 +148,13 @@ async fn with_the_reverify_off_or_the_second_factor_off_nothing_is_asked_again()
     );
     world.clock.advance(TimeDelta::hours(5));
     let http = |world: &World| world.http().bearer(text(&login, "token"));
-    assert_eq!(http(&world).post(CATEGORIES, json!({})).await.status, 204);
+    assert_eq!(http(&world).post(CATEGORIES, category("C5")).await.status, 200);
     let options = ApiOptions {
         totp: false,
         ..with_reverify(&world)
     };
     world.restart(options, world.context()).await;
-    assert_eq!(http(&world).post(CATEGORIES, json!({})).await.status, 204);
+    assert_eq!(http(&world).post(CATEGORIES, category("C6")).await.status, 200);
     let resumed = resume(&world, text(&login, "renewalToken"), None).await.json();
     assert_eq!(resumed["secondFactorDueUtc"], Value::Null);
 }
@@ -161,13 +166,13 @@ async fn a_token_from_before_the_update_counts_its_code_from_its_issue() {
     // Jeton porteur sans session : celui d'un serveur 1.22.
     let (legacy, _) = world.api.as_ref().unwrap().services().tokens.issue(&admin, None);
     let http = world.http().bearer(&legacy);
-    assert_eq!(http.post(CATEGORIES, json!({})).await.status, 204);
+    assert_eq!(http.post(CATEGORIES, category("C7")).await.status, 200);
     let renewed = http.post("/api/auth/refresh", Value::Null).await.json();
     let due = DateTime::parse(text(&renewed, "secondFactorDueUtc")).unwrap();
     assert!((due - DateTime::utc_now() - REVERIFY).num_seconds().abs() < 60, "{due}");
     world.clock.advance(REVERIFY + TimeDelta::minutes(1));
     for token in [&legacy, text(&renewed, "token")] {
-        let refused = world.http().bearer(token).post(CATEGORIES, json!({})).await;
+        let refused = world.http().bearer(token).post(CATEGORIES, category("C8")).await;
         assert_eq!(refusal(&refused), (403, codes::TOTP_SESSION_REQUIRED.into()));
     }
 }
@@ -243,7 +248,7 @@ async fn a_post_on_air_keeps_its_reads_while_its_code_is_due_or_its_rights_are_g
         .await
         .unwrap();
     assert!(!command, "les commandes, elles, sont refusees");
-    assert_eq!(http.post(CATEGORIES, json!({})).await.status, 403);
+    assert_eq!(http.post(CATEGORIES, category("C9")).await.status, 403);
     services.access.holders.forget("RADIO");
     assert!(!kept().await, "une fois l'antenne rendue, plus rien");
 }
@@ -285,7 +290,7 @@ async fn a_right_withdrawn_elsewhere_applies_to_an_open_session_without_closing_
     world.restart(options, world.context()).await;
     let token = text(&world.http().login("julie", "motdepasse1").await.json(), "token").to_owned();
     let http = world.http().bearer(&token);
-    assert_eq!(http.get(CATEGORIES).await.status, 204);
+    assert_eq!(http.get(CATEGORIES).await.status, 200);
     let eventually_refused = async || {
         for _ in 0..200 {
             if http.get(CATEGORIES).await.status == 403 {
@@ -316,7 +321,7 @@ async fn a_right_withdrawn_elsewhere_applies_to_an_open_session_without_closing_
         assert_eq!(world.http().bearer(&admin).put("/api/users", body).await.status, 200);
     };
     give(json!([{ "pattern": perm::MEDIATHEQUE_VOIR, "station": "RADIO" }])).await;
-    assert_eq!(http.get(CATEGORIES).await.status, 204);
+    assert_eq!(http.get(CATEGORIES).await.status, 200);
     give(json!([])).await;
     assert_eq!(http.get(CATEGORIES).await.status, 403);
     // Compte supprime : la meme chose, et plus de jeton neuf.

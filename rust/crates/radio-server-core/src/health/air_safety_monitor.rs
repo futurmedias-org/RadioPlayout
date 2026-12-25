@@ -8,6 +8,7 @@ use radio_audio::TimeSpan;
 use radio_automation::{DateTimeSpans, PlayoutMode};
 use radio_contracts::DateTime;
 use tokio::runtime::Handle;
+use tracing::Instrument;
 
 use crate::error::Result;
 use crate::support::{lock, minutes_seconds};
@@ -113,7 +114,8 @@ impl AirSafetyMonitor {
         self.actions
             .incident("silence", format!("Silence à l'antenne depuis {since} UTC{studio}"));
         let actions = Arc::clone(&self.actions);
-        self.runtime.spawn(async move { actions.trigger_silence_actions().await });
+        self.runtime
+            .spawn(async move { actions.trigger_silence_actions().await }.in_current_span());
     }
 
     /// A brancher sur le retour du son.

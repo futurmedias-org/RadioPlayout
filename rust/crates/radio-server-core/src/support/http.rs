@@ -1,7 +1,7 @@
 use std::error::Error;
 use std::io;
 
-use super::io_message;
+use super::{io_message, lookup_message};
 
 /// Tout client HTTP du serveur part d'ici : comme `HttpClient`, sans `Accept-Encoding`, qu'une autre crate peut activer dans reqwest pour tout le programme.
 pub(crate) fn http_client() -> reqwest::ClientBuilder {
@@ -71,7 +71,7 @@ pub(crate) fn http_message(error: &reqwest::Error) -> String {
     while let Some(current) = cause {
         if let Some(io) = current.downcast_ref::<io::Error>() {
             let message = io_message(io);
-            let message = message.strip_prefix("failed to lookup address information: ").unwrap_or(&message);
+            let message = lookup_message(&message).unwrap_or(&message);
             return format!("{message}{}", address.unwrap_or_default());
         }
         cause = cause_of(current);

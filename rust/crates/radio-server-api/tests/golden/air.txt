@@ -1,0 +1,595 @@
+== POST /api/auth/login
+200
+content-type: application/json; charset=utf-8
+{"token":"<admin>","expiresUtc":"<now+720min>","user":{"id":1,"username":"admin","displayName":"Admin","role":3,"isEnabled":true,"allowedStations":[],"lastLoginUtc":"<now>","isSuperAdmin":true,"rules":[]},"stations":[{"id":1,"code":"DEMO","name":"Démo","timeZone":"Europe/Paris","isEnabled":true,"mediaCount":0,"hosted":true,"state":"onAir","stateReason":null,"streamUrl":null},{"id":2,"code":"NORD","name":"Nord","timeZone":"Europe/Paris","isEnabled":true,"mediaCount":0,"hosted":false,"state":"stopped","stateReason":"ce serveur ne tient que DEMO (mode une station) : cette station est tenue par un autre serveur, ou par aucun","streamUrl":null}],"serverContract":"1.39","serverVersion":"test","recoveryCodesLeft":null,"renewalToken":null,"secondFactorDueUtc":null,"secondFactorMinutes":null}
+
+== POST /api/auth/login
+200
+content-type: application/json; charset=utf-8
+{"token":"<julie>","expiresUtc":"<now+720min>","user":{"id":2,"username":"julie","displayName":"Julie","role":1,"isEnabled":true,"allowedStations":["DEMO"],"lastLoginUtc":"<now>","isSuperAdmin":false,"rules":[{"pattern":"applications.*","station":null,"deny":false},{"pattern":"antenne.voir","station":"DEMO","deny":false},{"pattern":"mediatheque.voir","station":"DEMO","deny":false},{"pattern":"mediatheque.ecouter","station":"DEMO","deny":false},{"pattern":"programmation.voir","station":"DEMO","deny":false},{"pattern":"voix.voir","station":"DEMO","deny":false},{"pattern":"cartwall.voir","station":"DEMO","deny":false},{"pattern":"diffusion.voir","station":"DEMO","deny":false},{"pattern":"traitement.voir","station":"DEMO","deny":false},{"pattern":"antenne.piloter","station":"DEMO","deny":false},{"pattern":"antenne.playlist","station":"DEMO","deny":false},{"pattern":"antenne.studio","station":"DEMO","deny":false},{"pattern":"antenne.declencher","station":"DEMO","deny":false},{"pattern":"mediatheque.marqueurs","station":"DEMO","deny":false},{"pattern":"voix.enregistrer","station":"DEMO","deny":false},{"pattern":"cartwall.modifier","station":"DEMO","deny":false},{"pattern":"piges.voir","station":"DEMO","deny":false},{"pattern":"piges.ecouter","station":"DEMO","deny":false},{"pattern":"piges.telecharger","station":"DEMO","deny":false}]},"stations":[{"id":1,"code":"DEMO","name":"Démo","timeZone":"Europe/Paris","isEnabled":true,"mediaCount":0,"hosted":true,"state":"onAir","stateReason":null,"streamUrl":null}],"serverContract":"1.39","serverVersion":"test","recoveryCodesLeft":null,"renewalToken":null,"secondFactorDueUtc":null,"secondFactorMinutes":null}
+
+== POST /api/auth/login
+200
+content-type: application/json; charset=utf-8
+{"token":"<vue>","expiresUtc":"<now+720min>","user":{"id":3,"username":"vue","displayName":"Vue","role":0,"isEnabled":true,"allowedStations":["DEMO"],"lastLoginUtc":"<now>","isSuperAdmin":false,"rules":[{"pattern":"applications.*","station":null,"deny":false},{"pattern":"antenne.voir","station":"DEMO","deny":false},{"pattern":"mediatheque.voir","station":"DEMO","deny":false},{"pattern":"mediatheque.ecouter","station":"DEMO","deny":false},{"pattern":"programmation.voir","station":"DEMO","deny":false},{"pattern":"voix.voir","station":"DEMO","deny":false},{"pattern":"cartwall.voir","station":"DEMO","deny":false},{"pattern":"diffusion.voir","station":"DEMO","deny":false},{"pattern":"traitement.voir","station":"DEMO","deny":false}]},"stations":[{"id":1,"code":"DEMO","name":"Démo","timeZone":"Europe/Paris","isEnabled":true,"mediaCount":0,"hosted":true,"state":"onAir","stateReason":null,"streamUrl":null}],"serverContract":"1.39","serverVersion":"test","recoveryCodesLeft":null,"renewalToken":null,"secondFactorDueUtc":null,"secondFactorMinutes":null}
+
+== GET /api/hosting
+200
+content-type: application/json; charset=utf-8
+{"mode":"single","maxStations":1,"hostedCount":1,"stations":[{"id":1,"code":"DEMO","name":"Démo","timeZone":"Europe/Paris","isEnabled":true,"mediaCount":0,"hosted":true,"state":"onAir","stateReason":null,"stateSinceUtc":"<now>","streamUrl":null,"encoders":[],"incidents":[{"atUtc":"<now>","kind":"reprise","message":"rien à reprendre : playlist vide, démarrage automatique du prochain élément","entryId":null,"source":"server"}]},{"id":2,"code":"NORD","name":"Nord","timeZone":"Europe/Paris","isEnabled":true,"mediaCount":0,"hosted":false,"state":"stopped","stateReason":"ce serveur ne tient que DEMO (mode une station) : cette station est tenue par un autre serveur, ou par aucun","stateSinceUtc":null,"streamUrl":null,"encoders":[],"incidents":[]}]}
+
+== GET /api/hosting
+403
+content-type: application/json; charset=utf-8
+{"error":"accès refusé","detail":"votre compte n'a pas le droit « Voir l'hébergement »","serverContract":null,"code":"permission_denied","challenge":null,"permission":"stations.voir"}
+
+== GET /api/stations/DEMO/state
+200
+content-type: application/json; charset=utf-8
+{"stationId":1,"stationCode":"DEMO","serverUtc":"<now>","lock":{"stationId":1,"holderKind":1,"holderId":"test:server","holderName":"Serveur test","leaseUntilUtc":"<now>","forced":false},"mode":0,"serverOnAir":true,"playlist":[],"currentEntryId":null,"currentRemainingMs":"…","currentPositionMs":"…","offsetMs":"…","conflicts":[],"isPaused":false}
+
+== GET /api/stations/NORD/state
+404
+content-type: application/json; charset=utf-8
+{"error":"station non tenue par ce serveur","detail":"ce processus tient DEMO, pas NORD","serverContract":null,"code":"station_not_hosted","challenge":null,"permission":null}
+
+== GET /api/stations/NORD/state
+403
+content-type: application/json; charset=utf-8
+{"error":"accès refusé","detail":"votre compte n'a pas le droit « Voir l'antenne » sur NORD","serverContract":null,"code":"permission_denied","challenge":null,"permission":"antenne.voir"}
+
+== GET /api/stations/RIEN/state
+404
+content-type: application/json; charset=utf-8
+{"error":"station inconnue","detail":"RIEN","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== GET /api/stations/DEMO/health
+200
+content-type: application/json; charset=utf-8
+{"status":0,"atUtc":"<now>","checks":[{"name":"audio","status":0,"message":"…","checkedAtUtc":"<now>"},{"name":"base","status":0,"message":"…","checkedAtUtc":"<now>"},{"name":"silence","status":0,"message":"…","checkedAtUtc":"<now>"},{"name":"logger","status":0,"message":"…","checkedAtUtc":"<now>"}],"uptime":"…","isHealthy":true}
+
+== GET /api/stations/DEMO/silence
+200
+content-type: application/json; charset=utf-8
+{"isSilent":false,"silentSinceUtc":null,"levelDbfs":-200,"thresholdDbfs":-50,"triggerSeconds":10,"episodes":0}
+
+== GET /api/stations/DEMO/logger
+200
+content-type: application/json; charset=utf-8
+{"isRecording":true,"currentFile":"…","currentFileStartedUtc":"<now>","bytesWritten":"…","filesKept":0,"freeDiskBytes":"…","lastError":null,"restarts":0,"stalledSeconds":null}
+
+== GET /api/stations/DEMO/encoders/status
+200
+content-type: application/json; charset=utf-8
+[]
+
+== GET /api/stations/DEMO/stereotool
+200
+content-type: application/json; charset=utf-8
+{"enabled":false,"state":0,"stateLabel":"DÉSACTIVÉ","detail":"Traitement intégré indisponible sur ce serveur (encodeurs désactivés).","bypassRequested":false,"processRunning":false,"binaryFound":false,"binaryPath":null,"webPort":null,"uiAvailable":false,"latencyMs":null,"outputDelayMs":0,"marginMs":null,"restarts":0,"stateSinceUtc":null,"lastError":null,"activeSts":null,"licenceRegistered":false,"licenceSuffix":null,"licenceUpdatedUtc":null,"licenceText":"Licence non enregistrée (Stereo Tool ajoute son annonce)"}
+
+== POST /api/stations/DEMO/categories
+200
+content-type: application/json; charset=utf-8
+{"id":1,"stationId":1,"code":"TUBES","name":"TUBES","kind":0,"color":null,"parentId":null,"deleteBlockers":null}
+
+== POST /api/stations/DEMO/media/upload?categoryId=1&fileName=Ana%20-%20Un.wav
+200
+content-type: application/json; charset=utf-8
+{"item":{"id":1,"stationId":1,"kind":0,"categoryId":1,"categoryName":"TUBES","title":"Un","artist":"Ana","album":null,"albumArtist":null,"year":null,"genre":null,"label":null,"publisher":null,"author":null,"composer":null,"isrc":null,"language":null,"bpm":null,"mood":null,"energy":null,"comment":"…","isEnabled":true,"isMissing":false,"startDate":null,"endDate":null,"daypartHoursMask":0,"daypartDaysMask":0,"gainOverrideDb":null,"filePath":"…","fileSize":11520044,"durationMs":60000,"sampleRate":48000,"channels":2,"bitrateKbps":1536,"codec":"PCM Audio","loudnessLufs":-9.15,"loudnessRangeLu":0,"truePeakDbtp":-10.29,"replayGainDb":-8.85,"analyzedAt":"<now>","cues":{"cueInMs":0,"cueOutMs":60000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":0,"hookFadeMs":1500,"hookOutMs":10000,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"addedAt":"<now>","updatedAt":"<now>","lastPlayedAt":null,"playCount":0,"folders":[],"weekMask":null,"secondaryCategoryIds":[]},"created":true,"storedPath":"<dir>/media/Ana - Un.wav","warning":null}
+
+== POST /api/stations/DEMO/media/upload?categoryId=1&fileName=Bob%20-%20Deux.wav
+200
+content-type: application/json; charset=utf-8
+{"item":{"id":2,"stationId":1,"kind":0,"categoryId":1,"categoryName":"TUBES","title":"Deux","artist":"Bob","album":null,"albumArtist":null,"year":null,"genre":null,"label":null,"publisher":null,"author":null,"composer":null,"isrc":null,"language":null,"bpm":null,"mood":null,"energy":null,"comment":"…","isEnabled":true,"isMissing":false,"startDate":null,"endDate":null,"daypartHoursMask":0,"daypartDaysMask":0,"gainOverrideDb":null,"filePath":"…","fileSize":12480044,"durationMs":65000,"sampleRate":48000,"channels":2,"bitrateKbps":1536,"codec":"PCM Audio","loudnessLufs":-9.15,"loudnessRangeLu":0,"truePeakDbtp":-10.29,"replayGainDb":-8.85,"analyzedAt":"<now>","cues":{"cueInMs":0,"cueOutMs":65000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":0,"hookFadeMs":1500,"hookOutMs":10000,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"addedAt":"<now>","updatedAt":"<now>","lastPlayedAt":null,"playCount":0,"folders":[],"weekMask":null,"secondaryCategoryIds":[]},"created":true,"storedPath":"<dir>/media/Bob - Deux.wav","warning":null}
+
+== POST /api/stations/DEMO/media/upload?categoryId=1&fileName=Eve%20-%20Trois.wav
+200
+content-type: application/json; charset=utf-8
+{"item":{"id":3,"stationId":1,"kind":0,"categoryId":1,"categoryName":"TUBES","title":"Trois","artist":"Eve","album":null,"albumArtist":null,"year":null,"genre":null,"label":null,"publisher":null,"author":null,"composer":null,"isrc":null,"language":null,"bpm":null,"mood":null,"energy":null,"comment":"…","isEnabled":true,"isMissing":false,"startDate":null,"endDate":null,"daypartHoursMask":0,"daypartDaysMask":0,"gainOverrideDb":null,"filePath":"…","fileSize":13440044,"durationMs":70000,"sampleRate":48000,"channels":2,"bitrateKbps":1536,"codec":"PCM Audio","loudnessLufs":-9.15,"loudnessRangeLu":0,"truePeakDbtp":-10.29,"replayGainDb":-8.85,"analyzedAt":"<now>","cues":{"cueInMs":0,"cueOutMs":70000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":0,"hookFadeMs":1500,"hookOutMs":10000,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"addedAt":"<now>","updatedAt":"<now>","lastPlayedAt":null,"playCount":0,"folders":[],"weekMask":null,"secondaryCategoryIds":[]},"created":true,"storedPath":"<dir>/media/Eve - Trois.wav","warning":null}
+
+== POST /api/stations/DEMO/air/commands
+200
+content-type: application/json; charset=utf-8
+{"accepted":true,"message":null,"state":{"stationId":1,"stationCode":"DEMO","serverUtc":"<now>","lock":{"stationId":1,"holderKind":1,"holderId":"test:server","holderName":"Serveur test","leaseUntilUtc":"<now>","forced":false},"mode":0,"serverOnAir":true,"playlist":[{"id":2,"mediaItemId":1,"kind":0,"title":"Un","artist":"Ana","filePath":"…","durationMs":60000,"cues":{"cueInMs":0,"cueOutMs":60000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":0,"hookFadeMs":1500,"hookOutMs":10000,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"fadeOutMs":3000,"status":0,"scheduledAtUtc":null,"startedAtUtc":null,"endedAtUtc":null,"note":"action","origin":2,"logHourUtc":null,"screen":null,"overlay":null,"duck":null}],"currentEntryId":null,"currentRemainingMs":"…","currentPositionMs":"…","offsetMs":"…","conflicts":[],"isPaused":false}}
+
+== POST /api/stations/DEMO/air/commands
+200
+content-type: application/json; charset=utf-8
+{"accepted":true,"message":null,"state":{"stationId":1,"stationCode":"DEMO","serverUtc":"<now>","lock":{"stationId":1,"holderKind":1,"holderId":"test:server","holderName":"Serveur test","leaseUntilUtc":"<now>","forced":false},"mode":0,"serverOnAir":true,"playlist":[{"id":2,"mediaItemId":1,"kind":0,"title":"Un","artist":"Ana","filePath":"…","durationMs":60000,"cues":{"cueInMs":0,"cueOutMs":60000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":0,"hookFadeMs":1500,"hookOutMs":10000,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"fadeOutMs":3000,"status":2,"scheduledAtUtc":null,"startedAtUtc":"<now>","endedAtUtc":null,"note":"action","origin":2,"logHourUtc":null,"screen":null,"overlay":null,"duck":null},{"id":3,"mediaItemId":2,"kind":0,"title":"Deux","artist":"Bob","filePath":"…","durationMs":65000,"cues":{"cueInMs":0,"cueOutMs":65000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":0,"hookFadeMs":1500,"hookOutMs":10000,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"fadeOutMs":3000,"status":0,"scheduledAtUtc":null,"startedAtUtc":null,"endedAtUtc":null,"note":"action","origin":2,"logHourUtc":null,"screen":null,"overlay":null,"duck":null}],"currentEntryId":2,"currentRemainingMs":"…","currentPositionMs":"…","offsetMs":"…","conflicts":[],"isPaused":false}}
+
+== POST /api/stations/DEMO/air/commands
+200
+content-type: application/json; charset=utf-8
+{"accepted":true,"message":null,"state":{"stationId":1,"stationCode":"DEMO","serverUtc":"<now>","lock":{"stationId":1,"holderKind":1,"holderId":"test:server","holderName":"Serveur test","leaseUntilUtc":"<now>","forced":false},"mode":0,"serverOnAir":true,"playlist":[{"id":2,"mediaItemId":1,"kind":0,"title":"Un","artist":"Ana","filePath":"…","durationMs":60000,"cues":{"cueInMs":0,"cueOutMs":60000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":0,"hookFadeMs":1500,"hookOutMs":10000,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"fadeOutMs":3000,"status":2,"scheduledAtUtc":null,"startedAtUtc":"<now>","endedAtUtc":null,"note":"action","origin":2,"logHourUtc":null,"screen":null,"overlay":null,"duck":null},{"id":3,"mediaItemId":2,"kind":0,"title":"Deux","artist":"Bob","filePath":"…","durationMs":65000,"cues":{"cueInMs":0,"cueOutMs":65000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":0,"hookFadeMs":1500,"hookOutMs":10000,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"fadeOutMs":3000,"status":1,"scheduledAtUtc":"<now+1min>","startedAtUtc":null,"endedAtUtc":null,"note":"action","origin":2,"logHourUtc":null,"screen":null,"overlay":null,"duck":null},{"id":4,"mediaItemId":3,"kind":0,"title":"Trois","artist":"Eve","filePath":"…","durationMs":70000,"cues":{"cueInMs":0,"cueOutMs":70000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":0,"hookFadeMs":1500,"hookOutMs":10000,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"fadeOutMs":3000,"status":0,"scheduledAtUtc":null,"startedAtUtc":null,"endedAtUtc":null,"note":"action","origin":2,"logHourUtc":null,"screen":null,"overlay":null,"duck":null}],"currentEntryId":2,"currentRemainingMs":"…","currentPositionMs":"…","offsetMs":"…","conflicts":[],"isPaused":false}}
+
+== POST /api/stations/DEMO/air/commands
+200
+content-type: application/json; charset=utf-8
+{"accepted":false,"message":"élément #99 introuvable dans la médiathèque de la station","state":{"stationId":1,"stationCode":"DEMO","serverUtc":"<now>","lock":{"stationId":1,"holderKind":1,"holderId":"test:server","holderName":"Serveur test","leaseUntilUtc":"<now>","forced":false},"mode":0,"serverOnAir":true,"playlist":[{"id":2,"mediaItemId":1,"kind":0,"title":"Un","artist":"Ana","filePath":"…","durationMs":60000,"cues":{"cueInMs":0,"cueOutMs":60000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":0,"hookFadeMs":1500,"hookOutMs":10000,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"fadeOutMs":3000,"status":2,"scheduledAtUtc":null,"startedAtUtc":"<now>","endedAtUtc":null,"note":"action","origin":2,"logHourUtc":null,"screen":null,"overlay":null,"duck":null},{"id":3,"mediaItemId":2,"kind":0,"title":"Deux","artist":"Bob","filePath":"…","durationMs":65000,"cues":{"cueInMs":0,"cueOutMs":65000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":0,"hookFadeMs":1500,"hookOutMs":10000,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"fadeOutMs":3000,"status":1,"scheduledAtUtc":"<now+1min>","startedAtUtc":null,"endedAtUtc":null,"note":"action","origin":2,"logHourUtc":null,"screen":null,"overlay":null,"duck":null},{"id":4,"mediaItemId":3,"kind":0,"title":"Trois","artist":"Eve","filePath":"…","durationMs":70000,"cues":{"cueInMs":0,"cueOutMs":70000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":0,"hookFadeMs":1500,"hookOutMs":10000,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"fadeOutMs":3000,"status":1,"scheduledAtUtc":"<now+2min>","startedAtUtc":null,"endedAtUtc":null,"note":"action","origin":2,"logHourUtc":null,"screen":null,"overlay":null,"duck":null}],"currentEntryId":2,"currentRemainingMs":"…","currentPositionMs":"…","offsetMs":"…","conflicts":[],"isPaused":false}}
+
+== POST /api/stations/DEMO/air/commands
+200
+content-type: application/json; charset=utf-8
+{"accepted":true,"message":null,"state":{"stationId":1,"stationCode":"DEMO","serverUtc":"<now>","lock":{"stationId":1,"holderKind":1,"holderId":"test:server","holderName":"Serveur test","leaseUntilUtc":"<now>","forced":false},"mode":1,"serverOnAir":true,"playlist":[{"id":2,"mediaItemId":1,"kind":0,"title":"Un","artist":"Ana","filePath":"…","durationMs":60000,"cues":{"cueInMs":0,"cueOutMs":60000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":0,"hookFadeMs":1500,"hookOutMs":10000,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"fadeOutMs":3000,"status":2,"scheduledAtUtc":null,"startedAtUtc":"<now>","endedAtUtc":null,"note":"action","origin":2,"logHourUtc":null,"screen":null,"overlay":null,"duck":null},{"id":3,"mediaItemId":2,"kind":0,"title":"Deux","artist":"Bob","filePath":"…","durationMs":65000,"cues":{"cueInMs":0,"cueOutMs":65000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":0,"hookFadeMs":1500,"hookOutMs":10000,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"fadeOutMs":3000,"status":1,"scheduledAtUtc":"<now+1min>","startedAtUtc":null,"endedAtUtc":null,"note":"action","origin":2,"logHourUtc":null,"screen":null,"overlay":null,"duck":null},{"id":4,"mediaItemId":3,"kind":0,"title":"Trois","artist":"Eve","filePath":"…","durationMs":70000,"cues":{"cueInMs":0,"cueOutMs":70000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":0,"hookFadeMs":1500,"hookOutMs":10000,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"fadeOutMs":3000,"status":1,"scheduledAtUtc":"<now+2min>","startedAtUtc":null,"endedAtUtc":null,"note":"action","origin":2,"logHourUtc":null,"screen":null,"overlay":null,"duck":null}],"currentEntryId":2,"currentRemainingMs":"…","currentPositionMs":"…","offsetMs":"…","conflicts":[],"isPaused":false}}
+
+== POST /api/stations/DEMO/air/commands
+200
+content-type: application/json; charset=utf-8
+{"accepted":true,"message":null,"state":{"stationId":1,"stationCode":"DEMO","serverUtc":"<now>","lock":{"stationId":1,"holderKind":1,"holderId":"test:server","holderName":"Serveur test","leaseUntilUtc":"<now>","forced":false},"mode":1,"serverOnAir":true,"playlist":[{"id":2,"mediaItemId":1,"kind":0,"title":"Un","artist":"Ana","filePath":"…","durationMs":60000,"cues":{"cueInMs":0,"cueOutMs":60000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":0,"hookFadeMs":1500,"hookOutMs":10000,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"fadeOutMs":3000,"status":2,"scheduledAtUtc":null,"startedAtUtc":"<now>","endedAtUtc":null,"note":"action","origin":2,"logHourUtc":null,"screen":null,"overlay":null,"duck":null},{"id":3,"mediaItemId":2,"kind":0,"title":"Deux","artist":"Bob","filePath":"…","durationMs":65000,"cues":{"cueInMs":0,"cueOutMs":65000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":0,"hookFadeMs":1500,"hookOutMs":10000,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"fadeOutMs":3000,"status":1,"scheduledAtUtc":"<now+1min>","startedAtUtc":null,"endedAtUtc":null,"note":"action","origin":2,"logHourUtc":null,"screen":null,"overlay":null,"duck":null},{"id":4,"mediaItemId":3,"kind":0,"title":"Trois","artist":"Eve","filePath":"…","durationMs":70000,"cues":{"cueInMs":0,"cueOutMs":70000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":0,"hookFadeMs":1500,"hookOutMs":10000,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"fadeOutMs":3000,"status":1,"scheduledAtUtc":"<now+2min>","startedAtUtc":null,"endedAtUtc":null,"note":"action","origin":2,"logHourUtc":null,"screen":null,"overlay":null,"duck":null}],"currentEntryId":2,"currentRemainingMs":"…","currentPositionMs":"…","offsetMs":"…","conflicts":[],"isPaused":false}}
+
+== GET /api/stations/DEMO/state
+200
+content-type: application/json; charset=utf-8
+{"stationId":1,"stationCode":"DEMO","serverUtc":"<now>","lock":{"stationId":1,"holderKind":1,"holderId":"test:server","holderName":"Serveur test","leaseUntilUtc":"<now>","forced":false},"mode":1,"serverOnAir":true,"playlist":[{"id":2,"mediaItemId":1,"kind":0,"title":"Un","artist":"Ana","filePath":"…","durationMs":60000,"cues":{"cueInMs":0,"cueOutMs":60000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":0,"hookFadeMs":1500,"hookOutMs":10000,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"fadeOutMs":3000,"status":3,"scheduledAtUtc":null,"startedAtUtc":"<now>","endedAtUtc":"<now>","note":"action","origin":2,"logHourUtc":null,"screen":null,"overlay":null,"duck":null},{"id":3,"mediaItemId":2,"kind":0,"title":"Deux","artist":"Bob","filePath":"…","durationMs":65000,"cues":{"cueInMs":0,"cueOutMs":65000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":0,"hookFadeMs":1500,"hookOutMs":10000,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"fadeOutMs":3000,"status":2,"scheduledAtUtc":"<now+1min>","startedAtUtc":"<now>","endedAtUtc":null,"note":"action","origin":2,"logHourUtc":null,"screen":null,"overlay":null,"duck":null},{"id":4,"mediaItemId":3,"kind":0,"title":"Trois","artist":"Eve","filePath":"…","durationMs":70000,"cues":{"cueInMs":0,"cueOutMs":70000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":0,"hookFadeMs":1500,"hookOutMs":10000,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"fadeOutMs":3000,"status":1,"scheduledAtUtc":"<now+1min>","startedAtUtc":null,"endedAtUtc":null,"note":"action","origin":2,"logHourUtc":null,"screen":null,"overlay":null,"duck":null}],"currentEntryId":3,"currentRemainingMs":"…","currentPositionMs":"…","offsetMs":"…","conflicts":[],"isPaused":false}
+
+== ws state
+{"type":"state","atUtc":"<now>","data":{"stationId":1,"stationCode":"DEMO","serverUtc":"<now>","lock":{"stationId":1,"holderKind":1,"holderId":"test:server","holderName":"Serveur test","leaseUntilUtc":"<now>","forced":false},"mode":1,"serverOnAir":true,"playlist":[{"id":2,"mediaItemId":1,"kind":0,"title":"Un","artist":"Ana","filePath":"…","durationMs":60000,"cues":{"cueInMs":0,"cueOutMs":60000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":0,"hookFadeMs":1500,"hookOutMs":10000,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"fadeOutMs":3000,"status":3,"scheduledAtUtc":null,"startedAtUtc":"<now>","endedAtUtc":"<now>","note":"action","origin":2,"logHourUtc":null,"screen":null,"overlay":null,"duck":null},{"id":3,"mediaItemId":2,"kind":0,"title":"Deux","artist":"Bob","filePath":"…","durationMs":65000,"cues":{"cueInMs":0,"cueOutMs":65000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":0,"hookFadeMs":1500,"hookOutMs":10000,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"fadeOutMs":3000,"status":2,"scheduledAtUtc":"<now+1min>","startedAtUtc":"<now>","endedAtUtc":null,"note":"action","origin":2,"logHourUtc":null,"screen":null,"overlay":null,"duck":null},{"id":4,"mediaItemId":3,"kind":0,"title":"Trois","artist":"Eve","filePath":"…","durationMs":70000,"cues":{"cueInMs":0,"cueOutMs":70000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":0,"hookFadeMs":1500,"hookOutMs":10000,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"fadeOutMs":3000,"status":1,"scheduledAtUtc":"<now+1min>","startedAtUtc":null,"endedAtUtc":null,"note":"action","origin":2,"logHourUtc":null,"screen":null,"overlay":null,"duck":null}],"currentEntryId":3,"currentRemainingMs":"…","currentPositionMs":"…","offsetMs":"…","conflicts":[],"isPaused":false}}
+
+== ws sync
+{"type":"sync","atUtc":"<now>","data":{"stationId":1,"stationCode":"DEMO","versions":{"categories":1,"media":6,"clocks":0,"grid":0,"sequences":0,"rules":0,"lists":0,"campaigns":0,"log":0,"voice":0,"settings":2},"full":true,"atUtc":"<now>"}}
+
+== ws access
+{"type":"access","atUtc":"<now>","data":{"isEnabled":true,"isSuperAdmin":false,"rules":[{"pattern":"applications.*","station":null,"deny":false},{"pattern":"antenne.voir","station":"DEMO","deny":false},{"pattern":"mediatheque.voir","station":"DEMO","deny":false},{"pattern":"mediatheque.ecouter","station":"DEMO","deny":false},{"pattern":"programmation.voir","station":"DEMO","deny":false},{"pattern":"voix.voir","station":"DEMO","deny":false},{"pattern":"cartwall.voir","station":"DEMO","deny":false},{"pattern":"diffusion.voir","station":"DEMO","deny":false},{"pattern":"traitement.voir","station":"DEMO","deny":false}]}}
+
+== ws levels
+{"type":"levels","atUtc":"<now>","data":{"peakLeft":"…","peakRight":"…","rmsLeft":"…","rmsRight":"…","currentLeft":"…","currentRight":"…","isPaused":false}}
+
+== POST /api/stations/DEMO/air/commands
+200
+content-type: application/json; charset=utf-8
+{"accepted":false,"message":"déplacement refusé","state":{"stationId":1,"stationCode":"DEMO","serverUtc":"<now>","lock":{"stationId":1,"holderKind":1,"holderId":"test:server","holderName":"Serveur test","leaseUntilUtc":"<now>","forced":false},"mode":1,"serverOnAir":true,"playlist":[{"id":2,"mediaItemId":1,"kind":0,"title":"Un","artist":"Ana","filePath":"…","durationMs":60000,"cues":{"cueInMs":0,"cueOutMs":60000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":0,"hookFadeMs":1500,"hookOutMs":10000,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"fadeOutMs":3000,"status":3,"scheduledAtUtc":null,"startedAtUtc":"<now>","endedAtUtc":"<now>","note":"action","origin":2,"logHourUtc":null,"screen":null,"overlay":null,"duck":null},{"id":3,"mediaItemId":2,"kind":0,"title":"Deux","artist":"Bob","filePath":"…","durationMs":65000,"cues":{"cueInMs":0,"cueOutMs":65000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":0,"hookFadeMs":1500,"hookOutMs":10000,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"fadeOutMs":3000,"status":2,"scheduledAtUtc":"<now+1min>","startedAtUtc":"<now>","endedAtUtc":null,"note":"action","origin":2,"logHourUtc":null,"screen":null,"overlay":null,"duck":null},{"id":4,"mediaItemId":3,"kind":0,"title":"Trois","artist":"Eve","filePath":"…","durationMs":70000,"cues":{"cueInMs":0,"cueOutMs":70000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":0,"hookFadeMs":1500,"hookOutMs":10000,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"fadeOutMs":3000,"status":1,"scheduledAtUtc":"<now+1min>","startedAtUtc":null,"endedAtUtc":null,"note":"action","origin":2,"logHourUtc":null,"screen":null,"overlay":null,"duck":null}],"currentEntryId":3,"currentRemainingMs":"…","currentPositionMs":"…","offsetMs":"…","conflicts":[],"isPaused":false}}
+
+== POST /api/stations/DEMO/air/commands
+200
+content-type: application/json; charset=utf-8
+{"accepted":false,"message":"déplacement refusé","state":{"stationId":1,"stationCode":"DEMO","serverUtc":"<now>","lock":{"stationId":1,"holderKind":1,"holderId":"test:server","holderName":"Serveur test","leaseUntilUtc":"<now>","forced":false},"mode":1,"serverOnAir":true,"playlist":[{"id":2,"mediaItemId":1,"kind":0,"title":"Un","artist":"Ana","filePath":"…","durationMs":60000,"cues":{"cueInMs":0,"cueOutMs":60000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":0,"hookFadeMs":1500,"hookOutMs":10000,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"fadeOutMs":3000,"status":3,"scheduledAtUtc":null,"startedAtUtc":"<now>","endedAtUtc":"<now>","note":"action","origin":2,"logHourUtc":null,"screen":null,"overlay":null,"duck":null},{"id":3,"mediaItemId":2,"kind":0,"title":"Deux","artist":"Bob","filePath":"…","durationMs":65000,"cues":{"cueInMs":0,"cueOutMs":65000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":0,"hookFadeMs":1500,"hookOutMs":10000,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"fadeOutMs":3000,"status":2,"scheduledAtUtc":"<now+1min>","startedAtUtc":"<now>","endedAtUtc":null,"note":"action","origin":2,"logHourUtc":null,"screen":null,"overlay":null,"duck":null},{"id":4,"mediaItemId":3,"kind":0,"title":"Trois","artist":"Eve","filePath":"…","durationMs":70000,"cues":{"cueInMs":0,"cueOutMs":70000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":0,"hookFadeMs":1500,"hookOutMs":10000,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"fadeOutMs":3000,"status":1,"scheduledAtUtc":"<now+1min>","startedAtUtc":null,"endedAtUtc":null,"note":"action","origin":2,"logHourUtc":null,"screen":null,"overlay":null,"duck":null}],"currentEntryId":3,"currentRemainingMs":"…","currentPositionMs":"…","offsetMs":"…","conflicts":[],"isPaused":false}}
+
+== POST /api/stations/DEMO/air/commands
+200
+content-type: application/json; charset=utf-8
+{"accepted":false,"message":"élément introuvable ou déjà joué","state":{"stationId":1,"stationCode":"DEMO","serverUtc":"<now>","lock":{"stationId":1,"holderKind":1,"holderId":"test:server","holderName":"Serveur test","leaseUntilUtc":"<now>","forced":false},"mode":1,"serverOnAir":true,"playlist":[{"id":2,"mediaItemId":1,"kind":0,"title":"Un","artist":"Ana","filePath":"…","durationMs":60000,"cues":{"cueInMs":0,"cueOutMs":60000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":0,"hookFadeMs":1500,"hookOutMs":10000,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"fadeOutMs":3000,"status":3,"scheduledAtUtc":null,"startedAtUtc":"<now>","endedAtUtc":"<now>","note":"action","origin":2,"logHourUtc":null,"screen":null,"overlay":null,"duck":null},{"id":3,"mediaItemId":2,"kind":0,"title":"Deux","artist":"Bob","filePath":"…","durationMs":65000,"cues":{"cueInMs":0,"cueOutMs":65000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":0,"hookFadeMs":1500,"hookOutMs":10000,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"fadeOutMs":3000,"status":2,"scheduledAtUtc":"<now+1min>","startedAtUtc":"<now>","endedAtUtc":null,"note":"action","origin":2,"logHourUtc":null,"screen":null,"overlay":null,"duck":null},{"id":4,"mediaItemId":3,"kind":0,"title":"Trois","artist":"Eve","filePath":"…","durationMs":70000,"cues":{"cueInMs":0,"cueOutMs":70000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":0,"hookFadeMs":1500,"hookOutMs":10000,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"fadeOutMs":3000,"status":1,"scheduledAtUtc":"<now+1min>","startedAtUtc":null,"endedAtUtc":null,"note":"action","origin":2,"logHourUtc":null,"screen":null,"overlay":null,"duck":null}],"currentEntryId":3,"currentRemainingMs":"…","currentPositionMs":"…","offsetMs":"…","conflicts":[],"isPaused":false}}
+
+== POST /api/stations/DEMO/air/commands
+200
+content-type: application/json; charset=utf-8
+{"accepted":true,"message":null,"state":{"stationId":1,"stationCode":"DEMO","serverUtc":"<now>","lock":{"stationId":1,"holderKind":1,"holderId":"test:server","holderName":"Serveur test","leaseUntilUtc":"<now>","forced":false},"mode":1,"serverOnAir":true,"playlist":[{"id":2,"mediaItemId":1,"kind":0,"title":"Un","artist":"Ana","filePath":"…","durationMs":60000,"cues":{"cueInMs":0,"cueOutMs":60000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":0,"hookFadeMs":1500,"hookOutMs":10000,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"fadeOutMs":3000,"status":3,"scheduledAtUtc":null,"startedAtUtc":"<now>","endedAtUtc":"<now>","note":"action","origin":2,"logHourUtc":null,"screen":null,"overlay":null,"duck":null},{"id":3,"mediaItemId":2,"kind":0,"title":"Deux","artist":"Bob","filePath":"…","durationMs":65000,"cues":{"cueInMs":0,"cueOutMs":65000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":0,"hookFadeMs":1500,"hookOutMs":10000,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"fadeOutMs":3000,"status":2,"scheduledAtUtc":"<now+1min>","startedAtUtc":"<now>","endedAtUtc":null,"note":"action","origin":2,"logHourUtc":null,"screen":null,"overlay":null,"duck":null},{"id":4,"mediaItemId":3,"kind":0,"title":"Trois","artist":"Eve","filePath":"…","durationMs":70000,"cues":{"cueInMs":0,"cueOutMs":70000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":0,"hookFadeMs":1500,"hookOutMs":10000,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"fadeOutMs":3000,"status":1,"scheduledAtUtc":"<now+1min>","startedAtUtc":null,"endedAtUtc":null,"note":"action","origin":2,"logHourUtc":null,"screen":null,"overlay":null,"duck":null}],"currentEntryId":3,"currentRemainingMs":"…","currentPositionMs":"…","offsetMs":"…","conflicts":[],"isPaused":false}}
+
+== POST /api/stations/DEMO/air/commands
+200
+content-type: application/json; charset=utf-8
+{"accepted":true,"message":null,"state":{"stationId":1,"stationCode":"DEMO","serverUtc":"<now>","lock":{"stationId":1,"holderKind":1,"holderId":"test:server","holderName":"Serveur test","leaseUntilUtc":"<now>","forced":false},"mode":1,"serverOnAir":true,"playlist":[{"id":2,"mediaItemId":1,"kind":0,"title":"Un","artist":"Ana","filePath":"…","durationMs":60000,"cues":{"cueInMs":0,"cueOutMs":60000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":0,"hookFadeMs":1500,"hookOutMs":10000,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"fadeOutMs":3000,"status":3,"scheduledAtUtc":null,"startedAtUtc":"<now>","endedAtUtc":"<now>","note":"action","origin":2,"logHourUtc":null,"screen":null,"overlay":null,"duck":null},{"id":3,"mediaItemId":2,"kind":0,"title":"Deux","artist":"Bob","filePath":"…","durationMs":65000,"cues":{"cueInMs":0,"cueOutMs":65000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":0,"hookFadeMs":1500,"hookOutMs":10000,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"fadeOutMs":3000,"status":2,"scheduledAtUtc":"<now+1min>","startedAtUtc":"<now>","endedAtUtc":null,"note":"action","origin":2,"logHourUtc":null,"screen":null,"overlay":null,"duck":null},{"id":4,"mediaItemId":3,"kind":0,"title":"Trois","artist":"Eve","filePath":"…","durationMs":70000,"cues":{"cueInMs":0,"cueOutMs":70000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":0,"hookFadeMs":1500,"hookOutMs":10000,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"fadeOutMs":3000,"status":1,"scheduledAtUtc":"<now+1min>","startedAtUtc":null,"endedAtUtc":null,"note":"action","origin":2,"logHourUtc":null,"screen":null,"overlay":null,"duck":null}],"currentEntryId":3,"currentRemainingMs":"…","currentPositionMs":"…","offsetMs":"…","conflicts":[],"isPaused":true}}
+
+== POST /api/stations/DEMO/air/commands
+200
+content-type: application/json; charset=utf-8
+{"accepted":false,"message":"élément introuvable ou déjà joué","state":{"stationId":1,"stationCode":"DEMO","serverUtc":"<now>","lock":{"stationId":1,"holderKind":1,"holderId":"test:server","holderName":"Serveur test","leaseUntilUtc":"<now>","forced":false},"mode":1,"serverOnAir":true,"playlist":[{"id":2,"mediaItemId":1,"kind":0,"title":"Un","artist":"Ana","filePath":"…","durationMs":60000,"cues":{"cueInMs":0,"cueOutMs":60000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":0,"hookFadeMs":1500,"hookOutMs":10000,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"fadeOutMs":3000,"status":3,"scheduledAtUtc":null,"startedAtUtc":"<now>","endedAtUtc":"<now>","note":"action","origin":2,"logHourUtc":null,"screen":null,"overlay":null,"duck":null},{"id":3,"mediaItemId":2,"kind":0,"title":"Deux","artist":"Bob","filePath":"…","durationMs":65000,"cues":{"cueInMs":0,"cueOutMs":65000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":0,"hookFadeMs":1500,"hookOutMs":10000,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"fadeOutMs":3000,"status":2,"scheduledAtUtc":"<now+1min>","startedAtUtc":"<now>","endedAtUtc":null,"note":"action","origin":2,"logHourUtc":null,"screen":null,"overlay":null,"duck":null},{"id":4,"mediaItemId":3,"kind":0,"title":"Trois","artist":"Eve","filePath":"…","durationMs":70000,"cues":{"cueInMs":0,"cueOutMs":70000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":0,"hookFadeMs":1500,"hookOutMs":10000,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"fadeOutMs":3000,"status":1,"scheduledAtUtc":"<now+1min>","startedAtUtc":null,"endedAtUtc":null,"note":"action","origin":2,"logHourUtc":null,"screen":null,"overlay":null,"duck":null}],"currentEntryId":3,"currentRemainingMs":"…","currentPositionMs":"…","offsetMs":"…","conflicts":[],"isPaused":false}}
+
+== POST /api/stations/DEMO/air/commands
+200
+content-type: application/json; charset=utf-8
+{"accepted":false,"message":"commande inconnue : Danser","state":{"stationId":1,"stationCode":"DEMO","serverUtc":"<now>","lock":{"stationId":1,"holderKind":1,"holderId":"test:server","holderName":"Serveur test","leaseUntilUtc":"<now>","forced":false},"mode":1,"serverOnAir":true,"playlist":[{"id":2,"mediaItemId":1,"kind":0,"title":"Un","artist":"Ana","filePath":"…","durationMs":60000,"cues":{"cueInMs":0,"cueOutMs":60000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":0,"hookFadeMs":1500,"hookOutMs":10000,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"fadeOutMs":3000,"status":3,"scheduledAtUtc":null,"startedAtUtc":"<now>","endedAtUtc":"<now>","note":"action","origin":2,"logHourUtc":null,"screen":null,"overlay":null,"duck":null},{"id":3,"mediaItemId":2,"kind":0,"title":"Deux","artist":"Bob","filePath":"…","durationMs":65000,"cues":{"cueInMs":0,"cueOutMs":65000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":0,"hookFadeMs":1500,"hookOutMs":10000,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"fadeOutMs":3000,"status":2,"scheduledAtUtc":"<now+1min>","startedAtUtc":"<now>","endedAtUtc":null,"note":"action","origin":2,"logHourUtc":null,"screen":null,"overlay":null,"duck":null},{"id":4,"mediaItemId":3,"kind":0,"title":"Trois","artist":"Eve","filePath":"…","durationMs":70000,"cues":{"cueInMs":0,"cueOutMs":70000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":0,"hookFadeMs":1500,"hookOutMs":10000,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"fadeOutMs":3000,"status":1,"scheduledAtUtc":"<now+1min>","startedAtUtc":null,"endedAtUtc":null,"note":"action","origin":2,"logHourUtc":null,"screen":null,"overlay":null,"duck":null}],"currentEntryId":3,"currentRemainingMs":"…","currentPositionMs":"…","offsetMs":"…","conflicts":[],"isPaused":false}}
+
+== POST /api/stations/DEMO/air/commands
+200
+content-type: application/json; charset=utf-8
+{"accepted":false,"message":"commande inconnue : ","state":{"stationId":1,"stationCode":"DEMO","serverUtc":"<now>","lock":{"stationId":1,"holderKind":1,"holderId":"test:server","holderName":"Serveur test","leaseUntilUtc":"<now>","forced":false},"mode":1,"serverOnAir":true,"playlist":[{"id":2,"mediaItemId":1,"kind":0,"title":"Un","artist":"Ana","filePath":"…","durationMs":60000,"cues":{"cueInMs":0,"cueOutMs":60000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":0,"hookFadeMs":1500,"hookOutMs":10000,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"fadeOutMs":3000,"status":3,"scheduledAtUtc":null,"startedAtUtc":"<now>","endedAtUtc":"<now>","note":"action","origin":2,"logHourUtc":null,"screen":null,"overlay":null,"duck":null},{"id":3,"mediaItemId":2,"kind":0,"title":"Deux","artist":"Bob","filePath":"…","durationMs":65000,"cues":{"cueInMs":0,"cueOutMs":65000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":0,"hookFadeMs":1500,"hookOutMs":10000,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"fadeOutMs":3000,"status":2,"scheduledAtUtc":"<now+1min>","startedAtUtc":"<now>","endedAtUtc":null,"note":"action","origin":2,"logHourUtc":null,"screen":null,"overlay":null,"duck":null},{"id":4,"mediaItemId":3,"kind":0,"title":"Trois","artist":"Eve","filePath":"…","durationMs":70000,"cues":{"cueInMs":0,"cueOutMs":70000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":0,"hookFadeMs":1500,"hookOutMs":10000,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"fadeOutMs":3000,"status":1,"scheduledAtUtc":"<now+1min>","startedAtUtc":null,"endedAtUtc":null,"note":"action","origin":2,"logHourUtc":null,"screen":null,"overlay":null,"duck":null}],"currentEntryId":3,"currentRemainingMs":"…","currentPositionMs":"…","offsetMs":"…","conflicts":[],"isPaused":false}}
+
+== POST /api/stations/DEMO/air/commands
+403
+content-type: application/json; charset=utf-8
+{"error":"accès refusé","detail":"votre compte n'a pas le droit « Piloter » sur DEMO","serverContract":null,"code":"permission_denied","challenge":null,"permission":"antenne.piloter"}
+
+== POST /api/stations/DEMO/air/commands
+200
+content-type: application/json; charset=utf-8
+{"accepted":false,"message":"voix manquante","state":{"stationId":1,"stationCode":"DEMO","serverUtc":"<now>","lock":{"stationId":1,"holderKind":1,"holderId":"test:server","holderName":"Serveur test","leaseUntilUtc":"<now>","forced":false},"mode":1,"serverOnAir":true,"playlist":[{"id":2,"mediaItemId":1,"kind":0,"title":"Un","artist":"Ana","filePath":"…","durationMs":60000,"cues":{"cueInMs":0,"cueOutMs":60000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":0,"hookFadeMs":1500,"hookOutMs":10000,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"fadeOutMs":3000,"status":3,"scheduledAtUtc":null,"startedAtUtc":"<now>","endedAtUtc":"<now>","note":"action","origin":2,"logHourUtc":null,"screen":null,"overlay":null,"duck":null},{"id":3,"mediaItemId":2,"kind":0,"title":"Deux","artist":"Bob","filePath":"…","durationMs":65000,"cues":{"cueInMs":0,"cueOutMs":65000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":0,"hookFadeMs":1500,"hookOutMs":10000,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"fadeOutMs":3000,"status":2,"scheduledAtUtc":"<now+1min>","startedAtUtc":"<now>","endedAtUtc":null,"note":"action","origin":2,"logHourUtc":null,"screen":null,"overlay":null,"duck":null},{"id":4,"mediaItemId":3,"kind":0,"title":"Trois","artist":"Eve","filePath":"…","durationMs":70000,"cues":{"cueInMs":0,"cueOutMs":70000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":0,"hookFadeMs":1500,"hookOutMs":10000,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"fadeOutMs":3000,"status":1,"scheduledAtUtc":"<now+1min>","startedAtUtc":null,"endedAtUtc":null,"note":"action","origin":2,"logHourUtc":null,"screen":null,"overlay":null,"duck":null}],"currentEntryId":3,"currentRemainingMs":"…","currentPositionMs":"…","offsetMs":"…","conflicts":[],"isPaused":false}}
+
+== POST /api/stations/DEMO/air/commands
+200
+content-type: application/json; charset=utf-8
+{"accepted":false,"message":"L'élément #1 n'est pas un voice track","state":{"stationId":1,"stationCode":"DEMO","serverUtc":"<now>","lock":{"stationId":1,"holderKind":1,"holderId":"test:server","holderName":"Serveur test","leaseUntilUtc":"<now>","forced":false},"mode":1,"serverOnAir":true,"playlist":[{"id":2,"mediaItemId":1,"kind":0,"title":"Un","artist":"Ana","filePath":"…","durationMs":60000,"cues":{"cueInMs":0,"cueOutMs":60000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":0,"hookFadeMs":1500,"hookOutMs":10000,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"fadeOutMs":3000,"status":3,"scheduledAtUtc":null,"startedAtUtc":"<now>","endedAtUtc":"<now>","note":"action","origin":2,"logHourUtc":null,"screen":null,"overlay":null,"duck":null},{"id":3,"mediaItemId":2,"kind":0,"title":"Deux","artist":"Bob","filePath":"…","durationMs":65000,"cues":{"cueInMs":0,"cueOutMs":65000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":0,"hookFadeMs":1500,"hookOutMs":10000,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"fadeOutMs":3000,"status":2,"scheduledAtUtc":"<now+1min>","startedAtUtc":"<now>","endedAtUtc":null,"note":"action","origin":2,"logHourUtc":null,"screen":null,"overlay":null,"duck":null},{"id":4,"mediaItemId":3,"kind":0,"title":"Trois","artist":"Eve","filePath":"…","durationMs":70000,"cues":{"cueInMs":0,"cueOutMs":70000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":0,"hookFadeMs":1500,"hookOutMs":10000,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"fadeOutMs":3000,"status":1,"scheduledAtUtc":"<now+1min>","startedAtUtc":null,"endedAtUtc":null,"note":"action","origin":2,"logHourUtc":null,"screen":null,"overlay":null,"duck":null}],"currentEntryId":3,"currentRemainingMs":"…","currentPositionMs":"…","offsetMs":"…","conflicts":[],"isPaused":false}}
+
+== POST /api/stations/DEMO/air/commands
+200
+content-type: application/json; charset=utf-8
+{"accepted":true,"message":null,"state":{"stationId":1,"stationCode":"DEMO","serverUtc":"<now>","lock":{"stationId":1,"holderKind":1,"holderId":"test:server","holderName":"Serveur test","leaseUntilUtc":"<now>","forced":false},"mode":0,"serverOnAir":true,"playlist":[{"id":2,"mediaItemId":1,"kind":0,"title":"Un","artist":"Ana","filePath":"…","durationMs":60000,"cues":{"cueInMs":0,"cueOutMs":60000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":0,"hookFadeMs":1500,"hookOutMs":10000,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"fadeOutMs":3000,"status":3,"scheduledAtUtc":null,"startedAtUtc":"<now>","endedAtUtc":"<now>","note":"action","origin":2,"logHourUtc":null,"screen":null,"overlay":null,"duck":null},{"id":3,"mediaItemId":2,"kind":0,"title":"Deux","artist":"Bob","filePath":"…","durationMs":65000,"cues":{"cueInMs":0,"cueOutMs":65000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":0,"hookFadeMs":1500,"hookOutMs":10000,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"fadeOutMs":3000,"status":2,"scheduledAtUtc":"<now+1min>","startedAtUtc":"<now>","endedAtUtc":null,"note":"action","origin":2,"logHourUtc":null,"screen":null,"overlay":null,"duck":null},{"id":4,"mediaItemId":3,"kind":0,"title":"Trois","artist":"Eve","filePath":"…","durationMs":70000,"cues":{"cueInMs":0,"cueOutMs":70000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":0,"hookFadeMs":1500,"hookOutMs":10000,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"fadeOutMs":3000,"status":1,"scheduledAtUtc":"<now+1min>","startedAtUtc":null,"endedAtUtc":null,"note":"action","origin":2,"logHourUtc":null,"screen":null,"overlay":null,"duck":null}],"currentEntryId":3,"currentRemainingMs":"…","currentPositionMs":"…","offsetMs":"…","conflicts":[],"isPaused":false}}
+
+== POST /api/stations/DEMO/air/commands   (refuse en AUTO)
+200
+content-type: application/json; charset=utf-8
+{"accepted":false,"message":"Refusé en AUTO (sécurité) : passez en ASSIST ou LIVE","state":{"stationId":1,"stationCode":"DEMO","serverUtc":"<now>","lock":{"stationId":1,"holderKind":1,"holderId":"test:server","holderName":"Serveur test","leaseUntilUtc":"<now>","forced":false},"mode":0,"serverOnAir":true,"playlist":[{"id":2,"mediaItemId":1,"kind":0,"title":"Un","artist":"Ana","filePath":"…","durationMs":60000,"cues":{"cueInMs":0,"cueOutMs":60000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":0,"hookFadeMs":1500,"hookOutMs":10000,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"fadeOutMs":3000,"status":3,"scheduledAtUtc":null,"startedAtUtc":"<now>","endedAtUtc":"<now>","note":"action","origin":2,"logHourUtc":null,"screen":null,"overlay":null,"duck":null},{"id":3,"mediaItemId":2,"kind":0,"title":"Deux","artist":"Bob","filePath":"…","durationMs":65000,"cues":{"cueInMs":0,"cueOutMs":65000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":0,"hookFadeMs":1500,"hookOutMs":10000,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"fadeOutMs":3000,"status":2,"scheduledAtUtc":"<now+1min>","startedAtUtc":"<now>","endedAtUtc":null,"note":"action","origin":2,"logHourUtc":null,"screen":null,"overlay":null,"duck":null},{"id":4,"mediaItemId":3,"kind":0,"title":"Trois","artist":"Eve","filePath":"…","durationMs":70000,"cues":{"cueInMs":0,"cueOutMs":70000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":0,"hookFadeMs":1500,"hookOutMs":10000,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"fadeOutMs":3000,"status":1,"scheduledAtUtc":"<now+1min>","startedAtUtc":null,"endedAtUtc":null,"note":"action","origin":2,"logHourUtc":null,"screen":null,"overlay":null,"duck":null}],"currentEntryId":3,"currentRemainingMs":"…","currentPositionMs":"…","offsetMs":"…","conflicts":[],"isPaused":false}}
+
+== POST /api/stations/NORD/air/commands
+404
+content-type: application/json; charset=utf-8
+{"error":"station non tenue par ce serveur","detail":"ce processus tient DEMO, pas NORD","serverContract":null,"code":"station_not_hosted","challenge":null,"permission":null}
+
+== POST /api/stations/DEMO/heartbeat
+200
+content-type: application/json; charset=utf-8
+{"accepted":true,"serverUtc":"<now>","lock":{"stationId":1,"holderKind":1,"holderId":"test:server","holderName":"Serveur test","leaseUntilUtc":"<now>","forced":false},"leaseRenewed":false,"message":null}
+
+== POST /api/stations/DEMO/heartbeat
+403
+content-type: application/json; charset=utf-8
+{"error":"accès refusé","detail":"votre compte n'a pas le droit « Prendre l'antenne en studio local » sur DEMO","serverContract":null,"code":"permission_denied","challenge":null,"permission":"antenne.studio"}
+
+== POST /api/stations/DEMO/heartbeat
+200
+content-type: application/json; charset=utf-8
+{"accepted":true,"serverUtc":"<now>","lock":{"stationId":1,"holderKind":1,"holderId":"test:server","holderName":"Serveur test","leaseUntilUtc":"<now>","forced":false},"leaseRenewed":false,"message":"Bail non renouvelé : l'antenne a changé de main"}
+
+== POST /api/stations/DEMO/heartbeat
+200
+content-type: application/json; charset=utf-8
+{"accepted":false,"serverUtc":"<now>","lock":{"stationId":1,"holderKind":1,"holderId":"test:server","holderName":"Serveur test","leaseUntilUtc":"<now>","forced":false},"leaseRenewed":false,"message":"Version de contrat 9 incompatible avec 1"}
+
+== POST /api/stations/DEMO/heartbeat
+400
+
+== POST /api/stations/DEMO/control/request
+403
+content-type: application/json; charset=utf-8
+{"error":"accès refusé","detail":"votre compte n'a pas le droit « Prendre l'antenne en studio local » sur DEMO","serverContract":null,"code":"permission_denied","challenge":null,"permission":"antenne.studio"}
+
+== POST /api/stations/DEMO/control/request
+200
+content-type: application/json; charset=utf-8
+{"granted":true,"lock":{"stationId":1,"holderKind":2,"holderId":"poste-1","holderName":"Studio","leaseUntilUtc":"<now>","forced":false},"token":"<bail>","message":null}
+
+== POST /api/stations/DEMO/heartbeat
+200
+content-type: application/json; charset=utf-8
+{"accepted":true,"serverUtc":"<now>","lock":{"stationId":1,"holderKind":2,"holderId":"poste-1","holderName":"Studio","leaseUntilUtc":"<now>","forced":false},"leaseRenewed":true,"message":null}
+
+== GET /api/stations/DEMO/state
+200
+content-type: application/json; charset=utf-8
+{"stationId":1,"stationCode":"DEMO","serverUtc":"<now>","lock":{"stationId":1,"holderKind":2,"holderId":"poste-1","holderName":"Studio","leaseUntilUtc":"<now>","forced":false},"mode":0,"serverOnAir":false,"playlist":[{"id":2,"mediaItemId":1,"kind":0,"title":"Un","artist":"Ana","filePath":"…","durationMs":60000,"cues":{"cueInMs":0,"cueOutMs":60000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":0,"hookFadeMs":1500,"hookOutMs":10000,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"fadeOutMs":3000,"status":3,"scheduledAtUtc":null,"startedAtUtc":"<now>","endedAtUtc":"<now>","note":"action","origin":2,"logHourUtc":null,"screen":null,"overlay":null,"duck":null},{"id":3,"mediaItemId":2,"kind":0,"title":"Deux","artist":"Bob","filePath":"…","durationMs":65000,"cues":{"cueInMs":0,"cueOutMs":65000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":0,"hookFadeMs":1500,"hookOutMs":10000,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"fadeOutMs":3000,"status":2,"scheduledAtUtc":"<now+1min>","startedAtUtc":"<now>","endedAtUtc":null,"note":"action","origin":2,"logHourUtc":null,"screen":null,"overlay":null,"duck":null},{"id":4,"mediaItemId":3,"kind":0,"title":"Trois","artist":"Eve","filePath":"…","durationMs":70000,"cues":{"cueInMs":0,"cueOutMs":70000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":0,"hookFadeMs":1500,"hookOutMs":10000,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"fadeOutMs":3000,"status":1,"scheduledAtUtc":"<now+1min>","startedAtUtc":null,"endedAtUtc":null,"note":"action","origin":2,"logHourUtc":null,"screen":null,"overlay":null,"duck":null}],"currentEntryId":3,"currentRemainingMs":"…","currentPositionMs":"…","offsetMs":"…","conflicts":[],"isPaused":false}
+
+== POST /api/stations/DEMO/air/commands   (le studio tient l'antenne)
+200
+content-type: application/json; charset=utf-8
+{"accepted":false,"message":"L'antenne est tenue par le studio « Studio » : commandes d'antenne refusées depuis la télécommande.","state":{"stationId":1,"stationCode":"DEMO","serverUtc":"<now>","lock":{"stationId":1,"holderKind":2,"holderId":"poste-1","holderName":"Studio","leaseUntilUtc":"<now>","forced":false},"mode":0,"serverOnAir":false,"playlist":[{"id":2,"mediaItemId":1,"kind":0,"title":"Un","artist":"Ana","filePath":"…","durationMs":60000,"cues":{"cueInMs":0,"cueOutMs":60000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":0,"hookFadeMs":1500,"hookOutMs":10000,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"fadeOutMs":3000,"status":3,"scheduledAtUtc":null,"startedAtUtc":"<now>","endedAtUtc":"<now>","note":"action","origin":2,"logHourUtc":null,"screen":null,"overlay":null,"duck":null},{"id":3,"mediaItemId":2,"kind":0,"title":"Deux","artist":"Bob","filePath":"…","durationMs":65000,"cues":{"cueInMs":0,"cueOutMs":65000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":0,"hookFadeMs":1500,"hookOutMs":10000,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"fadeOutMs":3000,"status":2,"scheduledAtUtc":"<now+1min>","startedAtUtc":"<now>","endedAtUtc":null,"note":"action","origin":2,"logHourUtc":null,"screen":null,"overlay":null,"duck":null},{"id":4,"mediaItemId":3,"kind":0,"title":"Trois","artist":"Eve","filePath":"…","durationMs":70000,"cues":{"cueInMs":0,"cueOutMs":70000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":0,"hookFadeMs":1500,"hookOutMs":10000,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"fadeOutMs":3000,"status":1,"scheduledAtUtc":"<now+1min>","startedAtUtc":null,"endedAtUtc":null,"note":"action","origin":2,"logHourUtc":null,"screen":null,"overlay":null,"duck":null}],"currentEntryId":3,"currentRemainingMs":"…","currentPositionMs":"…","offsetMs":"…","conflicts":[],"isPaused":false}}
+
+== POST /api/stations/DEMO/control/request
+200
+content-type: application/json; charset=utf-8
+{"granted":false,"lock":{"stationId":1,"holderKind":2,"holderId":"poste-1","holderName":"Studio","leaseUntilUtc":"<now>","forced":false},"token":null,"message":"Antenne tenue par Studio jusqu'à <heure> UTC"}
+
+== POST /api/stations/DEMO/control/request
+403
+content-type: application/json; charset=utf-8
+{"error":"accès refusé","detail":"votre compte n'a pas le droit « Forcer la prise d'antenne » sur DEMO","serverContract":null,"code":"permission_denied","challenge":null,"permission":"antenne.forcer"}
+
+== POST /api/stations/DEMO/control/request
+200
+content-type: application/json; charset=utf-8
+{"granted":true,"lock":{"stationId":1,"holderKind":2,"holderId":"poste-2","holderName":"Régie","leaseUntilUtc":"<now>","forced":true},"token":"<bail2>","message":null}
+
+== POST /api/stations/DEMO/heartbeat   (bail perdu)
+200
+content-type: application/json; charset=utf-8
+{"accepted":true,"serverUtc":"<now>","lock":{"stationId":1,"holderKind":2,"holderId":"poste-2","holderName":"Régie","leaseUntilUtc":"<now>","forced":true},"leaseRenewed":false,"message":"Bail non renouvelé : l'antenne a changé de main"}
+
+== POST /api/stations/DEMO/control/release
+200
+content-type: application/json; charset=utf-8
+false
+
+== POST /api/stations/DEMO/control/release
+403
+content-type: application/json; charset=utf-8
+{"error":"accès refusé","detail":"votre compte n'a pas le droit « Prendre l'antenne en studio local » sur DEMO","serverContract":null,"code":"permission_denied","challenge":null,"permission":"antenne.studio"}
+
+== POST /api/stations/DEMO/control/release
+200
+content-type: application/json; charset=utf-8
+true
+
+== GET /api/stations/DEMO/state
+200
+content-type: application/json; charset=utf-8
+{"stationId":1,"stationCode":"DEMO","serverUtc":"<now>","lock":{"stationId":1,"holderKind":1,"holderId":"test:server","holderName":"Serveur test","leaseUntilUtc":"<now>","forced":false},"mode":0,"serverOnAir":true,"playlist":[{"id":2,"mediaItemId":1,"kind":0,"title":"Un","artist":"Ana","filePath":"…","durationMs":60000,"cues":{"cueInMs":0,"cueOutMs":60000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":0,"hookFadeMs":1500,"hookOutMs":10000,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"fadeOutMs":3000,"status":3,"scheduledAtUtc":null,"startedAtUtc":"<now>","endedAtUtc":"<now>","note":"action","origin":2,"logHourUtc":null,"screen":null,"overlay":null,"duck":null},{"id":3,"mediaItemId":2,"kind":0,"title":"Deux","artist":"Bob","filePath":"…","durationMs":65000,"cues":{"cueInMs":0,"cueOutMs":65000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":0,"hookFadeMs":1500,"hookOutMs":10000,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"fadeOutMs":3000,"status":3,"scheduledAtUtc":"<now+1min>","startedAtUtc":"<now>","endedAtUtc":"<now>","note":"action","origin":2,"logHourUtc":null,"screen":null,"overlay":null,"duck":null},{"id":4,"mediaItemId":3,"kind":0,"title":"Trois","artist":"Eve","filePath":"…","durationMs":70000,"cues":{"cueInMs":0,"cueOutMs":70000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":0,"hookFadeMs":1500,"hookOutMs":10000,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"fadeOutMs":3000,"status":2,"scheduledAtUtc":"<now+1min>","startedAtUtc":"<now>","endedAtUtc":null,"note":"reprise","origin":2,"logHourUtc":null,"screen":null,"overlay":null,"duck":null}],"currentEntryId":4,"currentRemainingMs":"…","currentPositionMs":"…","offsetMs":"…","conflicts":[],"isPaused":false}
+
+== POST /api/stations/DEMO/asrun
+200
+content-type: application/json; charset=utf-8
+1
+
+== POST /api/stations/DEMO/asrun   (rejoue)
+200
+content-type: application/json; charset=utf-8
+0
+
+== POST /api/stations/DEMO/asrun
+200
+content-type: application/json; charset=utf-8
+0
+
+== POST /api/stations/DEMO/asrun
+403
+content-type: application/json; charset=utf-8
+{"error":"accès refusé","detail":"votre compte n'a pas le droit « Prendre l'antenne en studio local » sur DEMO","serverContract":null,"code":"permission_denied","challenge":null,"permission":"antenne.studio"}
+
+== POST /api/stations/DEMO/incidents
+204
+
+== ws incident
+{"type":"incident","atUtc":"<now>","data":{"atUtc":"2025-01-01T10:00:00Z","kind":"Essai","message":"Un incident du poste","entryId":null,"source":"client:julie"}}
+
+== POST /api/stations/DEMO/triggers/Rest/salut
+200
+content-type: application/json; charset=utf-8
+{"lists":0,"executed":0,"errors":[]}
+
+== POST /api/stations/DEMO/triggers/Time/salut
+400
+content-type: application/json; charset=utf-8
+{"error":"déclencheur invalide","detail":"Rest, Button, Hotkey ou Gpio","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/stations/DEMO/triggers/Rien/salut
+400
+content-type: application/json; charset=utf-8
+{"error":"déclencheur invalide","detail":"Rest, Button, Hotkey ou Gpio","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== PUT /api/stations/DEMO/bindings
+200
+content-type: application/json; charset=utf-8
+{"id":1,"stationId":1,"kind":4,"key":"mode","name":"Mode","isEnabled":true,"actionsXml":"<ActionList version=\"1\">\n  <SetMode mode=\"Assist\" />\n</ActionList>"}
+
+== POST /api/stations/DEMO/triggers/rest/mode
+200
+content-type: application/json; charset=utf-8
+{"lists":0,"executed":0,"errors":[]}
+
+== POST /api/stations/DEMO/triggers/Button/mode
+403
+content-type: application/json; charset=utf-8
+{"error":"accès refusé","detail":"votre compte n'a pas le droit « Lancer une action programmée » sur DEMO","serverContract":null,"code":"permission_denied","challenge":null,"permission":"antenne.declencher"}
+
+== GET /api/stations/DEMO/airchecks/settings
+200
+content-type: application/json; charset=utf-8
+{"retentionDays":30,"rootDirectory":"<dir>/logger/DEMO","usedBytes":"…","freeBytes":"…","filesKept":1,"bitrateKbps":128}
+
+== PUT /api/stations/DEMO/airchecks/settings
+200
+content-type: application/json; charset=utf-8
+{"retentionDays":45,"rootDirectory":"<dir>/logger/DEMO","usedBytes":"…","freeBytes":"…","filesKept":1,"bitrateKbps":160}
+
+== PUT /api/stations/DEMO/airchecks/settings
+400
+content-type: application/json; charset=utf-8
+{"error":"rétention invalide","detail":"entre 1 et 365 jours","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== PUT /api/stations/DEMO/airchecks/settings
+400
+content-type: application/json; charset=utf-8
+{"error":"qualité invalide","detail":"7 kb/s n'est pas proposé : 64, 96, 128, 160, 192, 256, 320 kb/s","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== PUT /api/stations/DEMO/airchecks/settings
+403
+content-type: application/json; charset=utf-8
+{"error":"accès refusé","detail":"votre compte n'a pas le droit « Régler les piges » sur DEMO","serverContract":null,"code":"permission_denied","challenge":null,"permission":"piges.regler"}
+
+== GET /api/stations/DEMO/airchecks?from=2025-03-01&to=2025-03-05
+200
+content-type: application/json; charset=utf-8
+[]
+
+== GET /api/stations/DEMO/airchecks?from=2025-03-05&to=2025-03-01
+400
+content-type: application/json; charset=utf-8
+{"error":"période invalide","detail":"from doit précéder to","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== GET /api/stations/DEMO/airchecks?from=mars
+400
+
+== GET /api/stations/DEMO/airchecks/2025-03-03/8
+404
+content-type: application/json; charset=utf-8
+{"error":"pige introuvable","detail":"aucun enregistrement pour le 03/03/2025 à 08h","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== GET /api/stations/DEMO/airchecks/2025-03-03/8?ecoute=true
+404
+content-type: application/json; charset=utf-8
+{"error":"pige introuvable","detail":"aucun enregistrement pour le 03/03/2025 à 08h","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== GET /api/stations/DEMO/airchecks/2025-03-03/8
+404
+content-type: application/json; charset=utf-8
+{"error":"pige introuvable","detail":"aucun enregistrement pour le 03/03/2025 à 08h","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== GET /api/stations/DEMO/airchecks/2025-03-03/9
+404
+content-type: application/json; charset=utf-8
+{"error":"pige introuvable","detail":"aucun enregistrement pour le 03/03/2025 à 09h","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== GET /api/stations/DEMO/airchecks/2025-03-03/24
+400
+content-type: application/json; charset=utf-8
+{"error":"heure invalide","detail":"entre 0 et 23","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== GET /api/stations/DEMO/airchecks/2025-03-03/huit
+404
+
+== GET /api/stations/DEMO/airchecks/2025-13-03/8
+400
+
+== GET /api/stations/DEMO/airchecks/2025-03-03/8
+403
+content-type: application/json; charset=utf-8
+{"error":"accès refusé","detail":"votre compte n'a pas le droit « Écouter une pige » sur DEMO","serverContract":null,"code":"permission_denied","challenge":null,"permission":"piges.ecouter"}
+
+== POST /api/stations
+201
+content-type: application/json; charset=utf-8
+{"id":3,"code":"SUD","name":"Sud","timeZone":"Europe/Paris","isEnabled":true,"mediaCount":0,"hosted":false,"state":"stopped","stateReason":"ce serveur ne tient que DEMO (mode une station) : cette station est tenue par un autre serveur, ou par aucun","stateSinceUtc":null,"streamUrl":null,"encoders":[],"incidents":[]}
+
+== POST /api/stations
+409
+content-type: application/json; charset=utf-8
+{"error":"opération refusée","detail":"La station SUD existe déjà.","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/stations
+400
+content-type: application/json; charset=utf-8
+{"error":"requête invalide","detail":"Code de station : lettres, chiffres, « - » et « _ » seulement, sans espace (ex. DEMO).","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/stations
+400
+content-type: application/json; charset=utf-8
+{"error":"requête invalide","detail":"Fuseau horaire inconnu : Mars/Olympus (identifiant IANA attendu, ex. Europe/Paris)","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/stations
+403
+content-type: application/json; charset=utf-8
+{"error":"accès refusé","detail":"votre compte n'a pas le droit « Créer une station »","serverContract":null,"code":"permission_denied","challenge":null,"permission":"stations.creer"}
+
+== PUT /api/stations/SUD
+200
+content-type: application/json; charset=utf-8
+{"id":3,"code":"SUD","name":"Grand Sud","timeZone":"Europe/Paris","isEnabled":true,"mediaCount":0,"hosted":false,"state":"stopped","stateReason":"ce serveur ne tient que DEMO (mode une station) : cette station est tenue par un autre serveur, ou par aucun","stateSinceUtc":null,"streamUrl":null,"encoders":[],"incidents":[]}
+
+== PUT /api/stations/SUD
+200
+content-type: application/json; charset=utf-8
+{"id":3,"code":"SUD","name":"Grand Sud","timeZone":"Europe/Paris","isEnabled":false,"mediaCount":0,"hosted":false,"state":"stopped","stateReason":"station désactivée ; ce serveur ne tient que DEMO (mode une station) : cette station est tenue par un autre serveur, ou par aucun","stateSinceUtc":null,"streamUrl":null,"encoders":[],"incidents":[]}
+
+== PUT /api/stations/SUD
+200
+content-type: application/json; charset=utf-8
+{"id":3,"code":"SUD","name":"Grand Sud","timeZone":"Europe/Paris","isEnabled":false,"mediaCount":0,"hosted":false,"state":"stopped","stateReason":"station désactivée ; ce serveur ne tient que DEMO (mode une station) : cette station est tenue par un autre serveur, ou par aucun","stateSinceUtc":null,"streamUrl":null,"encoders":[],"incidents":[]}
+
+== PUT /api/stations/SUD
+400
+content-type: application/json; charset=utf-8
+{"error":"requête invalide","detail":"Fuseau horaire inconnu : Nulle/Part (identifiant IANA attendu, ex. Europe/Paris)","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== PUT /api/stations/RIEN
+404
+content-type: application/json; charset=utf-8
+{"error":"station inconnue","detail":"RIEN","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== PUT /api/stations/DEMO
+403
+content-type: application/json; charset=utf-8
+{"error":"accès refusé","detail":"votre compte n'a pas le droit « Modifier une station » sur DEMO","serverContract":null,"code":"permission_denied","challenge":null,"permission":"stations.modifier"}
+
+== POST /api/stations/SUD/retry
+409
+content-type: application/json; charset=utf-8
+{"error":"nouvel essai refusé","detail":"Ce serveur tient une seule station (radio-server run CODE) : relancez le serveur de cette station, ou passez-le en mode plusieurs stations (run --all).","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/stations/RIEN/retry
+404
+content-type: application/json; charset=utf-8
+{"error":"station inconnue","detail":"RIEN","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== DELETE /api/stations/SUD
+400
+content-type: application/json; charset=utf-8
+{"error":"confirmation requise","detail":"ajoutez ?confirm=SUD (le code exact de la station) : la suppression efface toutes ses données en base","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== DELETE /api/stations/SUD?confirm=sud
+400
+content-type: application/json; charset=utf-8
+{"error":"confirmation requise","detail":"ajoutez ?confirm=SUD (le code exact de la station) : la suppression efface toutes ses données en base","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== DELETE /api/stations/SUD?confirm=SUD
+200
+content-type: application/json; charset=utf-8
+true
+
+== DELETE /api/stations/DEMO?confirm=DEMO
+409
+content-type: application/json; charset=utf-8
+{"error":"suppression refusée","detail":"La station DEMO est tenue par ce serveur (mode une station) : arrêtez ce serveur avant de la supprimer.","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== DELETE /api/stations/RIEN?confirm=RIEN
+404
+content-type: application/json; charset=utf-8
+{"error":"station inconnue","detail":"RIEN","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== GET /ws/stations/DEMO
+400
+
+== GET /ws/stations/DEMO?contract=1.39
+400
+
+== GET /ws/stations/DEMO?contract=2.0&access_token=<vue>
+400
+
+== GET /ws/stations/NORD?contract=1.39&access_token=<vue>
+400
+
+== GET /ws/stations/RIEN?contract=1.39&access_token=<vue>
+400
+
+== GET /ws/stations/NORD?contract=1.39&access_token=<admin>
+400
+
+== GET /ws/stations/DEMO?contract=1.39&access_token=faux
+400
+
+== ws access
+{"type":"access","atUtc":"<now>","data":{"isEnabled":true,"isSuperAdmin":false,"rules":[{"pattern":"applications.*","station":null,"deny":false},{"pattern":"antenne.voir","station":"DEMO","deny":false},{"pattern":"mediatheque.voir","station":"DEMO","deny":false},{"pattern":"mediatheque.ecouter","station":"DEMO","deny":false},{"pattern":"programmation.voir","station":"DEMO","deny":false},{"pattern":"voix.voir","station":"DEMO","deny":false},{"pattern":"cartwall.voir","station":"DEMO","deny":false},{"pattern":"diffusion.voir","station":"DEMO","deny":false},{"pattern":"traitement.voir","station":"DEMO","deny":false},{"pattern":"antenne.piloter","station":"DEMO","deny":false},{"pattern":"antenne.playlist","station":"DEMO","deny":false},{"pattern":"antenne.studio","station":"DEMO","deny":false},{"pattern":"antenne.declencher","station":"DEMO","deny":false},{"pattern":"mediatheque.marqueurs","station":"DEMO","deny":false},{"pattern":"voix.enregistrer","station":"DEMO","deny":false},{"pattern":"cartwall.modifier","station":"DEMO","deny":false},{"pattern":"piges.voir","station":"DEMO","deny":false},{"pattern":"piges.ecouter","station":"DEMO","deny":false},{"pattern":"piges.telecharger","station":"DEMO","deny":false}]}}
+
+== POST /api/auth/logout
+204
+
+== ws fermé
+1008 permission_denied
+
+| 1 | admin | login | <null> | poste | 1
+| 2 | julie | login | <null> | poste | 1
+| 3 | vue | login | <null> | poste | 1
+| 4 | admin | category.create | 1 | TUBES « TUBES » (Music) par l'API | 1
+| 5 | admin | media.upload | 1 | #1 Ana – Un (créé) <dir>/media/Ana - Un.wav | 1
+| 6 | admin | media.upload | 1 | #2 Bob – Deux (créé) <dir>/media/Bob - Deux.wav | 1
+| 7 | admin | media.upload | 1 | #3 Eve – Trois (créé) <dir>/media/Eve - Trois.wav | 1
+| 8 | julie | air.Insert | 1 | Insertion de « Un » de Ana (musique) · ligne n° 2, en fin de playlist | 1
+| 9 | julie | air.Insert | 1 | Insertion de « Deux » de Bob (musique) · ligne n° 3, en fin de playlist | 1
+| 10 | julie | air.Insert | 1 | Insertion de « Trois » de Eve (musique) · ligne n° 4, en fin de playlist | 1
+| 11 | julie | air.Insert | 1 | Insertion de l'élément n° 99 — refusé : élément #99 introuvable dans la médiathèque de la station | 0
+| 12 | julie | air.SetMode | 1 | {"Kind":"SetMode","EntryId":null,"Index":null,"Mode":1,"MediaItemId":null,"FilePath":null,"Position":null,"Cues":null,"Overlay":null,"HourUtc":null,"AtCurrentTime":null} | 1
+| 13 | julie | air.Move | 1 | Déplacement de « Deux » de Bob (musique) · ligne n° 3 — refusé : déplacement refusé | 0
+| 14 | julie | air.Move | 1 | Déplacement de ligne n° 99 (introuvable) — refusé : déplacement refusé | 0
+| 15 | julie | air.Remove | 1 | Retrait de « Un » de Ana (musique) · ligne n° 2 — refusé : élément introuvable ou déjà joué | 0
+| 16 | julie | air.Pause | 1 | {"Kind":"Pause","EntryId":null,"Index":null,"Mode":null,"MediaItemId":null,"FilePath":null,"Position":null,"Cues":null,"Overlay":null,"HourUtc":null,"AtCurrentTime":null} | 1
+| 17 | julie | air.Unpause | 1 | {"Kind":"Unpause","EntryId":null,"Index":null,"Mode":null,"MediaItemId":null,"FilePath":null,"Position":null,"Cues":null,"Overlay":null,"HourUtc":null,"AtCurrentTime":null} | 1
+| 18 | julie | air.MakeNext | 1 | Jouer ensuite : « Deux » de Bob (musique) · ligne n° 3 — refusé : élément introuvable ou déjà joué | 0
+| 19 | vue | air.PlayNext | 1 | {"Kind":"PlayNext","EntryId":null,"Index":null,"Mode":null,"MediaItemId":null,"FilePath":null,"Position":null,"Cues":null,"Overlay":null,"HourUtc":null,"AtCurrentTime":null} | 0
+| 20 | julie | air.SetMode | 1 | {"Kind":"SetMode","EntryId":null,"Index":null,"Mode":0,"MediaItemId":null,"FilePath":null,"Position":null,"Cues":null,"Overlay":null,"HourUtc":null,"AtCurrentTime":null} | 1
+| 21 | julie | air.PlayNext | 1 | {"Kind":"PlayNext","EntryId":null,"Index":null,"Mode":null,"MediaItemId":null,"FilePath":null,"Position":null,"Cues":null,"Overlay":null,"HourUtc":null,"AtCurrentTime":null} | 0
+| 22 | julie | control.request | 1 | Studio (poste-1) : accordé | 1
+| 23 | admin | air.PlayNext | 1 | {"Kind":"PlayNext","EntryId":null,"Index":null,"Mode":null,"MediaItemId":null,"FilePath":null,"Position":null,"Cues":null,"Overlay":null,"HourUtc":null,"AtCurrentTime":null} | 0
+| 24 | admin | control.request | 1 | Régie (poste-2) : refusé : Antenne tenue par Studio jusqu'à <heure> UTC | 0
+| 25 | julie | control.force | 1 | Régie | 0
+| 26 | admin | control.force | 1 | Régie (poste-2) : accordé | 1
+| 27 | julie | control.release | 1 | poste-1 | 0
+| 28 | admin | control.release | 1 | poste-2 | 1
+| 29 | julie | trigger.Rest | 1 | salut -> 0 liste(s) | 1
+| 30 | admin | trigger.Rest | 1 | mode -> 0 liste(s) | 1
+| 31 | admin | airchecks.settings | 1 | rétention 30 → 45 jour(s) · qualité 128 → 160 kb/s | 1
+| 32 | admin | station.create | 3 | SUD « Sud » (Europe/Paris) par l'API | 1
+| 33 | admin | station.create | <null> | SUD : La station SUD existe déjà. | 0
+| 34 | admin | station.create | <null> | pas bon ! : Code de station : lettres, chiffres, « - » et « _ » seulement, sans espace (ex. DEMO). | 0
+| 35 | admin | station.create | <null> | EST : Fuseau horaire inconnu : Mars/Olympus (identifiant IANA attendu, ex. Europe/Paris) | 0
+| 36 | admin | station.update | 3 | SUD : nom « Sud » → « Grand Sud » par l'API | 1
+| 37 | admin | station.update | 3 | SUD : désactivée par l'API | 1
+| 38 | admin | station.update | 3 | SUD : inchangée par l'API | 1
+| 39 | admin | station.retry | 3 | Ce serveur tient une seule station (radio-server run CODE) : relancez le serveur de cette station, ou passez-le en mode plusieurs stations (run --all). | 0
+| 40 | admin | station.delete | <null> | SUD « Grand Sud » (0 élément(s) en médiathèque) par l'API | 1
+| 41 | admin | station.delete | 1 | DEMO : La station DEMO est tenue par ce serveur (mode une station) : arrêtez ce serveur avant de la supprimer. | 0
+| 42 | vue | logout | <null> | session terminée par le poste | 1
+
+| 1 | 1 | 0 | Un | Ana | studio | Studio | <null>
+
+| Essai | Un incident du poste | client:julie
+
+| 1 | DEMO | Démo | Europe/Paris | 1
+| 2 | NORD | Nord | Europe/Paris | 1
+

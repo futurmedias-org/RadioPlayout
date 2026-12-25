@@ -1,0 +1,9 @@
+<div class="flash flash-warning" role="status">
+    {{ ui::icon("triangle-alert", 18) }}
+    <div><strong>{{ totp_guide::RECOVERY_ONCE }}</strong> {{ totp_guide::RECOVERY_KEEP }}</div>
+</div>
+<ul class="recovery-codes mono" aria-label="Codes de secours">
+    {% for code in codes %}
+        <li>{{ code }}</li>
+    {% endfor %}
+</ul>

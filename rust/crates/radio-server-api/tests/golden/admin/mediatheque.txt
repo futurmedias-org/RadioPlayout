@@ -1,0 +1,882 @@
+
+== admin GET /admin/mediatheque?station=RADIO
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0 :
+cache-control: no-cache, no-store
+content-security-policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+content-type: text/html; charset=utf-8
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+pragma: no-cache
+referrer-policy: no-referrer
+x-content-type-options: nosniff
+x-frame-options: DENY
+cadre +0 <!doctype html>
+cadre +1 <html lang="fr">
+cadre +2 <head>
+cadre +3 <meta charset="utf-8">
+cadre +4 <meta content="width=device-width, initial-scale=1" name="viewport">
+cadre +5 <meta content="noindex, nofollow" name="robots">
+cadre +6 <meta content="light dark" name="color-scheme">
+cadre +7 <meta content="#14171B" name="theme-color">
+cadre +8 <title>Médiathèque · Administration · Radio Playout</title>
+cadre +9 <link href="/admin/assets/admin.css?v=<version>" rel="stylesheet"></head>
+cadre +10 <body><a class="skip" href="#contenu">Aller au contenu</a>
+cadre +11 <header class="bridge"><button aria-label="Ouvrir le menu" class="icon-btn bridge-menu" popovertarget="nav" type="button">[icone 20 f0144708]</button> <a class="brand" href="/admin"><span class="brand-mark">[icone 20 363e9b61]</span><span>Radio Playout</span></a>
+cadre +12 <nav aria-label="Stations" class="presets"><a class="preset" href="/admin/mediatheque?station=AUTRE" title="L'autre <radio> & Cie : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">AUTRE</span> <span class="preset-state">AILLEURS</span></a> <a aria-current="true" class="preset" href="/admin/mediatheque?station=RADIO" title="Radio de démonstration : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">RADIO</span> <span class="preset-state">AILLEURS</span></a></nav>
+cadre +13 <div class="bridge-tools">
+cadre +14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/mediatheque?station=RADIO">
+cadre +15 <div aria-label="Thème de l'affichage" class="theme" role="group"><button aria-label="Suivre le système" aria-pressed="true" name="mode" title="Suivre le système" type="submit" value="system">[icone 15 5a215dc5]</button> <button aria-label="Toujours clair" aria-pressed="false" name="mode" title="Toujours clair" type="submit" value="light">[icone 15 b486a0e7]</button> <button aria-label="Toujours sombre" aria-pressed="false" name="mode" title="Toujours sombre" type="submit" value="dark">[icone 15 20de3462]</button></div>
+cadre +16 <input name="__af" type="hidden" value="<jeton>"></form>
+cadre +17 <a class="who" href="/admin/mon-compte"><strong>admin</strong> <span class="who-role">Super administrateur</span></a>
+cadre +18 <form action="/admin/logout" class="inline-form" method="post"><button aria-label="Se déconnecter" class="icon-btn" title="Se déconnecter" type="submit">[icone 18 130f1c90]</button><input name="__af" type="hidden" value="<jeton>"></form>
+cadre +19 </div>
+cadre +20 </header>
+cadre +21 <div class="shell">
+cadre +22 <nav aria-label="Navigation" class="rail" id="nav" popover=""><button aria-label="Fermer le menu" class="icon-btn rail-close" popovertarget="nav" popovertargetaction="hide" type="button">[icone 20 9319b1b7]</button> <a href="/admin?station=RADIO">[icone 18 8bdcc3fb] Tableau de bord</a>
+cadre +23 <div class="nav-group">Antenne</div>
+cadre +24 <a href="/admin/diffusion?station=RADIO">[icone 18 8b6eba33] Diffusion</a> <a href="/admin/stereotool?station=RADIO">[icone 18 c19fa207] Stereo Tool</a> <a href="/admin/piges?station=RADIO">[icone 18 1938c1b6] Piges</a>
+cadre +25 <div class="nav-group">Programmation</div>
+cadre +26 <a aria-current="page" href="/admin/mediatheque?station=RADIO">[icone 18 32165fa4] Médiathèque</a> <a href="/admin/voicetracks?station=RADIO">[icone 18 598f5e3b] Voice tracks</a>
+cadre +27 <div class="nav-group">Tout le serveur</div>
+cadre +28 <a href="/admin/stations">[icone 18 c7b6d178] Stations</a> <a href="/admin/comptes">[icone 18 5baf1ab2] Comptes</a> <a href="/admin/alertes">[icone 18 b032b137] Alertes</a> <a href="/admin/piges/s3">[icone 18 a18c77b8] Stockage S3 des piges</a> <a href="/admin/postes">[icone 18 f91496e9] Postes</a> <a href="/admin/journal">[icone 18 6344a127] Journal d'audit</a>
+cadre +29 <div class="nav-group">Moi</div>
+cadre +30 <a href="/admin/mon-compte">[icone 18 756532ed] Mon compte</a> <a href="/admin/telecharger">[icone 18 547ec379] Télécharger le poste</a>
+cadre +31 <div class="rail-foot">
+cadre +32 <div>Serveur <span class="mono">test</span>, contrat <span class="mono"><version></span></div>
+cadre +33 <div>Heures affichées : heure du serveur</div>
+cadre +34 </div>
+cadre +35 </nav>
+cadre +36 <div class="main">
+cadre +37 </main>
+cadre +38 </div>
+cadre +39 </div>
+cadre +40 </body>
+cadre +41 </html>
+vue 0 :
+<main class="content" id="contenu">
+<div class="page-head">
+<h1>Médiathèque</h1>
+<div class="page-station"><span><strong>Radio de démonstration</strong> <span class="code">RADIO</span></span> <span class="pill pill-neutral">NON TENUE PAR CE SERVEUR</span></div>
+</div>
+<p class="lede">Catégories et racines de scan de la station, et indexation des fichiers. Un scan ajoute les nouveaux fichiers, met à jour ceux qui ont changé et marque les absents ; il tourne en tâche de fond, sans toucher à l'antenne.</p>
+<section class="card">
+<div class="card-head">
+<h2>Scan</h2>
+<span class="pill pill-neutral">AUCUN SCAN LANCÉ ICI</span>
+<form action="/admin/mediatheque?station=RADIO&handler=Scan" class="inline-form" method="post"><button class="btn btn-primary btn-small" disabled="disabled" type="submit">[icone 16 69459a18] Lancer un scan</button><input name="__af" type="hidden" value="<jeton>"></form>
+</div>
+<div class="card-body stack">
+<p class="muted">Le scan parcourt les racines actives ci-dessous et analyse chaque nouveau fichier (sonie, marqueurs, forme d'onde).</p>
+</div>
+</section>
+<section class="card">
+<div class="card-head">
+<h2>Racines de scan</h2>
+<span class="card-note">sous <dossier>/audio</span></div>
+<div class="empty">
+<p class="empty-title">Aucune racine : le scan n'a rien à parcourir.</p>
+<p>Ajoutez le dossier de la musique, des jingles…</p>
+</div>
+<div class="card-foot">
+<details class="more add-form" open="open">
+<summary>Ajouter une racine</summary>
+<form action="/admin/mediatheque?station=RADIO&handler=AddRoot" class="form" method="post">
+<div class="form-grid">
+<div class="field"><label for="rp">Dossier</label> <input id="rp" maxlength="1024" name="RootPath" placeholder="musique (sous <dossier>/audio)" required="" spellcheck="false" type="text"> <span class="hint">Relatif à <dossier>/audio, ou chemin complet dessous.</span></div>
+<div class="field"><label for="rk">Nature par défaut</label>
+<select id="rk" name="RootKind">
+<option selected="selected" value="Music">Musique</option>
+<option value="Jingle">Jingle</option>
+<option value="Id">Identifiant</option>
+<option value="Sweeper">Virgule sonore</option>
+<option value="Ad">Publicité</option>
+<option value="News">Information</option>
+<option value="Voicetrack">Voice track</option>
+<option value="Bed">Tapis</option>
+<option value="Hook">Extraits à venir</option>
+<option value="Stream">Flux</option>
+<option value="Command">Commande</option>
+<option value="Other">Autre</option>
+</select>
+</div>
+<div class="field"><label for="rc">Catégorie par défaut</label>
+<select id="rc" name="RootCategory">
+<option>(aucune)</option>
+</select>
+</div>
+<div class="field"><span class="label">Sous-dossiers</span> <label class="check"><input checked="checked" name="RootRecursive" type="checkbox" value="true"> <span>Parcourir les sous-dossiers</span></label><input name="RootRecursive" type="hidden" value="false"></div>
+</div>
+<div class="form-actions"><button class="btn btn-primary" type="submit">[icone 16 a6a1f232] Ajouter la racine</button></div>
+<input name="__af" type="hidden" value="<jeton>"></form>
+</details>
+</div>
+</section>
+<section class="card">
+<div class="card-head">
+<h2>Catégories</h2>
+<span class="card-note">0 catégorie(s)</span></div>
+<div class="empty">
+<p class="empty-title">Aucune catégorie.</p>
+<p>La programmation et le classement de la médiathèque s'appuient sur elles : créez-en une ci-dessous.</p>
+</div>
+<div class="card-foot">
+<details class="more add-form" open="open">
+<summary>Créer une catégorie</summary>
+<form action="/admin/mediatheque?station=RADIO&handler=CreateCategory" class="form" method="post">
+<div class="form-grid">
+<div class="field"><label for="cc">Code</label><input id="cc" maxlength="32" name="CategoryCode" placeholder="GOLD" required="" spellcheck="false" type="text"></div>
+<div class="field"><label for="cn">Nom</label><input id="cn" maxlength="128" name="CategoryName" placeholder="Classiques" type="text"></div>
+<div class="field"><label for="ck">Nature</label>
+<select id="ck" name="CategoryKind">
+<option selected="selected" value="Music">Musique</option>
+<option value="Jingle">Jingle</option>
+<option value="Id">Identifiant</option>
+<option value="Sweeper">Virgule sonore</option>
+<option value="Ad">Publicité</option>
+<option value="News">Information</option>
+<option value="Voicetrack">Voice track</option>
+<option value="Bed">Tapis</option>
+<option value="Hook">Extraits à venir</option>
+<option value="Stream">Flux</option>
+<option value="Command">Commande</option>
+<option value="Other">Autre</option>
+</select>
+</div>
+<div class="field"><label for="ccol">Couleur</label><input id="ccol" maxlength="7" name="CategoryColor" pattern="#[0-9A-Fa-f]{6}" placeholder="#6C9CFF" spellcheck="false" type="text"></div>
+</div>
+<div class="form-actions"><button class="btn btn-primary" type="submit">[icone 16 a6a1f232] Créer la catégorie</button></div>
+<input name="__af" type="hidden" value="<jeton>"></form>
+</details>
+</div>
+</section>
+
+== admin POST /admin/mediatheque?station=RADIO&handler=CreateCategory
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 1, depuis la vue 0 :
++1 <div class="flash flash-error" role="alert">[icone 18 f4c91d59]
++2 <div>Code de catégorie obligatoire.</div>
++3 </div>
+
+== admin POST /admin/mediatheque?station=RADIO&handler=CreateCategory
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 2, depuis la vue 1 :
+-2 <div>Code de catégorie obligatoire.</div>
++2 <div>Couleur : format #RRGGBB attendu (ex. #6C9CFF).</div>
+-74 <div class="field"><label for="cc">Code</label><input id="cc" maxlength="32" name="CategoryCode" placeholder="GOLD" required="" spellcheck="false" type="text"></div>
+-75 <div class="field"><label for="cn">Nom</label><input id="cn" maxlength="128" name="CategoryName" placeholder="Classiques" type="text"></div>
++74 <div class="field"><label for="cc">Code</label><input id="cc" maxlength="32" name="CategoryCode" placeholder="GOLD" required="" spellcheck="false" type="text" value="MUS"></div>
++75 <div class="field"><label for="cn">Nom</label><input id="cn" maxlength="128" name="CategoryName" placeholder="Classiques" type="text" value="Musique <b>"></div>
+-92 <div class="field"><label for="ccol">Couleur</label><input id="ccol" maxlength="7" name="CategoryColor" pattern="#[0-9A-Fa-f]{6}" placeholder="#6C9CFF" spellcheck="false" type="text"></div>
++92 <div class="field"><label for="ccol">Couleur</label><input id="ccol" maxlength="7" name="CategoryColor" pattern="#[0-9A-Fa-f]{6}" placeholder="#6C9CFF" spellcheck="false" type="text" value="rouge"></div>
+
+== admin POST /admin/mediatheque?station=RADIO&handler=CreateCategory
+302
+-> /admin/mediatheque?station=RADIO
+cookie radio_flash=<…>; httponly; path=/admin; samesite=strict
+en-têtes 1 :
+cache-control: no-store
+content-security-policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+referrer-policy: no-referrer
+x-content-type-options: nosniff
+x-frame-options: DENY
+
+== admin GET /admin/mediatheque?station=RADIO
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 3, depuis la vue 0 :
++1 <div class="flash flash-ok" role="status">[icone 18 4f11eb18]
++2 <div>Catégorie MUS créée.</div>
++3 </div>
++52 <option value="MUS">MUS — Musique <b></option>
+-61 <span class="card-note">0 catégorie(s)</span></div>
+-62 <div class="empty">
+-63 <p class="empty-title">Aucune catégorie.</p>
+-64 <p>La programmation et le classement de la médiathèque s'appuient sur elles : créez-en une ci-dessous.</p>
++65 <span class="card-note">1 catégorie(s)</span></div>
++66 <div class="table-wrap">
++67 <table class="table table-stack">
++68 <thead>
++69 <tr>
++70 <th>Code</th>
++71 <th>Nom</th>
++72 <th>Nature</th>
++73 <th class="right">Éléments</th>
++74 <th class="actions"><span class="sr-only">Actions</span></th>
++75 </tr>
++76 </thead>
++77 <tbody>
++78 <tr>
++79 <td class="mono is-title">[icone 14 b0679f5a] MUS</td>
++80 <td data-label="Nom">Musique <b></td>
++81 <td data-label="Nature">Musique</td>
++82 <td class="right" data-label="Éléments">0</td>
++83 <td class="actions"><a class="btn btn-small" href="/admin/mediatheque?station=RADIO&categorie=1">Modifier</a>
++84 <details class="confirm">
++85 <summary class="btn btn-small btn-danger">Supprimer</summary>
++86 <div class="confirm-box"><span class="small">Catégorie vide et inutilisée : elle disparaît, avec ses règles de séparation propres.</span>
++87 <form action="/admin/mediatheque?station=RADIO&handler=DeleteCategory" class="inline-form" method="post"><input name="CategoryId" type="hidden" value="1"><input name="ConfirmDelete" type="hidden" value="true"><button class="btn btn-small btn-danger" type="submit">Confirmer la suppression</button><input name="__af" type="hidden" value="<jeton>"></form>
++89 </details>
++90 </td>
++91 </tr>
++92 </tbody>
++93 </table>
++94 </div>
+-67 <details class="more add-form" open="open">
++96 <details class="more add-form">
+
+== admin POST /admin/mediatheque?station=RADIO&handler=CreateCategory
+302
+-> /admin/mediatheque?station=RADIO
+cookie radio_flash=<…>; httponly; path=/admin; samesite=strict
+en-têtes 1
+
+== admin GET /admin/mediatheque?station=RADIO
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 4, depuis la vue 3 :
+-2 <div>Catégorie MUS créée.</div>
++2 <div>Catégorie JIN créée.</div>
++52 <option value="JIN">JIN — Jingles</option>
+-65 <span class="card-note">1 catégorie(s)</span></div>
++66 <span class="card-note">2 catégorie(s)</span></div>
++79 <tr>
++80 <td class="mono is-title">JIN</td>
++81 <td data-label="Nom">Jingles</td>
++82 <td data-label="Nature">Jingle</td>
++83 <td class="right" data-label="Éléments">0</td>
++84 <td class="actions"><a class="btn btn-small" href="/admin/mediatheque?station=RADIO&categorie=2">Modifier</a>
++85 <details class="confirm">
++86 <summary class="btn btn-small btn-danger">Supprimer</summary>
++87 <div class="confirm-box"><span class="small">Catégorie vide et inutilisée : elle disparaît, avec ses règles de séparation propres.</span>
++88 <form action="/admin/mediatheque?station=RADIO&handler=DeleteCategory" class="inline-form" method="post"><input name="CategoryId" type="hidden" value="2"><input name="ConfirmDelete" type="hidden" value="true"><button class="btn btn-small btn-danger" type="submit">Confirmer la suppression</button><input name="__af" type="hidden" value="<jeton>"></form>
++89 </div>
++90 </details>
++91 </td>
++92 </tr>
+
+== admin POST /admin/mediatheque?station=RADIO&handler=AddRoot
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 5, depuis la vue 4 :
+-1 <div class="flash flash-ok" role="status">[icone 18 4f11eb18]
+-2 <div>Catégorie JIN créée.</div>
++1 <div class="flash flash-error" role="alert">[icone 18 f4c91d59]
++2 <div>La racine doit se trouver sous la médiathèque montée (<dossier>/audio) : /etc est en dehors.</div>
+-32 <div class="field"><label for="rp">Dossier</label> <input id="rp" maxlength="1024" name="RootPath" placeholder="musique (sous <dossier>/audio)" required="" spellcheck="false" type="text"> <span class="hint">Relatif à <dossier>/audio, ou chemin complet dessous.</span></div>
++32 <div class="field"><label for="rp">Dossier</label> <input id="rp" maxlength="1024" name="RootPath" placeholder="musique (sous <dossier>/audio)" required="" spellcheck="false" type="text" value="/etc"> <span class="hint">Relatif à <dossier>/audio, ou chemin complet dessous.</span></div>
+
+== admin POST /admin/mediatheque?station=RADIO&handler=AddRoot
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 6, depuis la vue 5 :
+-2 <div>La racine doit se trouver sous la médiathèque montée (<dossier>/audio) : /etc est en dehors.</div>
++2 <div>Dossier introuvable sur le serveur : <dossier>/audio/RADIO/absent</div>
+-32 <div class="field"><label for="rp">Dossier</label> <input id="rp" maxlength="1024" name="RootPath" placeholder="musique (sous <dossier>/audio)" required="" spellcheck="false" type="text" value="/etc"> <span class="hint">Relatif à <dossier>/audio, ou chemin complet dessous.</span></div>
++32 <div class="field"><label for="rp">Dossier</label> <input id="rp" maxlength="1024" name="RootPath" placeholder="musique (sous <dossier>/audio)" required="" spellcheck="false" type="text" value="RADIO/absent"> <span class="hint">Relatif à <dossier>/audio, ou chemin complet dessous.</span></div>
+
+== admin POST /admin/mediatheque?station=RADIO&handler=AddRoot
+302
+-> /admin/mediatheque?station=RADIO
+cookie radio_flash=<…>; httponly; path=/admin; samesite=strict
+en-têtes 1
+
+== admin GET /admin/mediatheque?station=RADIO
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 7, depuis la vue 4 :
+-2 <div>Catégorie JIN créée.</div>
++2 <div>Racine <dossier>/audio/RADIO/musique ajoutée : lancez un scan pour l'indexer.</div>
+-13 <form action="/admin/mediatheque?station=RADIO&handler=Scan" class="inline-form" method="post"><button class="btn btn-primary btn-small" disabled="disabled" type="submit">[icone 16 69459a18] Lancer un scan</button><input name="__af" type="hidden" value="<jeton>"></form>
++13 <form action="/admin/mediatheque?station=RADIO&handler=Scan" class="inline-form" method="post"><button class="btn btn-primary btn-small" type="submit">[icone 16 69459a18] Lancer un scan</button><input name="__af" type="hidden" value="<jeton>"></form>
+-23 <div class="empty">
+-24 <p class="empty-title">Aucune racine : le scan n'a rien à parcourir.</p>
+-25 <p>Ajoutez le dossier de la musique, des jingles…</p>
++23 <div class="table-wrap">
++24 <table class="table table-stack">
++25 <thead>
++26 <tr>
++27 <th>Dossier</th>
++28 <th>Nature</th>
++29 <th>Catégorie</th>
++30 <th>Sous-dossiers</th>
++31 <th>État</th>
++32 <th>Dernier scan</th>
++33 <th class="actions"><span class="sr-only">Actions</span></th>
++34 </tr>
++35 </thead>
++36 <tbody>
++37 <tr>
++38 <td class="mono is-title"><span class="path"><dossier>/audio/RADIO/musique</span></td>
++39 <td data-label="Nature">Musique</td>
++40 <td data-label="Catégorie">MUS</td>
++41 <td data-label="Sous-dossiers">oui</td>
++42 <td data-label="État"><span><span class="pill pill-ok">ACTIVE</span></span></td>
++43 <td class="mono" data-label="Dernier scan">—</td>
++44 <td class="actions">
++45 <form action="/admin/mediatheque?station=RADIO&handler=ToggleRoot" class="inline-form" method="post"><input name="RootId" type="hidden" value="1"><input name="Enable" type="hidden" value="false"><button class="btn btn-small btn-ghost" type="submit">Désactiver</button><input name="__af" type="hidden" value="<jeton>"></form>
++46 <details class="confirm">
++47 <summary class="btn btn-small btn-danger">Retirer</summary>
++48 <div class="confirm-box"><span class="small">Retirée de la liste ; les éléments déjà indexés restent.</span>
++49 <form action="/admin/mediatheque?station=RADIO&handler=RemoveRoot" class="inline-form" method="post"><input name="RootId" type="hidden" value="1"><button class="btn btn-small btn-danger" type="submit">Confirmer le retrait</button><input name="__af" type="hidden" value="<jeton>"></form>
++51 </details>
++52 </td>
++53 </tr>
++54 </tbody>
++55 </table>
++56 </div>
+-28 <details class="more add-form" open="open">
++58 <details class="more add-form">
+-98 <td class="actions"><a class="btn btn-small" href="/admin/mediatheque?station=RADIO&categorie=1">Modifier</a>
+-99 <details class="confirm">
+-100 <summary class="btn btn-small btn-danger">Supprimer</summary>
+-101 <div class="confirm-box"><span class="small">Catégorie vide et inutilisée : elle disparaît, avec ses règles de séparation propres.</span>
+-102 <form action="/admin/mediatheque?station=RADIO&handler=DeleteCategory" class="inline-form" method="post"><input name="CategoryId" type="hidden" value="1"><input name="ConfirmDelete" type="hidden" value="true"><button class="btn btn-small btn-danger" type="submit">Confirmer la suppression</button><input name="__af" type="hidden" value="<jeton>"></form>
+-103 </div>
+-104 </details>
+-105 </td>
++128 <td class="actions"><a class="btn btn-small" href="/admin/mediatheque?station=RADIO&categorie=1">Modifier</a> <button aria-label="Supprimer MUS (impossible : La catégorie MUS est la catégorie par défaut d'une racine de scan : changez la racine d'abord.)" class="btn btn-small btn-danger" disabled="" title="La catégorie MUS est la catégorie par défaut d'une racine de scan : changez la racine d'abord." type="button">Supprimer</button></td>
+
+== admin POST /admin/mediatheque?station=RADIO&handler=AddRoot
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 8, depuis la vue 7 :
+-1 <div class="flash flash-ok" role="status">[icone 18 4f11eb18]
+-2 <div>Racine <dossier>/audio/RADIO/musique ajoutée : lancez un scan pour l'indexer.</div>
++1 <div class="flash flash-error" role="alert">[icone 18 f4c91d59]
++2 <div>La racine <dossier>/audio/RADIO/musique est déjà déclarée pour cette station.</div>
+-58 <details class="more add-form">
++58 <details class="more add-form" open="open">
+-62 <div class="field"><label for="rp">Dossier</label> <input id="rp" maxlength="1024" name="RootPath" placeholder="musique (sous <dossier>/audio)" required="" spellcheck="false" type="text"> <span class="hint">Relatif à <dossier>/audio, ou chemin complet dessous.</span></div>
++62 <div class="field"><label for="rp">Dossier</label> <input id="rp" maxlength="1024" name="RootPath" placeholder="musique (sous <dossier>/audio)" required="" spellcheck="false" type="text" value="<dossier>/audio/RADIO/musique"> <span class="hint">Relatif à <dossier>/audio, ou chemin complet dessous.</span></div>
+
+== admin POST /admin/mediatheque?station=RADIO&handler=ToggleRoot
+302
+-> /admin/mediatheque?station=RADIO
+cookie radio_flash=<…>; httponly; path=/admin; samesite=strict
+en-têtes 1
+
+== admin GET /admin/mediatheque?station=RADIO
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 9, depuis la vue 7 :
+-2 <div>Racine <dossier>/audio/RADIO/musique ajoutée : lancez un scan pour l'indexer.</div>
++2 <div>Racine <dossier>/audio/RADIO/musique désactivée.</div>
+-13 <form action="/admin/mediatheque?station=RADIO&handler=Scan" class="inline-form" method="post"><button class="btn btn-primary btn-small" type="submit">[icone 16 69459a18] Lancer un scan</button><input name="__af" type="hidden" value="<jeton>"></form>
++13 <form action="/admin/mediatheque?station=RADIO&handler=Scan" class="inline-form" method="post"><button class="btn btn-primary btn-small" disabled="disabled" type="submit">[icone 16 69459a18] Lancer un scan</button><input name="__af" type="hidden" value="<jeton>"></form>
+-37 <tr>
++37 <tr class="is-off">
+-42 <td data-label="État"><span><span class="pill pill-ok">ACTIVE</span></span></td>
++42 <td data-label="État"><span><span class="pill pill-neutral">DÉSACTIVÉE</span></span></td>
+-45 <form action="/admin/mediatheque?station=RADIO&handler=ToggleRoot" class="inline-form" method="post"><input name="RootId" type="hidden" value="1"><input name="Enable" type="hidden" value="false"><button class="btn btn-small btn-ghost" type="submit">Désactiver</button><input name="__af" type="hidden" value="<jeton>"></form>
++45 <form action="/admin/mediatheque?station=RADIO&handler=ToggleRoot" class="inline-form" method="post"><input name="RootId" type="hidden" value="1"><input name="Enable" type="hidden" value="true"><button class="btn btn-small" type="submit">Activer</button><input name="__af" type="hidden" value="<jeton>"></form>
+
+== admin POST /admin/mediatheque?station=RADIO&handler=ToggleRoot
+302
+-> /admin/mediatheque?station=RADIO
+cookie radio_flash=<…>; httponly; path=/admin; samesite=strict
+en-têtes 1
+
+== admin GET /admin/mediatheque?station=RADIO
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 10, depuis la vue 7 :
+-2 <div>Racine <dossier>/audio/RADIO/musique ajoutée : lancez un scan pour l'indexer.</div>
++2 <div>Racine <dossier>/audio/RADIO/musique activée.</div>
+
+== admin POST /admin/mediatheque?station=RADIO&handler=Scan
+302
+-> /admin/mediatheque?station=RADIO&suivi=true
+cookie radio_flash=<…>; httponly; path=/admin; samesite=strict
+en-têtes 1
+
+== admin GET /admin/mediatheque?station=RADIO&suivi=true
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+cadre +8 <meta content="5" http-equiv="refresh">
+cadre -14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/mediatheque?station=RADIO">
+cadre +15 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/mediatheque?station=RADIO&suivi=true">
+vue 11 :
+<main class="content" id="contenu">
+<div class="flash flash-ok" role="status">[icone 18 4f11eb18]
+<div>Scan lancé sur 1 racine(s).</div>
+</div>
+<div class="page-head">
+<h1>Médiathèque</h1>
+<div class="page-station"><span><strong>Radio de démonstration</strong> <span class="code">RADIO</span></span> <span class="pill pill-neutral">NON TENUE PAR CE SERVEUR</span></div>
+</div>
+<p class="lede">Catégories et racines de scan de la station, et indexation des fichiers. Un scan ajoute les nouveaux fichiers, met à jour ceux qui ont changé et marque les absents ; il tourne en tâche de fond, sans toucher à l'antenne.</p>
+<section class="card">
+<div class="card-head">
+<h2>Scan</h2>
+<span class="pill pill-info">EN COURS</span>
+<form action="/admin/mediatheque?station=RADIO&handler=CancelScan" class="inline-form" method="post"><button class="btn btn-warning btn-small" type="submit">Arrêter le scan</button><input name="__af" type="hidden" value="<jeton>"></form>
+</div>
+<div class="card-body stack">
+<dl class="kv">
+<dt>Lancé</dt>
+<dd>le <à l'instant> par admin</dd>
+<dt>Racines</dt>
+<dd>0 / 1</dd>
+<dt>Fichiers</dt>
+<dd>0 vus, 0 ajoutés, 0 mis à jour, 0 doublons, 0 erreurs</dd>
+</dl>
+<div class="form-actions"><span class="hint">Suivi en direct : la page se recharge toutes les 5 secondes. Les réglages sont masqués pour qu'aucune saisie ne soit perdue ; ils reviennent à la fin du scan.</span> <a class="btn btn-small" href="/admin/mediatheque?station=RADIO">Retour aux réglages</a></div>
+</div>
+</section>
+
+== admin GET /admin/mediatheque?station=RADIO
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+cadre -8 <meta content="5" http-equiv="refresh">
+cadre -15 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/mediatheque?station=RADIO&suivi=true">
+cadre +14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/mediatheque?station=RADIO">
+vue 12, depuis la vue 10 :
+-1 <div class="flash flash-ok" role="status">[icone 18 4f11eb18]
+-2 <div>Racine <dossier>/audio/RADIO/musique activée.</div>
+-3 </div>
+-12 <span class="pill pill-neutral">AUCUN SCAN LANCÉ ICI</span>
+-13 <form action="/admin/mediatheque?station=RADIO&handler=Scan" class="inline-form" method="post"><button class="btn btn-primary btn-small" type="submit">[icone 16 69459a18] Lancer un scan</button><input name="__af" type="hidden" value="<jeton>"></form>
++9 <span class="pill pill-info">EN COURS</span>
++10 <form action="/admin/mediatheque?station=RADIO&handler=CancelScan" class="inline-form" method="post"><button class="btn btn-warning btn-small" type="submit">Arrêter le scan</button><input name="__af" type="hidden" value="<jeton>"></form>
+-16 <p class="muted">Le scan parcourt les racines actives ci-dessous et analyse chaque nouveau fichier (sonie, marqueurs, forme d'onde).</p>
++13 <dl class="kv">
++14 <dt>Lancé</dt>
++15 <dd>le <à l'instant> par admin</dd>
++16 <dt>Racines</dt>
++17 <dd>0 / 1</dd>
++18 <dt>Fichiers</dt>
++19 <dd>0 vus, 0 ajoutés, 0 mis à jour, 0 doublons, 0 erreurs</dd>
++20 </dl>
++21 <div class="form-actions"><span class="hint">Scan en cours. Cette page ne se recharge pas seule, pour ne pas effacer une saisie.</span> <a class="btn btn-small" href="/admin/mediatheque?station=RADIO">[icone 14 cb3a7cd7] Actualiser</a> <a class="btn btn-small" href="/admin/mediatheque?station=RADIO&suivi=true">Suivre le scan</a></div>
+
+== admin POST /admin/mediatheque?station=RADIO&handler=Scan
+302
+-> /admin/mediatheque?station=RADIO
+cookie radio_flash=<…>; httponly; path=/admin; samesite=strict
+en-têtes 1
+
+== admin GET /admin/mediatheque?station=RADIO
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 13, depuis la vue 12 :
++1 <div class="flash flash-error" role="alert">[icone 18 f4c91d59]
++2 <div>Un scan est déjà en cours pour cette station.</div>
++3 </div>
+
+== admin POST /admin/mediatheque?station=RADIO&handler=CancelScan
+302
+-> /admin/mediatheque?station=RADIO&suivi=true
+cookie radio_flash=<…>; httponly; path=/admin; samesite=strict
+en-têtes 1
+
+== admin GET /admin/mediatheque?station=RADIO
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 14, depuis la vue 10 :
+-1 <div class="flash flash-ok" role="status">[icone 18 4f11eb18]
+-2 <div>Racine <dossier>/audio/RADIO/musique activée.</div>
+-3 </div>
+-12 <span class="pill pill-neutral">AUCUN SCAN LANCÉ ICI</span>
++9 <span class="pill pill-warning">ARRÊTÉ</span>
+-16 <p class="muted">Le scan parcourt les racines actives ci-dessous et analyse chaque nouveau fichier (sonie, marqueurs, forme d'onde).</p>
++13 <dl class="kv">
++14 <dt>Lancé</dt>
++15 <dd>le <à l'instant> par admin</dd>
++16 <dt>Racines</dt>
++17 <dd>0 / 1</dd>
++18 <dt>Fichiers</dt>
++19 <dd>0 vus, 0 ajoutés, 0 mis à jour, 0 doublons, 0 erreurs</dd>
++20 <dt>Fin</dt>
++21 <dd><à l'instant></dd>
++22 </dl>
+
+== admin POST /admin/mediatheque?station=RADIO&handler=Scan
+302
+-> /admin/mediatheque?station=RADIO&suivi=true
+cookie radio_flash=<…>; httponly; path=/admin; samesite=strict
+en-têtes 1
+
+== admin GET /admin/mediatheque?station=RADIO
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 15, depuis la vue 14 :
+-9 <span class="pill pill-warning">ARRÊTÉ</span>
++9 <span class="pill pill-ok">TERMINÉ</span>
+-17 <dd>0 / 1</dd>
++17 <dd>1 / 1</dd>
+-19 <dd>0 vus, 0 ajoutés, 0 mis à jour, 0 doublons, 0 erreurs</dd>
++19 <dd>2 vus, 2 ajoutés, 0 mis à jour, 0 doublons, 0 erreurs</dd>
++24 <div class="card-sub">
++25 <div class="section-title">
++26 <h3>Derniers passages</h3>
++27 </div>
++28 </div>
++29 <div class="table-wrap">
++30 <table class="table table-stack">
++31 <thead>
++32 <tr>
++33 <th>Début</th>
++34 <th>Fin</th>
++35 <th>Racine</th>
++36 <th class="right">Vus</th>
++37 <th class="right">Ajoutés</th>
++38 <th class="right">Mis à jour</th>
++39 <th class="right">Manquants</th>
++40 <th class="right">Erreurs</th>
++41 </tr>
++42 </thead>
++43 <tbody>
++44 <tr>
++45 <td class="mono" data-label="Début"><à l'instant></td>
++46 <td class="mono" data-label="Fin"><à l'instant></td>
++47 <td class="mono small" data-label="Racine"><span class="path"><dossier>/audio/RADIO/musique</span></td>
++48 <td class="right" data-label="Vus">2</td>
++49 <td class="right" data-label="Ajoutés">2</td>
++50 <td class="right" data-label="Mis à jour">0</td>
++51 <td class="right" data-label="Manquants">0</td>
++52 <td class="right" data-label="Erreurs"><span><span class="pill pill-neutral">0</span></span></td>
++53 </tr>
++54 </tbody>
++55 </table>
++56 </div>
+-49 <td class="mono" data-label="Dernier scan">—</td>
++82 <td class="mono" data-label="Dernier scan"><à l'instant></td>
+-133 <td class="right" data-label="Éléments">0</td>
+-134 <td class="actions"><a class="btn btn-small" href="/admin/mediatheque?station=RADIO&categorie=1">Modifier</a> <button aria-label="Supprimer MUS (impossible : La catégorie MUS est la catégorie par défaut d'une racine de scan : changez la racine d'abord.)" class="btn btn-small btn-danger" disabled="" title="La catégorie MUS est la catégorie par défaut d'une racine de scan : changez la racine d'abord." type="button">Supprimer</button></td>
++166 <td class="right" data-label="Éléments">2</td>
++167 <td class="actions"><a class="btn btn-small" href="/admin/mediatheque?station=RADIO&categorie=1">Modifier</a> <button aria-label="Supprimer MUS (impossible : La catégorie MUS porte encore 2 élément(s) : déplacez-les ou supprimez-les d'abord. La catégorie MUS est la catégorie par défaut d'une racine de scan : changez la racine d'abord.)" class="btn btn-small btn-danger" disabled="" title="La catégorie MUS porte encore 2 élément(s) : déplacez-les ou supprimez-les d'abord. La catégorie MUS est la catégorie par défaut d'une racine de scan : changez la racine d'abord." type="button">Supprimer</button></td>
+
+== admin GET /admin/mediatheque?station=RADIO&categorie=1
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+cadre -14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/mediatheque?station=RADIO">
+cadre +14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/mediatheque?station=RADIO&categorie=1">
+vue 16, depuis la vue 15 :
++136 <div class="card-body">
++137 <form action="/admin/mediatheque?station=RADIO&handler=UpdateCategory" class="form" method="post"><input name="CategoryId" type="hidden" value="1">
++138 <h3>Modifier <span class="mono">MUS</span></h3>
++139 <div class="form-grid">
++140 <div class="field"><label for="ecn">Nom</label><input id="ecn" maxlength="128" name="CategoryName" required="" type="text" value="Musique <b>"></div>
++141 <div class="field"><label for="eck">Nature</label>
++142 <select id="eck" name="CategoryKind">
++143 <option selected="selected" value="Music">Musique</option>
++144 <option value="Jingle">Jingle</option>
++145 <option value="Id">Identifiant</option>
++146 <option value="Sweeper">Virgule sonore</option>
++147 <option value="Ad">Publicité</option>
++148 <option value="News">Information</option>
++149 <option value="Voicetrack">Voice track</option>
++150 <option value="Bed">Tapis</option>
++151 <option value="Hook">Extraits à venir</option>
++152 <option value="Stream">Flux</option>
++153 <option value="Command">Commande</option>
++154 <option value="Other">Autre</option>
++155 </select>
++156 </div>
++157 <div class="field"><label for="ecc">Couleur</label><input id="ecc" maxlength="7" name="CategoryColor" pattern="#[0-9A-Fa-f]{6}" placeholder="#6C9CFF" spellcheck="false" type="text" value="#112233"></div>
++158 </div>
++159 <div class="form-actions"><button class="btn btn-primary" type="submit">Enregistrer</button> <a class="btn btn-ghost" href="/admin/mediatheque?station=RADIO">Annuler</a></div>
++160 <input name="__af" type="hidden" value="<jeton>"></form>
++161 <p class="hint">Suppression impossible pour l'instant :</p>
++162 <ul class="hint">
++163 <li>La catégorie MUS porte encore 2 élément(s) : déplacez-les ou supprimez-les d'abord.</li>
++164 <li>La catégorie MUS est la catégorie par défaut d'une racine de scan : changez la racine d'abord.</li>
++165 </ul>
++166 </div>
+
+== admin POST /admin/mediatheque?station=RADIO&handler=UpdateCategory
+302
+-> /admin/mediatheque?station=RADIO
+cookie radio_flash=<…>; httponly; path=/admin; samesite=strict
+en-têtes 1
+
+== admin GET /admin/mediatheque?station=RADIO
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+cadre -14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/mediatheque?station=RADIO&categorie=1">
+cadre +14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/mediatheque?station=RADIO">
+vue 17, depuis la vue 15 :
++1 <div class="flash flash-ok" role="status">[icone 18 4f11eb18]
++2 <div>Catégorie MUS enregistrée.</div>
++3 </div>
+-122 <option value="MUS">MUS — Musique <b></option>
++125 <option value="MUS">MUS — Musiques</option>
+-163 <td class="mono is-title">[icone 14 b0679f5a] MUS</td>
+-164 <td data-label="Nom">Musique <b></td>
++166 <td class="mono is-title">MUS</td>
++167 <td data-label="Nom">Musiques</td>
+
+== admin POST /admin/mediatheque?station=RADIO&handler=DeleteCategory
+302
+-> /admin/mediatheque?station=RADIO
+cookie radio_flash=<…>; httponly; path=/admin; samesite=strict
+en-têtes 1
+
+== admin GET /admin/mediatheque?station=RADIO
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 18, depuis la vue 17 :
+-2 <div>Catégorie MUS enregistrée.</div>
++2 <div>Catégorie JIN supprimée.</div>
+-124 <option value="JIN">JIN — Jingles</option>
+-138 <span class="card-note">2 catégorie(s)</span></div>
++137 <span class="card-note">1 catégorie(s)</span></div>
+-151 <tr>
+-152 <td class="mono is-title">JIN</td>
+-153 <td data-label="Nom">Jingles</td>
+-154 <td data-label="Nature">Jingle</td>
+-155 <td class="right" data-label="Éléments">0</td>
+-156 <td class="actions"><a class="btn btn-small" href="/admin/mediatheque?station=RADIO&categorie=2">Modifier</a>
+-157 <details class="confirm">
+-158 <summary class="btn btn-small btn-danger">Supprimer</summary>
+-159 <div class="confirm-box"><span class="small">Catégorie vide et inutilisée : elle disparaît, avec ses règles de séparation propres.</span>
+-160 <form action="/admin/mediatheque?station=RADIO&handler=DeleteCategory" class="inline-form" method="post"><input name="CategoryId" type="hidden" value="2"><input name="ConfirmDelete" type="hidden" value="true"><button class="btn btn-small btn-danger" type="submit">Confirmer la suppression</button><input name="__af" type="hidden" value="<jeton>"></form>
+-161 </div>
+-162 </details>
+-163 </td>
+-164 </tr>
+
+== admin POST /admin/mediatheque?station=RADIO&handler=RemoveRoot
+302
+-> /admin/mediatheque?station=RADIO
+cookie radio_flash=<…>; httponly; path=/admin; samesite=strict
+en-têtes 1
+
+== admin GET /admin/mediatheque?station=RADIO
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 19, depuis la vue 0 :
++1 <div class="flash flash-ok" role="status">[icone 18 4f11eb18]
++2 <div>Racine <dossier>/audio/RADIO/musique retirée de la liste (les éléments déjà indexés restent en médiathèque).</div>
++3 </div>
+-9 <span class="pill pill-neutral">AUCUN SCAN LANCÉ ICI</span>
++12 <span class="pill pill-ok">TERMINÉ</span>
+-13 <p class="muted">Le scan parcourt les racines actives ci-dessous et analyse chaque nouveau fichier (sonie, marqueurs, forme d'onde).</p>
++16 <dl class="kv">
++17 <dt>Lancé</dt>
++18 <dd>le <à l'instant> par admin</dd>
++19 <dt>Racines</dt>
++20 <dd>1 / 1</dd>
++21 <dt>Fichiers</dt>
++22 <dd>2 vus, 2 ajoutés, 0 mis à jour, 0 doublons, 0 erreurs</dd>
++23 <dt>Fin</dt>
++24 <dd><à l'instant></dd>
++25 </dl>
++27 <div class="card-sub">
++28 <div class="section-title">
++29 <h3>Derniers passages</h3>
++30 </div>
++31 </div>
++32 <div class="table-wrap">
++33 <table class="table table-stack">
++34 <thead>
++35 <tr>
++36 <th>Début</th>
++37 <th>Fin</th>
++38 <th>Racine</th>
++39 <th class="right">Vus</th>
++40 <th class="right">Ajoutés</th>
++41 <th class="right">Mis à jour</th>
++42 <th class="right">Manquants</th>
++43 <th class="right">Erreurs</th>
++44 </tr>
++45 </thead>
++46 <tbody>
++47 <tr>
++48 <td class="mono" data-label="Début"><à l'instant></td>
++49 <td class="mono" data-label="Fin"><à l'instant></td>
++50 <td class="mono small" data-label="Racine"><span class="path">#1 (retirée)</span></td>
++51 <td class="right" data-label="Vus">2</td>
++52 <td class="right" data-label="Ajoutés">2</td>
++53 <td class="right" data-label="Mis à jour">0</td>
++54 <td class="right" data-label="Manquants">0</td>
++55 <td class="right" data-label="Erreurs"><span><span class="pill pill-neutral">0</span></span></td>
++56 </tr>
++57 </tbody>
++58 </table>
++59 </div>
++94 <option value="MUS">MUS — Musiques</option>
+-61 <span class="card-note">0 catégorie(s)</span></div>
+-62 <div class="empty">
+-63 <p class="empty-title">Aucune catégorie.</p>
+-64 <p>La programmation et le classement de la médiathèque s'appuient sur elles : créez-en une ci-dessous.</p>
++107 <span class="card-note">1 catégorie(s)</span></div>
++108 <div class="table-wrap">
++109 <table class="table table-stack">
++110 <thead>
++111 <tr>
++112 <th>Code</th>
++113 <th>Nom</th>
++114 <th>Nature</th>
++115 <th class="right">Éléments</th>
++116 <th class="actions"><span class="sr-only">Actions</span></th>
++117 </tr>
++118 </thead>
++119 <tbody>
++120 <tr>
++121 <td class="mono is-title">MUS</td>
++122 <td data-label="Nom">Musiques</td>
++123 <td data-label="Nature">Musique</td>
++124 <td class="right" data-label="Éléments">2</td>
++125 <td class="actions"><a class="btn btn-small" href="/admin/mediatheque?station=RADIO&categorie=1">Modifier</a> <button aria-label="Supprimer MUS (impossible : La catégorie MUS porte encore 2 élément(s) : déplacez-les ou supprimez-les d'abord.)" class="btn btn-small btn-danger" disabled="" title="La catégorie MUS porte encore 2 élément(s) : déplacez-les ou supprimez-les d'abord." type="button">Supprimer</button></td>
++126 </tr>
++127 </tbody>
++128 </table>
+-67 <details class="more add-form" open="open">
++131 <details class="more add-form">
+
+== admin POST /admin/mediatheque?station=RADIO&handler=DeleteCategory
+302
+-> /admin/mediatheque?station=RADIO&categorie=1
+cookie radio_flash=<…>; httponly; path=/admin; samesite=strict
+en-têtes 1
+
+== admin GET /admin/mediatheque?station=RADIO&categorie=1
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+cadre -14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/mediatheque?station=RADIO">
+cadre +14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/mediatheque?station=RADIO&categorie=1">
+vue 20, depuis la vue 19 :
+-1 <div class="flash flash-ok" role="status">[icone 18 4f11eb18]
+-2 <div>Racine <dossier>/audio/RADIO/musique retirée de la liste (les éléments déjà indexés restent en médiathèque).</div>
++1 <div class="flash flash-error" role="alert">[icone 18 f4c91d59]
++2 <div>La catégorie MUS porte encore 2 élément(s) : déplacez-les ou supprimez-les d'abord.</div>
++108 <div class="card-body">
++109 <form action="/admin/mediatheque?station=RADIO&handler=UpdateCategory" class="form" method="post"><input name="CategoryId" type="hidden" value="1">
++110 <h3>Modifier <span class="mono">MUS</span></h3>
++111 <div class="form-grid">
++112 <div class="field"><label for="ecn">Nom</label><input id="ecn" maxlength="128" name="CategoryName" required="" type="text" value="Musiques"></div>
++113 <div class="field"><label for="eck">Nature</label>
++114 <select id="eck" name="CategoryKind">
++115 <option selected="selected" value="Music">Musique</option>
++116 <option value="Jingle">Jingle</option>
++117 <option value="Id">Identifiant</option>
++118 <option value="Sweeper">Virgule sonore</option>
++119 <option value="Ad">Publicité</option>
++120 <option value="News">Information</option>
++121 <option value="Voicetrack">Voice track</option>
++122 <option value="Bed">Tapis</option>
++123 <option value="Hook">Extraits à venir</option>
++124 <option value="Stream">Flux</option>
++125 <option value="Command">Commande</option>
++126 <option value="Other">Autre</option>
++127 </select>
++128 </div>
++129 <div class="field"><label for="ecc">Couleur</label><input id="ecc" maxlength="7" name="CategoryColor" pattern="#[0-9A-Fa-f]{6}" placeholder="#6C9CFF" spellcheck="false" type="text"></div>
++130 </div>
++131 <div class="form-actions"><button class="btn btn-primary" type="submit">Enregistrer</button> <a class="btn btn-ghost" href="/admin/mediatheque?station=RADIO">Annuler</a></div>
++132 <input name="__af" type="hidden" value="<jeton>"></form>
++133 <p class="hint">Suppression impossible pour l'instant :</p>
++134 <ul class="hint">
++135 <li>La catégorie MUS porte encore 2 élément(s) : déplacez-les ou supprimez-les d'abord.</li>
++136 </ul>
++137 </div>
+
+== admin POST /admin/mediatheque?station=RADIO&handler=AddRoot
+302
+-> /admin/mediatheque?station=RADIO
+cookie radio_flash=<…>; httponly; path=/admin; samesite=strict
+en-têtes 1
+
+== admin GET /admin/mediatheque?station=RADIO
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+cadre -14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/mediatheque?station=RADIO&categorie=1">
+cadre +14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/mediatheque?station=RADIO">
+vue 21, depuis la vue 19 :
+-2 <div>Racine <dossier>/audio/RADIO/musique retirée de la liste (les éléments déjà indexés restent en médiathèque).</div>
++2 <div>Racine <dossier>/audio/RADIO/musique ajoutée : lancez un scan pour l'indexer.</div>
+-13 <form action="/admin/mediatheque?station=RADIO&handler=Scan" class="inline-form" method="post"><button class="btn btn-primary btn-small" disabled="disabled" type="submit">[icone 16 69459a18] Lancer un scan</button><input name="__af" type="hidden" value="<jeton>"></form>
++13 <form action="/admin/mediatheque?station=RADIO&handler=Scan" class="inline-form" method="post"><button class="btn btn-primary btn-small" type="submit">[icone 16 69459a18] Lancer un scan</button><input name="__af" type="hidden" value="<jeton>"></form>
+-65 <div class="empty">
+-66 <p class="empty-title">Aucune racine : le scan n'a rien à parcourir.</p>
+-67 <p>Ajoutez le dossier de la musique, des jingles…</p>
++65 <div class="table-wrap">
++66 <table class="table table-stack">
++67 <thead>
++68 <tr>
++69 <th>Dossier</th>
++70 <th>Nature</th>
++71 <th>Catégorie</th>
++72 <th>Sous-dossiers</th>
++73 <th>État</th>
++74 <th>Dernier scan</th>
++75 <th class="actions"><span class="sr-only">Actions</span></th>
++76 </tr>
++77 </thead>
++78 <tbody>
++79 <tr>
++80 <td class="mono is-title"><span class="path"><dossier>/audio/RADIO/musique</span></td>
++81 <td data-label="Nature">Musique</td>
++82 <td data-label="Catégorie">—</td>
++83 <td data-label="Sous-dossiers">oui</td>
++84 <td data-label="État"><span><span class="pill pill-ok">ACTIVE</span></span></td>
++85 <td class="mono" data-label="Dernier scan">—</td>
++86 <td class="actions">
++87 <form action="/admin/mediatheque?station=RADIO&handler=ToggleRoot" class="inline-form" method="post"><input name="RootId" type="hidden" value="2"><input name="Enable" type="hidden" value="false"><button class="btn btn-small btn-ghost" type="submit">Désactiver</button><input name="__af" type="hidden" value="<jeton>"></form>
++88 <details class="confirm">
++89 <summary class="btn btn-small btn-danger">Retirer</summary>
++90 <div class="confirm-box"><span class="small">Retirée de la liste ; les éléments déjà indexés restent.</span>
++91 <form action="/admin/mediatheque?station=RADIO&handler=RemoveRoot" class="inline-form" method="post"><input name="RootId" type="hidden" value="2"><button class="btn btn-small btn-danger" type="submit">Confirmer le retrait</button><input name="__af" type="hidden" value="<jeton>"></form>
++93 </details>
++94 </td>
++95 </tr>
++96 </tbody>
++97 </table>
++98 </div>
+-70 <details class="more add-form" open="open">
++100 <details class="more add-form">
+
+== `ScanRoots`
+1 | 1 | 0
+
+== `Audit` ORDER BY `Id`
+admin | login | <null> | administration web | 127.0.0.1 | 1
+admin | category.create | 1 |  : Code de catégorie obligatoire. | 127.0.0.1 | 0
+admin | category.create | 1 | MUS : Couleur : format #RRGGBB attendu (ex. #6C9CFF). | 127.0.0.1 | 0
+admin | category.create | 1 | MUS « Musique <b> » (Music) | 127.0.0.1 | 1
+admin | category.create | 1 | JIN « Jingles » (Jingle) | 127.0.0.1 | 1
+admin | root.add | 1 | /etc : La racine doit se trouver sous la médiathèque montée (<dossier>/audio) : /etc est en dehors. | 127.0.0.1 | 0
+admin | root.add | 1 | RADIO/absent : Dossier introuvable sur le serveur : <dossier>/audio/RADIO/absent | 127.0.0.1 | 0
+admin | root.add | 1 | <dossier>/audio/RADIO/musique (Music, MUS, récursive) | 127.0.0.1 | 1
+admin | root.add | 1 | <dossier>/audio/RADIO/musique : La racine <dossier>/audio/RADIO/musique est déjà déclarée pour cette station. | 127.0.0.1 | 0
+admin | root.update | 1 | <dossier>/audio/RADIO/musique : désactivée | 127.0.0.1 | 1
+admin | root.update | 1 | <dossier>/audio/RADIO/musique : activée | 127.0.0.1 | 1
+admin | scan.start | 1 | Scan lancé sur 1 racine(s). | 127.0.0.1 | 1
+admin | scan.start | 1 | Un scan est déjà en cours pour cette station. | 127.0.0.1 | 0
+admin | scan.cancel | 1 | arrêt demandé | 127.0.0.1 | 1
+admin | scan.start | 1 | Scan lancé sur 1 racine(s). | 127.0.0.1 | 1
+admin | category.update | 1 | MUS « Musiques » (Music) | 127.0.0.1 | 1
+admin | category.delete | 1 | JIN « Jingles » | 127.0.0.1 | 1
+admin | root.remove | 1 | <dossier>/audio/RADIO/musique | 127.0.0.1 | 1
+admin | category.delete | 1 | MUS : La catégorie MUS porte encore 2 élément(s) : déplacez-les ou supprimez-les d'abord. | 127.0.0.1 | 0
+admin | root.add | 1 | <dossier>/audio/RADIO/musique (Music, récursive) | 127.0.0.1 | 1

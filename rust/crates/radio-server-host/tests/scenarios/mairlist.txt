@@ -1,0 +1,15 @@
+$ migrate
+$ station add RADIO "Ma radio" --tz Europe/Paris
+$ migrate-mairlist RADIO
+$ migrate-mairlist ABSENTE --source "Server=127.0.0.1;Port=1;Database=x"
+$ migrate-mairlist RADIO --source "Server=127.0.0.1;Port=1;Database=x"
+$ migrate-mairlist RADIO --source "Server=127.0.0.1;Port=1;Database=x" --root {DIR} --asrun-from hier
+@ correspondance.json
+{ "screenCodePrefix": "" }
+
+$ migrate-mairlist RADIO --source "Server=127.0.0.1;Port=1;Database=x" --print-mapping --mapping {DIR}/correspondance.json
+$ migrate-mairlist RADIO --source "Server=127.0.0.1;Port=1;Database=x" --print-mapping --mapping {DIR}/absent.json
+$ program demo RADIO
+$ clock screens RADIO
+$ clock screens RADIO --dry-run
+$ clock screens RADIO --from-mairlist

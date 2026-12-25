@@ -1,0 +1,48 @@
+
+$ migrate
+INF Fournisseur {BASE}
+INF Schema pret (0 migration(s) en attente)
+= 0
+
+$ station add RADIO "Ma radio" --tz Europe/Paris
+INF Station RADIO creee (id 1, fuseau Europe/Paris)
+= 0
+
+$ report summary RADIO 2026-01-01 2026-02-01
+RADIO du 2026-01-01 au 2026-02-01 (exclu) : 0 elements, 0 titres musicaux, musique 0.00:00:00 sur 0.00:00:00
+  Titres sans auteur / compositeur / ISRC : 0
+  Titres les plus diffuses :
+= 0
+
+$ report export RADIO 2026-01-01 2026-02-01 --out {DIR}/exports
+INF Export Csv : {DIR}/exports/RADIO-csv-20260101-20260131.csv (0 ligne(s))
+= 0
+
+& exports/RADIO-csv-20260101-20260131.csv
+﻿DebutUTC;DebutLocal;Type;Titre;Artiste;Auteur;Compositeur;Editeur;Label;ISRC;DureeJouee;DureeElement;Source;Note;AuditeursDebut;AuditeursFin
+
+$ report export RADIO 2026-01-01 2026-02-01 --out {DIR}/exports --format xml
+INF Export Xml : {DIR}/exports/RADIO-xml-20260101-20260131.xml (0 ligne(s))
+= 0
+
+$ report export RADIO 2026-01-01 2026-02-01 --out {DIR}/exports --format sacem
+INF Export Sacem : {DIR}/exports/RADIO-sacem-20260101-20260131.csv (0 ligne(s))
+= 0
+
+$ report export RADIO 2026-01-01 2026-02-01 --out {DIR}/exports --format inconnu
+INF Export Csv : {DIR}/exports/RADIO-csv-20260101-20260131.csv (0 ligne(s))
+= 0
+
+$ report summary RADIO janvier 2026-02-01
+FTL Commande en echec
+Panne : String 'janvier' was not recognized as a valid Date.
+= 1
+
+$ report summary RADIO 2026-1-1 2026-02-01
+FTL Commande en echec
+Panne : String '2026-1-1' was not recognized as a valid Date.
+= 1
+
+$ report inconnue RADIO 2026-01-01 2026-02-01
+{AIDE}
+= 2

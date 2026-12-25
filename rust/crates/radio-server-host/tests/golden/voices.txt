@@ -1,0 +1,55 @@
+
+$ migrate
+INF Fournisseur {BASE}
+INF Schema pret (0 migration(s) en attente)
+= 0
+
+$ station add RADIO "Ma radio" --tz Europe/Paris
+INF Station RADIO creee (id 1, fuseau Europe/Paris)
+= 0
+
+$ vt list RADIO
+Aucun voice track sur 7 jour(s).
+= 0
+
+$ vt list RADIO --days 3
+Aucun voice track sur 3 jour(s).
+= 0
+
+$ vt purge RADIO
+INF 0 voice track(s) de plus de 30 jours supprime(s) (non references par le log ni la playlist)
+= 0
+
+$ vt register RADIO "{DIR}/annonce du matin.wav" --by Alice
+INF Voice track #1 enregistré pour RADIO par Alice : {DIR}/voix/RADIO/{DATE}-annonce_du_matin.wav (2500 ms)
+INF Voice track #1 enregistre : {DIR}/voix/RADIO/{DATE}-annonce_du_matin.wav
+= 0
+
+$ vt register RADIO "{DIR}/annonce du matin.wav" --title Bonjour --after-log 5
+INF Voice track #2 enregistré pour RADIO par root : {DIR}/voix/RADIO/{DATE}-annonce_du_matin.wav (2500 ms)
+INF Voice track #2 enregistre : {DIR}/voix/RADIO/{DATE}-annonce_du_matin.wav
+= 0
+
+$ vt register RADIO {DIR}/absent.wav
+FTL Commande en echec
+Panne : Fichier audio introuvable.
+= 1
+
+$ vt clear RADIO 5
+FTL Commande en echec
+Panne : Ligne de log #5 inconnue
+= 1
+
+$ vt clear RADIO cinq
+FTL Commande en echec
+Panne : The input string 'cinq' was not in a correct format.
+= 1
+
+$ vt purge RADIO --days 0
+INF Purge des voice tracks station 1 : 2 supprimé(s) (plus vieux que 0 j, non référencés)
+INF 2 voice track(s) de plus de 0 jours supprime(s) (non references par le log ni la playlist)
+= 0
+
+$ vt inconnue RADIO
+{AIDE}
+= 2

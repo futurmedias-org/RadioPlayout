@@ -1,0 +1,96 @@
+{% extends "admin/layout.html" %}
+{% block content %}
+{% if let Some(t) = &test_result %}
+    <div class="flash flash-{% if t.success() %}ok{% else %}error{% endif %}" role="status">
+        {% if t.success() %}{{ ui::icon("circle-check", 18) }}{% else %}{{ ui::icon("triangle-alert", 18) }}{% endif %}
+        <div>
+            <strong>{% if t.success() %}Test réussi{% else %}Test en échec{% endif %}</strong> : {% if t.success() %}regardez le salon Discord.{% else %}{{ t.reason }}{% endif %}
+            {% if t.elapsed_ms > 0 %} <div class="small muted">{{ t.elapsed_ms }} ms</div> {% endif %}
+        </div>
+    </div>
+{% endif %}
+
+<section class="card">
+    <form method="post" autocomplete="off" action="{{ p.url("", [("id", id.as_str())]) }}">
+        <div class="form-section">
+            <div class="form-section-head"><h2>Webhook</h2><p>Le salon Discord qui reçoit ces alertes.</p></div>
+            <div class="form">
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="name">Nom</label>
+                        <input id="name" name="Input.Name" type="text" value="{{ i.name }}" maxlength="128" placeholder="Salon technique" required>
+                    </div>
+                    <div class="field">
+                        <span class="label">État</span>
+                        <label class="check"><input type="checkbox" name="Input.IsEnabled" value="true"{{ ui::flag("checked", i.is_enabled) }}> <span>Webhook actif</span></label>
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="url">Adresse du webhook</label>
+                    <input id="url" name="Input.Url" type="password" value="" maxlength="512" spellcheck="false" autocomplete="new-password"
+                           placeholder="{% if existing.is_some() %}inchangée{% else %}https://discord.com/api/webhooks/…{% endif %}"{{ ui::flag("required", self.needs_url()) }}>
+                    <span class="hint">{% if let Some(w) = &existing %}Enregistrée : {{ w.masked_url }}. Jamais réaffichée : laissez vide pour la garder.{% else %}Dans Discord : paramètres du salon, Intégrations, Webhooks, Copier l'URL. Seules les adresses https de Discord sont acceptées.{% endif %}</span>
+                </div>
+            </div>
+        </div>
+        <div class="form-section">
+            <div class="form-section-head"><h2>Ce qu'il reçoit</h2><p>Stations, événements et gravité : un webhook pour les pannes, un autre pour le reste.</p></div>
+            <div class="form">
+                <fieldset>
+                    <legend>Stations concernées</legend>
+                    <div class="stack">
+                        <label class="check"><input type="radio" name="Input.Scope" value="all"{{ ui::flag("checked", !i.some) }}> <span>Toutes les stations (y compris celles créées plus tard)</span></label>
+                        <label class="check"><input type="radio" name="Input.Scope" value="some"{{ ui::flag("checked", i.some) }}> <span>Seulement les stations cochées :</span></label>
+                        <div class="checks-col scope-list">
+                            {% for s in &stations %}
+                                <label class="check"><input type="checkbox" name="Input.Stations" value="{{ s.code }}"{{ ui::flag("checked", i.has_station(s.code)) }}> <span><span class="mono">{{ s.code }}</span> <span class="muted">{{ s.name }}</span></span></label>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </fieldset>
+                <fieldset>
+                    <legend>Événements</legend>
+                    <div class="checks-col">
+                        {% for e in alert_events::all() %}
+                            <label class="check" title="{{ e.help }}"><input type="checkbox" name="Input.Events" value="{{ e.key }}"{{ ui::flag("checked", i.has_event(e.key)) }}> <span>{{ e.label }} <span class="muted small">{{ self::severity_label(*e.severity) }}</span></span></label>
+                        {% endfor %}
+                    </div>
+                </fieldset>
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="severity">Gravité minimale</label>
+                        <select id="severity" name="Input.MinSeverity">
+                            {% for s in AlertSeverity::ALL %}
+                                <option value="{{ s.name().unwrap_or_default() }}"{{ ui::flag("selected", i.min_severity == *s) }}>{{ self::severity_label(*s) }}</option>
+                            {% endfor %}
+                        </select>
+                        <span class="hint">Les événements moins graves ne sont pas envoyés, même cochés.</span>
+                    </div>
+                    <div class="field">
+                        <label for="group">Délai de regroupement (secondes)</label>
+                        <input id="group" name="Input.GroupSeconds" type="number" value="{{ i.group_seconds }}" min="{{ AlertWebhookService::MIN_GROUP_SECONDS }}" max="{{ AlertWebhookService::MAX_GROUP_SECONDS }}" required>
+                        <span class="hint">Pour une même station et un même événement, au plus une annonce par délai ; le reste est résumé au message suivant. La fin d'un problème part dès qu'elle est stable.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card-foot sticky-actions">
+            <button type="submit" class="btn btn-primary" formaction="{{ p.url("Save", [("id", id.as_str())]) }}">Enregistrer</button>
+            <button type="submit" class="btn" formnovalidate formaction="{{ p.url("Test", [("id", id.as_str())]) }}">{{ ui::icon("refresh-cw", 16) }} Envoyer un test</button>
+            <span class="hint">Le test envoie un message d'essai à l'adresse saisie (vide : celle enregistrée), sans rien enregistrer.</span>
+        </div>
+    {{ p.token }}</form>
+</section>
+
+{% if let Some(existing) = &existing %}
+    <section class="card card-danger">
+        <div class="card-head"><h2>Supprimer le webhook</h2></div>
+        <div class="card-body">
+            <form method="post" class="form" action="{{ p.url("Delete", [("id", id.as_str())]) }}">
+                <label class="check"><input type="checkbox" name="ConfirmDelete" value="true"> <span>Je confirme la suppression de « {{ existing.name }} »</span></label>
+                <div class="form-actions"><button type="submit" class="btn btn-danger">{{ ui::icon("trash", 16) }} Supprimer</button></div>
+            {{ p.token }}</form>
+        </div>
+    </section>
+{% endif %}
+{% endblock %}

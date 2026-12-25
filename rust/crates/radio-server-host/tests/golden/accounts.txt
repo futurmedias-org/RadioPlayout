@@ -1,0 +1,239 @@
+
+$ migrate
+INF Fournisseur {BASE}
+INF Schema pret (0 migration(s) en attente)
+= 0
+
+$ station add RADIO "Ma radio" --tz Europe/Paris
+INF Station RADIO creee (id 1, fuseau Europe/Paris)
+= 0
+
+$ station add AUTRE "Autre radio" --tz Europe/Paris
+INF Station AUTRE creee (id 2, fuseau Europe/Paris)
+= 0
+
+$ user list
+= 0
+
+$ user add alice --password "un-mot-de-passe-long" --name "Alice A" --super
+INF Compte alice : super administrateur
+= 0
+
+$ user add bob
+Mot de passe genere pour bob : {SECRET}  (a transmettre, non conserve)
+INF Compte bob : 0 regle(s)
+= 0
+
+$ user add carl --password court
+WRN Mot de passe de 8 caractères minimum pour un nouveau compte.
+= 1
+
+$ user add bob --allow antenne.*,piges.voir@RADIO --deny antenne.forcer
+INF Compte bob : 3 regle(s)
+= 0
+
+$ user add bob --allow piges.voir@NULLEPART
+WRN Station inconnue : « NULLEPART ».
+= 1
+
+$ user add bob --allow danser.dessus
+WRN Droit inconnu : « danser.dessus ».
+= 1
+
+$ user add bob --allow antenne.voir --role host
+WRN --role et --stations remplacent toutes les regles : ne les melangez pas avec --allow, --deny ou --clear
+= 2
+
+$ user set bob --role chef
+WRN Requested value 'chef' was not found.
+= 1
+
+$ user add dora --password "un-mot-de-passe-long" --role programmer --stations RADIO,AUTRE
+INF Compte dora : 71 regle(s)
+= 0
+
+$ user add eric --password "un-mot-de-passe-long" --role admin --disabled
+INF Compte eric : super administrateur
+= 0
+
+$ user list
+  1   alice                super administrateur Alice A                  jamais connecte  telephone a relier
+  2   bob                  3 regle(s)           bob                      jamais connecte  telephone a relier
+  3   dora                 71 regle(s)          dora                     jamais connecte  telephone a relier
+  4 x eric                 super administrateur eric                     jamais connecte  telephone a relier
+= 0
+
+$ user show alice
+Super administrateur : tous les droits, sur toutes les stations, sans restriction possible.
+= 0
+
+$ user show bob
+Antenne (toutes les stations) : Voir l'antenne, Piloter, Modifier la playlist, Charger ou retirer une heure, Prendre l'antenne en studio local, Lancer une action programmée
+Piges (RADIO) : Voir la liste des piges
+  allow antenne.*
+  allow piges.voir @RADIO
+  deny antenne.forcer
+= 0
+
+$ user show dora
+Antenne (AUTRE, RADIO) : Voir l'antenne, Piloter, Modifier la playlist, Charger ou retirer une heure, Prendre l'antenne en studio local, Lancer une action programmée
+Médiathèque (AUTRE, RADIO) : Voir la médiathèque, Écouter et récupérer les sons, Régler les marqueurs, Ajouter des sons, Modifier une fiche, Classer, Supprimer des sons, Gérer les dossiers sources
+Programmation (AUTRE, RADIO) : Voir la programmation, Modifier le log, Générer, Modifier les horloges, Modifier la grille, Modifier les règles, Modifier les campagnes, Modifier les événements
+Voice tracks (AUTRE, RADIO) : Voir les voice tracks, Enregistrer une voix
+Cartwall (AUTRE, RADIO) : Voir le cartwall, Modifier le cartwall
+Piges (AUTRE, RADIO) : Voir la liste des piges, Écouter une pige, Télécharger une pige, Régler les piges
+Rapports (AUTRE, RADIO) : Voir les rapports, Exporter les rapports
+Diffusion (AUTRE, RADIO) : Voir les encodeurs, Modifier les encodeurs
+Traitement du son (AUTRE, RADIO) : Voir l'état du traitement
+  allow applications.*
+  allow antenne.voir @RADIO
+  allow mediatheque.voir @RADIO
+  allow mediatheque.ecouter @RADIO
+  allow programmation.voir @RADIO
+  allow voix.voir @RADIO
+  allow cartwall.voir @RADIO
+  allow diffusion.voir @RADIO
+  allow traitement.voir @RADIO
+  allow antenne.piloter @RADIO
+  allow antenne.playlist @RADIO
+  allow antenne.studio @RADIO
+  allow antenne.declencher @RADIO
+  allow mediatheque.marqueurs @RADIO
+  allow voix.enregistrer @RADIO
+  allow cartwall.modifier @RADIO
+  allow piges.voir @RADIO
+  allow piges.ecouter @RADIO
+  allow piges.telecharger @RADIO
+  allow antenne.heures @RADIO
+  allow mediatheque.ajouter @RADIO
+  allow mediatheque.modifier @RADIO
+  allow mediatheque.classer @RADIO
+  allow mediatheque.supprimer @RADIO
+  allow mediatheque.sources @RADIO
+  allow programmation.log @RADIO
+  allow programmation.generer @RADIO
+  allow programmation.horloges @RADIO
+  allow programmation.grille @RADIO
+  allow programmation.regles @RADIO
+  allow programmation.campagnes @RADIO
+  allow programmation.evenements @RADIO
+  allow piges.regler @RADIO
+  allow rapports.voir @RADIO
+  allow rapports.exporter @RADIO
+  allow diffusion.encodeurs @RADIO
+  allow antenne.voir @AUTRE
+  allow mediatheque.voir @AUTRE
+  allow mediatheque.ecouter @AUTRE
+  allow programmation.voir @AUTRE
+  allow voix.voir @AUTRE
+  allow cartwall.voir @AUTRE
+  allow diffusion.voir @AUTRE
+  allow traitement.voir @AUTRE
+  allow antenne.piloter @AUTRE
+  allow antenne.playlist @AUTRE
+  allow antenne.studio @AUTRE
+  allow antenne.declencher @AUTRE
+  allow mediatheque.marqueurs @AUTRE
+  allow voix.enregistrer @AUTRE
+  allow cartwall.modifier @AUTRE
+  allow piges.voir @AUTRE
+  allow piges.ecouter @AUTRE
+  allow piges.telecharger @AUTRE
+  allow antenne.heures @AUTRE
+  allow mediatheque.ajouter @AUTRE
+  allow mediatheque.modifier @AUTRE
+  allow mediatheque.classer @AUTRE
+  allow mediatheque.supprimer @AUTRE
+  allow mediatheque.sources @AUTRE
+  allow programmation.log @AUTRE
+  allow programmation.generer @AUTRE
+  allow programmation.horloges @AUTRE
+  allow programmation.grille @AUTRE
+  allow programmation.regles @AUTRE
+  allow programmation.campagnes @AUTRE
+  allow programmation.evenements @AUTRE
+  allow piges.regler @AUTRE
+  allow rapports.voir @AUTRE
+  allow rapports.exporter @AUTRE
+  allow diffusion.encodeurs @AUTRE
+= 0
+
+$ user show eric
+Compte désactivé : il ne peut rien faire.
+= 0
+
+$ user show absent
+WRN Compte absent inconnu
+= 1
+
+$ user set bob --clear --allow mediatheque.voir
+INF Compte bob : 1 regle(s)
+= 0
+
+$ user show bob
+Médiathèque (toutes les stations) : Voir la médiathèque
+  allow mediatheque.voir
+= 0
+
+$ user disable alice
+WRN Impossible de retirer ce drapeau ou de désactiver le dernier super administrateur actif.
+= 1
+
+$ user set alice --no-super
+WRN Impossible de retirer ce drapeau ou de désactiver le dernier super administrateur actif.
+= 1
+
+$ user remove alice
+WRN Impossible de supprimer le dernier super administrateur actif.
+= 1
+
+$ user disable bob
+INF Compte bob desactive
+= 0
+
+$ user enable bob
+INF Compte bob active
+= 0
+
+$ user enable absent
+WRN Compte inconnu : absent
+= 1
+
+$ user totp-reset bob
+INF Compte bob : aucun telephone relie, rien a effacer
+= 0
+
+$ user totp-reset absent
+WRN Compte inconnu : absent
+= 1
+
+$ user remove bob
+INF Compte bob supprime
+= 0
+
+$ user remove bob
+INF Compte bob inconnu
+= 0
+
+$ user list
+  1   alice                super administrateur Alice A                  jamais connecte  telephone a relier
+  3   dora                 71 regle(s)          dora                     jamais connecte  telephone a relier
+  4 x eric                 super administrateur eric                     jamais connecte  telephone a relier
+= 0
+
+? SELECT Id, Username, DisplayName, Role, IsEnabled, AllowedStations, IsSuperAdmin FROM Users ORDER BY Id
+Id=1 Username='alice' DisplayName='Alice A' Role=3 IsEnabled=1 AllowedStations='' IsSuperAdmin=1
+Id=3 Username='dora' DisplayName='dora' Role=2 IsEnabled=1 AllowedStations='AUTRE,RADIO' IsSuperAdmin=0
+Id=4 Username='eric' DisplayName='eric' Role=3 IsEnabled=0 AllowedStations='' IsSuperAdmin=1
+
+? SELECT "User", Action, StationId, Details, Success FROM Audit ORDER BY Id
+User='ligne de commande' Action='user.upsert' StationId=NULL Details='alice : création ; super administrateur : non → oui ; mot de passe modifié' Success=1
+User='ligne de commande' Action='user.upsert' StationId=NULL Details='bob : création ; mot de passe modifié' Success=1
+User='ligne de commande' Action='user.upsert' StationId=NULL Details='bob : règles : 0 → 3 ; ajoutées : allow antenne.*, allow piges.voir @RADIO, deny antenne.forcer' Success=1
+User='ligne de commande' Action='user.upsert' StationId=NULL Details='dora : création ; règles : 0 → 71 ; ajoutées : allow antenne.declencher @AUTRE, allow antenne.declencher @RADIO, allow antenne.heures @AUTRE, allow antenne.heures @RADIO, allow antenne.piloter @AUTRE, allow antenne.piloter @RADIO, allow antenne.playlist @AUTRE, allow antenne.playlist @RADIO, allow antenne.studio @AUTRE, allow antenne.studio @RADIO, allow antenne.voir @AUTRE, allow antenne.voir @RADIO, allow applications.*, allow cartwall.modifier @AUTRE, allow cartwall.modifier @RADIO, allow cartwall.voir @AUTRE, allow cartwall.voir @RADIO, allow diffusion.encodeurs @AUTRE, allow diffusion.encodeurs @RADIO, allow diffusion.voir @AUTRE, allow diffusion.voir @RADIO, allow mediatheque.ajouter @AUTRE, allow mediatheque.ajouter @RADIO, allow mediatheque.classer @AUTRE, allow mediatheque.classer @RADIO, allow mediatheque.ecouter @AUTRE, allow mediatheque.ecouter @RADIO, allow mediatheque.marqueurs @AUTRE, allow mediatheque.marqueurs @RADIO, allow mediatheque.modifier @AUTRE, allow mediatheque.modifier @RADIO, allow mediatheque.sources @AUTRE, allow mediatheque.sources @RADIO, allow mediatheque.supprimer @AUTRE, allow mediatheque.supprimer @RADIO, allow mediatheque.voir @AUTRE, allow mediatheque.voir @RADIO, allow piges.ecouter @AUTRE, allow piges.ecouter @RADIO, allow piges.regler @AUTRE, allow piges.regler @RADIO, allow piges.telecharger @AUTRE, allow piges.telecharger @RADIO, allow piges.voir @AUTRE, allow piges.voir @RADIO, allow programmation.campagnes @AUTRE, allow programmation.campagnes @RADIO, allow programmation.evenements @AUTRE, allow programmation.evenements @RADIO, allow programmation.generer @AUTRE, allow programmation.generer @RADIO, allow programmation.grille @AUTRE, allow programmation.grille @RADIO, allow programmation.horloges @AUTRE, allow programmation.horloges @RADIO, allow programmation.log @AUTRE, allow programmation.log @RADIO, allow programmation.regles @AUTRE, allow programmation.regles @RADIO, allow programmation.voir @AUTRE, allow programmation.voir @RADIO, allow rapports.exporter @AUTRE, a' Success=1
+User='ligne de commande' Action='user.upsert' StationId=NULL Details='eric : création ; super administrateur : non → oui ; mot de passe modifié' Success=1
+User='ligne de commande' Action='user.upsert' StationId=NULL Details='bob : règles : 3 → 1 ; ajoutées : allow mediatheque.voir ; retirées : allow antenne.*, allow piges.voir @RADIO, deny antenne.forcer' Success=1
+User='ligne de commande' Action='user.upsert' StationId=NULL Details='bob : actif → désactivé' Success=1
+User='ligne de commande' Action='user.upsert' StationId=NULL Details='bob : désactivé → actif' Success=1
+User='bob' Action='totp.reset' StationId=NULL Details='rien à effacer (ligne de commande)' Success=1
+User='ligne de commande' Action='user.delete' StationId=NULL Details='bob' Success=1

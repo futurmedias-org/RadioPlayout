@@ -6,7 +6,7 @@ use radio_contracts::{ActionListDto, DateTime, EventDto, EventScheduleDto, Sched
 use radio_server_core::actions::{EventService, ImportedDefinitions, StationActionDefinitions};
 use radio_server_data::{EventRow, RadioDb, Station, params};
 
-use crate::common::{TestDatabase, invalid};
+use crate::common::{TestDatabase, invalid, malformed};
 use crate::xml;
 
 const PARIS: TimeZone = TimeZone::Europe__Paris;
@@ -119,7 +119,7 @@ async fn event_round_trip_with_next_occurrence_and_validation() {
         minutes: "0,61".into(),
         ..daily(1, 0, 0)
     };
-    refused(fixture.event("Bad", bad_minutes, xml("PlayNext"))).await;
+    malformed(service.save_event(&fixture.event("Bad", bad_minutes, xml("PlayNext")), None).await);
     let without_date = EventScheduleDto {
         kind: ScheduleKind::Once,
         once_local: None,
@@ -226,7 +226,7 @@ async fn export_then_import_with_replace_reproduces_the_definitions_exactly() {
 
     let unknown =
         "<RadioEvents version=\"1\"><Event name=\"x\" kind=\"Daily\"><ActionList version=\"1\"><Nope/></ActionList></Event></RadioEvents>";
-    invalid(service.import_xml(other, unknown, false).await);
+    malformed(service.import_xml(other, unknown, false).await);
     assert_eq!(service.get_events(other).await.unwrap().len(), 2, "import refuse : rien ne change");
 }
 

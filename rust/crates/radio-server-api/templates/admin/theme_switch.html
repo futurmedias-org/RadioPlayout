@@ -1,0 +1,8 @@
+<form method="post" action="/admin/theme" class="theme-form">
+    <input type="hidden" name="rd" value="{{ p.rd }}">
+    <div class="theme" role="group" aria-label="Thème de l'affichage">
+        <button type="submit" name="mode" value="system" aria-pressed="{{ p.pressed(None) }}" title="Suivre le système" aria-label="Suivre le système">{{ ui::icon("monitor", 15) }}</button>
+        <button type="submit" name="mode" value="light" aria-pressed="{{ p.pressed(Some("light")) }}" title="Toujours clair" aria-label="Toujours clair">{{ ui::icon("sun", 15) }}</button>
+        <button type="submit" name="mode" value="dark" aria-pressed="{{ p.pressed(Some("dark")) }}" title="Toujours sombre" aria-label="Toujours sombre">{{ ui::icon("moon", 15) }}</button>
+    </div>
+{{ p.token }}</form>

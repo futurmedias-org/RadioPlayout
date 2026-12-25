@@ -1,0 +1,15 @@
+<section class="card">
+    <div class="card-head"><h2>{{ summary.title }}</h2></div>
+    <div class="card-body stack">
+        {% if let Some(sentence) = summary.sentence %}
+            <p>{{ sentence }}</p>
+        {% else %}
+            <ul class="perm-summary">
+                {% for line in &summary.lines %}
+                    <li><strong>{{ line.category }}</strong> <span class="muted">— {{ line.place }} :</span> {{ line.labels }}.</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+        {% if let Some(note) = &summary.note %} <p class="hint">{{ note }}</p> {% endif %}
+    </div>
+</section>

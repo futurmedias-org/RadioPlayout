@@ -2,6 +2,7 @@
 
 use radio_contracts::permission_catalog;
 use radio_server_core::CoreError;
+use radio_server_core::scheduling::SchedulingError;
 use radio_server_data::{DbError, TransactionError};
 
 #[derive(Debug, thiserror::Error)]
@@ -18,6 +19,9 @@ pub enum ApiError {
     /// `TotpKeyUnavailableException` : aucune cle de chiffrement, un secret de telephone ne s'ecrit jamais en clair (503).
     #[error("{0}")]
     TotpKeyUnavailable(String),
+    /// `OperationRefusedException` : refus avec son propre titre (400).
+    #[error("{detail}")]
+    Refused { title: &'static str, detail: String },
 }
 
 pub type Result<T> = std::result::Result<T, ApiError>;
@@ -30,11 +34,25 @@ impl ApiError {
     pub(crate) fn invalid(text: impl Into<String>) -> Self {
         ApiError::Core(CoreError::InvalidOperation(text.into()))
     }
+
+    pub(crate) fn refused(title: &'static str, detail: impl Into<String>) -> Self {
+        ApiError::Refused {
+            title,
+            detail: detail.into(),
+        }
+    }
 }
 
 impl From<DbError> for ApiError {
     fn from(error: DbError) -> Self {
         ApiError::Core(CoreError::Db(error))
+    }
+}
+
+/// Pour qui ne distingue pas ces refus : 409 ordinaire.
+impl From<SchedulingError> for ApiError {
+    fn from(error: SchedulingError) -> Self {
+        ApiError::Core(error.into())
     }
 }
 

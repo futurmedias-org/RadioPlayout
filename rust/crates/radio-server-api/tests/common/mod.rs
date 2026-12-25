@@ -1,17 +1,20 @@
 //! Bases, dossiers, horloge et connexions jetables des tests.
 #![allow(dead_code)]
 
+pub mod hosting;
 pub mod logs;
 pub mod phone;
+pub mod prometheus;
+pub mod station;
 pub mod wire;
+pub mod ws;
 
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
 use chrono::TimeDelta;
 use radio_contracts::{DateTime, UserRole, UserUpsertRequest, contract_version};
-use radio_server_api::http::{Ctx, Routes, body, redirect};
-use radio_server_api::security::RouteDecision;
+use radio_server_api::http::url::escape;
 use radio_server_api::{ApiContext, ApiOptions, ApiServer, Clock};
 use radio_server_core::security::ServerSecretBox;
 use radio_server_data::{AuditRow, DbProvider, RadioDb, Station, UserRow, params};
@@ -84,14 +87,19 @@ impl TestDatabase {
             eprintln!("test MariaDB ignore : RADIO_TEST_MARIADB est absente (chaine de connexion d'un serveur jetable)");
             return None;
         };
+        Some(Self::maria_on(&server).await)
+    }
+
+    /// Une base neuve sur ce serveur MariaDB.
+    pub async fn maria_on(server: &str) -> Self {
         let name = format!("radio_api_{}", uuid::Uuid::new_v4().simple());
         let db = RadioDb::open(DbProvider::MariaDb, &format!("{server};Database={name}")).unwrap();
         db.initialize_schema().await.unwrap();
-        Some(Self {
+        Self {
             dir: TempDir::new(),
             db,
             maria: Some(name),
-        })
+        }
     }
 
     pub fn is_maria(&self) -> bool {
@@ -235,16 +243,23 @@ impl Http {
         self.with("Authorization", &format!("Bearer {token}"))
     }
 
+    /// Le jeton porteur de ce poste.
+    pub fn token(&self) -> &str {
+        let found = self.headers.iter().find(|(n, _)| n == "Authorization");
+        found.expect("poste sans session").1.strip_prefix("Bearer ").unwrap()
+    }
+
     pub async fn get(&self, target: &str) -> Answer {
         wire::send(self.port, self.tls, "GET", target, &self.headers, b"").await
     }
 
-    pub async fn send(&self, method: &str, target: &str, kind: &str, body: &str) -> Answer {
+    pub async fn send(&self, method: &str, target: &str, kind: &str, body: impl AsRef<[u8]>) -> Answer {
+        let body = body.as_ref();
         let mut http = self.with("Content-Length", &body.len().to_string());
         if !body.is_empty() {
             http = http.with("Content-Type", kind);
         }
-        wire::send(http.port, http.tls, method, target, &http.headers, body.as_bytes()).await
+        wire::send(http.port, http.tls, method, target, &http.headers, body).await
     }
 
     /// `null` : sans corps.
@@ -265,26 +280,23 @@ impl Http {
         let body = json!({ "username": username, "password": password, "clientName": "poste-test" });
         self.post("/api/auth/login", body).await
     }
+
+    /// Par la page de connexion de l'administration, comme un navigateur.
+    pub async fn web_login(&self, username: &str, password: &str) -> Answer {
+        let page = self.get("/admin/login").await;
+        let token = form_token(&page);
+        let body = format!("Username={}&Password={}&__af={token}", escape(username), escape(password));
+        let own = self.with("Cookie", &format!("radio_af={}", page.read("cookie:radio_af")));
+        own.send("POST", "/admin/login", "application/x-www-form-urlencoded", &body).await
+    }
 }
 
-/// Route de test qui ouvre la session de l'administration : la page de connexion viendra avec les autres pages.
-pub fn web_login(routes: &mut Routes) {
-    routes.post(
-        "/admin/login",
-        RouteDecision::Public("connexion par mot de passe"),
-        async |mut ctx: Ctx| {
-            let form = ctx.form(body::AUTH_LIMIT).await?.unwrap();
-            let found = ctx
-                .users
-                .check_password(form.first("Username").unwrap(), form.first("Password").unwrap())
-                .await?;
-            let mut user = found.expect("mot de passe");
-            ctx.users.touch_login(&mut user).await?;
-            ctx.admin.sign_in(&ctx, &user).await?;
-            ctx.audit
-                .log(&user.username, "login", None, Some("administration web"), ctx.remote())
-                .await;
-            Ok(redirect("/admin"))
-        },
-    );
+/// Le jeton des formulaires d'une page.
+pub fn form_token(page: &Answer) -> String {
+    let text = page.text();
+    let field = text
+        .split("name=\"__af\" type=\"hidden\" value=\"")
+        .nth(1)
+        .expect("page sans formulaire");
+    field.split('"').next().unwrap().to_owned()
 }

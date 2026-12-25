@@ -1,0 +1,199 @@
+{% extends "admin/layout.html" %}
+{% block content %}
+<div class="status{% if worst == StationAttention::Critical %} sev-critical{% else if worst == StationAttention::Warning %} sev-warning{% endif %}">
+    <h1>{% if worst == StationAttention::None %}{{ ui::icon("circle-check", 28) }}{% else %}{{ ui::icon("triangle-alert", 28) }}{% endif %}<span>{{ sentence }}</span></h1>
+    <p>{{ summary }}Lu à <span class="mono">{{ read_at }}</span>, rafraîchi toutes les 30 secondes.</p>
+</div>
+
+{% if views.is_empty() %}
+    <section class="card"><div class="empty"><p class="empty-title">Votre compte ne donne accès à aucune station.</p><p>Demandez à la personne qui gère les comptes de vous en autoriser une.</p></div></section>
+{% endif %}
+
+{% if views.len() > 1 %}
+    <section class="card" aria-label="Tableau d'antenne">
+        <div class="table-wrap">
+            <table class="table table-stack board">
+                <thead><tr><th>Station</th><th>État</th><th class="now-cell">À l'antenne</th><th class="right">Reste</th><th>À regarder</th></tr></thead>
+                <tbody>
+                {% for v in &views %}
+                    {% let info = &v.signal.station %}
+                    <tr class="{{ v.signal.attention_class() }}"{% if self.is_chosen(v) %} aria-current="true"{% endif %}>
+                        <td class="is-title">
+                            <a class="station-link" href="/admin?station={{ self::escape(info.code) }}#fiche">{{ info.name }}</a>
+                            <span class="code">{{ info.code }}</span>
+                        </td>
+                        <td class="state-cell" data-label="État">
+                            <span class="row">
+                                {{ ui::pill(v.signal.label, v.signal.tone) }}
+                                {% if let Some(air) = &v.air %}
+                                    {{ ui::mode(air.mode) }}
+                                    {% if air.is_paused %}
+                                        {{ ui::pill("EN PAUSE", "warning") }}
+                                    {% endif %}
+                                {% endif %}
+                            </span>
+                        </td>
+                        <td class="now-cell{% if !v.hosted() %} is-blank{% endif %}" data-label="À l'antenne">
+                            {% if let Some(now) = v.now() %}
+                                <span class="now-line">{{ now }}</span>
+                            {% else if v.hosted() %}
+                                <span class="muted">Rien à l'antenne</span>
+                            {% else %}
+                                <span class="muted">—</span>
+                            {% endif %}
+                        </td>
+                        <td class="time-cell right" data-label="Reste">{% if let Some(air) = &v.air && air.now.is_some() %}{{ ui::clock(air.remaining_ms) }}{% endif %}</td>
+                        <td class="look-cell" data-label="À regarder">
+                            {% if !v.problems.is_empty() %}
+                                {% for problem in v.problems.iter().take(2) %}
+                                    <div class="problem-line {% if problem.critical %}is-critical{% else %}is-warning{% endif %}">{{ ui::icon("triangle-alert", 14) }}<span>{% if !problem.name.is_empty() %}{{ problem.name }} : {% endif %}{{ problem.message }}</span></div>
+                                {% endfor %}
+                                {% if v.problems.len() > 2 %}
+                                    <div class="quiet">et {{ v.problems.len() - 2 }} autre(s) dans sa fiche</div>
+                                {% endif %}
+                            {% else if !v.incidents.is_empty() %}
+                                <span class="quiet">{{ v.incidents.len() }} alerte(s) en 48 h</span>
+                            {% else %}
+                                <span class="quiet">Rien à signaler</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+{% endif %}
+
+{% if let Some(s) = self.chosen() %}
+{% let info = &s.signal.station %}
+    <section class="card station-card" id="fiche" aria-label="Fiche de {{ info.name }}">
+        <div class="card-head sheet-head">
+            <h2>{{ info.name }} <span class="code">{{ info.code }}</span></h2>
+            <div class="sheet-pills">
+                {{ ui::pill(s.signal.label, s.signal.tone) }}
+                {% if let Some(air) = &s.air %}
+                    {{ ui::mode(air.mode) }}
+                    {% if air.is_paused %}
+                        {{ ui::pill("EN PAUSE", "warning") }}
+                    {% endif %}
+                {% endif %}
+                {% if let Some(health) = &s.signal.health %}
+                    <span class="row"><span class="muted small">Santé</span>{{ ui::health(*health.status) }}</span>
+                {% endif %}
+            </div>
+        </div>
+        <div class="card-body stack">
+            {% if let Some(secours_problem) = s.secours_problem() %}
+                <div class="flash flash-warning" role="status">
+                    {{ ui::icon("triangle-alert", 18) }}
+                    <div><strong>Secours inactif.</strong> {{ secours_problem }} Si le serveur s'arrête, les auditeurs n'entendront rien.{% if p.may(perm::DIFFUSION_SORTIES, info.code) %} <a href="/admin/diffusion?station={{ self::escape(info.code) }}">Voir les sorties</a>{% endif %}</div>
+                </div>
+            {% endif %}
+            <div class="grid grid-2">
+                <div class="stack">
+                    {% if let Some(air) = &s.air %}
+                        <div class="now">
+                            <div class="now-label">À l'antenne</div>
+                            {% if let Some(now) = &air.now %}
+                                <div class="now-title">{{ now }}</div>
+                                <div class="now-clock"><b>{{ ui::clock(air.remaining_ms) }}</b><span>reste à cette lecture</span></div>
+                                <div class="now-meta">Décalage <span class="mono">{% if air.offset_ms < 0 %}−{% else %}+{% endif %}{{ ui::clock(air.offset_ms.saturating_abs()) }}</span></div>
+                            {% else %}
+                                <div class="now-title muted">Rien à l'antenne</div>
+                            {% endif %}
+                            {% if let Some(holder) = &air.held_by %}
+                                <div class="now-meta">Antenne tenue par le poste « {{ holder }} »</div>
+                            {% endif %}
+                        </div>
+                        {% if !air.conflicts.is_empty() %}
+                            <div class="flash flash-warning">{{ ui::icon("triangle-alert", 18) }}<div>{{ air.conflicts }}</div></div>
+                        {% endif %}
+                        <div>
+                            <div class="section-title"><h3>Santé</h3></div>
+                            {% if let Some(health) = &s.signal.health && !health.checks.is_empty() %}
+                                <ul class="checks-list">
+                                    {% for c in &health.checks %}
+                                        <li><span class="name">{{ self::check_label(c.name) }}</span><span>{{ ui::health(*c.status) }}</span><span class="msg">{{ c.message }}</span></li>
+                                    {% endfor %}
+                                    {% if let Some(secours) = &s.signal.secours %}
+                                        <li><span class="name">{{ SECOURS_LABEL }}</span><span>{% if secours.can_take_over() %}{{ ui::pill("PRÊT", "ok") }}{% else %}{{ ui::pill("INACTIF", "warning") }}{% endif %}</span><span class="msg">{% if secours.can_take_over() %}source : « {{ secours.feed_name.as_deref().unwrap_or_default() }} » vers {{ secours.mount }}{% else %}sans source{% endif %}</span></li>
+                                    {% endif %}
+                                </ul>
+                            {% else %}
+                                <p class="muted">Aucun contrôle de santé enregistré par ce processus.</p>
+                            {% endif %}
+                        </div>
+                    {% else %}
+                        {% if let Some(reason) = s.reason() %}
+                            <div class="flash flash-{% if s.signal.attention == StationAttention::Critical %}error{% else %}warning{% endif %}" role="status">{{ ui::icon("triangle-alert", 18) }}<div>{{ reason }}</div></div>
+                        {% endif %}
+                        <dl class="kv">
+                            <dt>Fuseau</dt><dd>{{ info.time_zone }}</dd>
+                            <dt>Médiathèque</dt><dd>{{ ui::number(info.media_count) }} élément(s)</dd>
+                        </dl>
+                        {% if multi_station %}
+                            <p class="muted">Son antenne ne tourne pas sur ce serveur pour l'instant{% if p.may(perm::STATIONS_VOIR, info.code) %} : état et raison sur la page <a href="/admin/stations">Stations</a> .{% else %}.{% endif %}</p>
+                        {% else %}
+                            <p class="muted">Son état d'antenne et sa santé se lisent sur le serveur qui la tient (un processus radio-server par station).</p>
+                        {% endif %}
+                    {% endif %}
+                </div>
+                <div class="stack">
+                    {% if s.hosted() %}
+                        <div>
+                            <div class="section-title"><h3>Sorties</h3>{% if p.may(perm::DIFFUSION_SORTIES, info.code) %} <a class="small" href="/admin/diffusion?station={{ self::escape(info.code) }}">Gérer</a> {% endif %}</div>
+                            {% if s.outputs.is_empty() %}
+                                <p class="muted">Aucune sortie active.</p>
+                            {% else %}
+                                <ul class="checks-list">
+                                    {% for o in &s.outputs %}
+                                        <li><span class="name">{{ o.name }}</span><span>{{ ui::encoder(o) }}</span><span class="msg">{{ o.target }} · {{ o.format }}{% if let Some(kbps) = &o.current_kbps %} · {{ ui::rounded(kbps) }} kb/s{% endif %}{% if let Some(error) = self::output_error(o) %} · {{ error }}{% endif %}</span></li>
+                                    {% endfor %}
+                                </ul>
+                            {% endif %}
+                        </div>
+                        <div>
+                            <div class="section-title"><h3>Logger de piges</h3></div>
+                            {% if let Some(lg) = &s.logger %}
+                                <p>{% if lg.is_recording %}{{ ui::pill("ENREGISTRE", "ok") }}{% else %}{{ ui::pill("ARRÊTÉ", "error") }}{% endif %} <span class="secondary small">{{ ui::bytes(lg.free_disk_bytes) }} libres · {{ lg.files_kept }} fichier(s){% if let Some(error) = &lg.last_error %} · {{ error }}{% endif %}</span></p>
+                            {% else %}
+                                <p class="muted">Logger désactivé sur ce serveur.</p>
+                            {% endif %}
+                        </div>
+                        <div>
+                            <div class="section-title"><h3>Stereo Tool</h3>{% if p.may(perm::TRAITEMENT_REGLER, info.code) || p.may(perm::TRAITEMENT_BYPASS, info.code) || p.may(perm::TRAITEMENT_LICENCE, info.code) %} <a class="small" href="/admin/stereotool?station={{ self::escape(info.code) }}">Gérer</a> {% endif %}</div>
+                            {% if let Some(stt) = &s.stereo_tool %}
+                                <p>{{ ui::processing(*stt.state, stt.state_label) }} <span class="secondary small">{{ stt.detail }}</span></p>
+                            {% else %}
+                                <p class="muted">Traitement intégré indisponible (serveur lancé sans encodeurs).</p>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                    <div>
+                        <div class="section-title"><h3>Alertes récentes</h3><span class="caption muted">48 dernières heures</span></div>
+                        {% if s.incidents.is_empty() %}
+                            <p class="muted">Aucune alerte.</p>
+                        {% else %}
+                            <ul class="incidents">
+                                {% for i in &s.incidents %}
+                                    <li><time>{{ ui::in_zone(i.at_utc, info.time_zone) }}</time><span>{{ self::incident(i.kind) }}</span><span>{{ i.message }}</span></li>
+                                {% endfor %}
+                            </ul>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endif %}
+
+<section class="card" aria-label="Serveur">
+    <dl class="facts server-facts">
+        <div><dt>Version du serveur</dt><dd class="mono">{{ p.server_version }}</dd></div>
+        <div><dt>Contrat d'API</dt><dd class="mono">{{ p.contract }}</dd></div>
+        <div><dt>En marche depuis</dt><dd>{{ uptime }} <span class="note">démarré le {{ ui::local_minutes(started_utc) }}</span></dd></div>
+        <div><dt>{% if multi_station %}Stations à l'antenne{% else %}Station tenue{% endif %}</dt><dd>{{ hosted }} <span class="note">{{ stations_note }}</span></dd></div>
+    </dl>
+</section>
+{% endblock %}

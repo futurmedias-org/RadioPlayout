@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="fr"{{ ui::attribute("data-theme", *p.theme) }}>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="color-scheme" content="{{ p.theme.unwrap_or("light dark") }}">
+    <meta name="theme-color" content="#14171B">
+    <title>{% block title %}{% endblock %} · Radio Playout</title>
+    <link rel="stylesheet" href="{{ p.style }}">
+</head>
+<body class="bare">
+    {% block content %}{% endblock %}
+</body>
+</html>
+

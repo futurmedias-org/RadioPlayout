@@ -124,6 +124,19 @@ pub enum Found<'a> {
 #[derive(Default)]
 pub struct Routes(Vec<Route>);
 
+/// Toutes les methodes, pour une route qui ne choisit pas.
+pub const ANY: [Method; 9] = [
+    Method::GET,
+    Method::HEAD,
+    Method::POST,
+    Method::PUT,
+    Method::PATCH,
+    Method::DELETE,
+    Method::OPTIONS,
+    Method::TRACE,
+    Method::CONNECT,
+];
+
 impl Routes {
     pub fn get<F: Future<Output = Reply> + Send + 'static>(
         &mut self,
@@ -159,6 +172,15 @@ impl Routes {
         handler: impl Fn(Ctx) -> F + Send + Sync + 'static,
     ) -> &mut Route {
         self.methods(&[Method::DELETE], template, decision, handler)
+    }
+
+    pub fn any<F: Future<Output = Reply> + Send + 'static>(
+        &mut self,
+        template: &'static str,
+        decision: RouteDecision,
+        handler: impl Fn(Ctx) -> F + Send + Sync + 'static,
+    ) -> &mut Route {
+        self.methods(&ANY, template, decision, handler)
     }
 
     pub fn methods<F: Future<Output = Reply> + Send + 'static>(

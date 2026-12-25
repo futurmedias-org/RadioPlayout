@@ -1,0 +1,27 @@
+{% extends "admin/bare.html" %}
+{% block title %}{{ totp_guide::CODE_TITLE }}{% endblock %}
+{% block content %}
+<main class="bare-card">
+    <div class="brand"><span class="brand-mark">{{ ui::icon("radio-tower", 22) }}</span><span>Radio Playout</span></div>
+    <div>
+        <h1>{{ totp_guide::CODE_TITLE }}</h1>
+        <p class="secondary">{{ totp_guide::CODE_INTRO }}</p>
+    </div>
+    {% if let Some(error) = &error %}
+        <div class="flash flash-error" role="alert">{{ ui::icon("triangle-alert", 18) }}<div>{{ error }}</div></div>
+    {% endif %}
+    <form method="post" class="form" autocomplete="off">
+        <input type="hidden" name="rd" value="{{ return_path }}">
+        <div class="field">
+            <label for="code">Code</label>
+            <input id="code" name="Code" type="text" class="code-input" inputmode="text" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" maxlength="32" required autofocus>
+            <span class="hint">{{ totp_guide::CODE_RECOVERY_HINT }}</span>
+        </div>
+        <button type="submit" class="btn btn-primary">{{ ui::icon("lock", 16) }} Valider</button>
+    {{ p.token }}</form>
+    <div class="bare-foot">
+        <a href="/admin/login">Revenir au mot de passe</a>
+        {% include "admin/theme_switch.html" %}
+    </div>
+</main>
+{% endblock %}

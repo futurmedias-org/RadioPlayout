@@ -287,6 +287,16 @@ pub fn invalid<T>(result: radio_server_core::Result<T>) -> String {
     }
 }
 
+/// `Awaiting(…).Should().ThrowAsync<FormatException>()` : le texte du refus.
+#[track_caller]
+pub fn malformed<T>(result: radio_server_core::Result<T>) -> String {
+    match result {
+        Err(CoreError::Format(text)) => text,
+        Err(other) => panic!("Format attendue, recu {other:?}"),
+        Ok(_) => panic!("Format attendue"),
+    }
+}
+
 /// Fichier WAV 16 bits stereo a 48 kHz : une sinusoide (`TestAudio.WriteWav` du C#).
 pub fn write_wav(path: &Path, seconds: f64, amplitude: f32, frequency: f64) {
     let frames = (seconds * 48_000.0) as u32;

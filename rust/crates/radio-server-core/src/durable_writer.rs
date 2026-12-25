@@ -11,6 +11,7 @@ use radio_server_data::{DbError, RadioDb, RadioDbContext, is_refused_write};
 use radio_server_encoders::BoxFuture;
 use tokio::task::JoinHandle;
 use tokio_util::sync::CancellationToken;
+use tracing::Instrument;
 
 use crate::support::{Event, lock};
 
@@ -79,13 +80,16 @@ impl DurableWriter {
             degraded_changed: Event::new(),
             stop: CancellationToken::new(),
         });
-        let worker = tokio::spawn({
-            let shared = Arc::clone(&shared);
-            async move {
-                let stop = shared.stop.clone();
-                stop.run_until_cancelled(shared.run()).await;
+        let worker = tokio::spawn(
+            {
+                let shared = Arc::clone(&shared);
+                async move {
+                    let stop = shared.stop.clone();
+                    stop.run_until_cancelled(shared.run()).await;
+                }
             }
-        });
+            .in_current_span(),
+        );
         DurableWriter {
             shared,
             worker: Mutex::new(Some(worker)),

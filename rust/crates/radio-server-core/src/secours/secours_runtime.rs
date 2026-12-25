@@ -14,7 +14,7 @@ use super::secours_model::{
 };
 use super::secours_playlist::SecoursPlaylist;
 use crate::error::{CoreError, Result};
-use crate::support::lock;
+use crate::support::{lock, spawn_blocking};
 
 fn audio_error(error: AudioError) -> CoreError {
     CoreError::invalid(error.to_string())
@@ -189,7 +189,7 @@ impl SecoursPlayout for StreamSecoursPlayout {
         let engine = lock(&self.engine).take();
         let audio = Arc::clone(&self.audio);
         Box::pin(async move {
-            let stopped = tokio::task::spawn_blocking(move || {
+            let stopped = spawn_blocking(move || {
                 if let Some(engine) = engine {
                     engine.stop();
                 }

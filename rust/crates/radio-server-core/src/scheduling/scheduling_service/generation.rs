@@ -31,6 +31,7 @@ use crate::scheduling::log_generator::{CampaignBooking, GenerationContext, HOUR_
 use crate::scheduling::scheduling_mapping as mapping;
 use crate::scheduling::screen_reservation::ScreenPlan;
 use crate::scheduling::separation_index::SeparationIndex;
+use crate::support::compute;
 
 /// Attente du verrou de generation, sauf demande contraire.
 const LOCK_WAIT: Duration = Duration::from_secs(15);
@@ -1084,7 +1085,7 @@ impl Engine {
         list_id: i32,
         screens: &ScreenPlan,
     ) -> HourPlan {
-        self.generator.generate_hour(HourRequest {
+        let request = HourRequest {
             hour_start_utc: hour,
             clock,
             grid_template,
@@ -1092,7 +1093,8 @@ impl Engine {
             target_ms: Some(self.target_ms),
             screens: &screens.for_hour(hour, &[]),
             resume: None,
-        })
+        };
+        compute(|| self.generator.generate_hour(request))
     }
 }
 

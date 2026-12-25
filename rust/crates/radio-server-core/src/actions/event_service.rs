@@ -54,7 +54,7 @@ impl EventService {
     pub async fn save_event(&self, dto: &EventDto, updated_by: Option<&str>) -> Result<EventDto> {
         let actions_xml = normalized(&dto.actions_xml, &dto.name)?;
         let schedule = EventSchedule::from(dto.schedule.clone());
-        schedule.minute_list()?;
+        schedule.minute_list().map_err(unreadable)?;
         if schedule.kind == ScheduleKind::Once && schedule.once_local.is_none() {
             return Err(CoreError::argument("Un événement unique doit avoir une date et une heure."));
         }
@@ -461,6 +461,10 @@ fn named_or(xml: &str, name: &str) -> Result<ActionList> {
     Ok(actions)
 }
 
+fn unreadable(error: ArgumentError) -> CoreError {
+    CoreError::Format(error.0)
+}
+
 fn parsed(xml: &str, what: &str) -> Result<ActionList> {
     ActionList::from_xml(xml).map_err(|e| CoreError::argument(format!("Actions de « {what} » invalides : {e}")))
 }
@@ -520,30 +524,30 @@ struct Import {
 }
 
 impl Import {
-    fn read(station_id: i32, xml: &str) -> std::result::Result<Self, ArgumentError> {
+    fn read(station_id: i32, xml: &str) -> Result<Self> {
         let options = ParsingOptions {
             allow_dtd: true,
             ..Default::default()
         };
-        let document = Document::parse_with_options(xml, options).map_err(|e| ArgumentError(e.to_string()))?;
+        let document = Document::parse_with_options(xml, options).map_err(|e| CoreError::Format(e.to_string()))?;
         let root = document.root_element();
         if root.tag_name().name() != EventService::EXPORT_ROOT {
-            return Err(ArgumentError(format!("Racine attendue : {}", EventService::EXPORT_ROOT)));
+            return Err(CoreError::Format(format!("Racine attendue : {}", EventService::EXPORT_ROOT)));
         }
         let version = number(root, "version")?.unwrap_or(EXPORT_VERSION);
         if version > EXPORT_VERSION {
-            return Err(ArgumentError(format!("Version d'export {version} non prise en charge")));
+            return Err(CoreError::Format(format!("Version d'export {version} non prise en charge")));
         }
 
         let mut import = Import::default();
         for element in root.children().filter(Node::is_element) {
             let tag = element.tag_name().name();
             let actions = element.children().find(|c| c.has_tag_name("ActionList"));
-            let actions = actions.ok_or_else(|| ArgumentError(format!("{tag} sans ActionList")))?;
-            let actions_xml = ActionList::from_xml(&xml[actions.range()])?.to_xml()?;
+            let actions = actions.ok_or_else(|| CoreError::Format(format!("{tag} sans ActionList")))?;
+            let actions_xml = ActionList::from_xml(&xml[actions.range()]).map_err(unreadable)?.to_xml()?;
             let text = |name: &str| element.attribute(name).map(str::to_owned);
             let is_enabled = element.attribute("enabled").is_none_or(|e| e == "true");
-            let missing = |what: &str| ArgumentError(what.to_owned());
+            let missing = |what: &str| CoreError::Format(what.to_owned());
             match tag {
                 "Event" => import.events.push(EventRow {
                     station_id,
@@ -586,38 +590,38 @@ impl Import {
                     xml: actions_xml,
                     ..Default::default()
                 }),
-                other => return Err(ArgumentError(format!("Élément inconnu dans l'export : {other}"))),
+                other => return Err(CoreError::Format(format!("Élément inconnu dans l'export : {other}"))),
             }
         }
         for event in &import.events {
-            schedule(event).minute_list()?;
+            schedule(event).minute_list().map_err(unreadable)?;
         }
         Ok(import)
     }
 }
 
-fn number(element: Node<'_, '_>, name: &str) -> std::result::Result<Option<i32>, ArgumentError> {
+fn number(element: Node<'_, '_>, name: &str) -> Result<Option<i32>> {
     let read = |text: &str| {
         let number = text.trim().parse();
-        number.map_err(|_| ArgumentError(format!("The input string '{text}' was not in a correct format.")))
+        number.map_err(|_| CoreError::Format(format!("The input string '{text}' was not in a correct format.")))
     };
     element.attribute(name).map(read).transpose()
 }
 
-fn date(element: Node<'_, '_>, name: &str) -> std::result::Result<Option<NaiveDate>, ArgumentError> {
+fn date(element: Node<'_, '_>, name: &str) -> Result<Option<NaiveDate>> {
     let read = |text: &str| {
         // Quatre, deux et deux chiffres, comme ParseExact.
         let exact = text.len() == 10;
         let date = NaiveDate::parse_from_str(text, "%Y-%m-%d").ok().filter(|_| exact);
-        date.ok_or_else(|| ArgumentError(format!("String '{text}' was not recognized as a valid DateOnly.")))
+        date.ok_or_else(|| CoreError::Format(format!("String '{text}' was not recognized as a valid DateOnly.")))
     };
     element.attribute(name).map(read).transpose()
 }
 
-fn bad_date(text: &str) -> ArgumentError {
-    ArgumentError(format!("String '{text}' was not recognized as a valid DateTime."))
+fn bad_date(text: &str) -> CoreError {
+    CoreError::Format(format!("String '{text}' was not recognized as a valid DateTime."))
 }
 
-fn unknown(value: &str) -> ArgumentError {
-    ArgumentError(format!("Requested value '{value}' was not found."))
+fn unknown(value: &str) -> CoreError {
+    CoreError::argument(format!("Requested value '{value}' was not found."))
 }

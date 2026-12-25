@@ -1,0 +1,692 @@
+
+== admin GET /admin/stations
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0 :
+cache-control: no-cache, no-store
+content-security-policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+content-type: text/html; charset=utf-8
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+pragma: no-cache
+referrer-policy: no-referrer
+x-content-type-options: nosniff
+x-frame-options: DENY
+cadre +0 <!doctype html>
+cadre +1 <html lang="fr">
+cadre +2 <head>
+cadre +3 <meta charset="utf-8">
+cadre +4 <meta content="width=device-width, initial-scale=1" name="viewport">
+cadre +5 <meta content="noindex, nofollow" name="robots">
+cadre +6 <meta content="light dark" name="color-scheme">
+cadre +7 <meta content="#14171B" name="theme-color">
+cadre +8 <title>Stations · Administration · Radio Playout</title>
+cadre +9 <link href="/admin/assets/admin.css?v=<version>" rel="stylesheet"></head>
+cadre +10 <body><a class="skip" href="#contenu">Aller au contenu</a>
+cadre +11 <header class="bridge"><button aria-label="Ouvrir le menu" class="icon-btn bridge-menu" popovertarget="nav" type="button">[icone 20 f0144708]</button> <a class="brand" href="/admin"><span class="brand-mark">[icone 20 363e9b61]</span><span>Radio Playout</span></a>
+cadre +12 <nav aria-label="Stations" class="presets"><a class="preset" href="/admin?station=AUTRE" title="L'autre <radio> & Cie : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">AUTRE</span> <span class="preset-state">AILLEURS</span></a> <a class="preset" href="/admin?station=RADIO" title="Radio de démonstration : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">RADIO</span> <span class="preset-state">AILLEURS</span></a></nav>
+cadre +13 <div class="bridge-tools">
+cadre +14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/stations">
+cadre +15 <div aria-label="Thème de l'affichage" class="theme" role="group"><button aria-label="Suivre le système" aria-pressed="true" name="mode" title="Suivre le système" type="submit" value="system">[icone 15 5a215dc5]</button> <button aria-label="Toujours clair" aria-pressed="false" name="mode" title="Toujours clair" type="submit" value="light">[icone 15 b486a0e7]</button> <button aria-label="Toujours sombre" aria-pressed="false" name="mode" title="Toujours sombre" type="submit" value="dark">[icone 15 20de3462]</button></div>
+cadre +16 <input name="__af" type="hidden" value="<jeton>"></form>
+cadre +17 <a class="who" href="/admin/mon-compte"><strong>admin</strong> <span class="who-role">Super administrateur</span></a>
+cadre +18 <form action="/admin/logout" class="inline-form" method="post"><button aria-label="Se déconnecter" class="icon-btn" title="Se déconnecter" type="submit">[icone 18 130f1c90]</button><input name="__af" type="hidden" value="<jeton>"></form>
+cadre +19 </div>
+cadre +20 </header>
+cadre +21 <div class="shell">
+cadre +22 <nav aria-label="Navigation" class="rail" id="nav" popover=""><button aria-label="Fermer le menu" class="icon-btn rail-close" popovertarget="nav" popovertargetaction="hide" type="button">[icone 20 9319b1b7]</button> <a href="/admin">[icone 18 8bdcc3fb] Tableau de bord</a>
+cadre +23 <div class="nav-group">Antenne</div>
+cadre +24 <a href="/admin/diffusion">[icone 18 8b6eba33] Diffusion</a> <a href="/admin/stereotool">[icone 18 c19fa207] Stereo Tool</a> <a href="/admin/piges">[icone 18 1938c1b6] Piges</a>
+cadre +25 <div class="nav-group">Programmation</div>
+cadre +26 <a href="/admin/mediatheque">[icone 18 32165fa4] Médiathèque</a> <a href="/admin/voicetracks">[icone 18 598f5e3b] Voice tracks</a>
+cadre +27 <div class="nav-group">Tout le serveur</div>
+cadre +28 <a aria-current="page" href="/admin/stations">[icone 18 c7b6d178] Stations</a> <a href="/admin/comptes">[icone 18 5baf1ab2] Comptes</a> <a href="/admin/alertes">[icone 18 b032b137] Alertes</a> <a href="/admin/piges/s3">[icone 18 a18c77b8] Stockage S3 des piges</a> <a href="/admin/postes">[icone 18 f91496e9] Postes</a> <a href="/admin/journal">[icone 18 6344a127] Journal d'audit</a>
+cadre +29 <div class="nav-group">Moi</div>
+cadre +30 <a href="/admin/mon-compte">[icone 18 756532ed] Mon compte</a> <a href="/admin/telecharger">[icone 18 547ec379] Télécharger le poste</a>
+cadre +31 <div class="rail-foot">
+cadre +32 <div>Serveur <span class="mono">test</span>, contrat <span class="mono"><version></span></div>
+cadre +33 <div>Heures affichées : heure du serveur</div>
+cadre +34 </div>
+cadre +35 </nav>
+cadre +36 <div class="main">
+cadre +37 </main>
+cadre +38 </div>
+cadre +39 </div>
+cadre +40 </body>
+cadre +41 </html>
+vue 0 :
+<main class="content" id="contenu">
+<div class="page-head">
+<h1>Stations</h1>
+</div>
+<p class="lede">Chaque station a son code (fixe), son nom et son fuseau d'antenne. Ce serveur tient une seule station à l'antenne (mode une station) ; les autres stations de la base se règlent ici aussi, leur antenne se pilote sur le serveur qui les tient.</p>
+<section aria-label="Hébergement" class="card">
+<dl class="facts server-facts">
+<div>
+<dt>Hébergement</dt>
+<dd>Une station <span class="note">mode « single »</span></dd>
+</div>
+<div>
+<dt>À l'antenne ici</dt>
+<dd>0 <span class="note">limite 1</span></dd>
+</div>
+<div>
+<dt>En attente</dt>
+<dd>0 <span class="note">au-delà de la limite</span></dd>
+</div>
+<div>
+<dt>En erreur</dt>
+<dd>0 <span class="note">démarrage en échec</span></dd>
+</div>
+</dl>
+</section>
+<datalist id="timezones">
+<option value="Europe/Paris"></option>
+<option value="Europe/Brussels"></option>
+<option value="Europe/Luxembourg"></option>
+<option value="Europe/Zurich"></option>
+<option value="Europe/Monaco"></option>
+<option value="Europe/London"></option>
+<option value="Europe/Madrid"></option>
+<option value="Europe/Rome"></option>
+<option value="Europe/Berlin"></option>
+<option value="America/Montreal"></option>
+<option value="America/Toronto"></option>
+<option value="America/Martinique"></option>
+<option value="America/Guadeloupe"></option>
+<option value="America/Cayenne"></option>
+<option value="Indian/Reunion"></option>
+<option value="Indian/Mayotte"></option>
+<option value="Pacific/Noumea"></option>
+<option value="Pacific/Tahiti"></option>
+<option value="Africa/Abidjan"></option>
+<option value="Africa/Dakar"></option>
+<option value="Africa/Casablanca"></option>
+<option value="Africa/Tunis"></option>
+<option value="UTC"></option>
+</datalist>
+<section class="card station-card">
+<div class="card-head">
+<h2>L'autre <radio> & Cie <span class="code">AUTRE</span></h2>
+<span class="pill pill-neutral">ARRÊTÉE</span> <span class="pill pill-ok">ACTIVE</span></div>
+<div class="card-body">
+<div class="stack">
+<div class="flash flash-info" role="status">[icone 18 d4a9b603]
+<div><strong>arrêtée</strong> : ce processus ne fait tourner aucune antenne (données seules)</div>
+</div>
+<div class="grid grid-2">
+<div class="stack">
+<dl class="kv">
+<dt>Flux</dt>
+<dd><span class="muted">adresse publique inconnue (aucune sortie vers l'Icecast de ce serveur, ou RADIO_ICECAST_PUBLIC_URL absente)</span></dd>
+<dt>Fuseau</dt>
+<dd>Europe/Paris</dd>
+<dt>Médiathèque</dt>
+<dd>0 élément(s)</dd>
+<dt>Créée le</dt>
+<dd class="mono">05/03/2024 10:20</dd>
+</dl>
+<div>
+<div class="section-title">
+<h3>Encodeurs</h3>
+<a class="small" href="/admin/diffusion?station=AUTRE">Gérer</a></div>
+<p class="muted">État des sorties connu quand la station est à l'antenne sur ce serveur.</p>
+</div>
+</div>
+<div>
+<div class="section-title">
+<h3>Derniers incidents</h3>
+</div>
+<p class="muted">Aucun incident.</p>
+</div>
+</div>
+<div class="form-actions">
+<form action="/admin/stations?handler=Toggle" class="inline-form" method="post"><input name="Code" type="hidden" value="AUTRE"><input name="Enabled" type="hidden" value="false"><button class="btn btn-small btn-warning" type="submit">Désactiver</button><input name="__af" type="hidden" value="<jeton>"></form>
+</div>
+<details class="more">
+<summary>Nom, fuseau et activation</summary>
+<form action="/admin/stations?handler=Update" class="form" method="post"><input name="Code" type="hidden" value="AUTRE">
+<div class="form-grid">
+<div class="field"><label for="name-2">Nom</label> <input id="name-2" maxlength="128" name="Name" required="" type="text" value="L'autre <radio> & Cie"></div>
+<div class="field"><label for="tz-2">Fuseau d'antenne</label> <input id="tz-2" list="timezones" maxlength="64" name="TimeZone" required="" spellcheck="false" type="text" value="Europe/Paris"> <span class="hint">Identifiant IANA (Europe/Paris). Grille, logger et piges suivent ce fuseau.</span></div>
+<div class="field"><span class="label">État</span> <label class="check"><input checked="checked" name="Enabled" type="checkbox" value="true"> <span>Station active</span></label> <span class="hint">Désactivée, elle n'est plus proposée aux postes.</span></div>
+</div>
+<div class="form-actions"><button class="btn btn-primary" type="submit">Enregistrer</button></div>
+<input name="__af" type="hidden" value="<jeton>"></form>
+</details>
+<details class="more danger">
+<summary>Supprimer la station</summary>
+<form action="/admin/stations?handler=Delete" autocomplete="off" class="form" method="post"><input name="Code" type="hidden" value="AUTRE">
+<p class="hint">La station s'arrête si elle est à l'antenne ici, puis toutes ses données quittent la base : médiathèque indexée, programmation, log, historique de diffusion, encodeurs, réglages. Les fichiers sur le disque (audio, piges, voice tracks, presets) restent en place. Impossible tant qu'un autre serveur ou un studio tient son antenne.</p>
+<div class="field"><label for="confirm-2">Tapez « AUTRE » pour confirmer</label> <input autocomplete="off" id="confirm-2" maxlength="32" name="ConfirmCode" required="" spellcheck="false" type="text"></div>
+<div class="form-actions"><button class="btn btn-danger" type="submit">[icone 16 60b5a6a9] Supprimer définitivement</button></div>
+<input name="__af" type="hidden" value="<jeton>"></form>
+</details>
+</div>
+</div>
+</section>
+<section class="card station-card">
+<div class="card-head">
+<h2>Radio de démonstration <span class="code">RADIO</span></h2>
+<span class="pill pill-neutral">ARRÊTÉE</span> <span class="pill pill-ok">ACTIVE</span></div>
+<div class="card-body">
+<div class="stack">
+<div class="flash flash-info" role="status">[icone 18 d4a9b603]
+<div><strong>arrêtée</strong> : ce processus ne fait tourner aucune antenne (données seules)</div>
+</div>
+<div class="grid grid-2">
+<div class="stack">
+<dl class="kv">
+<dt>Flux</dt>
+<dd><span class="muted">adresse publique inconnue (aucune sortie vers l'Icecast de ce serveur, ou RADIO_ICECAST_PUBLIC_URL absente)</span></dd>
+<dt>Fuseau</dt>
+<dd>Europe/Paris</dd>
+<dt>Médiathèque</dt>
+<dd>0 élément(s)</dd>
+<dt>Créée le</dt>
+<dd class="mono">05/03/2024 10:20</dd>
+</dl>
+<div>
+<div class="section-title">
+<h3>Encodeurs</h3>
+<a class="small" href="/admin/diffusion?station=RADIO">Gérer</a></div>
+<p class="muted">État des sorties connu quand la station est à l'antenne sur ce serveur.</p>
+</div>
+</div>
+<div>
+<div class="section-title">
+<h3>Derniers incidents</h3>
+</div>
+<p class="muted">Aucun incident.</p>
+</div>
+</div>
+<div class="form-actions">
+<form action="/admin/stations?handler=Toggle" class="inline-form" method="post"><input name="Code" type="hidden" value="RADIO"><input name="Enabled" type="hidden" value="false"><button class="btn btn-small btn-warning" type="submit">Désactiver</button><input name="__af" type="hidden" value="<jeton>"></form>
+</div>
+<details class="more">
+<summary>Nom, fuseau et activation</summary>
+<form action="/admin/stations?handler=Update" class="form" method="post"><input name="Code" type="hidden" value="RADIO">
+<div class="form-grid">
+<div class="field"><label for="name-1">Nom</label> <input id="name-1" maxlength="128" name="Name" required="" type="text" value="Radio de démonstration"></div>
+<div class="field"><label for="tz-1">Fuseau d'antenne</label> <input id="tz-1" list="timezones" maxlength="64" name="TimeZone" required="" spellcheck="false" type="text" value="Europe/Paris"> <span class="hint">Identifiant IANA (Europe/Paris). Grille, logger et piges suivent ce fuseau.</span></div>
+<div class="field"><span class="label">État</span> <label class="check"><input checked="checked" name="Enabled" type="checkbox" value="true"> <span>Station active</span></label> <span class="hint">Désactivée, elle n'est plus proposée aux postes.</span></div>
+</div>
+<div class="form-actions"><button class="btn btn-primary" type="submit">Enregistrer</button></div>
+<input name="__af" type="hidden" value="<jeton>"></form>
+</details>
+<details class="more danger">
+<summary>Supprimer la station</summary>
+<form action="/admin/stations?handler=Delete" autocomplete="off" class="form" method="post"><input name="Code" type="hidden" value="RADIO">
+<p class="hint">La station s'arrête si elle est à l'antenne ici, puis toutes ses données quittent la base : médiathèque indexée, programmation, log, historique de diffusion, encodeurs, réglages. Les fichiers sur le disque (audio, piges, voice tracks, presets) restent en place. Impossible tant qu'un autre serveur ou un studio tient son antenne.</p>
+<div class="field"><label for="confirm-1">Tapez « RADIO » pour confirmer</label> <input autocomplete="off" id="confirm-1" maxlength="32" name="ConfirmCode" required="" spellcheck="false" type="text"></div>
+<div class="form-actions"><button class="btn btn-danger" type="submit">[icone 16 60b5a6a9] Supprimer définitivement</button></div>
+<input name="__af" type="hidden" value="<jeton>"></form>
+</details>
+</div>
+</div>
+</section>
+<section class="card">
+<div class="card-head">
+<h2>Créer une station</h2>
+</div>
+<form action="/admin/stations?handler=Create" method="post">
+<div class="card-body stack">
+<div class="form-grid">
+<div class="field"><label for="code">Code</label> <input id="code" maxlength="32" name="Code" pattern="[A-Za-z0-9][A-Za-z0-9_\-]*" placeholder="DEMO" required="" spellcheck="false" type="text"> <span class="hint">Lettres, chiffres, « - » et « _ » ; ne change plus ensuite. Il nomme aussi ses dossiers et son point de montage Icecast (le code en minuscules).</span></div>
+<div class="field"><label for="name">Nom</label> <input id="name" maxlength="128" name="Name" placeholder="Radio de démonstration" required="" type="text"></div>
+<div class="field"><label for="tz">Fuseau d'antenne</label> <input id="tz" list="timezones" maxlength="64" name="TimeZone" required="" spellcheck="false" type="text" value="Europe/Paris"></div>
+</div>
+</div>
+<div class="card-foot"><button class="btn btn-primary" type="submit">[icone 16 a6a1f232] Créer la station</button></div>
+<input name="__af" type="hidden" value="<jeton>"></form>
+</section>
+
+== admin POST /admin/stations?handler=Create
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 1, depuis la vue 0 :
++176 <div class="flash flash-error" role="alert">[icone 18 f4c91d59]
++177 <div>Code de station : lettres, chiffres, « - » et « _ » seulement, sans espace (ex. DEMO).</div>
++178 </div>
+-177 <div class="field"><label for="code">Code</label> <input id="code" maxlength="32" name="Code" pattern="[A-Za-z0-9][A-Za-z0-9_\-]*" placeholder="DEMO" required="" spellcheck="false" type="text"> <span class="hint">Lettres, chiffres, « - » et « _ » ; ne change plus ensuite. Il nomme aussi ses dossiers et son point de montage Icecast (le code en minuscules).</span></div>
+-178 <div class="field"><label for="name">Nom</label> <input id="name" maxlength="128" name="Name" placeholder="Radio de démonstration" required="" type="text"></div>
++180 <div class="field"><label for="code">Code</label> <input autofocus="autofocus" id="code" maxlength="32" name="Code" pattern="[A-Za-z0-9][A-Za-z0-9_\-]*" placeholder="DEMO" required="" spellcheck="false" type="text" value="é"> <span class="hint">Lettres, chiffres, « - » et « _ » ; ne change plus ensuite. Il nomme aussi ses dossiers et son point de montage Icecast (le code en minuscules).</span></div>
++181 <div class="field"><label for="name">Nom</label> <input id="name" maxlength="128" name="Name" placeholder="Radio de démonstration" required="" type="text" value="Radio <b>"></div>
+
+== admin POST /admin/stations?handler=Create
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 2, depuis la vue 0 :
++176 <div class="flash flash-error" role="alert">[icone 18 f4c91d59]
++177 <div>Fuseau horaire inconnu : Mars/Olympus (identifiant IANA attendu, ex. Europe/Paris)</div>
++178 </div>
+-177 <div class="field"><label for="code">Code</label> <input id="code" maxlength="32" name="Code" pattern="[A-Za-z0-9][A-Za-z0-9_\-]*" placeholder="DEMO" required="" spellcheck="false" type="text"> <span class="hint">Lettres, chiffres, « - » et « _ » ; ne change plus ensuite. Il nomme aussi ses dossiers et son point de montage Icecast (le code en minuscules).</span></div>
++180 <div class="field"><label for="code">Code</label> <input autofocus="autofocus" id="code" maxlength="32" name="Code" pattern="[A-Za-z0-9][A-Za-z0-9_\-]*" placeholder="DEMO" required="" spellcheck="false" type="text" value="TROIS"> <span class="hint">Lettres, chiffres, « - » et « _ » ; ne change plus ensuite. Il nomme aussi ses dossiers et son point de montage Icecast (le code en minuscules).</span></div>
+-179 <div class="field"><label for="tz">Fuseau d'antenne</label> <input id="tz" list="timezones" maxlength="64" name="TimeZone" required="" spellcheck="false" type="text" value="Europe/Paris"></div>
++182 <div class="field"><label for="tz">Fuseau d'antenne</label> <input id="tz" list="timezones" maxlength="64" name="TimeZone" required="" spellcheck="false" type="text" value="Mars/Olympus"></div>
+
+== admin POST /admin/stations?handler=Create
+302
+-> /admin/stations
+cookie radio_flash=<…>; httponly; path=/admin; samesite=strict
+en-têtes 1 :
+cache-control: no-store
+content-security-policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+referrer-policy: no-referrer
+x-content-type-options: nosniff
+x-frame-options: DENY
+
+== admin GET /admin/stations
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+cadre -12 <nav aria-label="Stations" class="presets"><a class="preset" href="/admin?station=AUTRE" title="L'autre <radio> & Cie : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">AUTRE</span> <span class="preset-state">AILLEURS</span></a> <a class="preset" href="/admin?station=RADIO" title="Radio de démonstration : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">RADIO</span> <span class="preset-state">AILLEURS</span></a></nav>
+cadre +12 <nav aria-label="Stations" class="presets"><a class="preset" href="/admin?station=AUTRE" title="L'autre <radio> & Cie : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">AUTRE</span> <span class="preset-state">AILLEURS</span></a> <a class="preset" href="/admin?station=RADIO" title="Radio de démonstration : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">RADIO</span> <span class="preset-state">AILLEURS</span></a> <a class="preset" href="/admin?station=TROIS" title="Troisième : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">TROIS</span> <span class="preset-state">AILLEURS</span></a></nav>
+vue 3, depuis la vue 0 :
++1 <div class="flash flash-ok" role="status">[icone 18 4f11eb18]
++2 <div>Station TROIS créée. Pour la mettre à l'antenne, lancez un serveur qui la tient (radio-server run TROIS, ou RADIO_STATION / station.code du chart), ou passez ce serveur en mode plusieurs stations (run --all, station.mode: all).</div>
++3 </div>
++167 <div class="form-actions"><button class="btn btn-danger" type="submit">[icone 16 60b5a6a9] Supprimer définitivement</button></div>
++168 <input name="__af" type="hidden" value="<jeton>"></form>
++169 </details>
++170 </div>
++171 </div>
++172 </section>
++173 <section class="card station-card">
++174 <div class="card-head">
++175 <h2>Troisième <span class="code">TROIS</span></h2>
++176 <span class="pill pill-neutral">ARRÊTÉE</span> <span class="pill pill-ok">ACTIVE</span></div>
++177 <div class="card-body">
++178 <div class="stack">
++179 <div class="flash flash-info" role="status">[icone 18 d4a9b603]
++180 <div><strong>arrêtée</strong> : ce processus ne fait tourner aucune antenne (données seules)</div>
++181 </div>
++182 <div class="grid grid-2">
++183 <div class="stack">
++184 <dl class="kv">
++185 <dt>Flux</dt>
++186 <dd><span class="muted">adresse publique inconnue (aucune sortie vers l'Icecast de ce serveur, ou RADIO_ICECAST_PUBLIC_URL absente)</span></dd>
++187 <dt>Fuseau</dt>
++188 <dd>America/Montreal</dd>
++189 <dt>Médiathèque</dt>
++190 <dd>0 élément(s)</dd>
++191 <dt>Créée le</dt>
++192 <dd class="mono"><à l'instant></dd>
++193 </dl>
++194 <div>
++195 <div class="section-title">
++196 <h3>Encodeurs</h3>
++197 <a class="small" href="/admin/diffusion?station=TROIS">Gérer</a></div>
++198 <p class="muted">État des sorties connu quand la station est à l'antenne sur ce serveur.</p>
++199 </div>
++200 </div>
++201 <div>
++202 <div class="section-title">
++203 <h3>Derniers incidents</h3>
++204 </div>
++205 <p class="muted">Aucun incident.</p>
++206 </div>
++207 </div>
++208 <div class="form-actions">
++209 <form action="/admin/stations?handler=Toggle" class="inline-form" method="post"><input name="Code" type="hidden" value="TROIS"><input name="Enabled" type="hidden" value="false"><button class="btn btn-small btn-warning" type="submit">Désactiver</button><input name="__af" type="hidden" value="<jeton>"></form>
++210 </div>
++211 <details class="more">
++212 <summary>Nom, fuseau et activation</summary>
++213 <form action="/admin/stations?handler=Update" class="form" method="post"><input name="Code" type="hidden" value="TROIS">
++214 <div class="form-grid">
++215 <div class="field"><label for="name-3">Nom</label> <input id="name-3" maxlength="128" name="Name" required="" type="text" value="Troisième"></div>
++216 <div class="field"><label for="tz-3">Fuseau d'antenne</label> <input id="tz-3" list="timezones" maxlength="64" name="TimeZone" required="" spellcheck="false" type="text" value="America/Montreal"> <span class="hint">Identifiant IANA (Europe/Paris). Grille, logger et piges suivent ce fuseau.</span></div>
++217 <div class="field"><span class="label">État</span> <label class="check"><input checked="checked" name="Enabled" type="checkbox" value="true"> <span>Station active</span></label> <span class="hint">Désactivée, elle n'est plus proposée aux postes.</span></div>
++218 </div>
++219 <div class="form-actions"><button class="btn btn-primary" type="submit">Enregistrer</button></div>
++220 <input name="__af" type="hidden" value="<jeton>"></form>
++221 </details>
++222 <details class="more danger">
++223 <summary>Supprimer la station</summary>
++224 <form action="/admin/stations?handler=Delete" autocomplete="off" class="form" method="post"><input name="Code" type="hidden" value="TROIS">
++225 <p class="hint">La station s'arrête si elle est à l'antenne ici, puis toutes ses données quittent la base : médiathèque indexée, programmation, log, historique de diffusion, encodeurs, réglages. Les fichiers sur le disque (audio, piges, voice tracks, presets) restent en place. Impossible tant qu'un autre serveur ou un studio tient son antenne.</p>
++226 <div class="field"><label for="confirm-3">Tapez « TROIS » pour confirmer</label> <input autocomplete="off" id="confirm-3" maxlength="32" name="ConfirmCode" required="" spellcheck="false" type="text"></div>
+
+== admin POST /admin/stations?handler=Create
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 4, depuis la vue 3 :
+-1 <div class="flash flash-ok" role="status">[icone 18 4f11eb18]
+-2 <div>Station TROIS créée. Pour la mettre à l'antenne, lancez un serveur qui la tient (radio-server run TROIS, ou RADIO_STATION / station.code du chart), ou passez ce serveur en mode plusieurs stations (run --all, station.mode: all).</div>
+-3 </div>
++236 <div class="flash flash-error" role="alert">[icone 18 f4c91d59]
++237 <div>La station TROIS existe déjà.</div>
++238 </div>
+-240 <div class="field"><label for="code">Code</label> <input id="code" maxlength="32" name="Code" pattern="[A-Za-z0-9][A-Za-z0-9_\-]*" placeholder="DEMO" required="" spellcheck="false" type="text"> <span class="hint">Lettres, chiffres, « - » et « _ » ; ne change plus ensuite. Il nomme aussi ses dossiers et son point de montage Icecast (le code en minuscules).</span></div>
+-241 <div class="field"><label for="name">Nom</label> <input id="name" maxlength="128" name="Name" placeholder="Radio de démonstration" required="" type="text"></div>
++240 <div class="field"><label for="code">Code</label> <input autofocus="autofocus" id="code" maxlength="32" name="Code" pattern="[A-Za-z0-9][A-Za-z0-9_\-]*" placeholder="DEMO" required="" spellcheck="false" type="text" value="trois"> <span class="hint">Lettres, chiffres, « - » et « _ » ; ne change plus ensuite. Il nomme aussi ses dossiers et son point de montage Icecast (le code en minuscules).</span></div>
++241 <div class="field"><label for="name">Nom</label> <input id="name" maxlength="128" name="Name" placeholder="Radio de démonstration" required="" type="text" value="Troisième"></div>
+
+== admin POST /admin/stations?handler=Toggle
+302
+-> /admin/stations
+cookie radio_flash=<…>; httponly; path=/admin; samesite=strict
+en-têtes 1
+
+== admin GET /admin/stations
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+cadre -12 <nav aria-label="Stations" class="presets"><a class="preset" href="/admin?station=AUTRE" title="L'autre <radio> & Cie : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">AUTRE</span> <span class="preset-state">AILLEURS</span></a> <a class="preset" href="/admin?station=RADIO" title="Radio de démonstration : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">RADIO</span> <span class="preset-state">AILLEURS</span></a> <a class="preset" href="/admin?station=TROIS" title="Troisième : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">TROIS</span> <span class="preset-state">AILLEURS</span></a></nav>
+cadre +12 <nav aria-label="Stations" class="presets"><a class="preset" href="/admin?station=AUTRE" title="L'autre <radio> & Cie : STATION DÉSACTIVÉE"><span class="lamp lamp-neutral"></span><span class="preset-code">AUTRE</span> <span class="preset-state">DÉSACTIVÉE</span></a> <a class="preset" href="/admin?station=RADIO" title="Radio de démonstration : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">RADIO</span> <span class="preset-state">AILLEURS</span></a> <a class="preset" href="/admin?station=TROIS" title="Troisième : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">TROIS</span> <span class="preset-state">AILLEURS</span></a></nav>
+vue 5, depuis la vue 3 :
+-2 <div>Station TROIS créée. Pour la mettre à l'antenne, lancez un serveur qui la tient (radio-server run TROIS, ou RADIO_STATION / station.code du chart), ou passez ce serveur en mode plusieurs stations (run --all, station.mode: all).</div>
++2 <div>Station AUTRE enregistrée.</div>
+-56 <span class="pill pill-neutral">ARRÊTÉE</span> <span class="pill pill-ok">ACTIVE</span></div>
++56 <span class="pill pill-neutral">ARRÊTÉE</span> <span class="pill pill-neutral">DÉSACTIVÉE</span></div>
+-60 <div><strong>arrêtée</strong> : ce processus ne fait tourner aucune antenne (données seules)</div>
++60 <div><strong>arrêtée</strong> : station désactivée ; ce processus ne fait tourner aucune antenne (données seules)</div>
+-89 <form action="/admin/stations?handler=Toggle" class="inline-form" method="post"><input name="Code" type="hidden" value="AUTRE"><input name="Enabled" type="hidden" value="false"><button class="btn btn-small btn-warning" type="submit">Désactiver</button><input name="__af" type="hidden" value="<jeton>"></form>
++89 <form action="/admin/stations?handler=Toggle" class="inline-form" method="post"><input name="Code" type="hidden" value="AUTRE"><input name="Enabled" type="hidden" value="true"><button class="btn btn-small" type="submit">Activer</button><input name="__af" type="hidden" value="<jeton>"></form>
+-97 <div class="field"><span class="label">État</span> <label class="check"><input checked="checked" name="Enabled" type="checkbox" value="true"> <span>Station active</span></label> <span class="hint">Désactivée, elle n'est plus proposée aux postes.</span></div>
++97 <div class="field"><span class="label">État</span> <label class="check"><input name="Enabled" type="checkbox" value="true"> <span>Station active</span></label> <span class="hint">Désactivée, elle n'est plus proposée aux postes.</span></div>
+
+== admin POST /admin/stations?handler=Toggle
+302
+-> /admin/stations
+cookie radio_flash=<…>; httponly; path=/admin; samesite=strict
+en-têtes 1
+
+== admin GET /admin/stations
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+cadre -12 <nav aria-label="Stations" class="presets"><a class="preset" href="/admin?station=AUTRE" title="L'autre <radio> & Cie : STATION DÉSACTIVÉE"><span class="lamp lamp-neutral"></span><span class="preset-code">AUTRE</span> <span class="preset-state">DÉSACTIVÉE</span></a> <a class="preset" href="/admin?station=RADIO" title="Radio de démonstration : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">RADIO</span> <span class="preset-state">AILLEURS</span></a> <a class="preset" href="/admin?station=TROIS" title="Troisième : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">TROIS</span> <span class="preset-state">AILLEURS</span></a></nav>
+cadre +12 <nav aria-label="Stations" class="presets"><a class="preset" href="/admin?station=AUTRE" title="L'autre <radio> & Cie : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">AUTRE</span> <span class="preset-state">AILLEURS</span></a> <a class="preset" href="/admin?station=RADIO" title="Radio de démonstration : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">RADIO</span> <span class="preset-state">AILLEURS</span></a> <a class="preset" href="/admin?station=TROIS" title="Troisième : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">TROIS</span> <span class="preset-state">AILLEURS</span></a></nav>
+vue 6, depuis la vue 3 :
+-2 <div>Station TROIS créée. Pour la mettre à l'antenne, lancez un serveur qui la tient (radio-server run TROIS, ou RADIO_STATION / station.code du chart), ou passez ce serveur en mode plusieurs stations (run --all, station.mode: all).</div>
++2 <div>Station AUTRE enregistrée.</div>
+
+== admin POST /admin/stations?handler=Update
+302
+-> /admin/stations
+cookie radio_flash=<…>; httponly; path=/admin; samesite=strict
+en-têtes 1
+
+== admin GET /admin/stations
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+cadre -12 <nav aria-label="Stations" class="presets"><a class="preset" href="/admin?station=AUTRE" title="L'autre <radio> & Cie : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">AUTRE</span> <span class="preset-state">AILLEURS</span></a> <a class="preset" href="/admin?station=RADIO" title="Radio de démonstration : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">RADIO</span> <span class="preset-state">AILLEURS</span></a> <a class="preset" href="/admin?station=TROIS" title="Troisième : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">TROIS</span> <span class="preset-state">AILLEURS</span></a></nav>
+cadre +12 <nav aria-label="Stations" class="presets"><a class="preset" href="/admin?station=AUTRE" title="L'autre <radio> & Cie : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">AUTRE</span> <span class="preset-state">AILLEURS</span></a> <a class="preset" href="/admin?station=RADIO" title="Radio & fils : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">RADIO</span> <span class="preset-state">AILLEURS</span></a> <a class="preset" href="/admin?station=TROIS" title="Troisième : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">TROIS</span> <span class="preset-state">AILLEURS</span></a></nav>
+vue 7, depuis la vue 6 :
+-2 <div>Station AUTRE enregistrée.</div>
++2 <div>Station RADIO enregistrée.</div>
+-115 <h2>Radio de démonstration <span class="code">RADIO</span></h2>
++115 <h2>Radio & fils <span class="code">RADIO</span></h2>
+-128 <dd>Europe/Paris</dd>
++128 <dd>Europe/Brussels</dd>
+-155 <div class="field"><label for="name-1">Nom</label> <input id="name-1" maxlength="128" name="Name" required="" type="text" value="Radio de démonstration"></div>
+-156 <div class="field"><label for="tz-1">Fuseau d'antenne</label> <input id="tz-1" list="timezones" maxlength="64" name="TimeZone" required="" spellcheck="false" type="text" value="Europe/Paris"> <span class="hint">Identifiant IANA (Europe/Paris). Grille, logger et piges suivent ce fuseau.</span></div>
++155 <div class="field"><label for="name-1">Nom</label> <input id="name-1" maxlength="128" name="Name" required="" type="text" value="Radio & fils"></div>
++156 <div class="field"><label for="tz-1">Fuseau d'antenne</label> <input id="tz-1" list="timezones" maxlength="64" name="TimeZone" required="" spellcheck="false" type="text" value="Europe/Brussels"> <span class="hint">Identifiant IANA (Europe/Paris). Grille, logger et piges suivent ce fuseau.</span></div>
+
+== admin POST /admin/stations?handler=Update
+302
+-> /admin/stations?handler=Update
+cookie radio_flash=<…>; httponly; path=/admin; samesite=strict
+en-têtes 1
+
+== admin GET /admin/stations?handler=Update
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 8, depuis la vue 7 :
+-1 <div class="flash flash-ok" role="status">[icone 18 4f11eb18]
+-2 <div>Station RADIO enregistrée.</div>
++1 <div class="flash flash-error" role="alert">[icone 18 f4c91d59]
++2 <div>Fuseau horaire inconnu : Mars/Olympus (identifiant IANA attendu, ex. Europe/Paris)</div>
+
+== admin POST /admin/stations?handler=Delete
+302
+-> /admin/stations?handler=Delete
+cookie radio_flash=<…>; httponly; path=/admin; samesite=strict
+en-têtes 1
+
+== admin GET /admin/stations?handler=Delete
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 9, depuis la vue 8 :
+-2 <div>Fuseau horaire inconnu : Mars/Olympus (identifiant IANA attendu, ex. Europe/Paris)</div>
++2 <div>Tapez exactement le code « TROIS » pour confirmer la suppression : rien n'a été supprimé.</div>
+
+== admin POST /admin/stations?handler=Delete
+302
+-> /admin/stations?handler=Delete
+cookie radio_flash=<…>; httponly; path=/admin; samesite=strict
+en-têtes 1
+
+== admin GET /admin/stations?handler=Delete
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+cadre -12 <nav aria-label="Stations" class="presets"><a class="preset" href="/admin?station=AUTRE" title="L'autre <radio> & Cie : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">AUTRE</span> <span class="preset-state">AILLEURS</span></a> <a class="preset" href="/admin?station=RADIO" title="Radio & fils : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">RADIO</span> <span class="preset-state">AILLEURS</span></a> <a class="preset" href="/admin?station=TROIS" title="Troisième : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">TROIS</span> <span class="preset-state">AILLEURS</span></a></nav>
+cadre +12 <nav aria-label="Stations" class="presets"><a class="preset" href="/admin?station=AUTRE" title="L'autre <radio> & Cie : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">AUTRE</span> <span class="preset-state">AILLEURS</span></a> <a class="preset" href="/admin?station=RADIO" title="Radio & fils : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">RADIO</span> <span class="preset-state">AILLEURS</span></a></nav>
+vue 10, depuis la vue 0 :
++1 <div class="flash flash-ok" role="status">[icone 18 4f11eb18]
++2 <div>Station TROIS supprimée : ses données ont quitté la base ; ses fichiers (audio, piges, voice tracks) restent sur le disque.</div>
++3 </div>
+-112 <h2>Radio de démonstration <span class="code">RADIO</span></h2>
++115 <h2>Radio & fils <span class="code">RADIO</span></h2>
+-125 <dd>Europe/Paris</dd>
++128 <dd>Europe/Brussels</dd>
+-152 <div class="field"><label for="name-1">Nom</label> <input id="name-1" maxlength="128" name="Name" required="" type="text" value="Radio de démonstration"></div>
+-153 <div class="field"><label for="tz-1">Fuseau d'antenne</label> <input id="tz-1" list="timezones" maxlength="64" name="TimeZone" required="" spellcheck="false" type="text" value="Europe/Paris"> <span class="hint">Identifiant IANA (Europe/Paris). Grille, logger et piges suivent ce fuseau.</span></div>
++155 <div class="field"><label for="name-1">Nom</label> <input id="name-1" maxlength="128" name="Name" required="" type="text" value="Radio & fils"></div>
++156 <div class="field"><label for="tz-1">Fuseau d'antenne</label> <input id="tz-1" list="timezones" maxlength="64" name="TimeZone" required="" spellcheck="false" type="text" value="Europe/Brussels"> <span class="hint">Identifiant IANA (Europe/Paris). Grille, logger et piges suivent ce fuseau.</span></div>
+
+== admin POST /admin/stations?handler=Delete
+404
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 1
+
+== admin POST /admin/stations?handler=Update
+302
+-> /admin/refus?droit=stations.modifier
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 1
+
+== admin GET /admin/refus?droit=stations.modifier
+403
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+cadre -8 <title>Stations · Administration · Radio Playout</title>
+cadre +8 <title>Accès refusé · Administration · Radio Playout</title>
+cadre -14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/stations">
+cadre +14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/refus?droit=stations.modifier">
+cadre -28 <a aria-current="page" href="/admin/stations">[icone 18 c7b6d178] Stations</a> <a href="/admin/comptes">[icone 18 5baf1ab2] Comptes</a> <a href="/admin/alertes">[icone 18 b032b137] Alertes</a> <a href="/admin/piges/s3">[icone 18 a18c77b8] Stockage S3 des piges</a> <a href="/admin/postes">[icone 18 f91496e9] Postes</a> <a href="/admin/journal">[icone 18 6344a127] Journal d'audit</a>
+cadre +28 <a href="/admin/stations">[icone 18 c7b6d178] Stations</a> <a href="/admin/comptes">[icone 18 5baf1ab2] Comptes</a> <a href="/admin/alertes">[icone 18 b032b137] Alertes</a> <a href="/admin/piges/s3">[icone 18 a18c77b8] Stockage S3 des piges</a> <a href="/admin/postes">[icone 18 f91496e9] Postes</a> <a href="/admin/journal">[icone 18 6344a127] Journal d'audit</a>
+vue 0 :
+<main class="content" id="contenu">
+<div class="page-head">
+<h1>Accès refusé</h1>
+</div>
+<section class="card">
+<div class="card-head">
+<h2>Votre compte n'a pas accès à cette page</h2>
+</div>
+<div class="card-body stack">
+<p>Il faudrait le droit <strong>« Modifier une station »</strong>, ici ou sur cette station.</p>
+<p class="secondary">Demandez à une personne qui gère les comptes de vous l'accorder. Le détail de vos droits est dans <a href="/admin/mon-compte">Mon compte</a>.</p>
+<div class="form-actions"><a class="btn" href="/admin">Retour au tableau de bord</a></div>
+</div>
+</section>
+
+== admin GET /admin/stations
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+cadre -8 <title>Accès refusé · Administration · Radio Playout</title>
+cadre +8 <title>Stations · Administration · Radio Playout</title>
+cadre -14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/refus?droit=stations.modifier">
+cadre +14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/stations">
+cadre -28 <a href="/admin/stations">[icone 18 c7b6d178] Stations</a> <a href="/admin/comptes">[icone 18 5baf1ab2] Comptes</a> <a href="/admin/alertes">[icone 18 b032b137] Alertes</a> <a href="/admin/piges/s3">[icone 18 a18c77b8] Stockage S3 des piges</a> <a href="/admin/postes">[icone 18 f91496e9] Postes</a> <a href="/admin/journal">[icone 18 6344a127] Journal d'audit</a>
+cadre +28 <a aria-current="page" href="/admin/stations">[icone 18 c7b6d178] Stations</a> <a href="/admin/comptes">[icone 18 5baf1ab2] Comptes</a> <a href="/admin/alertes">[icone 18 b032b137] Alertes</a> <a href="/admin/piges/s3">[icone 18 a18c77b8] Stockage S3 des piges</a> <a href="/admin/postes">[icone 18 f91496e9] Postes</a> <a href="/admin/journal">[icone 18 6344a127] Journal d'audit</a>
+vue 11, depuis la vue 10 :
+-1 <div class="flash flash-ok" role="status">[icone 18 4f11eb18]
+-2 <div>Station TROIS supprimée : ses données ont quitté la base ; ses fichiers (audio, piges, voice tracks) restent sur le disque.</div>
+-3 </div>
+
+== admin POST /admin/stations?handler=Retry
+302
+-> /admin/stations?handler=Retry
+cookie radio_flash=<…>; httponly; path=/admin; samesite=strict
+en-têtes 1
+
+== admin GET /admin/stations?handler=Retry
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 12, depuis la vue 11 :
++1 <div class="flash flash-error" role="alert">[icone 18 f4c91d59]
++2 <div>Ce serveur tient une seule station (radio-server run CODE) : relancez le serveur de cette station, ou passez-le en mode plusieurs stations (run --all).</div>
++3 </div>
+
+== limite GET /admin/stations
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+cadre -12 <nav aria-label="Stations" class="presets"><a class="preset" href="/admin?station=AUTRE" title="L'autre <radio> & Cie : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">AUTRE</span> <span class="preset-state">AILLEURS</span></a> <a class="preset" href="/admin?station=RADIO" title="Radio & fils : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">RADIO</span> <span class="preset-state">AILLEURS</span></a></nav>
+cadre +12 <nav aria-label="Stations" class="presets"><a class="preset" href="/admin?station=RADIO" title="Radio & fils : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">RADIO</span> <span class="preset-state">AILLEURS</span></a></nav>
+cadre -17 <a class="who" href="/admin/mon-compte"><strong>admin</strong> <span class="who-role">Super administrateur</span></a>
+cadre +17 <a class="who" href="/admin/mon-compte"><strong>limite</strong></a>
+cadre -28 <a aria-current="page" href="/admin/stations">[icone 18 c7b6d178] Stations</a> <a href="/admin/comptes">[icone 18 5baf1ab2] Comptes</a> <a href="/admin/alertes">[icone 18 b032b137] Alertes</a> <a href="/admin/piges/s3">[icone 18 a18c77b8] Stockage S3 des piges</a> <a href="/admin/postes">[icone 18 f91496e9] Postes</a> <a href="/admin/journal">[icone 18 6344a127] Journal d'audit</a>
+cadre +28 <a aria-current="page" href="/admin/stations">[icone 18 c7b6d178] Stations</a> <a href="/admin/comptes">[icone 18 5baf1ab2] Comptes</a> <a href="/admin/journal">[icone 18 6344a127] Journal d'audit</a>
+vue 13 :
+<main class="content" id="contenu">
+<div class="page-head">
+<h1>Stations</h1>
+</div>
+<p class="lede">Chaque station a son code (fixe), son nom et son fuseau d'antenne. Ce serveur tient une seule station à l'antenne (mode une station) ; les autres stations de la base se règlent ici aussi, leur antenne se pilote sur le serveur qui les tient.</p>
+<section aria-label="Hébergement" class="card">
+<dl class="facts server-facts">
+<div>
+<dt>Hébergement</dt>
+<dd>Une station <span class="note">mode « single »</span></dd>
+</div>
+<div>
+<dt>À l'antenne ici</dt>
+<dd>0</dd>
+</div>
+<div>
+<dt>En attente</dt>
+<dd>0 <span class="note">au-delà de la limite</span></dd>
+</div>
+<div>
+<dt>En erreur</dt>
+<dd>0 <span class="note">démarrage en échec</span></dd>
+</div>
+</dl>
+</section>
+<datalist id="timezones">
+<option value="Europe/Paris"></option>
+<option value="Europe/Brussels"></option>
+<option value="Europe/Luxembourg"></option>
+<option value="Europe/Zurich"></option>
+<option value="Europe/Monaco"></option>
+<option value="Europe/London"></option>
+<option value="Europe/Madrid"></option>
+<option value="Europe/Rome"></option>
+<option value="Europe/Berlin"></option>
+<option value="America/Montreal"></option>
+<option value="America/Toronto"></option>
+<option value="America/Martinique"></option>
+<option value="America/Guadeloupe"></option>
+<option value="America/Cayenne"></option>
+<option value="Indian/Reunion"></option>
+<option value="Indian/Mayotte"></option>
+<option value="Pacific/Noumea"></option>
+<option value="Pacific/Tahiti"></option>
+<option value="Africa/Abidjan"></option>
+<option value="Africa/Dakar"></option>
+<option value="Africa/Casablanca"></option>
+<option value="Africa/Tunis"></option>
+<option value="UTC"></option>
+</datalist>
+<section class="card station-card">
+<div class="card-head">
+<h2>Radio & fils <span class="code">RADIO</span></h2>
+<span class="pill pill-neutral">ARRÊTÉE</span> <span class="pill pill-ok">ACTIVE</span></div>
+<div class="card-body">
+<div class="stack">
+<div class="flash flash-info" role="status">[icone 18 d4a9b603]
+<div><strong>arrêtée</strong> : ce processus ne fait tourner aucune antenne (données seules)</div>
+</div>
+<div class="grid grid-2">
+<div class="stack">
+<dl class="kv">
+<dt>Flux</dt>
+<dd><span class="muted">adresse publique inconnue (aucune sortie vers l'Icecast de ce serveur, ou RADIO_ICECAST_PUBLIC_URL absente)</span></dd>
+<dt>Fuseau</dt>
+<dd>Europe/Brussels</dd>
+<dt>Médiathèque</dt>
+<dd>0 élément(s)</dd>
+<dt>Créée le</dt>
+<dd class="mono">05/03/2024 10:20</dd>
+</dl>
+<div>
+<div class="section-title">
+<h3>Encodeurs</h3>
+<a class="small" href="/admin/diffusion?station=RADIO">Gérer</a></div>
+<p class="muted">État des sorties connu quand la station est à l'antenne sur ce serveur.</p>
+</div>
+</div>
+<div>
+<div class="section-title">
+<h3>Derniers incidents</h3>
+</div>
+<p class="muted">Aucun incident.</p>
+</div>
+</div>
+<div class="form-actions">
+<form action="/admin/stations?handler=Toggle" class="inline-form" method="post"><input name="Code" type="hidden" value="RADIO"><input name="Enabled" type="hidden" value="false"><button class="btn btn-small btn-warning" type="submit">Désactiver</button><input name="__af" type="hidden" value="<jeton>"></form>
+</div>
+<details class="more">
+<summary>Nom, fuseau et activation</summary>
+<form action="/admin/stations?handler=Update" class="form" method="post"><input name="Code" type="hidden" value="RADIO">
+<div class="form-grid">
+<div class="field"><label for="name-1">Nom</label> <input id="name-1" maxlength="128" name="Name" required="" type="text" value="Radio & fils"></div>
+<div class="field"><label for="tz-1">Fuseau d'antenne</label> <input id="tz-1" list="timezones" maxlength="64" name="TimeZone" required="" spellcheck="false" type="text" value="Europe/Brussels"> <span class="hint">Identifiant IANA (Europe/Paris). Grille, logger et piges suivent ce fuseau.</span></div>
+<div class="field"><span class="label">État</span> <label class="check"><input checked="checked" name="Enabled" type="checkbox" value="true"> <span>Station active</span></label> <span class="hint">Désactivée, elle n'est plus proposée aux postes.</span></div>
+</div>
+<div class="form-actions"><button class="btn btn-primary" type="submit">Enregistrer</button></div>
+<input name="__af" type="hidden" value="<jeton>"></form>
+</details>
+</div>
+</div>
+</section>
+<section class="card">
+<div class="card-head">
+<h2>Créer une station</h2>
+</div>
+<div class="card-body">
+<p class="muted">Votre compte n'a pas le droit de créer une station : seul un compte qui l'a ouvre une nouvelle station sur ce serveur crée une station.</p>
+</div>
+</section>
+
+== `Audit` ORDER BY `Id`
+admin | login | <null> | administration web | 127.0.0.1 | 1
+admin | station.create | <null> | é : Code de station : lettres, chiffres, « - » et « _ » seulement, sans espace (ex. DEMO). | 127.0.0.1 | 0
+admin | station.create | <null> | TROIS : Fuseau horaire inconnu : Mars/Olympus (identifiant IANA attendu, ex. Europe/Paris) | 127.0.0.1 | 0
+admin | station.create | 3 | TROIS « Troisième » (America/Montreal) | 127.0.0.1 | 1
+admin | station.create | <null> | trois : La station TROIS existe déjà. | 127.0.0.1 | 0
+admin | station.update | 2 | AUTRE : désactivée | 127.0.0.1 | 1
+admin | station.update | 2 | AUTRE : activée | 127.0.0.1 | 1
+admin | station.update | 1 | RADIO : nom « Radio de démonstration » → « Radio & fils » · fuseau Europe/Paris → Europe/Brussels | 127.0.0.1 | 1
+admin | station.update | 1 | RADIO : Fuseau horaire inconnu : Mars/Olympus (identifiant IANA attendu, ex. Europe/Paris) | 127.0.0.1 | 0
+admin | station.delete | <null> | TROIS « Troisième » (0 élément(s) en médiathèque) | 127.0.0.1 | 1
+admin | station.retry | 1 | RADIO : Ce serveur tient une seule station (radio-server run CODE) : relancez le serveur de cette station, ou passez-le en mode plusieurs stations (run --all). | 127.0.0.1 | 0
+limite | login | <null> | administration web | 127.0.0.1 | 1

@@ -1,0 +1,925 @@
+
+== admin GET /admin/piges?station=RADIO
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0 :
+cache-control: no-cache, no-store
+content-security-policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+content-type: text/html; charset=utf-8
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+pragma: no-cache
+referrer-policy: no-referrer
+x-content-type-options: nosniff
+x-frame-options: DENY
+cadre +0 <!doctype html>
+cadre +1 <html lang="fr">
+cadre +2 <head>
+cadre +3 <meta charset="utf-8">
+cadre +4 <meta content="width=device-width, initial-scale=1" name="viewport">
+cadre +5 <meta content="noindex, nofollow" name="robots">
+cadre +6 <meta content="light dark" name="color-scheme">
+cadre +7 <meta content="#14171B" name="theme-color">
+cadre +8 <title>Piges · Administration · Radio Playout</title>
+cadre +9 <link href="/admin/assets/admin.css?v=<version>" rel="stylesheet"></head>
+cadre +10 <body><a class="skip" href="#contenu">Aller au contenu</a>
+cadre +11 <header class="bridge"><button aria-label="Ouvrir le menu" class="icon-btn bridge-menu" popovertarget="nav" type="button">[icone 20 f0144708]</button> <a class="brand" href="/admin"><span class="brand-mark">[icone 20 363e9b61]</span><span>Radio Playout</span></a>
+cadre +12 <nav aria-label="Stations" class="presets"><a class="preset" href="/admin/piges?station=AUTRE" title="L'autre <radio> & Cie : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">AUTRE</span> <span class="preset-state">AILLEURS</span></a> <a aria-current="true" class="preset sev-warning" href="/admin/piges?station=RADIO" title="Radio de démonstration : ON AIR · SERVEUR, 1 à regarder"><span class="lamp lamp-onair"></span><span class="preset-code">RADIO</span> <span class="preset-state">ON AIR <span class="preset-alert">[icone 12 79ab22d6]</span><span class="sr-only">, 1 à regarder</span></span></a></nav>
+cadre +13 <div class="bridge-tools">
+cadre +14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/piges?station=RADIO">
+cadre +15 <div aria-label="Thème de l'affichage" class="theme" role="group"><button aria-label="Suivre le système" aria-pressed="true" name="mode" title="Suivre le système" type="submit" value="system">[icone 15 5a215dc5]</button> <button aria-label="Toujours clair" aria-pressed="false" name="mode" title="Toujours clair" type="submit" value="light">[icone 15 b486a0e7]</button> <button aria-label="Toujours sombre" aria-pressed="false" name="mode" title="Toujours sombre" type="submit" value="dark">[icone 15 20de3462]</button></div>
+cadre +16 <input name="__af" type="hidden" value="<jeton>"></form>
+cadre +17 <a class="who" href="/admin/mon-compte"><strong>admin</strong> <span class="who-role">Super administrateur</span></a>
+cadre +18 <form action="/admin/logout" class="inline-form" method="post"><button aria-label="Se déconnecter" class="icon-btn" title="Se déconnecter" type="submit">[icone 18 130f1c90]</button><input name="__af" type="hidden" value="<jeton>"></form>
+cadre +19 </div>
+cadre +20 </header>
+cadre +21 <div class="shell">
+cadre +22 <nav aria-label="Navigation" class="rail" id="nav" popover=""><button aria-label="Fermer le menu" class="icon-btn rail-close" popovertarget="nav" popovertargetaction="hide" type="button">[icone 20 9319b1b7]</button> <a href="/admin?station=RADIO">[icone 18 8bdcc3fb] Tableau de bord</a>
+cadre +23 <div class="nav-group">Antenne</div>
+cadre +24 <a href="/admin/diffusion?station=RADIO">[icone 18 8b6eba33] Diffusion</a> <a href="/admin/stereotool?station=RADIO">[icone 18 c19fa207] Stereo Tool</a> <a aria-current="page" href="/admin/piges?station=RADIO">[icone 18 1938c1b6] Piges</a>
+cadre +25 <div class="nav-group">Programmation</div>
+cadre +26 <a href="/admin/mediatheque?station=RADIO">[icone 18 32165fa4] Médiathèque</a> <a href="/admin/voicetracks?station=RADIO">[icone 18 598f5e3b] Voice tracks</a>
+cadre +27 <div class="nav-group">Tout le serveur</div>
+cadre +28 <a href="/admin/stations">[icone 18 c7b6d178] Stations</a> <a href="/admin/comptes">[icone 18 5baf1ab2] Comptes</a> <a href="/admin/alertes">[icone 18 b032b137] Alertes</a> <a href="/admin/piges/s3">[icone 18 a18c77b8] Stockage S3 des piges</a> <a href="/admin/postes">[icone 18 f91496e9] Postes</a> <a href="/admin/journal">[icone 18 6344a127] Journal d'audit</a>
+cadre +29 <div class="nav-group">Moi</div>
+cadre +30 <a href="/admin/mon-compte">[icone 18 756532ed] Mon compte</a> <a href="/admin/telecharger">[icone 18 547ec379] Télécharger le poste</a>
+cadre +31 <div class="rail-foot">
+cadre +32 <div>Serveur <span class="mono">test</span>, contrat <span class="mono"><version></span></div>
+cadre +33 <div>Heures affichées : heure du serveur</div>
+cadre +34 </div>
+cadre +35 </nav>
+cadre +36 <div class="main">
+cadre +37 </main>
+cadre +38 </div>
+cadre +39 </div>
+cadre +40 </body>
+cadre +41 </html>
+vue 0 :
+<main class="content" id="contenu">
+<div class="page-head">
+<h1>Piges</h1>
+<div class="page-station"><span><strong>Radio de démonstration</strong> <span class="code">RADIO</span></span> <span class="pill pill-onair">ON AIR · SERVEUR</span> <span class="pill pill-cue">TENUE ICI</span></div>
+</div>
+<p class="lede">Le logger d'antenne enregistre ce qui part à l'antenne, un fichier par heure locale de la station. Les piges s'écoutent et se téléchargent depuis le poste ; leurs réglages se font ici.</p>
+<div class="grid grid-2">
+<section class="card">
+<div class="card-head">
+<h2>Enregistrement</h2>
+<span class="pill pill-ok">ENREGISTRE</span></div>
+<div class="card-body">
+<dl class="kv">
+<dt>Dossier</dt>
+<dd class="mono"><dossier>/logger/RADIO</dd>
+<dt>Occupé</dt>
+<dd><taille>, 1 fichier(s)</dd>
+<dt>Libre</dt>
+<dd><espace libre></dd>
+<dt>Heure en cours</dt>
+<dd class="mono small"><heure>.mp3</dd>
+<dt>Relances</dt>
+<dd>0</dd>
+</dl>
+</div>
+</section>
+<section class="card">
+<div class="card-head">
+<h2>Réglages</h2>
+</div>
+<form action="/admin/piges?station=RADIO" method="post">
+<div class="card-body form">
+<div class="form-grid">
+<div class="field"><span class="label">Format</span> <span>MP3, stéréo, un fichier par heure</span></div>
+<div class="field"><label for="br">Qualité</label>
+<select id="br" name="BitrateKbps">
+<option value="64">64 kb/s (environ 27,5 Mio par heure)</option>
+<option value="96">96 kb/s (environ 41,2 Mio par heure)</option>
+<option selected="selected" value="128">128 kb/s (environ 54,9 Mio par heure)</option>
+<option value="160">160 kb/s (environ 68,7 Mio par heure)</option>
+<option value="192">192 kb/s (environ 82,4 Mio par heure)</option>
+<option value="256">256 kb/s (environ 109,9 Mio par heure)</option>
+<option value="320">320 kb/s (environ 137,3 Mio par heure)</option>
+</select>
+</div>
+<div class="field"><label for="ret">Rétention (jours)</label> <input id="ret" max="365" min="1" name="RetentionDays" required="" type="number" value="30"> <span class="hint">1 à 365 jours ; les heures plus anciennes sont effacées.</span></div>
+</div>
+<p class="hint">Appliqué à la prochaine heure ronde : l'heure en cours garde sa qualité, la purge suivante lit la nouvelle rétention.</p>
+</div>
+<div class="card-foot"><button class="btn btn-primary" type="submit">Enregistrer</button></div>
+<input name="__af" type="hidden" value="<jeton>"></form>
+</section>
+</div>
+
+== admin POST /admin/piges?station=RADIO
+302
+-> /admin/piges?station=RADIO
+cookie radio_flash=<…>; httponly; path=/admin; samesite=strict
+en-têtes 1 :
+cache-control: no-store
+content-security-policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+referrer-policy: no-referrer
+x-content-type-options: nosniff
+x-frame-options: DENY
+
+== admin GET /admin/piges?station=RADIO
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 1, depuis la vue 0 :
++1 <div class="flash flash-error" role="alert">[icone 18 f4c91d59]
++2 <div>Réglage refusé (qualité invalide) : 77 kb/s n'est pas proposé : 64, 96, 128, 160, 192, 256, 320 kb/s.</div>
++3 </div>
+
+== admin POST /admin/piges?station=RADIO
+302
+-> /admin/piges?station=RADIO
+cookie radio_flash=<…>; httponly; path=/admin; samesite=strict
+en-têtes 1
+
+== admin GET /admin/piges?station=RADIO
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 2, depuis la vue 0 :
++1 <div class="flash flash-error" role="alert">[icone 18 f4c91d59]
++2 <div>Réglage refusé (rétention invalide) : entre 1 et 365 jours.</div>
++3 </div>
+
+== admin POST /admin/piges?station=RADIO
+302
+-> /admin/piges?station=RADIO
+cookie radio_flash=<…>; httponly; path=/admin; samesite=strict
+en-têtes 1
+
+== admin GET /admin/piges?station=RADIO
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 2
+
+== admin POST /admin/piges?station=RADIO
+302
+-> /admin/piges?station=RADIO
+cookie radio_flash=<…>; httponly; path=/admin; samesite=strict
+en-têtes 1
+
+== admin GET /admin/piges?station=RADIO
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 3, depuis la vue 0 :
++1 <div class="flash flash-ok" role="status">[icone 18 4f11eb18]
++2 <div>Réglages des piges enregistrés (rétention 30 → 45 jour(s) · qualité 128 → 192 kb/s) : ils s'appliquent à la prochaine heure ronde.</div>
++3 </div>
+-38 <option selected="selected" value="128">128 kb/s (environ 54,9 Mio par heure)</option>
++41 <option value="128">128 kb/s (environ 54,9 Mio par heure)</option>
+-40 <option value="192">192 kb/s (environ 82,4 Mio par heure)</option>
++43 <option selected="selected" value="192">192 kb/s (environ 82,4 Mio par heure)</option>
+-45 <div class="field"><label for="ret">Rétention (jours)</label> <input id="ret" max="365" min="1" name="RetentionDays" required="" type="number" value="30"> <span class="hint">1 à 365 jours ; les heures plus anciennes sont effacées.</span></div>
++48 <div class="field"><label for="ret">Rétention (jours)</label> <input id="ret" max="365" min="1" name="RetentionDays" required="" type="number" value="45"> <span class="hint">1 à 365 jours ; les heures plus anciennes sont effacées.</span></div>
+
+== admin GET /admin/stereotool?station=RADIO
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+cadre -8 <title>Piges · Administration · Radio Playout</title>
+cadre +8 <title>Stereo Tool · Administration · Radio Playout</title>
+cadre -12 <nav aria-label="Stations" class="presets"><a class="preset" href="/admin/piges?station=AUTRE" title="L'autre <radio> & Cie : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">AUTRE</span> <span class="preset-state">AILLEURS</span></a> <a aria-current="true" class="preset sev-warning" href="/admin/piges?station=RADIO" title="Radio de démonstration : ON AIR · SERVEUR, 1 à regarder"><span class="lamp lamp-onair"></span><span class="preset-code">RADIO</span> <span class="preset-state">ON AIR <span class="preset-alert">[icone 12 79ab22d6]</span><span class="sr-only">, 1 à regarder</span></span></a></nav>
+cadre +12 <nav aria-label="Stations" class="presets"><a class="preset" href="/admin/stereotool?station=AUTRE" title="L'autre <radio> & Cie : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">AUTRE</span> <span class="preset-state">AILLEURS</span></a> <a aria-current="true" class="preset sev-warning" href="/admin/stereotool?station=RADIO" title="Radio de démonstration : ON AIR · SERVEUR, 1 à regarder"><span class="lamp lamp-onair"></span><span class="preset-code">RADIO</span> <span class="preset-state">ON AIR <span class="preset-alert">[icone 12 79ab22d6]</span><span class="sr-only">, 1 à regarder</span></span></a></nav>
+cadre -14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/piges?station=RADIO">
+cadre +14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/stereotool?station=RADIO">
+cadre -24 <a href="/admin/diffusion?station=RADIO">[icone 18 8b6eba33] Diffusion</a> <a href="/admin/stereotool?station=RADIO">[icone 18 c19fa207] Stereo Tool</a> <a aria-current="page" href="/admin/piges?station=RADIO">[icone 18 1938c1b6] Piges</a>
+cadre +24 <a href="/admin/diffusion?station=RADIO">[icone 18 8b6eba33] Diffusion</a> <a aria-current="page" href="/admin/stereotool?station=RADIO">[icone 18 c19fa207] Stereo Tool</a> <a href="/admin/piges?station=RADIO">[icone 18 1938c1b6] Piges</a>
+vue 0 :
+<main class="content" id="contenu">
+<div class="page-head">
+<h1>Stereo Tool</h1>
+<div class="page-station"><span><strong>Radio de démonstration</strong> <span class="code">RADIO</span></span> <span class="pill pill-onair">ON AIR · SERVEUR</span> <span class="pill pill-cue">TENUE ICI</span></div>
+</div>
+<p class="lede">Traitement Stereo Tool intégré au serveur : les sorties « traité » prennent sa sortie, les sorties « brut » le bus d'antenne. Le binaire stereo_tool_cmd est fourni par l'exploitant ; la licence est en écriture seule.</p>
+<div class="grid grid-2">
+<section class="card">
+<div class="card-head">
+<h2>État</h2>
+<span class="pill pill-neutral">DÉSACTIVÉ</span></div>
+<div class="card-body stack">
+<p class="secondary">Traitement intégré désactivé : les sorties <niveau appliqué, suivi à part>.</p>
+<dl class="kv">
+<dt>Traitement intégré</dt>
+<dd><span class="pill pill-neutral">DÉSACTIVÉ</span></dd>
+<dt>Processus</dt>
+<dd><span class="pill pill-neutral">ARRÊTÉ</span></dd>
+<dt>Binaire</dt>
+<dd><span class="muted">—</span></dd>
+<dt>Latence</dt>
+<dd class="mono">— · retard commun 0 ms</dd>
+<dt>Réduction</dt>
+<dd>aucune</dd>
+<dt>Depuis</dt>
+<dd class="mono"><à l'instant></dd>
+</dl>
+</div>
+<div class="card-foot">
+<form action="/admin/stereotool?station=RADIO&handler=Enable" class="inline-form" method="post"><input name="Value" type="hidden" value="true"><button class="btn btn-primary" type="submit">Activer le traitement</button><input name="__af" type="hidden" value="<jeton>"></form>
+<form action="/admin/stereotool?station=RADIO&handler=Bypass" class="inline-form" method="post"><input name="Value" type="hidden" value="true"><button class="btn btn-warning" disabled="disabled" type="submit">Bypass (son brut)</button><input name="__af" type="hidden" value="<jeton>"></form>
+</div>
+</section>
+<div class="stack">
+<section class="card">
+<div class="card-head">
+<h2>Interface web de Stereo Tool</h2>
+<span class="pill pill-neutral">INDISPONIBLE</span></div>
+<div class="card-body stack">
+<p class="secondary">L'interface de stereo_tool_cmd (port —, sans mot de passe, jamais exposée) s'ouvre au travers du serveur, avec votre session : un lien à usage unique valable 60 s, puis un cookie limité à cette interface (8 h).</p>
+<form action="/admin/stereotool?station=RADIO&handler=OpenUi" class="inline-form" method="post" target="_blank"><button class="btn btn-primary" disabled="disabled" type="submit">[icone 16 45af1c26] Ouvrir l'interface</button><input name="__af" type="hidden" value="<jeton>"></form>
+<p class="hint">Elle revient d'elle-même quand Stereo Tool tourne avec un port d'interface.</p>
+<p class="hint">Aussi publiée par l'hôte d'administration, derrière la même session : <a href="https://traitement.example.org/ui" rel="noopener noreferrer" target="_blank">https://traitement.example.org/ui</a></p>
+</div>
+</section>
+<section class="card">
+<div class="card-head">
+<h2>Niveau de sortie</h2>
+<span class="pill pill-neutral">0 dB</span></div>
+<form action="/admin/stereotool?station=RADIO&handler=Reduction" autocomplete="off" method="post">
+<div class="card-body">
+<div class="field"><label for="reduction">Réduction des sorties « traité » (dB)</label> <input id="reduction" max="24" min="0" name="Reduction" required="" step="0.5" type="number" value="0"> <span class="hint">Baisse tout ce qui part sur les sorties « traité » : le son de Stereo Tool et le brut qui le remplace (démarrage, panne, bypass). 0 = aucune réduction, 6 = deux fois moins fort en amplitude. Appliquée tout de suite, en fondu court ; les sorties « brut » ne changent pas.</span></div>
+</div>
+<div class="card-foot"><button class="btn btn-primary" type="submit">Appliquer</button></div>
+<input name="__af" type="hidden" value="<jeton>"></form>
+</section>
+</div>
+<section class="card">
+<div class="card-head">
+<h2>Licence</h2>
+<span class="pill pill-warning">NON ENREGISTRÉE</span></div>
+<div class="card-body form">
+<p>Licence non enregistrée (Stereo Tool ajoute son annonce)</p>
+<form action="/admin/stereotool?station=RADIO&handler=Licence" autocomplete="off" class="form" method="post">
+<div class="field"><label for="lic">Clé de licence</label> <input autocomplete="off" id="lic" name="LicenceKey" placeholder="<…>" required="" spellcheck="false" type="password"> <span class="hint">Écriture seule : la clé n'est jamais réaffichée, ni écrite au journal d'audit (seulement ses derniers caractères).</span></div>
+<div class="form-actions"><button class="btn btn-primary" type="submit">Enregistrer la licence</button></div>
+<input name="__af" type="hidden" value="<jeton>"></form>
+</div>
+</section>
+<section class="card">
+<div class="card-head">
+<h2>Preset (.sts)</h2>
+</div>
+<div class="card-body form">
+<p class="muted">Aucun preset : Stereo Tool tourne avec ses réglages par défaut.</p>
+<form action="/admin/stereotool?station=RADIO&handler=Upload" class="form" enctype="multipart/form-data" method="post">
+<div class="field"><label for="sts">Envoyer un fichier de réglages</label> <input accept=".sts" id="sts" name="StsFile" required="" type="file"> <span class="hint">Il devient actif tout de suite : Stereo Tool redémarre avec lui, sans couture (son brut aligné quelques secondes).</span></div>
+<div class="form-actions"><button class="btn btn-primary" type="submit">Envoyer et activer</button></div>
+<input name="__af" type="hidden" value="<jeton>"></form>
+</div>
+</section>
+</div>
+
+== admin POST /admin/stereotool?station=RADIO&handler=Licence
+302
+-> /admin/stereotool?station=RADIO
+cookie radio_flash=<…>; httponly; path=/admin; samesite=strict
+en-têtes 1
+
+== admin GET /admin/stereotool?station=RADIO
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 1, depuis la vue 0 :
++1 <div class="flash flash-error" role="alert">[icone 18 f4c91d59]
++2 <div>Clé refusée : Clé vide : collez la clé de licence Stereo Tool reçue de Thimeo.</div>
++3 </div>
+
+== admin POST /admin/stereotool?station=RADIO&handler=Licence
+302
+-> /admin/stereotool?station=RADIO
+cookie radio_flash=<…>; httponly; path=/admin; samesite=strict
+en-têtes 1
+
+== admin GET /admin/stereotool?station=RADIO
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 2, depuis la vue 0 :
++1 <div class="flash flash-error" role="alert">[icone 18 f4c91d59]
++2 <div>Clé refusée : Une clé Stereo Tool commence par « < » et finit par « > » : copiez-la en entier, chevrons compris.</div>
++3 </div>
+
+== admin POST /admin/stereotool?station=RADIO&handler=Licence
+302
+-> /admin/stereotool?station=RADIO
+cookie radio_flash=<…>; httponly; path=/admin; samesite=strict
+en-têtes 1
+
+== admin GET /admin/stereotool?station=RADIO
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 3, depuis la vue 0 :
++1 <div class="flash flash-ok" role="status">[icone 18 4f11eb18]
++2 <div>Licence enregistrée : Stereo Tool redémarre avec elle, sans couture.</div>
++3 </div>
+-60 <span class="pill pill-warning">NON ENREGISTRÉE</span></div>
++63 <span class="pill pill-ok">ENREGISTRÉE</span></div>
+-62 <p>Licence non enregistrée (Stereo Tool ajoute son annonce)</p>
++65 <p>Licence enregistrée (se termine par …4321) <span class="muted">, le <à l'instant></span></p>
+-64 <div class="field"><label for="lic">Clé de licence</label> <input autocomplete="off" id="lic" name="LicenceKey" placeholder="<…>" required="" spellcheck="false" type="password"> <span class="hint">Écriture seule : la clé n'est jamais réaffichée, ni écrite au journal d'audit (seulement ses derniers caractères).</span></div>
++67 <div class="field"><label for="lic">Remplacer la clé</label> <input autocomplete="off" id="lic" name="LicenceKey" placeholder="inchangée" required="" spellcheck="false" type="password"> <span class="hint">Écriture seule : la clé n'est jamais réaffichée, ni écrite au journal d'audit (seulement ses derniers caractères).</span></div>
++70 <details class="more danger">
++71 <summary>Retirer la licence</summary>
++72 <form action="/admin/stereotool?station=RADIO&handler=ClearLicence" class="form" method="post">
++73 <p class="hint">Sans licence, Stereo Tool ajoute son annonce au son traité, à l'antenne.</p>
++74 <div class="form-actions"><button class="btn btn-danger btn-small" type="submit">[icone 16 60b5a6a9] Retirer la licence</button></div>
++75 <input name="__af" type="hidden" value="<jeton>"></form>
++76 </details>
+
+== admin POST /admin/stereotool?station=RADIO&handler=ClearLicence
+302
+-> /admin/stereotool?station=RADIO
+cookie radio_flash=<…>; httponly; path=/admin; samesite=strict
+en-têtes 1
+
+== admin GET /admin/stereotool?station=RADIO
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 4, depuis la vue 0 :
++1 <div class="flash flash-ok" role="status">[icone 18 4f11eb18]
++2 <div>Licence retirée : Stereo Tool ajoutera son annonce.</div>
++3 </div>
+
+== admin POST /admin/stereotool?station=RADIO&handler=ClearLicence
+302
+-> /admin/stereotool?station=RADIO
+cookie radio_flash=<…>; httponly; path=/admin; samesite=strict
+en-têtes 1
+
+== admin GET /admin/stereotool?station=RADIO
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 5, depuis la vue 4 :
+-2 <div>Licence retirée : Stereo Tool ajoutera son annonce.</div>
++2 <div>Aucune licence à retirer.</div>
+
+== admin POST /admin/stereotool?station=RADIO&handler=Reduction
+302
+-> /admin/stereotool?station=RADIO
+cookie radio_flash=<…>; httponly; path=/admin; samesite=strict
+en-têtes 1
+
+== admin GET /admin/stereotool?station=RADIO
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 6, depuis la vue 0 :
++1 <div class="flash flash-error" role="alert">[icone 18 f4c91d59]
++2 <div>Réduction illisible : un nombre de décibels entre 0 et 24 dB est attendu (ex. 3 ou 4,5).</div>
++3 </div>
+
+== admin POST /admin/stereotool?station=RADIO&handler=Reduction
+302
+-> /admin/stereotool?station=RADIO
+cookie radio_flash=<…>; httponly; path=/admin; samesite=strict
+en-têtes 1
+
+== admin GET /admin/stereotool?station=RADIO
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 6
+
+== admin POST /admin/stereotool?station=RADIO&handler=Reduction
+302
+-> /admin/stereotool?station=RADIO
+cookie radio_flash=<…>; httponly; path=/admin; samesite=strict
+en-têtes 1
+
+== admin GET /admin/stereotool?station=RADIO
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 7, depuis la vue 5 :
+-2 <div>Aucune licence à retirer.</div>
++2 <div>Sorties « traité » réduites de 4,5 dB, tout de suite et en fondu court, brut de remplacement compris (démarrage, panne, bypass). Les sorties « brut » ne changent pas.</div>
+-26 <dd>aucune</dd>
++26 <dd>4,5 dB</dd>
+-51 <span class="pill pill-neutral">0 dB</span></div>
++51 <span class="pill pill-warning">−4,5 dB</span></div>
+-54 <div class="field"><label for="reduction">Réduction des sorties « traité » (dB)</label> <input id="reduction" max="24" min="0" name="Reduction" required="" step="0.5" type="number" value="0"> <span class="hint">Baisse tout ce qui part sur les sorties « traité » : le son de Stereo Tool et le brut qui le remplace (démarrage, panne, bypass). 0 = aucune réduction, 6 = deux fois moins fort en amplitude. Appliquée tout de suite, en fondu court ; les sorties « brut » ne changent pas.</span></div>
++54 <div class="field"><label for="reduction">Réduction des sorties « traité » (dB)</label> <input id="reduction" max="24" min="0" name="Reduction" required="" step="0.5" type="number" value="4.5"> <span class="hint">Baisse tout ce qui part sur les sorties « traité » : le son de Stereo Tool et le brut qui le remplace (démarrage, panne, bypass). 0 = aucune réduction, 6 = deux fois moins fort en amplitude. Appliquée tout de suite, en fondu court ; les sorties « brut » ne changent pas.</span></div>
+
+== admin POST /admin/stereotool?station=RADIO&handler=Reduction
+302
+-> /admin/stereotool?station=RADIO
+cookie radio_flash=<…>; httponly; path=/admin; samesite=strict
+en-têtes 1
+
+== admin GET /admin/stereotool?station=RADIO
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 8, depuis la vue 5 :
+-2 <div>Aucune licence à retirer.</div>
++2 <div>Sorties « traité » réduites de 3,5 dB, tout de suite et en fondu court, brut de remplacement compris (démarrage, panne, bypass). Les sorties « brut » ne changent pas.</div>
+-26 <dd>aucune</dd>
++26 <dd>3,5 dB</dd>
+-51 <span class="pill pill-neutral">0 dB</span></div>
++51 <span class="pill pill-warning">−3,5 dB</span></div>
+-54 <div class="field"><label for="reduction">Réduction des sorties « traité » (dB)</label> <input id="reduction" max="24" min="0" name="Reduction" required="" step="0.5" type="number" value="0"> <span class="hint">Baisse tout ce qui part sur les sorties « traité » : le son de Stereo Tool et le brut qui le remplace (démarrage, panne, bypass). 0 = aucune réduction, 6 = deux fois moins fort en amplitude. Appliquée tout de suite, en fondu court ; les sorties « brut » ne changent pas.</span></div>
++54 <div class="field"><label for="reduction">Réduction des sorties « traité » (dB)</label> <input id="reduction" max="24" min="0" name="Reduction" required="" step="0.5" type="number" value="3.5"> <span class="hint">Baisse tout ce qui part sur les sorties « traité » : le son de Stereo Tool et le brut qui le remplace (démarrage, panne, bypass). 0 = aucune réduction, 6 = deux fois moins fort en amplitude. Appliquée tout de suite, en fondu court ; les sorties « brut » ne changent pas.</span></div>
+
+== admin POST /admin/stereotool?station=RADIO&handler=Reduction
+302
+-> /admin/stereotool?station=RADIO
+cookie radio_flash=<…>; httponly; path=/admin; samesite=strict
+en-têtes 1
+
+== admin GET /admin/stereotool?station=RADIO
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 9, depuis la vue 5 :
+-2 <div>Aucune licence à retirer.</div>
++2 <div>Sorties « traité » réduites de 24 dB, tout de suite et en fondu court, brut de remplacement compris (démarrage, panne, bypass). Les sorties « brut » ne changent pas.</div>
+-26 <dd>aucune</dd>
++26 <dd>24 dB</dd>
+-51 <span class="pill pill-neutral">0 dB</span></div>
++51 <span class="pill pill-warning">−24 dB</span></div>
+-54 <div class="field"><label for="reduction">Réduction des sorties « traité » (dB)</label> <input id="reduction" max="24" min="0" name="Reduction" required="" step="0.5" type="number" value="0"> <span class="hint">Baisse tout ce qui part sur les sorties « traité » : le son de Stereo Tool et le brut qui le remplace (démarrage, panne, bypass). 0 = aucune réduction, 6 = deux fois moins fort en amplitude. Appliquée tout de suite, en fondu court ; les sorties « brut » ne changent pas.</span></div>
++54 <div class="field"><label for="reduction">Réduction des sorties « traité » (dB)</label> <input id="reduction" max="24" min="0" name="Reduction" required="" step="0.5" type="number" value="24"> <span class="hint">Baisse tout ce qui part sur les sorties « traité » : le son de Stereo Tool et le brut qui le remplace (démarrage, panne, bypass). 0 = aucune réduction, 6 = deux fois moins fort en amplitude. Appliquée tout de suite, en fondu court ; les sorties « brut » ne changent pas.</span></div>
+
+== admin POST /admin/stereotool?station=RADIO&handler=Reduction
+302
+-> /admin/stereotool?station=RADIO
+cookie radio_flash=<…>; httponly; path=/admin; samesite=strict
+en-têtes 1
+
+== admin GET /admin/stereotool?station=RADIO
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 10, depuis la vue 5 :
+-2 <div>Aucune licence à retirer.</div>
++2 <div>Aucune réduction : les sorties « traité » partent à plein niveau.</div>
+
+== admin GET /admin/stereotool?station=RADIO&handler=Download
+302
+-> /admin/stereotool?station=RADIO
+cookie radio_flash=<…>; httponly; path=/admin; samesite=strict
+en-têtes 1
+
+== admin GET /admin/stereotool?station=RADIO
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 11, depuis la vue 0 :
++1 <div class="flash flash-error" role="alert">[icone 18 f4c91d59]
++2 <div>Aucun preset actif à télécharger.</div>
++3 </div>
+
+== admin POST /admin/stereotool?station=RADIO&handler=Upload
+302
+-> /admin/stereotool?station=RADIO
+cookie radio_flash=<…>; httponly; path=/admin; samesite=strict
+en-têtes 1
+
+== admin GET /admin/stereotool?station=RADIO
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 12, depuis la vue 11 :
+-2 <div>Aucun preset actif à télécharger.</div>
++2 <div>Choisissez un fichier .sts à envoyer.</div>
+
+== admin POST /admin/stereotool?station=RADIO&handler=Upload
+302
+-> /admin/stereotool?station=RADIO
+cookie radio_flash=<…>; httponly; path=/admin; samesite=strict
+en-têtes 1
+
+== admin GET /admin/stereotool?station=RADIO
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 12
+
+== admin POST /admin/stereotool?station=RADIO&handler=Upload
+302
+-> /admin/stereotool?station=RADIO
+cookie radio_flash=<…>; httponly; path=/admin; samesite=strict
+en-têtes 1
+
+== admin GET /admin/stereotool?station=RADIO
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 13, depuis la vue 11 :
+-2 <div>Aucun preset actif à télécharger.</div>
++2 <div>Preset refusé : Preset refusé : fichier vide ou tronqué (13 octets).</div>
+
+== admin POST /admin/stereotool?station=RADIO&handler=Upload
+302
+-> /admin/stereotool?station=RADIO
+cookie radio_flash=<…>; httponly; path=/admin; samesite=strict
+en-têtes 1
+
+== admin GET /admin/stereotool?station=RADIO
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 14, depuis la vue 5 :
+-2 <div>Aucune licence à retirer.</div>
++2 <div>Preset « Ma <radio>.sts » enregistré : il sera chargé à l'activation du traitement intégré.</div>
+-77 <p class="muted">Aucun preset : Stereo Tool tourne avec ses réglages par défaut.</p>
++77 <p>Actif : <strong>Ma <radio>.sts</strong> <span class="muted small">24 o, déposé le <à l'instant> par admin</span> <a class="small" href="/admin/stereotool?station=RADIO&handler=Download">Télécharger</a></p>
++85 <section class="card">
++86 <div class="card-head">
++87 <h2>Presets gardés</h2>
++88 <span class="card-note">les 10 derniers</span></div>
++89 <div class="table-wrap">
++90 <table class="table table-stack">
++91 <thead>
++92 <tr>
++93 <th>Nom</th>
++94 <th>Déposé</th>
++95 <th>Par</th>
++96 <th>Taille</th>
++97 <th>SHA-256</th>
++98 <th class="actions"><span class="sr-only">Actions</span></th>
++99 </tr>
++100 </thead>
++101 <tbody>
++102 <tr>
++103 <td class="is-title">Ma <radio>.sts <span class="pill pill-ok">ACTIF</span></td>
++104 <td class="mono" data-label="Déposé"><à l'instant></td>
++105 <td data-label="Par">admin</td>
++106 <td data-label="Taille">24 o</td>
++107 <td class="mono muted" data-label="SHA-256">0015f9e88569…</td>
++108 <td class="actions"></td>
++109 </tr>
++110 </tbody>
++111 </table>
++112 </div>
++113 </section>
+
+== admin POST /admin/stereotool?station=RADIO&handler=Upload
+302
+-> /admin/stereotool?station=RADIO
+cookie radio_flash=<…>; httponly; path=/admin; samesite=strict
+en-têtes 1
+
+== admin GET /admin/stereotool?station=RADIO
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 15, depuis la vue 14 :
+-2 <div>Preset « Ma <radio>.sts » enregistré : il sera chargé à l'activation du traitement intégré.</div>
++2 <div>Preset « deux.sts » enregistré : il sera chargé à l'activation du traitement intégré.</div>
+-77 <p>Actif : <strong>Ma <radio>.sts</strong> <span class="muted small">24 o, déposé le <à l'instant> par admin</span> <a class="small" href="/admin/stereotool?station=RADIO&handler=Download">Télécharger</a></p>
++77 <p>Actif : <strong>deux.sts</strong> <span class="muted small">26 o, déposé le <à l'instant> par admin</span> <a class="small" href="/admin/stereotool?station=RADIO&handler=Download">Télécharger</a></p>
+-103 <td class="is-title">Ma <radio>.sts <span class="pill pill-ok">ACTIF</span></td>
++103 <td class="is-title">deux.sts <span class="pill pill-ok">ACTIF</span></td>
++106 <td data-label="Taille">26 o</td>
++107 <td class="mono muted" data-label="SHA-256">8128fd316f99…</td>
++108 <td class="actions"></td>
++109 </tr>
++110 <tr>
++111 <td class="is-title">Ma <radio>.sts</td>
++112 <td class="mono" data-label="Déposé"><à l'instant></td>
++113 <td data-label="Par">admin</td>
+-108 <td class="actions"></td>
++116 <td class="actions">
++117 <form action="/admin/stereotool?station=RADIO&handler=Activate" class="inline-form" method="post"><input name="StsName" type="hidden" value="<instant>-ma-radio.sts"><button class="btn btn-small" type="submit">Réactiver</button><input name="__af" type="hidden" value="<jeton>"></form>
++118 </td>
+
+== admin GET /admin/stereotool?station=RADIO&handler=Download
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 2 :
+cache-control: no-store
+content-disposition: attachment; filename=deux.sts; filename*=UTF-8''deux.sts
+content-security-policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+content-type: application/octet-stream
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+last-modified: <date>
+permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+referrer-policy: no-referrer
+x-content-type-options: nosniff
+x-frame-options: DENY
+26 octets
+
+== admin POST /admin/stereotool?station=RADIO&handler=Activate
+302
+-> /admin/stereotool?station=RADIO
+cookie radio_flash=<…>; httponly; path=/admin; samesite=strict
+en-têtes 1
+
+== admin GET /admin/stereotool?station=RADIO
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 16, depuis la vue 14 :
+-2 <div>Preset « Ma <radio>.sts » enregistré : il sera chargé à l'activation du traitement intégré.</div>
++2 <div>Preset « Ma <radio>.sts » réactivé : Stereo Tool redémarre avec lui.</div>
++102 <tr>
++103 <td class="is-title">deux.sts</td>
++104 <td class="mono" data-label="Déposé"><à l'instant></td>
++105 <td data-label="Par">admin</td>
++106 <td data-label="Taille">26 o</td>
++107 <td class="mono muted" data-label="SHA-256">8128fd316f99…</td>
++108 <td class="actions">
++109 <form action="/admin/stereotool?station=RADIO&handler=Activate" class="inline-form" method="post"><input name="StsName" type="hidden" value="<instant>-deux.sts"><button class="btn btn-small" type="submit">Réactiver</button><input name="__af" type="hidden" value="<jeton>"></form>
++110 </td>
++111 </tr>
+
+== admin POST /admin/stereotool?station=RADIO&handler=Activate
+302
+-> /admin/stereotool?station=RADIO
+cookie radio_flash=<…>; httponly; path=/admin; samesite=strict
+en-têtes 1
+
+== admin GET /admin/stereotool?station=RADIO
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 17, depuis la vue 16 :
+-1 <div class="flash flash-ok" role="status">[icone 18 4f11eb18]
+-2 <div>Preset « Ma <radio>.sts » réactivé : Stereo Tool redémarre avec lui.</div>
++1 <div class="flash flash-error" role="alert">[icone 18 f4c91d59]
++2 <div>Preset inconnu : ../absent.sts.</div>
+
+== admin POST /admin/stereotool?station=RADIO&handler=Bypass
+302
+-> /admin/stereotool?station=RADIO
+cookie radio_flash=<…>; httponly; path=/admin; samesite=strict
+en-têtes 1
+
+== admin GET /admin/stereotool?station=RADIO
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 18, depuis la vue 16 :
+-2 <div>Preset « Ma <radio>.sts » réactivé : Stereo Tool redémarre avec lui.</div>
++2 <div>Bypass activé : le son brut (aligné) part à l'antenne, Stereo Tool continue de tourner.</div>
+-33 <form action="/admin/stereotool?station=RADIO&handler=Bypass" class="inline-form" method="post"><input name="Value" type="hidden" value="true"><button class="btn btn-warning" disabled="disabled" type="submit">Bypass (son brut)</button><input name="__af" type="hidden" value="<jeton>"></form>
+-34 </div>
++33 <form action="/admin/stereotool?station=RADIO&handler=Bypass" class="inline-form" method="post"><input name="Value" type="hidden" value="false"><button class="btn btn-primary" disabled="disabled" type="submit">Retirer le bypass</button><input name="__af" type="hidden" value="<jeton>"></form>
++34 <span class="pill pill-warning">BYPASS DEMANDÉ</span></div>
+
+== admin POST /admin/stereotool?station=RADIO&handler=Bypass
+302
+-> /admin/stereotool?station=RADIO
+cookie radio_flash=<…>; httponly; path=/admin; samesite=strict
+en-têtes 1
+
+== admin GET /admin/stereotool?station=RADIO
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 19, depuis la vue 16 :
+-2 <div>Preset « Ma <radio>.sts » réactivé : Stereo Tool redémarre avec lui.</div>
++2 <div>Bypass retiré : retour au son traité.</div>
+
+== admin POST /admin/stereotool?station=RADIO&handler=OpenUi
+302
+-> /api/stations/RADIO/ui/stereotool/?ticket=<ticket>
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 1
+
+== prog GET /admin/stereotool?station=RADIO
+302
+-> /admin/refus?droit=traitement.regler
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 1
+
+== prog GET /admin/refus?droit=traitement.regler
+403
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+cadre -8 <title>Stereo Tool · Administration · Radio Playout</title>
+cadre +8 <title>Accès refusé · Administration · Radio Playout</title>
+cadre -12 <nav aria-label="Stations" class="presets"><a class="preset" href="/admin/stereotool?station=AUTRE" title="L'autre <radio> & Cie : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">AUTRE</span> <span class="preset-state">AILLEURS</span></a> <a aria-current="true" class="preset sev-warning" href="/admin/stereotool?station=RADIO" title="Radio de démonstration : ON AIR · SERVEUR, 1 à regarder"><span class="lamp lamp-onair"></span><span class="preset-code">RADIO</span> <span class="preset-state">ON AIR <span class="preset-alert">[icone 12 79ab22d6]</span><span class="sr-only">, 1 à regarder</span></span></a></nav>
+cadre +12 <nav aria-label="Stations" class="presets"><a class="preset sev-warning" href="/admin?station=RADIO" title="Radio de démonstration : ON AIR · SERVEUR, 1 à regarder"><span class="lamp lamp-onair"></span><span class="preset-code">RADIO</span> <span class="preset-state">ON AIR <span class="preset-alert">[icone 12 79ab22d6]</span><span class="sr-only">, 1 à regarder</span></span></a></nav>
+cadre -14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/stereotool?station=RADIO">
+cadre +14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/refus?droit=traitement.regler">
+cadre -17 <a class="who" href="/admin/mon-compte"><strong>admin</strong> <span class="who-role">Super administrateur</span></a>
+cadre +17 <a class="who" href="/admin/mon-compte"><strong>prog</strong></a>
+cadre -22 <nav aria-label="Navigation" class="rail" id="nav" popover=""><button aria-label="Fermer le menu" class="icon-btn rail-close" popovertarget="nav" popovertargetaction="hide" type="button">[icone 20 9319b1b7]</button> <a href="/admin?station=RADIO">[icone 18 8bdcc3fb] Tableau de bord</a>
+cadre +22 <nav aria-label="Navigation" class="rail" id="nav" popover=""><button aria-label="Fermer le menu" class="icon-btn rail-close" popovertarget="nav" popovertargetaction="hide" type="button">[icone 20 9319b1b7]</button> <a href="/admin">[icone 18 8bdcc3fb] Tableau de bord</a>
+cadre -24 <a href="/admin/diffusion?station=RADIO">[icone 18 8b6eba33] Diffusion</a> <a aria-current="page" href="/admin/stereotool?station=RADIO">[icone 18 c19fa207] Stereo Tool</a> <a href="/admin/piges?station=RADIO">[icone 18 1938c1b6] Piges</a>
+cadre +24 <a href="/admin/piges">[icone 18 1938c1b6] Piges</a>
+cadre -26 <a href="/admin/mediatheque?station=RADIO">[icone 18 32165fa4] Médiathèque</a> <a href="/admin/voicetracks?station=RADIO">[icone 18 598f5e3b] Voice tracks</a>
+cadre -27 <div class="nav-group">Tout le serveur</div>
+cadre -28 <a href="/admin/stations">[icone 18 c7b6d178] Stations</a> <a href="/admin/comptes">[icone 18 5baf1ab2] Comptes</a> <a href="/admin/alertes">[icone 18 b032b137] Alertes</a> <a href="/admin/piges/s3">[icone 18 a18c77b8] Stockage S3 des piges</a> <a href="/admin/postes">[icone 18 f91496e9] Postes</a> <a href="/admin/journal">[icone 18 6344a127] Journal d'audit</a>
+cadre +26 <a href="/admin/mediatheque">[icone 18 32165fa4] Médiathèque</a> <a href="/admin/voicetracks">[icone 18 598f5e3b] Voice tracks</a>
+vue 0 :
+<main class="content" id="contenu">
+<div class="page-head">
+<h1>Accès refusé</h1>
+</div>
+<section class="card">
+<div class="card-head">
+<h2>Votre compte n'a pas accès à cette page</h2>
+</div>
+<div class="card-body stack">
+<p>Il faudrait le droit <strong>« Régler le traitement »</strong>, ici ou sur cette station.</p>
+<p class="secondary">Demandez à une personne qui gère les comptes de vous l'accorder. Le détail de vos droits est dans <a href="/admin/mon-compte">Mon compte</a>.</p>
+<div class="form-actions"><a class="btn" href="/admin">Retour au tableau de bord</a></div>
+</div>
+</section>
+
+== prog GET /admin/piges?station=RADIO
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+cadre -8 <title>Accès refusé · Administration · Radio Playout</title>
+cadre +8 <title>Piges · Administration · Radio Playout</title>
+cadre -12 <nav aria-label="Stations" class="presets"><a class="preset sev-warning" href="/admin?station=RADIO" title="Radio de démonstration : ON AIR · SERVEUR, 1 à regarder"><span class="lamp lamp-onair"></span><span class="preset-code">RADIO</span> <span class="preset-state">ON AIR <span class="preset-alert">[icone 12 79ab22d6]</span><span class="sr-only">, 1 à regarder</span></span></a></nav>
+cadre +12 <nav aria-label="Stations" class="presets"><a aria-current="true" class="preset sev-warning" href="/admin/piges?station=RADIO" title="Radio de démonstration : ON AIR · SERVEUR, 1 à regarder"><span class="lamp lamp-onair"></span><span class="preset-code">RADIO</span> <span class="preset-state">ON AIR <span class="preset-alert">[icone 12 79ab22d6]</span><span class="sr-only">, 1 à regarder</span></span></a></nav>
+cadre -14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/refus?droit=traitement.regler">
+cadre +14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/piges?station=RADIO">
+cadre -22 <nav aria-label="Navigation" class="rail" id="nav" popover=""><button aria-label="Fermer le menu" class="icon-btn rail-close" popovertarget="nav" popovertargetaction="hide" type="button">[icone 20 9319b1b7]</button> <a href="/admin">[icone 18 8bdcc3fb] Tableau de bord</a>
+cadre +22 <nav aria-label="Navigation" class="rail" id="nav" popover=""><button aria-label="Fermer le menu" class="icon-btn rail-close" popovertarget="nav" popovertargetaction="hide" type="button">[icone 20 9319b1b7]</button> <a href="/admin?station=RADIO">[icone 18 8bdcc3fb] Tableau de bord</a>
+cadre -24 <a href="/admin/piges">[icone 18 1938c1b6] Piges</a>
+cadre +24 <a aria-current="page" href="/admin/piges?station=RADIO">[icone 18 1938c1b6] Piges</a>
+cadre -26 <a href="/admin/mediatheque">[icone 18 32165fa4] Médiathèque</a> <a href="/admin/voicetracks">[icone 18 598f5e3b] Voice tracks</a>
+cadre +26 <a href="/admin/mediatheque?station=RADIO">[icone 18 32165fa4] Médiathèque</a> <a href="/admin/voicetracks?station=RADIO">[icone 18 598f5e3b] Voice tracks</a>
+vue 4, depuis la vue 3 :
+-1 <div class="flash flash-ok" role="status">[icone 18 4f11eb18]
+-2 <div>Réglages des piges enregistrés (rétention 30 → 45 jour(s) · qualité 128 → 192 kb/s) : ils s'appliquent à la prochaine heure ronde.</div>
+-3 </div>
+
+== visiteur GET /admin?station=RADIO
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+cadre -8 <title>Piges · Administration · Radio Playout</title>
+cadre +8 <meta content="30" http-equiv="refresh">
+cadre +9 <title>1 à regarder · Tableau de bord · Administration · Radio Playout</title>
+cadre -12 <nav aria-label="Stations" class="presets"><a aria-current="true" class="preset sev-warning" href="/admin/piges?station=RADIO" title="Radio de démonstration : ON AIR · SERVEUR, 1 à regarder"><span class="lamp lamp-onair"></span><span class="preset-code">RADIO</span> <span class="preset-state">ON AIR <span class="preset-alert">[icone 12 79ab22d6]</span><span class="sr-only">, 1 à regarder</span></span></a></nav>
+cadre +13 <nav aria-label="Stations" class="presets"><a class="preset" href="/admin?station=AUTRE" title="L'autre <radio> & Cie : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">AUTRE</span> <span class="preset-state">AILLEURS</span></a> <a aria-current="true" class="preset sev-warning" href="/admin?station=RADIO" title="Radio de démonstration : ON AIR · SERVEUR, 1 à regarder"><span class="lamp lamp-onair"></span><span class="preset-code">RADIO</span> <span class="preset-state">ON AIR <span class="preset-alert">[icone 12 79ab22d6]</span><span class="sr-only">, 1 à regarder</span></span></a></nav>
+cadre -14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/piges?station=RADIO">
+cadre +15 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin?station=RADIO">
+cadre -17 <a class="who" href="/admin/mon-compte"><strong>prog</strong></a>
+cadre +18 <a class="who" href="/admin/mon-compte"><strong>visiteur</strong></a>
+cadre -22 <nav aria-label="Navigation" class="rail" id="nav" popover=""><button aria-label="Fermer le menu" class="icon-btn rail-close" popovertarget="nav" popovertargetaction="hide" type="button">[icone 20 9319b1b7]</button> <a href="/admin?station=RADIO">[icone 18 8bdcc3fb] Tableau de bord</a>
+cadre -23 <div class="nav-group">Antenne</div>
+cadre -24 <a aria-current="page" href="/admin/piges?station=RADIO">[icone 18 1938c1b6] Piges</a>
+cadre +23 <nav aria-label="Navigation" class="rail" id="nav" popover=""><button aria-label="Fermer le menu" class="icon-btn rail-close" popovertarget="nav" popovertargetaction="hide" type="button">[icone 20 9319b1b7]</button> <a aria-current="page" href="/admin?station=RADIO">[icone 18 8bdcc3fb] Tableau de bord</a>
+cadre -26 <a href="/admin/mediatheque?station=RADIO">[icone 18 32165fa4] Médiathèque</a> <a href="/admin/voicetracks?station=RADIO">[icone 18 598f5e3b] Voice tracks</a>
+cadre +25 <a href="/admin/voicetracks?station=RADIO">[icone 18 598f5e3b] Voice tracks</a>
+vue 0 :
+<main class="content" id="contenu">
+<div class="status sev-warning">
+<h1>[icone 28 695d4ef6]<span>Radio de démonstration demande votre attention.</span></h1>
+<p>1 à l'antenne, 1 tenue(s) ailleurs. Lu à <span class="mono"><heure></span>, rafraîchi toutes les 30 secondes.</p>
+</div>
+<section aria-label="Tableau d'antenne" class="card">
+<div class="table-wrap">
+<table class="table table-stack board">
+<thead>
+<tr>
+<th>Station</th>
+<th>État</th>
+<th class="now-cell">À l'antenne</th>
+<th class="right">Reste</th>
+<th>À regarder</th>
+</tr>
+</thead>
+<tbody>
+<tr aria-current="true" class="sev-warning">
+<td class="is-title"><a class="station-link" href="/admin?station=RADIO#fiche">Radio de démonstration</a> <span class="code">RADIO</span></td>
+<td class="state-cell" data-label="État"><span class="row"><span class="pill pill-onair">ON AIR · SERVEUR</span> <span class="pill pill-auto">AUTO</span></span></td>
+<td class="now-cell" data-label="À l'antenne"><span class="muted">Rien à l'antenne</span></td>
+<td class="time-cell right" data-label="Reste"></td>
+<td class="look-cell" data-label="À regarder">
+<div class="problem-line is-warning">[icone 14 2d8f09e5]<span>Silence : silence depuis <durée></span></div>
+</td>
+</tr>
+<tr>
+<td class="is-title"><a class="station-link" href="/admin?station=AUTRE#fiche">L'autre <radio> & Cie</a> <span class="code">AUTRE</span></td>
+<td class="state-cell" data-label="État"><span class="row"><span class="pill pill-neutral">NON TENUE PAR CE SERVEUR</span></span></td>
+<td class="now-cell is-blank" data-label="À l'antenne"><span class="muted">—</span></td>
+<td class="time-cell right" data-label="Reste"></td>
+<td class="look-cell" data-label="À regarder"><span class="quiet">Rien à signaler</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section aria-label="Fiche de Radio de démonstration" class="card station-card" id="fiche">
+<div class="card-head sheet-head">
+<h2>Radio de démonstration <span class="code">RADIO</span></h2>
+<div class="sheet-pills"><span class="pill pill-onair">ON AIR · SERVEUR</span> <span class="pill pill-auto">AUTO</span> <span class="row"><span class="muted small">Santé</span><span class="pill pill-warning">DÉGRADÉ</span></span></div>
+</div>
+<div class="card-body stack">
+<div class="grid grid-2">
+<div class="stack">
+<div class="now">
+<div class="now-label">À l'antenne</div>
+<div class="now-title muted">Rien à l'antenne</div>
+</div>
+<div>
+<div class="section-title">
+<h3>Santé</h3>
+</div>
+<ul class="checks-list">
+<li><span class="name">Horloge audio</span><span><span class="pill pill-ok">OK</span></span><span class="msg"><trames></span></li>
+<li><span class="name">Base de données</span><span><span class="pill pill-ok">OK</span></span><span class="msg">ok</span></li>
+<li><span class="name">Silence</span><span><span class="pill pill-warning">DÉGRADÉ</span></span><span class="msg">silence depuis <durée></span></li>
+<li><span class="name">Sorties</span><span><span class="pill pill-ok">OK</span></span><span class="msg">0/0 flux connectés</span></li>
+<li><span class="name">Stereo Tool</span><span><span class="pill pill-ok">OK</span></span><span class="msg">DÉSACTIVÉ : Traitement intégré désactivé : les sorties <niveau appliqué, suivi à part>.</span></li>
+<li><span class="name">Logger de piges</span><span><span class="pill pill-ok">OK</span></span><span class="msg">enregistre</span></li>
+</ul>
+</div>
+</div>
+<div class="stack">
+<div>
+<div class="section-title">
+<h3>Sorties</h3>
+</div>
+<p class="muted">Aucune sortie active.</p>
+</div>
+<div>
+<div class="section-title">
+<h3>Logger de piges</h3>
+</div>
+<p><span class="pill pill-ok">ENREGISTRE</span> <span class="secondary small"><espace libre> libres · 0 fichier(s)</span></p>
+</div>
+<div>
+<div class="section-title">
+<h3>Stereo Tool</h3>
+</div>
+<p><span class="pill pill-neutral">DÉSACTIVÉ</span> <span class="secondary small">Traitement intégré désactivé : les sorties <niveau appliqué, suivi à part>.</span></p>
+</div>
+<div>
+<div class="section-title">
+<h3>Alertes récentes</h3>
+<span class="caption muted">48 dernières heures</span></div>
+<ul class="incidents">
+<li><time><à l'instant></time><span><span class="pill pill-neutral">SILENCE-SECOURS</span></span><span>Playlist vide et aucun élément de secours disponible</span></li>
+<li><time><à l'instant></time><span><span class="pill pill-warning">SILENCE</span></span><span>Silence à l'antenne depuis <durée></span></li>
+<li><time><à l'instant></time><span><span class="pill pill-warning">REPRISE</span></span><span>rien à reprendre : playlist vide, démarrage automatique du prochain élément</span></li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section aria-label="Serveur" class="card">
+<dl class="facts server-facts">
+<div>
+<dt>Version du serveur</dt>
+<dd class="mono">test</dd>
+</div>
+<div>
+<dt>Contrat d'API</dt>
+<dd class="mono">1.39</dd>
+</div>
+<div>
+<dt>En marche depuis</dt>
+<dd><durée> <span class="note">démarré le <à l'instant></span></dd>
+</div>
+<div>
+<dt>Station tenue</dt>
+<dd>RADIO <span class="note">2 station(s) déclarée(s) sur ce serveur</span></dd>
+</div>
+</dl>
+</section>
+
+== admin POST /admin/stereotool?station=RADIO&handler=Enable
+302
+-> /admin/stereotool?station=RADIO
+cookie radio_flash=<…>; httponly; path=/admin; samesite=strict
+en-têtes 1
+
+== `Audit` ORDER BY `Id`
+admin | login | <null> | administration web | 127.0.0.1 | 1
+admin | airchecks.settings | 1 | qualité invalide : 77 kb/s n'est pas proposé : 64, 96, 128, 160, 192, 256, 320 kb/s | 127.0.0.1 | 0
+admin | airchecks.settings | 1 | rétention invalide : entre 1 et 365 jours | 127.0.0.1 | 0
+admin | airchecks.settings | 1 | rétention invalide : entre 1 et 365 jours | 127.0.0.1 | 0
+admin | airchecks.settings | 1 | rétention 30 → 45 jour(s) · qualité 128 → 192 kb/s | 127.0.0.1 | 1
+admin | stereotool.licence | 1 | clé refusée (forme) | 127.0.0.1 | 0
+admin | stereotool.licence | 1 | clé refusée (forme) | 127.0.0.1 | 0
+admin | stereotool.licence | 1 | licence enregistrée (se termine par …4321) | 127.0.0.1 | 1
+admin | stereotool.licence | 1 | licence retirée | 127.0.0.1 | 1
+admin | stereotool.licence | 1 | aucune licence à retirer | 127.0.0.1 | 1
+admin | stereotool.level | 1 | réduction du traité : 4,5 dB (avant 0 dB) | 127.0.0.1 | 1
+admin | stereotool.level | 1 | réduction du traité : 3,5 dB (avant 4,5 dB) | 127.0.0.1 | 1
+admin | stereotool.level | 1 | réduction du traité : 24 dB (avant 3,5 dB) | 127.0.0.1 | 1
+admin | stereotool.level | 1 | réduction du traité : 0 dB (avant 24 dB) | 127.0.0.1 | 1
+admin | stereotool.sts.upload | 1 | son.txt : Preset refusé : fichier vide ou tronqué (13 octets). | 127.0.0.1 | 0
+admin | stereotool.sts.upload | 1 | Ma <radio>.sts (24 octets, sha256 0015f9e88569…) | 127.0.0.1 | 1
+admin | stereotool.sts.upload | 1 | deux.sts (26 octets, sha256 8128fd316f99…) | 127.0.0.1 | 1
+admin | stereotool.sts.download | 1 | deux.sts (26 octets) | 127.0.0.1 | 1
+admin | stereotool.sts.activate | 1 | <instant>-ma-radio.sts | 127.0.0.1 | 1
+admin | stereotool.sts.activate | 1 | ../absent.sts : Preset inconnu : ../absent.sts. | 127.0.0.1 | 0
+admin | stereotool.bypass | 1 | bypass activé : son brut à l'antenne | 127.0.0.1 | 1
+admin | stereotool.bypass | 1 | bypass retiré : retour au traité | 127.0.0.1 | 1
+prog | login | <null> | administration web | 127.0.0.1 | 1
+visiteur | login | <null> | administration web | 127.0.0.1 | 1
+admin | stereotool.enable | 1 | traitement intégré activé | 127.0.0.1 | 1

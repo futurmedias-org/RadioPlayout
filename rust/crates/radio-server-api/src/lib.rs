@@ -1,8 +1,7 @@
 //! API du serveur : portage de `src/Server/Radio.Server.Api`, un module par fichier C#.
 //!
-//! Cette premiere partie couvre l'identite : comptes, connexion, double authentification, sessions des postes et de l'administration web, droits, connexion des
-//! applications (OIDC), certificats, et le passage commun de chaque requete. Les routes d'antenne, le WebSocket, les metriques, les pages de l'administration et
-//! l'hebergement des stations viennent s'y ajouter sans le changer.
+//! Toutes les routes de la version C# y sont, avec la meme decision d'acces (`tests/routes.rs` compare les deux tables). Le programme qui l'heberge est
+//! `radio-server-host`.
 //!
 //! # Structure
 //!
@@ -11,9 +10,12 @@
 //! - [`http`] : ecouteurs, passage commun ([`http::Pipeline`]), table des routes, corps, reponses. Aucune regle metier.
 //! - [`security`] : comptes, sessions, codes, jetons, droits, audit, certificats. [`data_protection`] : le format des cookies d'ASP.NET Core.
 //! - [`endpoints`] : les routes de `/api`, un module par domaine. [`oidc`] : celles des applications. [`admin`] : l'administration web.
-//! - [`hosting`] : les stations a l'antenne ici, derriere le trait [`StationHosting`](hosting::StationHosting). [`metrics`] : le format de Prometheus.
+//! - [`hosting`] : les stations a l'antenne ici (moteur, encodeurs, piges, alertes), derriere le trait [`StationHosting`](hosting::StationHosting).
+//! - [`ws_hub`] : le WebSocket de chaque station ; file bornee par poste, un poste trop lent est coupe. [`sync_broadcaster`] : les versions des domaines modifies.
+//! - [`generation_jobs`] : les generations longues. [`stereo_tool_ui_proxy`] : l'interface de Stereo Tool. [`metrics`] : Prometheus.
 //!
-//! `tests/scenarios` et les reponses de `tests/golden`, ecrites par le projet C# (`rust/tools/reference-server-api`), verifient l'egalite.
+//! `tests/scenarios` et les reponses de `tests/golden`, ecrites par le projet C# (`rust/tools/reference-server-api`), verifient l'egalite : statut, en-tetes,
+//! corps, messages du WebSocket, audit et tables.
 //!
 //! # Passage d'une requete
 //!
@@ -27,14 +29,12 @@
 //!   ([`http::error_response`]) : 400, 403, 404, 409, et 500 sans texte pour une panne. Un droit a verifier dans le gestionnaire : [`security::AccessService::is_allowed`],
 //!   puis [`security::refusal`]. `run_to_end()` : le travail va au bout meme si le client raccroche.
 //! - **un service** : un champ de [`Services`], ou d'[`ApiContext`] si le programme le fournit.
-//! - **le WebSocket** : une route `RouteDecision::OwnCredential` sur `/ws/stations/{code}` ; l'identite est deja dans `ctx.principal` (`?access_token=`), et `ctx.parts`
-//!   garde ce qu'il faut pour l'ouvrir (`axum::extract::ws`, `hyper::upgrade`). Les droits se relisent par [`security::AccessService::for_principal`] ;
-//!   [`security::AirHolders`] (`ctx.access.holders`) se met a jour a chaque battement du bail.
-//! - **les metriques** : une variante de [`http::ListenerKind`] pour leur port, servie en tete de [`http::Pipeline::handle`], avec
-//!   [`metrics::PrometheusExposition`].
-//! - **une page de l'administration** : `RouteDecision::Page(PageDecision::Need(&[…]))`. La session et les droits sont lus avant elle (`ctx.principal`, `ctx.rights`),
-//!   les en-tetes de securite et le refus en clair sont deja poses. [`admin::AdminAuth`] ouvre et ferme la session ; [`admin::AdminAuth::protector`] protege les jetons de
-//!   formulaire et les messages ; [`admin::permission_form`] est le formulaire des droits. `/admin/login` et `/admin/refus`, vers ou menent les refus, en font partie.
+//! - **un message du WebSocket** : [`ws_hub`] ; l'identite vient de `ctx.principal` (`?access_token=`), les droits se relisent pendant la connexion.
+//! - **une metrique** : une section de `metrics/metrics_exporter.rs`.
+//! - **une page de l'administration** : un module de `admin/pages`, inscrit dans `pages/mod.rs`. Il declare une `Page` (adresse, `PageDecision`, gestionnaires
+//!   avec leur droit, `.of_station()` si elle porte sur une station) et rend un modele askama de `templates/admin`, ou tout texte est echappe ; `ui::Html` n'est
+//!   construit que par `admin/ui.rs`. Session, jeton du formulaire, droits et station sont verifies avant elle (`admin/page_access.rs`), et relus par les tests de
+//!   `tests/admin_web.rs` pour toutes les pages inscrites. `tests/admin_pages.rs` compare son HTML a celui du serveur C#.
 //! - **le moteur d'antenne** : une mise en oeuvre de [`StationHosting`](hosting::StationHosting), donnee dans [`ApiContext`].
 //!
 //! # Regles
@@ -45,16 +45,22 @@
 //! - `testing` (fonctionnalite Cargo) : les membres « internal » de la version C#, pour les tests seulement.
 
 pub mod admin;
+/// Operations communes aux routes de l'API et aux pages de l'administration.
+pub mod admin_operations;
 pub mod api_server;
 pub mod data_protection;
 pub mod endpoints;
 mod error;
+pub mod generation_jobs;
 pub mod hosting;
 pub mod http;
 pub mod metrics;
 pub mod oidc;
 pub mod security;
+pub mod stereo_tool_ui_proxy;
 mod support;
+pub mod sync_broadcaster;
+pub mod ws_hub;
 
 pub use api_server::{ApiContext, ApiOptions, ApiServer, Services};
 pub use error::{ApiError, Result};

@@ -107,6 +107,10 @@ impl Fields {
         Fields(url::form_urlencoded::parse(encoded.as_bytes()).into_owned().collect())
     }
 
+    pub fn push(&mut self, name: String, value: String) {
+        self.0.push((name, value));
+    }
+
     /// Premiere valeur.
     pub fn first(&self, name: &str) -> Option<&str> {
         self.all(name).next()

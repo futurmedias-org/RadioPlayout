@@ -10,13 +10,11 @@ pub mod stereo_tool_settings;
 mod stereo_tool_store;
 
 pub(crate) use encoder_profile_service::to_options;
-pub use encoder_profile_service::{CommandLineOptions, EncoderProfileService, NowPlayingDisplay, validate};
+pub use encoder_profile_service::{CommandLineOptions, EncoderProfileService, NowPlayingDisplay, signal_label, validate};
 pub use house_icecast::{HouseEncoderOutcome, HouseIcecast, HouseIcecastOptions};
 pub use listener_poller::{
     InternalListeners, ListenerPoller, ProfileList, count_listeners, parse_icecast, parse_shoutcast, parse_shoutcast_v1, public_mount,
 };
 pub use station_encoder_runner::{StationEncoderOptions, StationEncoderRunner};
 pub use stereo_tool_service::{StereoToolService, StereoToolServiceOptions};
-#[cfg(feature = "testing")]
-pub use stereo_tool_store::safe_name;
-pub use stereo_tool_store::{LicenceInfo, StereoToolStore};
+pub use stereo_tool_store::{LicenceInfo, StereoToolStore, safe_name};

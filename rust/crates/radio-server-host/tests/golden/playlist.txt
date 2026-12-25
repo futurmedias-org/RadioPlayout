@@ -1,0 +1,63 @@
+
+$ migrate
+INF Fournisseur {BASE}
+INF Schema pret (0 migration(s) en attente)
+= 0
+
+$ station add RADIO "Ma radio" --tz Europe/Paris
+INF Station RADIO creee (id 1, fuseau Europe/Paris)
+= 0
+
+$ playlist fill RADIO
+WRN Aucun element en mediatheque : scanner d'abord
+= 1
+
+$ playlist show RADIO
+= 0
+
+$ scan RADIO {DIR}/un --no-analyze
+INF Scan {DIR}/un : 1 fichiers, +1 ~0 doublons 0 manquants 0 erreurs 0 en {DUREE}
+= 0
+
+$ scan RADIO {DIR}/deux --no-analyze
+INF Scan {DIR}/deux : 1 fichiers, +1 ~0 doublons 0 manquants 0 erreurs 0 en {DUREE}
+= 0
+
+$ scan RADIO {DIR}/trois --no-analyze
+INF Scan {DIR}/trois : 1 fichiers, +1 ~0 doublons 0 manquants 0 erreurs 0 en {DUREE}
+= 0
+
+$ playlist fill RADIO --count 2
+INF Playlist station 1 chargee : 0 elements (0 ligne(s) terminee(s) hors fenetre supprimee(s))
+INF 2 element(s) ajoutes a la playlist de RADIO
+= 0
+
+$ playlist show RADIO
+    2 {HEURE}   Queued   Music      Alpha                    Premier titre                        00:03 
+    3 {HEURE}   Queued   Music      Beta                     Deuxieme titre                       00:04 
+= 0
+
+$ playlist fill RADIO
+INF Playlist station 1 chargee : 2 elements (0 ligne(s) terminee(s) hors fenetre supprimee(s))
+INF 3 element(s) ajoutes a la playlist de RADIO
+= 0
+
+$ playlist show RADIO
+    2 {HEURE}   Queued   Music      Alpha                    Premier titre                        00:03 
+    3 {HEURE}   Queued   Music      Beta                     Deuxieme titre                       00:04 
+    5 {HEURE}   Queued   Music      Alpha                    Premier titre                        00:03 
+    6 {HEURE}   Queued   Music      Beta                     Deuxieme titre                       00:04 
+    7 {HEURE}   Queued   Music      Gamma                    Troisieme titre                      02:05 
+= 0
+
+$ playlist fill ABSENTE
+FTL Commande en echec
+Panne : Station inconnue : ABSENTE
+= 1
+
+? SELECT Id, StationId, Sequence, MediaItemId, Kind, Title, Artist, DurationMs, Status, Timing, FixedTimeUtc, Origin FROM PlaylistEntries ORDER BY Sequence
+Id=2 StationId=1 Sequence=0 MediaItemId=1 Kind=0 Title='Premier titre' Artist='Alpha' DurationMs=3000 Status=0 Timing=0 FixedTimeUtc=NULL Origin=0
+Id=3 StationId=1 Sequence=1 MediaItemId=2 Kind=0 Title='Deuxieme titre' Artist='Beta' DurationMs=4000 Status=0 Timing=0 FixedTimeUtc=NULL Origin=0
+Id=5 StationId=1 Sequence=2 MediaItemId=1 Kind=0 Title='Premier titre' Artist='Alpha' DurationMs=3000 Status=0 Timing=0 FixedTimeUtc=NULL Origin=0
+Id=6 StationId=1 Sequence=3 MediaItemId=2 Kind=0 Title='Deuxieme titre' Artist='Beta' DurationMs=4000 Status=0 Timing=0 FixedTimeUtc=NULL Origin=0
+Id=7 StationId=1 Sequence=4 MediaItemId=3 Kind=0 Title='Troisieme titre' Artist='Gamma' DurationMs=125000 Status=0 Timing=0 FixedTimeUtc=NULL Origin=0

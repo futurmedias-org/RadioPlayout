@@ -346,7 +346,11 @@ impl ActionList {
             allow_dtd: true,
             ..Default::default()
         };
-        let document = Document::parse_with_options(xml, options).map_err(|e| ArgumentError(e.to_string()))?;
+        let document = Document::parse_with_options(xml, options).map_err(|e| match e {
+            // Un champ vide : le texte de .NET, que l'exploitant lit.
+            roxmltree::Error::NoRootNode => ArgumentError("Root element is missing.".to_owned()),
+            e => ArgumentError(e.to_string()),
+        })?;
         let root = document.root_element();
         let tag = root.tag_name().name();
         if tag != "ActionList" {

@@ -1,0 +1,195 @@
+{% extends "admin/layout.html" %}
+{% block content %}
+{% if multi_station %}
+    <p class="lede">Ce serveur fait tourner toutes les stations actives de sa base{% if mode == "list" %} de sa liste (RADIO_STATIONS){% endif %}{% if sees_whole_server %}, {{ max_stations }} au plus{% endif %}. Une station créée ou activée démarre toute seule en quelques secondes ; désactivée, elle s'arrête proprement (verrou d'antenne rendu, sorties fermées). Chaque station a son code (fixe), son nom et son fuseau d'antenne.</p>
+{% else %}
+    <p class="lede">Chaque station a son code (fixe), son nom et son fuseau d'antenne. Ce serveur tient une seule station à l'antenne (mode une station) ; les autres stations de la base se règlent ici aussi, leur antenne se pilote sur le serveur qui les tient.</p>
+{% endif %}
+
+<section class="card" aria-label="Hébergement">
+    <dl class="facts server-facts">
+        <div><dt>Hébergement</dt><dd>{% if multi_station %}Plusieurs stations{% else %}Une station{% endif %} <span class="note">mode « {{ mode }} »</span></dd></div>
+        <div><dt>À l'antenne ici</dt><dd>{{ hosted_here }}{% if sees_whole_server %} <span class="note"> limite {{ max_stations }}</span> {% endif %}</dd></div>
+        <div><dt>En attente</dt><dd>{{ self.count(states::PENDING) }} <span class="note">au-delà de la limite</span></dd></div>
+        <div><dt>En erreur</dt><dd>{{ self.count(states::ERROR) }} <span class="note">démarrage en échec</span></dd></div>
+    </dl>
+</section>
+
+{% if following %}
+    <div class="flash flash-info" role="status">
+        {{ ui::icon("info", 18) }}
+        <div class="form-actions">
+            <span>Suivi en direct : la page se recharge toutes les 3 secondes tant qu'une station démarre ou s'arrête. Les formulaires sont masqués pour qu'aucune saisie ne soit perdue ; ils reviennent ensuite.</span>
+            <a class="btn btn-small" href="/admin/stations">Retour à la page complète</a>
+        </div>
+    </div>
+{% else if transitioning %}
+    <div class="flash flash-info" role="status">
+        {{ ui::icon("info", 18) }}
+        <div class="form-actions">
+            <span>Une station démarre ou s'arrête. Cette page ne se recharge pas seule, pour ne pas effacer une saisie.</span>
+            <a class="btn btn-small" href="/admin/stations">{{ ui::icon("refresh-cw", 14) }} Actualiser</a>
+            <a class="btn btn-small" href="/admin/stations?suivi=1">Suivre en direct</a>
+        </div>
+    </div>
+{% endif %}
+
+<datalist id="timezones">
+    {% for tz in SUGGESTED_TIME_ZONES %}
+        <option value="{{ tz }}"></option>
+    {% endfor %}
+</datalist>
+
+{% for (s, h) in &stations %}
+    <section class="card station-card">
+        <div class="card-head">
+            <h2>{{ s.name }} <span class="code">{{ s.code }}</span></h2>
+            {{ self::state_pill(h.state) }}
+            {{ ui::on_off(s.is_enabled, "ACTIVE", "DÉSACTIVÉE") }}
+        </div>
+        <div class="card-body">
+            <div class="stack">
+                {% if let Some(reason) = &h.state_reason %}
+                    {% let tone = self::reason_tone(h.state) %}
+                    <div class="flash flash-{{ tone }}" role="status">{% if tone == "info" %}{{ ui::icon("info", 18) }}{% else %}{{ ui::icon("triangle-alert", 18) }}{% endif %}<div><strong>{{ self::state_label(h.state) }}</strong> : {{ reason }}{% if h.state_since_utc.is_some() %} (depuis le {{ ui::local_minutes(h.state_since_utc) }}){% endif %}</div></div>
+                {% endif %}
+                <div class="grid grid-2">
+                    <div class="stack">
+                        <dl class="kv">
+                            <dt>Flux</dt>
+                            <dd>
+                                {% if let Some(url) = &h.stream_url %}
+                                    <a href="{{ url }}" rel="noopener noreferrer" class="mono">{{ url }}</a>
+                                {% else %}
+                                    <span class="muted">adresse publique inconnue (aucune sortie vers l'Icecast de ce serveur, ou RADIO_ICECAST_PUBLIC_URL absente)</span>
+                                {% endif %}
+                            </dd>
+                            <dt>Fuseau</dt><dd>{{ s.time_zone }}</dd>
+                            <dt>Médiathèque</dt><dd>{{ ui::number(s.media_count) }} élément(s)</dd>
+                            <dt>Créée le</dt><dd class="mono">{{ ui::local_minutes(s.created_at_utc) }}</dd>
+                        </dl>
+                        <div>
+                            <div class="section-title"><h3>Encodeurs</h3><a class="small" href="/admin/diffusion?station={{ self::escape(s.code) }}">Gérer</a></div>
+                            {% if !h.hosted %}
+                                <p class="muted">État des sorties connu quand la station est à l'antenne sur ce serveur.</p>
+                            {% else if h.encoders.is_empty() %}
+                                <p class="muted">Aucune sortie active.</p>
+                            {% else %}
+                                <ul class="checks-list">
+                                    {% for o in &h.encoders %}
+                                        <li><span class="name">{{ o.name }}</span><span>{{ ui::encoder(o) }}</span><span class="msg">{{ o.target }} · {{ o.format }}{% if let Some(error) = self::output_error(o) %} · {{ error }}{% endif %}</span></li>
+                                    {% endfor %}
+                                </ul>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div>
+                        <div class="section-title"><h3>Derniers incidents</h3></div>
+                        {% if h.incidents.is_empty() %}
+                            <p class="muted">Aucun incident.</p>
+                        {% else %}
+                            <ul class="incidents">
+                                {% for i in &h.incidents %}
+                                    <li><time>{{ ui::in_zone(i.at_utc, s.time_zone) }}</time><span>{{ self::incident(i.kind) }}</span><span>{{ i.message }}</span></li>
+                                {% endfor %}
+                            </ul>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    {% if p.may(perm::STATIONS_ACTIVER, s.code) %}
+                    <form method="post" class="inline-form" action="{{ p.url("Toggle", []) }}">
+                        <input type="hidden" name="Code" value="{{ s.code }}">
+                        <input type="hidden" name="Enabled" value="{% if s.is_enabled %}false{% else %}true{% endif %}">
+                        <button type="submit" class="btn btn-small{% if s.is_enabled %} btn-warning{% endif %}">{% if s.is_enabled %}Désactiver{% else %}Activer{% endif %}</button>
+                    {{ p.token }}</form>
+                    {% endif %}
+                    {% if p.may(perm::STATIONS_ACTIVER, s.code) && multi_station && s.is_enabled && self::can_retry(h.state) %}
+                        <form method="post" class="inline-form" action="{{ p.url("Retry", []) }}">
+                            <input type="hidden" name="Code" value="{{ s.code }}">
+                            <button type="submit" class="btn btn-small btn-primary">{{ ui::icon("refresh-cw", 14) }} Réessayer</button>
+                        {{ p.token }}</form>
+                    {% endif %}
+                </div>
+
+                {% if !following %}
+                    {% if p.may(perm::STATIONS_MODIFIER, s.code) %}
+                    <details class="more">
+                        <summary>Nom, fuseau et activation</summary>
+                        <form method="post" class="form" action="{{ p.url("Update", []) }}">
+                            <input type="hidden" name="Code" value="{{ s.code }}">
+                            <div class="form-grid">
+                                <div class="field">
+                                    <label for="name-{{ s.id }}">Nom</label>
+                                    <input id="name-{{ s.id }}" name="Name" type="text" value="{{ s.name }}" maxlength="128" required>
+                                </div>
+                                <div class="field">
+                                    <label for="tz-{{ s.id }}">Fuseau d'antenne</label>
+                                    <input id="tz-{{ s.id }}" name="TimeZone" type="text" value="{{ s.time_zone }}" list="timezones" maxlength="64" spellcheck="false" required>
+                                    <span class="hint">Identifiant IANA (Europe/Paris). Grille, logger et piges suivent ce fuseau{% if h.hosted %}{% if multi_station %} ; relu au prochain démarrage de la station{% else %} ; relu au redémarrage de ce serveur{% endif %}{% endif %}.</span>
+                                </div>
+                                <div class="field">
+                                    <span class="label">État</span>
+                                    <label class="check"><input type="checkbox" name="Enabled" value="true"{{ ui::flag("checked", s.is_enabled) }}> <span>Station active</span></label>
+                                    <span class="hint">Désactivée, elle n'est plus proposée aux postes{% if multi_station %} et son antenne s'arrête sur ce serveur{% else %}{% if h.hosted %} ; ce serveur garde l'antenne jusqu'à son arrêt{% endif %}{% endif %}.</span>
+                                </div>
+                            </div>
+                            <div class="form-actions"><button type="submit" class="btn btn-primary">Enregistrer</button></div>
+                        {{ p.token }}</form>
+                    </details>
+                    {% endif %}
+    
+                    {% if p.can(perm::STATIONS_SUPPRIMER) %}
+                        <details class="more danger">
+                            <summary>Supprimer la station</summary>
+                            <form method="post" class="form" autocomplete="off" action="{{ p.url("Delete", []) }}">
+                                <input type="hidden" name="Code" value="{{ s.code }}">
+                                <p class="hint">La station s'arrête si elle est à l'antenne ici, puis toutes ses données quittent la base : médiathèque indexée, programmation, log, historique de diffusion, encodeurs, réglages. Les fichiers sur le disque (audio, piges, voice tracks, presets) restent en place. Impossible tant qu'un autre serveur ou un studio tient son antenne.</p>
+                                <div class="field">
+                                    <label for="confirm-{{ s.id }}">Tapez « {{ s.code }} » pour confirmer</label>
+                                    <input id="confirm-{{ s.id }}" name="ConfirmCode" type="text" maxlength="32" spellcheck="false" autocomplete="off" required>
+                                </div>
+                                <div class="form-actions"><button type="submit" class="btn btn-danger">{{ ui::icon("trash", 16) }} Supprimer définitivement</button></div>
+                            {{ p.token }}</form>
+                        </details>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    </section>
+{% endfor %}
+
+{% if !following %}
+    <section class="card">
+        <div class="card-head"><h2>Créer une station</h2></div>
+        {% if !can_create %}
+            <div class="card-body"><p class="muted">Votre compte n'a pas le droit de créer une station : seul un compte qui l'a ouvre une nouvelle station sur ce serveur crée une station.</p></div>
+        {% else %}
+            <form method="post" action="{{ p.url("Create", []) }}">
+                <div class="card-body stack">
+                    {% if let Some(refusal) = &create_error %}
+                        <div class="flash flash-error" role="alert">{{ ui::icon("triangle-alert", 18) }}<div>{{ refusal }}</div></div>
+                    {% endif %}
+                    <div class="form-grid">
+                        <div class="field">
+                            <label for="code">Code</label>
+                            <input id="code" name="Code" type="text" value="{{ code }}" maxlength="32" pattern="[A-Za-z0-9][A-Za-z0-9_\-]*" spellcheck="false" placeholder="DEMO" required{{ ui::flag("autofocus", create_error.is_some()) }}>
+                            <span class="hint">Lettres, chiffres, « - » et « _ » ; ne change plus ensuite. Il nomme aussi ses dossiers et son point de montage Icecast (le code en minuscules).</span>
+                        </div>
+                        <div class="field">
+                            <label for="name">Nom</label>
+                            <input id="name" name="Name" type="text" value="{{ name }}" maxlength="128" placeholder="Radio de démonstration" required>
+                        </div>
+                        <div class="field">
+                            <label for="tz">Fuseau d'antenne</label>
+                            <input id="tz" name="TimeZone" type="text" value="{{ time_zone }}" list="timezones" maxlength="64" spellcheck="false" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-foot"><button type="submit" class="btn btn-primary">{{ ui::icon("plus", 16) }} Créer la station</button></div>
+            {{ p.token }}</form>
+        {% endif %}
+    </section>
+{% endif %}
+{% endblock %}

@@ -14,10 +14,11 @@ use tokio::io::AsyncRead;
 use tokio::runtime::Handle;
 use tokio::task::JoinHandle;
 use tokio_util::sync::CancellationToken;
+use tracing::Instrument;
 
 use super::{LicenceInfo, StereoToolStore, stereo_tool_settings};
 use crate::error::Result;
-use crate::support::{Event, full_text_path, lock};
+use crate::support::{Event, full_text_path, lock, spawn_blocking};
 
 mod files {
     use radio_contracts::{DateTime, StereoToolStatusDto, record};
@@ -204,19 +205,22 @@ impl StereoToolService {
             return;
         }
         let inner = Arc::clone(inner);
-        *poller = Some(tokio::spawn(async move {
-            let polling = async {
-                loop {
-                    tokio::time::sleep(inner.options.poll_every).await;
-                    if let Err(error) = inner.reload().await {
-                        tracing::debug!("Stereo Tool : reglages non relus ({error})");
+        *poller = Some(tokio::spawn(
+            async move {
+                let polling = async {
+                    loop {
+                        tokio::time::sleep(inner.options.poll_every).await;
+                        if let Err(error) = inner.reload().await {
+                            tracing::debug!("Stereo Tool : reglages non relus ({error})");
+                        }
+                        inner.write_status_file(&inner.status());
+                        inner.publish_if_changed();
                     }
-                    inner.write_status_file(&inner.status());
-                    inner.publish_if_changed();
-                }
-            };
-            inner.stop.run_until_cancelled(polling).await;
-        }));
+                };
+                inner.stop.run_until_cancelled(polling).await;
+            }
+            .in_current_span(),
+        ));
     }
 
     /// Relit reglages, preset et licence, et donne au superviseur le lancement voulu (meme signature = rien ne bouge).
@@ -351,7 +355,7 @@ impl StereoToolService {
         }
         let inner = Arc::clone(&self.inner);
         // Bloquant : l'arret du processus peut prendre quelques secondes.
-        _ = tokio::task::spawn_blocking(move || inner.engine.dispose()).await;
+        _ = spawn_blocking(move || inner.engine.dispose()).await;
     }
 }
 
@@ -419,11 +423,14 @@ impl Inner {
         let key = lock(&self.applied).hint_key.clone().unwrap_or_else(|| "aucun".to_owned());
         let value = format!("{key}:{}", measured.latency_frames);
         let (settings, code) = (self.settings.clone(), self.station_code.clone());
-        self.runtime.spawn(async move {
-            if let Err(error) = settings.set(&ServerSettingsStore::stereo_tool_latency_key(&code), &value).await {
-                tracing::debug!("Latence de Stereo Tool non enregistree : {error}");
+        self.runtime.spawn(
+            async move {
+                if let Err(error) = settings.set(&ServerSettingsStore::stereo_tool_latency_key(&code), &value).await {
+                    tracing::debug!("Latence de Stereo Tool non enregistree : {error}");
+                }
             }
-        });
+            .in_current_span(),
+        );
     }
 
     fn on_incident(&self, incident: &StereoToolIncident) {

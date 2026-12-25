@@ -4,6 +4,8 @@
 //! dotnet publish src/Server/Radio.Server.Host -c Release -o <dossier>
 //! RADIO_CSHARP_SERVER=<dossier>/radio-server.dll cargo test -p radio-client-core --test live_server -- --ignored
 //! ```
+//!
+//! Contre le serveur Rust : `RADIO_RUST_SERVER=<dossier>/radio-server`, à la place de `RADIO_CSHARP_SERVER` ; il tourne alors avec sa génération automatique.
 
 #[path = "../client_core/scratch.rs"]
 mod scratch;

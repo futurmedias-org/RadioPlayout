@@ -23,6 +23,7 @@ use radio_server_data::{
     LogEntryRow, LogHourRow, LogList, RadioDb, RadioDbContext, Station, SyncBatch, Tracked, list, params, transaction,
 };
 use radio_server_encoders::BoxFuture;
+use tracing::Instrument;
 
 use super::auto_generation_service::RaiseIncident;
 use super::dotnet::hm;
@@ -183,7 +184,7 @@ impl LogLoader {
 
 /// Mene un geste au bout meme si l'appelant abandonne : entre la base et la playlist, un arret laisserait une heure marquee chargee mais absente de l'antenne.
 pub(crate) async fn to_the_end<T: Send + 'static>(work: impl Future<Output = Result<T>> + Send + 'static) -> Result<T> {
-    match tokio::spawn(SyncBatch::inherit(work)).await {
+    match tokio::spawn(SyncBatch::inherit(work).in_current_span()).await {
         Ok(result) => result,
         Err(error) => Err(CoreError::Io(io::Error::other(error))),
     }

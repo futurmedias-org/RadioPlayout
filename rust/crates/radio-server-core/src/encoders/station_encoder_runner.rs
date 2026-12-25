@@ -13,11 +13,12 @@ use radio_server_encoders::processing::{SignalRouter, SignalRouterOptions};
 use radio_server_encoders::{EncoderManager, NowPlayingOptions, PcmSource, SourceFactory, StreamEncoderOptions, TapPcmSource};
 use tokio::task::JoinHandle;
 use tokio_util::sync::CancellationToken;
+use tracing::Instrument;
 
 use super::encoder_profile_service::EncoderProfileService;
 use crate::error::Result;
 use crate::station_playout_service::{ServerAirState, StationPlayoutService};
-use crate::support::lock;
+use crate::support::{lock, spawn_blocking};
 
 #[derive(Clone)]
 pub struct StationEncoderOptions {
@@ -211,19 +212,22 @@ impl StationEncoderRunner {
             .subscribe(move |e| on_entry_event(&core, e));
         *lock(&self.entries) = Some(entries);
         let (core, stop, every) = (Arc::clone(&self.core), self.stop.clone(), self.reload_every);
-        *lock(&self.reloader) = Some(tokio::spawn(async move {
-            // L'arret coupe l'attente et la lecture en base, jamais la mise en place : un encodeur s'arrete en entier.
-            let next = async || {
-                tokio::time::sleep(every).await;
-                core.read().await
-            };
-            while let Some(settings) = stop.run_until_cancelled(next()).await {
-                match settings {
-                    Ok(settings) => core.apply(settings).await,
-                    Err(error) => tracing::warn!("Profils d'encodeurs non recharges (base ?) : {error}"),
+        *lock(&self.reloader) = Some(tokio::spawn(
+            async move {
+                // L'arret coupe l'attente et la lecture en base, jamais la mise en place : un encodeur s'arrete en entier.
+                let next = async || {
+                    tokio::time::sleep(every).await;
+                    core.read().await
+                };
+                while let Some(settings) = stop.run_until_cancelled(next()).await {
+                    match settings {
+                        Ok(settings) => core.apply(settings).await,
+                        Err(error) => tracing::warn!("Profils d'encodeurs non recharges (base ?) : {error}"),
+                    }
                 }
             }
-        }));
+            .in_current_span(),
+        ));
         Ok(())
     }
 
@@ -256,7 +260,7 @@ impl StationEncoderRunner {
         self.close_outputs().await;
         // Attend le fil du routeur, deux secondes au plus : hors des threads du runtime.
         let router = Arc::clone(&self.router);
-        if tokio::task::spawn_blocking(move || router.dispose()).await.is_err() {
+        if spawn_blocking(move || router.dispose()).await.is_err() {
             tracing::warn!("Arret du routeur : panne");
         }
     }

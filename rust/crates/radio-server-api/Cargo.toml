@@ -17,24 +17,32 @@ testing = []
 [dependencies]
 # Cookies de l'administration web : format de la protection des donnees d'ASP.NET Core (AES-CBC et HMAC).
 aes = "0.9"
-axum = { version = "0.8", default-features = false }
+# Pages de l'administration web : modeles verifies a la compilation, tout texte echappe.
+askama = { version = "0.16", default-features = false, features = ["derive", "std"] }
+axum = { version = "0.8", default-features = false, features = ["ws"] }
 base64 = "0.22"
 cbc = { version = "0.2", features = ["alloc"] }
 chrono.workspace = true
 url = "2"
+futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
 http-body-util = "0.1"
-hyper = { version = "1", features = ["http1", "http2", "server"] }
+hyper = { version = "1", features = ["client", "http1", "http2", "server"] }
 hyper-util = { version = "0.1", features = ["http1", "http2", "server", "server-auto", "service", "tokio"] }
 hostname = "0.4"
 if-addrs = "0.16"
 indexmap.workspace = true
+multer = "3"
 p12-keystore = "0.4"
 percent-encoding = "2"
 qrcodegen = "1.8"
+radio-audio.workspace = true
+radio-automation.workspace = true
 radio-contracts.workspace = true
 radio-server-core.workspace = true
 radio-server-data.workspace = true
+radio-server-encoders.workspace = true
 rcgen = { version = "0.14", default-features = false, features = ["pem", "ring"] }
+regex = "1"
 ring = "0.17"
 roxmltree = "0.21"
 # Tirage de la cle RSA des jetons d'identite seulement (ring signe et verifie, mais n'en cree pas).
@@ -44,6 +52,7 @@ serde_json.workspace = true
 sha2 = "0.11"
 thiserror = "2"
 tokio = { version = "1", features = ["fs", "io-util", "macros", "net", "rt", "sync", "time"] }
+tokio-util = { version = "0.7", features = ["io", "rt"] }
 tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12"] }
 tower-service = "0.3"
 tower-http = { version = "0.7", default-features = false, features = ["compression-br", "compression-gzip"] }
@@ -56,8 +65,10 @@ x509-parser = "0.18"
 [dev-dependencies]
 brotli = "9"
 flate2 = "1"
-futures-util = { version = "0.3", default-features = false, features = ["std"] }
-hyper = { version = "1", features = ["client"] }
+md-5 = "0.11"
 rqrr = { version = "0.10", default-features = false }
+radio-audio = { workspace = true, features = ["testing"] }
+radio-server-core = { workspace = true, features = ["testing"] }
 radio-server-api = { path = ".", features = ["testing"] }
+radio-server-encoders = { workspace = true, features = ["testing"] }
 tokio = { version = "1", features = ["rt-multi-thread"] }

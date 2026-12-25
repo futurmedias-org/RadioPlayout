@@ -18,7 +18,7 @@ struct Asset {
 
 macro_rules! assets {
     ($($name:literal => $kind:literal),* $(,)?) => {
-        [$(Asset::new($name, include_bytes!(concat!("../../assets/admin/", $name)), $kind)),*]
+        [$(Asset::new($name, include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/Server/Radio.Server.Api/Admin/Assets/", $name)), $kind)),*]
     };
 }
 

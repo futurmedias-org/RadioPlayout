@@ -215,7 +215,7 @@ impl AirHolders {
     }
 }
 
-/// La decision d'acces d'une route, donnee a sa declaration : [`authorize`] la lit avant le gestionnaire, un test les enumere.
+/// La decision d'acces d'une route, donnee a sa declaration : `authorize` la lit avant le gestionnaire, un test les enumere.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum RouteDecision {
     /// Ouverte a tous, sans compte (sante, connexion, flux public).

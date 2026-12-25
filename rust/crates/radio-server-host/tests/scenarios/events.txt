@@ -1,0 +1,46 @@
+$ migrate
+$ station add RADIO "Ma radio" --tz Europe/Paris
+$ event list RADIO
+$ event add RADIO Flash --at 08:30 --days lun,mar --lead 60 --actions "InsertMedia id=12 position=Top timing=Hard; PlayNext" --from 2031-01-01
+$ event add RADIO Top --hourly 0,20,40 --hours 6-9 --second 5 --actions "InsertHook count=3" --from 2031-01-01
+$ event add RADIO Une --once 2031-06-01T10:00 --actions "PlayNext"
+$ event add RADIO Passe --once "2021-06-01 10:00:30" --disabled --actions "PlayNext"
+$ event add RADIO Periode --at 23:59:59 --from 2031-03-01 --to 2031-03-31 --actions "SetMode mode=Auto"
+$ event add RADIO Rien --actions "PlayNext"
+$ event add RADIO Rien --at 25:00 --actions "PlayNext"
+$ event add RADIO Rien --at 10:00
+$ event add RADIO Rien --at 10:00 --days zzz --actions PlayNext
+$ event add RADIO Rien --at 10:00 --from hier --actions PlayNext
+$ event add RADIO Rien --at 10:00 --actions "Danser"
+? SELECT Id, StationId, Name, IsEnabled, ScheduleKind, OnceLocal, DaysMask, HoursMask, Minutes, Second, FromDate, ToDate, LeadSeconds, ActionsXml, UpdatedBy FROM Events ORDER BY Id
+$ event test RADIO une
+$ event test RADIO Passe
+$ event test RADIO Periode --count 2
+$ event test RADIO Absent
+$ event add RADIO flash --at 09:30 --actions "PlayNext" --from 2031-01-01
+$ event remove RADIO Top
+$ event remove RADIO Top
+$ binding list RADIO
+$ binding add RADIO Hotkey F5 --name "Jingle" --actions "TriggerCart page=A index=3"
+$ binding add RADIO button 12 --disabled --actions "Fade seconds=2.5; SkipNext"
+$ binding add RADIO Pedale 12 --actions "PlayNext"
+$ binding add RADIO Hotkey F6
+$ binding list RADIO
+$ binding remove RADIO 1
+$ binding remove RADIO 1
+$ binding remove RADIO un
+$ actionlist list RADIO
+$ actionlist add RADIO Ouverture --actions "SetMode mode=Auto; PlayNext"
+$ actionlist add RADIO Ouverture --actions "PlayNext"
+$ actionlist list RADIO
+$ event export RADIO {DIR}/evenements.xml
+& evenements.xml
+$ actionlist remove RADIO Ouverture
+$ actionlist remove RADIO Ouverture
+$ event import RADIO {DIR}/evenements.xml
+$ event import RADIO {DIR}/evenements.xml --replace
+$ event import RADIO {DIR}/absent.xml
+$ actionlist list RADIO
+$ binding list RADIO
+$ binding inconnue RADIO
+$ event list ABSENTE

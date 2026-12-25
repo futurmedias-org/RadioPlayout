@@ -16,6 +16,7 @@ mod fill_sequence_alternation;
 mod fixed_bugs;
 mod free_hour_air;
 mod free_hour_characterization;
+mod free_hour_events;
 mod free_hour_on_air;
 mod free_hour_realign_air;
 mod free_hour_service;

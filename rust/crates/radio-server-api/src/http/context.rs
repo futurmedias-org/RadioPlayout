@@ -15,6 +15,7 @@ use super::reply::{Failure, empty};
 use super::routing::RouteValues;
 use super::url::{Fields, starts_with_segments};
 use super::{Services, body};
+use crate::admin::{Form, IssuedToken, StationChoice};
 use crate::security::Principal;
 use crate::support::Lock;
 
@@ -56,6 +57,15 @@ pub struct Ctx {
     pub principal: Option<Principal>,
     /// Droits relus de cette identite ; une page de l'administration web seulement.
     pub rights: AccountAccess,
+    /// Formulaire d'une page de l'administration web, son jeton deja verifie.
+    pub form: Form,
+    /// Gestionnaire choisi par `?handler=` dans une page de l'administration web.
+    pub handler: &'static str,
+    /// Droits dont l'un ouvre ce gestionnaire ; vide : tout compte connecte. Une page de station les verifie sur sa station.
+    pub needed: &'static [&'static str],
+    /// La station d'une page de station, et celles ou ce compte a le droit de cette page.
+    pub station: StationChoice,
+    pub(crate) issued_token: IssuedToken,
     pub(super) out: Arc<Lock<HeaderMap>>,
 }
 
@@ -80,6 +90,11 @@ impl Ctx {
             remote: origin.text(),
             principal: None,
             rights: AccountAccess::NONE,
+            form: Form::default(),
+            handler: "",
+            needed: &[],
+            station: StationChoice::default(),
+            issued_token: IssuedToken::default(),
             out: Arc::default(),
         }
     }
@@ -135,6 +150,11 @@ impl Ctx {
         if let Ok(value) = HeaderValue::from_str(value) {
             self.out.lock().insert(name.into(), value);
         }
+    }
+
+    /// L'en-tete est deja pose.
+    pub fn has_header(&self, name: &HeaderName) -> bool {
+        self.out.lock().contains_key(name)
     }
 
     /// Contrat annonce par le poste : en-tete X-Radio-Contract, sinon `?contract=`.

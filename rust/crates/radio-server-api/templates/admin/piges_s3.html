@@ -1,0 +1,166 @@
+{% extends "admin/layout.html" %}
+{% block content %}
+<p class="lede">Envoie les piges vers un stockage compatible S3 pour ne plus remplir le disque du serveur. Le poste continue d'écouter et de télécharger par le serveur : il ne parle jamais au bucket. Un service lent ou coupé ne touche ni l'antenne, ni l'enregistrement.</p>
+
+{% if let Some(t) = &test_result %}
+    <div class="flash flash-{% if t.success %}ok{% else %}error{% endif %}" role="status">
+        {% if t.success %}{{ ui::icon("circle-check", 18) }}{% else %}{{ ui::icon("triangle-alert", 18) }}{% endif %}
+        <div>
+            <strong>{% if t.success %}Essai réussi{% else %}Essai en échec{% endif %}</strong> : rien n'a été enregistré.
+            <dl class="kv small">
+                {% for step in &t.steps %}
+                    <dt>{{ step.label }}</dt><dd>{% if step.ok %}ok : {% else %}ÉCHEC : {% endif %}{{ step.detail }}</dd>
+                {% endfor %}
+            </dl>
+            <div class="small muted">{{ t.elapsed_ms }} ms</div>
+        </div>
+    </div>
+{% endif %}
+{% if let Some(secrets_problem) = &secrets_problem %}
+    <div class="flash flash-error" role="alert">{{ ui::icon("lock", 18) }}<div>La clé secrète ne peut pas être enregistrée ici : {{ secrets_problem }} Elle n'est jamais écrite en clair en base.</div></div>
+{% endif %}
+{% if let Some(secret_problem) = &secret_problem %}
+    <div class="flash flash-error" role="alert">{{ ui::icon("lock", 18) }}<div>{{ secret_problem }}</div></div>
+{% endif %}
+{% if stored.is_none() && known_hours > 0 %}
+    <div class="flash flash-warning" role="status">{{ ui::icon("triangle-alert", 18) }}<div><strong>Configuration retirée.</strong> {{ ui::number(known_hours) }} heure(s) de piges ({{ ui::bytes(known_bytes) }}) restent dans le bucket, sans être listées ni lisibles depuis le serveur tant que le bucket n'est pas configuré à nouveau. Rien n'y a été effacé, et plus rien n'y est purgé : à vous de surveiller la durée de conservation.</div></div>
+{% else if stored == Some(false) %}
+    <div class="flash flash-info" role="status">{{ ui::icon("info", 18) }}<div><strong>Envoi désactivé.</strong> Rien n'est envoyé, rien n'est effacé, ni ici ni dans le bucket, et la purge distante s'arrête aussi. Les piges déjà envoyées restent listées et lisibles.</div></div>
+{% endif %}
+{% if !sends %}
+    <div class="flash flash-info">{{ ui::icon("server", 18) }}<div>Ce processus n'envoie pas de piges (aucune antenne, ou lancé avec <code>--no-aircheck-s3</code>) : les réglages se font ici, le serveur qui tient l'antenne les relit sous 30 s. « Tester » fonctionne quand même.</div></div>
+{% endif %}
+
+{% if !statuses.is_empty() %}
+    <section class="card">
+        <div class="card-head"><h2>État</h2></div>
+        <div class="table-wrap">
+            <table class="table table-stack">
+                <thead><tr><th>Station</th><th>État</th><th>En attente</th><th>Dernier envoi</th><th>Sur S3</th><th>Libre sur le disque</th><th>Dernière erreur</th></tr></thead>
+                <tbody>
+                {% for s in &statuses %}
+                    <tr>
+                        <td class="is-title">{{ s.station_code }}</td>
+                        <td data-label="État">
+                            <span>
+                                {% if !s.uploads %} {{ ui::pill("SANS LOGGER", "neutral") }} {% else if !s.active %} {{ ui::pill("DÉSACTIVÉ", "neutral") }} {% else if s.late %} {{ ui::pill("EN RETARD", "error") }} {% else if s.last_error.is_some() %} {{ ui::pill("EN ERREUR", "warning") }} {% else %} {{ ui::pill("ACTIF", "ok") }} {% endif %}
+                            </span>
+                        </td>
+                        <td data-label="En attente">{{ ui::number(s.pending_files) }} fichier(s){% if s.pending_bytes > 0 %} <span class="sub">{{ ui::bytes(s.pending_bytes) }}</span> {% endif %}</td>
+                        <td data-label="Dernier envoi"><span class="mono">{{ ui::local_minutes(s.last_upload_utc) }}</span>{% if let Some(f) = &s.last_upload_file %} <span class="sub">{{ f }}</span> {% endif %}</td>
+                        <td data-label="Sur S3">{{ ui::number(s.remote_hours) }} heure(s)<span class="sub">{{ ui::bytes(s.remote_bytes) }}</span>{% if s.missing_hours > 0 %} <span class="sub">{{ ui::number(s.missing_hours) }} absente(s) du bucket</span> {% endif %}</td>
+                        <td data-label="Libre sur le disque">{% if s.free_bytes >= 0 %}{{ ui::bytes(s.free_bytes) }}{% else %}—{% endif %}{% if s.low_disk %} <span class="sub">espace bas</span> {% endif %}</td>
+                        <td class="secondary" data-label="Dernière erreur">{{ s.last_error.as_deref().unwrap_or("—") }}{% if let Some(at) = &s.last_error_utc %} <span class="sub mono">{{ ui::local_minutes(at) }}</span> {% endif %}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="card-foot"><span class="hint">Vu de ce processus, en mémoire : avec un pod par station, chacun ne connaît que la sienne. Une panne de plus de deux heures fait un incident du logger, une alerte et une métrique.</span></div>
+    </section>
+{% endif %}
+
+<section class="card">
+    <div class="card-head"><h2>Comment faire</h2></div>
+    <div class="card-body">
+        <ol>
+            <li>Chez votre fournisseur (AWS, Scaleway, OVH, Backblaze, MinIO…), créez un bucket privé, réservé à ces piges.</li>
+            <li>Créez une clé limitée à ce bucket, avec les droits de lire, écrire, lister et effacer.</li>
+            <li>Remplissez le formulaire, cliquez sur <strong>Tester</strong> : l'essai écrit, relit, liste et efface un petit objet, et dit ce qui échoue.</li>
+            <li>Cochez <strong>Envoi actif</strong> et enregistrez. Aucun redémarrage : les piges déjà présentes partent à leur tour, à débit limité.</li>
+        </ol>
+        <p class="hint">Pas de règle d'expiration sur ce bucket, ou alors plus longue que la rétention : c'est le serveur qui efface au bout de la rétention réglée dans Piges, jamais avant. Un préfixe par serveur si plusieurs serveurs partagent un bucket.</p>
+    </div>
+</section>
+
+<section class="card">
+    <form method="post" autocomplete="off">
+        <div class="form-section">
+            <div class="form-section-head"><h2>Service</h2><p>Où envoyer les piges.</p></div>
+            <div class="form">
+                <div class="field">
+                    <span class="label">État</span>
+                    <label class="check"><input type="checkbox" name="Input.Enabled" value="true"{{ ui::flag("checked", i.enabled) }}> <span>Envoi actif</span></label>
+                </div>
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="endpoint">Adresse du service</label>
+                        <input id="endpoint" name="Input.Endpoint" type="url" value="{{ i.endpoint }}" maxlength="256" spellcheck="false" placeholder="https://s3.exemple.org" required>
+                        <span class="hint">L'adresse S3 donnée par votre fournisseur, sans le nom du bucket. Préférez https : http n'a de sens que sur un réseau privé.</span>
+                    </div>
+                    <div class="field">
+                        <label for="region">Région</label>
+                        <input id="region" name="Input.Region" type="text" value="{{ i.region }}" maxlength="64" spellcheck="false" placeholder="{{ AircheckS3SettingsStore::DEFAULT_REGION }}">
+                        <span class="hint">Celle du bucket. Vide si le service n'en a pas : {{ AircheckS3SettingsStore::DEFAULT_REGION }}.</span>
+                    </div>
+                    <div class="field">
+                        <label for="bucket">Bucket</label>
+                        <input id="bucket" name="Input.Bucket" type="text" value="{{ i.bucket }}" maxlength="63" spellcheck="false" required>
+                    </div>
+                    <div class="field">
+                        <label for="prefix">Préfixe</label>
+                        <input id="prefix" name="Input.Prefix" type="text" value="{{ i.prefix }}" maxlength="256" spellcheck="false" placeholder="piges">
+                        <span class="hint">Les objets s'appellent <code>préfixe/STATION/aaaa-MM-jj/HH.mp3</code>. Vide : à la racine du bucket.</span>
+                    </div>
+                    <div class="field">
+                        <span class="label">Style d'adresse</span>
+                        <label class="check"><input type="checkbox" name="Input.PathStyle" value="true"{{ ui::flag("checked", i.path_style) }}> <span>Style de chemin</span></label>
+                        <span class="hint">Coché : <code>service/bucket/objet</code> (MinIO, la plupart des services compatibles). Décoché : <code>bucket.service/objet</code>.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="form-section">
+            <div class="form-section-head"><h2>Clés</h2><p>La clé secrète est chiffrée en base et n'est jamais réaffichée.</p></div>
+            <div class="form">
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="access">Clé d'accès</label>
+                        <input id="access" name="Input.AccessKey" type="text" value="{{ i.access_key }}" maxlength="256" spellcheck="false" required>
+                    </div>
+                    <div class="field">
+                        <label for="secret">Clé secrète</label>
+                        <input id="secret" name="Input.SecretKey" type="password" value="" maxlength="256" spellcheck="false" autocomplete="new-password" placeholder="{% if has_secret %}inchangée{% endif %}">
+                        <span class="hint">{% if has_secret %}Enregistrée. Jamais réaffichée : laissez vide pour la garder.{% else %}Écriture seule : elle ne sera jamais réaffichée.{% endif %}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="form-section">
+            <div class="form-section-head"><h2>Sur ce serveur</h2><p>Ce qui reste sur le disque, et à quel rythme ça part.</p></div>
+            <div class="form">
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="keep">Conservation locale après envoi (heures)</label>
+                        <input id="keep" name="Input.LocalKeepHours" type="number" value="{{ i.local_keep_hours }}" min="0" max="{{ AircheckS3Settings::MAX_LOCAL_KEEP_HOURS }}" required>
+                        <span class="hint">Un fichier n'est effacé du disque qu'une fois sa copie vérifiée (taille et empreinte) et cette durée passée. 0 : dès la vérification.</span>
+                    </div>
+                    <div class="field">
+                        <label for="rate">Débit maximal d'envoi (Mb/s)</label>
+                        <input id="rate" name="Input.MaxUploadMbps" type="number" value="{{ i.max_upload_mbps }}" min="1" max="{{ AircheckS3Settings::MAX_UPLOAD_MBPS_LIMIT }}" required>
+                        <span class="hint">Pour tout le processus. Gardez-le nettement sous votre débit montant : les flux d'antenne passent par le même lien.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card-foot sticky-actions">
+            <button type="submit" class="btn btn-primary" formaction="{{ p.url("Save", []) }}">Enregistrer</button>
+            <button type="submit" class="btn" formnovalidate formaction="{{ p.url("Test", []) }}">{{ ui::icon("refresh-cw", 16) }} Tester</button>
+            <span class="hint">Le test essaie ce qui est saisi (clé secrète vide : celle enregistrée), sans rien enregistrer.</span>
+        </div>
+    {{ p.token }}</form>
+</section>
+
+{% if stored.is_some() %}
+    <section class="card card-danger">
+        <div class="card-head"><h2>Retirer la configuration</h2></div>
+        <div class="card-body">
+            <form method="post" class="form" action="{{ p.url("Remove", []) }}">
+                <p>Oublie l'adresse et les clés. Rien n'est effacé du bucket, ni du disque ; les heures qui ne sont plus que dans le bucket ne seront plus accessibles depuis le serveur, et ne seront plus purgées.</p>
+                <label class="check"><input type="checkbox" name="ConfirmRemove" value="true"> <span>Je confirme le retrait de la configuration</span></label>
+                <div class="form-actions"><button type="submit" class="btn btn-danger">{{ ui::icon("trash", 16) }} Retirer</button></div>
+            {{ p.token }}</form>
+        </div>
+    </section>
+{% endif %}
+{% endblock %}

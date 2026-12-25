@@ -10,6 +10,7 @@ use reqwest::Client;
 use serde_json::Value;
 use tokio::task::JoinHandle;
 use tokio_util::sync::CancellationToken;
+use tracing::Instrument;
 
 use crate::error::Result;
 use crate::support::{http_client, lock};
@@ -72,23 +73,26 @@ impl ListenerPoller {
         }
         let (profiles, internal) = (self.profiles.clone(), self.internal_listeners.clone());
         let (sample, interval, stop) = (self.sample.clone(), self.interval, self.stop.clone());
-        *running = Some(tokio::spawn(async move {
-            let polling = async {
-                loop {
-                    match count_all(&profiles, internal.as_ref()).await {
-                        Ok(listeners) => {
-                            *lock(&sample) = Sample {
-                                listeners,
-                                at_utc: DateTime::utc_now(),
+        *running = Some(tokio::spawn(
+            async move {
+                let polling = async {
+                    loop {
+                        match count_all(&profiles, internal.as_ref()).await {
+                            Ok(listeners) => {
+                                *lock(&sample) = Sample {
+                                    listeners,
+                                    at_utc: DateTime::utc_now(),
+                                }
                             }
+                            Err(error) => tracing::debug!("Auditeurs : releve impossible ({error})"),
                         }
-                        Err(error) => tracing::debug!("Auditeurs : releve impossible ({error})"),
+                        tokio::time::sleep(interval).await;
                     }
-                    tokio::time::sleep(interval).await;
-                }
-            };
-            stop.run_until_cancelled(polling).await;
-        }));
+                };
+                stop.run_until_cancelled(polling).await;
+            }
+            .in_current_span(),
+        ));
     }
 
     pub async fn dispose(&self) {

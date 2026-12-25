@@ -11,6 +11,9 @@ pub enum CoreError {
     /// `ArgumentException` : demande incorrecte (HTTP 400).
     #[error("{0}")]
     Argument(String),
+    /// `FormatException` : un contenu illisible (HTTP 400, sous son propre titre).
+    #[error("{0}")]
+    Format(String),
     /// `InvalidOperationException` : demande juste, mais impossible dans l'etat actuel (HTTP 409).
     #[error("{0}")]
     InvalidOperation(String),

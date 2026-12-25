@@ -8,12 +8,13 @@ use radio_contracts::{DateTime, EncoderProfileDto, EncoderState, EncoderStatusDt
 use tokio::runtime::Handle;
 use tokio::task::JoinHandle;
 use tokio_util::sync::CancellationToken;
+use tracing::Instrument;
 
 use crate::ffmpeg_stream_encoder::FfmpegStreamEncoder;
 use crate::pcm_pump::{PcmPump, PcmPumpOptions};
 use crate::pcm_source::PcmSource;
 use crate::stream_sinks::{SinkError, SinkFactory, SinkOptions, StreamSink, create_sink};
-use crate::support::{ByteQueue, Event, io_message, lock, round1};
+use crate::support::{ByteQueue, Event, io_message, lock, round1, spawn_blocking};
 
 /// Reglages d'un encodeur.
 #[derive(Clone)]
@@ -252,17 +253,22 @@ impl StreamEncoder {
         tracing::info!("Encodeur {name} : attend le premier son de sa prise avant de prendre {target}");
         core.set_state(EncoderState::Connecting, None);
         let waiting = Arc::clone(core);
-        lock(&core.tasks).starting = Some(core.runtime.spawn(async move {
-            tokio::select! {
-                () = waiting.stop.cancelled() => return, // arrete avant d'avoir commence
-                () = sound => {}
-            }
-            if let Err(error) = waiting.start_now() {
-                let error = io_message(&error);
-                tracing::error!("Encodeur {} : demarrage impossible : {error}", waiting.profile.name);
-                waiting.set_state(EncoderState::Failed, Some(&format!("démarrage impossible : {error}")));
-            }
-        }));
+        lock(&core.tasks).starting = Some(
+            core.runtime.spawn(
+                async move {
+                    tokio::select! {
+                        () = waiting.stop.cancelled() => return, // arrete avant d'avoir commence
+                        () = sound => {}
+                    }
+                    if let Err(error) = waiting.start_now() {
+                        let error = io_message(&error);
+                        tracing::error!("Encodeur {} : demarrage impossible : {error}", waiting.profile.name);
+                        waiting.set_state(EncoderState::Failed, Some(&format!("démarrage impossible : {error}")));
+                    }
+                }
+                .in_current_span(),
+            ),
+        );
         Ok(())
     }
 
@@ -294,7 +300,7 @@ impl StreamEncoder {
         for task in [running.network, running.watchdog].into_iter().flatten() {
             drop(task.await);
         }
-        drop(tokio::task::spawn_blocking(move || core.stop_audio()).await);
+        drop(spawn_blocking(move || core.stop_audio()).await);
         self.core.set_state(EncoderState::Stopped, None);
     }
 }
@@ -400,9 +406,9 @@ impl Core {
         *lock(&self.pump) = Some(Arc::clone(&pump));
         pump.start()?;
         let mut tasks = lock(&self.tasks);
-        tasks.network = Some(self.runtime.spawn(Arc::clone(self).network_loop()));
+        tasks.network = Some(self.runtime.spawn(Arc::clone(self).network_loop().in_current_span()));
         if self.options.stall_timeout > TimeSpan::ZERO {
-            tasks.watchdog = Some(self.runtime.spawn(Arc::clone(self).watchdog_loop()));
+            tasks.watchdog = Some(self.runtime.spawn(Arc::clone(self).watchdog_loop().in_current_span()));
         }
         drop(tasks);
         self.set_state(EncoderState::Connecting, None);
@@ -443,17 +449,20 @@ impl Core {
         tracing::warn!("Encodeur {} : {reason} ; redemarrage", self.profile.name);
         self.set_error(reason.to_owned());
         let core = Arc::clone(self);
-        self.runtime.spawn(async move {
-            if !pause(TimeSpan::from_secs(1), &core.stop).await {
-                return;
-            }
-            let replacing = tokio::task::spawn_blocking(move || {
-                if let Err(error) = core.replace_ffmpeg(Some(id)) {
-                    core.set_error(format!("ffmpeg : {}", io_message(&error)));
+        self.runtime.spawn(
+            async move {
+                if !pause(TimeSpan::from_secs(1), &core.stop).await {
+                    return;
                 }
-            });
-            drop(replacing.await);
-        });
+                let replacing = spawn_blocking(move || {
+                    if let Err(error) = core.replace_ffmpeg(Some(id)) {
+                        core.set_error(format!("ffmpeg : {}", io_message(&error)));
+                    }
+                });
+                drop(replacing.await);
+            }
+            .in_current_span(),
+        );
     }
 
     /// Arrete l'FFmpeg courant et en demarre un neuf. `expected` : seulement si c'est encore lui le courant (redemarrage apres sa sortie, qui ne
@@ -633,7 +642,7 @@ impl Core {
         while pause(self.options.watchdog_period, &self.stop).await {
             let core = Arc::clone(&self);
             // Une relance arrete FFmpeg : elle peut durer.
-            if let Ok(Err(error)) = tokio::task::spawn_blocking(move || core.check_liveness()).await {
+            if let Ok(Err(error)) = spawn_blocking(move || core.check_liveness()).await {
                 tracing::warn!("Encodeur {} : chien de garde : {}", self.profile.name, io_message(&error));
             }
         }
@@ -756,12 +765,15 @@ impl Core {
             previous.cancel();
         }
         let core = Arc::clone(self);
-        self.runtime.spawn(async move {
-            tokio::select! {
-                () = cancel.cancelled() => {}
-                () = core.send_metadata(&song, delay) => {}
+        self.runtime.spawn(
+            async move {
+                tokio::select! {
+                    () = cancel.cancelled() => {}
+                    () = core.send_metadata(&song, delay) => {}
+                }
             }
-        });
+            .in_current_span(),
+        );
     }
 
     async fn send_metadata(&self, song: &str, delay: TimeSpan) {

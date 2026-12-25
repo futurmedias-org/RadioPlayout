@@ -11,6 +11,7 @@ use radio_contracts::text::eq_ignore_case;
 use radio_contracts::{ArgumentError, DateTime, InsertPosition, TimeZone, TriggerKind};
 use tokio::runtime::Handle;
 use tokio::task::JoinHandle;
+use tracing::Instrument;
 
 use crate::actions::action_model::{ActionList, PlayoutAction};
 use crate::actions::event_schedule::{ScheduledEvent, TriggerBinding};
@@ -298,12 +299,17 @@ impl ActionEngine {
             return;
         }
         let shared = self.shared.clone();
-        *timer = Some(self.runtime.spawn(async move {
-            loop {
-                shared.tick().await;
-                tokio::time::sleep(shared.options.poll).await;
-            }
-        }));
+        *timer = Some(
+            self.runtime.spawn(
+                async move {
+                    loop {
+                        shared.tick().await;
+                        tokio::time::sleep(shared.options.poll).await;
+                    }
+                }
+                .in_current_span(),
+            ),
+        );
     }
 
     /// Arrete la boucle et attend sa fin ; la liste en cours est annulee. Les declencheurs externes restent possibles.
@@ -361,12 +367,15 @@ impl ActionEngine {
         let shared = self.shared.clone();
         let item_kind = event.entry.kind.to_string();
         let media_item_id = event.entry.media_item_id;
-        self.runtime.spawn(async move {
-            shared.trigger(kind, &item_kind).await;
-            if let Some(id) = media_item_id {
-                shared.trigger(kind, &format!("id:{id}")).await;
+        self.runtime.spawn(
+            async move {
+                shared.trigger(kind, &item_kind).await;
+                if let Some(id) = media_item_id {
+                    shared.trigger(kind, &format!("id:{id}")).await;
+                }
             }
-        });
+            .in_current_span(),
+        );
     }
 
     pub fn on_mode_changed(&self, mode: PlayoutMode) {
@@ -383,7 +392,8 @@ impl ActionEngine {
 
     fn trigger_apart(&self, kind: TriggerKind, key: String) {
         let shared = self.shared.clone();
-        self.runtime.spawn(async move { shared.trigger(kind, &key).await });
+        self.runtime
+            .spawn(async move { shared.trigger(kind, &key).await }.in_current_span());
     }
 
     // ------------------------------------------------------------------

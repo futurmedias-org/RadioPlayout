@@ -15,7 +15,7 @@ use tokio::task::AbortHandle;
 
 use crate::ffmpeg_stream_encoder::FfmpegStreamEncoder;
 use crate::pcm_source::BoxFuture;
-use crate::support::{ascii, basic, io_message, latin1, url_encode};
+use crate::support::{ascii, basic, io_message, latin1, lookup_message, url_encode};
 
 /// Echec d'une connexion source ou d'un titre. Le texte s'affiche tel quel ; il ne contient jamais le mot de passe.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -209,7 +209,7 @@ pub(crate) async fn connect_tcp(host: &str, port: i32, timeout: Duration) -> Res
 
 fn dns_error(error: io::Error) -> ConnectError {
     let text = error.to_string();
-    match text.strip_prefix("failed to lookup address information: ") {
+    match lookup_message(&text) {
         Some(detail) if error.raw_os_error().is_none() => ConnectError::Dns(detail.to_owned()),
         _ => ConnectError::Io(error),
     }

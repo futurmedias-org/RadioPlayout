@@ -10,6 +10,7 @@ use tokio::process::{Child, ChildStderr, Command};
 use tokio::runtime::Handle;
 use tokio::task::JoinHandle;
 use tokio_util::sync::CancellationToken;
+use tracing::Instrument;
 
 use crate::ffmpeg_stream_encoder::FfmpegStreamEncoder;
 use crate::pcm_source::BoxFuture;
@@ -192,8 +193,8 @@ impl Relay for StreamRelay {
         }
         self.core.set_state(EncoderState::Connecting, None);
         let runtime = &self.core.runtime;
-        tasks.push(runtime.spawn(Arc::clone(&self.core).input_loop()));
-        tasks.push(runtime.spawn(Arc::clone(&self.core).network_loop()));
+        tasks.push(runtime.spawn(Arc::clone(&self.core).input_loop().in_current_span()));
+        tasks.push(runtime.spawn(Arc::clone(&self.core).network_loop().in_current_span()));
     }
 
     fn set_metadata(&self, song: &str) {
@@ -395,12 +396,15 @@ impl Core {
             previous.cancel();
         }
         let core = Arc::clone(self);
-        self.runtime.spawn(async move {
-            tokio::select! {
-                () = cancel.cancelled() => {}
-                () = core.send_metadata(&song, delay) => {}
+        self.runtime.spawn(
+            async move {
+                tokio::select! {
+                    () = cancel.cancelled() => {}
+                    () = core.send_metadata(&song, delay) => {}
+                }
             }
-        });
+            .in_current_span(),
+        );
     }
 
     async fn send_metadata(&self, song: &str, delay: TimeSpan) {

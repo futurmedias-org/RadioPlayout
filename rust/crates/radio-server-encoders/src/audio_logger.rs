@@ -13,13 +13,14 @@ use radio_contracts::{
 use tokio::runtime::Handle;
 use tokio::task::JoinHandle;
 use tokio_util::sync::CancellationToken;
+use tracing::Instrument;
 
 use crate::aircheck_catalog::{day_of, free_bytes_for, station_time_to_utc};
 use crate::ffmpeg_stream_encoder::FfmpegStreamEncoder;
 use crate::pcm_pump::{PcmPump, PcmPumpOptions};
 use crate::pcm_source::PcmSource;
 use crate::stream_encoder::pause;
-use crate::support::{Event, io_message, lock, round1, with_path};
+use crate::support::{Event, io_message, lock, round1, spawn_blocking, with_path};
 
 /// Trente jours : le minimum legal de conservation des piges en France ; reglable de 1 a 365 jours depuis le client.
 pub const DEFAULT_RETENTION_DAYS: i32 = 30;
@@ -357,7 +358,7 @@ impl AudioLogger {
         *lock(&core.pump) = Some(Arc::clone(&pump));
         pump.start()?;
         if core.options.stall_timeout > TimeSpan::ZERO {
-            *lock(&self.watchdog) = Some(core.runtime.spawn(Arc::clone(core).watchdog_loop()));
+            *lock(&self.watchdog) = Some(core.runtime.spawn(Arc::clone(core).watchdog_loop().in_current_span()));
         }
         Ok(())
     }
@@ -387,7 +388,7 @@ impl AudioLogger {
             drop(watchdog.await);
         }
         let core = Arc::clone(&self.core);
-        let closing = tokio::task::spawn_blocking(move || {
+        let closing = spawn_blocking(move || {
             let pump = lock(&core.pump).take();
             if let Some(pump) = pump {
                 pump.dispose();
@@ -598,7 +599,7 @@ impl Core {
         while pause(self.options.watchdog_period, &self.stop).await {
             let core = Arc::clone(&self);
             // Une relance arrete FFmpeg : elle peut durer.
-            if let Ok(Err(error)) = tokio::task::spawn_blocking(move || core.check_liveness()).await {
+            if let Ok(Err(error)) = spawn_blocking(move || core.check_liveness()).await {
                 tracing::warn!("Logger d'antenne : chien de garde : {}", io_message(&error));
             }
         }

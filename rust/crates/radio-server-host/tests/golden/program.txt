@@ -1,0 +1,1876 @@
+
+$ migrate
+INF Fournisseur {BASE}
+INF Schema pret (0 migration(s) en attente)
+= 0
+
+$ station add RADIO "Ma radio" --tz Europe/Paris
+INF Station RADIO creee (id 1, fuseau Europe/Paris)
+= 0
+
+$ program clocks RADIO
+Grille : 0/168 cases affectees (0 avec sequence) ; 0 exception(s) a venir
+Regles : artiste 60 min, titre 180 min, album 30 min, deux lents de suite interdit, fenetre 15 %, tolerance 30 s
+= 0
+
+$ program generate RADIO 2031-03-29 2
+INF Génération station 1 liste 0 : 2 heure(s), 0 élément(s), 2 erreur(s), 0 avertissement(s) en {DUREE}
+Generation Sat 29/03 00:00 -> Sat 29/03 02:00 : 2 heure(s) generee(s), 0 ignoree(s), 0 elements · 2 problèmes à corriger · {DUREE}
+  Liste principale                2 heure(s) generee(s),    0 ignoree(s),      0 elements
+  Sat 29/03 00:00 : 1 à corriger
+     À CORRIGER  Aucune horloge
+        La grille n'a pas d'horloge pour le samedi 29/03 à 00 h : rien ne peut être programmé.
+        -> Affectez une horloge à cette case dans l'onglet GRILLE (ou posez une exception de date).
+  Sat 29/03 01:00 : 1 à corriger
+     À CORRIGER  Aucune horloge
+        La grille n'a pas d'horloge pour le samedi 29/03 à 01 h : rien ne peut être programmé.
+        -> Affectez une horloge à cette case dans l'onglet GRILLE (ou posez une exception de date).
+= 1
+
+$ program demo RADIO
+INF Horloge STD (6 creneaux) creee et affectee a toute la grille de RADIO
+= 0
+
+$ program demo RADIO --code STD
+INF Horloge STD (6 creneaux) creee et affectee a toute la grille de RADIO
+= 0
+
+$ program demo RADIO --code NUIT
+INF Horloge NUIT (6 creneaux) creee et affectee a toute la grille de RADIO
+= 0
+
+$ category add RADIO HIT Hits
+INF Categorie HIT (Music) creee
+= 0
+
+$ category add RADIO GOLD Souvenirs
+INF Categorie GOLD (Music) creee
+= 0
+
+$ category add RADIO PUB Publicites --kind Ad
+INF Categorie PUB (Ad) creee
+= 0
+
+$ root add RADIO {DIR}/m1 --category HIT
+INF Racine {DIR}/m1 ajoutee (id 1)
+= 0
+
+$ root add RADIO {DIR}/m2 --category HIT
+INF Racine {DIR}/m2 ajoutee (id 2)
+= 0
+
+$ root add RADIO {DIR}/m3 --category GOLD
+INF Racine {DIR}/m3 ajoutee (id 3)
+= 0
+
+$ root add RADIO {DIR}/m4 --category GOLD
+INF Racine {DIR}/m4 ajoutee (id 4)
+= 0
+
+$ root add RADIO {DIR}/pub --category PUB --kind Ad
+INF Racine {DIR}/pub ajoutee (id 5)
+= 0
+
+$ scan RADIO {DIR}/m1 --no-analyze
+INF Scan {DIR}/m1 : 1 fichiers, +1 ~0 doublons 0 manquants 0 erreurs 0 en {DUREE}
+= 0
+
+$ scan RADIO {DIR}/m2 --no-analyze
+INF Scan {DIR}/m2 : 1 fichiers, +1 ~0 doublons 0 manquants 0 erreurs 0 en {DUREE}
+= 0
+
+$ scan RADIO {DIR}/m3 --no-analyze
+INF Scan {DIR}/m3 : 1 fichiers, +1 ~0 doublons 0 manquants 0 erreurs 0 en {DUREE}
+= 0
+
+$ scan RADIO {DIR}/m4 --no-analyze
+INF Scan {DIR}/m4 : 1 fichiers, +1 ~0 doublons 0 manquants 0 erreurs 0 en {DUREE}
+= 0
+
+$ scan RADIO {DIR}/m5 --no-analyze
+INF Scan {DIR}/m5 : 1 fichiers, +1 ~0 doublons 0 manquants 0 erreurs 0 en {DUREE}
+= 0
+
+$ scan RADIO {DIR}/pub --no-analyze
+INF Scan {DIR}/pub : 1 fichiers, +1 ~0 doublons 0 manquants 0 erreurs 0 en {DUREE}
+= 0
+
+$ program sequences RADIO
+= 0
+
+$ program sequence RADIO set jour --name Journee --b1 HIT,GOLD --b2 GOLD,HIT,hit
+INF Sequence JOUR (#1) : 2 bloc(s), 5 creneau(x)
+= 0
+
+$ program sequence RADIO set JOUR --notes "a revoir" --b1 HIT
+INF Sequence JOUR (#1) : 1 bloc(s), 1 creneau(x)
+= 0
+
+$ program sequence RADIO set VIDE
+FTL Commande en echec
+Panne : Aucun creneau : donner au moins --b1 CODE,CODE
+= 1
+
+$ program sequence RADIO set VIDE --b1 INCONNUE
+FTL Commande en echec
+Panne : Categorie inconnue : INCONNUE (bloc 1)
+= 1
+
+$ program sequence RADIO import {DIR}/sequences.csv
+INF Sequence NUIT (#2) creee : 2 bloc(s), 3 creneau(x)
+INF Sequence JOUR (#1) remplacee : 1 bloc(s), 2 creneau(x)
+WRN Sequence VIDE ignoree : aucun creneau
+= 0
+
+$ program sequence RADIO import {DIR}/inconnues.csv
+FTL Commande en echec
+Panne : Categories inconnues (creer d'abord avec « category add ») : abc, ZUT
+= 1
+
+$ program sequence RADIO import {DIR}/courte.csv
+FTL Commande en echec
+Panne : Ligne 1 : attendu « CODE;Nom;bloc;CAT1,CAT2,... »
+= 1
+
+$ program sequence RADIO import {DIR}/vide.csv
+FTL Commande en echec
+Panne : Aucune sequence dans le fichier
+= 1
+
+$ program sequences RADIO
+  1  JOUR         JOUR
+      bloc 1 : HIT > GOLD
+  2  NUIT         Nuit
+      bloc 1 : GOLD > HIT
+      bloc 2 : GOLD
+= 0
+
+$ program lists RADIO
+  0  MAIN         Liste principale                 
+= 0
+
+$ program list RADIO add ECRAN15 --name "Ecran pub H15" --minute 15 --target 80
+INF Liste ECRAN15 (#1) enregistree
+= 0
+
+$ program list RADIO add ECRAN45 --order 2
+INF Liste ECRAN45 (#2) enregistree
+= 0
+
+$ program list RADIO add ECRAN15
+INF Liste ECRAN15 (#1) enregistree
+= 0
+
+$ program list RADIO add MAUVAISE --target beaucoup
+FTL Commande en echec
+Panne : The input string 'beaucoup' was not in a correct format.
+= 1
+
+$ program lists RADIO
+  0  MAIN         Liste principale                 
+  1  ECRAN15      ECRAN15                          
+  2  ECRAN45      ECRAN45                          
+= 0
+
+$ program demo RADIO --code PUB
+INF Horloge PUB (6 creneaux) creee et affectee a toute la grille de RADIO
+= 0
+
+$ program grid RADIO all all STD
+INF 168 case(s) de grille (default, liste 0) -> STD
+= 0
+
+$ program grid RADIO lun 6-9 NUIT --rotation w1of2 --sequence JOUR
+INF 4 case(s) de grille (w1of2, liste 0) -> NUIT + sequence JOUR
+= 0
+
+$ program grid RADIO 0 6,12 none
+INF 2 case(s) de grille (default, liste 0) -> none
+= 0
+
+$ program grid RADIO all 0 PUB --list ECRAN15
+INF 7 case(s) de grille (default, liste 1) -> PUB
+= 0
+
+$ program grid RADIO lundi 6 STD
+FTL Commande en echec
+Panne : Jour inconnu : lundi (0-6, lun..dim, all)
+= 1
+
+$ program grid RADIO lun 6 INCONNUE
+FTL Commande en echec
+Panne : Horloge inconnue : INCONNUE (voir `program clocks`)
+= 1
+
+$ program grid RADIO lun 6 STD --list INCONNUE
+FTL Commande en echec
+Panne : Liste de log « INCONNUE » inconnue (program lists <station>)
+= 1
+
+$ program grid RADIO lun 6 STD --sequence INCONNUE
+FTL Commande en echec
+Panne : Sequence musicale inconnue : INCONNUE (voir « program sequences »)
+= 1
+
+$ program grid RADIO lun 6 STD --rotation parfois
+FTL Commande en echec
+Panne : Rotation inconnue : parfois
+= 1
+
+$ program grid RADIO lun a STD
+FTL Commande en echec
+Panne : The input string 'a' was not in a correct format.
+= 1
+
+? SELECT * FROM GridAssignments WHERE DayOfWeek < 2 AND Hour IN (0, 6, 9, 12) ORDER BY LogListId, DayOfWeek, Hour, Rotation
+Id=1 StationId=1 DayOfWeek=0 Hour=0 ClockId=1 Rotation='default' LogListId=0 MusicTemplateId=NULL
+Id=10 StationId=1 DayOfWeek=0 Hour=9 ClockId=1 Rotation='default' LogListId=0 MusicTemplateId=NULL
+Id=25 StationId=1 DayOfWeek=1 Hour=0 ClockId=1 Rotation='default' LogListId=0 MusicTemplateId=NULL
+Id=31 StationId=1 DayOfWeek=1 Hour=6 ClockId=1 Rotation='default' LogListId=0 MusicTemplateId=NULL
+Id=169 StationId=1 DayOfWeek=1 Hour=6 ClockId=2 Rotation='w1of2' LogListId=0 MusicTemplateId=1
+Id=34 StationId=1 DayOfWeek=1 Hour=9 ClockId=1 Rotation='default' LogListId=0 MusicTemplateId=NULL
+Id=172 StationId=1 DayOfWeek=1 Hour=9 ClockId=2 Rotation='w1of2' LogListId=0 MusicTemplateId=1
+Id=37 StationId=1 DayOfWeek=1 Hour=12 ClockId=1 Rotation='default' LogListId=0 MusicTemplateId=NULL
+Id=173 StationId=1 DayOfWeek=0 Hour=0 ClockId=3 Rotation='default' LogListId=1 MusicTemplateId=NULL
+Id=174 StationId=1 DayOfWeek=1 Hour=0 ClockId=3 Rotation='default' LogListId=1 MusicTemplateId=NULL
+
+$ program exception RADIO 2099-12-25 8 NUIT --note Noel
+INF Exception 12/25/2099 8h -> NUIT (id 1)
+= 0
+
+$ program exception RADIO 2099-12-24 day NUIT --sequence JOUR
+INF Exception 12/24/2099 journee -> NUIT (id 2)
+= 0
+
+$ program exception RADIO demain 8 NUIT
+FTL Commande en echec
+Panne : String 'demain' was not recognized as a valid Date.
+= 1
+
+$ program exception RADIO 2099-12-25 midi NUIT
+FTL Commande en echec
+Panne : The input string 'midi' was not in a correct format.
+= 1
+
+$ program clocks RADIO
+  2  NUIT         Standard musique + habillage
+       1. Marker   00:00 H                 
+       2. Fill     00:00   Musique          sequence de la case, bloc 1
+       3. Marker   20:00 S                 
+       4. Fill     00:00   Musique          sequence de la case, bloc 1
+       5. Marker   40:00 S                 
+       6. Fill     00:00   Musique          sequence de la case, bloc 1
+  3  PUB          Standard musique + habillage
+       1. Marker   00:00 H                 
+       2. Fill     00:00   Musique          categorie #1
+       3. Marker   20:00 S                 
+       4. Fill     00:00   Musique          categorie #1
+       5. Marker   40:00 S                 
+       6. Fill     00:00   Musique          categorie #1
+  1  STD          Standard musique + habillage
+       1. Marker   00:00 H                 
+       2. Fill     00:00   Musique          sequence de la case, bloc 1
+       3. Marker   20:00 S                 
+       4. Fill     00:00   Musique          sequence de la case, bloc 1
+       5. Marker   40:00 S                 
+       6. Fill     00:00   Musique          sequence de la case, bloc 1
+  1  sequence JOUR         JOUR
+      bloc 1 : HIT > GOLD
+  2  sequence NUIT         Nuit
+      bloc 1 : GOLD > HIT
+      bloc 2 : GOLD
+Grille : 170/168 cases affectees (4 avec sequence) ; 2 exception(s) a venir
+  2099-12-24 journee  -> horloge #2 sequence #1 
+  2099-12-25 8h       -> horloge #2 Noel
+Regles : artiste 60 min, titre 180 min, album 30 min, deux lents de suite interdit, fenetre 15 %, tolerance 30 s
+= 0
+
+$ program rules RADIO
+Separation piste 180 min ; penalites piste 100 / titre 80 / artiste 50 / album 20 / energie 10 ; budget accepte (MaxPenalty) 0
+Separation artiste 60 min, titre 180 min, album 30 min ; deux lents de suite : interdit (energie <= 3) ; fenetre de tirage 15 % ; tolerance 30 s
+= 0
+
+$ program rules RADIO --artist 10 --title 20 --album 5 --track 15 --window 100 --slow off --max-penalty 1000 --p-track 90
+Separation piste 15 min ; penalites piste 90 / titre 80 / artiste 50 / album 20 / energie 10 ; budget accepte (MaxPenalty) 1000
+Separation artiste 10 min, titre 20 min, album 5 min ; deux lents de suite : autorise (energie <= 3) ; fenetre de tirage 100 % ; tolerance 30 s
+= 0
+
+$ program rules RADIO --artist beaucoup --slow on
+Separation piste 15 min ; penalites piste 90 / titre 80 / artiste 50 / album 20 / energie 10 ; budget accepte (MaxPenalty) 1000
+Separation artiste 10 min, titre 20 min, album 5 min ; deux lents de suite : interdit (energie <= 3) ; fenetre de tirage 100 % ; tolerance 30 s
+= 0
+
+$ program category-rules RADIO
+Aucune surcharge par categorie (les regles de la station s'appliquent partout).
+= 0
+
+$ program category-rule RADIO - HIT --title 5 --artist none --max-per-hour 3
+INF Categorie HIT : titre 5 / artiste - / piste - / album - min, max/h 3, budget -
+= 0
+
+$ program category-rule RADIO - hit --album 7
+INF Categorie HIT : titre 5 / artiste - / piste - / album 7 min, max/h 3, budget -
+= 0
+
+$ program category-rule RADIO - INCONNUE --album 7
+FTL Commande en echec
+Panne : Categorie inconnue : INCONNUE
+= 1
+
+$ program category-rule RADIO - HIT --album sept
+FTL Commande en echec
+Panne : The input string 'sept' was not in a correct format.
+= 1
+
+$ program category-rules RADIO
+HIT            titre    5  artiste    -  piste    -  album    7  max/h   3  budget    -
+= 0
+
+$ program category-rule RADIO - HIT --clear
+INF Categorie HIT : surcharge retiree
+= 0
+
+$ program campaigns RADIO
+= 0
+
+$ program campaign RADIO add Garage --media 6 --from 2031-03-01 --to 2031-03-31 --advertiser "Garage du centre"
+INF Campagne Garage (#1) creee : spot #6, 03/01/2031 -> 03/31/2031, priorite 0
+= 0
+
+$ program campaign RADIO add Garage --media 6 --from 2031-03-01 --to 2031-04-30 --priority 5
+INF Campagne Garage (#1) mise a jour : spot #6, 03/01/2031 -> 04/30/2031, priorite 5
+= 0
+
+$ program campaign RADIO add Garage --from 2031-03-01 --to 2031-03-31
+FTL Commande en echec
+Panne : --media <id du spot> obligatoire (voir « search »)
+= 1
+
+$ program campaign RADIO add Garage --media 6 --to 2031-03-31
+FTL Commande en echec
+Panne : --from yyyy-MM-dd obligatoire
+= 1
+
+$ program campaign RADIO add Garage --media 6 --from mars --to 2031-03-31
+FTL Commande en echec
+Panne : String 'mars' was not recognized as a valid Date.
+= 1
+
+$ program campaign RADIO add Envers --media 6 --from 2031-04-01 --to 2031-03-31
+FTL Commande en echec
+Panne : La fin de campagne précède son début.
+= 1
+
+$ program campaign RADIO add Eteinte --media 6 --from 2031-03-01 --to 2031-03-31 --inactive --notes "plus tard"
+INF Campagne Eteinte (#2) creee : spot #6, 03/01/2031 -> 03/31/2031, priorite 0
+= 0
+
+$ program campaign RADIO book Garage all 6-9 --list ECRAN15 --count 2
+INF Campagne Garage : 28 case(s) reservee(s) (liste 1) -> 56 passage(s)/semaine
+= 0
+
+$ program campaign RADIO book 1 lun 6 --list ECRAN15
+INF Campagne Garage : 1 case(s) reservee(s) (liste 1) -> 55 passage(s)/semaine
+= 0
+
+$ program campaign RADIO unbook garage dim all --list ECRAN15
+INF Campagne Garage : 24 case(s) liberee(s) (liste 1) -> 47 passage(s)/semaine
+= 0
+
+$ program campaign RADIO book Inconnue lun 6
+FTL Commande en echec
+Panne : Campagne « Inconnue » inconnue (program campaigns <station>)
+= 1
+
+$ program campaigns RADIO --all
+  1  Garage                       active   2031-03-01 -> 2031-04-30 prio  5  spot #6 Spot (00:30)  47 passage(s)/semaine  Garage du centre
+      ECRAN15  lun 6h,7hx2,8hx2,9hx2  mar 6hx2,7hx2,8hx2,9hx2  mer 6hx2,7hx2,8hx2,9hx2  jeu 6hx2,7hx2,8hx2,9hx2  ven 6hx2,7hx2,8hx2,9hx2  sam 6hx2,7hx2,8hx2,9hx2
+  2  Eteinte                      inactive 2031-03-01 -> 2031-03-31 prio  0  spot #6 Spot (00:30)  0 passage(s)/semaine
+= 0
+
+$ program campaigns RADIO
+  1  Garage                       active   2031-03-01 -> 2031-04-30 prio  5  spot #6 Spot (00:30)  47 passage(s)/semaine  Garage du centre
+      ECRAN15  lun 6h,7hx2,8hx2,9hx2  mar 6hx2,7hx2,8hx2,9hx2  mer 6hx2,7hx2,8hx2,9hx2  jeu 6hx2,7hx2,8hx2,9hx2  ven 6hx2,7hx2,8hx2,9hx2  sam 6hx2,7hx2,8hx2,9hx2
+  2  Eteinte                      inactive 2031-03-01 -> 2031-03-31 prio  0  spot #6 Spot (00:30)  0 passage(s)/semaine
+= 0
+
+$ program campaign RADIO import {DIR}/campagnes.csv
+INF Campagne Boulangerie (#3) : 188 passage(s)/semaine, 03/01/2031 -> 03/31/2031
+INF Campagne Garage (#1) : 1 passage(s)/semaine, 03/01/2031 -> 03/31/2031
+= 0
+
+$ program campaign RADIO import {DIR}/champs.csv
+FTL Commande en echec
+Panne : Ligne 1 : 9 champs attendus (Nom;Annonceur;spot;debut;fin;priorite;liste;jours;heures[;count])
+= 1
+
+$ program campaign RADIO import {DIR}/liste.csv
+FTL Commande en echec
+Panne : Ligne 1 : liste ZUT inconnue
+= 1
+
+$ program campaigns RADIO --all
+  3  Boulangerie                  active   2031-03-01 -> 2031-03-31 prio  2  spot #6 Spot (00:30)  188 passage(s)/semaine  Au bon pain
+      MAIN     lun 0h,1h,2h,3h,4h,5h,6h,7h,8h,9h,10h,11h,12h,13h,14h,15h,16h,17h,18h,19h,20h,21h,22h,23h  mar 0h,1h,2h,3h,4h,5h,6h,7h,8h,9h,10h,11h,12h,13h,14h,15h,16h,17h,18h,19h,20h,21h,22h,23h  mer 0h,1h,2h,3h,4h,5h,6h,7h,8h,9h,10h,11h,12h,13h,14h,15h,16h,17h,18h,19h,20h,21h,22h,23h  jeu 0h,1h,2h,3h,4h,5h,6h,7h,8h,9h,10h,11h,12h,13h,14h,15h,16h,17h,18h,19h,20h,21h,22h,23h  ven 0h,1h,2h,3h,4h,5h,6h,7h,8h,9h,10h,11h,12h,13h,14h,15h,16h,17h,18h,19h,20h,21h,22h,23h  sam 0h,1h,2h,3h,4h,5h,6h,7h,8h,9h,10h,11h,12h,13h,14h,15h,16h,17h,18h,19h,20h,21h,22h,23h  dim 0h,1h,2h,3h,4h,5h,6h,7h,8h,9h,10h,11h,12h,13h,14h,15h,16h,17h,18h,19h,20h,21h,22h,23h
+      ECRAN15  lun 6hx2,7hx2,8hx2,9hx2,12hx2  mar 6hx2,7hx2,8hx2,9hx2,12hx2
+  1  Garage                       active   2031-03-01 -> 2031-03-31 prio  1  spot #6 Spot (00:30)  1 passage(s)/semaine
+      MAIN     sam 10h
+  2  Eteinte                      inactive 2031-03-01 -> 2031-03-31 prio  0  spot #6 Spot (00:30)  0 passage(s)/semaine
+= 0
+
+$ program campaign RADIO report Garage
+Campagne Garage (#1) spot #6 Spot : 5 passage(s) reserve(s), 0 diffuse(s) du 2031-03-01 au 2031-03-31
+= 0
+
+$ program campaign RADIO report Garage --from 2031-03-02 --to 2031-03-03
+Campagne Garage (#1) spot #6 Spot : 0 passage(s) reserve(s), 0 diffuse(s) du 2031-03-02 au 2031-03-03
+= 0
+
+$ program campaign RADIO remove Boulangerie
+INF Campagne Boulangerie : supprimee
+= 0
+
+$ program campaign RADIO remove Boulangerie
+FTL Commande en echec
+Panne : Campagne « Boulangerie » inconnue (program campaigns <station>)
+= 1
+
+$ program preview RADIO 2031-03-30 4
+Sun 30/03 00:00  Standard musique + habillage     non generee                    
+Sun 30/03 01:00  Standard musique + habillage     non generee                    
+Sun 30/03 03:00  Standard musique + habillage     non generee                    
+Sun 30/03 04:00  Standard musique + habillage     non generee                    
+= 0
+
+$ program generate RADIO 2031-03-30 4 --seed 7
+INF Génération station 1 liste 1 : 4 heure(s), 19 élément(s), 3 erreur(s), 0 avertissement(s) en {DUREE}
+INF Génération station 1 liste 2 : 4 heure(s), 0 élément(s), 4 erreur(s), 0 avertissement(s) en {DUREE}
+INF Génération station 1 liste 0 : 4 heure(s), 99 élément(s), 0 erreur(s), 1 avertissement(s) en {DUREE}
+Generation Sun 30/03 00:00 -> Sun 30/03 05:00 : 12 heure(s) generee(s), 0 ignoree(s), 118 elements · 7 problèmes à corriger · 1 point à vérifier · {DUREE}
+  Liste principale                4 heure(s) generee(s),    0 ignoree(s),     99 elements
+  ECRAN15                         4 heure(s) generee(s),    0 ignoree(s),     19 elements
+  ECRAN45                         4 heure(s) generee(s),    0 ignoree(s),      0 elements
+  Sun 30/03 00:00 : 1 à corriger · 1 à vérifier
+     À CORRIGER  Aucune horloge
+        ECRAN45 : La grille n'a pas d'horloge pour le dimanche 30/03 à 00 h : rien ne peut être programmé.
+        -> Affectez une horloge à cette case dans l'onglet GRILLE, liste de l'écran sélectionnée (ou posez une exception de date).
+     À VÉRIFIER  Écran non inséré
+        L'écran « ECRAN15 » est planifié le dimanche 30/03 à 00 h mais aucun événement ne l'insère à l'antenne : il ne passera pas et sa place n'est pas réservée dans l'heure.
+        -> Créez l'événement d'insertion de l'écran (action InsertList) dans les événements, ou supprimez la liste si elle ne sert plus.
+     INFO        Écart accepté #2
+        Alpha - Un : même fichier il y a 2 min (minimum 15 min), même titre il y a 2 min (minimum 20 min) et même artiste il y a 2 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #3
+        Epsilon - Cinq : même fichier il y a 5 min (minimum 15 min), même titre il y a 5 min (minimum 20 min) et même artiste il y a 5 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #3
+        ECRAN15 : Alpha - Un : même fichier il y a 6 min (minimum 15 min), même titre il y a 6 min (minimum 20 min) et même artiste il y a 6 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #4
+        ECRAN15 : Beta - Deux : même fichier il y a 6 min (minimum 15 min), même titre il y a 6 min (minimum 20 min) et même artiste il y a 6 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #5
+        ECRAN15 : Alpha - Un : même fichier il y a 6 min (minimum 15 min), même titre il y a 6 min (minimum 20 min) et même artiste il y a 6 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #6
+        Alpha - Un : même fichier 2 min plus tard (minimum 15 min), même titre 2 min plus tard (minimum 20 min) et même artiste 2 min plus tard (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #6
+        ECRAN15 : Beta - Deux : même fichier il y a 6 min (minimum 15 min), même titre il y a 6 min (minimum 20 min) et même artiste il y a 6 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #7
+        ECRAN15 : Alpha - Un : même fichier il y a 6 min (minimum 15 min), même titre il y a 6 min (minimum 20 min) et même artiste il y a 6 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #8
+        Annonceur - Spot : même fichier il y a 8 min (minimum 15 min), même titre il y a 8 min (minimum 20 min) et même artiste il y a 8 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #8
+        ECRAN15 : Beta - Deux : même fichier il y a 6 min (minimum 15 min), même titre il y a 6 min (minimum 20 min) et même artiste il y a 6 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Débordement sur un repère #8
+        ECRAN15 : Alpha - Un déborde de 2:20 sur le repère souple de 00:20:00 : le repère sera décalé de 2:20.
+        -> Rien d'obligatoire : un repère souple attend la fin du titre. Réduisez le remplissage si l'heure doit être tenue.
+     INFO        Écart accepté #9
+        Epsilon - Cinq : même fichier il y a 14 min (minimum 15 min) et même titre il y a 14 min (minimum 20 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #9
+        ECRAN15 : Alpha - Un : même fichier il y a 6 min (minimum 15 min), même titre il y a 6 min (minimum 20 min) et même artiste il y a 6 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #10
+        Alpha - Un : même fichier il y a 1 min (minimum 15 min), même titre il y a 1 min (minimum 20 min) et même artiste il y a 1 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #10
+        ECRAN15 : Beta - Deux : même fichier il y a 6 min (minimum 15 min), même titre il y a 6 min (minimum 20 min) et même artiste il y a 6 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #11
+        Beta - Deux : même fichier il y a 1 min (minimum 15 min), même titre il y a 1 min (minimum 20 min) et même artiste il y a 1 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #11
+        ECRAN15 : Alpha - Un : même fichier il y a 6 min (minimum 15 min), même titre il y a 6 min (minimum 20 min) et même artiste il y a 6 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #12
+        Annonceur - Spot : même fichier il y a 8 min (minimum 15 min), même titre il y a 8 min (minimum 20 min) et même artiste il y a 8 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #12
+        ECRAN15 : Beta - Deux : même fichier il y a 6 min (minimum 15 min), même titre il y a 6 min (minimum 20 min) et même artiste il y a 6 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #13
+        Alpha - Un : même fichier il y a 2 min (minimum 15 min), même titre il y a 2 min (minimum 20 min) et même artiste il y a 2 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #13
+        ECRAN15 : Alpha - Un : même fichier il y a 6 min (minimum 15 min), même titre il y a 6 min (minimum 20 min) et même artiste il y a 6 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #14
+        Epsilon - Cinq : même fichier il y a 12 min (minimum 15 min) et même titre il y a 12 min (minimum 20 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #14
+        ECRAN15 : Beta - Deux : même fichier il y a 6 min (minimum 15 min), même titre il y a 6 min (minimum 20 min) et même artiste il y a 6 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Débordement sur un repère #14
+        ECRAN15 : Alpha - Un déborde de 1:20 sur le repère souple de 00:40:00 : le repère sera décalé de 1:20.
+        -> Rien d'obligatoire : un repère souple attend la fin du titre. Réduisez le remplissage si l'heure doit être tenue.
+     INFO        Écart accepté #15
+        ECRAN15 : Alpha - Un : même fichier il y a 6 min (minimum 15 min), même titre il y a 6 min (minimum 20 min) et même artiste il y a 6 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #16
+        Beta - Deux : même fichier il y a moins d'une minute (minimum 15 min), même titre il y a moins d'une minute (minimum 20 min) et même artiste il y a moins d'une minute (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #16
+        ECRAN15 : Beta - Deux : même fichier il y a 6 min (minimum 15 min), même titre il y a 6 min (minimum 20 min) et même artiste il y a 6 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #17
+        Annonceur - Spot : même fichier il y a 12 min (minimum 15 min) et même titre il y a 12 min (minimum 20 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #17
+        ECRAN15 : Alpha - Un : même fichier il y a 6 min (minimum 15 min), même titre il y a 6 min (minimum 20 min) et même artiste il y a 6 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #18
+        Epsilon - Cinq : même fichier il y a 9 min (minimum 15 min), même titre il y a 9 min (minimum 20 min) et même artiste il y a 9 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #18
+        ECRAN15 : Beta - Deux : même fichier il y a 6 min (minimum 15 min), même titre il y a 6 min (minimum 20 min) et même artiste il y a 6 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #19
+        Beta - Deux : même fichier 1 min plus tard (minimum 15 min), même titre 1 min plus tard (minimum 20 min) et même artiste 1 min plus tard (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #19
+        ECRAN15 : Alpha - Un : même fichier il y a 6 min (minimum 15 min), même titre il y a 6 min (minimum 20 min) et même artiste il y a 6 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #20
+        Gamma - Trois : même fichier il y a 12 min (minimum 15 min) et même titre il y a 12 min (minimum 20 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #21
+        Beta - Deux : même fichier 1 min plus tard (minimum 15 min), même titre 1 min plus tard (minimum 20 min) et même artiste 1 min plus tard (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #23
+        Alpha - Un : même fichier 3 min plus tard (minimum 15 min), même titre 3 min plus tard (minimum 20 min) et même artiste 3 min plus tard (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #24
+        Epsilon - Cinq : même titre il y a 18 min (minimum 20 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #26
+        Epsilon - Cinq : même fichier il y a 2 min (minimum 15 min), même titre il y a 2 min (minimum 20 min) et même artiste il y a 2 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Heure trop longue #26
+        L'heure planifiée dépasse 60:00 de 0:50 : le dernier titre sera coupé par le repère de l'heure suivante ou la décalera.
+        -> Retirez un titre ou raccourcissez un remplissage ; sinon l'antenne coupera en fondu au top de l'heure suivante.
+  Sun 30/03 01:00 : 2 à corriger
+     À CORRIGER  Aucune horloge
+        ECRAN15 : La grille n'a pas d'horloge pour le dimanche 30/03 à 01 h : rien ne peut être programmé.
+        -> Affectez une horloge à cette case dans l'onglet GRILLE, liste de l'écran sélectionnée (ou posez une exception de date).
+     À CORRIGER  Aucune horloge
+        ECRAN45 : La grille n'a pas d'horloge pour le dimanche 30/03 à 01 h : rien ne peut être programmé.
+        -> Affectez une horloge à cette case dans l'onglet GRILLE, liste de l'écran sélectionnée (ou posez une exception de date).
+     INFO        Écart accepté #1
+        Beta - Deux : même fichier il y a 6 min (minimum 15 min), même titre il y a 6 min (minimum 20 min) et même artiste il y a 6 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #2
+        Delta - Quatre : même fichier il y a 13 min (minimum 15 min) et même titre il y a 13 min (minimum 20 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #4
+        Delta - Quatre : même fichier il y a 8 min (minimum 15 min), même titre il y a 8 min (minimum 20 min) et même artiste il y a 8 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #5
+        Alpha - Un : même titre il y a 18 min (minimum 20 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #6
+        Annonceur - Spot : même titre il y a 19 min (minimum 20 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #7
+        Epsilon - Cinq : même titre il y a 19 min (minimum 20 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #8
+        Alpha - Un : même fichier il y a 5 min (minimum 15 min), même titre il y a 5 min (minimum 20 min) et même artiste il y a 5 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #9
+        Gamma - Trois : même titre il y a 16 min (minimum 20 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #11
+        Delta - Quatre : même titre il y a 19 min (minimum 20 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #12
+        Annonceur - Spot : même titre il y a 16 min (minimum 20 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #13
+        Epsilon - Cinq : même titre il y a 16 min (minimum 20 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #14
+        Annonceur - Spot : même fichier il y a 2 min (minimum 15 min), même titre il y a 2 min (minimum 20 min) et même artiste il y a 2 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #15
+        Gamma - Trois : même fichier il y a 13 min (minimum 15 min) et même titre il y a 13 min (minimum 20 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #16
+        Delta - Quatre : même fichier il y a 10 min (minimum 15 min) et même titre il y a 10 min (minimum 20 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #17
+        Gamma - Trois : même fichier il y a 8 min (minimum 15 min), même titre il y a 8 min (minimum 20 min) et même artiste il y a 8 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #18
+        Delta - Quatre : même fichier il y a 8 min (minimum 15 min), même titre il y a 8 min (minimum 20 min) et même artiste il y a 8 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #19
+        Annonceur - Spot : même titre il y a 16 min (minimum 20 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+  Sun 30/03 03:00 : 2 à corriger
+     À CORRIGER  Aucune horloge
+        ECRAN15 : La grille n'a pas d'horloge pour le dimanche 30/03 à 03 h : rien ne peut être programmé.
+        -> Affectez une horloge à cette case dans l'onglet GRILLE, liste de l'écran sélectionnée (ou posez une exception de date).
+     À CORRIGER  Aucune horloge
+        ECRAN45 : La grille n'a pas d'horloge pour le dimanche 30/03 à 03 h : rien ne peut être programmé.
+        -> Affectez une horloge à cette case dans l'onglet GRILLE, liste de l'écran sélectionnée (ou posez une exception de date).
+     INFO        Écart accepté #1
+        Beta - Deux : même fichier il y a 4 min (minimum 15 min), même titre il y a 4 min (minimum 20 min) et même artiste il y a 4 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #2
+        Alpha - Un : même fichier il y a 11 min (minimum 15 min) et même titre il y a 11 min (minimum 20 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #3
+        Annonceur - Spot : même fichier il y a 14 min (minimum 15 min) et même titre il y a 14 min (minimum 20 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #4
+        Alpha - Un : même fichier il y a 4 min (minimum 15 min), même titre il y a 4 min (minimum 20 min) et même artiste il y a 4 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #6
+        Epsilon - Cinq : même titre il y a 15 min (minimum 20 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #7
+        Gamma - Trois : même fichier il y a 5 min (minimum 15 min), même titre il y a 5 min (minimum 20 min) et même artiste il y a 5 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #8
+        Annonceur - Spot : même fichier il y a 13 min (minimum 15 min) et même titre il y a 13 min (minimum 20 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #9
+        Epsilon - Cinq : même fichier il y a 6 min (minimum 15 min), même titre il y a 6 min (minimum 20 min) et même artiste il y a 6 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #10
+        Annonceur - Spot : même fichier il y a 2 min (minimum 15 min), même titre il y a 2 min (minimum 20 min) et même artiste il y a 2 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Débordement sur un repère #10
+        Epsilon - Cinq déborde de 1:00 sur le repère souple de 03:20:00 : le repère sera décalé de 1:00.
+        -> Rien d'obligatoire : un repère souple attend la fin du titre. Réduisez le remplissage si l'heure doit être tenue.
+     INFO        Écart accepté #11
+        Alpha - Un : même fichier il y a 15 min (minimum 15 min) et même titre il y a 15 min (minimum 20 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #12
+        Annonceur - Spot : même fichier il y a 4 min (minimum 15 min), même titre il y a 4 min (minimum 20 min) et même artiste il y a 4 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #13
+        Epsilon - Cinq : même fichier il y a 6 min (minimum 15 min), même titre il y a 6 min (minimum 20 min) et même artiste il y a 6 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #15
+        Annonceur - Spot : même fichier il y a 6 min (minimum 15 min), même titre il y a 6 min (minimum 20 min) et même artiste il y a 6 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #16
+        Gamma - Trois : même titre il y a 16 min (minimum 20 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #17
+        Delta - Quatre : même fichier il y a 8 min (minimum 15 min), même titre il y a 8 min (minimum 20 min) et même artiste il y a 8 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #18
+        Annonceur - Spot : même fichier il y a 8 min (minimum 15 min), même titre il y a 8 min (minimum 20 min) et même artiste il y a 8 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #19
+        Epsilon - Cinq : même fichier il y a 14 min (minimum 15 min) et même titre il y a 14 min (minimum 20 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #20
+        Gamma - Trois : même fichier il y a 10 min (minimum 15 min), même titre il y a 10 min (minimum 20 min) et même artiste il y a 10 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Débordement sur un repère #20
+        Epsilon - Cinq déborde de 1:00 sur le repère souple de 03:40:00 : le repère sera décalé de 1:00.
+        -> Rien d'obligatoire : un repère souple attend la fin du titre. Réduisez le remplissage si l'heure doit être tenue.
+     INFO        Écart accepté #23
+        Delta - Quatre : même titre il y a 16 min (minimum 20 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #24
+        Alpha - Un : même fichier il y a 7 min (minimum 15 min), même titre il y a 7 min (minimum 20 min) et même artiste il y a 7 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #25
+        Annonceur - Spot : même titre il y a 19 min (minimum 20 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #26
+        Epsilon - Cinq : même titre il y a 19 min (minimum 20 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+  Sun 30/03 04:00 : 2 à corriger
+     À CORRIGER  Aucune horloge
+        ECRAN15 : La grille n'a pas d'horloge pour le dimanche 30/03 à 04 h : rien ne peut être programmé.
+        -> Affectez une horloge à cette case dans l'onglet GRILLE, liste de l'écran sélectionnée (ou posez une exception de date).
+     À CORRIGER  Aucune horloge
+        ECRAN45 : La grille n'a pas d'horloge pour le dimanche 30/03 à 04 h : rien ne peut être programmé.
+        -> Affectez une horloge à cette case dans l'onglet GRILLE, liste de l'écran sélectionnée (ou posez une exception de date).
+     INFO        Écart accepté #1
+        Gamma - Trois : même titre il y a 19 min (minimum 20 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #2
+        Epsilon - Cinq : même fichier il y a 5 min (minimum 15 min), même titre il y a 5 min (minimum 20 min) et même artiste il y a 5 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #3
+        Alpha - Un : même fichier il y a 10 min (minimum 15 min) et même titre il y a 10 min (minimum 20 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #4
+        Gamma - Trois : même fichier il y a 8 min (minimum 15 min), même titre il y a 8 min (minimum 20 min) et même artiste il y a 8 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #5
+        Epsilon - Cinq : même fichier il y a 8 min (minimum 15 min), même titre il y a 8 min (minimum 20 min) et même artiste il y a 8 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #6
+        Gamma - Trois : même fichier il y a 5 min (minimum 15 min), même titre il y a 5 min (minimum 20 min) et même artiste il y a 5 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #7
+        Annonceur - Spot : même titre il y a 19 min (minimum 20 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #8
+        Epsilon - Cinq : même fichier il y a 6 min (minimum 15 min), même titre il y a 6 min (minimum 20 min) et même artiste il y a 6 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #9
+        Annonceur - Spot : même fichier il y a 2 min (minimum 15 min), même titre il y a 2 min (minimum 20 min) et même artiste il y a 2 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #10
+        Alpha - Un : même fichier il y a 15 min (minimum 15 min) et même titre il y a 15 min (minimum 20 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #12
+        Alpha - Un : même fichier il y a 6 min (minimum 15 min), même titre il y a 6 min (minimum 20 min) et même artiste il y a 6 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #13
+        Epsilon - Cinq : même fichier il y a 12 min (minimum 15 min) et même titre il y a 12 min (minimum 20 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #14
+        Gamma - Trois : même titre il y a 18 min (minimum 20 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #15
+        Annonceur - Spot : même titre il y a 16 min (minimum 20 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #17
+        Annonceur - Spot : même fichier il y a 4 min (minimum 15 min), même titre il y a 4 min (minimum 20 min) et même artiste il y a 4 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #18
+        Alpha - Un : même fichier il y a 14 min (minimum 15 min) et même titre il y a 14 min (minimum 20 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #19
+        Gamma - Trois : même fichier il y a 12 min (minimum 15 min) et même titre il y a 12 min (minimum 20 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #20
+        Alpha - Un : même fichier il y a 7 min (minimum 15 min), même titre il y a 7 min (minimum 20 min) et même artiste il y a 7 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #21
+        Delta - Quatre : même titre il y a 15 min (minimum 20 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #23
+        Annonceur - Spot : même titre il y a 18 min (minimum 20 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #25
+        Annonceur - Spot : même fichier il y a 2 min (minimum 15 min), même titre il y a 2 min (minimum 20 min) et même artiste il y a 2 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+= 1
+
+$ program preview RADIO 2031-03-30 5
+Sun 30/03 00:00  Standard musique + habillage     planifiee                      
+Sun 30/03 01:00  Standard musique + habillage     planifiee                      
+Sun 30/03 03:00  Standard musique + habillage     planifiee                      
+Sun 30/03 04:00  Standard musique + habillage     planifiee                      
+Sun 30/03 05:00  Standard musique + habillage     non generee                    
+= 0
+
+$ program preview RADIO 2031-03-30 3 --list ECRAN15
+Sun 30/03 00:00  Standard musique + habillage     planifiee                      
+Sun 30/03 01:00  (trou de grille)                 planifiee                      
+Sun 30/03 03:00  (trou de grille)                 planifiee                      
+= 0
+
+$ program generate RADIO 2031-03-31 3 --seed 7 --list MAIN --keep
+INF Génération station 1 liste 0 : 3 heure(s), 81 élément(s), 0 erreur(s), 0 avertissement(s) en {DUREE}
+Generation Mon 31/03 00:00 -> Mon 31/03 03:00 : 3 heure(s) generee(s), 0 ignoree(s), 81 elements · rien à corriger · {DUREE}
+  Mon 31/03 00:00 : informations seulement
+     INFO        Écart accepté #6
+        Epsilon - Cinq : même fichier il y a 9 min (minimum 15 min), même titre il y a 9 min (minimum 20 min) et même artiste il y a 9 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #8
+        Epsilon - Cinq : même fichier il y a 4 min (minimum 15 min), même titre il y a 4 min (minimum 20 min) et même artiste il y a 4 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #9
+        Annonceur - Spot : même titre il y a 15 min (minimum 20 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #10
+        Epsilon - Cinq : même fichier il y a 2 min (minimum 15 min), même titre il y a 2 min (minimum 20 min) et même artiste il y a 2 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #11
+        Annonceur - Spot : même fichier il y a 2 min (minimum 15 min), même titre il y a 2 min (minimum 20 min) et même artiste il y a 2 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Débordement sur un repère #11
+        Epsilon - Cinq déborde de 1:00 sur le repère souple de 00:20:00 : le repère sera décalé de 1:00.
+        -> Rien d'obligatoire : un repère souple attend la fin du titre. Réduisez le remplissage si l'heure doit être tenue.
+     INFO        Écart accepté #12
+        Delta - Quatre : même fichier il y a 12 min (minimum 15 min) et même titre il y a 12 min (minimum 20 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #13
+        Annonceur - Spot : même fichier il y a 4 min (minimum 15 min), même titre il y a 4 min (minimum 20 min) et même artiste il y a 4 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #14
+        Beta - Deux : même fichier il y a 12 min (minimum 15 min) et même titre il y a 12 min (minimum 20 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #16
+        Beta - Deux : même fichier il y a 7 min (minimum 15 min), même titre il y a 7 min (minimum 20 min) et même artiste il y a 7 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #17
+        Delta - Quatre : même fichier il y a 14 min (minimum 15 min) et même titre il y a 14 min (minimum 20 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #18
+        Annonceur - Spot : même fichier il y a 14 min (minimum 15 min) et même titre il y a 14 min (minimum 20 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #20
+        Annonceur - Spot : même fichier il y a 2 min (minimum 15 min), même titre il y a 2 min (minimum 20 min) et même artiste il y a 2 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #22
+        Epsilon - Cinq : même fichier il y a 5 min (minimum 15 min), même titre il y a 5 min (minimum 20 min) et même artiste il y a 5 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #23
+        Delta - Quatre : même fichier il y a 11 min (minimum 15 min) et même titre il y a 11 min (minimum 20 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #25
+        Alpha - Un : même fichier il y a 12 min (minimum 15 min) et même titre il y a 12 min (minimum 20 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #26
+        Annonceur - Spot : même titre il y a 16 min (minimum 20 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #27
+        Epsilon - Cinq : même fichier il y a 13 min (minimum 15 min) et même titre il y a 13 min (minimum 20 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+  Mon 31/03 01:00 : informations seulement
+     INFO        Écart accepté #1
+        Annonceur - Spot : même fichier il y a 2 min (minimum 15 min), même titre il y a 2 min (minimum 20 min) et même artiste il y a 2 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #3
+        Alpha - Un : même fichier il y a 9 min (minimum 15 min), même titre il y a 9 min (minimum 20 min) et même artiste il y a 9 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #4
+        Annonceur - Spot : même fichier il y a 7 min (minimum 15 min), même titre il y a 7 min (minimum 20 min) et même artiste il y a 7 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #5
+        Beta - Deux : même fichier il y a 7 min (minimum 15 min), même titre il y a 7 min (minimum 20 min) et même artiste il y a 7 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #6
+        Gamma - Trois : même titre il y a 19 min (minimum 20 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #8
+        Epsilon - Cinq : même titre il y a 20 min (minimum 20 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #9
+        Annonceur - Spot : même fichier il y a 13 min (minimum 15 min) et même titre il y a 13 min (minimum 20 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #10
+        Alpha - Un : même titre il y a 16 min (minimum 20 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #11
+        Annonceur - Spot : même fichier il y a 4 min (minimum 15 min), même titre il y a 4 min (minimum 20 min) et même artiste il y a 4 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #12
+        Beta - Deux : même titre il y a 16 min (minimum 20 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #13
+        Epsilon - Cinq : même fichier il y a 9 min (minimum 15 min), même titre il y a 9 min (minimum 20 min) et même artiste il y a 9 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #14
+        Beta - Deux : même fichier il y a 4 min (minimum 15 min), même titre il y a 4 min (minimum 20 min) et même artiste il y a 4 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #15
+        Epsilon - Cinq : même fichier il y a 4 min (minimum 15 min), même titre il y a 4 min (minimum 20 min) et même artiste il y a 4 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #16
+        Annonceur - Spot : même fichier il y a 10 min (minimum 15 min), même titre il y a 10 min (minimum 20 min) et même artiste il y a 10 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #18
+        Beta - Deux : même fichier il y a 9 min (minimum 15 min), même titre il y a 9 min (minimum 20 min) et même artiste il y a 9 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #19
+        Epsilon - Cinq : même fichier il y a 9 min (minimum 15 min), même titre il y a 9 min (minimum 20 min) et même artiste il y a 9 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #20
+        Beta - Deux : même fichier il y a 4 min (minimum 15 min), même titre il y a 4 min (minimum 20 min) et même artiste il y a 4 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #21
+        Gamma - Trois : même fichier il y a 11 min (minimum 15 min) et même titre il y a 11 min (minimum 20 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #22
+        Annonceur - Spot : même titre il y a 15 min (minimum 20 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #23
+        Gamma - Trois : même fichier il y a 4 min (minimum 15 min), même titre il y a 4 min (minimum 20 min) et même artiste il y a 4 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #26
+        Annonceur - Spot : même fichier il y a 12 min (minimum 15 min) et même titre il y a 12 min (minimum 20 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+  Mon 31/03 02:00 : informations seulement
+     INFO        Écart accepté #1
+        Delta - Quatre : même fichier il y a 8 min (minimum 15 min), même titre il y a 8 min (minimum 20 min) et même artiste il y a 8 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #2
+        Annonceur - Spot : même fichier il y a 4 min (minimum 15 min), même titre il y a 4 min (minimum 20 min) et même artiste il y a 4 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #3
+        Gamma - Trois : même titre il y a 16 min (minimum 20 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #4
+        Annonceur - Spot : même fichier il y a 4 min (minimum 15 min), même titre il y a 4 min (minimum 20 min) et même artiste il y a 4 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #5
+        Delta - Quatre : même fichier il y a 9 min (minimum 15 min), même titre il y a 9 min (minimum 20 min) et même artiste il y a 9 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #7
+        Annonceur - Spot : même fichier il y a 6 min (minimum 15 min), même titre il y a 6 min (minimum 20 min) et même artiste il y a 6 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #8
+        Alpha - Un : même titre il y a 18 min (minimum 20 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #9
+        Annonceur - Spot : même fichier il y a 4 min (minimum 15 min), même titre il y a 4 min (minimum 20 min) et même artiste il y a 4 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #10
+        Epsilon - Cinq : même fichier il y a 6 min (minimum 15 min), même titre il y a 6 min (minimum 20 min) et même artiste il y a 6 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #11
+        Delta - Quatre : même fichier il y a 11 min (minimum 15 min) et même titre il y a 11 min (minimum 20 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #14
+        Alpha - Un : même titre il y a 16 min (minimum 20 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #15
+        Gamma - Trois : même fichier il y a 7 min (minimum 15 min), même titre il y a 7 min (minimum 20 min) et même artiste il y a 7 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #16
+        Annonceur - Spot : même titre il y a 20 min (minimum 20 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #17
+        Epsilon - Cinq : même titre il y a 20 min (minimum 20 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #18
+        Annonceur - Spot : même fichier il y a 2 min (minimum 15 min), même titre il y a 2 min (minimum 20 min) et même artiste il y a 2 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #19
+        Alpha - Un : même fichier il y a 10 min (minimum 15 min), même titre il y a 10 min (minimum 20 min) et même artiste il y a 10 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #20
+        Epsilon - Cinq : même fichier il y a 5 min (minimum 15 min), même titre il y a 5 min (minimum 20 min) et même artiste il y a 5 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #21
+        Annonceur - Spot : même fichier il y a 5 min (minimum 15 min), même titre il y a 5 min (minimum 20 min) et même artiste il y a 5 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #22
+        Epsilon - Cinq : même fichier il y a 2 min (minimum 15 min), même titre il y a 2 min (minimum 20 min) et même artiste il y a 2 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #25
+        Annonceur - Spot : même fichier il y a 9 min (minimum 15 min), même titre il y a 9 min (minimum 20 min) et même artiste il y a 9 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #27
+        Annonceur - Spot : même fichier il y a 4 min (minimum 15 min), même titre il y a 4 min (minimum 20 min) et même artiste il y a 4 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #28
+        Epsilon - Cinq : même fichier il y a 13 min (minimum 15 min) et même titre il y a 13 min (minimum 20 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+= 0
+
+$ program generate RADIO 2031-03-31 3 --seed 7 --list ECRAN15
+INF Génération station 1 liste 1 : 3 heure(s), 19 élément(s), 2 erreur(s), 0 avertissement(s) en {DUREE}
+Generation Mon 31/03 00:00 -> Mon 31/03 03:00 : 3 heure(s) generee(s), 0 ignoree(s), 19 elements · 2 problèmes à corriger · {DUREE}
+  Mon 31/03 00:00 : informations seulement
+     INFO        Écart accepté #1
+        Alpha - Un : même fichier 6 min plus tard (minimum 15 min), même titre 6 min plus tard (minimum 20 min) et même artiste 6 min plus tard (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #2
+        Beta - Deux : même fichier 11 min plus tard (minimum 15 min) et même titre 11 min plus tard (minimum 20 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #3
+        Alpha - Un : même fichier il y a 1 min (minimum 15 min), même titre il y a 1 min (minimum 20 min) et même artiste il y a 1 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #4
+        Beta - Deux : même fichier 5 min plus tard (minimum 15 min), même titre 5 min plus tard (minimum 20 min) et même artiste 5 min plus tard (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #5
+        Alpha - Un : même fichier il y a 6 min (minimum 15 min), même titre il y a 6 min (minimum 20 min) et même artiste il y a 6 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #6
+        Beta - Deux : même fichier il y a 2 min (minimum 15 min), même titre il y a 2 min (minimum 20 min) et même artiste il y a 2 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #7
+        Alpha - Un : même fichier il y a 6 min (minimum 15 min), même titre il y a 6 min (minimum 20 min) et même artiste il y a 6 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #8
+        Beta - Deux : même fichier 4 min plus tard (minimum 15 min), même titre 4 min plus tard (minimum 20 min) et même artiste 4 min plus tard (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Débordement sur un repère #8
+        Alpha - Un déborde de 2:20 sur le repère souple de 00:20:00 : le repère sera décalé de 2:20.
+        -> Rien d'obligatoire : un repère souple attend la fin du titre. Réduisez le remplissage si l'heure doit être tenue.
+     INFO        Écart accepté #9
+        Alpha - Un : même fichier il y a 6 min (minimum 15 min), même titre il y a 6 min (minimum 20 min) et même artiste il y a 6 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #10
+        Beta - Deux : même fichier il y a 3 min (minimum 15 min), même titre il y a 3 min (minimum 20 min) et même artiste il y a 3 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #11
+        Alpha - Un : même fichier il y a 6 min (minimum 15 min), même titre il y a 6 min (minimum 20 min) et même artiste il y a 6 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #12
+        Beta - Deux : même fichier il y a 2 min (minimum 15 min), même titre il y a 2 min (minimum 20 min) et même artiste il y a 2 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #13
+        Alpha - Un : même fichier 4 min plus tard (minimum 15 min), même titre 4 min plus tard (minimum 20 min) et même artiste 4 min plus tard (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #14
+        Beta - Deux : même fichier il y a 6 min (minimum 15 min), même titre il y a 6 min (minimum 20 min) et même artiste il y a 6 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Débordement sur un repère #14
+        Alpha - Un déborde de 1:20 sur le repère souple de 00:40:00 : le repère sera décalé de 1:20.
+        -> Rien d'obligatoire : un repère souple attend la fin du titre. Réduisez le remplissage si l'heure doit être tenue.
+     INFO        Écart accepté #15
+        Alpha - Un : même fichier il y a 2 min (minimum 15 min), même titre il y a 2 min (minimum 20 min) et même artiste il y a 2 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #16
+        Beta - Deux : même fichier il y a 6 min (minimum 15 min), même titre il y a 6 min (minimum 20 min) et même artiste il y a 6 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #17
+        Alpha - Un : même fichier 4 min plus tard (minimum 15 min), même titre 4 min plus tard (minimum 20 min) et même artiste 4 min plus tard (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #18
+        Beta - Deux : même fichier il y a 6 min (minimum 15 min), même titre il y a 6 min (minimum 20 min) et même artiste il y a 6 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+     INFO        Écart accepté #19
+        Alpha - Un : même fichier il y a 2 min (minimum 15 min), même titre il y a 2 min (minimum 20 min) et même artiste il y a 2 min (minimum 10 min), écart accepté dans le budget de pénalité.
+        -> Rien à faire.
+  Mon 31/03 01:00 : 1 à corriger
+     À CORRIGER  Aucune horloge
+        La grille n'a pas d'horloge pour le lundi 31/03 à 01 h : rien ne peut être programmé.
+        -> Affectez une horloge à cette case dans l'onglet GRILLE, liste de l'écran sélectionnée (ou posez une exception de date).
+  Mon 31/03 02:00 : 1 à corriger
+     À CORRIGER  Aucune horloge
+        La grille n'a pas d'horloge pour le lundi 31/03 à 02 h : rien ne peut être programmé.
+        -> Affectez une horloge à cette case dans l'onglet GRILLE, liste de l'écran sélectionnée (ou posez une exception de date).
+= 1
+
+$ program generate RADIO 2031-03-31 3 --seed 7 --keep
+INF Génération station 1 liste 1 : 0 heure(s), 0 élément(s), 0 erreur(s), 0 avertissement(s) en {DUREE}
+INF Génération station 1 liste 2 : 3 heure(s), 0 élément(s), 3 erreur(s), 0 avertissement(s) en {DUREE}
+INF Génération station 1 liste 0 : 0 heure(s), 0 élément(s), 0 erreur(s), 0 avertissement(s) en {DUREE}
+Generation Mon 31/03 00:00 -> Mon 31/03 03:00 : 3 heure(s) generee(s), 6 ignoree(s), 0 elements · 3 problèmes à corriger · {DUREE}
+  Liste principale                0 heure(s) generee(s),    3 ignoree(s),      0 elements
+  ECRAN15                         0 heure(s) generee(s),    3 ignoree(s),      0 elements
+  ECRAN45                         3 heure(s) generee(s),    0 ignoree(s),      0 elements
+  Mon 31/03 00:00 : 1 à corriger
+     À CORRIGER  Aucune horloge
+        ECRAN45 : La grille n'a pas d'horloge pour le lundi 31/03 à 00 h : rien ne peut être programmé.
+        -> Affectez une horloge à cette case dans l'onglet GRILLE, liste de l'écran sélectionnée (ou posez une exception de date).
+  Mon 31/03 01:00 : 1 à corriger
+     À CORRIGER  Aucune horloge
+        ECRAN45 : La grille n'a pas d'horloge pour le lundi 31/03 à 01 h : rien ne peut être programmé.
+        -> Affectez une horloge à cette case dans l'onglet GRILLE, liste de l'écran sélectionnée (ou posez une exception de date).
+  Mon 31/03 02:00 : 1 à corriger
+     À CORRIGER  Aucune horloge
+        ECRAN45 : La grille n'a pas d'horloge pour le lundi 31/03 à 02 h : rien ne peut être programmé.
+        -> Affectez une horloge à cette case dans l'onglet GRILLE, liste de l'écran sélectionnée (ou posez une exception de date).
+= 1
+
+$ program log RADIO 2031-03-30
+=== Sun 30/03 00:00 Standard musique + habillage | 26 elements | +0:50 | planifiee
+    20 00:00:00 H Music      Epsilon                  Cinq                                 01:30 Musique 
+    21 00:01:30   Music      Alpha                    Un                                   03:20 Musique écart accepté : même fichier il y a 2 min (minimum 15 min), même titre il y a 2 min (minimum 20 min) et même artiste il y a 2 min (minimum 10 min)
+    22 00:04:50   Music      Epsilon                  Cinq                                 01:30 Musique écart accepté : même fichier il y a 5 min (minimum 15 min), même titre il y a 5 min (minimum 20 min) et même artiste il y a 5 min (minimum 10 min)
+    23 00:06:20   Music      Gamma                    Trois                                03:40 Musique 
+    24 00:10:00   Ad         Annonceur                Spot                                 00:30 Musique 
+    25 00:10:30   Music      Alpha                    Un                                   03:20 Musique écart accepté : même fichier 2 min plus tard (minimum 15 min), même titre 2 min plus tard (minimum 20 min) et même artiste 2 min plus tard (minimum 10 min)
+    26 00:13:50   Music      Delta                    Quatre                               04:00 Musique 
+    27 00:17:50   Ad         Annonceur                Spot                                 00:30 Musique écart accepté : même fichier il y a 8 min (minimum 15 min), même titre il y a 8 min (minimum 20 min) et même artiste il y a 8 min (minimum 10 min)
+    28 00:18:20   Music      Epsilon                  Cinq                                 01:30 Musique écart accepté : même fichier il y a 14 min (minimum 15 min) et même titre il y a 14 min (minimum 20 min)
+    29 00:20:00 S Music      Alpha                    Un                                   03:20 Musique écart accepté : même fichier il y a 1 min (minimum 15 min), même titre il y a 1 min (minimum 20 min) et même artiste il y a 1 min (minimum 10 min)
+    30 00:23:20   Music      Beta                     Deux                                 03:00 Musique écart accepté : même fichier il y a 1 min (minimum 15 min), même titre il y a 1 min (minimum 20 min) et même artiste il y a 1 min (minimum 10 min)
+    31 00:26:20   Ad         Annonceur                Spot                                 00:30 Musique écart accepté : même fichier il y a 8 min (minimum 15 min), même titre il y a 8 min (minimum 20 min) et même artiste il y a 8 min (minimum 10 min)
+    32 00:26:50   Music      Alpha                    Un                                   03:20 Musique écart accepté : même fichier il y a 2 min (minimum 15 min), même titre il y a 2 min (minimum 20 min) et même artiste il y a 2 min (minimum 10 min)
+    33 00:30:10   Music      Epsilon                  Cinq                                 01:30 Musique écart accepté : même fichier il y a 12 min (minimum 15 min) et même titre il y a 12 min (minimum 20 min)
+    34 00:31:40   Music      Gamma                    Trois                                03:40 Musique 
+    35 00:35:20   Music      Beta                     Deux                                 03:00 Musique écart accepté : même fichier il y a moins d'une minute (minimum 15 min), même titre il y a moins d'une minute (minimum 20 min) et même artiste il y a moins d'une minute (minimum 10 min)
+    36 00:38:20   Ad         Annonceur                Spot                                 00:30 Musique écart accepté : même fichier il y a 12 min (minimum 15 min) et même titre il y a 12 min (minimum 20 min)
+    37 00:38:50   Music      Epsilon                  Cinq                                 01:30 Musique écart accepté : même fichier il y a 9 min (minimum 15 min), même titre il y a 9 min (minimum 20 min) et même artiste il y a 9 min (minimum 10 min)
+    38 00:40:20 S Music      Beta                     Deux                                 03:00 Musique écart accepté : même fichier 1 min plus tard (minimum 15 min), même titre 1 min plus tard (minimum 20 min) et même artiste 1 min plus tard (minimum 10 min)
+    39 00:43:20   Music      Gamma                    Trois                                03:40 Musique écart accepté : même fichier il y a 12 min (minimum 15 min) et même titre il y a 12 min (minimum 20 min)
+    40 00:47:00   Music      Beta                     Deux                                 03:00 Musique écart accepté : même fichier 1 min plus tard (minimum 15 min), même titre 1 min plus tard (minimum 20 min) et même artiste 1 min plus tard (minimum 10 min)
+    41 00:50:00   Music      Delta                    Quatre                               04:00 Musique 
+    42 00:54:00   Music      Alpha                    Un                                   03:20 Musique écart accepté : même fichier 3 min plus tard (minimum 15 min), même titre 3 min plus tard (minimum 20 min) et même artiste 3 min plus tard (minimum 10 min)
+    43 00:57:20   Music      Epsilon                  Cinq                                 01:30 Musique écart accepté : même titre il y a 18 min (minimum 20 min)
+    44 00:58:50   Ad         Annonceur                Spot                                 00:30 Musique 
+    45 00:59:20   Music      Epsilon                  Cinq                                 01:30 Musique écart accepté : même fichier il y a 2 min (minimum 15 min), même titre il y a 2 min (minimum 20 min) et même artiste il y a 2 min (minimum 10 min)
+   ! À VÉRIFIER  Écran non inséré
+   !    L'écran « ECRAN15 » est planifié le dimanche 30/03 à 00 h mais aucun événement ne l'insère à l'antenne : il ne passera pas et sa place n'est pas réservée dans l'heure.
+   !    -> Créez l'événement d'insertion de l'écran (action InsertList) dans les événements, ou supprimez la liste si elle ne sert plus.
+   ! INFO        Écart accepté #2
+   !    Alpha - Un : même fichier il y a 2 min (minimum 15 min), même titre il y a 2 min (minimum 20 min) et même artiste il y a 2 min (minimum 10 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #3
+   !    Epsilon - Cinq : même fichier il y a 5 min (minimum 15 min), même titre il y a 5 min (minimum 20 min) et même artiste il y a 5 min (minimum 10 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #6
+   !    Alpha - Un : même fichier 2 min plus tard (minimum 15 min), même titre 2 min plus tard (minimum 20 min) et même artiste 2 min plus tard (minimum 10 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #8
+   !    Annonceur - Spot : même fichier il y a 8 min (minimum 15 min), même titre il y a 8 min (minimum 20 min) et même artiste il y a 8 min (minimum 10 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #9
+   !    Epsilon - Cinq : même fichier il y a 14 min (minimum 15 min) et même titre il y a 14 min (minimum 20 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #10
+   !    Alpha - Un : même fichier il y a 1 min (minimum 15 min), même titre il y a 1 min (minimum 20 min) et même artiste il y a 1 min (minimum 10 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #11
+   !    Beta - Deux : même fichier il y a 1 min (minimum 15 min), même titre il y a 1 min (minimum 20 min) et même artiste il y a 1 min (minimum 10 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #12
+   !    Annonceur - Spot : même fichier il y a 8 min (minimum 15 min), même titre il y a 8 min (minimum 20 min) et même artiste il y a 8 min (minimum 10 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #13
+   !    Alpha - Un : même fichier il y a 2 min (minimum 15 min), même titre il y a 2 min (minimum 20 min) et même artiste il y a 2 min (minimum 10 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #14
+   !    Epsilon - Cinq : même fichier il y a 12 min (minimum 15 min) et même titre il y a 12 min (minimum 20 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #16
+   !    Beta - Deux : même fichier il y a moins d'une minute (minimum 15 min), même titre il y a moins d'une minute (minimum 20 min) et même artiste il y a moins d'une minute (minimum 10 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #17
+   !    Annonceur - Spot : même fichier il y a 12 min (minimum 15 min) et même titre il y a 12 min (minimum 20 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #18
+   !    Epsilon - Cinq : même fichier il y a 9 min (minimum 15 min), même titre il y a 9 min (minimum 20 min) et même artiste il y a 9 min (minimum 10 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #19
+   !    Beta - Deux : même fichier 1 min plus tard (minimum 15 min), même titre 1 min plus tard (minimum 20 min) et même artiste 1 min plus tard (minimum 10 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #20
+   !    Gamma - Trois : même fichier il y a 12 min (minimum 15 min) et même titre il y a 12 min (minimum 20 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #21
+   !    Beta - Deux : même fichier 1 min plus tard (minimum 15 min), même titre 1 min plus tard (minimum 20 min) et même artiste 1 min plus tard (minimum 10 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #23
+   !    Alpha - Un : même fichier 3 min plus tard (minimum 15 min), même titre 3 min plus tard (minimum 20 min) et même artiste 3 min plus tard (minimum 10 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #24
+   !    Epsilon - Cinq : même titre il y a 18 min (minimum 20 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #26
+   !    Epsilon - Cinq : même fichier il y a 2 min (minimum 15 min), même titre il y a 2 min (minimum 20 min) et même artiste il y a 2 min (minimum 10 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Heure trop longue #26
+   !    L'heure planifiée dépasse 60:00 de 0:50 : le dernier titre sera coupé par le repère de l'heure suivante ou la décalera.
+   !    -> Retirez un titre ou raccourcissez un remplissage ; sinon l'antenne coupera en fondu au top de l'heure suivante.
+=== Sun 30/03 01:00 Standard musique + habillage | 22 elements | +0:10 | planifiee
+    46 01:00:00 H Music      Beta                     Deux                                 03:00 Musique écart accepté : même fichier il y a 6 min (minimum 15 min), même titre il y a 6 min (minimum 20 min) et même artiste il y a 6 min (minimum 10 min)
+    47 01:03:00   Music      Delta                    Quatre                               04:00 Musique écart accepté : même fichier il y a 13 min (minimum 15 min) et même titre il y a 13 min (minimum 20 min)
+    48 01:07:00   Music      Gamma                    Trois                                03:40 Musique 
+    49 01:10:40   Music      Delta                    Quatre                               04:00 Musique écart accepté : même fichier il y a 8 min (minimum 15 min), même titre il y a 8 min (minimum 20 min) et même artiste il y a 8 min (minimum 10 min)
+    50 01:14:40   Music      Alpha                    Un                                   03:20 Musique écart accepté : même titre il y a 18 min (minimum 20 min)
+    51 01:18:00   Ad         Annonceur                Spot                                 00:30 Musique écart accepté : même titre il y a 19 min (minimum 20 min)
+    52 01:18:30   Music      Epsilon                  Cinq                                 01:30 Musique écart accepté : même titre il y a 19 min (minimum 20 min)
+    53 01:20:00 S Music      Alpha                    Un                                   03:20 Musique écart accepté : même fichier il y a 5 min (minimum 15 min), même titre il y a 5 min (minimum 20 min) et même artiste il y a 5 min (minimum 10 min)
+    54 01:23:20   Music      Gamma                    Trois                                03:40 Musique écart accepté : même titre il y a 16 min (minimum 20 min)
+    55 01:27:00   Music      Beta                     Deux                                 03:00 Musique 
+    56 01:30:00   Music      Delta                    Quatre                               04:00 Musique écart accepté : même titre il y a 19 min (minimum 20 min)
+    57 01:34:00   Ad         Annonceur                Spot                                 00:30 Musique écart accepté : même titre il y a 16 min (minimum 20 min)
+    58 01:34:30   Music      Epsilon                  Cinq                                 01:30 Musique écart accepté : même titre il y a 16 min (minimum 20 min)
+    59 01:36:00   Ad         Annonceur                Spot                                 00:30 Musique écart accepté : même fichier il y a 2 min (minimum 15 min), même titre il y a 2 min (minimum 20 min) et même artiste il y a 2 min (minimum 10 min)
+    60 01:36:30   Music      Gamma                    Trois                                03:40 Musique écart accepté : même fichier il y a 13 min (minimum 15 min) et même titre il y a 13 min (minimum 20 min)
+    61 01:40:10 S Music      Delta                    Quatre                               04:00 Musique écart accepté : même fichier il y a 10 min (minimum 15 min) et même titre il y a 10 min (minimum 20 min)
+    62 01:44:10   Music      Gamma                    Trois                                03:40 Musique écart accepté : même fichier il y a 8 min (minimum 15 min), même titre il y a 8 min (minimum 20 min) et même artiste il y a 8 min (minimum 10 min)
+    63 01:47:50   Music      Delta                    Quatre                               04:00 Musique écart accepté : même fichier il y a 8 min (minimum 15 min), même titre il y a 8 min (minimum 20 min) et même artiste il y a 8 min (minimum 10 min)
+    64 01:51:50   Ad         Annonceur                Spot                                 00:30 Musique écart accepté : même titre il y a 16 min (minimum 20 min)
+    65 01:52:20   Music      Alpha                    Un                                   03:20 Musique 
+    66 01:55:40   Music      Beta                     Deux                                 03:00 Musique 
+    67 01:58:40   Music      Epsilon                  Cinq                                 01:30 Musique 
+   ! INFO        Écart accepté #1
+   !    Beta - Deux : même fichier il y a 6 min (minimum 15 min), même titre il y a 6 min (minimum 20 min) et même artiste il y a 6 min (minimum 10 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #2
+   !    Delta - Quatre : même fichier il y a 13 min (minimum 15 min) et même titre il y a 13 min (minimum 20 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #4
+   !    Delta - Quatre : même fichier il y a 8 min (minimum 15 min), même titre il y a 8 min (minimum 20 min) et même artiste il y a 8 min (minimum 10 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #5
+   !    Alpha - Un : même titre il y a 18 min (minimum 20 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #6
+   !    Annonceur - Spot : même titre il y a 19 min (minimum 20 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #7
+   !    Epsilon - Cinq : même titre il y a 19 min (minimum 20 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #8
+   !    Alpha - Un : même fichier il y a 5 min (minimum 15 min), même titre il y a 5 min (minimum 20 min) et même artiste il y a 5 min (minimum 10 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #9
+   !    Gamma - Trois : même titre il y a 16 min (minimum 20 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #11
+   !    Delta - Quatre : même titre il y a 19 min (minimum 20 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #12
+   !    Annonceur - Spot : même titre il y a 16 min (minimum 20 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #13
+   !    Epsilon - Cinq : même titre il y a 16 min (minimum 20 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #14
+   !    Annonceur - Spot : même fichier il y a 2 min (minimum 15 min), même titre il y a 2 min (minimum 20 min) et même artiste il y a 2 min (minimum 10 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #15
+   !    Gamma - Trois : même fichier il y a 13 min (minimum 15 min) et même titre il y a 13 min (minimum 20 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #16
+   !    Delta - Quatre : même fichier il y a 10 min (minimum 15 min) et même titre il y a 10 min (minimum 20 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #17
+   !    Gamma - Trois : même fichier il y a 8 min (minimum 15 min), même titre il y a 8 min (minimum 20 min) et même artiste il y a 8 min (minimum 10 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #18
+   !    Delta - Quatre : même fichier il y a 8 min (minimum 15 min), même titre il y a 8 min (minimum 20 min) et même artiste il y a 8 min (minimum 10 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #19
+   !    Annonceur - Spot : même titre il y a 16 min (minimum 20 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+=== Sun 30/03 03:00 Standard musique + habillage | 26 elements | +0:20 | planifiee
+    68 03:00:00 H Music      Beta                     Deux                                 03:00 Musique écart accepté : même fichier il y a 4 min (minimum 15 min), même titre il y a 4 min (minimum 20 min) et même artiste il y a 4 min (minimum 10 min)
+    69 03:03:00   Music      Alpha                    Un                                   03:20 Musique écart accepté : même fichier il y a 11 min (minimum 15 min) et même titre il y a 11 min (minimum 20 min)
+    70 03:06:20   Ad         Annonceur                Spot                                 00:30 Musique écart accepté : même fichier il y a 14 min (minimum 15 min) et même titre il y a 14 min (minimum 20 min)
+    71 03:06:50   Music      Alpha                    Un                                   03:20 Musique écart accepté : même fichier il y a 4 min (minimum 15 min), même titre il y a 4 min (minimum 20 min) et même artiste il y a 4 min (minimum 10 min)
+    72 03:10:10   Music      Gamma                    Trois                                03:40 Musique 
+    73 03:13:50   Music      Epsilon                  Cinq                                 01:30 Musique écart accepté : même titre il y a 15 min (minimum 20 min)
+    74 03:15:20   Music      Gamma                    Trois                                03:40 Musique écart accepté : même fichier il y a 5 min (minimum 15 min), même titre il y a 5 min (minimum 20 min) et même artiste il y a 5 min (minimum 10 min)
+    75 03:19:00   Ad         Annonceur                Spot                                 00:30 Musique écart accepté : même fichier il y a 13 min (minimum 15 min) et même titre il y a 13 min (minimum 20 min)
+    76 03:19:30   Music      Epsilon                  Cinq                                 01:30 Musique écart accepté : même fichier il y a 6 min (minimum 15 min), même titre il y a 6 min (minimum 20 min) et même artiste il y a 6 min (minimum 10 min)
+    77 03:21:00 S Ad         Annonceur                Spot                                 00:30 Musique écart accepté : même fichier il y a 2 min (minimum 15 min), même titre il y a 2 min (minimum 20 min) et même artiste il y a 2 min (minimum 10 min)
+    78 03:21:30   Music      Alpha                    Un                                   03:20 Musique écart accepté : même fichier il y a 15 min (minimum 15 min) et même titre il y a 15 min (minimum 20 min)
+    79 03:24:50   Ad         Annonceur                Spot                                 00:30 Musique écart accepté : même fichier il y a 4 min (minimum 15 min), même titre il y a 4 min (minimum 20 min) et même artiste il y a 4 min (minimum 10 min)
+    80 03:25:20   Music      Epsilon                  Cinq                                 01:30 Musique écart accepté : même fichier il y a 6 min (minimum 15 min), même titre il y a 6 min (minimum 20 min) et même artiste il y a 6 min (minimum 10 min)
+    81 03:26:50   Music      Delta                    Quatre                               04:00 Musique 
+    82 03:30:50   Ad         Annonceur                Spot                                 00:30 Musique écart accepté : même fichier il y a 6 min (minimum 15 min), même titre il y a 6 min (minimum 20 min) et même artiste il y a 6 min (minimum 10 min)
+    83 03:31:20   Music      Gamma                    Trois                                03:40 Musique écart accepté : même titre il y a 16 min (minimum 20 min)
+    84 03:35:00   Music      Delta                    Quatre                               04:00 Musique écart accepté : même fichier il y a 8 min (minimum 15 min), même titre il y a 8 min (minimum 20 min) et même artiste il y a 8 min (minimum 10 min)
+    85 03:39:00   Ad         Annonceur                Spot                                 00:30 Musique écart accepté : même fichier il y a 8 min (minimum 15 min), même titre il y a 8 min (minimum 20 min) et même artiste il y a 8 min (minimum 10 min)
+    86 03:39:30   Music      Epsilon                  Cinq                                 01:30 Musique écart accepté : même fichier il y a 14 min (minimum 15 min) et même titre il y a 14 min (minimum 20 min)
+    87 03:41:00 S Music      Gamma                    Trois                                03:40 Musique écart accepté : même fichier il y a 10 min (minimum 15 min), même titre il y a 10 min (minimum 20 min) et même artiste il y a 10 min (minimum 10 min)
+    88 03:44:40   Music      Beta                     Deux                                 03:00 Musique 
+    89 03:47:40   Music      Alpha                    Un                                   03:20 Musique 
+    90 03:51:00   Music      Delta                    Quatre                               04:00 Musique écart accepté : même titre il y a 16 min (minimum 20 min)
+    91 03:55:00   Music      Alpha                    Un                                   03:20 Musique écart accepté : même fichier il y a 7 min (minimum 15 min), même titre il y a 7 min (minimum 20 min) et même artiste il y a 7 min (minimum 10 min)
+    92 03:58:20   Ad         Annonceur                Spot                                 00:30 Musique écart accepté : même titre il y a 19 min (minimum 20 min)
+    93 03:58:50   Music      Epsilon                  Cinq                                 01:30 Musique écart accepté : même titre il y a 19 min (minimum 20 min)
+   ! INFO        Écart accepté #1
+   !    Beta - Deux : même fichier il y a 4 min (minimum 15 min), même titre il y a 4 min (minimum 20 min) et même artiste il y a 4 min (minimum 10 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #2
+   !    Alpha - Un : même fichier il y a 11 min (minimum 15 min) et même titre il y a 11 min (minimum 20 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #3
+   !    Annonceur - Spot : même fichier il y a 14 min (minimum 15 min) et même titre il y a 14 min (minimum 20 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #4
+   !    Alpha - Un : même fichier il y a 4 min (minimum 15 min), même titre il y a 4 min (minimum 20 min) et même artiste il y a 4 min (minimum 10 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #6
+   !    Epsilon - Cinq : même titre il y a 15 min (minimum 20 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #7
+   !    Gamma - Trois : même fichier il y a 5 min (minimum 15 min), même titre il y a 5 min (minimum 20 min) et même artiste il y a 5 min (minimum 10 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #8
+   !    Annonceur - Spot : même fichier il y a 13 min (minimum 15 min) et même titre il y a 13 min (minimum 20 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #9
+   !    Epsilon - Cinq : même fichier il y a 6 min (minimum 15 min), même titre il y a 6 min (minimum 20 min) et même artiste il y a 6 min (minimum 10 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #10
+   !    Annonceur - Spot : même fichier il y a 2 min (minimum 15 min), même titre il y a 2 min (minimum 20 min) et même artiste il y a 2 min (minimum 10 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Débordement sur un repère #10
+   !    Epsilon - Cinq déborde de 1:00 sur le repère souple de 03:20:00 : le repère sera décalé de 1:00.
+   !    -> Rien d'obligatoire : un repère souple attend la fin du titre. Réduisez le remplissage si l'heure doit être tenue.
+   ! INFO        Écart accepté #11
+   !    Alpha - Un : même fichier il y a 15 min (minimum 15 min) et même titre il y a 15 min (minimum 20 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #12
+   !    Annonceur - Spot : même fichier il y a 4 min (minimum 15 min), même titre il y a 4 min (minimum 20 min) et même artiste il y a 4 min (minimum 10 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #13
+   !    Epsilon - Cinq : même fichier il y a 6 min (minimum 15 min), même titre il y a 6 min (minimum 20 min) et même artiste il y a 6 min (minimum 10 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #15
+   !    Annonceur - Spot : même fichier il y a 6 min (minimum 15 min), même titre il y a 6 min (minimum 20 min) et même artiste il y a 6 min (minimum 10 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #16
+   !    Gamma - Trois : même titre il y a 16 min (minimum 20 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #17
+   !    Delta - Quatre : même fichier il y a 8 min (minimum 15 min), même titre il y a 8 min (minimum 20 min) et même artiste il y a 8 min (minimum 10 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #18
+   !    Annonceur - Spot : même fichier il y a 8 min (minimum 15 min), même titre il y a 8 min (minimum 20 min) et même artiste il y a 8 min (minimum 10 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #19
+   !    Epsilon - Cinq : même fichier il y a 14 min (minimum 15 min) et même titre il y a 14 min (minimum 20 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #20
+   !    Gamma - Trois : même fichier il y a 10 min (minimum 15 min), même titre il y a 10 min (minimum 20 min) et même artiste il y a 10 min (minimum 10 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Débordement sur un repère #20
+   !    Epsilon - Cinq déborde de 1:00 sur le repère souple de 03:40:00 : le repère sera décalé de 1:00.
+   !    -> Rien d'obligatoire : un repère souple attend la fin du titre. Réduisez le remplissage si l'heure doit être tenue.
+   ! INFO        Écart accepté #23
+   !    Delta - Quatre : même titre il y a 16 min (minimum 20 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #24
+   !    Alpha - Un : même fichier il y a 7 min (minimum 15 min), même titre il y a 7 min (minimum 20 min) et même artiste il y a 7 min (minimum 10 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #25
+   !    Annonceur - Spot : même titre il y a 19 min (minimum 20 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #26
+   !    Epsilon - Cinq : même titre il y a 19 min (minimum 20 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+=== Sun 30/03 04:00 Standard musique + habillage | 25 elements | -0:10 | planifiee
+    94 04:00:00 H Music      Gamma                    Trois                                03:40 Musique écart accepté : même titre il y a 19 min (minimum 20 min)
+    95 04:03:40   Music      Epsilon                  Cinq                                 01:30 Musique écart accepté : même fichier il y a 5 min (minimum 15 min), même titre il y a 5 min (minimum 20 min) et même artiste il y a 5 min (minimum 10 min)
+    96 04:05:10   Music      Alpha                    Un                                   03:20 Musique écart accepté : même fichier il y a 10 min (minimum 15 min) et même titre il y a 10 min (minimum 20 min)
+    97 04:08:30   Music      Gamma                    Trois                                03:40 Musique écart accepté : même fichier il y a 8 min (minimum 15 min), même titre il y a 8 min (minimum 20 min) et même artiste il y a 8 min (minimum 10 min)
+    98 04:12:10   Music      Epsilon                  Cinq                                 01:30 Musique écart accepté : même fichier il y a 8 min (minimum 15 min), même titre il y a 8 min (minimum 20 min) et même artiste il y a 8 min (minimum 10 min)
+    99 04:13:40   Music      Gamma                    Trois                                03:40 Musique écart accepté : même fichier il y a 5 min (minimum 15 min), même titre il y a 5 min (minimum 20 min) et même artiste il y a 5 min (minimum 10 min)
+   100 04:17:20   Ad         Annonceur                Spot                                 00:30 Musique écart accepté : même titre il y a 19 min (minimum 20 min)
+   101 04:17:50   Music      Epsilon                  Cinq                                 01:30 Musique écart accepté : même fichier il y a 6 min (minimum 15 min), même titre il y a 6 min (minimum 20 min) et même artiste il y a 6 min (minimum 10 min)
+   102 04:19:20   Ad         Annonceur                Spot                                 00:30 Musique écart accepté : même fichier il y a 2 min (minimum 15 min), même titre il y a 2 min (minimum 20 min) et même artiste il y a 2 min (minimum 10 min)
+   103 04:20:00 S Music      Alpha                    Un                                   03:20 Musique écart accepté : même fichier il y a 15 min (minimum 15 min) et même titre il y a 15 min (minimum 20 min)
+   104 04:23:20   Music      Beta                     Deux                                 03:00 Musique 
+   105 04:26:20   Music      Alpha                    Un                                   03:20 Musique écart accepté : même fichier il y a 6 min (minimum 15 min), même titre il y a 6 min (minimum 20 min) et même artiste il y a 6 min (minimum 10 min)
+   106 04:29:40   Music      Epsilon                  Cinq                                 01:30 Musique écart accepté : même fichier il y a 12 min (minimum 15 min) et même titre il y a 12 min (minimum 20 min)
+   107 04:31:10   Music      Gamma                    Trois                                03:40 Musique écart accepté : même titre il y a 18 min (minimum 20 min)
+   108 04:34:50   Ad         Annonceur                Spot                                 00:30 Musique écart accepté : même titre il y a 16 min (minimum 20 min)
+   109 04:35:20   Music      Delta                    Quatre                               04:00 Musique 
+   110 04:39:20   Ad         Annonceur                Spot                                 00:30 Musique écart accepté : même fichier il y a 4 min (minimum 15 min), même titre il y a 4 min (minimum 20 min) et même artiste il y a 4 min (minimum 10 min)
+   111 04:40:00 S Music      Alpha                    Un                                   03:20 Musique écart accepté : même fichier il y a 14 min (minimum 15 min) et même titre il y a 14 min (minimum 20 min)
+   112 04:43:20   Music      Gamma                    Trois                                03:40 Musique écart accepté : même fichier il y a 12 min (minimum 15 min) et même titre il y a 12 min (minimum 20 min)
+   113 04:47:00   Music      Alpha                    Un                                   03:20 Musique écart accepté : même fichier il y a 7 min (minimum 15 min), même titre il y a 7 min (minimum 20 min) et même artiste il y a 7 min (minimum 10 min)
+   114 04:50:20   Music      Delta                    Quatre                               04:00 Musique écart accepté : même titre il y a 15 min (minimum 20 min)
+   115 04:54:20   Music      Beta                     Deux                                 03:00 Musique 
+   116 04:57:20   Ad         Annonceur                Spot                                 00:30 Musique écart accepté : même titre il y a 18 min (minimum 20 min)
+   117 04:57:50   Music      Epsilon                  Cinq                                 01:30 Musique 
+   118 04:59:20   Ad         Annonceur                Spot                                 00:30 Musique écart accepté : même fichier il y a 2 min (minimum 15 min), même titre il y a 2 min (minimum 20 min) et même artiste il y a 2 min (minimum 10 min)
+   ! INFO        Écart accepté #1
+   !    Gamma - Trois : même titre il y a 19 min (minimum 20 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #2
+   !    Epsilon - Cinq : même fichier il y a 5 min (minimum 15 min), même titre il y a 5 min (minimum 20 min) et même artiste il y a 5 min (minimum 10 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #3
+   !    Alpha - Un : même fichier il y a 10 min (minimum 15 min) et même titre il y a 10 min (minimum 20 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #4
+   !    Gamma - Trois : même fichier il y a 8 min (minimum 15 min), même titre il y a 8 min (minimum 20 min) et même artiste il y a 8 min (minimum 10 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #5
+   !    Epsilon - Cinq : même fichier il y a 8 min (minimum 15 min), même titre il y a 8 min (minimum 20 min) et même artiste il y a 8 min (minimum 10 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #6
+   !    Gamma - Trois : même fichier il y a 5 min (minimum 15 min), même titre il y a 5 min (minimum 20 min) et même artiste il y a 5 min (minimum 10 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #7
+   !    Annonceur - Spot : même titre il y a 19 min (minimum 20 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #8
+   !    Epsilon - Cinq : même fichier il y a 6 min (minimum 15 min), même titre il y a 6 min (minimum 20 min) et même artiste il y a 6 min (minimum 10 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #9
+   !    Annonceur - Spot : même fichier il y a 2 min (minimum 15 min), même titre il y a 2 min (minimum 20 min) et même artiste il y a 2 min (minimum 10 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #10
+   !    Alpha - Un : même fichier il y a 15 min (minimum 15 min) et même titre il y a 15 min (minimum 20 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #12
+   !    Alpha - Un : même fichier il y a 6 min (minimum 15 min), même titre il y a 6 min (minimum 20 min) et même artiste il y a 6 min (minimum 10 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #13
+   !    Epsilon - Cinq : même fichier il y a 12 min (minimum 15 min) et même titre il y a 12 min (minimum 20 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #14
+   !    Gamma - Trois : même titre il y a 18 min (minimum 20 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #15
+   !    Annonceur - Spot : même titre il y a 16 min (minimum 20 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #17
+   !    Annonceur - Spot : même fichier il y a 4 min (minimum 15 min), même titre il y a 4 min (minimum 20 min) et même artiste il y a 4 min (minimum 10 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #18
+   !    Alpha - Un : même fichier il y a 14 min (minimum 15 min) et même titre il y a 14 min (minimum 20 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #19
+   !    Gamma - Trois : même fichier il y a 12 min (minimum 15 min) et même titre il y a 12 min (minimum 20 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #20
+   !    Alpha - Un : même fichier il y a 7 min (minimum 15 min), même titre il y a 7 min (minimum 20 min) et même artiste il y a 7 min (minimum 10 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #21
+   !    Delta - Quatre : même titre il y a 15 min (minimum 20 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #23
+   !    Annonceur - Spot : même titre il y a 18 min (minimum 20 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #25
+   !    Annonceur - Spot : même fichier il y a 2 min (minimum 15 min), même titre il y a 2 min (minimum 20 min) et même artiste il y a 2 min (minimum 10 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+= 0
+
+$ program log RADIO 2031-03-31 1
+=== Mon 31/03 01:00 Standard musique + habillage | 26 elements | +0:10 | planifiee
+   146 01:00:00 H Ad         Annonceur                Spot                                 00:30 Musique écart accepté : même fichier il y a 2 min (minimum 15 min), même titre il y a 2 min (minimum 20 min) et même artiste il y a 2 min (minimum 10 min)
+   147 01:00:30   Music      Beta                     Deux                                 03:00 Musique 
+   148 01:03:30   Music      Alpha                    Un                                   03:20 Musique écart accepté : même fichier il y a 9 min (minimum 15 min), même titre il y a 9 min (minimum 20 min) et même artiste il y a 9 min (minimum 10 min)
+   149 01:06:50   Ad         Annonceur                Spot                                 00:30 Musique écart accepté : même fichier il y a 7 min (minimum 15 min), même titre il y a 7 min (minimum 20 min) et même artiste il y a 7 min (minimum 10 min)
+   150 01:07:20   Music      Beta                     Deux                                 03:00 Musique écart accepté : même fichier il y a 7 min (minimum 15 min), même titre il y a 7 min (minimum 20 min) et même artiste il y a 7 min (minimum 10 min)
+   151 01:10:20   Music      Gamma                    Trois                                03:40 Musique écart accepté : même titre il y a 19 min (minimum 20 min)
+   152 01:14:00   Music      Delta                    Quatre                               04:00 Musique 
+   153 01:18:00   Music      Epsilon                  Cinq                                 01:30 Musique écart accepté : même titre il y a 20 min (minimum 20 min)
+   154 01:19:30   Ad         Annonceur                Spot                                 00:30 Musique écart accepté : même fichier il y a 13 min (minimum 15 min) et même titre il y a 13 min (minimum 20 min)
+   155 01:20:00 S Music      Alpha                    Un                                   03:20 Musique écart accepté : même titre il y a 16 min (minimum 20 min)
+   156 01:23:20   Ad         Annonceur                Spot                                 00:30 Musique écart accepté : même fichier il y a 4 min (minimum 15 min), même titre il y a 4 min (minimum 20 min) et même artiste il y a 4 min (minimum 10 min)
+   157 01:23:50   Music      Beta                     Deux                                 03:00 Musique écart accepté : même titre il y a 16 min (minimum 20 min)
+   158 01:26:50   Music      Epsilon                  Cinq                                 01:30 Musique écart accepté : même fichier il y a 9 min (minimum 15 min), même titre il y a 9 min (minimum 20 min) et même artiste il y a 9 min (minimum 10 min)
+   159 01:28:20   Music      Beta                     Deux                                 03:00 Musique écart accepté : même fichier il y a 4 min (minimum 15 min), même titre il y a 4 min (minimum 20 min) et même artiste il y a 4 min (minimum 10 min)
+   160 01:31:20   Music      Epsilon                  Cinq                                 01:30 Musique écart accepté : même fichier il y a 4 min (minimum 15 min), même titre il y a 4 min (minimum 20 min) et même artiste il y a 4 min (minimum 10 min)
+   161 01:32:50   Ad         Annonceur                Spot                                 00:30 Musique écart accepté : même fichier il y a 10 min (minimum 15 min), même titre il y a 10 min (minimum 20 min) et même artiste il y a 10 min (minimum 10 min)
+   162 01:33:20   Music      Gamma                    Trois                                03:40 Musique 
+   163 01:37:00   Music      Beta                     Deux                                 03:00 Musique écart accepté : même fichier il y a 9 min (minimum 15 min), même titre il y a 9 min (minimum 20 min) et même artiste il y a 9 min (minimum 10 min)
+   164 01:40:00 S Music      Epsilon                  Cinq                                 01:30 Musique écart accepté : même fichier il y a 9 min (minimum 15 min), même titre il y a 9 min (minimum 20 min) et même artiste il y a 9 min (minimum 10 min)
+   165 01:41:30   Music      Beta                     Deux                                 03:00 Musique écart accepté : même fichier il y a 4 min (minimum 15 min), même titre il y a 4 min (minimum 20 min) et même artiste il y a 4 min (minimum 10 min)
+   166 01:44:30   Music      Gamma                    Trois                                03:40 Musique écart accepté : même fichier il y a 11 min (minimum 15 min) et même titre il y a 11 min (minimum 20 min)
+   167 01:48:10   Ad         Annonceur                Spot                                 00:30 Musique écart accepté : même titre il y a 15 min (minimum 20 min)
+   168 01:48:40   Music      Gamma                    Trois                                03:40 Musique écart accepté : même fichier il y a 4 min (minimum 15 min), même titre il y a 4 min (minimum 20 min) et même artiste il y a 4 min (minimum 10 min)
+   169 01:52:20   Music      Delta                    Quatre                               04:00 Musique 
+   170 01:56:20   Music      Alpha                    Un                                   03:20 Musique 
+   171 01:59:40   Ad         Annonceur                Spot                                 00:30 Musique écart accepté : même fichier il y a 12 min (minimum 15 min) et même titre il y a 12 min (minimum 20 min)
+   ! INFO        Écart accepté #1
+   !    Annonceur - Spot : même fichier il y a 2 min (minimum 15 min), même titre il y a 2 min (minimum 20 min) et même artiste il y a 2 min (minimum 10 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #3
+   !    Alpha - Un : même fichier il y a 9 min (minimum 15 min), même titre il y a 9 min (minimum 20 min) et même artiste il y a 9 min (minimum 10 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #4
+   !    Annonceur - Spot : même fichier il y a 7 min (minimum 15 min), même titre il y a 7 min (minimum 20 min) et même artiste il y a 7 min (minimum 10 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #5
+   !    Beta - Deux : même fichier il y a 7 min (minimum 15 min), même titre il y a 7 min (minimum 20 min) et même artiste il y a 7 min (minimum 10 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #6
+   !    Gamma - Trois : même titre il y a 19 min (minimum 20 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #8
+   !    Epsilon - Cinq : même titre il y a 20 min (minimum 20 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #9
+   !    Annonceur - Spot : même fichier il y a 13 min (minimum 15 min) et même titre il y a 13 min (minimum 20 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #10
+   !    Alpha - Un : même titre il y a 16 min (minimum 20 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #11
+   !    Annonceur - Spot : même fichier il y a 4 min (minimum 15 min), même titre il y a 4 min (minimum 20 min) et même artiste il y a 4 min (minimum 10 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #12
+   !    Beta - Deux : même titre il y a 16 min (minimum 20 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #13
+   !    Epsilon - Cinq : même fichier il y a 9 min (minimum 15 min), même titre il y a 9 min (minimum 20 min) et même artiste il y a 9 min (minimum 10 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #14
+   !    Beta - Deux : même fichier il y a 4 min (minimum 15 min), même titre il y a 4 min (minimum 20 min) et même artiste il y a 4 min (minimum 10 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #15
+   !    Epsilon - Cinq : même fichier il y a 4 min (minimum 15 min), même titre il y a 4 min (minimum 20 min) et même artiste il y a 4 min (minimum 10 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #16
+   !    Annonceur - Spot : même fichier il y a 10 min (minimum 15 min), même titre il y a 10 min (minimum 20 min) et même artiste il y a 10 min (minimum 10 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #18
+   !    Beta - Deux : même fichier il y a 9 min (minimum 15 min), même titre il y a 9 min (minimum 20 min) et même artiste il y a 9 min (minimum 10 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #19
+   !    Epsilon - Cinq : même fichier il y a 9 min (minimum 15 min), même titre il y a 9 min (minimum 20 min) et même artiste il y a 9 min (minimum 10 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #20
+   !    Beta - Deux : même fichier il y a 4 min (minimum 15 min), même titre il y a 4 min (minimum 20 min) et même artiste il y a 4 min (minimum 10 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #21
+   !    Gamma - Trois : même fichier il y a 11 min (minimum 15 min) et même titre il y a 11 min (minimum 20 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #22
+   !    Annonceur - Spot : même titre il y a 15 min (minimum 20 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #23
+   !    Gamma - Trois : même fichier il y a 4 min (minimum 15 min), même titre il y a 4 min (minimum 20 min) et même artiste il y a 4 min (minimum 10 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #26
+   !    Annonceur - Spot : même fichier il y a 12 min (minimum 15 min) et même titre il y a 12 min (minimum 20 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+= 0
+
+$ program log RADIO 2031-03-31 1 --list ECRAN15
+=== Mon 31/03 01:00  | 0 elements | -0:00 | planifiee
+   ! À CORRIGER  Aucune horloge
+   !    La grille n'a pas d'horloge pour le lundi 31/03 à 01 h : rien ne peut être programmé.
+   !    -> Affectez une horloge à cette case dans l'onglet GRILLE, liste de l'écran sélectionnée (ou posez une exception de date).
+= 0
+
+$ program log RADIO 2031-04-05
+Aucune heure generee sur cette plage.
+= 0
+
+$ program log RADIO 2031-03-31 25
+FTL Commande en echec
+Panne : Hour, Minute, and Second parameters describe an un-representable DateTime.
+= 1
+
+$ program export RADIO 2031-03-31 1
+<LogHour version="1" stationId="1" hourStartUtc="{DATE}" logListId="0" clock="Standard musique + habillage">
+  <Entry kind="Ad" title="Spot" artist="Annonceur" filePath="{DIR}/pub/Annonceur - Spot.wav" durationMs="30000" timing="Hard" mediaItemId="6" offsetMs="0" source="Musique" note="écart accepté : même fichier il y a 2 min (minimum 15 min), même titre il y a 2 min (minimum 20 min) et même artiste il y a 2 min (minimum 10 min)" />
+  <Entry kind="Music" title="Deux" artist="Beta" filePath="{DIR}/m2/Beta - Deux.wav" durationMs="180000" timing="Normal" mediaItemId="2" source="Musique" />
+  <Entry kind="Music" title="Un" artist="Alpha" filePath="{DIR}/m1/Alpha - Un.wav" durationMs="200000" timing="Normal" mediaItemId="1" source="Musique" note="écart accepté : même fichier il y a 9 min (minimum 15 min), même titre il y a 9 min (minimum 20 min) et même artiste il y a 9 min (minimum 10 min)" />
+  <Entry kind="Ad" title="Spot" artist="Annonceur" filePath="{DIR}/pub/Annonceur - Spot.wav" durationMs="30000" timing="Normal" mediaItemId="6" source="Musique" note="écart accepté : même fichier il y a 7 min (minimum 15 min), même titre il y a 7 min (minimum 20 min) et même artiste il y a 7 min (minimum 10 min)" />
+  <Entry kind="Music" title="Deux" artist="Beta" filePath="{DIR}/m2/Beta - Deux.wav" durationMs="180000" timing="Normal" mediaItemId="2" source="Musique" note="écart accepté : même fichier il y a 7 min (minimum 15 min), même titre il y a 7 min (minimum 20 min) et même artiste il y a 7 min (minimum 10 min)" />
+  <Entry kind="Music" title="Trois" artist="Gamma" filePath="{DIR}/m3/Gamma - Trois.wav" durationMs="220000" timing="Normal" mediaItemId="3" source="Musique" note="écart accepté : même titre il y a 19 min (minimum 20 min)" />
+  <Entry kind="Music" title="Quatre" artist="Delta" filePath="{DIR}/m4/Delta - Quatre.wav" durationMs="240000" timing="Normal" mediaItemId="4" source="Musique" />
+  <Entry kind="Music" title="Cinq" artist="Epsilon" filePath="{DIR}/m5/Epsilon - Cinq.wav" durationMs="90000" timing="Normal" mediaItemId="5" source="Musique" note="écart accepté : même titre il y a 20 min (minimum 20 min)" />
+  <Entry kind="Ad" title="Spot" artist="Annonceur" filePath="{DIR}/pub/Annonceur - Spot.wav" durationMs="30000" timing="Normal" mediaItemId="6" source="Musique" note="écart accepté : même fichier il y a 13 min (minimum 15 min) et même titre il y a 13 min (minimum 20 min)" />
+  <Entry kind="Music" title="Un" artist="Alpha" filePath="{DIR}/m1/Alpha - Un.wav" durationMs="200000" timing="Soft" mediaItemId="1" offsetMs="1200000" source="Musique" note="écart accepté : même titre il y a 16 min (minimum 20 min)" />
+  <Entry kind="Ad" title="Spot" artist="Annonceur" filePath="{DIR}/pub/Annonceur - Spot.wav" durationMs="30000" timing="Normal" mediaItemId="6" source="Musique" note="écart accepté : même fichier il y a 4 min (minimum 15 min), même titre il y a 4 min (minimum 20 min) et même artiste il y a 4 min (minimum 10 min)" />
+  <Entry kind="Music" title="Deux" artist="Beta" filePath="{DIR}/m2/Beta - Deux.wav" durationMs="180000" timing="Normal" mediaItemId="2" source="Musique" note="écart accepté : même titre il y a 16 min (minimum 20 min)" />
+  <Entry kind="Music" title="Cinq" artist="Epsilon" filePath="{DIR}/m5/Epsilon - Cinq.wav" durationMs="90000" timing="Normal" mediaItemId="5" source="Musique" note="écart accepté : même fichier il y a 9 min (minimum 15 min), même titre il y a 9 min (minimum 20 min) et même artiste il y a 9 min (minimum 10 min)" />
+  <Entry kind="Music" title="Deux" artist="Beta" filePath="{DIR}/m2/Beta - Deux.wav" durationMs="180000" timing="Normal" mediaItemId="2" source="Musique" note="écart accepté : même fichier il y a 4 min (minimum 15 min), même titre il y a 4 min (minimum 20 min) et même artiste il y a 4 min (minimum 10 min)" />
+  <Entry kind="Music" title="Cinq" artist="Epsilon" filePath="{DIR}/m5/Epsilon - Cinq.wav" durationMs="90000" timing="Normal" mediaItemId="5" source="Musique" note="écart accepté : même fichier il y a 4 min (minimum 15 min), même titre il y a 4 min (minimum 20 min) et même artiste il y a 4 min (minimum 10 min)" />
+  <Entry kind="Ad" title="Spot" artist="Annonceur" filePath="{DIR}/pub/Annonceur - Spot.wav" durationMs="30000" timing="Normal" mediaItemId="6" source="Musique" note="écart accepté : même fichier il y a 10 min (minimum 15 min), même titre il y a 10 min (minimum 20 min) et même artiste il y a 10 min (minimum 10 min)" />
+  <Entry kind="Music" title="Trois" artist="Gamma" filePath="{DIR}/m3/Gamma - Trois.wav" durationMs="220000" timing="Normal" mediaItemId="3" source="Musique" />
+  <Entry kind="Music" title="Deux" artist="Beta" filePath="{DIR}/m2/Beta - Deux.wav" durationMs="180000" timing="Normal" mediaItemId="2" source="Musique" note="écart accepté : même fichier il y a 9 min (minimum 15 min), même titre il y a 9 min (minimum 20 min) et même artiste il y a 9 min (minimum 10 min)" />
+  <Entry kind="Music" title="Cinq" artist="Epsilon" filePath="{DIR}/m5/Epsilon - Cinq.wav" durationMs="90000" timing="Soft" mediaItemId="5" offsetMs="2400000" source="Musique" note="écart accepté : même fichier il y a 9 min (minimum 15 min), même titre il y a 9 min (minimum 20 min) et même artiste il y a 9 min (minimum 10 min)" />
+  <Entry kind="Music" title="Deux" artist="Beta" filePath="{DIR}/m2/Beta - Deux.wav" durationMs="180000" timing="Normal" mediaItemId="2" source="Musique" note="écart accepté : même fichier il y a 4 min (minimum 15 min), même titre il y a 4 min (minimum 20 min) et même artiste il y a 4 min (minimum 10 min)" />
+  <Entry kind="Music" title="Trois" artist="Gamma" filePath="{DIR}/m3/Gamma - Trois.wav" durationMs="220000" timing="Normal" mediaItemId="3" source="Musique" note="écart accepté : même fichier il y a 11 min (minimum 15 min) et même titre il y a 11 min (minimum 20 min)" />
+  <Entry kind="Ad" title="Spot" artist="Annonceur" filePath="{DIR}/pub/Annonceur - Spot.wav" durationMs="30000" timing="Normal" mediaItemId="6" source="Musique" note="écart accepté : même titre il y a 15 min (minimum 20 min)" />
+  <Entry kind="Music" title="Trois" artist="Gamma" filePath="{DIR}/m3/Gamma - Trois.wav" durationMs="220000" timing="Normal" mediaItemId="3" source="Musique" note="écart accepté : même fichier il y a 4 min (minimum 15 min), même titre il y a 4 min (minimum 20 min) et même artiste il y a 4 min (minimum 10 min)" />
+  <Entry kind="Music" title="Quatre" artist="Delta" filePath="{DIR}/m4/Delta - Quatre.wav" durationMs="240000" timing="Normal" mediaItemId="4" source="Musique" />
+  <Entry kind="Music" title="Un" artist="Alpha" filePath="{DIR}/m1/Alpha - Un.wav" durationMs="200000" timing="Normal" mediaItemId="1" source="Musique" />
+  <Entry kind="Ad" title="Spot" artist="Annonceur" filePath="{DIR}/pub/Annonceur - Spot.wav" durationMs="30000" timing="Normal" mediaItemId="6" source="Musique" note="écart accepté : même fichier il y a 12 min (minimum 15 min) et même titre il y a 12 min (minimum 20 min)" />
+</LogHour>= 0
+
+$ program export RADIO 2031-03-31 1 --format m3u --out {DIR}/heure.m3u
+INF Heure exportee dans {DIR}/heure.m3u
+= 0
+
+$ program export RADIO 2031-03-31 1 --format wav
+FTL Commande en echec
+Panne : Format d'export inconnu : wav (xml ou m3u)
+= 1
+
+& heure.m3u
+#EXTM3U
+#PLAYLIST:2031-03-30 23:00 UTC Standard musique + habillage
+#EXTINF:30,Annonceur - Spot
+#EXT-X-RADIO-TIMING:Hard,0
+{DIR}/pub/Annonceur - Spot.wav
+#EXTINF:180,Beta - Deux
+{DIR}/m2/Beta - Deux.wav
+#EXTINF:200,Alpha - Un
+{DIR}/m1/Alpha - Un.wav
+#EXTINF:30,Annonceur - Spot
+{DIR}/pub/Annonceur - Spot.wav
+#EXTINF:180,Beta - Deux
+{DIR}/m2/Beta - Deux.wav
+#EXTINF:220,Gamma - Trois
+{DIR}/m3/Gamma - Trois.wav
+#EXTINF:240,Delta - Quatre
+{DIR}/m4/Delta - Quatre.wav
+#EXTINF:90,Epsilon - Cinq
+{DIR}/m5/Epsilon - Cinq.wav
+#EXTINF:30,Annonceur - Spot
+{DIR}/pub/Annonceur - Spot.wav
+#EXTINF:200,Alpha - Un
+#EXT-X-RADIO-TIMING:Soft,1200000
+{DIR}/m1/Alpha - Un.wav
+#EXTINF:30,Annonceur - Spot
+{DIR}/pub/Annonceur - Spot.wav
+#EXTINF:180,Beta - Deux
+{DIR}/m2/Beta - Deux.wav
+#EXTINF:90,Epsilon - Cinq
+{DIR}/m5/Epsilon - Cinq.wav
+#EXTINF:180,Beta - Deux
+{DIR}/m2/Beta - Deux.wav
+#EXTINF:90,Epsilon - Cinq
+{DIR}/m5/Epsilon - Cinq.wav
+#EXTINF:30,Annonceur - Spot
+{DIR}/pub/Annonceur - Spot.wav
+#EXTINF:220,Gamma - Trois
+{DIR}/m3/Gamma - Trois.wav
+#EXTINF:180,Beta - Deux
+{DIR}/m2/Beta - Deux.wav
+#EXTINF:90,Epsilon - Cinq
+#EXT-X-RADIO-TIMING:Soft,2400000
+{DIR}/m5/Epsilon - Cinq.wav
+#EXTINF:180,Beta - Deux
+{DIR}/m2/Beta - Deux.wav
+#EXTINF:220,Gamma - Trois
+{DIR}/m3/Gamma - Trois.wav
+#EXTINF:30,Annonceur - Spot
+{DIR}/pub/Annonceur - Spot.wav
+#EXTINF:220,Gamma - Trois
+{DIR}/m3/Gamma - Trois.wav
+#EXTINF:240,Delta - Quatre
+{DIR}/m4/Delta - Quatre.wav
+#EXTINF:200,Alpha - Un
+{DIR}/m1/Alpha - Un.wav
+#EXTINF:30,Annonceur - Spot
+{DIR}/pub/Annonceur - Spot.wav
+
+$ program export RADIO 2031-03-31 1 --out {DIR}/heure.xml
+INF Heure exportee dans {DIR}/heure.xml
+= 0
+
+$ program import RADIO 2031-04-01 5 {DIR}/heure.xml
+INF Heure importee : 26 ligne(s), ecart +0:10
+= 0
+
+$ program import RADIO 2031-04-01 6 {DIR}/heure.m3u
+INF Heure importee : 26 ligne(s), ecart +0:10
+= 0
+
+$ program import RADIO 2031-04-01 6 {DIR}/absent.xml
+FTL Commande en echec
+Panne : Could not find file '{DIR}/absent.xml'.
+= 1
+
+$ program log RADIO 2031-04-01
+=== Tue 01/04 05:00 import | 26 elements | +0:10 | planifiee
+   219 05:00:00 H Ad         Annonceur                Spot                                 00:30 Musique importé
+   220 05:00:30   Music      Beta                     Deux                                 03:00 Musique importé
+   221 05:03:30   Music      Alpha                    Un                                   03:20 Musique importé
+   222 05:06:50   Ad         Annonceur                Spot                                 00:30 Musique importé
+   223 05:07:20   Music      Beta                     Deux                                 03:00 Musique importé
+   224 05:10:20   Music      Gamma                    Trois                                03:40 Musique importé
+   225 05:14:00   Music      Delta                    Quatre                               04:00 Musique importé
+   226 05:18:00   Music      Epsilon                  Cinq                                 01:30 Musique importé
+   227 05:19:30   Ad         Annonceur                Spot                                 00:30 Musique importé
+   228 05:20:00 S Music      Alpha                    Un                                   03:20 Musique importé
+   229 05:23:20   Ad         Annonceur                Spot                                 00:30 Musique importé
+   230 05:23:50   Music      Beta                     Deux                                 03:00 Musique importé
+   231 05:26:50   Music      Epsilon                  Cinq                                 01:30 Musique importé
+   232 05:28:20   Music      Beta                     Deux                                 03:00 Musique importé
+   233 05:31:20   Music      Epsilon                  Cinq                                 01:30 Musique importé
+   234 05:32:50   Ad         Annonceur                Spot                                 00:30 Musique importé
+   235 05:33:20   Music      Gamma                    Trois                                03:40 Musique importé
+   236 05:37:00   Music      Beta                     Deux                                 03:00 Musique importé
+   237 05:40:00 S Music      Epsilon                  Cinq                                 01:30 Musique importé
+   238 05:41:30   Music      Beta                     Deux                                 03:00 Musique importé
+   239 05:44:30   Music      Gamma                    Trois                                03:40 Musique importé
+   240 05:48:10   Ad         Annonceur                Spot                                 00:30 Musique importé
+   241 05:48:40   Music      Gamma                    Trois                                03:40 Musique importé
+   242 05:52:20   Music      Delta                    Quatre                               04:00 Musique importé
+   243 05:56:20   Music      Alpha                    Un                                   03:20 Musique importé
+   244 05:59:40   Ad         Annonceur                Spot                                 00:30 Musique importé
+   ! INFO        Modifiée à la main
+   !    Heure modifiée à la main le {DATE} par opérateur · v2
+   !    -> Rien à faire.
+=== Tue 01/04 06:00 import | 26 elements | +0:10 | planifiee
+   245 06:00:00 H Ad         Annonceur                Spot                                 00:30 m3u importé
+   246 06:00:30   Music      Beta                     Deux                                 03:00 m3u importé
+   247 06:03:30   Music      Alpha                    Un                                   03:20 m3u importé
+   248 06:06:50   Ad         Annonceur                Spot                                 00:30 m3u importé
+   249 06:07:20   Music      Beta                     Deux                                 03:00 m3u importé
+   250 06:10:20   Music      Gamma                    Trois                                03:40 m3u importé
+   251 06:14:00   Music      Delta                    Quatre                               04:00 m3u importé
+   252 06:18:00   Music      Epsilon                  Cinq                                 01:30 m3u importé
+   253 06:19:30   Ad         Annonceur                Spot                                 00:30 m3u importé
+   254 06:20:00 S Music      Alpha                    Un                                   03:20 m3u importé
+   255 06:23:20   Ad         Annonceur                Spot                                 00:30 m3u importé
+   256 06:23:50   Music      Beta                     Deux                                 03:00 m3u importé
+   257 06:26:50   Music      Epsilon                  Cinq                                 01:30 m3u importé
+   258 06:28:20   Music      Beta                     Deux                                 03:00 m3u importé
+   259 06:31:20   Music      Epsilon                  Cinq                                 01:30 m3u importé
+   260 06:32:50   Ad         Annonceur                Spot                                 00:30 m3u importé
+   261 06:33:20   Music      Gamma                    Trois                                03:40 m3u importé
+   262 06:37:00   Music      Beta                     Deux                                 03:00 m3u importé
+   263 06:40:00 S Music      Epsilon                  Cinq                                 01:30 m3u importé
+   264 06:41:30   Music      Beta                     Deux                                 03:00 m3u importé
+   265 06:44:30   Music      Gamma                    Trois                                03:40 m3u importé
+   266 06:48:10   Ad         Annonceur                Spot                                 00:30 m3u importé
+   267 06:48:40   Music      Gamma                    Trois                                03:40 m3u importé
+   268 06:52:20   Music      Delta                    Quatre                               04:00 m3u importé
+   269 06:56:20   Music      Alpha                    Un                                   03:20 m3u importé
+   270 06:59:40   Ad         Annonceur                Spot                                 00:30 m3u importé
+   ! INFO        Modifiée à la main
+   !    Heure modifiée à la main le {DATE} par opérateur · v2
+   !    -> Rien à faire.
+= 0
+
+$ program replace RADIO 1 --item 5
+INF Ligne remplacee : Epsilon - Cinq (remplacé à la main) ; heure -1:00
+= 0
+
+$ program replace RADIO 99999
+FTL Commande en echec
+Panne : Ligne de log #99999 inconnue
+= 1
+
+$ program move RADIO 1 3
+FTL Commande en echec
+Panne : Ligne de log #1 inconnue
+= 1
+
+$ program remove RADIO 1
+FTL Commande en echec
+Panne : Ligne de log #1 inconnue
+= 1
+
+$ program remove RADIO un
+FTL Commande en echec
+Panne : The input string 'un' was not in a correct format.
+= 1
+
+$ program log RADIO 2031-03-30 0
+=== Sun 30/03 00:00 Standard musique + habillage | 26 elements | +0:50 | planifiee
+    20 00:00:00 H Music      Epsilon                  Cinq                                 01:30 Musique 
+    21 00:01:30   Music      Alpha                    Un                                   03:20 Musique écart accepté : même fichier il y a 2 min (minimum 15 min), même titre il y a 2 min (minimum 20 min) et même artiste il y a 2 min (minimum 10 min)
+    22 00:04:50   Music      Epsilon                  Cinq                                 01:30 Musique écart accepté : même fichier il y a 5 min (minimum 15 min), même titre il y a 5 min (minimum 20 min) et même artiste il y a 5 min (minimum 10 min)
+    23 00:06:20   Music      Gamma                    Trois                                03:40 Musique 
+    24 00:10:00   Ad         Annonceur                Spot                                 00:30 Musique 
+    25 00:10:30   Music      Alpha                    Un                                   03:20 Musique écart accepté : même fichier 2 min plus tard (minimum 15 min), même titre 2 min plus tard (minimum 20 min) et même artiste 2 min plus tard (minimum 10 min)
+    26 00:13:50   Music      Delta                    Quatre                               04:00 Musique 
+    27 00:17:50   Ad         Annonceur                Spot                                 00:30 Musique écart accepté : même fichier il y a 8 min (minimum 15 min), même titre il y a 8 min (minimum 20 min) et même artiste il y a 8 min (minimum 10 min)
+    28 00:18:20   Music      Epsilon                  Cinq                                 01:30 Musique écart accepté : même fichier il y a 14 min (minimum 15 min) et même titre il y a 14 min (minimum 20 min)
+    29 00:20:00 S Music      Alpha                    Un                                   03:20 Musique écart accepté : même fichier il y a 1 min (minimum 15 min), même titre il y a 1 min (minimum 20 min) et même artiste il y a 1 min (minimum 10 min)
+    30 00:23:20   Music      Beta                     Deux                                 03:00 Musique écart accepté : même fichier il y a 1 min (minimum 15 min), même titre il y a 1 min (minimum 20 min) et même artiste il y a 1 min (minimum 10 min)
+    31 00:26:20   Ad         Annonceur                Spot                                 00:30 Musique écart accepté : même fichier il y a 8 min (minimum 15 min), même titre il y a 8 min (minimum 20 min) et même artiste il y a 8 min (minimum 10 min)
+    32 00:26:50   Music      Alpha                    Un                                   03:20 Musique écart accepté : même fichier il y a 2 min (minimum 15 min), même titre il y a 2 min (minimum 20 min) et même artiste il y a 2 min (minimum 10 min)
+    33 00:30:10   Music      Epsilon                  Cinq                                 01:30 Musique écart accepté : même fichier il y a 12 min (minimum 15 min) et même titre il y a 12 min (minimum 20 min)
+    34 00:31:40   Music      Gamma                    Trois                                03:40 Musique 
+    35 00:35:20   Music      Beta                     Deux                                 03:00 Musique écart accepté : même fichier il y a moins d'une minute (minimum 15 min), même titre il y a moins d'une minute (minimum 20 min) et même artiste il y a moins d'une minute (minimum 10 min)
+    36 00:38:20   Ad         Annonceur                Spot                                 00:30 Musique écart accepté : même fichier il y a 12 min (minimum 15 min) et même titre il y a 12 min (minimum 20 min)
+    37 00:38:50   Music      Epsilon                  Cinq                                 01:30 Musique écart accepté : même fichier il y a 9 min (minimum 15 min), même titre il y a 9 min (minimum 20 min) et même artiste il y a 9 min (minimum 10 min)
+    38 00:40:20 S Music      Beta                     Deux                                 03:00 Musique écart accepté : même fichier 1 min plus tard (minimum 15 min), même titre 1 min plus tard (minimum 20 min) et même artiste 1 min plus tard (minimum 10 min)
+    39 00:43:20   Music      Gamma                    Trois                                03:40 Musique écart accepté : même fichier il y a 12 min (minimum 15 min) et même titre il y a 12 min (minimum 20 min)
+    40 00:47:00   Music      Beta                     Deux                                 03:00 Musique écart accepté : même fichier 1 min plus tard (minimum 15 min), même titre 1 min plus tard (minimum 20 min) et même artiste 1 min plus tard (minimum 10 min)
+    41 00:50:00   Music      Delta                    Quatre                               04:00 Musique 
+    42 00:54:00   Music      Alpha                    Un                                   03:20 Musique écart accepté : même fichier 3 min plus tard (minimum 15 min), même titre 3 min plus tard (minimum 20 min) et même artiste 3 min plus tard (minimum 10 min)
+    43 00:57:20   Music      Epsilon                  Cinq                                 01:30 Musique écart accepté : même titre il y a 18 min (minimum 20 min)
+    44 00:58:50   Ad         Annonceur                Spot                                 00:30 Musique 
+    45 00:59:20   Music      Epsilon                  Cinq                                 01:30 Musique écart accepté : même fichier il y a 2 min (minimum 15 min), même titre il y a 2 min (minimum 20 min) et même artiste il y a 2 min (minimum 10 min)
+   ! À VÉRIFIER  Écran non inséré
+   !    L'écran « ECRAN15 » est planifié le dimanche 30/03 à 00 h mais aucun événement ne l'insère à l'antenne : il ne passera pas et sa place n'est pas réservée dans l'heure.
+   !    -> Créez l'événement d'insertion de l'écran (action InsertList) dans les événements, ou supprimez la liste si elle ne sert plus.
+   ! INFO        Écart accepté #2
+   !    Alpha - Un : même fichier il y a 2 min (minimum 15 min), même titre il y a 2 min (minimum 20 min) et même artiste il y a 2 min (minimum 10 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #3
+   !    Epsilon - Cinq : même fichier il y a 5 min (minimum 15 min), même titre il y a 5 min (minimum 20 min) et même artiste il y a 5 min (minimum 10 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #6
+   !    Alpha - Un : même fichier 2 min plus tard (minimum 15 min), même titre 2 min plus tard (minimum 20 min) et même artiste 2 min plus tard (minimum 10 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #8
+   !    Annonceur - Spot : même fichier il y a 8 min (minimum 15 min), même titre il y a 8 min (minimum 20 min) et même artiste il y a 8 min (minimum 10 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #9
+   !    Epsilon - Cinq : même fichier il y a 14 min (minimum 15 min) et même titre il y a 14 min (minimum 20 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #10
+   !    Alpha - Un : même fichier il y a 1 min (minimum 15 min), même titre il y a 1 min (minimum 20 min) et même artiste il y a 1 min (minimum 10 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #11
+   !    Beta - Deux : même fichier il y a 1 min (minimum 15 min), même titre il y a 1 min (minimum 20 min) et même artiste il y a 1 min (minimum 10 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #12
+   !    Annonceur - Spot : même fichier il y a 8 min (minimum 15 min), même titre il y a 8 min (minimum 20 min) et même artiste il y a 8 min (minimum 10 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #13
+   !    Alpha - Un : même fichier il y a 2 min (minimum 15 min), même titre il y a 2 min (minimum 20 min) et même artiste il y a 2 min (minimum 10 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #14
+   !    Epsilon - Cinq : même fichier il y a 12 min (minimum 15 min) et même titre il y a 12 min (minimum 20 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #16
+   !    Beta - Deux : même fichier il y a moins d'une minute (minimum 15 min), même titre il y a moins d'une minute (minimum 20 min) et même artiste il y a moins d'une minute (minimum 10 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #17
+   !    Annonceur - Spot : même fichier il y a 12 min (minimum 15 min) et même titre il y a 12 min (minimum 20 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #18
+   !    Epsilon - Cinq : même fichier il y a 9 min (minimum 15 min), même titre il y a 9 min (minimum 20 min) et même artiste il y a 9 min (minimum 10 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #19
+   !    Beta - Deux : même fichier 1 min plus tard (minimum 15 min), même titre 1 min plus tard (minimum 20 min) et même artiste 1 min plus tard (minimum 10 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #20
+   !    Gamma - Trois : même fichier il y a 12 min (minimum 15 min) et même titre il y a 12 min (minimum 20 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #21
+   !    Beta - Deux : même fichier 1 min plus tard (minimum 15 min), même titre 1 min plus tard (minimum 20 min) et même artiste 1 min plus tard (minimum 10 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #23
+   !    Alpha - Un : même fichier 3 min plus tard (minimum 15 min), même titre 3 min plus tard (minimum 20 min) et même artiste 3 min plus tard (minimum 10 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #24
+   !    Epsilon - Cinq : même titre il y a 18 min (minimum 20 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Écart accepté #26
+   !    Epsilon - Cinq : même fichier il y a 2 min (minimum 15 min), même titre il y a 2 min (minimum 20 min) et même artiste il y a 2 min (minimum 10 min), écart accepté dans le budget de pénalité.
+   !    -> Rien à faire.
+   ! INFO        Heure trop longue #26
+   !    L'heure planifiée dépasse 60:00 de 0:50 : le dernier titre sera coupé par le repère de l'heure suivante ou la décalera.
+   !    -> Retirez un titre ou raccourcissez un remplissage ; sinon l'antenne coupera en fondu au top de l'heure suivante.
+= 0
+
+$ program vt RADIO --date 2031-03-30
+Voix de RADIO du 2031-03-30 au 2031-03-30 (heure de la station) : 0 a enregistrer (0 s), 0 enregistree(s)
+=== Sun 30/03 | 4 heure(s) generee(s) | 0 a enregistrer | 0 enregistree(s)
+= 0
+
+$ program vt RADIO --date 2031-03-30 --days 30
+FTL Commande en echec
+Panne : 30 jours demandés : 14 au plus par lecture.
+= 1
+
+$ program load RADIO
+INF Playlist station 1 chargee : 0 elements (0 ligne(s) terminee(s) hors fenetre supprimee(s))
+INF 0 element(s) du log charges dans la playlist de RADIO
+= 0
+
+$ program list RADIO remove ECRAN45
+INF Liste ECRAN45 : supprimee (grille, exceptions et heures comprises)
+= 0
+
+$ program list RADIO remove ECRAN45
+FTL Commande en echec
+Panne : Liste de log « ECRAN45 » inconnue (program lists <station>)
+= 1
+
+$ program list RADIO remove MAIN
+FTL Commande en echec
+Panne : La liste principale ne se supprime pas.
+= 1

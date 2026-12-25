@@ -9,6 +9,7 @@ using System.Text;
 /// fonctions pures et une installation complète (base, secrets, certificats) que le serveur Rust doit reprendre.</item>
 /// <item><c>verify &lt;dossier&gt;</c> : l'inverse ; le serveur C# reprend une installation écrite par le serveur Rust.</item>
 /// <item><c>client &lt;adresse&gt; …</c> : le vrai client C# contre un serveur Rust qui tourne.</item>
+/// <item><c>serve &lt;réglages&gt;</c> : le serveur C# des pages de l'administration (voir PageServer.cs et tests/admin_pages.rs).</item>
 /// </list>
 /// </summary>
 internal static class Program
@@ -23,8 +24,9 @@ internal static class Program
         {
             case "verify": return await Installation.VerifyAsync(args[1]);
             case "client": return await ClientRun.RunAsync(args[1..]);
+            case "serve": return await PageServer.RunAsync(args[1]);
             case "golden": break;
-            default: Console.Error.WriteLine("golden [dossier des tests] | verify <dossier> | client <adresse>…"); return 2;
+            default: Console.Error.WriteLine("golden [dossier des tests] | verify <dossier> | client <adresse>… | serve <réglages>"); return 2;
         }
         if (args.Length > 1) Tests = args[1];
         Directory.CreateDirectory(OutDir);
@@ -43,6 +45,7 @@ internal static class Program
                 await File.WriteAllTextAsync(Path.Combine(OutDir, name + ".txt"), await new Scenario().PlayAsync(file), new UTF8Encoding(false)));
         }
         await Run("units", () => { Units.Write(); return Task.CompletedTask; });
+        await Run("routes", () => RouteTable.WriteAsync(Path.Combine(OutDir, "routes.txt")));
         await Run("installation", () => Installation.WriteAsync(Path.Combine(OutDir, "installation")));
         return 0;
     }

@@ -109,6 +109,7 @@ pub fn error_response(failure: &ApiError) -> Response {
     let detail = Some(detail.as_str());
     match failure {
         ApiError::Core(CoreError::Argument(_)) => error(S::BAD_REQUEST, "requête invalide", detail),
+        ApiError::Core(CoreError::Format(_)) => error(S::BAD_REQUEST, "format invalide", detail),
         ApiError::Core(CoreError::InvalidOperation(_)) => error(S::CONFLICT, "opération refusée", detail),
         ApiError::Core(CoreError::NotFound(_)) => error(S::NOT_FOUND, "introuvable", detail),
         ApiError::Core(CoreError::Db(DbError::InvalidOperation(_) | DbError::ReadOnly(_))) => {
@@ -120,6 +121,7 @@ pub fn error_response(failure: &ApiError) -> Response {
         }
         ApiError::Permission(permission) => crate::security::permission_refusal(permission, None),
         ApiError::Escalation(_) => error(S::FORBIDDEN, "droit refusé", detail),
+        ApiError::Refused { title, .. } => error(S::BAD_REQUEST, title, detail),
         ApiError::TotpKeyUnavailable(_) => json_reply(
             S::SERVICE_UNAVAILABLE,
             &ApiErrorDto {

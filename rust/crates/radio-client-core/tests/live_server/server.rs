@@ -1,6 +1,7 @@
-//! Le serveur C# d'un essai : sa base, ses fichiers, son processus.
+//! Le serveur (C#, ou Rust) d'un essai : sa base, ses fichiers, son processus.
 
 use std::env;
+use std::ffi::OsString;
 use std::fs::{self, File};
 use std::net::TcpListener;
 use std::path::PathBuf;
@@ -81,10 +82,20 @@ impl Template {
     }
 }
 
+/// Le programme Rust, s'il est choisi (`RADIO_RUST_SERVER`) ; sinon le serveur C# publié.
+fn rust_server() -> Option<OsString> {
+    env::var_os("RADIO_RUST_SERVER")
+}
+
 fn server(dir: &Scratch) -> Command {
-    let dll = env::var_os("RADIO_CSHARP_SERVER").expect("RADIO_CSHARP_SERVER : chemin de radio-server.dll publié");
-    let mut command = Command::new("dotnet");
-    command.arg(dll);
+    let mut command = if let Some(program) = rust_server() {
+        Command::new(program)
+    } else {
+        let dll = env::var_os("RADIO_CSHARP_SERVER").expect("RADIO_CSHARP_SERVER : chemin de radio-server.dll publié");
+        let mut command = Command::new("dotnet");
+        command.arg(dll);
+        command
+    };
     command.current_dir(dir.dir());
     command.env("RADIO_DB_PROVIDER", "sqlite");
     command.env("RADIO_DB", format!("Data Source={}", dir.at("radio.db").display()));
@@ -106,7 +117,7 @@ fn server(dir: &Scratch) -> Command {
 
 /// Une commande du serveur sur la base de ce dossier.
 fn cli(dir: &Scratch, args: &[&str]) -> String {
-    let output = server(dir).args(args).output().expect("dotnet");
+    let output = server(dir).args(args).output().expect("serveur");
     let text = String::from_utf8_lossy(&output.stdout).into_owned() + &String::from_utf8_lossy(&output.stderr);
     assert!(output.status.success(), "{args:?}\n{text}");
     text
@@ -221,10 +232,13 @@ impl Drop for Server {
 
 fn launch(dir: &Scratch, run: &[String], totp: &str, http: u16, https: u16) -> Child {
     let log = File::options().create(true).append(true).open(dir.at("serveur.log")).unwrap();
-    server(dir)
-        .args(run)
+    let mut command = server(dir);
+    command.args(run);
+    if rust_server().is_none() {
         // Sans la génération automatique du démarrage : sa longue écriture tient SQLite et retient les heartbeats (une base MariaDB n'a pas ce verrou).
-        .arg("--no-autogenerate")
+        command.arg("--no-autogenerate");
+    }
+    command
         .env("RADIO_TOTP", totp)
         .env("RADIO_API_PORT", http.to_string())
         .env("RADIO_API_TLS_PORT", https.to_string())
@@ -232,7 +246,7 @@ fn launch(dir: &Scratch, run: &[String], totp: &str, http: u16, https: u16) -> C
         .stderr(log.try_clone().unwrap())
         .stdout(log)
         .spawn()
-        .expect("dotnet")
+        .expect("serveur")
 }
 
 fn free_port() -> u16 {

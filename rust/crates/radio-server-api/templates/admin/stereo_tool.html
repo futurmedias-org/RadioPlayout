@@ -1,0 +1,167 @@
+{% extends "admin/layout.html" %}
+{% block content %}
+<p class="lede">Traitement Stereo Tool intégré au serveur : les sorties « traité » prennent sa sortie, les sorties « brut » le bus d'antenne. Le binaire stereo_tool_cmd est fourni par l'exploitant ; la licence est en écriture seule.</p>
+
+{% if let (Some(st), Some(tool)) = (&st, &tool) %}
+    {% let s = &tool.s %}
+    <div class="grid grid-2">
+        <section class="card">
+            <div class="card-head"><h2>État</h2>{{ ui::processing(*s.state, s.state_label) }}</div>
+            <div class="card-body stack">
+                <p class="secondary">{{ s.detail }}</p>
+                <dl class="kv">
+                    <dt>Traitement intégré</dt><dd>{{ ui::on_off(s.enabled, "ACTIVÉ", "DÉSACTIVÉ") }}{% if tool.forced %} <span class="muted small"> imposé par RADIO_STEREOTOOL_CMD</span> {% endif %}</dd>
+                    <dt>Processus</dt><dd>{% if s.process_running %}{{ ui::pill("EN MARCHE", "ok") }}{% else %}{{ ui::pill("ARRÊTÉ", "neutral") }}{% endif %} {% if s.restarts > 0 %} <span class="muted small">{{ s.restarts }} relance(s)</span> {% endif %}</dd>
+                    <dt>Binaire</dt><dd>{% if let Some(bin) = &s.binary_path %} <span class="mono">{{ bin }}</span> {% if s.binary_found %}{{ ui::pill("TROUVÉ", "ok") }}{% else %}{{ ui::pill("INTROUVABLE", "error") }}{% endif %} {% else %} <span class="muted">—</span> {% endif %}</dd>
+                    <dt>Latence</dt><dd class="mono">{% if let Some(l) = &s.latency_ms %}{{ ui::rounded(l) }} ms{% else %}—{% endif %} · retard commun {{ ui::rounded(s.output_delay_ms) }} ms{% if let Some(m) = &s.margin_ms %} · marge {{ ui::rounded(m) }} ms{% endif %}</dd>
+                    <dt>Réduction</dt><dd>{% if tool.output_gain_db < 0.0 %}{{ tool.reduction() }}{% else %}aucune{% endif %}</dd>
+                    <dt>Depuis</dt><dd class="mono">{{ ui::local(s.state_since_utc) }}</dd>
+                    {% if let Some(e) = &s.last_error %}
+                        <dt>Dernière erreur</dt><dd class="secondary">{{ e }}</dd>
+                    {% endif %}
+                </dl>
+            </div>
+            <div class="card-foot">
+                {% if p.may(perm::TRAITEMENT_BYPASS, st.code) %}
+                <form method="post" class="inline-form" action="{{ p.url("Enable", [("station", st.code.as_str())]) }}">
+                    <input type="hidden" name="Value" value="{% if s.enabled %}false{% else %}true{% endif %}">
+                    <button type="submit" class="btn {% if s.enabled %}btn-warning{% else %}btn-primary{% endif %}"{{ ui::flag("disabled", s.enabled && tool.forced) }}>{% if s.enabled %}Désactiver le traitement{% else %}Activer le traitement{% endif %}</button>
+                {{ p.token }}</form>
+                <form method="post" class="inline-form" action="{{ p.url("Bypass", [("station", st.code.as_str())]) }}">
+                    <input type="hidden" name="Value" value="{% if s.bypass_requested %}false{% else %}true{% endif %}">
+                    <button type="submit" class="btn {% if s.bypass_requested %}btn-primary{% else %}btn-warning{% endif %}"{{ ui::flag("disabled", !s.enabled) }}>{% if s.bypass_requested %}Retirer le bypass{% else %}Bypass (son brut){% endif %}</button>
+                {{ p.token }}</form>
+                {% if s.bypass_requested %} {{ ui::pill("BYPASS DEMANDÉ", "warning") }} {% endif %}
+                {% endif %}
+            </div>
+        </section>
+
+        {% if p.may(perm::TRAITEMENT_REGLER, st.code) %}
+        <div class="stack">
+            <section class="card">
+                <div class="card-head"><h2>Interface web de Stereo Tool</h2>{% if s.ui_available %}{{ ui::pill("DISPONIBLE", "ok") }}{% else %}{{ ui::pill("INDISPONIBLE", "neutral") }}{% endif %}</div>
+                <div class="card-body stack">
+                    <p class="secondary">L'interface de stereo_tool_cmd (port {% if let Some(port) = &s.web_port %}{{ port }}{% else %}—{% endif %}, sans mot de passe, jamais exposée) s'ouvre au travers du serveur, avec votre session : un lien à usage unique valable 60 s, puis un cookie limité à cette interface (8 h).</p>
+                    <form method="post" target="_blank" class="inline-form" action="{{ p.url("OpenUi", [("station", st.code.as_str())]) }}">
+                        <button type="submit" class="btn btn-primary"{{ ui::flag("disabled", !s.ui_available) }}>{{ ui::icon("external-link", 16) }} Ouvrir l'interface</button>
+                    {{ p.token }}</form>
+                    {% if !s.ui_available %} <p class="hint">Elle revient d'elle-même quand Stereo Tool tourne avec un port d'interface.</p> {% endif %}
+                    {% if let Some(external) = &tool.external_ui_url %}
+                        <p class="hint">Aussi publiée par l'hôte d'administration, derrière la même session : <a href="{{ external }}" target="_blank" rel="noopener noreferrer">{{ external }}</a></p>
+                    {% endif %}
+                </div>
+            </section>
+
+            <section class="card">
+                <div class="card-head"><h2>Niveau de sortie</h2>{% if tool.output_gain_db < 0.0 %}{{ ui::pill(&format!("−{}", tool.reduction()), "warning") }}{% else %}{{ ui::pill("0 dB", "neutral") }}{% endif %}</div>
+                <form method="post" autocomplete="off" action="{{ p.url("Reduction", [("station", st.code.as_str())]) }}">
+                    <div class="card-body">
+                        <div class="field">
+                            <label for="reduction">Réduction des sorties « traité » (dB)</label>
+                            <input id="reduction" name="Reduction" type="number" min="0" max="{{ Tool::most_reduction() }}" step="0.5"
+                                   value="{{ tool.reduction_value() }}" required>
+                            <span class="hint">Baisse tout ce qui part sur les sorties « traité » : le son de Stereo Tool et le brut qui le remplace (démarrage, panne, bypass). 0 = aucune réduction, 6 = deux fois moins fort en amplitude. Appliquée tout de suite, en fondu court ; les sorties « brut » ne changent pas.</span>
+                        </div>
+                    </div>
+                    <div class="card-foot"><button type="submit" class="btn btn-primary">Appliquer</button></div>
+                {{ p.token }}</form>
+            </section>
+        </div>
+        {% endif %}
+
+        {% if p.may(perm::TRAITEMENT_LICENCE, st.code) %}
+        <section class="card">
+            <div class="card-head"><h2>Licence</h2>{% if s.licence_registered %}{{ ui::pill("ENREGISTRÉE", "ok") }}{% else %}{{ ui::pill("NON ENREGISTRÉE", "warning") }}{% endif %}</div>
+            <div class="card-body form">
+                <p>{{ s.licence_text }}{% if let Some(lu) = &s.licence_updated_utc %} <span class="muted">, le {{ ui::local_minutes(lu) }}</span> {% endif %}</p>
+                <form method="post" class="form" autocomplete="off" action="{{ p.url("Licence", [("station", st.code.as_str())]) }}">
+                    <div class="field">
+                        <label for="lic">{% if s.licence_registered %}Remplacer la clé{% else %}Clé de licence{% endif %}</label>
+                        <input id="lic" name="LicenceKey" type="password" value="" autocomplete="off" spellcheck="false" placeholder="{% if s.licence_registered %}inchangée{% else %}<…>{% endif %}" required>
+                        <span class="hint">Écriture seule : la clé n'est jamais réaffichée, ni écrite au journal d'audit (seulement ses derniers caractères).</span>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Enregistrer la licence</button>
+                    </div>
+                {{ p.token }}</form>
+                {% if s.licence_registered %}
+                    <details class="more danger">
+                        <summary>Retirer la licence</summary>
+                        <form method="post" class="form" action="{{ p.url("ClearLicence", [("station", st.code.as_str())]) }}">
+                            <p class="hint">Sans licence, Stereo Tool ajoute son annonce au son traité, à l'antenne.</p>
+                            <div class="form-actions"><button type="submit" class="btn btn-danger btn-small">{{ ui::icon("trash", 16) }} Retirer la licence</button></div>
+                        {{ p.token }}</form>
+                    </details>
+                {% endif %}
+            </div>
+        </section>
+        {% endif %}
+
+        {% if p.may(perm::TRAITEMENT_REGLER, st.code) %}
+        <section class="card">
+            <div class="card-head"><h2>Preset (.sts)</h2></div>
+            <div class="card-body form">
+                {% if let Some(a) = &s.active_sts %}
+                    <p>Actif : <strong>{{ a.name }}</strong> <span class="muted small">{{ ui::bytes(a.size_bytes) }}, déposé le {{ ui::local_minutes(a.uploaded_at_utc) }}{% if let Some(by) = &a.uploaded_by %} par {{ by }}{% endif %}</span>
+                        <a class="small" href="/admin/stereotool?station={{ self::escape(st.code) }}&handler=Download">Télécharger</a></p>
+                {% else %}
+                    <p class="muted">Aucun preset : Stereo Tool tourne avec ses réglages par défaut.</p>
+                {% endif %}
+                <form method="post" enctype="multipart/form-data" class="form" action="{{ p.url("Upload", [("station", st.code.as_str())]) }}">
+                    <div class="field">
+                        <label for="sts">Envoyer un fichier de réglages</label>
+                        <input id="sts" name="StsFile" type="file" accept=".sts" required>
+                        <span class="hint">Il devient actif tout de suite : Stereo Tool redémarre avec lui, sans couture (son brut aligné quelques secondes).</span>
+                    </div>
+                    <div class="form-actions"><button type="submit" class="btn btn-primary">Envoyer et activer</button></div>
+                {{ p.token }}</form>
+            </div>
+        </section>
+        {% endif %}
+    </div>
+
+    {% if !tool.history.is_empty() && p.may(perm::TRAITEMENT_REGLER, st.code) %}
+        <section class="card">
+            <div class="card-head"><h2>Presets gardés</h2><span class="card-note">les {{ StereoToolStore::HISTORY_KEPT }} derniers</span></div>
+            <div class="table-wrap">
+                <table class="table table-stack">
+                    <thead><tr><th>Nom</th><th>Déposé</th><th>Par</th><th>Taille</th><th>SHA-256</th><th class="actions"><span class="sr-only">Actions</span></th></tr></thead>
+                    <tbody>
+                    {% for h in &tool.history %}
+                        <tr>
+                            <td class="is-title">{{ h.name }} {% if h.is_active %} {{ ui::pill("ACTIF", "ok") }} {% endif %}</td>
+                            <td class="mono" data-label="Déposé">{{ ui::local_minutes(h.uploaded_at_utc) }}</td>
+                            <td data-label="Par">{{ h.uploaded_by.as_deref().unwrap_or("—") }}</td>
+                            <td data-label="Taille">{{ ui::bytes(h.size_bytes) }}</td>
+                            <td class="mono muted" data-label="SHA-256">{{ h.sha256[..12] }}…</td>
+                            <td class="actions">
+                                {% if !h.is_active %}
+                                    <form method="post" class="inline-form" action="{{ p.url("Activate", [("station", st.code.as_str())]) }}">
+                                        <input type="hidden" name="StsName" value="{{ h.file_name }}">
+                                        <button type="submit" class="btn btn-small">Réactiver</button>
+                                    {{ p.token }}</form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    {% endif %}
+{% else if let Some(st) = &st %}
+{% if hosted %}
+    <section class="card"><div class="empty">
+        <p class="empty-title">Traitement intégré indisponible.</p>
+        <p>Ce serveur tourne sans encodeurs (<span class="mono">--no-encoders</span>).</p>
+    </div></section>
+{% else %}
+    <section class="card"><div class="empty">
+        <p class="empty-title">La station {{ st.code }} n'est pas tenue par ce serveur.</p>
+        <p>Sa licence et ses presets vivent sur le volume du serveur qui la tient : ouvrez l'administration de ce serveur-là.</p>
+    </div></section>
+{% endif %}
+{% else %}
+    <section class="card"><div class="empty"><p class="empty-title">Aucune station visible pour ce compte.</p></div></section>
+{% endif %}
+{% endblock %}

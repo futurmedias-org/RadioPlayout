@@ -1,0 +1,292 @@
+== POST /api/auth/login
+200
+content-type: application/json; charset=utf-8
+{"token":"<admin>","expiresUtc":"<now+720min>","user":{"id":1,"username":"admin","displayName":"Admin","role":3,"isEnabled":true,"allowedStations":[],"lastLoginUtc":"<now>","isSuperAdmin":true,"rules":[]},"stations":[{"id":1,"code":"DEMO","name":"Démo","timeZone":"Europe/Paris","isEnabled":true,"mediaCount":0,"hosted":true,"state":"onAir","stateReason":null,"streamUrl":null},{"id":2,"code":"NORD","name":"Nord","timeZone":"Europe/Paris","isEnabled":true,"mediaCount":0,"hosted":false,"state":"stopped","stateReason":"ce serveur ne tient que DEMO (mode une station) : cette station est tenue par un autre serveur, ou par aucun","streamUrl":null}],"serverContract":"1.39","serverVersion":"test","recoveryCodesLeft":null,"renewalToken":null,"secondFactorDueUtc":null,"secondFactorMinutes":null}
+
+== POST /api/auth/login
+200
+content-type: application/json; charset=utf-8
+{"token":"<vue>","expiresUtc":"<now+720min>","user":{"id":2,"username":"vue","displayName":"Vue","role":0,"isEnabled":true,"allowedStations":["DEMO"],"lastLoginUtc":"<now>","isSuperAdmin":false,"rules":[{"pattern":"applications.*","station":null,"deny":false},{"pattern":"antenne.voir","station":"DEMO","deny":false},{"pattern":"mediatheque.voir","station":"DEMO","deny":false},{"pattern":"mediatheque.ecouter","station":"DEMO","deny":false},{"pattern":"programmation.voir","station":"DEMO","deny":false},{"pattern":"voix.voir","station":"DEMO","deny":false},{"pattern":"cartwall.voir","station":"DEMO","deny":false},{"pattern":"diffusion.voir","station":"DEMO","deny":false},{"pattern":"traitement.voir","station":"DEMO","deny":false}]},"stations":[{"id":1,"code":"DEMO","name":"Démo","timeZone":"Europe/Paris","isEnabled":true,"mediaCount":0,"hosted":true,"state":"onAir","stateReason":null,"streamUrl":null}],"serverContract":"1.39","serverVersion":"test","recoveryCodesLeft":null,"renewalToken":null,"secondFactorDueUtc":null,"secondFactorMinutes":null}
+
+== GET /api/stations/DEMO/encoders
+200
+content-type: application/json; charset=utf-8
+[]
+
+== GET /api/stations/DEMO/encoders
+200
+content-type: application/json; charset=utf-8
+[]
+
+== PUT /api/stations/DEMO/encoders
+200
+content-type: application/json; charset=utf-8
+{"id":1,"stationId":1,"name":"principal","isEnabled":false,"serverKind":0,"host":"127.0.0.1","port":9,"mount":"/demo","user":"source","password":"","codec":0,"bitrateKbps":128,"sampleRate":44100,"channels":2,"streamName":"Démo","description":null,"genre":null,"url":null,"isPublic":false,"metadataMode":1,"metadataDelaySeconds":0,"processorCommand":null,"extraFfmpegArgs":null,"metadataMount":null,"signalSource":0}
+
+== PUT /api/stations/DEMO/encoders
+400
+content-type: application/json; charset=utf-8
+{"error":"requête invalide","detail":"Nom d'encodeur obligatoire.","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== PUT /api/stations/DEMO/encoders
+400
+content-type: application/json; charset=utf-8
+{"error":"requête invalide","detail":"Débit entre 16 et 512 kb/s.","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== PUT /api/stations/DEMO/encoders
+200
+content-type: application/json; charset=utf-8
+{"id":2,"stationId":1,"name":"perdu","isEnabled":false,"serverKind":0,"host":"127.0.0.1","port":9,"mount":"/demo","user":"source","password":"","codec":0,"bitrateKbps":128,"sampleRate":44100,"channels":2,"streamName":"Démo","description":null,"genre":null,"url":null,"isPublic":false,"metadataMode":1,"metadataDelaySeconds":0,"processorCommand":null,"extraFfmpegArgs":null,"metadataMount":null,"signalSource":0}
+
+== PUT /api/stations/DEMO/encoders
+403
+content-type: application/json; charset=utf-8
+{"error":"accès refusé","detail":"votre compte n'a pas le droit « Modifier les encodeurs » sur DEMO","serverContract":null,"code":"permission_denied","challenge":null,"permission":"diffusion.encodeurs"}
+
+== PUT /api/stations/DEMO/encoders
+200
+content-type: application/json; charset=utf-8
+{"id":1,"stationId":1,"name":"principal","isEnabled":false,"serverKind":0,"host":"127.0.0.1","port":9,"mount":"/demo","user":"source","password":"","codec":0,"bitrateKbps":192,"sampleRate":44100,"channels":2,"streamName":"Démo","description":null,"genre":null,"url":null,"isPublic":false,"metadataMode":1,"metadataDelaySeconds":0,"processorCommand":null,"extraFfmpegArgs":null,"metadataMount":null,"signalSource":0}
+
+== PUT /api/stations/DEMO/encoders
+200
+content-type: application/json; charset=utf-8
+{"id":3,"stationId":1,"name":"secours","isEnabled":false,"serverKind":0,"host":"127.0.0.1","port":9,"mount":"/demo","user":"source","password":"","codec":0,"bitrateKbps":128,"sampleRate":44100,"channels":2,"streamName":"Démo","description":null,"genre":null,"url":null,"isPublic":false,"metadataMode":1,"metadataDelaySeconds":0,"processorCommand":null,"extraFfmpegArgs":null,"metadataMount":null,"signalSource":0}
+
+== GET /api/stations/DEMO/encoders
+200
+content-type: application/json; charset=utf-8
+[{"id":2,"stationId":1,"name":"perdu","isEnabled":false,"serverKind":0,"host":"127.0.0.1","port":9,"mount":"/demo","user":"source","password":"","codec":0,"bitrateKbps":128,"sampleRate":44100,"channels":2,"streamName":"Démo","description":null,"genre":null,"url":null,"isPublic":false,"metadataMode":1,"metadataDelaySeconds":0,"processorCommand":null,"extraFfmpegArgs":null,"metadataMount":null,"signalSource":0},{"id":1,"stationId":1,"name":"principal","isEnabled":false,"serverKind":0,"host":"127.0.0.1","port":9,"mount":"/demo","user":"source","password":"","codec":0,"bitrateKbps":192,"sampleRate":44100,"channels":2,"streamName":"Démo","description":null,"genre":null,"url":null,"isPublic":false,"metadataMode":1,"metadataDelaySeconds":0,"processorCommand":null,"extraFfmpegArgs":null,"metadataMount":null,"signalSource":0},{"id":3,"stationId":1,"name":"secours","isEnabled":false,"serverKind":0,"host":"127.0.0.1","port":9,"mount":"/demo","user":"source","password":"","codec":0,"bitrateKbps":128,"sampleRate":44100,"channels":2,"streamName":"Démo","description":null,"genre":null,"url":null,"isPublic":false,"metadataMode":1,"metadataDelaySeconds":0,"processorCommand":null,"extraFfmpegArgs":null,"metadataMount":null,"signalSource":0}]
+
+== GET /api/stations/DEMO/encoders/status
+200
+content-type: application/json; charset=utf-8
+[]
+
+== GET /api/stations/NORD/encoders/status
+404
+content-type: application/json; charset=utf-8
+{"error":"station non tenue par ce serveur","detail":"ce processus tient DEMO, pas NORD","serverContract":null,"code":"station_not_hosted","challenge":null,"permission":null}
+
+== GET /api/stations/DEMO/outputs
+200
+content-type: application/json; charset=utf-8
+[{"id":2,"name":"perdu","isEnabled":false,"serverKind":0,"host":"127.0.0.1","port":9,"mount":"/demo","user":"source","passwordSet":true,"codec":0,"bitrateKbps":128,"sampleRate":44100,"channels":2,"streamName":"Démo","description":null,"genre":null,"url":null,"isPublic":false,"metadataMode":1,"metadataDelaySeconds":0,"metadataMount":null,"signalSource":0,"status":null},{"id":1,"name":"principal","isEnabled":false,"serverKind":0,"host":"127.0.0.1","port":9,"mount":"/demo","user":"source","passwordSet":true,"codec":0,"bitrateKbps":192,"sampleRate":44100,"channels":2,"streamName":"Démo","description":null,"genre":null,"url":null,"isPublic":false,"metadataMode":1,"metadataDelaySeconds":0,"metadataMount":null,"signalSource":0,"status":null},{"id":3,"name":"secours","isEnabled":false,"serverKind":0,"host":"127.0.0.1","port":9,"mount":"/demo","user":"source","passwordSet":true,"codec":0,"bitrateKbps":128,"sampleRate":44100,"channels":2,"streamName":"Démo","description":null,"genre":null,"url":null,"isPublic":false,"metadataMode":1,"metadataDelaySeconds":0,"metadataMount":null,"signalSource":0,"status":null}]
+
+== GET /api/stations/DEMO/outputs
+403
+content-type: application/json; charset=utf-8
+{"error":"accès refusé","detail":"votre compte n'a pas le droit « Gérer les sorties » sur DEMO","serverContract":null,"code":"permission_denied","challenge":null,"permission":"diffusion.sorties"}
+
+== PUT /api/stations/DEMO/outputs
+400
+content-type: application/json; charset=utf-8
+{"error":"requête invalide","detail":"Nom d'encodeur obligatoire.","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== PUT /api/stations/DEMO/outputs
+200
+content-type: application/json; charset=utf-8
+{"id":4,"name":"web","isEnabled":false,"serverKind":0,"host":"127.0.0.1","port":9,"mount":"/sortie","user":"source","passwordSet":true,"codec":0,"bitrateKbps":128,"sampleRate":44100,"channels":2,"streamName":"Démo","description":null,"genre":null,"url":null,"isPublic":false,"metadataMode":1,"metadataDelaySeconds":0,"metadataMount":null,"signalSource":0,"status":null}
+
+== PUT /api/stations/DEMO/outputs
+400
+content-type: application/json; charset=utf-8
+{"error":"requête invalide","detail":"Nom d'encodeur obligatoire.","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== PUT /api/stations/DEMO/outputs
+409
+content-type: application/json; charset=utf-8
+{"error":"opération refusée","detail":"Une sortie s'appelle déjà « web » : choisissez un autre nom.","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== PUT /api/stations/DEMO/outputs
+400
+content-type: application/json; charset=utf-8
+{"error":"requête invalide","detail":"Débit entre 16 et 512 kb/s.","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== PUT /api/stations/DEMO/outputs
+400
+content-type: application/json; charset=utf-8
+{"error":"requête invalide","detail":"Sortie introuvable : actualisez la liste.","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== PUT /api/stations/DEMO/outputs
+403
+content-type: application/json; charset=utf-8
+{"error":"accès refusé","detail":"votre compte n'a pas le droit « Gérer les sorties » sur DEMO","serverContract":null,"code":"permission_denied","challenge":null,"permission":"diffusion.sorties"}
+
+== PUT /api/stations/DEMO/outputs
+409
+content-type: application/json; charset=utf-8
+{"error":"opération refusée","detail":"Une sortie s'appelle déjà « secours » : choisissez un autre nom.","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== PUT /api/stations/DEMO/outputs
+400
+content-type: application/json; charset=utf-8
+{"error":"requête invalide","detail":"Hôte obligatoire.","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/stations/DEMO/outputs/test
+200
+content-type: application/json; charset=utf-8
+{"success":false,"outcome":5,"message":"Connexion refusée par 127.0.0.1 : rien n'écoute sur le port 9 (port, serveur arrêté ou pare-feu).","detail":"Connection refused","elapsedMs":"…"}
+
+== POST /api/stations/DEMO/outputs/test
+200
+content-type: application/json; charset=utf-8
+{"success":false,"outcome":9,"message":"Hôte obligatoire.","detail":null,"elapsedMs":"…"}
+
+== GET /api/stations/DEMO/outputs
+200
+content-type: application/json; charset=utf-8
+[{"id":2,"name":"perdu","isEnabled":false,"serverKind":0,"host":"127.0.0.1","port":9,"mount":"/demo","user":"source","passwordSet":true,"codec":0,"bitrateKbps":128,"sampleRate":44100,"channels":2,"streamName":"Démo","description":null,"genre":null,"url":null,"isPublic":false,"metadataMode":1,"metadataDelaySeconds":0,"metadataMount":null,"signalSource":0,"status":null},{"id":1,"name":"principal","isEnabled":false,"serverKind":0,"host":"127.0.0.1","port":9,"mount":"/demo","user":"source","passwordSet":true,"codec":0,"bitrateKbps":192,"sampleRate":44100,"channels":2,"streamName":"Démo","description":null,"genre":null,"url":null,"isPublic":false,"metadataMode":1,"metadataDelaySeconds":0,"metadataMount":null,"signalSource":0,"status":null},{"id":3,"name":"secours","isEnabled":false,"serverKind":0,"host":"127.0.0.1","port":9,"mount":"/demo","user":"source","passwordSet":true,"codec":0,"bitrateKbps":128,"sampleRate":44100,"channels":2,"streamName":"Démo","description":null,"genre":null,"url":null,"isPublic":false,"metadataMode":1,"metadataDelaySeconds":0,"metadataMount":null,"signalSource":0,"status":null},{"id":4,"name":"web","isEnabled":false,"serverKind":0,"host":"127.0.0.1","port":9,"mount":"/sortie","user":"source","passwordSet":true,"codec":0,"bitrateKbps":128,"sampleRate":44100,"channels":2,"streamName":"Démo","description":null,"genre":null,"url":null,"isPublic":false,"metadataMode":1,"metadataDelaySeconds":0,"metadataMount":null,"signalSource":0,"status":null}]
+
+== DELETE /api/stations/DEMO/outputs/99
+404
+content-type: application/json; charset=utf-8
+{"error":"sortie introuvable","detail":"actualisez la liste","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== DELETE /api/stations/DEMO/outputs/2
+200
+content-type: application/json; charset=utf-8
+true
+
+== DELETE /api/stations/DEMO/outputs/deux
+404
+
+== DELETE /api/stations/DEMO/encoders/inconnu
+200
+content-type: application/json; charset=utf-8
+false
+
+== DELETE /api/stations/DEMO/encoders/principal
+403
+content-type: application/json; charset=utf-8
+{"error":"accès refusé","detail":"votre compte n'a pas le droit « Modifier les encodeurs » sur DEMO","serverContract":null,"code":"permission_denied","challenge":null,"permission":"diffusion.encodeurs"}
+
+== DELETE /api/stations/DEMO/encoders/principal
+200
+content-type: application/json; charset=utf-8
+true
+
+== GET /api/stations/DEMO/nowplaying
+200
+content-type: application/json; charset=utf-8
+{"titleFormat":"{artist} - {title}","defaultDisplay":"DEMO","kinds":null,"textFile":null,"jsonFile":null,"xmlFile":null,"webhookUrl":null,"resetOnOtherKinds":false,"kindsValue":[0]}
+
+== PUT /api/stations/DEMO/nowplaying
+204
+
+== PUT /api/stations/DEMO/nowplaying
+403
+content-type: application/json; charset=utf-8
+{"error":"accès refusé","detail":"votre compte n'a pas le droit « Modifier les encodeurs » sur DEMO","serverContract":null,"code":"permission_denied","challenge":null,"permission":"diffusion.encodeurs"}
+
+== GET /api/stations/DEMO/nowplaying
+200
+content-type: application/json; charset=utf-8
+{"titleFormat":"{artist} - {title}","defaultDisplay":"DEMO","kinds":[0],"textFile":null,"jsonFile":null,"xmlFile":null,"webhookUrl":null,"resetOnOtherKinds":false,"kindsValue":[0]}
+
+== GET /api/stations/DEMO/stereotool
+200
+content-type: application/json; charset=utf-8
+{"enabled":false,"state":0,"stateLabel":"DÉSACTIVÉ","detail":"Traitement intégré désactivé : les sorties prennent le son du bus tel quel.","bypassRequested":false,"processRunning":false,"binaryFound":true,"binaryPath":null,"webPort":null,"uiAvailable":false,"latencyMs":null,"outputDelayMs":0,"marginMs":null,"restarts":0,"stateSinceUtc":"<now>","lastError":null,"activeSts":null,"licenceRegistered":false,"licenceSuffix":null,"licenceUpdatedUtc":null,"licenceText":"Licence non enregistrée (Stereo Tool ajoute son annonce)"}
+
+== GET /api/stations/DEMO/stereotool/sts
+404
+content-type: application/json; charset=utf-8
+{"error":"aucun preset","detail":"aucun fichier STS n'a encore été envoyé au serveur","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== GET /api/stations/DEMO/stereotool/sts/history
+200
+content-type: application/json; charset=utf-8
+[]
+
+== POST /api/stations/DEMO/stereotool/bypass
+200
+content-type: application/json; charset=utf-8
+{"enabled":false,"state":0,"stateLabel":"DÉSACTIVÉ","detail":"Traitement intégré désactivé : les sorties prennent le son du bus tel quel.","bypassRequested":true,"processRunning":false,"binaryFound":true,"binaryPath":null,"webPort":null,"uiAvailable":false,"latencyMs":null,"outputDelayMs":0,"marginMs":null,"restarts":0,"stateSinceUtc":"<now>","lastError":null,"activeSts":null,"licenceRegistered":false,"licenceSuffix":null,"licenceUpdatedUtc":null,"licenceText":"Licence non enregistrée (Stereo Tool ajoute son annonce)"}
+
+== POST /api/stations/DEMO/stereotool/ui-ticket
+200
+content-type: application/json; charset=utf-8
+{"url":"…","expiresUtc":"<now+1min>"}
+
+== POST /api/stations/DEMO/stereotool/sts/activate?file=x.sts
+400
+content-type: application/json; charset=utf-8
+{"error":"requête invalide","detail":"Preset inconnu : x.sts.","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== PUT /api/stations/DEMO/stereotool/licence
+403
+content-type: application/json; charset=utf-8
+{"error":"accès refusé","detail":"votre compte n'a pas le droit « Gérer la licence » sur DEMO","serverContract":null,"code":"permission_denied","challenge":null,"permission":"traitement.licence"}
+
+== DELETE /api/stations/DEMO/stereotool/licence
+200
+content-type: application/json; charset=utf-8
+{"enabled":false,"state":0,"stateLabel":"DÉSACTIVÉ","detail":"Traitement intégré désactivé : les sorties prennent le son du bus tel quel.","bypassRequested":true,"processRunning":false,"binaryFound":true,"binaryPath":null,"webPort":null,"uiAvailable":false,"latencyMs":null,"outputDelayMs":0,"marginMs":null,"restarts":0,"stateSinceUtc":"<now>","lastError":null,"activeSts":null,"licenceRegistered":false,"licenceSuffix":null,"licenceUpdatedUtc":null,"licenceText":"Licence non enregistrée (Stereo Tool ajoute son annonce)"}
+
+== GET /api/stations/RIEN/stereotool
+404
+content-type: application/json; charset=utf-8
+{"error":"station inconnue","detail":"RIEN","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== GET /api/audit
+200
+content-type: application/json; charset=utf-8
+[{"id":23,"atUtc":"<now>","user":"admin","action":"stereotool.licence","stationId":1,"details":"aucune licence à retirer","remoteAddress":"127.0.0.1","success":true},{"id":22,"atUtc":"<now>","user":"admin","action":"stereotool.sts.activate","stationId":1,"details":"x.sts","remoteAddress":"127.0.0.1","success":false},{"id":21,"atUtc":"<now>","user":"admin","action":"stereotool.bypass","stationId":1,"details":"bypass activé : son brut à l'antenne","remoteAddress":"127.0.0.1","success":true},{"id":20,"atUtc":"<now>","user":"admin","action":"output.delete","stationId":1,"details":"perdu (127.0.0.1:9/demo)","remoteAddress":"127.0.0.1","success":true},{"id":19,"atUtc":"<now>","user":"admin","action":"output.delete","stationId":1,"details":"#99 inconnue","remoteAddress":"127.0.0.1","success":false},{"id":18,"atUtc":"<now>","user":"admin","action":"output.test","stationId":1,"details":"essai : Hôte obligatoire.","remoteAddress":"127.0.0.1","success":false},{"id":17,"atUtc":"<now>","user":"admin","action":"output.test","stationId":1,"details":"essai 127.0.0.1:9/sortie : ConnectionRefused","remoteAddress":"127.0.0.1","success":false},{"id":16,"atUtc":"<now>","user":"admin","action":"output.save","stationId":1,"details":"secours : Icecast2 :9/sortie MP3 128 kb/s, traité, désactivée · mot de passe modifié","remoteAddress":"127.0.0.1","success":false},{"id":15,"atUtc":"<now>","user":"admin","action":"output.save","stationId":1,"details":"secours : Icecast2 127.0.0.1:9/sortie MP3 192 kb/s, traité, désactivée","remoteAddress":"127.0.0.1","success":false},{"id":14,"atUtc":"<now>","user":"admin","action":"output.save","stationId":1,"details":"perdu : Icecast2 127.0.0.1:9/sortie MP3 128 kb/s, traité, désactivée · mot de passe modifié (création)","remoteAddress":"127.0.0.1","success":false},{"id":13,"atUtc":"<now>","user":"admin","action":"output.save","stationId":1,"details":"mauvais : Icecast2 127.0.0.1:9/sortie MP3 7 kb/s, traité, désactivée · mot de passe modifié (création)","remoteAddress":"127.0.0.1","success":false},{"id":12,"atUtc":"<now>","user":"admin","action":"output.save","stationId":1,"details":"web : Icecast2 127.0.0.1:9/sortie MP3 128 kb/s, traité, désactivée · mot de passe modifié (création)","remoteAddress":"127.0.0.1","success":false},{"id":11,"atUtc":"<now>","user":"admin","action":"output.save","stationId":1,"details":" : Icecast2 127.0.0.1:9/sortie MP3 128 kb/s, traité, désactivée · mot de passe modifié (création)","remoteAddress":"127.0.0.1","success":false},{"id":10,"atUtc":"<now>","user":"admin","action":"output.save","stationId":1,"details":"web : Icecast2 127.0.0.1:9/sortie MP3 128 kb/s, traité, désactivée · mot de passe modifié (création)","remoteAddress":"127.0.0.1","success":true},{"id":9,"atUtc":"<now>","user":"admin","action":"output.save","stationId":1,"details":" : Icecast2 :0 MP3 0 kb/s, traité, désactivée (création)","remoteAddress":"127.0.0.1","success":false},{"id":8,"atUtc":"<now>","user":"admin","action":"encoder.save","stationId":1,"details":"secours","remoteAddress":"127.0.0.1","success":true},{"id":7,"atUtc":"<now>","user":"admin","action":"encoder.save","stationId":1,"details":"principal","remoteAddress":"127.0.0.1","success":true},{"id":6,"atUtc":"<now>","user":"admin","action":"encoder.save","stationId":1,"details":"perdu","remoteAddress":"127.0.0.1","success":true},{"id":5,"atUtc":"<now>","user":"admin","action":"encoder.save","stationId":1,"details":"autre","remoteAddress":"127.0.0.1","success":false},{"id":4,"atUtc":"<now>","user":"admin","action":"encoder.save","stationId":1,"details":"","remoteAddress":"127.0.0.1","success":false},{"id":3,"atUtc":"<now>","user":"admin","action":"encoder.save","stationId":1,"details":"principal","remoteAddress":"127.0.0.1","success":true},{"id":2,"atUtc":"<now>","user":"vue","action":"login","stationId":null,"details":"poste","remoteAddress":"127.0.0.1","success":true},{"id":1,"atUtc":"<now>","user":"admin","action":"login","stationId":null,"details":"poste","remoteAddress":"127.0.0.1","success":true}]
+
+== GET /api/audit?take=2
+200
+content-type: application/json; charset=utf-8
+[{"id":23,"atUtc":"<now>","user":"admin","action":"stereotool.licence","stationId":1,"details":"aucune licence à retirer","remoteAddress":"127.0.0.1","success":true},{"id":22,"atUtc":"<now>","user":"admin","action":"stereotool.sts.activate","stationId":1,"details":"x.sts","remoteAddress":"127.0.0.1","success":false}]
+
+== GET /api/audit?user=vue&take=3
+200
+content-type: application/json; charset=utf-8
+[{"id":2,"atUtc":"<now>","user":"vue","action":"login","stationId":null,"details":"poste","remoteAddress":"127.0.0.1","success":true}]
+
+== GET /api/audit?take=beaucoup
+400
+
+== GET /api/audit
+403
+content-type: application/json; charset=utf-8
+{"error":"accès refusé","detail":"votre compte n'a pas le droit « Lire le journal d'audit »","serverContract":null,"code":"permission_denied","challenge":null,"permission":"serveur.journal"}
+
+== GET /updates/
+404
+
+== GET /updates/releases.win.json
+404
+
+== GET /updates/../radio.db
+404
+
+== GET /api/version
+200
+content-type: application/json; charset=utf-8
+{"version":"test","contract":"1.39","startedUtc":"<now>","stations":["DEMO","NORD"]}
+
+| 1 | admin | login | <null> | poste | 1
+| 2 | vue | login | <null> | poste | 1
+| 3 | admin | encoder.save | 1 | principal | 1
+| 4 | admin | encoder.save | 1 |  | 0
+| 5 | admin | encoder.save | 1 | autre | 0
+| 6 | admin | encoder.save | 1 | perdu | 1
+| 7 | admin | encoder.save | 1 | principal | 1
+| 8 | admin | encoder.save | 1 | secours | 1
+| 9 | admin | output.save | 1 |  : Icecast2 :0 MP3 0 kb/s, traité, désactivée (création) | 0
+| 10 | admin | output.save | 1 | web : Icecast2 127.0.0.1:9/sortie MP3 128 kb/s, traité, désactivée · mot de passe modifié (création) | 1
+| 11 | admin | output.save | 1 |  : Icecast2 127.0.0.1:9/sortie MP3 128 kb/s, traité, désactivée · mot de passe modifié (création) | 0
+| 12 | admin | output.save | 1 | web : Icecast2 127.0.0.1:9/sortie MP3 128 kb/s, traité, désactivée · mot de passe modifié (création) | 0
+| 13 | admin | output.save | 1 | mauvais : Icecast2 127.0.0.1:9/sortie MP3 7 kb/s, traité, désactivée · mot de passe modifié (création) | 0
+| 14 | admin | output.save | 1 | perdu : Icecast2 127.0.0.1:9/sortie MP3 128 kb/s, traité, désactivée · mot de passe modifié (création) | 0
+| 15 | admin | output.save | 1 | secours : Icecast2 127.0.0.1:9/sortie MP3 192 kb/s, traité, désactivée | 0
+| 16 | admin | output.save | 1 | secours : Icecast2 :9/sortie MP3 128 kb/s, traité, désactivée · mot de passe modifié | 0
+| 17 | admin | output.test | 1 | essai 127.0.0.1:9/sortie : ConnectionRefused | 0
+| 18 | admin | output.test | 1 | essai : Hôte obligatoire. | 0
+| 19 | admin | output.delete | 1 | #99 inconnue | 0
+| 20 | admin | output.delete | 1 | perdu (127.0.0.1:9/demo) | 1
+| 21 | admin | stereotool.bypass | 1 | bypass activé : son brut à l'antenne | 1
+| 22 | admin | stereotool.sts.activate | 1 | x.sts | 0
+| 23 | admin | stereotool.licence | 1 | aucune licence à retirer | 1
+

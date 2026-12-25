@@ -33,7 +33,9 @@ fn or_null(value: Option<String>) -> String {
 #[track_caller]
 fn refusal(error: CoreError) -> String {
     match error {
-        CoreError::Argument(text) | CoreError::InvalidOperation(text) | CoreError::NotFound(text) => format!("ERREUR {text}"),
+        CoreError::Argument(text) | CoreError::Format(text) | CoreError::InvalidOperation(text) | CoreError::NotFound(text) => {
+            format!("ERREUR {text}")
+        }
         CoreError::Io(error) => panic!("{error}"),
         CoreError::Db(error) => panic!("{error}"),
     }

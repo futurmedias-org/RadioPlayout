@@ -1,4 +1,4 @@
-//! Le passage de chaque requete, dans l'ordre du C# : port des sondes, mandataires de confiance, compression, contrat, en-tetes de l'administration web,
+//! Le passage de chaque requete, dans l'ordre du C# : port de l'export Prometheus, port des sondes, mandataires de confiance, compression, contrat, en-tetes de l'administration web,
 //! authentification, droits, gestionnaire.
 
 use std::sync::Arc;
@@ -17,13 +17,16 @@ use super::listener::ListenerKind;
 use super::reply::{Failure, Reply, Response, empty, error, error_response, json_reply};
 use super::routing::{Found, Routes};
 use super::url::{decode_path, is_host, starts_with_segments};
+use crate::metrics::MetricsExporter;
 use crate::security::{RouteDecision, authorize, bearer};
+use crate::stereo_tool_ui_proxy::StereoToolUiProxy;
 use crate::{admin, oidc};
 
 pub struct Pipeline {
     pub services: Arc<Services>,
     pub routes: Routes,
     pub trusted: Option<TrustedProxies>,
+    pub metrics: Option<Arc<MetricsExporter>>,
 }
 
 /// Arrete un gestionnaire dont la demande est abandonnee.
@@ -49,6 +52,13 @@ impl Pipeline {
         let Some(path) = decode_path(parts.uri.path()) else {
             return empty(StatusCode::BAD_REQUEST);
         };
+        // L'export Prometheus ne passe par rien d'autre, et n'existe que sur son port.
+        if kind == ListenerKind::Metrics {
+            return match &self.metrics {
+                Some(metrics) => metrics.serve(&parts.method, &path).await,
+                None => empty(StatusCode::NOT_FOUND),
+            };
+        }
         // « OPTIONS * » n'a pas de chemin.
         if !path.starts_with('/') || (kind == ListenerKind::Probes && !starts_with_segments(&path, "/healthz")) {
             return empty(StatusCode::NOT_FOUND);
@@ -68,6 +78,13 @@ impl Pipeline {
     }
 
     async fn answer(&self, mut ctx: Ctx) -> Response {
+        // Flux de mise a jour du poste : avant le contrat et l'authentification (Setup.exe et Update.exe n'envoient ni l'un ni l'autre).
+        if let Some(reply) = match &ctx.updates {
+            Some(updates) => updates.serve(&ctx).await,
+            None => None,
+        } {
+            return reply;
+        }
         if let Some(refusal) = check_contract(&ctx) {
             return refusal;
         }
@@ -140,10 +157,11 @@ fn merge(headers: &mut HeaderMap, out: HeaderMap) {
 }
 
 /// Un poste qui n'annonce pas le bon contrat majeur est refuse avant toute logique : 426 avec le contrat du serveur. Exemptes : la sante et la version, lues avant
-/// de se connecter, et l'authentification externe d'un ingress, qui n'envoie pas cet en-tete.
+/// de se connecter, l'authentification externe d'un ingress et l'interface de Stereo Tool, dont le navigateur n'envoie pas cet en-tete.
 fn check_contract(ctx: &Ctx) -> Option<Response> {
     let open = ["/api/health", "/api/version", admin::AUTH_CHECK_PATH];
-    let guarded = (ctx.under("/api") && !open.iter().any(|path| ctx.under(path))) || ctx.under("/ws");
+    let guarded =
+        (ctx.under("/api") && !open.iter().any(|path| ctx.under(path)) && !StereoToolUiProxy::is_proxy_path(&ctx.path)) || ctx.under("/ws");
     if !guarded {
         return None;
     }

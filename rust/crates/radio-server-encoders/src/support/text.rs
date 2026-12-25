@@ -14,6 +14,15 @@ pub(crate) fn io_message(error: &io::Error) -> String {
     }
 }
 
+/// Texte d'une erreur de resolution, sans le prefixe de Rust. .NET ne distingue pas un nom inconnu d'un nom sans adresse.
+pub(crate) fn lookup_message(text: &str) -> Option<&str> {
+    let detail = text.strip_prefix("failed to lookup address information: ")?;
+    Some(match detail {
+        "No address associated with hostname" => "Name or service not known",
+        _ => detail,
+    })
+}
+
 /// `ex.Message` d'une operation sur un fichier ou un dossier, chemin compris, comme .NET sous Linux.
 pub(crate) fn file_message(path: &Path, error: &io::Error) -> String {
     let path = path.display();
@@ -206,6 +215,19 @@ pub(crate) fn read_lines(stream: impl Read, mut on_line: impl FnMut(Cow<'_, str>
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_name_without_address_reads_like_an_unknown_name() {
+        let lookup = |detail: &str| lookup_message(&format!("failed to lookup address information: {detail}")).map(str::to_owned);
+        let unknown = Some("Name or service not known".to_owned());
+        assert_eq!(lookup("No address associated with hostname"), unknown);
+        assert_eq!(lookup("Name or service not known"), unknown);
+        assert_eq!(
+            lookup("Temporary failure in name resolution").as_deref(),
+            Some("Temporary failure in name resolution")
+        );
+        assert_eq!(lookup_message("Connection refused"), None);
+    }
 
     /// Decoupage observe sur un vrai processus lance par .NET (`rust/tools/reference-encoders`).
     #[test]

@@ -1,0 +1,129 @@
+# Heures de log : generation suivie et d'un bloc, lectures, retouches, ecrans, heure libre, export et import, voix, rapports, et leurs refus. Une date lointaine et une graine.
+{"media":true,"hide":["comment","filePath","generatedAtUtc","editedAtUtc","recordedAtUtc","startedAtUtc","startedUtc","finishedUtc","elapsedSeconds"]}
+{"station":{"code":"DEMO","name":"Démo"}}
+{"station":{"code":"NORD","name":"Nord"}}
+{"user":{"username":"admin","displayName":"Admin","password":"motdepasse1","role":3,"isEnabled":true}}
+{"user":{"username":"prog","displayName":"Prog","password":"motdepasse2","role":2,"isEnabled":true,"allowedStations":["DEMO"]}}
+{"user":{"username":"vue","displayName":"Vue","password":"motdepasse3","role":0,"isEnabled":true,"allowedStations":["DEMO"]}}
+{"POST":"/api/auth/login","body":{"username":"admin","password":"motdepasse1","clientName":"poste"},"keep":{"admin":"token"}}
+{"POST":"/api/auth/login","body":{"username":"prog","password":"motdepasse2","clientName":"poste"},"keep":{"prog":"token"}}
+{"POST":"/api/auth/login","body":{"username":"vue","password":"motdepasse3","clientName":"poste"},"keep":{"vue":"token"}}
+{"file":"un.wav","seconds":2}
+{"file":"deux.wav","seconds":3}
+{"file":"trois.wav","seconds":4}
+{"file":"voix.wav","seconds":1.5}
+{"file":"media/lisez.txt","text":"le dossier existe"}
+{"sql":"INSERT INTO ScanRoots (StationId,Path,`Recursive`,IsEnabled,Watch,DefaultKind) VALUES (1,'{dir}/media',1,1,1,0)"}
+{"POST":"/api/stations/DEMO/categories","as":"{prog}","body":{"code":"TUBES","kind":0}}
+{"POST":"/api/stations/DEMO/categories","as":"{prog}","body":{"code":"PUB","kind":4}}
+{"POST":"/api/stations/DEMO/media/upload?categoryId=1&fileName=Ana%20-%20Un.wav","as":"{prog}","send":"un.wav"}
+{"POST":"/api/stations/DEMO/media/upload?categoryId=1&fileName=Bob%20-%20Deux.wav","as":"{prog}","send":"deux.wav"}
+{"POST":"/api/stations/DEMO/media/upload?categoryId=2&fileName=Marque%20-%20Spot.wav","as":"{prog}","send":"trois.wav"}
+{"PUT":"/api/stations/DEMO/log/lists","as":"{prog}","body":{"id":0,"stationId":0,"code":"ECRAN1","name":"Écran 1","insertOffsetMin":15,"sortOrder":1,"targetMs":120000}}
+{"PUT":"/api/stations/DEMO/clocks","as":"{prog}","body":{"id":0,"stationId":0,"code":"H1","name":"Heure","slots":[{"id":0,"position":1,"kind":0,"label":"Un","offsetMs":0,"timing":0,"source":{"categoryId":1}},{"id":0,"position":2,"kind":1,"offsetMs":600000,"timing":0,"mediaItemId":2,"source":{}},{"id":0,"position":3,"kind":3,"label":"Repère","offsetMs":900000,"timing":0,"source":{}},{"id":0,"position":4,"kind":5,"label":"Pub","offsetMs":1200000,"timing":0,"logListId":1,"source":{}}]}}
+{"PUT":"/api/stations/DEMO/grid","as":"{prog}","body":[{"dayOfWeek":1,"hour":10,"clockId":1},{"dayOfWeek":1,"hour":11,"clockId":1}]}
+{"PUT":"/api/stations/DEMO/campaigns","as":"{prog}","body":{"id":0,"name":"Rentrée","advertiser":"Marque","mediaItemId":3,"startDate":"2030-06-01","endDate":"2030-06-30","priority":5,"isActive":true,"slots":[{"dayOfWeek":0,"hour":10,"logListId":1,"count":1}]}}
+# --- generation
+{"GET":"/api/stations/DEMO/log/hours?from=2030-06-03T08:00:00Z&to=2030-06-03T10:00:00Z","as":"{vue}"}
+{"GET":"/api/stations/DEMO/log/generate/preview?from=2030-06-03T08:00:00Z&to=2030-06-03T10:00:00Z","as":"{vue}"}
+{"POST":"/api/stations/DEMO/log/generate","as":"{prog}","body":{"fromUtc":"2030-06-03T08:00:00Z","toUtc":"2030-06-03T10:00:00Z","overwrite":true,"seed":7}}
+{"POST":"/api/stations/DEMO/log/generate","as":"{prog}","body":{"fromUtc":"2030-06-03T10:00:00Z","toUtc":"2030-06-03T08:00:00Z"}}
+{"POST":"/api/stations/DEMO/log/generate","as":"{prog}","body":{"fromUtc":"2030-06-03T10:00:00Z","toUtc":"2031-06-03T08:00:00Z"}}
+{"POST":"/api/stations/DEMO/log/generate","as":"{vue}","body":{"fromUtc":"2030-06-03T08:00:00Z","toUtc":"2030-06-03T10:00:00Z"}}
+{"POST":"/api/stations/NORD/log/generate","as":"{admin}","body":{"fromUtc":"2030-06-03T08:00:00Z","toUtc":"2030-06-03T09:00:00Z","seed":1}}
+{"GET":"/api/stations/DEMO/log/hours?from=2030-06-03T08:00:00Z&to=2030-06-03T10:00:00Z","as":"{vue}"}
+{"GET":"/api/stations/DEMO/log/hours?from=2030-06-03T08:00:00Z&to=2030-06-03T10:00:00Z&list=1","as":"{vue}"}
+{"GET":"/api/stations/DEMO/log/hours?from=2030-06-03T08:00:00Z&to=2030-06-03T10:00:00Z&entries=false","as":"{vue}"}
+{"GET":"/api/stations/DEMO/log/hours?from=hier&to=2030-06-03T10:00:00Z","as":"{vue}"}
+{"GET":"/api/stations/DEMO/log/hours","as":"{vue}"}
+{"GET":"/api/stations/DEMO/log/generate/jobs/current","as":"{vue}","hide":["id"]}
+{"GET":"/api/stations/DEMO/log/generate/jobs/00000000-0000-0000-0000-000000000001","as":"{vue}"}
+{"GET":"/api/stations/DEMO/log/generate/jobs/abc","as":"{vue}"}
+{"POST":"/api/stations/DEMO/log/generate/jobs","as":"{prog}","body":{"fromUtc":"2030-06-03T10:00:00Z","toUtc":"2030-09-03T08:00:00Z"}}
+{"POST":"/api/stations/DEMO/log/generate/jobs","as":"{prog}","body":{"fromUtc":"2030-06-10T08:00:00Z","toUtc":"2030-06-10T10:00:00Z","seed":3,"allLists":false},"hide":["id","state","step","hoursDone","hoursTotal"],"keep":{"job":"id"}}
+{"wait":1500}
+{"GET":"/api/stations/DEMO/log/generate/jobs/{job}","as":"{vue}"}
+{"GET":"/api/stations/NORD/log/generate/jobs/{job}","as":"{admin}","note":"d'une autre station"}
+{"POST":"/api/stations/DEMO/log/generate/jobs","as":"{vue}","body":{"fromUtc":"2030-06-03T08:00:00Z","toUtc":"2030-06-03T10:00:00Z"}}
+# --- voix et ecrans dans une heure planifiee
+{"POST":"/api/stations/DEMO/voicetracks","as":"{prog}","headers":{"Content-Type":"multipart/form-data; boundary=x"},"text":"--x\r\nContent-Disposition: form-data; name=\"meta\"\r\n\r\n{\"stationId\":0,\"fileName\":\"v.wav\",\"durationMs\":1500,\"cues\":{\"cueInMs\":0,\"cueOutMs\":1400},\"recordedBy\":\"Zoé\",\"recordedAtUtc\":\"2030-06-01T10:00:00Z\",\"title\":\"Entre deux\",\"logEntryIdBefore\":1}\r\n--x\r\nContent-Disposition: form-data; name=\"file\"; filename=\"v.wav\"\r\nContent-Type: audio/wav\r\n\r\npas un wav\r\n--x--\r\n"}
+{"PUT":"/api/stations/DEMO/log/entries/2/overlay","as":"{prog}","body":{"mediaItemId":4,"filePath":"","title":"","durationMs":0,"cueInMs":0,"cueOutMs":0,"offsetMs":500}}
+{"PUT":"/api/stations/DEMO/log/entries/2/overlay","as":"{prog}","body":{"mediaItemId":4,"filePath":"","title":"","durationMs":0,"cueInMs":0,"cueOutMs":0,"offsetMs":500000,"duckDb":9}}
+{"DELETE":"/api/stations/DEMO/log/entries/2/overlay","as":"{prog}"}
+{"DELETE":"/api/stations/DEMO/log/entries/2/overlay","as":"{prog}"}
+{"PUT":"/api/stations/DEMO/log/entries/2/voicetrack","as":"{prog}","body":{"mediaItemId":4}}
+{"POST":"/api/stations/DEMO/log/hours/2030-06-03T08:00:00Z/entries?list=1","as":"{prog}","body":{"position":0,"mediaItemId":3}}
+{"POST":"/api/stations/DEMO/log/hours/2030-06-03T08:00:00Z/entries?list=1","as":"{prog}","body":{"position":1,"mediaItemId":3}}
+{"GET":"/api/stations/DEMO/log/hours?from=2030-06-03T08:00:00Z&to=2030-06-03T09:00:00Z","as":"{vue}"}
+{"POST":"/api/stations/DEMO/log/hours/2030-06-03T08:00:00Z/screens/1/move/preview","as":"{prog}","body":{"position":0}}
+{"POST":"/api/stations/DEMO/log/hours/2030-06-03T08:00:00Z/screens/1/move","as":"{prog}","body":{"position":0,"expectedVersion":99}}
+{"POST":"/api/stations/DEMO/log/hours/2030-06-03T08:00:00Z/screens/1/move","as":"{prog}","body":{"position":0}}
+{"POST":"/api/stations/DEMO/log/hours/2030-06-03T08:00:00Z/screens/1/move","as":"{prog}","body":{"position":1,"timing":1}}
+{"DELETE":"/api/stations/DEMO/log/hours/2030-06-03T08:00:00Z/screens/1/entries/11","as":"{prog}"}
+{"DELETE":"/api/stations/DEMO/log/hours/2030-06-03T08:00:00Z/screens/1","as":"{prog}"}
+{"DELETE":"/api/stations/DEMO/log/hours/2030-06-03T08:00:00Z/screens/1","as":"{vue}"}
+{"POST":"/api/stations/DEMO/log/entries/2/move","as":"{prog}","body":{"position":0}}
+{"DELETE":"/api/stations/DEMO/log/entries/2","as":"{prog}"}
+# --- retouches
+{"GET":"/api/stations/DEMO/log/hours/2030-06-03T08:00:00Z/export","as":"{vue}"}
+{"GET":"/api/stations/DEMO/log/hours/2030-06-03T08:00:00Z/export?format=m3u","as":"{vue}"}
+{"GET":"/api/stations/DEMO/log/hours/2030-06-03T08:00:00Z/export?format=doc","as":"{vue}"}
+{"GET":"/api/stations/DEMO/log/hours/2030-07-03T08:00:00Z/export","as":"{vue}"}
+{"GET":"/api/stations/DEMO/log/hours/demain/export","as":"{vue}"}
+{"POST":"/api/stations/DEMO/log/hours/2030-06-03T08:00:00Z/entries","as":"{prog}","body":{"position":1,"mediaItemId":1}}
+{"POST":"/api/stations/DEMO/log/hours/2030-06-03T08:00:00Z/entries","as":"{prog}","body":{"position":1,"mediaItemId":99}}
+{"POST":"/api/stations/DEMO/log/hours/2030-07-03T08:00:00Z/entries","as":"{prog}","body":{"position":0,"mediaItemId":1}}
+{"POST":"/api/stations/DEMO/log/entries/1/replace","as":"{prog}","body":{"mediaItemId":2}}
+{"POST":"/api/stations/DEMO/log/entries/1/replace","as":"{prog}","body":{"mediaItemId":99}}
+{"POST":"/api/stations/DEMO/log/entries/999/replace","as":"{prog}","body":{"mediaItemId":1}}
+{"POST":"/api/stations/DEMO/log/entries/1/move","as":"{prog}","body":{"position":2}}
+{"POST":"/api/stations/DEMO/log/entries/999/move","as":"{prog}","body":{"position":2}}
+{"POST":"/api/stations/DEMO/log/entries/1/move","as":"{vue}","body":{"position":2}}
+{"GET":"/api/stations/DEMO/log/hours?from=2030-06-03T08:00:00Z&to=2030-06-03T09:00:00Z","as":"{vue}"}
+{"DELETE":"/api/stations/DEMO/log/entries/1","as":"{prog}"}
+{"DELETE":"/api/stations/DEMO/log/entries/1","as":"{prog}"}
+{"POST":"/api/stations/DEMO/log/entries/remove","as":"{prog}","body":{"entryIds":[2,3,999]}}
+{"POST":"/api/stations/DEMO/log/entries/remove","as":"{prog}","body":{"entryIds":[]}}
+{"POST":"/api/stations/DEMO/log/entries/remove","as":"{prog}"}
+{"PUT":"/api/stations/DEMO/log/hours/2030-06-03T09:00:00Z/free","as":"{prog}","body":{"isFree":true}}
+{"PUT":"/api/stations/DEMO/log/hours/2030-06-03T09:00:00Z/free","as":"{prog}","body":{"isFree":true}}
+{"PUT":"/api/stations/DEMO/log/hours/2020-06-03T09:00:00Z/free","as":"{prog}","body":{"isFree":true}}
+{"POST":"/api/stations/DEMO/log/hours/2030-06-03T09:00:00Z/regenerate","as":"{prog}"}
+{"PUT":"/api/stations/DEMO/log/hours/2030-06-03T09:00:00Z/free","as":"{prog}","body":{"isFree":false}}
+{"POST":"/api/stations/DEMO/log/hours/2030-06-03T08:00:00Z/import","as":"{prog}","text":"#EXTM3U\n#EXTINF:2,Ana - Un\n{dir}/media/Ana - Un.wav\n"}
+{"POST":"/api/stations/DEMO/log/hours/2030-06-03T08:00:00Z/import","as":"{prog}","text":"n'importe quoi"}
+{"POST":"/api/stations/DEMO/log/hours/2030-06-03T08:00:00Z/import","as":"{prog}","text":"<Autre/>"}
+{"POST":"/api/stations/DEMO/log/hours/2030-06-03T08:00:00Z/import","as":"{vue}","text":""}
+{"POST":"/api/stations/DEMO/log/hours/2030-06-03T08:00:00Z/regenerate-loaded","as":"{prog}","body":{}}
+{"POST":"/api/stations/DEMO/log/hours/2030-06-03T08:00:00Z/reload","as":"{prog}","body":{}}
+{"DELETE":"/api/stations/DEMO/log/hours/2030-06-03T08:00:00Z/screens/1","as":"{prog}"}
+{"POST":"/api/stations/DEMO/log/hours/2030-06-03T08:00:00Z/screens/1/move/preview","as":"{prog}","body":{"position":0}}
+{"POST":"/api/stations/DEMO/log/hours/2030-06-03T08:00:00Z/screens/1/move","as":"{prog}","body":{"position":0}}
+{"DELETE":"/api/stations/DEMO/log/hours/2030-06-03T08:00:00Z/screens/1/entries/999","as":"{prog}"}
+{"GET":"/api/stations/DEMO/log/hours?from=2030-06-03T08:00:00Z&to=2030-06-03T10:00:00Z","as":"{vue}"}
+# --- voix
+{"POST":"/api/stations/DEMO/voicetracks","as":"{prog}","body":{}}
+{"POST":"/api/stations/DEMO/voicetracks","as":"{prog}","headers":{"Content-Type":"multipart/form-data; boundary=x"},"text":"--x\r\nContent-Disposition: form-data; name=\"meta\"\r\n\r\n{}\r\n--x--\r\n"}
+{"POST":"/api/stations/DEMO/voicetracks","as":"{prog}","headers":{"Content-Type":"multipart/form-data; boundary=x"},"text":"--x\r\nContent-Disposition: form-data; name=\"meta\"\r\n\r\npas du json\r\n--x\r\nContent-Disposition: form-data; name=\"file\"; filename=\"v.wav\"\r\nContent-Type: audio/wav\r\n\r\nRIFF\r\n--x--\r\n","hide":["detail"]}
+{"POST":"/api/stations/DEMO/voicetracks","as":"{prog}","headers":{"Content-Type":"multipart/form-data; boundary=x"},"text":"--x\r\nContent-Disposition: form-data; name=\"meta\"\r\n\r\n{\"stationId\":0,\"fileName\":\"v.wav\",\"durationMs\":1500,\"cues\":{\"cueInMs\":0},\"recordedBy\":\"\",\"recordedAtUtc\":\"2030-06-01T10:00:00Z\",\"title\":\"Voix du matin\"}\r\n--x\r\nContent-Disposition: form-data; name=\"file\"; filename=\"v.wav\"\r\nContent-Type: audio/wav\r\n\r\npas un wav\r\n--x--\r\n"}
+{"POST":"/api/stations/DEMO/voicetracks","as":"{vue}","body":{}}
+{"GET":"/api/stations/DEMO/voicetracks?days=4000","as":"{vue}"}
+{"GET":"/api/stations/DEMO/log/voicetracks?from=2030-06-03&to=2030-06-03","as":"{vue}"}
+{"GET":"/api/stations/DEMO/log/voicetracks?date=2030-06-03&days=20","as":"{vue}"}
+{"GET":"/api/stations/DEMO/log/voicetracks?date=03/06/2030","as":"{vue}"}
+{"PUT":"/api/stations/DEMO/log/entries/999/overlay","as":"{prog}","body":{"mediaItemId":1,"filePath":"","title":"","durationMs":0,"cueInMs":0,"cueOutMs":0,"offsetMs":0}}
+{"DELETE":"/api/stations/DEMO/log/entries/999/overlay","as":"{prog}"}
+{"PUT":"/api/stations/DEMO/log/entries/999/voicetrack","as":"{prog}","body":{"mediaItemId":1}}
+{"DELETE":"/api/stations/DEMO/log/entries/999/voicetrack","as":"{prog}"}
+# --- rapports
+{"sql":"INSERT INTO AsRun (StationId,MediaItemId,Kind,Title,Artist,StartedAtUtc,EndedAtUtc,PlayedMs,Source,HolderName,ClientKey,ReceivedAtUtc,Composer,ListenersStart,ListenersEnd) VALUES (1,1,0,'Un;\"virgule\"','Ana','2025-03-03 08:00:00','2025-03-03 08:00:02',2000,'auto','serveur','k1','2025-03-03 08:00:02','Zed',3,5),(1,3,4,'Spot','Marque','2025-03-03 08:10:00','2025-03-03 08:10:04',4000,'auto','serveur','k2','2025-03-03 08:10:04',NULL,NULL,NULL)"}
+{"GET":"/api/stations/DEMO/reports/summary?from=2025-03-03T08:05:00Z&to=2025-03-04T00:00:00Z","as":"{prog}"}
+{"GET":"/api/stations/DEMO/reports/summary?from=2025-03-03","as":"{prog}"}
+{"GET":"/api/stations/DEMO/reports/export?from=2025-03-03T00:00:00Z&to=2025-03-04T00:00:00Z","as":"{prog}"}
+{"GET":"/api/stations/DEMO/reports/export?from=2025-03-03T00:00:00Z&to=2025-03-04T00:00:00Z&format=xml","as":"{prog}"}
+{"GET":"/api/stations/DEMO/reports/export?from=2025-03-03T00:00:00Z&to=2025-03-04T00:00:00Z&format=sacem","as":"{prog}"}
+{"GET":"/api/media/1/history","as":"{vue}"}
+{"GET":"/api/stations/DEMO/sync","as":"{vue}"}
+{"dump":"SELECT Id,`User`,Action,StationId,Details,Success FROM Audit ORDER BY Id"}
+{"dump":"SELECT HourStartUtc,LogListId,ClockName,PlannedMs,DeltaMs,ScreensMs,State,IsManuallyEdited,Version,EditedBy,IsFree FROM LogHours ORDER BY Id"}
+{"dump":"SELECT Id,LogHourId,Position,MediaItemId,Kind,Title,DurationMs,Timing,ScheduledAtUtc,AirLengthMs,ClockSlotId,SourceLabel,Note,State,ScreenListId,ScreenName FROM LogEntries ORDER BY Id"}

@@ -1,0 +1,60 @@
+
+$ migrate
+INF Fournisseur {BASE}
+INF Schema pret (0 migration(s) en attente)
+= 0
+
+$ station add RADIO "Ma radio" --tz Europe/Paris
+INF Station RADIO creee (id 1, fuseau Europe/Paris)
+= 0
+
+$ migrate-mairlist RADIO
+FTL Commande en echec
+Panne : --source <chaine de connexion MySQL de la base mAirList> obligatoire
+= 1
+
+$ migrate-mairlist ABSENTE --source "Server=127.0.0.1;Port=1;Database=x"
+FTL Commande en echec
+Panne : Station inconnue : ABSENTE
+= 1
+
+$ migrate-mairlist RADIO --source "Server=127.0.0.1;Port=1;Database=x"
+FTL Commande en echec
+Panne : --root <racine locale des medias> obligatoire (ex. /srv/audio)
+= 1
+
+$ migrate-mairlist RADIO --source "Server=127.0.0.1;Port=1;Database=x" --root {DIR} --asrun-from hier
+FTL Commande en echec
+Panne : String 'hier' was not recognized as a valid Date.
+= 1
+
+$ migrate-mairlist RADIO --source "Server=127.0.0.1;Port=1;Database=x" --print-mapping --mapping {DIR}/correspondance.json
+FTL Commande en echec
+Panne : screenCodePrefix «  » : lettres, chiffres ou « _ », 28 caracteres au plus
+= 1
+
+$ migrate-mairlist RADIO --source "Server=127.0.0.1;Port=1;Database=x" --print-mapping --mapping {DIR}/absent.json
+FTL Commande en echec
+Panne : Fichier de correspondance introuvable : {DIR}/absent.json
+= 1
+
+$ program demo RADIO
+INF Horloge STD (6 creneaux) creee et affectee a toute la grille de RADIO
+= 0
+
+$ clock screens RADIO
+INF Créneaux Écran station 1 : 1 horloge principale · 0 modifiée · 0 écran pub converti en créneau Écran · 0 créneau Écran ajouté depuis mAirList · 0 déjà dotée
+Créneaux Écran — station RADIO
+1 horloge principale · 0 modifiée · 0 écran pub converti en créneau Écran · 0 créneau Écran ajouté depuis mAirList · 0 déjà dotée
+= 0
+
+$ clock screens RADIO --dry-run
+INF Créneaux Écran station 1 : 1 horloge principale · 0 modifiée · 0 écran pub converti en créneau Écran · 0 créneau Écran ajouté depuis mAirList · 0 déjà dotée (simulation : rien n'est écrit)
+Créneaux Écran — station RADIO (simulation)
+1 horloge principale · 0 modifiée · 0 écran pub converti en créneau Écran · 0 créneau Écran ajouté depuis mAirList · 0 déjà dotée (simulation : rien n'est écrit)
+= 0
+
+$ clock screens RADIO --from-mairlist
+FTL Commande en echec
+Panne : --from-mairlist demande --source <chaine de connexion MySQL de la base mAirList d'origine> (ex. Database=mairlist_src)
+= 1

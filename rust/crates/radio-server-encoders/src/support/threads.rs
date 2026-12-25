@@ -9,11 +9,19 @@ pub(crate) fn lock<T: ?Sized>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     mutex.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-/// Thread de fond (`IsBackground`) : l'abandonner ne l'arrete pas et n'attend rien.
+/// Travail bloquant hors des fils du serveur, dans le contexte de journal de l'appelant (la station).
+pub(crate) fn spawn_blocking<T: Send + 'static>(work: impl FnOnce() -> T + Send + 'static) -> tokio::task::JoinHandle<T> {
+    let station = tracing::Span::current();
+    tokio::task::spawn_blocking(move || station.in_scope(work))
+}
+
+/// Thread de fond (`IsBackground`) : l'abandonner ne l'arrete pas et n'attend rien. Garde le contexte de journal de l'appelant.
 pub(crate) struct Worker(Option<JoinHandle<()>>);
 
 impl Worker {
     pub fn spawn(name: impl Into<String>, body: impl FnOnce() + Send + 'static) -> io::Result<Self> {
+        let station = tracing::Span::current();
+        let body = move || station.in_scope(body);
         Ok(Worker(Some(Builder::new().name(name.into()).spawn(body)?)))
     }
 

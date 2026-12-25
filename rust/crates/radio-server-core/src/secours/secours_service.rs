@@ -13,6 +13,7 @@ use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpListener, TcpStream};
 use tokio::task::JoinHandle;
 use tokio_util::sync::CancellationToken;
+use tracing::Instrument;
 
 use super::icecast_status::{IcecastStatusMonitor, IcecastStatusSample, SourceMonitor};
 use super::secours_model::{SecoursFactory, SecoursOptions, SecoursStationInfo};
@@ -20,6 +21,11 @@ use super::secours_reader::SecoursReader;
 use super::secours_runtime::StreamSecoursFactory;
 use super::secours_station::SecoursStation;
 use crate::support::lock;
+
+/// Le journal dit quelle station parle : « [CODE] » devant ses lignes, meme quand le secours n'en couvre qu'une.
+fn station_span(code: &str) -> tracing::Span {
+    tracing::error_span!("station", station = code)
+}
 
 /// Une lecture de la base jamais plus longue : la boucle reprend vite si la base s'est figee.
 const READ_LIMIT: Duration = Duration::from_secs(5);
@@ -128,7 +134,8 @@ impl SecoursService {
         }
         let stations = std::mem::take(&mut *lock(&self.core.stations));
         for covered in stations.into_values() {
-            covered.station.dispose().await;
+            let station = covered.station;
+            station.dispose().instrument(station_span(&station.info().code)).await;
         }
     }
 }
@@ -243,7 +250,7 @@ impl Core {
         };
         for Covered { station, .. } in gone {
             tracing::info!("Secours {} : station desactivee ou retiree, secours arrete", station.info().code);
-            station.dispose().await;
+            station.dispose().instrument(station_span(&station.info().code)).await;
         }
         for info in infos {
             if lock(&self.stations).contains_key(&info.id) {
@@ -306,7 +313,8 @@ impl Core {
                     None => IcecastStatusSample::unreachable(self.clock.utc_now(), Some("pas de sortie locale")),
                 };
                 tokio::spawn(async move {
-                    match AssertUnwindSafe(station.tick(&sample)).catch_unwind().await {
+                    let turn = station.tick(&sample).instrument(station_span(&station.info().code));
+                    match AssertUnwindSafe(turn).catch_unwind().await {
                         Ok(Ok(())) => {}
                         Ok(Err(error)) => tracing::error!("Secours {} : tour en echec : {error}", station.info().code),
                         Err(_) => tracing::error!("Secours {} : tour en echec", station.info().code),

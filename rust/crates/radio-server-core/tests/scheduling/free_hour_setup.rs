@@ -5,6 +5,7 @@ use std::time::Duration;
 
 use chrono::TimeDelta;
 use radio_audio::TimeSpan;
+use radio_automation::actions::ActionEngine;
 use radio_automation::{Clock as _, EntryEvent, EntryEventKind, EntryTiming, GapFill, PlaylistEntry, PlayoutMode};
 use radio_contracts::{CuePointsDto, DateTime, IncidentDto, ItemKind};
 use radio_server_core::scheduling::log_loader::{EditContext, LoadedHourFree, LoaderPlaylist};
@@ -110,6 +111,8 @@ pub struct Setup {
     pub store: Arc<MemoryStore>,
     /// Lignes touchees par la garde pendant [`run`](Self::run).
     pub guard_changes: usize,
+    /// Moteur d'actions, qui fait un tour par seconde pendant [`run`](Self::run).
+    pub actions: Option<Arc<ActionEngine>>,
     incidents: Arc<Mutex<Vec<IncidentDto>>>,
 }
 
@@ -140,6 +143,7 @@ impl Setup {
             service,
             st,
             guard_changes: 0,
+            actions: None,
             incidents: Arc::default(),
         };
         if day.free {
@@ -317,6 +321,9 @@ impl Setup {
         while t < until {
             t = until.min(t + sec(1));
             sim.run_until(t);
+            if let Some(actions) = &self.actions {
+                actions.tick().await;
+            }
             if sim.now() >= next_load {
                 next_load = sim.now() + sec(30);
                 self.load(sim.now(), min(15)).await;

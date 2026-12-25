@@ -1,0 +1,610 @@
+== POST /api/auth/login
+200
+content-type: application/json; charset=utf-8
+{"token":"<admin>","expiresUtc":"<now+720min>","user":{"id":1,"username":"admin","displayName":"Admin","role":3,"isEnabled":true,"allowedStations":[],"lastLoginUtc":"<now>","isSuperAdmin":true,"rules":[]},"stations":[{"id":1,"code":"DEMO","name":"Démo","timeZone":"Europe/Paris","isEnabled":true,"mediaCount":0,"hosted":false,"state":"stopped","stateReason":"ce processus ne fait tourner aucune antenne (données seules)","streamUrl":null},{"id":2,"code":"NORD","name":"Nord","timeZone":"Europe/Paris","isEnabled":true,"mediaCount":0,"hosted":false,"state":"stopped","stateReason":"ce processus ne fait tourner aucune antenne (données seules)","streamUrl":null}],"serverContract":"1.39","serverVersion":"test","recoveryCodesLeft":null,"renewalToken":null,"secondFactorDueUtc":null,"secondFactorMinutes":null}
+
+== POST /api/auth/login
+200
+content-type: application/json; charset=utf-8
+{"token":"<prog>","expiresUtc":"<now+720min>","user":{"id":2,"username":"prog","displayName":"Prog","role":2,"isEnabled":true,"allowedStations":["DEMO"],"lastLoginUtc":"<now>","isSuperAdmin":false,"rules":[{"pattern":"applications.*","station":null,"deny":false},{"pattern":"antenne.voir","station":"DEMO","deny":false},{"pattern":"mediatheque.voir","station":"DEMO","deny":false},{"pattern":"mediatheque.ecouter","station":"DEMO","deny":false},{"pattern":"programmation.voir","station":"DEMO","deny":false},{"pattern":"voix.voir","station":"DEMO","deny":false},{"pattern":"cartwall.voir","station":"DEMO","deny":false},{"pattern":"diffusion.voir","station":"DEMO","deny":false},{"pattern":"traitement.voir","station":"DEMO","deny":false},{"pattern":"antenne.piloter","station":"DEMO","deny":false},{"pattern":"antenne.playlist","station":"DEMO","deny":false},{"pattern":"antenne.studio","station":"DEMO","deny":false},{"pattern":"antenne.declencher","station":"DEMO","deny":false},{"pattern":"mediatheque.marqueurs","station":"DEMO","deny":false},{"pattern":"voix.enregistrer","station":"DEMO","deny":false},{"pattern":"cartwall.modifier","station":"DEMO","deny":false},{"pattern":"piges.voir","station":"DEMO","deny":false},{"pattern":"piges.ecouter","station":"DEMO","deny":false},{"pattern":"piges.telecharger","station":"DEMO","deny":false},{"pattern":"antenne.heures","station":"DEMO","deny":false},{"pattern":"mediatheque.ajouter","station":"DEMO","deny":false},{"pattern":"mediatheque.modifier","station":"DEMO","deny":false},{"pattern":"mediatheque.classer","station":"DEMO","deny":false},{"pattern":"mediatheque.supprimer","station":"DEMO","deny":false},{"pattern":"mediatheque.sources","station":"DEMO","deny":false},{"pattern":"programmation.log","station":"DEMO","deny":false},{"pattern":"programmation.generer","station":"DEMO","deny":false},{"pattern":"programmation.horloges","station":"DEMO","deny":false},{"pattern":"programmation.grille","station":"DEMO","deny":false},{"pattern":"programmation.regles","station":"DEMO","deny":false},{"pattern":"programmation.campagnes","station":"DEMO","deny":false},{"pattern":"programmation.evenements","station":"DEMO","deny":false},{"pattern":"piges.regler","station":"DEMO","deny":false},{"pattern":"rapports.voir","station":"DEMO","deny":false},{"pattern":"rapports.exporter","station":"DEMO","deny":false},{"pattern":"diffusion.encodeurs","station":"DEMO","deny":false}]},"stations":[{"id":1,"code":"DEMO","name":"Démo","timeZone":"Europe/Paris","isEnabled":true,"mediaCount":0,"hosted":false,"state":"stopped","stateReason":"ce processus ne fait tourner aucune antenne (données seules)","streamUrl":null}],"serverContract":"1.39","serverVersion":"test","recoveryCodesLeft":null,"renewalToken":null,"secondFactorDueUtc":null,"secondFactorMinutes":null}
+
+== POST /api/auth/login
+200
+content-type: application/json; charset=utf-8
+{"token":"<vue>","expiresUtc":"<now+720min>","user":{"id":3,"username":"vue","displayName":"Vue","role":0,"isEnabled":true,"allowedStations":["DEMO"],"lastLoginUtc":"<now>","isSuperAdmin":false,"rules":[{"pattern":"applications.*","station":null,"deny":false},{"pattern":"antenne.voir","station":"DEMO","deny":false},{"pattern":"mediatheque.voir","station":"DEMO","deny":false},{"pattern":"mediatheque.ecouter","station":"DEMO","deny":false},{"pattern":"programmation.voir","station":"DEMO","deny":false},{"pattern":"voix.voir","station":"DEMO","deny":false},{"pattern":"cartwall.voir","station":"DEMO","deny":false},{"pattern":"diffusion.voir","station":"DEMO","deny":false},{"pattern":"traitement.voir","station":"DEMO","deny":false}]},"stations":[{"id":1,"code":"DEMO","name":"Démo","timeZone":"Europe/Paris","isEnabled":true,"mediaCount":0,"hosted":false,"state":"stopped","stateReason":"ce processus ne fait tourner aucune antenne (données seules)","streamUrl":null}],"serverContract":"1.39","serverVersion":"test","recoveryCodesLeft":null,"renewalToken":null,"secondFactorDueUtc":null,"secondFactorMinutes":null}
+
+== POST /api/stations/DEMO/categories
+200
+content-type: application/json; charset=utf-8
+{"id":1,"stationId":1,"code":"TUBES","name":"TUBES","kind":0,"color":null,"parentId":null,"deleteBlockers":null}
+
+== POST /api/stations/DEMO/categories
+200
+content-type: application/json; charset=utf-8
+{"id":2,"stationId":1,"code":"PUB","name":"PUB","kind":4,"color":null,"parentId":null,"deleteBlockers":null}
+
+== POST /api/stations/DEMO/media/upload?categoryId=1&fileName=Ana%20-%20Un.wav
+200
+content-type: application/json; charset=utf-8
+{"item":{"id":1,"stationId":1,"kind":0,"categoryId":1,"categoryName":"TUBES","title":"Un","artist":"Ana","album":null,"albumArtist":null,"year":null,"genre":null,"label":null,"publisher":null,"author":null,"composer":null,"isrc":null,"language":null,"bpm":null,"mood":null,"energy":null,"comment":"…","isEnabled":true,"isMissing":false,"startDate":null,"endDate":null,"daypartHoursMask":0,"daypartDaysMask":0,"gainOverrideDb":null,"filePath":"…","fileSize":384044,"durationMs":2000,"sampleRate":48000,"channels":2,"bitrateKbps":1536,"codec":"PCM Audio","loudnessLufs":-9.15,"loudnessRangeLu":0,"truePeakDbtp":-10.29,"replayGainDb":-8.85,"analyzedAt":"<now>","cues":{"cueInMs":0,"cueOutMs":2000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"addedAt":"<now>","updatedAt":"<now>","lastPlayedAt":null,"playCount":0,"folders":[],"weekMask":null,"secondaryCategoryIds":[]},"created":true,"storedPath":"<dir>/media/Ana - Un.wav","warning":null}
+
+== POST /api/stations/DEMO/media/upload?categoryId=1&fileName=Bob%20-%20Deux.wav
+200
+content-type: application/json; charset=utf-8
+{"item":{"id":2,"stationId":1,"kind":0,"categoryId":1,"categoryName":"TUBES","title":"Deux","artist":"Bob","album":null,"albumArtist":null,"year":null,"genre":null,"label":null,"publisher":null,"author":null,"composer":null,"isrc":null,"language":null,"bpm":null,"mood":null,"energy":null,"comment":"…","isEnabled":true,"isMissing":false,"startDate":null,"endDate":null,"daypartHoursMask":0,"daypartDaysMask":0,"gainOverrideDb":null,"filePath":"…","fileSize":576044,"durationMs":3000,"sampleRate":48000,"channels":2,"bitrateKbps":1536,"codec":"PCM Audio","loudnessLufs":-9.15,"loudnessRangeLu":0,"truePeakDbtp":-10.29,"replayGainDb":-8.85,"analyzedAt":"<now>","cues":{"cueInMs":0,"cueOutMs":3000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"addedAt":"<now>","updatedAt":"<now>","lastPlayedAt":null,"playCount":0,"folders":[],"weekMask":null,"secondaryCategoryIds":[]},"created":true,"storedPath":"<dir>/media/Bob - Deux.wav","warning":null}
+
+== POST /api/stations/DEMO/media/upload?categoryId=2&fileName=Marque%20-%20Spot.wav
+200
+content-type: application/json; charset=utf-8
+{"item":{"id":3,"stationId":1,"kind":4,"categoryId":2,"categoryName":"PUB","title":"Spot","artist":"Marque","album":null,"albumArtist":null,"year":null,"genre":null,"label":null,"publisher":null,"author":null,"composer":null,"isrc":null,"language":null,"bpm":null,"mood":null,"energy":null,"comment":"…","isEnabled":true,"isMissing":false,"startDate":null,"endDate":null,"daypartHoursMask":0,"daypartDaysMask":0,"gainOverrideDb":null,"filePath":"…","fileSize":768044,"durationMs":4000,"sampleRate":48000,"channels":2,"bitrateKbps":1536,"codec":"PCM Audio","loudnessLufs":-9.15,"loudnessRangeLu":0,"truePeakDbtp":-10.29,"replayGainDb":-8.85,"analyzedAt":"<now>","cues":{"cueInMs":0,"cueOutMs":4000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"addedAt":"<now>","updatedAt":"<now>","lastPlayedAt":null,"playCount":0,"folders":[],"weekMask":null,"secondaryCategoryIds":[]},"created":true,"storedPath":"<dir>/media/Marque - Spot.wav","warning":null}
+
+== PUT /api/stations/DEMO/log/lists
+200
+content-type: application/json; charset=utf-8
+{"id":1,"stationId":1,"code":"ECRAN1","name":"Écran 1","insertOffsetMin":15,"sortOrder":1,"targetMs":120000,"isMain":false}
+
+== PUT /api/stations/DEMO/clocks
+200
+content-type: application/json; charset=utf-8
+{"id":1,"stationId":1,"code":"H1","name":"Heure","color":null,"notes":null,"slots":[{"id":1,"position":0,"kind":0,"label":"Un","offsetMs":0,"timing":0,"mediaItemId":null,"musicTemplateId":null,"source":{"categoryId":1,"virtualFolderId":null,"yearFrom":null,"yearTo":null,"energyMin":null,"energyMax":null,"genre":null,"mood":null},"fillUntilMs":null,"maxItems":null,"block":1,"logListId":null,"durationMs":null,"branches":null},{"id":2,"position":1,"kind":1,"label":null,"offsetMs":600000,"timing":0,"mediaItemId":2,"musicTemplateId":null,"source":{"categoryId":null,"virtualFolderId":null,"yearFrom":null,"yearTo":null,"energyMin":null,"energyMax":null,"genre":null,"mood":null},"fillUntilMs":null,"maxItems":null,"block":1,"logListId":null,"durationMs":null,"branches":null},{"id":3,"position":2,"kind":3,"label":"Repère","offsetMs":900000,"timing":0,"mediaItemId":null,"musicTemplateId":null,"source":{"categoryId":null,"virtualFolderId":null,"yearFrom":null,"yearTo":null,"energyMin":null,"energyMax":null,"genre":null,"mood":null},"fillUntilMs":null,"maxItems":null,"block":1,"logListId":null,"durationMs":null,"branches":null},{"id":4,"position":3,"kind":5,"label":"Pub","offsetMs":1200000,"timing":0,"mediaItemId":null,"musicTemplateId":null,"source":{"categoryId":null,"virtualFolderId":null,"yearFrom":null,"yearTo":null,"energyMin":null,"energyMax":null,"genre":null,"mood":null},"fillUntilMs":null,"maxItems":null,"block":1,"logListId":null,"durationMs":null,"branches":null}],"logListId":0}
+
+== PUT /api/stations/DEMO/grid
+200
+content-type: application/json; charset=utf-8
+true
+
+== PUT /api/stations/DEMO/campaigns
+200
+content-type: application/json; charset=utf-8
+{"id":1,"stationId":1,"name":"Rentrée","advertiser":"Marque","mediaItemId":3,"startDate":"2030-06-01","endDate":"2030-06-30","priority":5,"isActive":true,"notes":null,"slots":[{"dayOfWeek":0,"hour":10,"logListId":1,"count":1}],"mediaTitle":"Spot","mediaDurationMs":4000,"weeklyBookings":1}
+
+== GET /api/stations/DEMO/log/hours?from=2030-06-03T08:00:00Z&to=2030-06-03T10:00:00Z
+200
+content-type: application/json; charset=utf-8
+[]
+
+== GET /api/stations/DEMO/log/generate/preview?from=2030-06-03T08:00:00Z&to=2030-06-03T10:00:00Z
+200
+content-type: application/json; charset=utf-8
+{"stationId":1,"logListId":0,"fromUtc":"2030-06-03T08:00:00Z","toUtc":"2030-06-03T10:00:00Z","hours":[{"hourStartUtc":"2030-06-03T08:00:00Z","clockId":1,"clockName":"Heure","exists":false,"state":-1,"isManuallyEdited":false,"exceptionNote":null,"musicTemplateId":null,"musicTemplateName":null},{"hourStartUtc":"2030-06-03T09:00:00Z","clockId":1,"clockName":"Heure","exists":false,"state":-1,"isManuallyEdited":false,"exceptionNote":null,"musicTemplateId":null,"musicTemplateName":null}]}
+
+== POST /api/stations/DEMO/log/generate
+200
+content-type: application/json; charset=utf-8
+{"stationId":1,"fromUtc":"2030-06-03T08:00:00Z","toUtc":"2030-06-03T10:00:00Z","hoursGenerated":4,"hoursSkipped":0,"entries":4,"conflicts":[{"kind":1,"severity":0,"hourStartUtc":"2030-06-03T08:00:00Z","position":2,"message":"L'écran « Pub » n'a aucune campagne réservée le lundi 03/06 à 10 h : il reste vide.","advice":"Rien à faire si c'est voulu ; sinon réservez ce passage dans l'onglet CAMPAGNES.","detail":"liste 0 · Mon 03/06 10:00 (heure locale) · réservations 0"},{"kind":5,"severity":2,"hourStartUtc":"2030-06-03T08:00:00Z","position":1,"message":"Il manque 59:55 pour arriver à 60:00 : l'heure suivante partira en avance, ou un silence apparaîtra si un repère attend son heure.","advice":"Ajoutez un titre, ou un remplissage automatique en fin d'horloge.","detail":"planifié 0:05 · cible 60:00 · écart −59:55 · tolérance 30 s"},{"kind":3,"severity":2,"hourStartUtc":"2030-06-03T09:00:00Z","position":0,"message":"Aucun titre ne respectait les règles : Ana - Un passe alors que même fichier il y a 1 h (minimum 3 h) et même titre il y a 1 h (minimum 3 h) (c'était le seul titre disponible).","advice":"La catégorie est trop petite pour cette rotation : ajoutez des titres ou allégez les règles dans l'onglet RÈGLES.","detail":"palier 5/5 · pénalité 120 · budget 0 · 1 éligible(s) sur 2 · piste à 60 min (fenêtre 180 min, pénalité 67), titre à 60 min (fenêtre 180 min, pénalité 53)"},{"kind":1,"severity":0,"hourStartUtc":"2030-06-03T09:00:00Z","position":2,"message":"L'écran « Pub » n'a aucune campagne réservée le lundi 03/06 à 11 h : il reste vide.","advice":"Rien à faire si c'est voulu ; sinon réservez ce passage dans l'onglet CAMPAGNES.","detail":"liste 0 · Mon 03/06 11:00 (heure locale) · réservations 0"},{"kind":5,"severity":2,"hourStartUtc":"2030-06-03T09:00:00Z","position":1,"message":"Il manque 59:55 pour arriver à 60:00 : l'heure suivante partira en avance, ou un silence apparaîtra si un repère attend son heure.","advice":"Ajoutez un titre, ou un remplissage automatique en fin d'horloge.","detail":"planifié 0:05 · cible 60:00 · écart −59:55 · tolérance 30 s"},{"kind":0,"severity":2,"hourStartUtc":"2030-06-03T08:00:00Z","position":null,"message":"Écran 1 : La grille n'a pas d'horloge pour le lundi 03/06 à 10 h : rien ne peut être programmé.","advice":"Affectez une horloge à cette case dans l'onglet GRILLE, liste de l'écran sélectionnée (ou posez une exception de date).","detail":"Mon 03/06 10:00 (heure locale) · liste 1"},{"kind":0,"severity":2,"hourStartUtc":"2030-06-03T09:00:00Z","position":null,"message":"Écran 1 : La grille n'a pas d'horloge pour le lundi 03/06 à 11 h : rien ne peut être programmé.","advice":"Affectez une horloge à cette case dans l'onglet GRILLE, liste de l'écran sélectionnée (ou posez une exception de date).","detail":"Mon 03/06 11:00 (heure locale) · liste 1"}],"elapsedSeconds":"…","lists":[{"logListId":0,"code":"MAIN","name":"Liste principale","hoursGenerated":2,"hoursSkipped":0,"entries":4},{"logListId":1,"code":"ECRAN1","name":"Écran 1","hoursGenerated":2,"hoursSkipped":0,"entries":0}],"errors":5,"warnings":0}
+
+== POST /api/stations/DEMO/log/generate
+200
+content-type: application/json; charset=utf-8
+{"stationId":1,"fromUtc":"2030-06-03T10:00:00Z","toUtc":"2030-06-03T08:00:00Z","hoursGenerated":0,"hoursSkipped":0,"entries":0,"conflicts":[],"elapsedSeconds":"…","lists":[{"logListId":0,"code":"MAIN","name":"Liste principale","hoursGenerated":0,"hoursSkipped":0,"entries":0},{"logListId":1,"code":"ECRAN1","name":"Écran 1","hoursGenerated":0,"hoursSkipped":0,"entries":0}],"errors":0,"warnings":0}
+
+== POST /api/stations/DEMO/log/generate
+400
+content-type: application/json; charset=utf-8
+{"error":"demande de génération invalide","detail":"62 jours au plus par génération : découpez la période.","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/stations/DEMO/log/generate
+403
+content-type: application/json; charset=utf-8
+{"error":"accès refusé","detail":"votre compte n'a pas le droit « Générer » sur DEMO","serverContract":null,"code":"permission_denied","challenge":null,"permission":"programmation.generer"}
+
+== POST /api/stations/NORD/log/generate
+200
+content-type: application/json; charset=utf-8
+{"stationId":2,"fromUtc":"2030-06-03T08:00:00Z","toUtc":"2030-06-03T09:00:00Z","hoursGenerated":1,"hoursSkipped":0,"entries":0,"conflicts":[{"kind":0,"severity":2,"hourStartUtc":"2030-06-03T08:00:00Z","position":null,"message":"La grille n'a pas d'horloge pour le lundi 03/06 à 10 h : rien ne peut être programmé.","advice":"Affectez une horloge à cette case dans l'onglet GRILLE (ou posez une exception de date).","detail":"Mon 03/06 10:00 (heure locale) · liste 0"}],"elapsedSeconds":"…","lists":[{"logListId":0,"code":"MAIN","name":"Liste principale","hoursGenerated":1,"hoursSkipped":0,"entries":0}],"errors":1,"warnings":0}
+
+== GET /api/stations/DEMO/log/hours?from=2030-06-03T08:00:00Z&to=2030-06-03T10:00:00Z
+200
+content-type: application/json; charset=utf-8
+[{"stationId":1,"hourStartUtc":"2030-06-03T08:00:00","clockId":1,"clockName":"Heure","generatedAtUtc":"…","plannedMs":5000,"deltaMs":-3595000,"state":0,"entries":[{"id":1,"hourStartUtc":"2030-06-03T08:00:00","position":0,"mediaItemId":1,"kind":0,"title":"Un","artist":"Ana","filePath":"…","durationMs":2000,"cues":{"cueInMs":0,"cueOutMs":2000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":3000,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"scheduledAtUtc":"2030-06-03T08:00:00","airLengthMs":2000,"sourceLabel":"Un","note":null,"state":0,"screenListId":null,"screenName":null,"overlay":null,"duck":null,"voiceSlotMs":null,"isVoiceSlot":false,"isEmptyVoiceSlot":false},{"id":2,"hourStartUtc":"2030-06-03T08:00:00","position":1,"mediaItemId":2,"kind":0,"title":"Deux","artist":"Bob","filePath":"…","durationMs":3000,"cues":{"cueInMs":0,"cueOutMs":3000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":3000,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"scheduledAtUtc":"2030-06-03T08:00:02","airLengthMs":3000,"sourceLabel":"Deux","note":null,"state":0,"screenListId":null,"screenName":null,"overlay":null,"duck":null,"voiceSlotMs":null,"isVoiceSlot":false,"isEmptyVoiceSlot":false}],"conflicts":[{"kind":1,"severity":0,"hourStartUtc":"2030-06-03T08:00:00Z","position":2,"message":"L'écran « Pub » n'a aucune campagne réservée le lundi 03/06 à 10 h : il reste vide.","advice":"Rien à faire si c'est voulu ; sinon réservez ce passage dans l'onglet CAMPAGNES.","detail":"liste 0 · Mon 03/06 10:00 (heure locale) · réservations 0"},{"kind":5,"severity":2,"hourStartUtc":"2030-06-03T08:00:00Z","position":1,"message":"Il manque 59:55 pour arriver à 60:00 : l'heure suivante partira en avance, ou un silence apparaîtra si un repère attend son heure.","advice":"Ajoutez un titre, ou un remplissage automatique en fin d'horloge.","detail":"planifié 0:05 · cible 60:00 · écart −59:55 · tolérance 30 s"}],"logListId":0,"isManuallyEdited":false,"musicTemplateName":null,"version":1,"editedBy":"prog","editedFrom":"127.0.0.1","editedAtUtc":"…","screensMs":0,"isFree":false,"loadedVersion":null},{"stationId":1,"hourStartUtc":"2030-06-03T09:00:00","clockId":1,"clockName":"Heure","generatedAtUtc":"…","plannedMs":5000,"deltaMs":-3595000,"state":0,"entries":[{"id":3,"hourStartUtc":"2030-06-03T09:00:00","position":0,"mediaItemId":1,"kind":0,"title":"Un","artist":"Ana","filePath":"…","durationMs":2000,"cues":{"cueInMs":0,"cueOutMs":2000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":3000,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"scheduledAtUtc":"2030-06-03T09:00:00","airLengthMs":2000,"sourceLabel":"Un","note":"règles ignorées : même fichier il y a 1 h (minimum 3 h) et même titre il y a 1 h (minimum 3 h)","state":0,"screenListId":null,"screenName":null,"overlay":null,"duck":null,"voiceSlotMs":null,"isVoiceSlot":false,"isEmptyVoiceSlot":false},{"id":4,"hourStartUtc":"2030-06-03T09:00:00","position":1,"mediaItemId":2,"kind":0,"title":"Deux","artist":"Bob","filePath":"…","durationMs":3000,"cues":{"cueInMs":0,"cueOutMs":3000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":3000,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"scheduledAtUtc":"2030-06-03T09:00:02","airLengthMs":3000,"sourceLabel":"Deux","note":null,"state":0,"screenListId":null,"screenName":null,"overlay":null,"duck":null,"voiceSlotMs":null,"isVoiceSlot":false,"isEmptyVoiceSlot":false}],"conflicts":[{"kind":3,"severity":2,"hourStartUtc":"2030-06-03T09:00:00Z","position":0,"message":"Aucun titre ne respectait les règles : Ana - Un passe alors que même fichier il y a 1 h (minimum 3 h) et même titre il y a 1 h (minimum 3 h) (c'était le seul titre disponible).","advice":"La catégorie est trop petite pour cette rotation : ajoutez des titres ou allégez les règles dans l'onglet RÈGLES.","detail":"palier 5/5 · pénalité 120 · budget 0 · 1 éligible(s) sur 2 · piste à 60 min (fenêtre 180 min, pénalité 67), titre à 60 min (fenêtre 180 min, pénalité 53)"},{"kind":1,"severity":0,"hourStartUtc":"2030-06-03T09:00:00Z","position":2,"message":"L'écran « Pub » n'a aucune campagne réservée le lundi 03/06 à 11 h : il reste vide.","advice":"Rien à faire si c'est voulu ; sinon réservez ce passage dans l'onglet CAMPAGNES.","detail":"liste 0 · Mon 03/06 11:00 (heure locale) · réservations 0"},{"kind":5,"severity":2,"hourStartUtc":"2030-06-03T09:00:00Z","position":1,"message":"Il manque 59:55 pour arriver à 60:00 : l'heure suivante partira en avance, ou un silence apparaîtra si un repère attend son heure.","advice":"Ajoutez un titre, ou un remplissage automatique en fin d'horloge.","detail":"planifié 0:05 · cible 60:00 · écart −59:55 · tolérance 30 s"}],"logListId":0,"isManuallyEdited":false,"musicTemplateName":null,"version":1,"editedBy":"prog","editedFrom":"127.0.0.1","editedAtUtc":"…","screensMs":0,"isFree":false,"loadedVersion":null}]
+
+== GET /api/stations/DEMO/log/hours?from=2030-06-03T08:00:00Z&to=2030-06-03T10:00:00Z&list=1
+200
+content-type: application/json; charset=utf-8
+[{"stationId":1,"hourStartUtc":"2030-06-03T08:00:00","clockId":null,"clockName":null,"generatedAtUtc":"…","plannedMs":0,"deltaMs":-120000,"state":0,"entries":[],"conflicts":[{"kind":0,"severity":2,"hourStartUtc":"2030-06-03T08:00:00Z","position":null,"message":"La grille n'a pas d'horloge pour le lundi 03/06 à 10 h : rien ne peut être programmé.","advice":"Affectez une horloge à cette case dans l'onglet GRILLE, liste de l'écran sélectionnée (ou posez une exception de date).","detail":"Mon 03/06 10:00 (heure locale) · liste 1"}],"logListId":1,"isManuallyEdited":false,"musicTemplateName":null,"version":1,"editedBy":"prog","editedFrom":"127.0.0.1","editedAtUtc":"…","screensMs":0,"isFree":false,"loadedVersion":null},{"stationId":1,"hourStartUtc":"2030-06-03T09:00:00","clockId":null,"clockName":null,"generatedAtUtc":"…","plannedMs":0,"deltaMs":-120000,"state":0,"entries":[],"conflicts":[{"kind":0,"severity":2,"hourStartUtc":"2030-06-03T09:00:00Z","position":null,"message":"La grille n'a pas d'horloge pour le lundi 03/06 à 11 h : rien ne peut être programmé.","advice":"Affectez une horloge à cette case dans l'onglet GRILLE, liste de l'écran sélectionnée (ou posez une exception de date).","detail":"Mon 03/06 11:00 (heure locale) · liste 1"}],"logListId":1,"isManuallyEdited":false,"musicTemplateName":null,"version":1,"editedBy":"prog","editedFrom":"127.0.0.1","editedAtUtc":"…","screensMs":0,"isFree":false,"loadedVersion":null}]
+
+== GET /api/stations/DEMO/log/hours?from=2030-06-03T08:00:00Z&to=2030-06-03T10:00:00Z&entries=false
+200
+content-type: application/json; charset=utf-8
+[{"stationId":1,"hourStartUtc":"2030-06-03T08:00:00","clockId":1,"clockName":"Heure","generatedAtUtc":"…","plannedMs":5000,"deltaMs":-3595000,"state":0,"entries":[],"conflicts":[{"kind":1,"severity":0,"hourStartUtc":"2030-06-03T08:00:00Z","position":2,"message":"L'écran « Pub » n'a aucune campagne réservée le lundi 03/06 à 10 h : il reste vide.","advice":"Rien à faire si c'est voulu ; sinon réservez ce passage dans l'onglet CAMPAGNES.","detail":"liste 0 · Mon 03/06 10:00 (heure locale) · réservations 0"},{"kind":5,"severity":2,"hourStartUtc":"2030-06-03T08:00:00Z","position":1,"message":"Il manque 59:55 pour arriver à 60:00 : l'heure suivante partira en avance, ou un silence apparaîtra si un repère attend son heure.","advice":"Ajoutez un titre, ou un remplissage automatique en fin d'horloge.","detail":"planifié 0:05 · cible 60:00 · écart −59:55 · tolérance 30 s"}],"logListId":0,"isManuallyEdited":false,"musicTemplateName":null,"version":1,"editedBy":"prog","editedFrom":"127.0.0.1","editedAtUtc":"…","screensMs":0,"isFree":false,"loadedVersion":null},{"stationId":1,"hourStartUtc":"2030-06-03T09:00:00","clockId":1,"clockName":"Heure","generatedAtUtc":"…","plannedMs":5000,"deltaMs":-3595000,"state":0,"entries":[],"conflicts":[{"kind":3,"severity":2,"hourStartUtc":"2030-06-03T09:00:00Z","position":0,"message":"Aucun titre ne respectait les règles : Ana - Un passe alors que même fichier il y a 1 h (minimum 3 h) et même titre il y a 1 h (minimum 3 h) (c'était le seul titre disponible).","advice":"La catégorie est trop petite pour cette rotation : ajoutez des titres ou allégez les règles dans l'onglet RÈGLES.","detail":"palier 5/5 · pénalité 120 · budget 0 · 1 éligible(s) sur 2 · piste à 60 min (fenêtre 180 min, pénalité 67), titre à 60 min (fenêtre 180 min, pénalité 53)"},{"kind":1,"severity":0,"hourStartUtc":"2030-06-03T09:00:00Z","position":2,"message":"L'écran « Pub » n'a aucune campagne réservée le lundi 03/06 à 11 h : il reste vide.","advice":"Rien à faire si c'est voulu ; sinon réservez ce passage dans l'onglet CAMPAGNES.","detail":"liste 0 · Mon 03/06 11:00 (heure locale) · réservations 0"},{"kind":5,"severity":2,"hourStartUtc":"2030-06-03T09:00:00Z","position":1,"message":"Il manque 59:55 pour arriver à 60:00 : l'heure suivante partira en avance, ou un silence apparaîtra si un repère attend son heure.","advice":"Ajoutez un titre, ou un remplissage automatique en fin d'horloge.","detail":"planifié 0:05 · cible 60:00 · écart −59:55 · tolérance 30 s"}],"logListId":0,"isManuallyEdited":false,"musicTemplateName":null,"version":1,"editedBy":"prog","editedFrom":"127.0.0.1","editedAtUtc":"…","screensMs":0,"isFree":false,"loadedVersion":null}]
+
+== GET /api/stations/DEMO/log/hours?from=hier&to=2030-06-03T10:00:00Z
+400
+
+== GET /api/stations/DEMO/log/hours
+400
+
+== GET /api/stations/DEMO/log/generate/jobs/current
+200
+content-type: application/json; charset=utf-8
+{"id":"…","stationId":1,"state":1,"requestedBy":"prog","requestedFrom":"127.0.0.1","startedUtc":"…","finishedUtc":"…","request":{"fromUtc":"2030-06-03T10:00:00Z","toUtc":"2030-06-03T08:00:00Z","overwrite":true,"keepManual":false,"seed":null,"logListId":0,"allLists":true,"jobToken":null,"hourFrom":null,"hourTo":null,"generatesAllLists":true},"step":4,"hoursTotal":0,"hoursDone":0,"listName":"Liste principale","listIndex":2,"listCount":2,"hourUtc":null,"report":{"stationId":1,"fromUtc":"2030-06-03T10:00:00Z","toUtc":"2030-06-03T08:00:00Z","hoursGenerated":0,"hoursSkipped":0,"entries":0,"conflicts":[],"elapsedSeconds":"…","lists":[{"logListId":0,"code":"MAIN","name":"Liste principale","hoursGenerated":0,"hoursSkipped":0,"entries":0},{"logListId":1,"code":"ECRAN1","name":"Écran 1","hoursGenerated":0,"hoursSkipped":0,"entries":0}],"errors":0,"warnings":0},"error":null}
+
+== GET /api/stations/DEMO/log/generate/jobs/00000000-0000-0000-0000-000000000001
+404
+content-type: application/json; charset=utf-8
+{"error":"génération inconnue","detail":"ce serveur ne connaît pas (ou plus) cette génération : il a sans doute redémarré depuis son lancement","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== GET /api/stations/DEMO/log/generate/jobs/abc
+404
+content-type: application/json; charset=utf-8
+{"error":"génération inconnue","detail":"ce serveur ne connaît pas (ou plus) cette génération : il a sans doute redémarré depuis son lancement","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/stations/DEMO/log/generate/jobs
+400
+content-type: application/json; charset=utf-8
+{"error":"demande de génération invalide","detail":"62 jours au plus par génération : découpez la période.","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/stations/DEMO/log/generate/jobs
+202
+content-type: application/json; charset=utf-8
+{"id":"…","stationId":1,"state":"…","requestedBy":"prog","requestedFrom":"127.0.0.1","startedUtc":"…","finishedUtc":null,"request":{"fromUtc":"2030-06-10T08:00:00Z","toUtc":"2030-06-10T10:00:00Z","overwrite":true,"keepManual":false,"seed":3,"logListId":0,"allLists":false,"jobToken":null,"hourFrom":null,"hourTo":null,"generatesAllLists":false},"step":"…","hoursTotal":"…","hoursDone":"…","listName":"Liste principale","listIndex":1,"listCount":1,"hourUtc":null,"report":null,"error":null}
+
+== GET /api/stations/DEMO/log/generate/jobs/<job>
+200
+content-type: application/json; charset=utf-8
+{"id":"<job>","stationId":1,"state":1,"requestedBy":"prog","requestedFrom":"127.0.0.1","startedUtc":"…","finishedUtc":"…","request":{"fromUtc":"2030-06-10T08:00:00Z","toUtc":"2030-06-10T10:00:00Z","overwrite":true,"keepManual":false,"seed":3,"logListId":0,"allLists":false,"jobToken":null,"hourFrom":null,"hourTo":null,"generatesAllLists":false},"step":4,"hoursTotal":2,"hoursDone":2,"listName":"Liste principale","listIndex":1,"listCount":1,"hourUtc":"2030-06-10T09:00:00Z","report":{"stationId":1,"fromUtc":"2030-06-10T08:00:00Z","toUtc":"2030-06-10T10:00:00Z","hoursGenerated":2,"hoursSkipped":0,"entries":4,"conflicts":[{"kind":1,"severity":0,"hourStartUtc":"2030-06-10T08:00:00Z","position":2,"message":"L'écran « Pub » n'a aucune campagne réservée le lundi 10/06 à 10 h : il reste vide.","advice":"Rien à faire si c'est voulu ; sinon réservez ce passage dans l'onglet CAMPAGNES.","detail":"liste 0 · Mon 10/06 10:00 (heure locale) · réservations 0"},{"kind":5,"severity":2,"hourStartUtc":"2030-06-10T08:00:00Z","position":1,"message":"Il manque 59:55 pour arriver à 60:00 : l'heure suivante partira en avance, ou un silence apparaîtra si un repère attend son heure.","advice":"Ajoutez un titre, ou un remplissage automatique en fin d'horloge.","detail":"planifié 0:05 · cible 60:00 · écart −59:55 · tolérance 30 s"},{"kind":3,"severity":2,"hourStartUtc":"2030-06-10T09:00:00Z","position":0,"message":"Aucun titre ne respectait les règles : Ana - Un passe alors que même fichier il y a 1 h (minimum 3 h) et même titre il y a 1 h (minimum 3 h) (c'était le seul titre disponible).","advice":"La catégorie est trop petite pour cette rotation : ajoutez des titres ou allégez les règles dans l'onglet RÈGLES.","detail":"palier 5/5 · pénalité 120 · budget 0 · 1 éligible(s) sur 2 · piste à 60 min (fenêtre 180 min, pénalité 67), titre à 60 min (fenêtre 180 min, pénalité 53)"},{"kind":1,"severity":0,"hourStartUtc":"2030-06-10T09:00:00Z","position":2,"message":"L'écran « Pub » n'a aucune campagne réservée le lundi 10/06 à 11 h : il reste vide.","advice":"Rien à faire si c'est voulu ; sinon réservez ce passage dans l'onglet CAMPAGNES.","detail":"liste 0 · Mon 10/06 11:00 (heure locale) · réservations 0"},{"kind":5,"severity":2,"hourStartUtc":"2030-06-10T09:00:00Z","position":1,"message":"Il manque 59:55 pour arriver à 60:00 : l'heure suivante partira en avance, ou un silence apparaîtra si un repère attend son heure.","advice":"Ajoutez un titre, ou un remplissage automatique en fin d'horloge.","detail":"planifié 0:05 · cible 60:00 · écart −59:55 · tolérance 30 s"}],"elapsedSeconds":"…","lists":null,"errors":3,"warnings":0},"error":null}
+
+== GET /api/stations/NORD/log/generate/jobs/<job>   (d'une autre station)
+404
+content-type: application/json; charset=utf-8
+{"error":"génération inconnue","detail":"ce serveur ne connaît pas (ou plus) cette génération : il a sans doute redémarré depuis son lancement","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/stations/DEMO/log/generate/jobs
+403
+content-type: application/json; charset=utf-8
+{"error":"accès refusé","detail":"votre compte n'a pas le droit « Générer » sur DEMO","serverContract":null,"code":"permission_denied","challenge":null,"permission":"programmation.generer"}
+
+== POST /api/stations/DEMO/voicetracks
+200
+content-type: application/json; charset=utf-8
+{"track":{"mediaItemId":4,"filePath":"…","durationMs":1500,"cues":{"cueInMs":0,"cueOutMs":1400,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":0,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"recordedAtUtc":"…","recordedBy":"Zoé","title":"Entre deux"},"hour":{"stationId":1,"hourStartUtc":"2030-06-03T08:00:00","clockId":1,"clockName":"Heure","generatedAtUtc":"…","plannedMs":6400,"deltaMs":-3593600,"state":0,"entries":[{"id":1,"hourStartUtc":"2030-06-03T08:00:00","position":0,"mediaItemId":1,"kind":0,"title":"Un","artist":"Ana","filePath":"…","durationMs":2000,"cues":{"cueInMs":0,"cueOutMs":2000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":3000,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"scheduledAtUtc":"2030-06-03T08:00:00","airLengthMs":2000,"sourceLabel":"Un","note":null,"state":0,"screenListId":null,"screenName":null,"overlay":null,"duck":null,"voiceSlotMs":null,"isVoiceSlot":false,"isEmptyVoiceSlot":false},{"id":9,"hourStartUtc":"2030-06-03T08:00:00","position":1,"mediaItemId":4,"kind":6,"title":"Entre deux","artist":"Voice track","filePath":"…","durationMs":1500,"cues":{"cueInMs":0,"cueOutMs":1400,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":3000,"gainDb":0,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"scheduledAtUtc":"2030-06-03T08:00:02","airLengthMs":1400,"sourceLabel":"VT","note":"voice track inséré à la main","state":0,"screenListId":null,"screenName":null,"overlay":null,"duck":null,"voiceSlotMs":null,"isVoiceSlot":false,"isEmptyVoiceSlot":false},{"id":2,"hourStartUtc":"2030-06-03T08:00:00","position":2,"mediaItemId":2,"kind":0,"title":"Deux","artist":"Bob","filePath":"…","durationMs":3000,"cues":{"cueInMs":0,"cueOutMs":3000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":3000,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"scheduledAtUtc":"2030-06-03T08:00:03.4","airLengthMs":3000,"sourceLabel":"Deux","note":null,"state":0,"screenListId":null,"screenName":null,"overlay":null,"duck":null,"voiceSlotMs":null,"isVoiceSlot":false,"isEmptyVoiceSlot":false}],"conflicts":[{"kind":1,"severity":0,"hourStartUtc":"2030-06-03T08:00:00Z","position":null,"message":"L'écran « Pub » n'a aucune campagne réservée le lundi 03/06 à 10 h : il reste vide.","advice":"Rien à faire si c'est voulu ; sinon réservez ce passage dans l'onglet CAMPAGNES.","detail":"liste 0 · Mon 03/06 10:00 (heure locale) · réservations 0"},{"kind":5,"severity":2,"hourStartUtc":"2030-06-03T08:00:00","position":2,"message":"Il manque 59:53 pour arriver à 60:00 : l'heure suivante partira en avance, ou un silence apparaîtra si un repère attend son heure.","advice":"Ajoutez un titre, ou un remplissage automatique en fin d'horloge.","detail":"planifié 0:06 · cible 60:00 · écart −59:53 · tolérance 30 s"},{"kind":11,"severity":0,"hourStartUtc":"2030-06-03T08:00:00","position":1,"message":"Voice track inséré à la main le <jour> (Entre deux).","advice":"Rien à faire.","detail":"voice track n° 4 · position 2 · <now>"}],"logListId":0,"isManuallyEdited":true,"musicTemplateName":null,"version":2,"editedBy":"prog","editedFrom":"127.0.0.1","editedAtUtc":"…","screensMs":0,"isFree":false,"loadedVersion":null}}
+
+== PUT /api/stations/DEMO/log/entries/2/overlay
+200
+content-type: application/json; charset=utf-8
+{"stationId":1,"hourStartUtc":"2030-06-03T08:00:00","clockId":1,"clockName":"Heure","generatedAtUtc":"…","plannedMs":6400,"deltaMs":-3593600,"state":0,"entries":[{"id":1,"hourStartUtc":"2030-06-03T08:00:00","position":0,"mediaItemId":1,"kind":0,"title":"Un","artist":"Ana","filePath":"…","durationMs":2000,"cues":{"cueInMs":0,"cueOutMs":2000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":3000,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"scheduledAtUtc":"2030-06-03T08:00:00","airLengthMs":2000,"sourceLabel":"Un","note":null,"state":0,"screenListId":null,"screenName":null,"overlay":null,"duck":null,"voiceSlotMs":null,"isVoiceSlot":false,"isEmptyVoiceSlot":false},{"id":9,"hourStartUtc":"2030-06-03T08:00:00","position":1,"mediaItemId":4,"kind":6,"title":"Entre deux","artist":"Voice track","filePath":"…","durationMs":1500,"cues":{"cueInMs":0,"cueOutMs":1400,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":3000,"gainDb":0,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"scheduledAtUtc":"2030-06-03T08:00:02","airLengthMs":1400,"sourceLabel":"VT","note":"voice track inséré à la main","state":0,"screenListId":null,"screenName":null,"overlay":null,"duck":null,"voiceSlotMs":null,"isVoiceSlot":false,"isEmptyVoiceSlot":false},{"id":2,"hourStartUtc":"2030-06-03T08:00:00","position":2,"mediaItemId":2,"kind":0,"title":"Deux","artist":"Bob","filePath":"…","durationMs":3000,"cues":{"cueInMs":0,"cueOutMs":3000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":3000,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"scheduledAtUtc":"2030-06-03T08:00:03.4","airLengthMs":3000,"sourceLabel":"Deux","note":null,"state":0,"screenListId":null,"screenName":null,"overlay":{"mediaItemId":4,"filePath":"…","title":"Entre deux","durationMs":1500,"cueInMs":0,"cueOutMs":1500,"offsetMs":500,"duckDb":-12,"duckDownMs":400,"duckUpMs":800,"gainDb":0,"voiceMs":1500},"duck":null,"voiceSlotMs":null,"isVoiceSlot":false,"isEmptyVoiceSlot":false}],"conflicts":[{"kind":1,"severity":0,"hourStartUtc":"2030-06-03T08:00:00Z","position":null,"message":"L'écran « Pub » n'a aucune campagne réservée le lundi 03/06 à 10 h : il reste vide.","advice":"Rien à faire si c'est voulu ; sinon réservez ce passage dans l'onglet CAMPAGNES.","detail":"liste 0 · Mon 03/06 10:00 (heure locale) · réservations 0"},{"kind":5,"severity":2,"hourStartUtc":"2030-06-03T08:00:00","position":2,"message":"Il manque 59:53 pour arriver à 60:00 : l'heure suivante partira en avance, ou un silence apparaîtra si un repère attend son heure.","advice":"Ajoutez un titre, ou un remplissage automatique en fin d'horloge.","detail":"planifié 0:06 · cible 60:00 · écart −59:53 · tolérance 30 s"},{"kind":11,"severity":0,"hourStartUtc":"2030-06-03T08:00:00","position":2,"message":"Voix posée pendant « Deux » à 0:00 le <jour> par prog (127.0.0.1) · v3.","advice":"Rien à faire.","detail":"voix posée · ligne n° 2 · position 3 · voice track n° 4, -12 dB · <now>"}],"logListId":0,"isManuallyEdited":true,"musicTemplateName":null,"version":3,"editedBy":"prog","editedFrom":"127.0.0.1","editedAtUtc":"…","screensMs":0,"isFree":false,"loadedVersion":null}
+
+== PUT /api/stations/DEMO/log/entries/2/overlay
+400
+content-type: application/json; charset=utf-8
+{"error":"voix refusée","detail":"La voix commence après la fin de l'élément.","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== DELETE /api/stations/DEMO/log/entries/2/overlay
+200
+content-type: application/json; charset=utf-8
+{"stationId":1,"hourStartUtc":"2030-06-03T08:00:00","clockId":1,"clockName":"Heure","generatedAtUtc":"…","plannedMs":6400,"deltaMs":-3593600,"state":0,"entries":[{"id":1,"hourStartUtc":"2030-06-03T08:00:00","position":0,"mediaItemId":1,"kind":0,"title":"Un","artist":"Ana","filePath":"…","durationMs":2000,"cues":{"cueInMs":0,"cueOutMs":2000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":3000,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"scheduledAtUtc":"2030-06-03T08:00:00","airLengthMs":2000,"sourceLabel":"Un","note":null,"state":0,"screenListId":null,"screenName":null,"overlay":null,"duck":null,"voiceSlotMs":null,"isVoiceSlot":false,"isEmptyVoiceSlot":false},{"id":9,"hourStartUtc":"2030-06-03T08:00:00","position":1,"mediaItemId":4,"kind":6,"title":"Entre deux","artist":"Voice track","filePath":"…","durationMs":1500,"cues":{"cueInMs":0,"cueOutMs":1400,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":3000,"gainDb":0,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"scheduledAtUtc":"2030-06-03T08:00:02","airLengthMs":1400,"sourceLabel":"VT","note":"voice track inséré à la main","state":0,"screenListId":null,"screenName":null,"overlay":null,"duck":null,"voiceSlotMs":null,"isVoiceSlot":false,"isEmptyVoiceSlot":false},{"id":2,"hourStartUtc":"2030-06-03T08:00:00","position":2,"mediaItemId":2,"kind":0,"title":"Deux","artist":"Bob","filePath":"…","durationMs":3000,"cues":{"cueInMs":0,"cueOutMs":3000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":3000,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"scheduledAtUtc":"2030-06-03T08:00:03.4","airLengthMs":3000,"sourceLabel":"Deux","note":null,"state":0,"screenListId":null,"screenName":null,"overlay":null,"duck":null,"voiceSlotMs":null,"isVoiceSlot":false,"isEmptyVoiceSlot":false}],"conflicts":[{"kind":1,"severity":0,"hourStartUtc":"2030-06-03T08:00:00Z","position":null,"message":"L'écran « Pub » n'a aucune campagne réservée le lundi 03/06 à 10 h : il reste vide.","advice":"Rien à faire si c'est voulu ; sinon réservez ce passage dans l'onglet CAMPAGNES.","detail":"liste 0 · Mon 03/06 10:00 (heure locale) · réservations 0"},{"kind":5,"severity":2,"hourStartUtc":"2030-06-03T08:00:00","position":2,"message":"Il manque 59:53 pour arriver à 60:00 : l'heure suivante partira en avance, ou un silence apparaîtra si un repère attend son heure.","advice":"Ajoutez un titre, ou un remplissage automatique en fin d'horloge.","detail":"planifié 0:06 · cible 60:00 · écart −59:53 · tolérance 30 s"},{"kind":11,"severity":0,"hourStartUtc":"2030-06-03T08:00:00","position":2,"message":"Voix posée retirée de « Deux » le <jour> par prog (127.0.0.1) · v4.","advice":"Rien à faire.","detail":"voix posée · ligne n° 2 · position 3 · retirée · <now>"}],"logListId":0,"isManuallyEdited":true,"musicTemplateName":null,"version":4,"editedBy":"prog","editedFrom":"127.0.0.1","editedAtUtc":"…","screensMs":0,"isFree":false,"loadedVersion":null}
+
+== DELETE /api/stations/DEMO/log/entries/2/overlay
+200
+content-type: application/json; charset=utf-8
+{"stationId":1,"hourStartUtc":"2030-06-03T08:00:00","clockId":1,"clockName":"Heure","generatedAtUtc":"…","plannedMs":6400,"deltaMs":-3593600,"state":0,"entries":[{"id":1,"hourStartUtc":"2030-06-03T08:00:00","position":0,"mediaItemId":1,"kind":0,"title":"Un","artist":"Ana","filePath":"…","durationMs":2000,"cues":{"cueInMs":0,"cueOutMs":2000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":3000,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"scheduledAtUtc":"2030-06-03T08:00:00","airLengthMs":2000,"sourceLabel":"Un","note":null,"state":0,"screenListId":null,"screenName":null,"overlay":null,"duck":null,"voiceSlotMs":null,"isVoiceSlot":false,"isEmptyVoiceSlot":false},{"id":9,"hourStartUtc":"2030-06-03T08:00:00","position":1,"mediaItemId":4,"kind":6,"title":"Entre deux","artist":"Voice track","filePath":"…","durationMs":1500,"cues":{"cueInMs":0,"cueOutMs":1400,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":3000,"gainDb":0,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"scheduledAtUtc":"2030-06-03T08:00:02","airLengthMs":1400,"sourceLabel":"VT","note":"voice track inséré à la main","state":0,"screenListId":null,"screenName":null,"overlay":null,"duck":null,"voiceSlotMs":null,"isVoiceSlot":false,"isEmptyVoiceSlot":false},{"id":2,"hourStartUtc":"2030-06-03T08:00:00","position":2,"mediaItemId":2,"kind":0,"title":"Deux","artist":"Bob","filePath":"…","durationMs":3000,"cues":{"cueInMs":0,"cueOutMs":3000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":3000,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"scheduledAtUtc":"2030-06-03T08:00:03.4","airLengthMs":3000,"sourceLabel":"Deux","note":null,"state":0,"screenListId":null,"screenName":null,"overlay":null,"duck":null,"voiceSlotMs":null,"isVoiceSlot":false,"isEmptyVoiceSlot":false}],"conflicts":[{"kind":1,"severity":0,"hourStartUtc":"2030-06-03T08:00:00Z","position":null,"message":"L'écran « Pub » n'a aucune campagne réservée le lundi 03/06 à 10 h : il reste vide.","advice":"Rien à faire si c'est voulu ; sinon réservez ce passage dans l'onglet CAMPAGNES.","detail":"liste 0 · Mon 03/06 10:00 (heure locale) · réservations 0"},{"kind":5,"severity":2,"hourStartUtc":"2030-06-03T08:00:00","position":2,"message":"Il manque 59:53 pour arriver à 60:00 : l'heure suivante partira en avance, ou un silence apparaîtra si un repère attend son heure.","advice":"Ajoutez un titre, ou un remplissage automatique en fin d'horloge.","detail":"planifié 0:06 · cible 60:00 · écart −59:53 · tolérance 30 s"},{"kind":11,"severity":0,"hourStartUtc":"2030-06-03T08:00:00","position":2,"message":"Voix posée retirée de « Deux » le <jour> par prog (127.0.0.1) · v4.","advice":"Rien à faire.","detail":"voix posée · ligne n° 2 · position 3 · retirée · <now>"}],"logListId":0,"isManuallyEdited":true,"musicTemplateName":null,"version":4,"editedBy":"prog","editedFrom":"127.0.0.1","editedAtUtc":"…","screensMs":0,"isFree":false,"loadedVersion":null}
+
+== PUT /api/stations/DEMO/log/entries/2/voicetrack
+400
+content-type: application/json; charset=utf-8
+{"error":"voix refusée","detail":"La ligne #2 (« Deux ») n'est pas un emplacement voice track : posez une voix libre avant, après ou pendant elle.","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/stations/DEMO/log/hours/2030-06-03T08:00:00Z/entries?list=1
+200
+content-type: application/json; charset=utf-8
+{"stationId":1,"hourStartUtc":"2030-06-03T08:00:00","clockId":null,"clockName":null,"generatedAtUtc":"…","plannedMs":4000,"deltaMs":-116000,"state":0,"entries":[{"id":10,"hourStartUtc":"2030-06-03T08:00:00","position":0,"mediaItemId":3,"kind":4,"title":"Spot","artist":"Marque","filePath":"…","durationMs":4000,"cues":{"cueInMs":0,"cueOutMs":4000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":3000,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"scheduledAtUtc":"2030-06-03T08:00:00","airLengthMs":4000,"sourceLabel":null,"note":"ajouté à la main","state":0,"screenListId":null,"screenName":null,"overlay":null,"duck":null,"voiceSlotMs":null,"isVoiceSlot":false,"isEmptyVoiceSlot":false}],"conflicts":[{"kind":0,"severity":2,"hourStartUtc":"2030-06-03T08:00:00Z","position":null,"message":"La grille n'a pas d'horloge pour le lundi 03/06 à 10 h : rien ne peut être programmé.","advice":"Affectez une horloge à cette case dans l'onglet GRILLE, liste de l'écran sélectionnée (ou posez une exception de date).","detail":"Mon 03/06 10:00 (heure locale) · liste 1"},{"kind":5,"severity":1,"hourStartUtc":"2030-06-03T08:00:00","position":0,"message":"Il manque 1:56 pour arriver à la durée cible de l'écran (2:00) : l'antenne reprendra plus tôt que prévu.","advice":"Réservez plus de spots pour cet écran, ou ajoutez un remplissage dans son horloge.","detail":"planifié 0:04 · cible 2:00 · écart −1:56 · tolérance 30 s"},{"kind":11,"severity":0,"hourStartUtc":"2030-06-03T08:00:00","position":null,"message":"Heure modifiée à la main le <jour> par prog (127.0.0.1) · v2","advice":"Rien à faire.","detail":"v2 · prog @ 127.0.0.1 · <now>"}],"logListId":1,"isManuallyEdited":true,"musicTemplateName":null,"version":2,"editedBy":"prog","editedFrom":"127.0.0.1","editedAtUtc":"…","screensMs":0,"isFree":false,"loadedVersion":null}
+
+== POST /api/stations/DEMO/log/hours/2030-06-03T08:00:00Z/entries?list=1
+200
+content-type: application/json; charset=utf-8
+{"stationId":1,"hourStartUtc":"2030-06-03T08:00:00","clockId":null,"clockName":null,"generatedAtUtc":"…","plannedMs":8000,"deltaMs":-112000,"state":0,"entries":[{"id":10,"hourStartUtc":"2030-06-03T08:00:00","position":0,"mediaItemId":3,"kind":4,"title":"Spot","artist":"Marque","filePath":"…","durationMs":4000,"cues":{"cueInMs":0,"cueOutMs":4000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":3000,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"scheduledAtUtc":"2030-06-03T08:00:00","airLengthMs":4000,"sourceLabel":null,"note":"ajouté à la main","state":0,"screenListId":null,"screenName":null,"overlay":null,"duck":null,"voiceSlotMs":null,"isVoiceSlot":false,"isEmptyVoiceSlot":false},{"id":11,"hourStartUtc":"2030-06-03T08:00:00","position":1,"mediaItemId":3,"kind":4,"title":"Spot","artist":"Marque","filePath":"…","durationMs":4000,"cues":{"cueInMs":0,"cueOutMs":4000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":3000,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"scheduledAtUtc":"2030-06-03T08:00:04","airLengthMs":4000,"sourceLabel":null,"note":"ajouté à la main","state":0,"screenListId":null,"screenName":null,"overlay":null,"duck":null,"voiceSlotMs":null,"isVoiceSlot":false,"isEmptyVoiceSlot":false}],"conflicts":[{"kind":0,"severity":2,"hourStartUtc":"2030-06-03T08:00:00Z","position":null,"message":"La grille n'a pas d'horloge pour le lundi 03/06 à 10 h : rien ne peut être programmé.","advice":"Affectez une horloge à cette case dans l'onglet GRILLE, liste de l'écran sélectionnée (ou posez une exception de date).","detail":"Mon 03/06 10:00 (heure locale) · liste 1"},{"kind":5,"severity":1,"hourStartUtc":"2030-06-03T08:00:00","position":1,"message":"Il manque 1:52 pour arriver à la durée cible de l'écran (2:00) : l'antenne reprendra plus tôt que prévu.","advice":"Réservez plus de spots pour cet écran, ou ajoutez un remplissage dans son horloge.","detail":"planifié 0:08 · cible 2:00 · écart −1:52 · tolérance 30 s"},{"kind":11,"severity":0,"hourStartUtc":"2030-06-03T08:00:00","position":null,"message":"Heure modifiée à la main le <jour> par prog (127.0.0.1) · v3","advice":"Rien à faire.","detail":"v3 · prog @ 127.0.0.1 · <now>"}],"logListId":1,"isManuallyEdited":true,"musicTemplateName":null,"version":3,"editedBy":"prog","editedFrom":"127.0.0.1","editedAtUtc":"…","screensMs":0,"isFree":false,"loadedVersion":null}
+
+== GET /api/stations/DEMO/log/hours?from=2030-06-03T08:00:00Z&to=2030-06-03T09:00:00Z
+200
+content-type: application/json; charset=utf-8
+[{"stationId":1,"hourStartUtc":"2030-06-03T08:00:00","clockId":1,"clockName":"Heure","generatedAtUtc":"…","plannedMs":6400,"deltaMs":-3593600,"state":0,"entries":[{"id":1,"hourStartUtc":"2030-06-03T08:00:00","position":0,"mediaItemId":1,"kind":0,"title":"Un","artist":"Ana","filePath":"…","durationMs":2000,"cues":{"cueInMs":0,"cueOutMs":2000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":3000,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"scheduledAtUtc":"2030-06-03T08:00:00","airLengthMs":2000,"sourceLabel":"Un","note":null,"state":0,"screenListId":null,"screenName":null,"overlay":null,"duck":null,"voiceSlotMs":null,"isVoiceSlot":false,"isEmptyVoiceSlot":false},{"id":9,"hourStartUtc":"2030-06-03T08:00:00","position":1,"mediaItemId":4,"kind":6,"title":"Entre deux","artist":"Voice track","filePath":"…","durationMs":1500,"cues":{"cueInMs":0,"cueOutMs":1400,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":3000,"gainDb":0,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"scheduledAtUtc":"2030-06-03T08:00:02","airLengthMs":1400,"sourceLabel":"VT","note":"voice track inséré à la main","state":0,"screenListId":null,"screenName":null,"overlay":null,"duck":null,"voiceSlotMs":null,"isVoiceSlot":false,"isEmptyVoiceSlot":false},{"id":2,"hourStartUtc":"2030-06-03T08:00:00","position":2,"mediaItemId":2,"kind":0,"title":"Deux","artist":"Bob","filePath":"…","durationMs":3000,"cues":{"cueInMs":0,"cueOutMs":3000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":3000,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"scheduledAtUtc":"2030-06-03T08:00:03.4","airLengthMs":3000,"sourceLabel":"Deux","note":null,"state":0,"screenListId":null,"screenName":null,"overlay":null,"duck":null,"voiceSlotMs":null,"isVoiceSlot":false,"isEmptyVoiceSlot":false}],"conflicts":[{"kind":1,"severity":0,"hourStartUtc":"2030-06-03T08:00:00Z","position":null,"message":"L'écran « Pub » n'a aucune campagne réservée le lundi 03/06 à 10 h : il reste vide.","advice":"Rien à faire si c'est voulu ; sinon réservez ce passage dans l'onglet CAMPAGNES.","detail":"liste 0 · Mon 03/06 10:00 (heure locale) · réservations 0"},{"kind":11,"severity":0,"hourStartUtc":"2030-06-03T08:00:00","position":2,"message":"Voix posée retirée de « Deux » le <jour> par prog (127.0.0.1) · v4.","advice":"Rien à faire.","detail":"voix posée · ligne n° 2 · position 3 · retirée · <now>"},{"kind":5,"severity":2,"hourStartUtc":"2030-06-03T08:00:00","position":2,"message":"Il manque 59:53 pour arriver à 60:00 : l'heure suivante partira en avance, ou un silence apparaîtra si un repère attend son heure.","advice":"Ajoutez un titre, ou un remplissage automatique en fin d'horloge.","detail":"planifié 0:06 · cible 60:00 · écart −59:53 · tolérance 30 s"},{"kind":13,"severity":1,"hourStartUtc":"2030-06-03T08:00:00","position":null,"message":"L'écran « Écran 1 » est planifié le lundi 03/06 à 10 h mais aucun événement ne l'insère à l'antenne : il ne passera pas et sa place n'est pas réservée dans l'heure.","advice":"Créez l'événement d'insertion de l'écran (action InsertList) dans les événements, ou supprimez la liste si elle ne sert plus.","detail":"liste ECRAN1 (#1) · aucun événement actif avec « InsertList list=ECRAN1 »"}],"logListId":0,"isManuallyEdited":true,"musicTemplateName":null,"version":4,"editedBy":"prog","editedFrom":"127.0.0.1","editedAtUtc":"…","screensMs":0,"isFree":false,"loadedVersion":null}]
+
+== POST /api/stations/DEMO/log/hours/2030-06-03T08:00:00Z/screens/1/move/preview
+404
+content-type: application/json; charset=utf-8
+{"error":"écran introuvable","detail":"L'écran « Écran 1 » n'est plus dans l'heure de 10 h : relisez l'heure.","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/stations/DEMO/log/hours/2030-06-03T08:00:00Z/screens/1/move
+409
+content-type: application/json; charset=utf-8
+{"error":"opération refusée","detail":"L'heure a été modifiée entre-temps (version 4) : relisez-la, puis recommencez.","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/stations/DEMO/log/hours/2030-06-03T08:00:00Z/screens/1/move
+404
+content-type: application/json; charset=utf-8
+{"error":"écran introuvable","detail":"L'écran « Écran 1 » n'est plus dans l'heure de 10 h : relisez l'heure.","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/stations/DEMO/log/hours/2030-06-03T08:00:00Z/screens/1/move
+404
+content-type: application/json; charset=utf-8
+{"error":"écran introuvable","detail":"L'écran « Écran 1 » n'est plus dans l'heure de 10 h : relisez l'heure.","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== DELETE /api/stations/DEMO/log/hours/2030-06-03T08:00:00Z/screens/1/entries/11
+404
+content-type: application/json; charset=utf-8
+{"error":"ligne introuvable","detail":"Cette ligne n'est plus dans l'écran « Écran 1 » de 10 h : relisez l'heure.","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== DELETE /api/stations/DEMO/log/hours/2030-06-03T08:00:00Z/screens/1
+200
+content-type: application/json; charset=utf-8
+{"stationId":1,"hourStartUtc":"2030-06-03T08:00:00","clockId":1,"clockName":"Heure","generatedAtUtc":"…","plannedMs":6400,"deltaMs":-3593600,"state":0,"entries":[{"id":1,"hourStartUtc":"2030-06-03T08:00:00","position":0,"mediaItemId":1,"kind":0,"title":"Un","artist":"Ana","filePath":"…","durationMs":2000,"cues":{"cueInMs":0,"cueOutMs":2000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":3000,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"scheduledAtUtc":"2030-06-03T08:00:00","airLengthMs":2000,"sourceLabel":"Un","note":null,"state":0,"screenListId":null,"screenName":null,"overlay":null,"duck":null,"voiceSlotMs":null,"isVoiceSlot":false,"isEmptyVoiceSlot":false},{"id":9,"hourStartUtc":"2030-06-03T08:00:00","position":1,"mediaItemId":4,"kind":6,"title":"Entre deux","artist":"Voice track","filePath":"…","durationMs":1500,"cues":{"cueInMs":0,"cueOutMs":1400,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":3000,"gainDb":0,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"scheduledAtUtc":"2030-06-03T08:00:02","airLengthMs":1400,"sourceLabel":"VT","note":"voice track inséré à la main","state":0,"screenListId":null,"screenName":null,"overlay":null,"duck":null,"voiceSlotMs":null,"isVoiceSlot":false,"isEmptyVoiceSlot":false},{"id":2,"hourStartUtc":"2030-06-03T08:00:00","position":2,"mediaItemId":2,"kind":0,"title":"Deux","artist":"Bob","filePath":"…","durationMs":3000,"cues":{"cueInMs":0,"cueOutMs":3000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":3000,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"scheduledAtUtc":"2030-06-03T08:00:03.4","airLengthMs":3000,"sourceLabel":"Deux","note":null,"state":0,"screenListId":null,"screenName":null,"overlay":null,"duck":null,"voiceSlotMs":null,"isVoiceSlot":false,"isEmptyVoiceSlot":false}],"conflicts":[{"kind":1,"severity":0,"hourStartUtc":"2030-06-03T08:00:00Z","position":null,"message":"L'écran « Pub » n'a aucune campagne réservée le lundi 03/06 à 10 h : il reste vide.","advice":"Rien à faire si c'est voulu ; sinon réservez ce passage dans l'onglet CAMPAGNES.","detail":"liste 0 · Mon 03/06 10:00 (heure locale) · réservations 0"},{"kind":11,"severity":0,"hourStartUtc":"2030-06-03T08:00:00","position":2,"message":"Voix posée retirée de « Deux » le <jour> par prog (127.0.0.1) · v4.","advice":"Rien à faire.","detail":"voix posée · ligne n° 2 · position 3 · retirée · <now>"},{"kind":5,"severity":2,"hourStartUtc":"2030-06-03T08:00:00","position":2,"message":"Il manque 59:53 pour arriver à 60:00 : l'heure suivante partira en avance, ou un silence apparaîtra si un repère attend son heure.","advice":"Ajoutez un titre, ou un remplissage automatique en fin d'horloge.","detail":"planifié 0:06 · cible 60:00 · écart −59:53 · tolérance 30 s"}],"logListId":0,"isManuallyEdited":true,"musicTemplateName":null,"version":5,"editedBy":"prog","editedFrom":"127.0.0.1","editedAtUtc":"…","screensMs":0,"isFree":false,"loadedVersion":null}
+
+== DELETE /api/stations/DEMO/log/hours/2030-06-03T08:00:00Z/screens/1
+403
+content-type: application/json; charset=utf-8
+{"error":"accès refusé","detail":"votre compte n'a pas le droit « Modifier le log » sur DEMO","serverContract":null,"code":"permission_denied","challenge":null,"permission":"programmation.log"}
+
+== POST /api/stations/DEMO/log/entries/2/move
+200
+content-type: application/json; charset=utf-8
+{"stationId":1,"hourStartUtc":"2030-06-03T08:00:00","clockId":1,"clockName":"Heure","generatedAtUtc":"…","plannedMs":6400,"deltaMs":-3593600,"state":0,"entries":[{"id":2,"hourStartUtc":"2030-06-03T08:00:00","position":0,"mediaItemId":2,"kind":0,"title":"Deux","artist":"Bob","filePath":"…","durationMs":3000,"cues":{"cueInMs":0,"cueOutMs":3000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":3000,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"scheduledAtUtc":"2030-06-03T08:00:00","airLengthMs":3000,"sourceLabel":"Deux","note":null,"state":0,"screenListId":null,"screenName":null,"overlay":null,"duck":null,"voiceSlotMs":null,"isVoiceSlot":false,"isEmptyVoiceSlot":false},{"id":1,"hourStartUtc":"2030-06-03T08:00:00","position":1,"mediaItemId":1,"kind":0,"title":"Un","artist":"Ana","filePath":"…","durationMs":2000,"cues":{"cueInMs":0,"cueOutMs":2000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":3000,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"scheduledAtUtc":"2030-06-03T08:00:03","airLengthMs":2000,"sourceLabel":"Un","note":null,"state":0,"screenListId":null,"screenName":null,"overlay":null,"duck":null,"voiceSlotMs":null,"isVoiceSlot":false,"isEmptyVoiceSlot":false},{"id":9,"hourStartUtc":"2030-06-03T08:00:00","position":2,"mediaItemId":4,"kind":6,"title":"Entre deux","artist":"Voice track","filePath":"…","durationMs":1500,"cues":{"cueInMs":0,"cueOutMs":1400,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":3000,"gainDb":0,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"scheduledAtUtc":"2030-06-03T08:00:05","airLengthMs":1400,"sourceLabel":"VT","note":"voice track inséré à la main","state":0,"screenListId":null,"screenName":null,"overlay":null,"duck":null,"voiceSlotMs":null,"isVoiceSlot":false,"isEmptyVoiceSlot":false}],"conflicts":[{"kind":1,"severity":0,"hourStartUtc":"2030-06-03T08:00:00Z","position":null,"message":"L'écran « Pub » n'a aucune campagne réservée le lundi 03/06 à 10 h : il reste vide.","advice":"Rien à faire si c'est voulu ; sinon réservez ce passage dans l'onglet CAMPAGNES.","detail":"liste 0 · Mon 03/06 10:00 (heure locale) · réservations 0"},{"kind":5,"severity":2,"hourStartUtc":"2030-06-03T08:00:00","position":2,"message":"Il manque 59:53 pour arriver à 60:00 : l'heure suivante partira en avance, ou un silence apparaîtra si un repère attend son heure.","advice":"Ajoutez un titre, ou un remplissage automatique en fin d'horloge.","detail":"planifié 0:06 · cible 60:00 · écart −59:53 · tolérance 30 s"},{"kind":11,"severity":0,"hourStartUtc":"2030-06-03T08:00:00","position":null,"message":"Heure modifiée à la main le <jour> par prog (127.0.0.1) · v6","advice":"Rien à faire.","detail":"v6 · prog @ 127.0.0.1 · <now>"}],"logListId":0,"isManuallyEdited":true,"musicTemplateName":null,"version":6,"editedBy":"prog","editedFrom":"127.0.0.1","editedAtUtc":"…","screensMs":0,"isFree":false,"loadedVersion":null}
+
+== DELETE /api/stations/DEMO/log/entries/2
+200
+content-type: application/json; charset=utf-8
+{"stationId":1,"hourStartUtc":"2030-06-03T08:00:00","clockId":1,"clockName":"Heure","generatedAtUtc":"…","plannedMs":3400,"deltaMs":-3596600,"state":0,"entries":[{"id":1,"hourStartUtc":"2030-06-03T08:00:00","position":0,"mediaItemId":1,"kind":0,"title":"Un","artist":"Ana","filePath":"…","durationMs":2000,"cues":{"cueInMs":0,"cueOutMs":2000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":3000,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"scheduledAtUtc":"2030-06-03T08:00:00","airLengthMs":2000,"sourceLabel":"Un","note":null,"state":0,"screenListId":null,"screenName":null,"overlay":null,"duck":null,"voiceSlotMs":null,"isVoiceSlot":false,"isEmptyVoiceSlot":false},{"id":9,"hourStartUtc":"2030-06-03T08:00:00","position":1,"mediaItemId":4,"kind":6,"title":"Entre deux","artist":"Voice track","filePath":"…","durationMs":1500,"cues":{"cueInMs":0,"cueOutMs":1400,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":3000,"gainDb":0,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"scheduledAtUtc":"2030-06-03T08:00:02","airLengthMs":1400,"sourceLabel":"VT","note":"voice track inséré à la main","state":0,"screenListId":null,"screenName":null,"overlay":null,"duck":null,"voiceSlotMs":null,"isVoiceSlot":false,"isEmptyVoiceSlot":false}],"conflicts":[{"kind":1,"severity":0,"hourStartUtc":"2030-06-03T08:00:00Z","position":null,"message":"L'écran « Pub » n'a aucune campagne réservée le lundi 03/06 à 10 h : il reste vide.","advice":"Rien à faire si c'est voulu ; sinon réservez ce passage dans l'onglet CAMPAGNES.","detail":"liste 0 · Mon 03/06 10:00 (heure locale) · réservations 0"},{"kind":5,"severity":2,"hourStartUtc":"2030-06-03T08:00:00","position":1,"message":"Il manque 59:56 pour arriver à 60:00 : l'heure suivante partira en avance, ou un silence apparaîtra si un repère attend son heure.","advice":"Ajoutez un titre, ou un remplissage automatique en fin d'horloge.","detail":"planifié 0:03 · cible 60:00 · écart −59:56 · tolérance 30 s"},{"kind":11,"severity":0,"hourStartUtc":"2030-06-03T08:00:00","position":null,"message":"Heure modifiée à la main le <jour> par prog (127.0.0.1) · v7","advice":"Rien à faire.","detail":"v7 · prog @ 127.0.0.1 · <now>"}],"logListId":0,"isManuallyEdited":true,"musicTemplateName":null,"version":7,"editedBy":"prog","editedFrom":"127.0.0.1","editedAtUtc":"…","screensMs":0,"isFree":false,"loadedVersion":null}
+
+== GET /api/stations/DEMO/log/hours/2030-06-03T08:00:00Z/export
+200
+content-type: application/xml; charset=utf-8
+<LogHour version="1" stationId="1" hourStartUtc="2030-06-03T08:00:00.0000000" logListId="0" clock="Heure">
+  <Entry kind="Music" title="Un" artist="Ana" filePath="<dir>/media/Ana - Un.wav" durationMs="2000" timing="Normal" mediaItemId="1" source="Un" />
+  <Entry kind="Voicetrack" title="Entre deux" artist="Voice track" filePath="<dir>/vt/DEMO/2030/06/20300601-100000-v.wav" durationMs="1500" timing="Normal" mediaItemId="4" source="VT" note="voice track inséré à la main" />
+</LogHour>
+
+== GET /api/stations/DEMO/log/hours/2030-06-03T08:00:00Z/export?format=m3u
+200
+content-type: audio/x-mpegurl; charset=utf-8
+#EXTM3U
+#PLAYLIST:2030-06-03 08:00 UTC Heure
+#EXTINF:2,Ana - Un
+<dir>/media/Ana - Un.wav
+#EXTINF:1,Voice track - Entre deux
+<dir>/vt/DEMO/2030/06/20300601-100000-v.wav
+
+
+== GET /api/stations/DEMO/log/hours/2030-06-03T08:00:00Z/export?format=doc
+404
+content-type: application/json; charset=utf-8
+{"error":"heure introuvable","detail":"Format d'export inconnu : doc (xml ou m3u)","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== GET /api/stations/DEMO/log/hours/2030-07-03T08:00:00Z/export
+404
+content-type: application/json; charset=utf-8
+{"error":"heure introuvable","detail":"Aucune heure de log à 2030-07-03 08:00:00Z","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== GET /api/stations/DEMO/log/hours/demain/export
+400
+
+== POST /api/stations/DEMO/log/hours/2030-06-03T08:00:00Z/entries
+200
+content-type: application/json; charset=utf-8
+{"stationId":1,"hourStartUtc":"2030-06-03T08:00:00","clockId":1,"clockName":"Heure","generatedAtUtc":"…","plannedMs":5400,"deltaMs":-3594600,"state":0,"entries":[{"id":1,"hourStartUtc":"2030-06-03T08:00:00","position":0,"mediaItemId":1,"kind":0,"title":"Un","artist":"Ana","filePath":"…","durationMs":2000,"cues":{"cueInMs":0,"cueOutMs":2000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":3000,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"scheduledAtUtc":"2030-06-03T08:00:00","airLengthMs":2000,"sourceLabel":"Un","note":null,"state":0,"screenListId":null,"screenName":null,"overlay":null,"duck":null,"voiceSlotMs":null,"isVoiceSlot":false,"isEmptyVoiceSlot":false},{"id":12,"hourStartUtc":"2030-06-03T08:00:00","position":1,"mediaItemId":1,"kind":0,"title":"Un","artist":"Ana","filePath":"…","durationMs":2000,"cues":{"cueInMs":0,"cueOutMs":2000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":3000,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"scheduledAtUtc":"2030-06-03T08:00:02","airLengthMs":2000,"sourceLabel":null,"note":"ajouté à la main","state":0,"screenListId":null,"screenName":null,"overlay":null,"duck":null,"voiceSlotMs":null,"isVoiceSlot":false,"isEmptyVoiceSlot":false},{"id":9,"hourStartUtc":"2030-06-03T08:00:00","position":2,"mediaItemId":4,"kind":6,"title":"Entre deux","artist":"Voice track","filePath":"…","durationMs":1500,"cues":{"cueInMs":0,"cueOutMs":1400,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":3000,"gainDb":0,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"scheduledAtUtc":"2030-06-03T08:00:04","airLengthMs":1400,"sourceLabel":"VT","note":"voice track inséré à la main","state":0,"screenListId":null,"screenName":null,"overlay":null,"duck":null,"voiceSlotMs":null,"isVoiceSlot":false,"isEmptyVoiceSlot":false}],"conflicts":[{"kind":1,"severity":0,"hourStartUtc":"2030-06-03T08:00:00Z","position":null,"message":"L'écran « Pub » n'a aucune campagne réservée le lundi 03/06 à 10 h : il reste vide.","advice":"Rien à faire si c'est voulu ; sinon réservez ce passage dans l'onglet CAMPAGNES.","detail":"liste 0 · Mon 03/06 10:00 (heure locale) · réservations 0"},{"kind":5,"severity":2,"hourStartUtc":"2030-06-03T08:00:00","position":2,"message":"Il manque 59:54 pour arriver à 60:00 : l'heure suivante partira en avance, ou un silence apparaîtra si un repère attend son heure.","advice":"Ajoutez un titre, ou un remplissage automatique en fin d'horloge.","detail":"planifié 0:05 · cible 60:00 · écart −59:54 · tolérance 30 s"},{"kind":11,"severity":0,"hourStartUtc":"2030-06-03T08:00:00","position":null,"message":"Heure modifiée à la main le <jour> par prog (127.0.0.1) · v8","advice":"Rien à faire.","detail":"v8 · prog @ 127.0.0.1 · <now>"}],"logListId":0,"isManuallyEdited":true,"musicTemplateName":null,"version":8,"editedBy":"prog","editedFrom":"127.0.0.1","editedAtUtc":"…","screensMs":0,"isFree":false,"loadedVersion":null}
+
+== POST /api/stations/DEMO/log/hours/2030-06-03T08:00:00Z/entries
+400
+content-type: application/json; charset=utf-8
+{"error":"requête invalide","detail":"Élément #99 introuvable, désactivé ou en doublon","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/stations/DEMO/log/hours/2030-07-03T08:00:00Z/entries
+400
+content-type: application/json; charset=utf-8
+{"error":"requête invalide","detail":"Aucune heure de log à 2030-07-03 08:00:00Z","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/stations/DEMO/log/entries/1/replace
+200
+content-type: application/json; charset=utf-8
+{"stationId":1,"hourStartUtc":"2030-06-03T08:00:00","clockId":1,"clockName":"Heure","generatedAtUtc":"…","plannedMs":6400,"deltaMs":-3593600,"state":0,"entries":[{"id":13,"hourStartUtc":"2030-06-03T08:00:00","position":0,"mediaItemId":2,"kind":0,"title":"Deux","artist":"Bob","filePath":"…","durationMs":3000,"cues":{"cueInMs":0,"cueOutMs":3000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":3000,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"scheduledAtUtc":"2030-06-03T08:00:00","airLengthMs":3000,"sourceLabel":"Un","note":"remplacé à la main","state":0,"screenListId":null,"screenName":null,"overlay":null,"duck":null,"voiceSlotMs":null,"isVoiceSlot":false,"isEmptyVoiceSlot":false},{"id":12,"hourStartUtc":"2030-06-03T08:00:00","position":1,"mediaItemId":1,"kind":0,"title":"Un","artist":"Ana","filePath":"…","durationMs":2000,"cues":{"cueInMs":0,"cueOutMs":2000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":3000,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"scheduledAtUtc":"2030-06-03T08:00:03","airLengthMs":2000,"sourceLabel":null,"note":"ajouté à la main","state":0,"screenListId":null,"screenName":null,"overlay":null,"duck":null,"voiceSlotMs":null,"isVoiceSlot":false,"isEmptyVoiceSlot":false},{"id":9,"hourStartUtc":"2030-06-03T08:00:00","position":2,"mediaItemId":4,"kind":6,"title":"Entre deux","artist":"Voice track","filePath":"…","durationMs":1500,"cues":{"cueInMs":0,"cueOutMs":1400,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":3000,"gainDb":0,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"scheduledAtUtc":"2030-06-03T08:00:05","airLengthMs":1400,"sourceLabel":"VT","note":"voice track inséré à la main","state":0,"screenListId":null,"screenName":null,"overlay":null,"duck":null,"voiceSlotMs":null,"isVoiceSlot":false,"isEmptyVoiceSlot":false}],"conflicts":[{"kind":1,"severity":0,"hourStartUtc":"2030-06-03T08:00:00Z","position":null,"message":"L'écran « Pub » n'a aucune campagne réservée le lundi 03/06 à 10 h : il reste vide.","advice":"Rien à faire si c'est voulu ; sinon réservez ce passage dans l'onglet CAMPAGNES.","detail":"liste 0 · Mon 03/06 10:00 (heure locale) · réservations 0"},{"kind":5,"severity":2,"hourStartUtc":"2030-06-03T08:00:00","position":2,"message":"Il manque 59:53 pour arriver à 60:00 : l'heure suivante partira en avance, ou un silence apparaîtra si un repère attend son heure.","advice":"Ajoutez un titre, ou un remplissage automatique en fin d'horloge.","detail":"planifié 0:06 · cible 60:00 · écart −59:53 · tolérance 30 s"},{"kind":11,"severity":0,"hourStartUtc":"2030-06-03T08:00:00","position":null,"message":"Heure modifiée à la main le <jour> par prog (127.0.0.1) · v9","advice":"Rien à faire.","detail":"v9 · prog @ 127.0.0.1 · <now>"}],"logListId":0,"isManuallyEdited":true,"musicTemplateName":null,"version":9,"editedBy":"prog","editedFrom":"127.0.0.1","editedAtUtc":"…","screensMs":0,"isFree":false,"loadedVersion":null}
+
+== POST /api/stations/DEMO/log/entries/1/replace
+400
+content-type: application/json; charset=utf-8
+{"error":"requête invalide","detail":"Ligne de log #1 inconnue","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/stations/DEMO/log/entries/999/replace
+400
+content-type: application/json; charset=utf-8
+{"error":"requête invalide","detail":"Ligne de log #999 inconnue","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/stations/DEMO/log/entries/1/move
+400
+content-type: application/json; charset=utf-8
+{"error":"requête invalide","detail":"Ligne de log #1 inconnue","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/stations/DEMO/log/entries/999/move
+400
+content-type: application/json; charset=utf-8
+{"error":"requête invalide","detail":"Ligne de log #999 inconnue","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/stations/DEMO/log/entries/1/move
+403
+content-type: application/json; charset=utf-8
+{"error":"accès refusé","detail":"votre compte n'a pas le droit « Modifier le log » sur DEMO","serverContract":null,"code":"permission_denied","challenge":null,"permission":"programmation.log"}
+
+== GET /api/stations/DEMO/log/hours?from=2030-06-03T08:00:00Z&to=2030-06-03T09:00:00Z
+200
+content-type: application/json; charset=utf-8
+[{"stationId":1,"hourStartUtc":"2030-06-03T08:00:00","clockId":1,"clockName":"Heure","generatedAtUtc":"…","plannedMs":6400,"deltaMs":-3593600,"state":0,"entries":[{"id":13,"hourStartUtc":"2030-06-03T08:00:00","position":0,"mediaItemId":2,"kind":0,"title":"Deux","artist":"Bob","filePath":"…","durationMs":3000,"cues":{"cueInMs":0,"cueOutMs":3000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":3000,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"scheduledAtUtc":"2030-06-03T08:00:00","airLengthMs":3000,"sourceLabel":"Un","note":"remplacé à la main","state":0,"screenListId":null,"screenName":null,"overlay":null,"duck":null,"voiceSlotMs":null,"isVoiceSlot":false,"isEmptyVoiceSlot":false},{"id":12,"hourStartUtc":"2030-06-03T08:00:00","position":1,"mediaItemId":1,"kind":0,"title":"Un","artist":"Ana","filePath":"…","durationMs":2000,"cues":{"cueInMs":0,"cueOutMs":2000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":3000,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"scheduledAtUtc":"2030-06-03T08:00:03","airLengthMs":2000,"sourceLabel":null,"note":"ajouté à la main","state":0,"screenListId":null,"screenName":null,"overlay":null,"duck":null,"voiceSlotMs":null,"isVoiceSlot":false,"isEmptyVoiceSlot":false},{"id":9,"hourStartUtc":"2030-06-03T08:00:00","position":2,"mediaItemId":4,"kind":6,"title":"Entre deux","artist":"Voice track","filePath":"…","durationMs":1500,"cues":{"cueInMs":0,"cueOutMs":1400,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":3000,"gainDb":0,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"scheduledAtUtc":"2030-06-03T08:00:05","airLengthMs":1400,"sourceLabel":"VT","note":"voice track inséré à la main","state":0,"screenListId":null,"screenName":null,"overlay":null,"duck":null,"voiceSlotMs":null,"isVoiceSlot":false,"isEmptyVoiceSlot":false}],"conflicts":[{"kind":1,"severity":0,"hourStartUtc":"2030-06-03T08:00:00Z","position":null,"message":"L'écran « Pub » n'a aucune campagne réservée le lundi 03/06 à 10 h : il reste vide.","advice":"Rien à faire si c'est voulu ; sinon réservez ce passage dans l'onglet CAMPAGNES.","detail":"liste 0 · Mon 03/06 10:00 (heure locale) · réservations 0"},{"kind":5,"severity":2,"hourStartUtc":"2030-06-03T08:00:00","position":2,"message":"Il manque 59:53 pour arriver à 60:00 : l'heure suivante partira en avance, ou un silence apparaîtra si un repère attend son heure.","advice":"Ajoutez un titre, ou un remplissage automatique en fin d'horloge.","detail":"planifié 0:06 · cible 60:00 · écart −59:53 · tolérance 30 s"},{"kind":11,"severity":0,"hourStartUtc":"2030-06-03T08:00:00","position":null,"message":"Heure modifiée à la main le <jour> par prog (127.0.0.1) · v9","advice":"Rien à faire.","detail":"v9 · prog @ 127.0.0.1 · <now>"}],"logListId":0,"isManuallyEdited":true,"musicTemplateName":null,"version":9,"editedBy":"prog","editedFrom":"127.0.0.1","editedAtUtc":"…","screensMs":0,"isFree":false,"loadedVersion":null}]
+
+== DELETE /api/stations/DEMO/log/entries/1
+400
+content-type: application/json; charset=utf-8
+{"error":"requête invalide","detail":"Ligne de log #1 inconnue","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== DELETE /api/stations/DEMO/log/entries/1
+400
+content-type: application/json; charset=utf-8
+{"error":"requête invalide","detail":"Ligne de log #1 inconnue","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/stations/DEMO/log/entries/remove
+200
+content-type: application/json; charset=utf-8
+{"hours":[{"stationId":1,"hourStartUtc":"2030-06-03T09:00:00","clockId":1,"clockName":"Heure","generatedAtUtc":"…","plannedMs":3000,"deltaMs":-3597000,"state":0,"entries":[{"id":4,"hourStartUtc":"2030-06-03T09:00:00","position":0,"mediaItemId":2,"kind":0,"title":"Deux","artist":"Bob","filePath":"…","durationMs":3000,"cues":{"cueInMs":0,"cueOutMs":3000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":3000,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"scheduledAtUtc":"2030-06-03T09:00:00","airLengthMs":3000,"sourceLabel":"Deux","note":null,"state":0,"screenListId":null,"screenName":null,"overlay":null,"duck":null,"voiceSlotMs":null,"isVoiceSlot":false,"isEmptyVoiceSlot":false}],"conflicts":[{"kind":3,"severity":2,"hourStartUtc":"2030-06-03T09:00:00Z","position":null,"message":"Aucun titre ne respectait les règles : Ana - Un passe alors que même fichier il y a 1 h (minimum 3 h) et même titre il y a 1 h (minimum 3 h) (c'était le seul titre disponible).","advice":"La catégorie est trop petite pour cette rotation : ajoutez des titres ou allégez les règles dans l'onglet RÈGLES.","detail":"palier 5/5 · pénalité 120 · budget 0 · 1 éligible(s) sur 2 · piste à 60 min (fenêtre 180 min, pénalité 67), titre à 60 min (fenêtre 180 min, pénalité 53)"},{"kind":1,"severity":0,"hourStartUtc":"2030-06-03T09:00:00Z","position":null,"message":"L'écran « Pub » n'a aucune campagne réservée le lundi 03/06 à 11 h : il reste vide.","advice":"Rien à faire si c'est voulu ; sinon réservez ce passage dans l'onglet CAMPAGNES.","detail":"liste 0 · Mon 03/06 11:00 (heure locale) · réservations 0"},{"kind":5,"severity":2,"hourStartUtc":"2030-06-03T09:00:00","position":0,"message":"Il manque 59:57 pour arriver à 60:00 : l'heure suivante partira en avance, ou un silence apparaîtra si un repère attend son heure.","advice":"Ajoutez un titre, ou un remplissage automatique en fin d'horloge.","detail":"planifié 0:03 · cible 60:00 · écart −59:57 · tolérance 30 s"},{"kind":11,"severity":0,"hourStartUtc":"2030-06-03T09:00:00","position":null,"message":"Heure modifiée à la main le <jour> par prog (127.0.0.1) · v2","advice":"Rien à faire.","detail":"v2 · prog @ 127.0.0.1 · <now>"}],"logListId":0,"isManuallyEdited":true,"musicTemplateName":null,"version":2,"editedBy":"prog","editedFrom":"127.0.0.1","editedAtUtc":"…","screensMs":0,"isFree":false,"loadedVersion":null}],"removed":[{"entryId":3,"hourStartUtc":"2030-06-03T09:00:00","artist":"Ana","title":"Un","reason":null}],"kept":[{"entryId":2,"hourStartUtc":null,"artist":"","title":"","reason":"introuvable (déjà retirée, ou heure régénérée)"},{"entryId":999,"hourStartUtc":null,"artist":"","title":"","reason":"introuvable (déjà retirée, ou heure régénérée)"}]}
+
+== POST /api/stations/DEMO/log/entries/remove
+400
+content-type: application/json; charset=utf-8
+{"error":"requête invalide","detail":"Aucune ligne à retirer.","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/stations/DEMO/log/entries/remove
+400
+content-type: application/json; charset=utf-8
+{"error":"requête invalide","detail":"Aucune ligne à retirer.","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== PUT /api/stations/DEMO/log/hours/2030-06-03T09:00:00Z/free
+200
+content-type: application/json; charset=utf-8
+{"stationId":1,"hourStartUtc":"2030-06-03T09:00:00","clockId":1,"clockName":"Heure","generatedAtUtc":"…","plannedMs":3000,"deltaMs":-3597000,"state":0,"entries":[{"id":4,"hourStartUtc":"2030-06-03T09:00:00","position":0,"mediaItemId":2,"kind":0,"title":"Deux","artist":"Bob","filePath":"…","durationMs":3000,"cues":{"cueInMs":0,"cueOutMs":3000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":3000,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"scheduledAtUtc":"2030-06-03T09:00:00","airLengthMs":3000,"sourceLabel":"Deux","note":null,"state":0,"screenListId":null,"screenName":null,"overlay":null,"duck":null,"voiceSlotMs":null,"isVoiceSlot":false,"isEmptyVoiceSlot":false}],"conflicts":[{"kind":3,"severity":2,"hourStartUtc":"2030-06-03T09:00:00Z","position":null,"message":"Aucun titre ne respectait les règles : Ana - Un passe alors que même fichier il y a 1 h (minimum 3 h) et même titre il y a 1 h (minimum 3 h) (c'était le seul titre disponible).","advice":"La catégorie est trop petite pour cette rotation : ajoutez des titres ou allégez les règles dans l'onglet RÈGLES.","detail":"palier 5/5 · pénalité 120 · budget 0 · 1 éligible(s) sur 2 · piste à 60 min (fenêtre 180 min, pénalité 67), titre à 60 min (fenêtre 180 min, pénalité 53)"},{"kind":1,"severity":0,"hourStartUtc":"2030-06-03T09:00:00Z","position":null,"message":"L'écran « Pub » n'a aucune campagne réservée le lundi 03/06 à 11 h : il reste vide.","advice":"Rien à faire si c'est voulu ; sinon réservez ce passage dans l'onglet CAMPAGNES.","detail":"liste 0 · Mon 03/06 11:00 (heure locale) · réservations 0"},{"kind":5,"severity":2,"hourStartUtc":"2030-06-03T09:00:00","position":0,"message":"Il manque 59:57 pour arriver à 60:00 : l'heure suivante partira en avance, ou un silence apparaîtra si un repère attend son heure.","advice":"Ajoutez un titre, ou un remplissage automatique en fin d'horloge.","detail":"planifié 0:03 · cible 60:00 · écart −59:57 · tolérance 30 s"},{"kind":11,"severity":0,"hourStartUtc":"2030-06-03T09:00:00","position":null,"message":"Heure modifiée à la main le <jour> par prog (127.0.0.1) · v3","advice":"Rien à faire.","detail":"v3 · prog @ 127.0.0.1 · <now>"}],"logListId":0,"isManuallyEdited":true,"musicTemplateName":null,"version":3,"editedBy":"prog","editedFrom":"127.0.0.1","editedAtUtc":"…","screensMs":0,"isFree":true,"loadedVersion":null}
+
+== PUT /api/stations/DEMO/log/hours/2030-06-03T09:00:00Z/free
+200
+content-type: application/json; charset=utf-8
+{"stationId":1,"hourStartUtc":"2030-06-03T09:00:00","clockId":1,"clockName":"Heure","generatedAtUtc":"…","plannedMs":3000,"deltaMs":-3597000,"state":0,"entries":[{"id":4,"hourStartUtc":"2030-06-03T09:00:00","position":0,"mediaItemId":2,"kind":0,"title":"Deux","artist":"Bob","filePath":"…","durationMs":3000,"cues":{"cueInMs":0,"cueOutMs":3000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":3000,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"scheduledAtUtc":"2030-06-03T09:00:00","airLengthMs":3000,"sourceLabel":"Deux","note":null,"state":0,"screenListId":null,"screenName":null,"overlay":null,"duck":null,"voiceSlotMs":null,"isVoiceSlot":false,"isEmptyVoiceSlot":false}],"conflicts":[{"kind":3,"severity":2,"hourStartUtc":"2030-06-03T09:00:00Z","position":null,"message":"Aucun titre ne respectait les règles : Ana - Un passe alors que même fichier il y a 1 h (minimum 3 h) et même titre il y a 1 h (minimum 3 h) (c'était le seul titre disponible).","advice":"La catégorie est trop petite pour cette rotation : ajoutez des titres ou allégez les règles dans l'onglet RÈGLES.","detail":"palier 5/5 · pénalité 120 · budget 0 · 1 éligible(s) sur 2 · piste à 60 min (fenêtre 180 min, pénalité 67), titre à 60 min (fenêtre 180 min, pénalité 53)"},{"kind":1,"severity":0,"hourStartUtc":"2030-06-03T09:00:00Z","position":null,"message":"L'écran « Pub » n'a aucune campagne réservée le lundi 03/06 à 11 h : il reste vide.","advice":"Rien à faire si c'est voulu ; sinon réservez ce passage dans l'onglet CAMPAGNES.","detail":"liste 0 · Mon 03/06 11:00 (heure locale) · réservations 0"},{"kind":5,"severity":2,"hourStartUtc":"2030-06-03T09:00:00","position":0,"message":"Il manque 59:57 pour arriver à 60:00 : l'heure suivante partira en avance, ou un silence apparaîtra si un repère attend son heure.","advice":"Ajoutez un titre, ou un remplissage automatique en fin d'horloge.","detail":"planifié 0:03 · cible 60:00 · écart −59:57 · tolérance 30 s"},{"kind":11,"severity":0,"hourStartUtc":"2030-06-03T09:00:00","position":null,"message":"Heure modifiée à la main le <jour> par prog (127.0.0.1) · v3","advice":"Rien à faire.","detail":"v3 · prog @ 127.0.0.1 · <now>"}],"logListId":0,"isManuallyEdited":true,"musicTemplateName":null,"version":3,"editedBy":"prog","editedFrom":"127.0.0.1","editedAtUtc":"…","screensMs":0,"isFree":true,"loadedVersion":null}
+
+== PUT /api/stations/DEMO/log/hours/2020-06-03T09:00:00Z/free
+400
+content-type: application/json; charset=utf-8
+{"error":"requête invalide","detail":"Cette heure n'est pas encore générée : générez la programmation d'abord.","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/stations/DEMO/log/hours/2030-06-03T09:00:00Z/regenerate
+200
+content-type: application/json; charset=utf-8
+{"stationId":1,"fromUtc":"2030-06-03T09:00:00Z","toUtc":"2030-06-03T10:00:00Z","hoursGenerated":1,"hoursSkipped":0,"entries":2,"conflicts":[{"kind":3,"severity":2,"hourStartUtc":"2030-06-03T09:00:00Z","position":0,"message":"Aucun titre ne respectait les règles : Bob - Deux passe alors que même fichier il y a 1 h (minimum 3 h) et même titre il y a 1 h (minimum 3 h) (aucun des 2 titres disponibles ne convenait).","advice":"La catégorie est trop petite pour cette rotation : ajoutez des titres ou allégez les règles dans l'onglet RÈGLES.","detail":"palier 5/5 · pénalité 120 · budget 0 · 2 éligible(s) sur 2 · piste à 60 min (fenêtre 180 min, pénalité 67), titre à 60 min (fenêtre 180 min, pénalité 53)"},{"kind":1,"severity":0,"hourStartUtc":"2030-06-03T09:00:00Z","position":2,"message":"L'écran « Pub » n'a aucune campagne réservée le lundi 03/06 à 11 h : il reste vide.","advice":"Rien à faire si c'est voulu ; sinon réservez ce passage dans l'onglet CAMPAGNES.","detail":"liste 0 · Mon 03/06 11:00 (heure locale) · réservations 0"},{"kind":5,"severity":2,"hourStartUtc":"2030-06-03T09:00:00Z","position":1,"message":"Il manque 59:54 pour arriver à 60:00 : l'heure suivante partira en avance, ou un silence apparaîtra si un repère attend son heure.","advice":"Ajoutez un titre, ou un remplissage automatique en fin d'horloge.","detail":"planifié 0:06 · cible 60:00 · écart −59:54 · tolérance 30 s"}],"elapsedSeconds":"…","lists":null,"errors":2,"warnings":0}
+
+== PUT /api/stations/DEMO/log/hours/2030-06-03T09:00:00Z/free
+200
+content-type: application/json; charset=utf-8
+{"stationId":1,"hourStartUtc":"2030-06-03T09:00:00","clockId":1,"clockName":"Heure","generatedAtUtc":"…","plannedMs":6000,"deltaMs":-3594000,"state":0,"entries":[{"id":14,"hourStartUtc":"2030-06-03T09:00:00","position":0,"mediaItemId":2,"kind":0,"title":"Deux","artist":"Bob","filePath":"…","durationMs":3000,"cues":{"cueInMs":0,"cueOutMs":3000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":3000,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"scheduledAtUtc":"2030-06-03T09:00:00","airLengthMs":3000,"sourceLabel":"Un","note":"règles ignorées : même fichier il y a 1 h (minimum 3 h) et même titre il y a 1 h (minimum 3 h)","state":0,"screenListId":null,"screenName":null,"overlay":null,"duck":null,"voiceSlotMs":null,"isVoiceSlot":false,"isEmptyVoiceSlot":false},{"id":15,"hourStartUtc":"2030-06-03T09:00:00","position":1,"mediaItemId":2,"kind":0,"title":"Deux","artist":"Bob","filePath":"…","durationMs":3000,"cues":{"cueInMs":0,"cueOutMs":3000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":3000,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"scheduledAtUtc":"2030-06-03T09:00:03","airLengthMs":3000,"sourceLabel":"Deux","note":null,"state":0,"screenListId":null,"screenName":null,"overlay":null,"duck":null,"voiceSlotMs":null,"isVoiceSlot":false,"isEmptyVoiceSlot":false}],"conflicts":[{"kind":3,"severity":2,"hourStartUtc":"2030-06-03T09:00:00Z","position":0,"message":"Aucun titre ne respectait les règles : Bob - Deux passe alors que même fichier il y a 1 h (minimum 3 h) et même titre il y a 1 h (minimum 3 h) (aucun des 2 titres disponibles ne convenait).","advice":"La catégorie est trop petite pour cette rotation : ajoutez des titres ou allégez les règles dans l'onglet RÈGLES.","detail":"palier 5/5 · pénalité 120 · budget 0 · 2 éligible(s) sur 2 · piste à 60 min (fenêtre 180 min, pénalité 67), titre à 60 min (fenêtre 180 min, pénalité 53)"},{"kind":1,"severity":0,"hourStartUtc":"2030-06-03T09:00:00Z","position":2,"message":"L'écran « Pub » n'a aucune campagne réservée le lundi 03/06 à 11 h : il reste vide.","advice":"Rien à faire si c'est voulu ; sinon réservez ce passage dans l'onglet CAMPAGNES.","detail":"liste 0 · Mon 03/06 11:00 (heure locale) · réservations 0"},{"kind":5,"severity":2,"hourStartUtc":"2030-06-03T09:00:00Z","position":1,"message":"Il manque 59:54 pour arriver à 60:00 : l'heure suivante partira en avance, ou un silence apparaîtra si un repère attend son heure.","advice":"Ajoutez un titre, ou un remplissage automatique en fin d'horloge.","detail":"planifié 0:06 · cible 60:00 · écart −59:54 · tolérance 30 s"}],"logListId":0,"isManuallyEdited":false,"musicTemplateName":null,"version":4,"editedBy":"génération","editedFrom":null,"editedAtUtc":"…","screensMs":0,"isFree":false,"loadedVersion":null}
+
+== POST /api/stations/DEMO/log/hours/2030-06-03T08:00:00Z/import
+200
+content-type: application/json; charset=utf-8
+{"stationId":1,"hourStartUtc":"2030-06-03T08:00:00","clockId":1,"clockName":"Heure","generatedAtUtc":"…","plannedMs":2000,"deltaMs":-3598000,"state":0,"entries":[{"id":16,"hourStartUtc":"2030-06-03T08:00:00","position":0,"mediaItemId":1,"kind":0,"title":"Un","artist":"Ana","filePath":"…","durationMs":2000,"cues":{"cueInMs":0,"cueOutMs":2000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":3000,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"scheduledAtUtc":"2030-06-03T08:00:00","airLengthMs":2000,"sourceLabel":"m3u","note":"importé","state":0,"screenListId":null,"screenName":null,"overlay":null,"duck":null,"voiceSlotMs":null,"isVoiceSlot":false,"isEmptyVoiceSlot":false}],"conflicts":[{"kind":1,"severity":0,"hourStartUtc":"2030-06-03T08:00:00Z","position":null,"message":"L'écran « Pub » n'a aucune campagne réservée le lundi 03/06 à 10 h : il reste vide.","advice":"Rien à faire si c'est voulu ; sinon réservez ce passage dans l'onglet CAMPAGNES.","detail":"liste 0 · Mon 03/06 10:00 (heure locale) · réservations 0"},{"kind":5,"severity":2,"hourStartUtc":"2030-06-03T08:00:00","position":0,"message":"Il manque 59:58 pour arriver à 60:00 : l'heure suivante partira en avance, ou un silence apparaîtra si un repère attend son heure.","advice":"Ajoutez un titre, ou un remplissage automatique en fin d'horloge.","detail":"planifié 0:02 · cible 60:00 · écart −59:58 · tolérance 30 s"},{"kind":11,"severity":0,"hourStartUtc":"2030-06-03T08:00:00","position":null,"message":"Heure modifiée à la main le <jour> par prog · v10","advice":"Rien à faire.","detail":"v10 · prog · <now>"}],"logListId":0,"isManuallyEdited":true,"musicTemplateName":null,"version":10,"editedBy":"prog","editedFrom":null,"editedAtUtc":"…","screensMs":0,"isFree":false,"loadedVersion":null}
+
+== POST /api/stations/DEMO/log/hours/2030-06-03T08:00:00Z/import
+400
+content-type: application/json; charset=utf-8
+{"error":"import refusé","detail":"Fichier non reconnu : XML Radio (<LogHour>) ou M3U (#EXTM3U) attendu","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/stations/DEMO/log/hours/2030-06-03T08:00:00Z/import
+400
+content-type: application/json; charset=utf-8
+{"error":"import refusé","detail":"Racine attendue : LogHour, trouvé : Autre","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/stations/DEMO/log/hours/2030-06-03T08:00:00Z/import
+403
+content-type: application/json; charset=utf-8
+{"error":"accès refusé","detail":"votre compte n'a pas le droit « Modifier le log » sur DEMO","serverContract":null,"code":"permission_denied","challenge":null,"permission":"programmation.log"}
+
+== POST /api/stations/DEMO/log/hours/2030-06-03T08:00:00Z/regenerate-loaded
+404
+content-type: application/json; charset=utf-8
+{"error":"station non tenue par ce serveur","detail":"DEMO : arrêtée — ce processus ne fait tourner aucune antenne (données seules)","serverContract":null,"code":"station_not_hosted","challenge":null,"permission":null}
+
+== POST /api/stations/DEMO/log/hours/2030-06-03T08:00:00Z/reload
+404
+content-type: application/json; charset=utf-8
+{"error":"station non tenue par ce serveur","detail":"DEMO : arrêtée — ce processus ne fait tourner aucune antenne (données seules)","serverContract":null,"code":"station_not_hosted","challenge":null,"permission":null}
+
+== DELETE /api/stations/DEMO/log/hours/2030-06-03T08:00:00Z/screens/1
+200
+content-type: application/json; charset=utf-8
+{"stationId":1,"hourStartUtc":"2030-06-03T08:00:00","clockId":1,"clockName":"Heure","generatedAtUtc":"…","plannedMs":2000,"deltaMs":-3598000,"state":0,"entries":[{"id":16,"hourStartUtc":"2030-06-03T08:00:00","position":0,"mediaItemId":1,"kind":0,"title":"Un","artist":"Ana","filePath":"…","durationMs":2000,"cues":{"cueInMs":0,"cueOutMs":2000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":3000,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"scheduledAtUtc":"2030-06-03T08:00:00","airLengthMs":2000,"sourceLabel":"m3u","note":"importé","state":0,"screenListId":null,"screenName":null,"overlay":null,"duck":null,"voiceSlotMs":null,"isVoiceSlot":false,"isEmptyVoiceSlot":false}],"conflicts":[{"kind":1,"severity":0,"hourStartUtc":"2030-06-03T08:00:00Z","position":null,"message":"L'écran « Pub » n'a aucune campagne réservée le lundi 03/06 à 10 h : il reste vide.","advice":"Rien à faire si c'est voulu ; sinon réservez ce passage dans l'onglet CAMPAGNES.","detail":"liste 0 · Mon 03/06 10:00 (heure locale) · réservations 0"},{"kind":5,"severity":2,"hourStartUtc":"2030-06-03T08:00:00","position":0,"message":"Il manque 59:58 pour arriver à 60:00 : l'heure suivante partira en avance, ou un silence apparaîtra si un repère attend son heure.","advice":"Ajoutez un titre, ou un remplissage automatique en fin d'horloge.","detail":"planifié 0:02 · cible 60:00 · écart −59:58 · tolérance 30 s"},{"kind":11,"severity":0,"hourStartUtc":"2030-06-03T08:00:00","position":null,"message":"Heure modifiée à la main le <jour> par prog · v10","advice":"Rien à faire.","detail":"v10 · prog · <now>"}],"logListId":0,"isManuallyEdited":true,"musicTemplateName":null,"version":10,"editedBy":"prog","editedFrom":null,"editedAtUtc":"…","screensMs":0,"isFree":false,"loadedVersion":null}
+
+== POST /api/stations/DEMO/log/hours/2030-06-03T08:00:00Z/screens/1/move/preview
+404
+content-type: application/json; charset=utf-8
+{"error":"écran introuvable","detail":"L'écran « Écran 1 » n'est plus dans l'heure de 10 h : relisez l'heure.","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/stations/DEMO/log/hours/2030-06-03T08:00:00Z/screens/1/move
+404
+content-type: application/json; charset=utf-8
+{"error":"écran introuvable","detail":"L'écran « Écran 1 » n'est plus dans l'heure de 10 h : relisez l'heure.","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== DELETE /api/stations/DEMO/log/hours/2030-06-03T08:00:00Z/screens/1/entries/999
+404
+content-type: application/json; charset=utf-8
+{"error":"ligne introuvable","detail":"Cette ligne n'est plus dans l'écran « Écran 1 » de 10 h : relisez l'heure.","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== GET /api/stations/DEMO/log/hours?from=2030-06-03T08:00:00Z&to=2030-06-03T10:00:00Z
+200
+content-type: application/json; charset=utf-8
+[{"stationId":1,"hourStartUtc":"2030-06-03T08:00:00","clockId":1,"clockName":"Heure","generatedAtUtc":"…","plannedMs":2000,"deltaMs":-3598000,"state":0,"entries":[{"id":16,"hourStartUtc":"2030-06-03T08:00:00","position":0,"mediaItemId":1,"kind":0,"title":"Un","artist":"Ana","filePath":"…","durationMs":2000,"cues":{"cueInMs":0,"cueOutMs":2000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":3000,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"scheduledAtUtc":"2030-06-03T08:00:00","airLengthMs":2000,"sourceLabel":"m3u","note":"importé","state":0,"screenListId":null,"screenName":null,"overlay":null,"duck":null,"voiceSlotMs":null,"isVoiceSlot":false,"isEmptyVoiceSlot":false}],"conflicts":[{"kind":1,"severity":0,"hourStartUtc":"2030-06-03T08:00:00Z","position":null,"message":"L'écran « Pub » n'a aucune campagne réservée le lundi 03/06 à 10 h : il reste vide.","advice":"Rien à faire si c'est voulu ; sinon réservez ce passage dans l'onglet CAMPAGNES.","detail":"liste 0 · Mon 03/06 10:00 (heure locale) · réservations 0"},{"kind":5,"severity":2,"hourStartUtc":"2030-06-03T08:00:00","position":0,"message":"Il manque 59:58 pour arriver à 60:00 : l'heure suivante partira en avance, ou un silence apparaîtra si un repère attend son heure.","advice":"Ajoutez un titre, ou un remplissage automatique en fin d'horloge.","detail":"planifié 0:02 · cible 60:00 · écart −59:58 · tolérance 30 s"},{"kind":11,"severity":0,"hourStartUtc":"2030-06-03T08:00:00","position":null,"message":"Heure modifiée à la main le <jour> par prog · v10","advice":"Rien à faire.","detail":"v10 · prog · <now>"}],"logListId":0,"isManuallyEdited":true,"musicTemplateName":null,"version":10,"editedBy":"prog","editedFrom":null,"editedAtUtc":"…","screensMs":0,"isFree":false,"loadedVersion":null},{"stationId":1,"hourStartUtc":"2030-06-03T09:00:00","clockId":1,"clockName":"Heure","generatedAtUtc":"…","plannedMs":6000,"deltaMs":-3594000,"state":0,"entries":[{"id":14,"hourStartUtc":"2030-06-03T09:00:00","position":0,"mediaItemId":2,"kind":0,"title":"Deux","artist":"Bob","filePath":"…","durationMs":3000,"cues":{"cueInMs":0,"cueOutMs":3000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":3000,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"scheduledAtUtc":"2030-06-03T09:00:00","airLengthMs":3000,"sourceLabel":"Un","note":"règles ignorées : même fichier il y a 1 h (minimum 3 h) et même titre il y a 1 h (minimum 3 h)","state":0,"screenListId":null,"screenName":null,"overlay":null,"duck":null,"voiceSlotMs":null,"isVoiceSlot":false,"isEmptyVoiceSlot":false},{"id":15,"hourStartUtc":"2030-06-03T09:00:00","position":1,"mediaItemId":2,"kind":0,"title":"Deux","artist":"Bob","filePath":"…","durationMs":3000,"cues":{"cueInMs":0,"cueOutMs":3000,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":3000,"gainDb":-8.85,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"timing":0,"fixedTimeUtc":null,"scheduledAtUtc":"2030-06-03T09:00:03","airLengthMs":3000,"sourceLabel":"Deux","note":null,"state":0,"screenListId":null,"screenName":null,"overlay":null,"duck":null,"voiceSlotMs":null,"isVoiceSlot":false,"isEmptyVoiceSlot":false}],"conflicts":[{"kind":3,"severity":2,"hourStartUtc":"2030-06-03T09:00:00Z","position":0,"message":"Aucun titre ne respectait les règles : Bob - Deux passe alors que même fichier il y a 1 h (minimum 3 h) et même titre il y a 1 h (minimum 3 h) (aucun des 2 titres disponibles ne convenait).","advice":"La catégorie est trop petite pour cette rotation : ajoutez des titres ou allégez les règles dans l'onglet RÈGLES.","detail":"palier 5/5 · pénalité 120 · budget 0 · 2 éligible(s) sur 2 · piste à 60 min (fenêtre 180 min, pénalité 67), titre à 60 min (fenêtre 180 min, pénalité 53)"},{"kind":1,"severity":0,"hourStartUtc":"2030-06-03T09:00:00Z","position":2,"message":"L'écran « Pub » n'a aucune campagne réservée le lundi 03/06 à 11 h : il reste vide.","advice":"Rien à faire si c'est voulu ; sinon réservez ce passage dans l'onglet CAMPAGNES.","detail":"liste 0 · Mon 03/06 11:00 (heure locale) · réservations 0"},{"kind":5,"severity":2,"hourStartUtc":"2030-06-03T09:00:00Z","position":1,"message":"Il manque 59:54 pour arriver à 60:00 : l'heure suivante partira en avance, ou un silence apparaîtra si un repère attend son heure.","advice":"Ajoutez un titre, ou un remplissage automatique en fin d'horloge.","detail":"planifié 0:06 · cible 60:00 · écart −59:54 · tolérance 30 s"}],"logListId":0,"isManuallyEdited":false,"musicTemplateName":null,"version":4,"editedBy":"génération","editedFrom":null,"editedAtUtc":"…","screensMs":0,"isFree":false,"loadedVersion":null}]
+
+== POST /api/stations/DEMO/voicetracks
+400
+content-type: application/json; charset=utf-8
+{"error":"multipart attendu","detail":"champs meta (JSON) et file (WAV)","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/stations/DEMO/voicetracks
+400
+content-type: application/json; charset=utf-8
+{"error":"champs manquants","detail":"meta et file","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/stations/DEMO/voicetracks
+400
+content-type: application/json; charset=utf-8
+{"error":"meta invalide","detail":"…","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== POST /api/stations/DEMO/voicetracks
+200
+content-type: application/json; charset=utf-8
+{"track":{"mediaItemId":5,"filePath":"…","durationMs":1500,"cues":{"cueInMs":0,"cueOutMs":1500,"introEndMs":null,"outroStartMs":null,"segueMs":null,"fadeInMs":null,"fadeOutMs":null,"gainDb":0,"intro2Ms":null,"intro3Ms":null,"hookInMs":null,"hookFadeMs":null,"hookOutMs":null,"loopInMs":null,"loopOutMs":null,"anchorMs":null},"recordedAtUtc":"…","recordedBy":"Prog","title":"Voix du matin"},"hour":null}
+
+== POST /api/stations/DEMO/voicetracks
+403
+content-type: application/json; charset=utf-8
+{"error":"accès refusé","detail":"votre compte n'a pas le droit « Enregistrer une voix » sur DEMO","serverContract":null,"code":"permission_denied","challenge":null,"permission":"voix.enregistrer"}
+
+== GET /api/stations/DEMO/voicetracks?days=4000
+200
+content-type: application/json; charset=utf-8
+[]
+
+== GET /api/stations/DEMO/log/voicetracks?from=2030-06-03&to=2030-06-03
+200
+content-type: application/json; charset=utf-8
+{"stationId":1,"stationCode":"DEMO","timeZone":"Europe/Paris","from":"2030-06-03","to":"2030-06-03","generatedAtUtc":"…","toRecord":0,"recorded":0,"toRecordMs":0,"recordedMs":0,"days":[{"date":"2030-06-03","generatedHours":2,"toRecord":0,"recorded":0,"toRecordMs":0,"recordedMs":0,"hours":[]}]}
+
+== GET /api/stations/DEMO/log/voicetracks?date=2030-06-03&days=20
+400
+content-type: application/json; charset=utf-8
+{"error":"période invalide","detail":"days : 1 à 14.","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== GET /api/stations/DEMO/log/voicetracks?date=03/06/2030
+400
+content-type: application/json; charset=utf-8
+{"error":"période invalide","detail":"Date « 03/06/2030 » : format AAAA-MM-JJ attendu.","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== PUT /api/stations/DEMO/log/entries/999/overlay
+400
+content-type: application/json; charset=utf-8
+{"error":"voix refusée","detail":"L'élément #1 n'est pas un voice track","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== DELETE /api/stations/DEMO/log/entries/999/overlay
+400
+content-type: application/json; charset=utf-8
+{"error":"voix refusée","detail":"Ligne de log #999 inconnue","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== PUT /api/stations/DEMO/log/entries/999/voicetrack
+400
+content-type: application/json; charset=utf-8
+{"error":"voix refusée","detail":"Ligne de log #999 inconnue","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== DELETE /api/stations/DEMO/log/entries/999/voicetrack
+400
+content-type: application/json; charset=utf-8
+{"error":"voix refusée","detail":"Ligne de log #999 inconnue","serverContract":null,"code":null,"challenge":null,"permission":null}
+
+== GET /api/stations/DEMO/reports/summary?from=2025-03-03T08:05:00Z&to=2025-03-04T00:00:00Z
+200
+content-type: application/json; charset=utf-8
+{"fromUtc":"2025-03-03T08:05:00Z","toUtc":"2025-03-04T00:00:00Z","entries":1,"musicEntries":0,"musicMs":0,"totalMs":4000,"byKind":{"Ad":1},"topTitles":[],"topArtists":[],"missingRightsData":0}
+
+== GET /api/stations/DEMO/reports/summary?from=2025-03-03
+400
+
+== GET /api/stations/DEMO/reports/export?from=2025-03-03T00:00:00Z&to=2025-03-04T00:00:00Z
+200
+content-disposition: attachment; filename=DEMO-csv-20250303-20250304.csv; filename*=UTF-8''DEMO-csv-20250303-20250304.csv
+content-type: text/csv; charset=utf-8
+﻿DebutUTC;DebutLocal;Type;Titre;Artiste;Auteur;Compositeur;Editeur;Label;ISRC;DureeJouee;DureeElement;Source;Note;AuditeursDebut;AuditeursFin
+2025-03-03 08:00:00;2025-03-03 09:00:00;Music;"Un;""virgule""";Ana;;Zed;;;;00:00:02;00:00:02;auto;;3;5
+2025-03-03 08:10:00;2025-03-03 09:10:00;Ad;Spot;Marque;;;;;;00:00:04;00:00:04;auto;;;
+
+
+== GET /api/stations/DEMO/reports/export?from=2025-03-03T00:00:00Z&to=2025-03-04T00:00:00Z&format=xml
+200
+content-disposition: attachment; filename=DEMO-xml-20250303-20250304.xml; filename*=UTF-8''DEMO-xml-20250303-20250304.xml
+content-type: application/xml
+<asrun version="1" station="DEMO" fromUtc="2025-03-03 00:00:00Z" toUtc="2025-03-04 00:00:00Z" timeZone="Europe/Paris">
+  <entry startedUtc="2025-03-03 08:00:00Z" startedLocal="2025-03-03T09:00:00" kind="Music">
+    <title>Un;"virgule"</title>
+    <artist>Ana</artist>
+    <composer>Zed</composer>
+    <playedMs>2000</playedMs>
+    <durationMs>2000</durationMs>
+    <source>auto</source>
+    <listenersStart>3</listenersStart>
+    <listenersEnd>5</listenersEnd>
+  </entry>
+  <entry startedUtc="2025-03-03 08:10:00Z" startedLocal="2025-03-03T09:10:00" kind="Ad">
+    <title>Spot</title>
+    <artist>Marque</artist>
+    <playedMs>4000</playedMs>
+    <durationMs>4000</durationMs>
+    <source>auto</source>
+  </entry>
+</asrun>
+
+== GET /api/stations/DEMO/reports/export?from=2025-03-03T00:00:00Z&to=2025-03-04T00:00:00Z&format=sacem
+200
+content-disposition: attachment; filename=DEMO-sacem-20250303-20250304.csv; filename*=UTF-8''DEMO-sacem-20250303-20250304.csv
+content-type: text/csv; charset=utf-8
+﻿Date;Heure;Titre;Interprete;Auteur;Compositeur;Editeur;Duree;ISRC;Label
+03/03/2025;09:00:00;"Un;""virgule""";Ana;;Zed;;00:00:02;;
+
+
+== GET /api/media/1/history
+200
+content-type: application/json; charset=utf-8
+{"mediaItemId":1,"playCount":0,"lastPlayedAtUtc":null,"last7Days":0,"last30Days":0,"entries":[{"startedAtUtc":"…","endedAtUtc":"2025-03-03T08:00:02","playedMs":2000,"source":"auto","holderName":"serveur","note":null}]}
+
+== GET /api/stations/DEMO/sync
+200
+content-type: application/json; charset=utf-8
+{"stationId":1,"stationCode":"DEMO","versions":{"categories":2,"media":8,"clocks":1,"grid":1,"sequences":0,"rules":0,"lists":1,"campaigns":1,"log":16,"voice":11,"settings":0},"full":true,"atUtc":"<now>"}
+
+| 1 | admin | login | <null> | poste | 1
+| 2 | prog | login | <null> | poste | 1
+| 3 | vue | login | <null> | poste | 1
+| 4 | prog | category.create | 1 | TUBES « TUBES » (Music) par l'API | 1
+| 5 | prog | category.create | 1 | PUB « PUB » (Ad) par l'API | 1
+| 6 | prog | media.upload | 1 | #1 Ana – Un (créé) <dir>/media/Ana - Un.wav | 1
+| 7 | prog | media.upload | 1 | #2 Bob – Deux (créé) <dir>/media/Bob - Deux.wav | 1
+| 8 | prog | media.upload | 1 | #3 Marque – Spot (créé) <dir>/media/Marque - Spot.wav | 1
+| 9 | prog | log.generate | 1 | toutes les listes 2030-06-03 08:00:00Z -> 2030-06-03 10:00:00Z : 4 h, 5 erreur(s) en … s | 1
+| 10 | prog | log.generate | 1 | toutes les listes 2030-06-03 10:00:00Z -> 2030-06-03 08:00:00Z : 0 h, 0 erreur(s) en … s | 1
+| 11 | admin | log.generate | 2 | toutes les listes 2030-06-03 08:00:00Z -> 2030-06-03 09:00:00Z : 1 h, 1 erreur(s) en … s | 1
+| 12 | prog | log.generate | 1 | liste 0 2030-06-10 08:00:00Z -> 2030-06-10 10:00:00Z : 2 h, 3 erreur(s) en … s | 1
+| 13 | prog | vt.register | 1 | #4 Entre deux (1500 ms) | 1
+| 14 | prog | log.overlay | 1 | ligne 2 : voice track #4 à +500 ms, -12 dB | 1
+| 15 | prog | log.overlay.remove | 1 | ligne 2 | 1
+| 16 | prog | log.overlay.remove | 1 | ligne 2 | 1
+| 17 | prog | log.screen.move | 1 | 2030-06-03 08:00:00Z : liste 1 refusé : L'heure a été modifiée entre-temps (version 4) : relisez-la, puis recommencez. | 0
+| 18 | prog | log.screen.move | 1 | 2030-06-03 08:00:00Z : liste 1 refusé : L'écran « Écran 1 » n'est plus dans l'heure de 10 h : relisez l'heure. | 0
+| 19 | prog | log.screen.move | 1 | 2030-06-03 08:00:00Z : liste 1 refusé : L'écran « Écran 1 » n'est plus dans l'heure de 10 h : relisez l'heure. | 0
+| 20 | prog | log.screen.line.remove | 1 | 2030-06-03 08:00:00Z : liste 1, ligne 11 refusé : Cette ligne n'est plus dans l'écran « Écran 1 » de 10 h : relisez l'heure. | 0
+| 21 | prog | log.screen.remove | 1 | 2030-06-03 08:00:00Z : écran « Écran 1 » (liste 1), 2 ligne(s) retirée(s) : « Marque — Spot », « Marque — Spot » | 1
+| 22 | prog | log.entries.remove | 1 | 1 retirée(s), 2 gardée(s) · retirées : 2030-06-03 09:00:00Z « Ana — Un » · gardées : « ligne n° 2 » (introuvable (déjà retirée, ou heure régénérée)), « ligne n° 999 » (introuvable (déjà retirée, ou heure régénérée)) | 1
+| 23 | prog | log.entries.remove | 1 | refusé : Aucune ligne à retirer. | 0
+| 24 | prog | log.entries.remove | 1 | refusé : Aucune ligne à retirer. | 0
+| 25 | prog | log.hour.free | 1 | 2030-06-03 09:00:00Z : heure libre | 1
+| 26 | prog | log.hour.free | 1 | 2030-06-03 09:00:00Z : heure libre | 1
+| 27 | prog | log.hour.free | 1 | 2020-06-03 09:00:00Z : heure libre refusée : Cette heure n'est pas encore générée : générez la programmation d'abord. | 0
+| 28 | prog | log.hour.free | 1 | 2030-06-03 09:00:00Z : heure ordinaire | 1
+| 29 | prog | log.import | 1 | liste 0 2030-06-03 08:00:00Z : 1 ligne(s) | 1
+| 30 | prog | log.screen.remove | 1 | 2030-06-03 08:00:00Z : écran « Écran 1 » (liste 1), déjà vide | 1
+| 31 | prog | log.screen.move | 1 | 2030-06-03 08:00:00Z : liste 1 refusé : L'écran « Écran 1 » n'est plus dans l'heure de 10 h : relisez l'heure. | 0
+| 32 | prog | log.screen.line.remove | 1 | 2030-06-03 08:00:00Z : liste 1, ligne 999 refusé : Cette ligne n'est plus dans l'écran « Écran 1 » de 10 h : relisez l'heure. | 0
+| 33 | prog | vt.register | 1 | #5 Voix du matin (1500 ms) | 1
+| 34 | prog | report.export | 1 | Csv 2025-03-03 00:00:00Z -> 2025-03-04 00:00:00Z | 1
+| 35 | prog | report.export | 1 | Xml 2025-03-03 00:00:00Z -> 2025-03-04 00:00:00Z | 1
+| 36 | prog | report.export | 1 | Sacem 2025-03-03 00:00:00Z -> 2025-03-04 00:00:00Z | 1
+
+| 2030-06-03 08:00:00 | 1 | <null> | 0 | -120000 | 0 | 0 | 1 | 4 | prog | 0
+| 2030-06-03 09:00:00 | 1 | <null> | 0 | -120000 | 0 | 0 | 0 | 1 | prog | 0
+| 2030-06-03 08:00:00 | 0 | Heure | 2000 | -3598000 | 0 | 0 | 1 | 10 | prog | 0
+| 2030-06-03 08:00:00 | 0 | <null> | 0 | -3600000 | 0 | 0 | 0 | 1 | admin | 0
+| 2030-06-10 08:00:00 | 0 | Heure | 5000 | -3595000 | 0 | 0 | 0 | 1 | prog | 0
+| 2030-06-10 09:00:00 | 0 | Heure | 5000 | -3595000 | 0 | 0 | 0 | 1 | prog | 0
+| 2030-06-03 09:00:00 | 0 | Heure | 6000 | -3594000 | 0 | 0 | 0 | 4 | génération | 0
+
+| 5 | 6 | 0 | 1 | 0 | Un | 2000 | 0 | 2030-06-10 08:00:00 | 2000 | 1 | Un | <null> | 0 | <null> | <null>
+| 6 | 6 | 1 | 2 | 0 | Deux | 3000 | 0 | 2030-06-10 08:00:02 | 3000 | 2 | Deux | <null> | 0 | <null> | <null>
+| 7 | 7 | 0 | 1 | 0 | Un | 2000 | 0 | 2030-06-10 09:00:00 | 2000 | 1 | Un | règles ignorées : même fichier il y a 1 h (minimum 3 h) et même titre il y a 1 h (minimum 3 h) | 0 | <null> | <null>
+| 8 | 7 | 1 | 2 | 0 | Deux | 3000 | 0 | 2030-06-10 09:00:02 | 3000 | 2 | Deux | <null> | 0 | <null> | <null>
+| 14 | 8 | 0 | 2 | 0 | Deux | 3000 | 0 | 2030-06-03 09:00:00 | 3000 | 1 | Un | règles ignorées : même fichier il y a 1 h (minimum 3 h) et même titre il y a 1 h (minimum 3 h) | 0 | <null> | <null>
+| 15 | 8 | 1 | 2 | 0 | Deux | 3000 | 0 | 2030-06-03 09:00:03 | 3000 | 2 | Deux | <null> | 0 | <null> | <null>
+| 16 | 3 | 0 | 1 | 0 | Un | 2000 | 0 | 2030-06-03 08:00:00 | 2000 | <null> | m3u | importé | 0 | <null> | <null>
+

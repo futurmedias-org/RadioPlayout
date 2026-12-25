@@ -1,0 +1,618 @@
+
+== admin GET /admin/alertes/webhook
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0 :
+cache-control: no-cache, no-store
+content-security-policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+content-type: text/html; charset=utf-8
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+pragma: no-cache
+referrer-policy: no-referrer
+x-content-type-options: nosniff
+x-frame-options: DENY
+cadre +0 <!doctype html>
+cadre +1 <html lang="fr">
+cadre +2 <head>
+cadre +3 <meta charset="utf-8">
+cadre +4 <meta content="width=device-width, initial-scale=1" name="viewport">
+cadre +5 <meta content="noindex, nofollow" name="robots">
+cadre +6 <meta content="light dark" name="color-scheme">
+cadre +7 <meta content="#14171B" name="theme-color">
+cadre +8 <title>Nouveau webhook · Administration · Radio Playout</title>
+cadre +9 <link href="/admin/assets/admin.css?v=<version>" rel="stylesheet"></head>
+cadre +10 <body><a class="skip" href="#contenu">Aller au contenu</a>
+cadre +11 <header class="bridge"><button aria-label="Ouvrir le menu" class="icon-btn bridge-menu" popovertarget="nav" type="button">[icone 20 f0144708]</button> <a class="brand" href="/admin"><span class="brand-mark">[icone 20 363e9b61]</span><span>Radio Playout</span></a>
+cadre +12 <nav aria-label="Stations" class="presets"><a class="preset" href="/admin?station=AUTRE" title="L'autre <radio> & Cie : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">AUTRE</span> <span class="preset-state">AILLEURS</span></a> <a class="preset" href="/admin?station=RADIO" title="Radio de démonstration : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">RADIO</span> <span class="preset-state">AILLEURS</span></a></nav>
+cadre +13 <div class="bridge-tools">
+cadre +14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/alertes/webhook">
+cadre +15 <div aria-label="Thème de l'affichage" class="theme" role="group"><button aria-label="Suivre le système" aria-pressed="true" name="mode" title="Suivre le système" type="submit" value="system">[icone 15 5a215dc5]</button> <button aria-label="Toujours clair" aria-pressed="false" name="mode" title="Toujours clair" type="submit" value="light">[icone 15 b486a0e7]</button> <button aria-label="Toujours sombre" aria-pressed="false" name="mode" title="Toujours sombre" type="submit" value="dark">[icone 15 20de3462]</button></div>
+cadre +16 <input name="__af" type="hidden" value="<jeton>"></form>
+cadre +17 <a class="who" href="/admin/mon-compte"><strong>admin</strong> <span class="who-role">Super administrateur</span></a>
+cadre +18 <form action="/admin/logout" class="inline-form" method="post"><button aria-label="Se déconnecter" class="icon-btn" title="Se déconnecter" type="submit">[icone 18 130f1c90]</button><input name="__af" type="hidden" value="<jeton>"></form>
+cadre +19 </div>
+cadre +20 </header>
+cadre +21 <div class="shell">
+cadre +22 <nav aria-label="Navigation" class="rail" id="nav" popover=""><button aria-label="Fermer le menu" class="icon-btn rail-close" popovertarget="nav" popovertargetaction="hide" type="button">[icone 20 9319b1b7]</button> <a href="/admin">[icone 18 8bdcc3fb] Tableau de bord</a>
+cadre +23 <div class="nav-group">Antenne</div>
+cadre +24 <a href="/admin/diffusion">[icone 18 8b6eba33] Diffusion</a> <a href="/admin/stereotool">[icone 18 c19fa207] Stereo Tool</a> <a href="/admin/piges">[icone 18 1938c1b6] Piges</a>
+cadre +25 <div class="nav-group">Programmation</div>
+cadre +26 <a href="/admin/mediatheque">[icone 18 32165fa4] Médiathèque</a> <a href="/admin/voicetracks">[icone 18 598f5e3b] Voice tracks</a>
+cadre +27 <div class="nav-group">Tout le serveur</div>
+cadre +28 <a href="/admin/stations">[icone 18 c7b6d178] Stations</a> <a href="/admin/comptes">[icone 18 5baf1ab2] Comptes</a> <a aria-current="page" href="/admin/alertes">[icone 18 b032b137] Alertes</a> <a href="/admin/piges/s3">[icone 18 a18c77b8] Stockage S3 des piges</a> <a href="/admin/postes">[icone 18 f91496e9] Postes</a> <a href="/admin/journal">[icone 18 6344a127] Journal d'audit</a>
+cadre +29 <div class="nav-group">Moi</div>
+cadre +30 <a href="/admin/mon-compte">[icone 18 756532ed] Mon compte</a> <a href="/admin/telecharger">[icone 18 547ec379] Télécharger le poste</a>
+cadre +31 <div class="rail-foot">
+cadre +32 <div>Serveur <span class="mono">test</span>, contrat <span class="mono"><version></span></div>
+cadre +33 <div>Heures affichées : heure du serveur</div>
+cadre +34 </div>
+cadre +35 </nav>
+cadre +36 <div class="main">
+cadre +37 </main>
+cadre +38 </div>
+cadre +39 </div>
+cadre +40 </body>
+cadre +41 </html>
+vue 0 :
+<main class="content" id="contenu">
+<div class="page-head"><a class="crumb" href="/admin/alertes">[icone 16 89ef84ae] Alertes</a>
+<h1>Nouveau webhook</h1>
+</div>
+<section class="card">
+<form action="/admin/alertes/webhook?id=0" autocomplete="off" method="post">
+<div class="form-section">
+<div class="form-section-head">
+<h2>Webhook</h2>
+<p>Le salon Discord qui reçoit ces alertes.</p>
+</div>
+<div class="form">
+<div class="form-grid">
+<div class="field"><label for="name">Nom</label> <input id="name" maxlength="128" name="Input.Name" placeholder="Salon technique" required="" type="text"></div>
+<div class="field"><span class="label">État</span> <label class="check"><input checked="checked" name="Input.IsEnabled" type="checkbox" value="true"> <span>Webhook actif</span></label></div>
+</div>
+<div class="field"><label for="url">Adresse du webhook</label> <input autocomplete="new-password" id="url" maxlength="512" name="Input.Url" placeholder="https://discord.com/api/webhooks/…" required="required" spellcheck="false" type="password"> <span class="hint">Dans Discord : paramètres du salon, Intégrations, Webhooks, Copier l'URL. Seules les adresses https de Discord sont acceptées.</span></div>
+</div>
+</div>
+<div class="form-section">
+<div class="form-section-head">
+<h2>Ce qu'il reçoit</h2>
+<p>Stations, événements et gravité : un webhook pour les pannes, un autre pour le reste.</p>
+</div>
+<div class="form">
+<fieldset>
+<legend>Stations concernées</legend>
+<div class="stack"><label class="check"><input checked="checked" name="Input.Scope" type="radio" value="all"> <span>Toutes les stations (y compris celles créées plus tard)</span></label> <label class="check"><input name="Input.Scope" type="radio" value="some"> <span>Seulement les stations cochées :</span></label>
+<div class="checks-col scope-list"><label class="check"><input name="Input.Stations" type="checkbox" value="AUTRE"> <span><span class="mono">AUTRE</span> <span class="muted">L'autre <radio> & Cie</span></span></label> <label class="check"><input name="Input.Stations" type="checkbox" value="RADIO"> <span><span class="mono">RADIO</span> <span class="muted">Radio de démonstration</span></span></label></div>
+</div>
+</fieldset>
+<fieldset>
+<legend>Événements</legend>
+<div class="checks-col"><label class="check" title="Plus aucun son alors que le serveur tient l'antenne."><input checked="checked" name="Input.Events" type="checkbox" value="silence"> <span>Silence à l'antenne <span class="muted small">Critique</span></span></label> <label class="check" title="La station ne démarre pas, attend une place libre, ou son moteur audio est figé."><input checked="checked" name="Input.Events" type="checkbox" value="station-panne"> <span>Station en panne <span class="muted small">Critique</span></span></label> <label class="check" title="La station a quitté l'antenne de ce serveur : désactivée, supprimée ou retirée de sa liste."><input checked="checked" name="Input.Events" type="checkbox" value="station-arret"> <span>Station arrêtée <span class="muted small">Attention</span></span></label> <label class="check" title="Un flux ne joint plus son serveur de diffusion, ou n'envoie plus rien."><input checked="checked" name="Input.Events" type="checkbox" value="sortie"> <span>Sortie déconnectée <span class="muted small">Critique</span></span></label> <label class="check" title="Les sorties traitées passent le son brut : panne de Stereo Tool ou bypass demandé."><input checked="checked" name="Input.Events" type="checkbox" value="traitement"> <span>Stereo Tool hors traitement <span class="muted small">Attention</span></span></label> <label class="check" title="L'enregistrement de l'antenne est arrêté ou bloqué."><input checked="checked" name="Input.Events" type="checkbox" value="piges"> <span>Piges interrompues <span class="muted small">Attention</span></span></label> <label class="check" title="Les piges ne partent plus vers le stockage S3 depuis plus de deux heures, l'espace disque baisse avec des fichiers en attente, ou des heures envoyées ne sont plus dans le bucket. L'antenne et l'enregistrement continuent."><input checked="checked" name="Input.Events" type="checkbox" value="piges-envoi"> <span>Piges en retard d'envoi sur S3 <span class="muted small">Attention</span></span></label> <label class="check" title="L'antenne continue, ses écritures attendent le retour de la base."><input checked="checked" name="Input.Events" type="checkbox" value="base"> <span>Base de données injoignable <span class="muted small">Attention</span></span></label> <label class="check" title="Une station couverte par le flux de secours n'a plus de sortie locale active : si le serveur s'arrête, rien ne prend le relais."><input checked="checked" name="Input.Events" type="checkbox" value="secours"> <span>Flux de secours sans source <span class="muted small">Attention</span></span></label> <label class="check" title="Un élément de la playlist n'a pas pu être lu ou reste introuvable."><input checked="checked" name="Input.Events" type="checkbox" value="fichier"> <span>Fichier illisible <span class="muted small">Attention</span></span></label> <label class="check" title="La génération automatique de la programmation n'a pas abouti."><input checked="checked" name="Input.Events" type="checkbox" value="generation"> <span>Génération en échec <span class="muted small">Attention</span></span></label> <label class="check" title="La programmation s'arrête sous le seuil d'alerte de la station."><input checked="checked" name="Input.Events" type="checkbox" value="horizon"> <span>Peu d'heures planifiées d'avance <span class="muted small">Attention</span></span></label> <label class="check" title="Le serveur d'antenne vient de démarrer ou de redémarrer."><input checked="checked" name="Input.Events" type="checkbox" value="demarrage"> <span>Serveur démarré <span class="muted small">Information</span></span></label></div>
+</fieldset>
+<div class="form-grid">
+<div class="field"><label for="severity">Gravité minimale</label>
+<select id="severity" name="Input.MinSeverity">
+<option selected="selected" value="Info">Information</option>
+<option value="Warning">Attention</option>
+<option value="Critical">Critique</option>
+</select>
+<span class="hint">Les événements moins graves ne sont pas envoyés, même cochés.</span></div>
+<div class="field"><label for="group">Délai de regroupement (secondes)</label> <input id="group" max="3600" min="30" name="Input.GroupSeconds" required="" type="number" value="300"> <span class="hint">Pour une même station et un même événement, au plus une annonce par délai ; le reste est résumé au message suivant. La fin d'un problème part dès qu'elle est stable.</span></div>
+</div>
+</div>
+</div>
+<div class="card-foot sticky-actions"><button class="btn btn-primary" formaction="/admin/alertes/webhook?id=0&handler=Save" type="submit">Enregistrer</button> <button class="btn" formaction="/admin/alertes/webhook?id=0&handler=Test" formnovalidate="" type="submit">[icone 16 69459a18] Envoyer un test</button> <span class="hint">Le test envoie un message d'essai à l'adresse saisie (vide : celle enregistrée), sans rien enregistrer.</span></div>
+<input name="__af" type="hidden" value="<jeton>"></form>
+</section>
+
+== admin POST /admin/alertes/webhook?id=0&handler=Test
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+cadre -14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/alertes/webhook">
+cadre +14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/alertes/webhook?id=0">
+vue 1 :
+<main class="content" id="contenu">
+<div class="page-head"><a class="crumb" href="/admin/alertes">[icone 16 89ef84ae] Alertes</a>
+<h1>Nouveau webhook</h1>
+</div>
+<div class="flash flash-ok" role="status">[icone 18 4f11eb18]
+<div><strong>Test réussi</strong> : regardez le salon Discord.
+<div class="small muted"><n> ms</div>
+</div>
+</div>
+<section class="card">
+<form action="/admin/alertes/webhook?id=0" autocomplete="off" method="post">
+<div class="form-section">
+<div class="form-section-head">
+<h2>Webhook</h2>
+<p>Le salon Discord qui reçoit ces alertes.</p>
+</div>
+<div class="form">
+<div class="form-grid">
+<div class="field"><label for="name">Nom</label> <input id="name" maxlength="128" name="Input.Name" placeholder="Salon technique" required="" type="text" value="Salon <technique>"></div>
+<div class="field"><span class="label">État</span> <label class="check"><input checked="checked" name="Input.IsEnabled" type="checkbox" value="true"> <span>Webhook actif</span></label></div>
+</div>
+<div class="field"><label for="url">Adresse du webhook</label> <input autocomplete="new-password" id="url" maxlength="512" name="Input.Url" placeholder="https://discord.com/api/webhooks/…" required="required" spellcheck="false" type="password"> <span class="hint">Dans Discord : paramètres du salon, Intégrations, Webhooks, Copier l'URL. Seules les adresses https de Discord sont acceptées.</span></div>
+</div>
+</div>
+<div class="form-section">
+<div class="form-section-head">
+<h2>Ce qu'il reçoit</h2>
+<p>Stations, événements et gravité : un webhook pour les pannes, un autre pour le reste.</p>
+</div>
+<div class="form">
+<fieldset>
+<legend>Stations concernées</legend>
+<div class="stack"><label class="check"><input checked="checked" name="Input.Scope" type="radio" value="all"> <span>Toutes les stations (y compris celles créées plus tard)</span></label> <label class="check"><input name="Input.Scope" type="radio" value="some"> <span>Seulement les stations cochées :</span></label>
+<div class="checks-col scope-list"><label class="check"><input name="Input.Stations" type="checkbox" value="AUTRE"> <span><span class="mono">AUTRE</span> <span class="muted">L'autre <radio> & Cie</span></span></label> <label class="check"><input name="Input.Stations" type="checkbox" value="RADIO"> <span><span class="mono">RADIO</span> <span class="muted">Radio de démonstration</span></span></label></div>
+</div>
+</fieldset>
+<fieldset>
+<legend>Événements</legend>
+<div class="checks-col"><label class="check" title="Plus aucun son alors que le serveur tient l'antenne."><input checked="checked" name="Input.Events" type="checkbox" value="silence"> <span>Silence à l'antenne <span class="muted small">Critique</span></span></label> <label class="check" title="La station ne démarre pas, attend une place libre, ou son moteur audio est figé."><input name="Input.Events" type="checkbox" value="station-panne"> <span>Station en panne <span class="muted small">Critique</span></span></label> <label class="check" title="La station a quitté l'antenne de ce serveur : désactivée, supprimée ou retirée de sa liste."><input name="Input.Events" type="checkbox" value="station-arret"> <span>Station arrêtée <span class="muted small">Attention</span></span></label> <label class="check" title="Un flux ne joint plus son serveur de diffusion, ou n'envoie plus rien."><input name="Input.Events" type="checkbox" value="sortie"> <span>Sortie déconnectée <span class="muted small">Critique</span></span></label> <label class="check" title="Les sorties traitées passent le son brut : panne de Stereo Tool ou bypass demandé."><input name="Input.Events" type="checkbox" value="traitement"> <span>Stereo Tool hors traitement <span class="muted small">Attention</span></span></label> <label class="check" title="L'enregistrement de l'antenne est arrêté ou bloqué."><input name="Input.Events" type="checkbox" value="piges"> <span>Piges interrompues <span class="muted small">Attention</span></span></label> <label class="check" title="Les piges ne partent plus vers le stockage S3 depuis plus de deux heures, l'espace disque baisse avec des fichiers en attente, ou des heures envoyées ne sont plus dans le bucket. L'antenne et l'enregistrement continuent."><input name="Input.Events" type="checkbox" value="piges-envoi"> <span>Piges en retard d'envoi sur S3 <span class="muted small">Attention</span></span></label> <label class="check" title="L'antenne continue, ses écritures attendent le retour de la base."><input name="Input.Events" type="checkbox" value="base"> <span>Base de données injoignable <span class="muted small">Attention</span></span></label> <label class="check" title="Une station couverte par le flux de secours n'a plus de sortie locale active : si le serveur s'arrête, rien ne prend le relais."><input name="Input.Events" type="checkbox" value="secours"> <span>Flux de secours sans source <span class="muted small">Attention</span></span></label> <label class="check" title="Un élément de la playlist n'a pas pu être lu ou reste introuvable."><input name="Input.Events" type="checkbox" value="fichier"> <span>Fichier illisible <span class="muted small">Attention</span></span></label> <label class="check" title="La génération automatique de la programmation n'a pas abouti."><input name="Input.Events" type="checkbox" value="generation"> <span>Génération en échec <span class="muted small">Attention</span></span></label> <label class="check" title="La programmation s'arrête sous le seuil d'alerte de la station."><input name="Input.Events" type="checkbox" value="horizon"> <span>Peu d'heures planifiées d'avance <span class="muted small">Attention</span></span></label> <label class="check" title="Le serveur d'antenne vient de démarrer ou de redémarrer."><input name="Input.Events" type="checkbox" value="demarrage"> <span>Serveur démarré <span class="muted small">Information</span></span></label></div>
+</fieldset>
+<div class="form-grid">
+<div class="field"><label for="severity">Gravité minimale</label>
+<select id="severity" name="Input.MinSeverity">
+<option selected="selected" value="Info">Information</option>
+<option value="Warning">Attention</option>
+<option value="Critical">Critique</option>
+</select>
+<span class="hint">Les événements moins graves ne sont pas envoyés, même cochés.</span></div>
+<div class="field"><label for="group">Délai de regroupement (secondes)</label> <input id="group" max="3600" min="30" name="Input.GroupSeconds" required="" type="number" value="300"> <span class="hint">Pour une même station et un même événement, au plus une annonce par délai ; le reste est résumé au message suivant. La fin d'un problème part dès qu'elle est stable.</span></div>
+</div>
+</div>
+</div>
+<div class="card-foot sticky-actions"><button class="btn btn-primary" formaction="/admin/alertes/webhook?id=0&handler=Save" type="submit">Enregistrer</button> <button class="btn" formaction="/admin/alertes/webhook?id=0&handler=Test" formnovalidate="" type="submit">[icone 16 69459a18] Envoyer un test</button> <span class="hint">Le test envoie un message d'essai à l'adresse saisie (vide : celle enregistrée), sans rien enregistrer.</span></div>
+<input name="__af" type="hidden" value="<jeton>"></form>
+</section>
+
+== admin POST /admin/alertes/webhook?id=0&handler=Save
+302
+-> /admin/alertes/webhook?id=1
+cookie radio_flash=<…>; httponly; path=/admin; samesite=strict
+en-têtes 1 :
+cache-control: no-store
+content-security-policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+referrer-policy: no-referrer
+x-content-type-options: nosniff
+x-frame-options: DENY
+
+== admin GET /admin/alertes/webhook?id=1
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+cadre -8 <title>Nouveau webhook · Administration · Radio Playout</title>
+cadre +8 <title>Webhook « Salon <technique> » · Administration · Radio Playout</title>
+cadre -14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/alertes/webhook?id=0">
+cadre +14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/alertes/webhook?id=1">
+vue 2, depuis la vue 1 :
+-1 <div class="page-head"><a class="crumb" href="/admin/alertes">[icone 16 89ef84ae] Alertes</a>
+-2 <h1>Nouveau webhook</h1>
+-3 </div>
+-5 <div><strong>Test réussi</strong> : regardez le salon Discord.
+-6 <div class="small muted"><n> ms</div>
++2 <div>Webhook « Salon <technique> » enregistré. Le serveur qui tient l'antenne le prend en compte sous 30 s.</div>
++4 <div class="page-head"><a class="crumb" href="/admin/alertes">[icone 16 89ef84ae] Alertes</a>
++5 <h1>Webhook « Salon <technique> »</h1>
+-10 <form action="/admin/alertes/webhook?id=0" autocomplete="off" method="post">
++8 <form action="/admin/alertes/webhook?id=1" autocomplete="off" method="post">
+-21 <div class="field"><label for="url">Adresse du webhook</label> <input autocomplete="new-password" id="url" maxlength="512" name="Input.Url" placeholder="https://discord.com/api/webhooks/…" required="required" spellcheck="false" type="password"> <span class="hint">Dans Discord : paramètres du salon, Intégrations, Webhooks, Copier l'URL. Seules les adresses https de Discord sont acceptées.</span></div>
++19 <div class="field"><label for="url">Adresse du webhook</label> <input autocomplete="new-password" id="url" maxlength="512" name="Input.Url" placeholder="inchangée" spellcheck="false" type="password"> <span class="hint">Enregistrée : https://discord.com/api/webhooks/…8899/••••••. Jamais réaffichée : laissez vide pour la garder.</span></div>
+-52 <div class="card-foot sticky-actions"><button class="btn btn-primary" formaction="/admin/alertes/webhook?id=0&handler=Save" type="submit">Enregistrer</button> <button class="btn" formaction="/admin/alertes/webhook?id=0&handler=Test" formnovalidate="" type="submit">[icone 16 69459a18] Envoyer un test</button> <span class="hint">Le test envoie un message d'essai à l'adresse saisie (vide : celle enregistrée), sans rien enregistrer.</span></div>
++50 <div class="card-foot sticky-actions"><button class="btn btn-primary" formaction="/admin/alertes/webhook?id=1&handler=Save" type="submit">Enregistrer</button> <button class="btn" formaction="/admin/alertes/webhook?id=1&handler=Test" formnovalidate="" type="submit">[icone 16 69459a18] Envoyer un test</button> <span class="hint">Le test envoie un message d'essai à l'adresse saisie (vide : celle enregistrée), sans rien enregistrer.</span></div>
++52 </section>
++53 <section class="card card-danger">
++54 <div class="card-head">
++55 <h2>Supprimer le webhook</h2>
++56 </div>
++57 <div class="card-body">
++58 <form action="/admin/alertes/webhook?id=1&handler=Delete" class="form" method="post"><label class="check"><input name="ConfirmDelete" type="checkbox" value="true"> <span>Je confirme la suppression de « Salon <technique> »</span></label>
++59 <div class="form-actions"><button class="btn btn-danger" type="submit">[icone 16 60b5a6a9] Supprimer</button></div>
++60 <input name="__af" type="hidden" value="<jeton>"></form>
++61 </div>
+
+== admin GET /admin/alertes
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+cadre -8 <title>Webhook « Salon <technique> » · Administration · Radio Playout</title>
+cadre +8 <title>Alertes · Administration · Radio Playout</title>
+cadre -14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/alertes/webhook?id=1">
+cadre +14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/alertes">
+vue 0 :
+<main class="content" id="contenu">
+<div class="page-head">
+<h1>Alertes</h1>
+</div>
+<p class="lede">Envoie les pannes et les événements d'antenne sur des salons Discord, par webhook. Chaque webhook choisit ses stations, ses événements et une gravité minimale : les pannes vers un salon technique, le reste ailleurs. L'adresse d'un webhook est un secret : elle n'est jamais réaffichée après enregistrement.</p>
+<div class="flash flash-info">[icone 18 a18c77b8]
+<div>Ce processus n'envoie pas d'alertes (aucune antenne, ou lancé avec <code>--no-alerts</code>) : les webhooks se règlent ici, le serveur qui tient l'antenne les relit sous 30 s. « Envoyer un test » fonctionne quand même.</div>
+</div>
+<section class="card">
+<div class="card-head">
+<h2>Webhooks</h2>
+<a class="btn btn-primary btn-small" href="/admin/alertes/webhook">[icone 16 a6a1f232] Ajouter un webhook</a></div>
+<div class="table-wrap">
+<table class="table table-stack">
+<thead>
+<tr>
+<th>Nom</th>
+<th>État</th>
+<th>Stations</th>
+<th>Événements</th>
+<th>Gravité min.</th>
+<th>Regroupement</th>
+<th>Dernier envoi</th>
+<th class="actions"><span class="sr-only">Actions</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="is-title">Salon <technique><span class="sub mono">https://discord.com/api/webhooks/…8899/••••••</span></td>
+<td data-label="État"><span><span class="pill pill-ok">ACTIF</span></span></td>
+<td data-label="Stations">toutes</td>
+<td data-label="Événements">1 / 13</td>
+<td data-label="Gravité min.">Information</td>
+<td data-label="Regroupement">5 min</td>
+<td data-label="Dernier envoi"><span class="muted">—</span></td>
+<td class="actions">
+<form action="/admin/alertes?handler=Test" class="inline-form" method="post"><input name="Id" type="hidden" value="1"><button class="btn btn-small" type="submit">Envoyer un test</button><input name="__af" type="hidden" value="<jeton>"></form>
+<a class="btn btn-small" href="/admin/alertes/webhook?id=1">Modifier</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="card">
+<div class="card-head">
+<h2>Événements</h2>
+</div>
+<div class="table-wrap">
+<table class="table table-stack">
+<thead>
+<tr>
+<th>Événement</th>
+<th>Gravité</th>
+<th>Quand</th>
+<th>Fin annoncée</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="is-title">Silence à l'antenne</td>
+<td data-label="Gravité"><span><span class="pill pill-error">CRITIQUE</span></span></td>
+<td class="secondary" data-label="Quand">Plus aucun son alors que le serveur tient l'antenne.</td>
+<td class="secondary" data-label="Fin annoncée">Retour du son</td>
+</tr>
+<tr>
+<td class="is-title">Station en panne</td>
+<td data-label="Gravité"><span><span class="pill pill-error">CRITIQUE</span></span></td>
+<td class="secondary" data-label="Quand">La station ne démarre pas, attend une place libre, ou son moteur audio est figé.</td>
+<td class="secondary" data-label="Fin annoncée">Station de nouveau à l'antenne</td>
+</tr>
+<tr>
+<td class="is-title">Station arrêtée</td>
+<td data-label="Gravité"><span><span class="pill pill-warning">ATTENTION</span></span></td>
+<td class="secondary" data-label="Quand">La station a quitté l'antenne de ce serveur : désactivée, supprimée ou retirée de sa liste.</td>
+<td class="secondary" data-label="Fin annoncée">Station redémarrée</td>
+</tr>
+<tr>
+<td class="is-title">Sortie déconnectée</td>
+<td data-label="Gravité"><span><span class="pill pill-error">CRITIQUE</span></span></td>
+<td class="secondary" data-label="Quand">Un flux ne joint plus son serveur de diffusion, ou n'envoie plus rien.</td>
+<td class="secondary" data-label="Fin annoncée">Sortie reconnectée</td>
+</tr>
+<tr>
+<td class="is-title">Stereo Tool hors traitement</td>
+<td data-label="Gravité"><span><span class="pill pill-warning">ATTENTION</span></span></td>
+<td class="secondary" data-label="Quand">Les sorties traitées passent le son brut : panne de Stereo Tool ou bypass demandé.</td>
+<td class="secondary" data-label="Fin annoncée">Stereo Tool de nouveau actif</td>
+</tr>
+<tr>
+<td class="is-title">Piges interrompues</td>
+<td data-label="Gravité"><span><span class="pill pill-warning">ATTENTION</span></span></td>
+<td class="secondary" data-label="Quand">L'enregistrement de l'antenne est arrêté ou bloqué.</td>
+<td class="secondary" data-label="Fin annoncée">Piges rétablies</td>
+</tr>
+<tr>
+<td class="is-title">Piges en retard d'envoi sur S3</td>
+<td data-label="Gravité"><span><span class="pill pill-warning">ATTENTION</span></span></td>
+<td class="secondary" data-label="Quand">Les piges ne partent plus vers le stockage S3 depuis plus de deux heures, l'espace disque baisse avec des fichiers en attente, ou des heures envoyées ne sont plus dans le bucket. L'antenne et l'enregistrement continuent.</td>
+<td class="secondary" data-label="Fin annoncée">Envoi des piges rétabli</td>
+</tr>
+<tr>
+<td class="is-title">Base de données injoignable</td>
+<td data-label="Gravité"><span><span class="pill pill-warning">ATTENTION</span></span></td>
+<td class="secondary" data-label="Quand">L'antenne continue, ses écritures attendent le retour de la base.</td>
+<td class="secondary" data-label="Fin annoncée">Base de données rétablie</td>
+</tr>
+<tr>
+<td class="is-title">Flux de secours sans source</td>
+<td data-label="Gravité"><span><span class="pill pill-warning">ATTENTION</span></span></td>
+<td class="secondary" data-label="Quand">Une station couverte par le flux de secours n'a plus de sortie locale active : si le serveur s'arrête, rien ne prend le relais.</td>
+<td class="secondary" data-label="Fin annoncée">Flux de secours de nouveau prêt</td>
+</tr>
+<tr>
+<td class="is-title">Fichier illisible</td>
+<td data-label="Gravité"><span><span class="pill pill-warning">ATTENTION</span></span></td>
+<td class="secondary" data-label="Quand">Un élément de la playlist n'a pas pu être lu ou reste introuvable.</td>
+<td class="secondary" data-label="Fin annoncée">—</td>
+</tr>
+<tr>
+<td class="is-title">Génération en échec</td>
+<td data-label="Gravité"><span><span class="pill pill-warning">ATTENTION</span></span></td>
+<td class="secondary" data-label="Quand">La génération automatique de la programmation n'a pas abouti.</td>
+<td class="secondary" data-label="Fin annoncée">Génération de nouveau réussie</td>
+</tr>
+<tr>
+<td class="is-title">Peu d'heures planifiées d'avance</td>
+<td data-label="Gravité"><span><span class="pill pill-warning">ATTENTION</span></span></td>
+<td class="secondary" data-label="Quand">La programmation s'arrête sous le seuil d'alerte de la station.</td>
+<td class="secondary" data-label="Fin annoncée">Programmation de nouveau planifiée</td>
+</tr>
+<tr>
+<td class="is-title">Serveur démarré</td>
+<td data-label="Gravité"><span><span class="pill pill-info">INFORMATION</span></span></td>
+<td class="secondary" data-label="Quand">Le serveur d'antenne vient de démarrer ou de redémarrer.</td>
+<td class="secondary" data-label="Fin annoncée">—</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="card-foot"><span class="hint">Un même problème ne donne pas de rafale : la première annonce part tout de suite (après une courte confirmation pour les coupures brèves), la suite est regroupée par station et par événement, et un message annonce la fin avec la durée. Une panne de Discord ne touche jamais l'antenne : les envois sont faits à part, en quelques essais.</span></div>
+</section>
+
+== admin POST /admin/alertes?handler=Test
+302
+-> /admin/alertes
+cookie radio_flash=<…>; httponly; path=/admin; samesite=strict
+en-têtes 1
+
+== admin GET /admin/alertes
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 1, depuis la vue 0 :
++1 <div class="flash flash-ok" role="status">[icone 18 4f11eb18]
++2 <div>Test envoyé sur « Salon <technique> » : regardez le salon Discord.</div>
++3 </div>
+
+== admin POST /admin/alertes?handler=Test
+302
+-> /admin/alertes
+cookie radio_flash=<…>; httponly; path=/admin; samesite=strict
+en-têtes 1
+
+== admin GET /admin/alertes
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 2, depuis la vue 0 :
++1 <div class="flash flash-error" role="alert">[icone 18 f4c91d59]
++2 <div>Test en échec sur « Salon <technique> » : webhook introuvable (404) : supprimé côté Discord ?.</div>
++3 </div>
+
+== admin POST /admin/alertes?handler=Test
+302
+-> /admin/alertes
+cookie radio_flash=<…>; httponly; path=/admin; samesite=strict
+en-têtes 1
+
+== admin GET /admin/alertes
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 3, depuis la vue 0 :
++1 <div class="flash flash-error" role="alert">[icone 18 f4c91d59]
++2 <div>Test en échec sur « Salon <technique> » : Discord limite les envois : nouvel essai possible dans 12 s.</div>
++3 </div>
+
+== admin GET /admin/alertes/webhook?id=1
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+cadre -8 <title>Alertes · Administration · Radio Playout</title>
+cadre +8 <title>Webhook « Salon <technique> » · Administration · Radio Playout</title>
+cadre -14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/alertes">
+cadre +14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/alertes/webhook?id=1">
+vue 3, depuis la vue 2 :
+-1 <div class="flash flash-ok" role="status">[icone 18 4f11eb18]
+-2 <div>Webhook « Salon <technique> » enregistré. Le serveur qui tient l'antenne le prend en compte sous 30 s.</div>
+-3 </div>
+
+== admin POST /admin/alertes/webhook?id=1&handler=Test
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 4, depuis la vue 3 :
++4 <div class="flash flash-error" role="status">[icone 18 f4c91d59]
++5 <div><strong>Test en échec</strong> : Discord répond 500
++6 <div class="small muted"><n> ms</div>
++7 </div>
++8 </div>
+
+== admin POST /admin/alertes?handler=Test
+302
+-> /admin/alertes
+cookie radio_flash=<…>; httponly; path=/admin; samesite=strict
+en-têtes 1
+
+== admin GET /admin/alertes
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+cadre -8 <title>Webhook « Salon <technique> » · Administration · Radio Playout</title>
+cadre +8 <title>Alertes · Administration · Radio Playout</title>
+cadre -14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/alertes/webhook?id=1">
+cadre +14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/alertes">
+vue 4, depuis la vue 0 :
++1 <div class="flash flash-error" role="alert">[icone 18 f4c91d59]
++2 <div>Webhook introuvable : actualisez la page.</div>
++3 </div>
+
+== admin GET /admin/journal
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+cadre -8 <title>Alertes · Administration · Radio Playout</title>
+cadre +8 <title>Journal d'audit · Administration · Radio Playout</title>
+cadre -14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/alertes">
+cadre +14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/journal">
+cadre -28 <a href="/admin/stations">[icone 18 c7b6d178] Stations</a> <a href="/admin/comptes">[icone 18 5baf1ab2] Comptes</a> <a aria-current="page" href="/admin/alertes">[icone 18 b032b137] Alertes</a> <a href="/admin/piges/s3">[icone 18 a18c77b8] Stockage S3 des piges</a> <a href="/admin/postes">[icone 18 f91496e9] Postes</a> <a href="/admin/journal">[icone 18 6344a127] Journal d'audit</a>
+cadre +28 <a href="/admin/stations">[icone 18 c7b6d178] Stations</a> <a href="/admin/comptes">[icone 18 5baf1ab2] Comptes</a> <a href="/admin/alertes">[icone 18 b032b137] Alertes</a> <a href="/admin/piges/s3">[icone 18 a18c77b8] Stockage S3 des piges</a> <a href="/admin/postes">[icone 18 f91496e9] Postes</a> <a aria-current="page" href="/admin/journal">[icone 18 6344a127] Journal d'audit</a>
+vue 0 :
+<main class="content" id="contenu">
+<div class="page-head">
+<h1>Journal d'audit</h1>
+</div>
+<p class="lede">Chaque action sensible des postes, de l'API et de cette administration laisse une ligne : qui, quoi, sur quelle station, depuis quelle adresse, réussie ou refusée. Les mots de passe et la licence Stereo Tool n'y figurent jamais.</p>
+<section class="card">
+<div class="card-head">
+<h2>Filtres</h2>
+</div>
+<form method="get">
+<div class="card-body">
+<div class="form-grid">
+<div class="field"><label for="du">Du</label><input id="du" name="du" type="date" value="<jour-7>"></div>
+<div class="field"><label for="au">Au (inclus)</label><input id="au" name="au" type="date" value="<jour+0>"></div>
+<div class="field"><label for="compte">Compte</label><input id="compte" maxlength="64" name="compte" placeholder="tous" spellcheck="false" type="text"></div>
+<div class="field"><label for="action">Action</label>
+<select id="action" name="action">
+<option>toutes</option>
+<option value="alert.">alert.* (toutes)</option>
+<option value="alert.webhook.save">alert.webhook.save</option>
+<option value="alert.webhook.test">alert.webhook.test</option>
+<option value="login">login</option>
+</select>
+</div>
+<div class="field"><label for="station">Station</label>
+<select id="station" name="station">
+<option>toutes</option>
+<option value="2">AUTRE</option>
+<option value="1">RADIO</option>
+</select>
+</div>
+<div class="field"><label for="issue">Issue</label>
+<select id="issue" name="issue">
+<option selected="selected">toutes</option>
+<option value="ok">réussies</option>
+<option value="refus">refusées</option>
+</select>
+</div>
+<div class="field"><label for="nombre">Lignes</label>
+<select id="nombre" name="nombre">
+<option value="100">100</option>
+<option selected="selected" value="200">200</option>
+<option value="500">500</option>
+<option value="1000">1000</option>
+</select>
+</div>
+</div>
+</div>
+<div class="card-foot"><button class="btn btn-primary" type="submit">Filtrer</button> <a class="btn btn-ghost" href="/admin/journal">Réinitialiser</a></div>
+</form>
+</section>
+<section class="card">
+<div class="card-head">
+<h2>Actions</h2>
+<span class="card-note">7 ligne(s)</span></div>
+<div class="table-wrap">
+<table class="table table-stack">
+<thead>
+<tr>
+<th>Date</th>
+<th>Compte</th>
+<th>Action</th>
+<th>Station</th>
+<th>Détail</th>
+<th>Adresse</th>
+<th>Issue</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="mono nowrap" data-label="Date"><à l'instant></td>
+<td class="mono" data-label="Compte">admin</td>
+<td class="mono" data-label="Action">alert.webhook.test</td>
+<td class="mono" data-label="Station">—</td>
+<td class="small" data-label="Détail">Salon <technique> : Discord répond 500</td>
+<td class="mono muted small" data-label="Adresse">127.0.0.1</td>
+<td data-label="Issue"><span><span class="pill pill-error">REFUSÉE</span></span></td>
+</tr>
+<tr>
+<td class="mono nowrap" data-label="Date"><à l'instant></td>
+<td class="mono" data-label="Compte">admin</td>
+<td class="mono" data-label="Action">alert.webhook.test</td>
+<td class="mono" data-label="Station">—</td>
+<td class="small" data-label="Détail">Salon <technique> : Discord limite les envois : nouvel essai possible dans 12 s</td>
+<td class="mono muted small" data-label="Adresse">127.0.0.1</td>
+<td data-label="Issue"><span><span class="pill pill-error">REFUSÉE</span></span></td>
+</tr>
+<tr>
+<td class="mono nowrap" data-label="Date"><à l'instant></td>
+<td class="mono" data-label="Compte">admin</td>
+<td class="mono" data-label="Action">alert.webhook.test</td>
+<td class="mono" data-label="Station">—</td>
+<td class="small" data-label="Détail">Salon <technique> : webhook introuvable (404) : supprimé côté Discord ?</td>
+<td class="mono muted small" data-label="Adresse">127.0.0.1</td>
+<td data-label="Issue"><span><span class="pill pill-error">REFUSÉE</span></span></td>
+</tr>
+<tr>
+<td class="mono nowrap" data-label="Date"><à l'instant></td>
+<td class="mono" data-label="Compte">admin</td>
+<td class="mono" data-label="Action">alert.webhook.test</td>
+<td class="mono" data-label="Station">—</td>
+<td class="small" data-label="Détail">Salon <technique> : message envoyé</td>
+<td class="mono muted small" data-label="Adresse">127.0.0.1</td>
+<td data-label="Issue"><span><span class="pill pill-ok">RÉUSSIE</span></span></td>
+</tr>
+<tr>
+<td class="mono nowrap" data-label="Date"><à l'instant></td>
+<td class="mono" data-label="Compte">admin</td>
+<td class="mono" data-label="Action">alert.webhook.save</td>
+<td class="mono" data-label="Station">—</td>
+<td class="small" data-label="Détail">Salon <technique> : actif, stations toutes, événements silence, gravité minimale Information, regroupement 300 s · adresse modifiée (création)</td>
+<td class="mono muted small" data-label="Adresse">127.0.0.1</td>
+<td data-label="Issue"><span><span class="pill pill-ok">RÉUSSIE</span></span></td>
+</tr>
+<tr>
+<td class="mono nowrap" data-label="Date"><à l'instant></td>
+<td class="mono" data-label="Compte">admin</td>
+<td class="mono" data-label="Action">alert.webhook.test</td>
+<td class="mono" data-label="Station">—</td>
+<td class="small" data-label="Détail">Salon <technique> : message envoyé</td>
+<td class="mono muted small" data-label="Adresse">127.0.0.1</td>
+<td data-label="Issue"><span><span class="pill pill-ok">RÉUSSIE</span></span></td>
+</tr>
+<tr>
+<td class="mono nowrap" data-label="Date"><à l'instant></td>
+<td class="mono" data-label="Compte">admin</td>
+<td class="mono" data-label="Action">login</td>
+<td class="mono" data-label="Station">—</td>
+<td class="small" data-label="Détail">administration web</td>
+<td class="mono muted small" data-label="Adresse">127.0.0.1</td>
+<td data-label="Issue"><span><span class="pill pill-ok">RÉUSSIE</span></span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+
+== `AlertWebhooks`
+Salon <technique> | https://discord.com/api/webhooks/112233445566778899/Jeton-secret_du_salon-abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGH |  | silence,!piges-envoi,!secours | 0 | 300 | 1
+
+== `Audit` ORDER BY `Id`
+admin | login | <null> | administration web | 127.0.0.1 | 1
+admin | alert.webhook.test | <null> | Salon <technique> : message envoyé | 127.0.0.1 | 1
+admin | alert.webhook.save | <null> | Salon <technique> : actif, stations toutes, événements silence, gravité minimale Information, regroupement 300 s · adresse modifiée (création) | 127.0.0.1 | 1
+admin | alert.webhook.test | <null> | Salon <technique> : message envoyé | 127.0.0.1 | 1
+admin | alert.webhook.test | <null> | Salon <technique> : webhook introuvable (404) : supprimé côté Discord ? | 127.0.0.1 | 0
+admin | alert.webhook.test | <null> | Salon <technique> : Discord limite les envois : nouvel essai possible dans 12 s | 127.0.0.1 | 0
+admin | alert.webhook.test | <null> | Salon <technique> : Discord répond 500 | 127.0.0.1 | 0

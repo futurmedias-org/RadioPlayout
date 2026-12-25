@@ -11,11 +11,11 @@ use std::time::Duration;
 use axum::body::Body;
 use axum::http::{Request, StatusCode};
 use chrono::TimeDelta;
-use common::{Http, TempDir, TestClock, TestDatabase, account, audit, context, logs, options, port, port_of, web_login, wire};
+use common::{Http, TempDir, TestClock, TestDatabase, account, audit, context, logs, options, port, port_of, wire};
 use http_body_util::BodyExt;
 use hyper_util::rt::{TokioExecutor, TokioIo};
 use radio_contracts::{ServerHealthDto, UserRole, contract_version, perm, permission_catalog};
-use radio_server_api::admin::{AdminAssets, PageDecision, page_access};
+use radio_server_api::admin::{AdminAssets, PageDecision};
 use radio_server_api::http::{Ctx, Routes, TrustedProxies, body, text_reply};
 use radio_server_api::oidc::{OidcClient, OidcOptions};
 use radio_server_api::security::{
@@ -431,7 +431,17 @@ async fn every_route_has_a_decision_whose_rights_exist() {
         for permission in permissions {
             assert!(permission_catalog::find(permission).is_some(), "{} : {permission}", route.template);
         }
-        if matches!(route.decision, RouteDecision::Public(_)) {
+        let is_public = match &route.decision {
+            RouteDecision::Public(_) => true,
+            RouteDecision::Page(PageDecision::Page(page)) => {
+                for permission in page.handlers().iter().flat_map(|h| h.need).flatten() {
+                    assert!(permission_catalog::find(permission).is_some(), "{} : {permission}", route.template);
+                }
+                page.decision.is_public()
+            }
+            _ => false,
+        };
+        if is_public {
             open.push(route.template);
         }
     }
@@ -440,6 +450,10 @@ async fn every_route_has_a_decision_whose_rights_exist() {
     let expected = [
         "/.well-known/openid-configuration",
         "/admin/assets/{name}",
+        "/admin/login",
+        "/admin/login/code",
+        "/admin/login/enrolement",
+        "/admin/theme",
         "/api/auth/login",
         "/api/auth/logout",
         "/api/auth/resume",
@@ -456,22 +470,8 @@ async fn every_route_has_a_decision_whose_rights_exist() {
     assert_eq!(open, expected);
 }
 
-/// Des pages et des routes comme en ajouteront les etapes suivantes.
+/// Des routes en panne, lentes ou limitees.
 fn more(routes: &mut Routes) {
-    web_login(routes);
-    routes.get(
-        "/admin/journal",
-        RouteDecision::Page(PageDecision::Need(&[perm::SERVEUR_JOURNAL])),
-        async |ctx: Ctx| Ok(text_reply(StatusCode::OK, format!("journal de {}", ctx.user()?.user_name()))),
-    );
-    routes.get(
-        "/admin/mon-compte",
-        RouteDecision::Page(PageDecision::SignedIn("son compte")),
-        async |ctx: Ctx| {
-            page_access::require(&ctx, &[perm::COMPTES_VOIR])?;
-            Ok(text_reply(StatusCode::OK, "compte"))
-        },
-    );
     routes.get("/test/panique", RouteDecision::Public("essai"), async |_| panic!("faute"));
     routes.post("/test/corps", RouteDecision::Public("essai"), async |mut ctx: Ctx| {
         let size = ctx.bytes(1000).await?.len();
@@ -497,8 +497,7 @@ async fn with_more(base: &TestDatabase, options: ApiOptions) -> ApiServer {
 }
 
 async fn cookie(http: &Http, name: &str, password: &str) -> (String, wire::Answer) {
-    let body = format!("Username={name}&Password={password}");
-    let answer = http.send("POST", "/admin/login", "application/x-www-form-urlencoded", &body).await;
+    let answer = http.web_login(name, password).await;
     (format!("radio_admin={}", answer.read("cookie:radio_admin")), answer)
 }
 
@@ -515,21 +514,21 @@ async fn a_page_needs_a_session_and_its_right_read_again_each_time() {
 
     let admin = bare.with("Cookie", &cookie(&bare, "admin", "motdepasse1").await.0);
     let page = admin.get("/admin/journal").await;
-    assert_eq!((page.status, page.text()), (200, "journal de admin".into()));
+    assert!(page.status == 200 && page.text().contains("Journal d'audit"));
     let policy = page.header("content-security-policy").unwrap();
     assert!(policy.contains("default-src 'none'") && policy.contains("frame-ancestors 'none'") && !policy.contains("unsafe"));
     for (name, value) in [
         ("x-content-type-options", "nosniff"),
         ("x-frame-options", "DENY"),
         ("referrer-policy", "no-referrer"),
-        ("cache-control", "no-store"),
+        ("cache-control", "no-cache, no-store"),
     ] {
         assert_eq!(page.header(name), Some(value));
     }
     assert_eq!(admin.get("/admin/mon-compte").await.status, 200);
 
     let visitor = bare.with("Cookie", &cookie(&bare, "visiteur", "motdepasse3").await.0);
-    for (path, right) in [("/admin/journal", perm::SERVEUR_JOURNAL), ("/admin/mon-compte", perm::COMPTES_VOIR)] {
+    for (path, right) in [("/admin/journal", perm::SERVEUR_JOURNAL), ("/admin/comptes", perm::COMPTES_VOIR)] {
         let refused = visitor.get(path).await;
         assert_eq!(
             (refused.status, refused.read("location")),
@@ -683,20 +682,27 @@ async fn the_contract_is_checked_before_everything_else() {
     assert_eq!(Http::new(&api).get("/api/stations").await.status, 401);
 }
 
-/// Les fichiers servis sont ceux du serveur C#, a l'octet pres (la copie disparaitra avec lui).
-#[test]
-fn the_assets_are_those_of_the_csharp_server() {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let original = root.join("../../../src/Server/Radio.Server.Api/Admin/Assets/admin.css");
-    if original.is_file() {
+/// Feuille de style, polices et licences : les fichiers du serveur C#, a l'octet pres.
+#[tokio::test]
+async fn the_assets_are_those_of_the_csharp_server() {
+    let base = TestDatabase::new().await;
+    let api = ApiServer::start(options(), context(&base.db)).await.unwrap();
+    let http = Http::bare(&api);
+    let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../src/Server/Radio.Server.Api/Admin/Assets");
+    let files: Vec<_> = std::fs::read_dir(folder).unwrap().map(|f| f.unwrap()).collect();
+    assert_eq!(files.len(), 8);
+    for file in files {
+        let name = file.file_name().into_string().unwrap();
+        let url = AdminAssets::url(&name);
+        assert!(url.starts_with(&format!("/admin/assets/{name}?v=")));
+        let answer = http.get(&url).await;
         assert_eq!(
-            std::fs::read(original).unwrap(),
-            std::fs::read(root.join("assets/admin/admin.css")).unwrap()
+            (answer.status, answer.content()),
+            (200, std::fs::read(file.path()).unwrap()),
+            "{name}"
         );
+        assert!(answer.header("cache-control").unwrap().contains("max-age=31536000"));
     }
-    let css = std::fs::read_to_string(root.join("assets/admin/admin.css")).unwrap();
-    assert!(!css.contains("@import"));
-    // Rien ne vient d'ailleurs que du serveur.
-    assert!(css.split("url(").skip(1).all(|u| !u.split(')').next().unwrap().contains(':')));
-    assert!(AdminAssets::url("admin.css").starts_with("/admin/assets/admin.css?v="));
+    assert_eq!(http.get("/admin/assets/absent.css").await.status, 404);
+    assert_eq!(http.get("/admin/assets/..%2Fadmin.css").await.status, 404);
 }

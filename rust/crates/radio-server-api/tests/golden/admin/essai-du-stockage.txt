@@ -1,0 +1,578 @@
+
+== admin GET /admin/piges/s3
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0 :
+cache-control: no-cache, no-store
+content-security-policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+content-type: text/html; charset=utf-8
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+pragma: no-cache
+referrer-policy: no-referrer
+x-content-type-options: nosniff
+x-frame-options: DENY
+cadre +0 <!doctype html>
+cadre +1 <html lang="fr">
+cadre +2 <head>
+cadre +3 <meta charset="utf-8">
+cadre +4 <meta content="width=device-width, initial-scale=1" name="viewport">
+cadre +5 <meta content="noindex, nofollow" name="robots">
+cadre +6 <meta content="light dark" name="color-scheme">
+cadre +7 <meta content="#14171B" name="theme-color">
+cadre +8 <title>Stockage S3 des piges · Administration · Radio Playout</title>
+cadre +9 <link href="/admin/assets/admin.css?v=<version>" rel="stylesheet"></head>
+cadre +10 <body><a class="skip" href="#contenu">Aller au contenu</a>
+cadre +11 <header class="bridge"><button aria-label="Ouvrir le menu" class="icon-btn bridge-menu" popovertarget="nav" type="button">[icone 20 f0144708]</button> <a class="brand" href="/admin"><span class="brand-mark">[icone 20 363e9b61]</span><span>Radio Playout</span></a>
+cadre +12 <nav aria-label="Stations" class="presets"><a class="preset" href="/admin?station=AUTRE" title="L'autre <radio> & Cie : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">AUTRE</span> <span class="preset-state">AILLEURS</span></a> <a class="preset" href="/admin?station=RADIO" title="Radio de démonstration : NON TENUE PAR CE SERVEUR"><span class="lamp lamp-neutral"></span><span class="preset-code">RADIO</span> <span class="preset-state">AILLEURS</span></a></nav>
+cadre +13 <div class="bridge-tools">
+cadre +14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/piges/s3">
+cadre +15 <div aria-label="Thème de l'affichage" class="theme" role="group"><button aria-label="Suivre le système" aria-pressed="true" name="mode" title="Suivre le système" type="submit" value="system">[icone 15 5a215dc5]</button> <button aria-label="Toujours clair" aria-pressed="false" name="mode" title="Toujours clair" type="submit" value="light">[icone 15 b486a0e7]</button> <button aria-label="Toujours sombre" aria-pressed="false" name="mode" title="Toujours sombre" type="submit" value="dark">[icone 15 20de3462]</button></div>
+cadre +16 <input name="__af" type="hidden" value="<jeton>"></form>
+cadre +17 <a class="who" href="/admin/mon-compte"><strong>admin</strong> <span class="who-role">Super administrateur</span></a>
+cadre +18 <form action="/admin/logout" class="inline-form" method="post"><button aria-label="Se déconnecter" class="icon-btn" title="Se déconnecter" type="submit">[icone 18 130f1c90]</button><input name="__af" type="hidden" value="<jeton>"></form>
+cadre +19 </div>
+cadre +20 </header>
+cadre +21 <div class="shell">
+cadre +22 <nav aria-label="Navigation" class="rail" id="nav" popover=""><button aria-label="Fermer le menu" class="icon-btn rail-close" popovertarget="nav" popovertargetaction="hide" type="button">[icone 20 9319b1b7]</button> <a href="/admin">[icone 18 8bdcc3fb] Tableau de bord</a>
+cadre +23 <div class="nav-group">Antenne</div>
+cadre +24 <a href="/admin/diffusion">[icone 18 8b6eba33] Diffusion</a> <a href="/admin/stereotool">[icone 18 c19fa207] Stereo Tool</a> <a href="/admin/piges">[icone 18 1938c1b6] Piges</a>
+cadre +25 <div class="nav-group">Programmation</div>
+cadre +26 <a href="/admin/mediatheque">[icone 18 32165fa4] Médiathèque</a> <a href="/admin/voicetracks">[icone 18 598f5e3b] Voice tracks</a>
+cadre +27 <div class="nav-group">Tout le serveur</div>
+cadre +28 <a href="/admin/stations">[icone 18 c7b6d178] Stations</a> <a href="/admin/comptes">[icone 18 5baf1ab2] Comptes</a> <a href="/admin/alertes">[icone 18 b032b137] Alertes</a> <a aria-current="page" href="/admin/piges/s3">[icone 18 a18c77b8] Stockage S3 des piges</a> <a href="/admin/postes">[icone 18 f91496e9] Postes</a> <a href="/admin/journal">[icone 18 6344a127] Journal d'audit</a>
+cadre +29 <div class="nav-group">Moi</div>
+cadre +30 <a href="/admin/mon-compte">[icone 18 756532ed] Mon compte</a> <a href="/admin/telecharger">[icone 18 547ec379] Télécharger le poste</a>
+cadre +31 <div class="rail-foot">
+cadre +32 <div>Serveur <span class="mono">test</span>, contrat <span class="mono"><version></span></div>
+cadre +33 <div>Heures affichées : heure du serveur</div>
+cadre +34 </div>
+cadre +35 </nav>
+cadre +36 <div class="main">
+cadre +37 </main>
+cadre +38 </div>
+cadre +39 </div>
+cadre +40 </body>
+cadre +41 </html>
+vue 0 :
+<main class="content" id="contenu">
+<div class="page-head">
+<h1>Stockage S3 des piges</h1>
+</div>
+<p class="lede">Envoie les piges vers un stockage compatible S3 pour ne plus remplir le disque du serveur. Le poste continue d'écouter et de télécharger par le serveur : il ne parle jamais au bucket. Un service lent ou coupé ne touche ni l'antenne, ni l'enregistrement.</p>
+<div class="flash flash-info">[icone 18 a18c77b8]
+<div>Ce processus n'envoie pas de piges (aucune antenne, ou lancé avec <code>--no-aircheck-s3</code>) : les réglages se font ici, le serveur qui tient l'antenne les relit sous 30 s. « Tester » fonctionne quand même.</div>
+</div>
+<section class="card">
+<div class="card-head">
+<h2>Comment faire</h2>
+</div>
+<div class="card-body">
+<ol>
+<li>Chez votre fournisseur (AWS, Scaleway, OVH, Backblaze, MinIO…), créez un bucket privé, réservé à ces piges.</li>
+<li>Créez une clé limitée à ce bucket, avec les droits de lire, écrire, lister et effacer.</li>
+<li>Remplissez le formulaire, cliquez sur <strong>Tester</strong> : l'essai écrit, relit, liste et efface un petit objet, et dit ce qui échoue.</li>
+<li>Cochez <strong>Envoi actif</strong> et enregistrez. Aucun redémarrage : les piges déjà présentes partent à leur tour, à débit limité.</li>
+</ol>
+<p class="hint">Pas de règle d'expiration sur ce bucket, ou alors plus longue que la rétention : c'est le serveur qui efface au bout de la rétention réglée dans Piges, jamais avant. Un préfixe par serveur si plusieurs serveurs partagent un bucket.</p>
+</div>
+</section>
+<section class="card">
+<form autocomplete="off" method="post">
+<div class="form-section">
+<div class="form-section-head">
+<h2>Service</h2>
+<p>Où envoyer les piges.</p>
+</div>
+<div class="form">
+<div class="field"><span class="label">État</span> <label class="check"><input name="Input.Enabled" type="checkbox" value="true"> <span>Envoi actif</span></label></div>
+<div class="form-grid">
+<div class="field"><label for="endpoint">Adresse du service</label> <input id="endpoint" maxlength="256" name="Input.Endpoint" placeholder="https://s3.exemple.org" required="" spellcheck="false" type="url"> <span class="hint">L'adresse S3 donnée par votre fournisseur, sans le nom du bucket. Préférez https : http n'a de sens que sur un réseau privé.</span></div>
+<div class="field"><label for="region">Région</label> <input id="region" maxlength="64" name="Input.Region" placeholder="us-east-1" spellcheck="false" type="text" value="us-east-1"> <span class="hint">Celle du bucket. Vide si le service n'en a pas : us-east-1.</span></div>
+<div class="field"><label for="bucket">Bucket</label> <input id="bucket" maxlength="63" name="Input.Bucket" required="" spellcheck="false" type="text"></div>
+<div class="field"><label for="prefix">Préfixe</label> <input id="prefix" maxlength="256" name="Input.Prefix" placeholder="piges" spellcheck="false" type="text"> <span class="hint">Les objets s'appellent <code>préfixe/STATION/aaaa-MM-jj/HH.mp3</code>. Vide : à la racine du bucket.</span></div>
+<div class="field"><span class="label">Style d'adresse</span> <label class="check"><input checked="checked" name="Input.PathStyle" type="checkbox" value="true"> <span>Style de chemin</span></label> <span class="hint">Coché : <code>service/bucket/objet</code> (MinIO, la plupart des services compatibles). Décoché : <code>bucket.service/objet</code>.</span></div>
+</div>
+</div>
+</div>
+<div class="form-section">
+<div class="form-section-head">
+<h2>Clés</h2>
+<p>La clé secrète est chiffrée en base et n'est jamais réaffichée.</p>
+</div>
+<div class="form">
+<div class="form-grid">
+<div class="field"><label for="access">Clé d'accès</label> <input id="access" maxlength="256" name="Input.AccessKey" required="" spellcheck="false" type="text"></div>
+<div class="field"><label for="secret">Clé secrète</label> <input autocomplete="new-password" id="secret" maxlength="256" name="Input.SecretKey" spellcheck="false" type="password"> <span class="hint">Écriture seule : elle ne sera jamais réaffichée.</span></div>
+</div>
+</div>
+</div>
+<div class="form-section">
+<div class="form-section-head">
+<h2>Sur ce serveur</h2>
+<p>Ce qui reste sur le disque, et à quel rythme ça part.</p>
+</div>
+<div class="form">
+<div class="form-grid">
+<div class="field"><label for="keep">Conservation locale après envoi (heures)</label> <input id="keep" max="8760" min="0" name="Input.LocalKeepHours" required="" type="number" value="48"> <span class="hint">Un fichier n'est effacé du disque qu'une fois sa copie vérifiée (taille et empreinte) et cette durée passée. 0 : dès la vérification.</span></div>
+<div class="field"><label for="rate">Débit maximal d'envoi (Mb/s)</label> <input id="rate" max="10000" min="1" name="Input.MaxUploadMbps" required="" type="number" value="16"> <span class="hint">Pour tout le processus. Gardez-le nettement sous votre débit montant : les flux d'antenne passent par le même lien.</span></div>
+</div>
+</div>
+</div>
+<div class="card-foot sticky-actions"><button class="btn btn-primary" formaction="/admin/piges/s3?handler=Save" type="submit">Enregistrer</button> <button class="btn" formaction="/admin/piges/s3?handler=Test" formnovalidate="" type="submit">[icone 16 69459a18] Tester</button> <span class="hint">Le test essaie ce qui est saisi (clé secrète vide : celle enregistrée), sans rien enregistrer.</span></div>
+<input name="__af" type="hidden" value="<jeton>"></form>
+</section>
+
+== admin POST /admin/piges/s3?handler=Test
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 1, depuis la vue 0 :
++5 <div class="flash flash-ok" role="status">[icone 18 4f11eb18]
++6 <div><strong>Essai réussi</strong> : rien n'a été enregistré.
++7 <dl class="kv small">
++8 <dt>Écriture</dt>
++9 <dd>ok : objet d'essai écrit (56 octets)</dd>
++10 <dt>Relecture</dt>
++11 <dd>ok : le contenu relu est identique</dd>
++12 <dt>Inventaire</dt>
++13 <dd>ok : l'objet d'essai apparaît dans la liste</dd>
++14 <dt>Effacement</dt>
++15 <dd>ok : objet d'essai effacé</dd>
++16 </dl>
++17 <div class="small muted"><n> ms</div>
++18 </div>
++19 </div>
+-32 <div class="field"><label for="endpoint">Adresse du service</label> <input id="endpoint" maxlength="256" name="Input.Endpoint" placeholder="https://s3.exemple.org" required="" spellcheck="false" type="url"> <span class="hint">L'adresse S3 donnée par votre fournisseur, sans le nom du bucket. Préférez https : http n'a de sens que sur un réseau privé.</span></div>
+-33 <div class="field"><label for="region">Région</label> <input id="region" maxlength="64" name="Input.Region" placeholder="us-east-1" spellcheck="false" type="text" value="us-east-1"> <span class="hint">Celle du bucket. Vide si le service n'en a pas : us-east-1.</span></div>
+-34 <div class="field"><label for="bucket">Bucket</label> <input id="bucket" maxlength="63" name="Input.Bucket" required="" spellcheck="false" type="text"></div>
+-35 <div class="field"><label for="prefix">Préfixe</label> <input id="prefix" maxlength="256" name="Input.Prefix" placeholder="piges" spellcheck="false" type="text"> <span class="hint">Les objets s'appellent <code>préfixe/STATION/aaaa-MM-jj/HH.mp3</code>. Vide : à la racine du bucket.</span></div>
++47 <div class="field"><label for="endpoint">Adresse du service</label> <input id="endpoint" maxlength="256" name="Input.Endpoint" placeholder="https://s3.exemple.org" required="" spellcheck="false" type="url" value="http://127.0.0.1:<port>"> <span class="hint">L'adresse S3 donnée par votre fournisseur, sans le nom du bucket. Préférez https : http n'a de sens que sur un réseau privé.</span></div>
++48 <div class="field"><label for="region">Région</label> <input id="region" maxlength="64" name="Input.Region" placeholder="us-east-1" spellcheck="false" type="text" value="test-region-1"> <span class="hint">Celle du bucket. Vide si le service n'en a pas : us-east-1.</span></div>
++49 <div class="field"><label for="bucket">Bucket</label> <input id="bucket" maxlength="63" name="Input.Bucket" required="" spellcheck="false" type="text" value="piges-test"></div>
++50 <div class="field"><label for="prefix">Préfixe</label> <input id="prefix" maxlength="256" name="Input.Prefix" placeholder="piges" spellcheck="false" type="text" value="piges"> <span class="hint">Les objets s'appellent <code>préfixe/STATION/aaaa-MM-jj/HH.mp3</code>. Vide : à la racine du bucket.</span></div>
+-47 <div class="field"><label for="access">Clé d'accès</label> <input id="access" maxlength="256" name="Input.AccessKey" required="" spellcheck="false" type="text"></div>
++62 <div class="field"><label for="access">Clé d'accès</label> <input id="access" maxlength="256" name="Input.AccessKey" required="" spellcheck="false" type="text" value="CLE-ACCES-DE-TEST"></div>
+
+== admin POST /admin/piges/s3?handler=Save
+302
+-> /admin/piges/s3
+cookie radio_flash=<…>; httponly; path=/admin; samesite=strict
+en-têtes 1 :
+cache-control: no-store
+content-security-policy: default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+permissions-policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+referrer-policy: no-referrer
+x-content-type-options: nosniff
+x-frame-options: DENY
+
+== admin GET /admin/piges/s3
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 2, depuis la vue 1 :
++1 <div class="flash flash-ok" role="status">[icone 18 4f11eb18]
++2 <div>Réglages enregistrés. L'envoi est désactivé : rien n'est effacé, ni ici ni dans le bucket. Le serveur qui tient l'antenne le prend en compte sous 30 s.</div>
++3 </div>
+-5 <div class="flash flash-ok" role="status">[icone 18 4f11eb18]
+-6 <div><strong>Essai réussi</strong> : rien n'a été enregistré.
+-7 <dl class="kv small">
+-8 <dt>Écriture</dt>
+-9 <dd>ok : objet d'essai écrit (56 octets)</dd>
+-10 <dt>Relecture</dt>
+-11 <dd>ok : le contenu relu est identique</dd>
+-12 <dt>Inventaire</dt>
+-13 <dd>ok : l'objet d'essai apparaît dans la liste</dd>
+-14 <dt>Effacement</dt>
+-15 <dd>ok : objet d'essai effacé</dd>
+-16 </dl>
+-17 <div class="small muted"><n> ms</div>
+-18 </div>
++8 <div class="flash flash-info" role="status">[icone 18 d4a9b603]
++9 <div><strong>Envoi désactivé.</strong> Rien n'est envoyé, rien n'est effacé, ni ici ni dans le bucket, et la purge distante s'arrête aussi. Les piges déjà envoyées restent listées et lisibles.</div>
+-63 <div class="field"><label for="secret">Clé secrète</label> <input autocomplete="new-password" id="secret" maxlength="256" name="Input.SecretKey" spellcheck="false" type="password"> <span class="hint">Écriture seule : elle ne sera jamais réaffichée.</span></div>
++54 <div class="field"><label for="secret">Clé secrète</label> <input autocomplete="new-password" id="secret" maxlength="256" name="Input.SecretKey" placeholder="inchangée" spellcheck="false" type="password"> <span class="hint">Enregistrée. Jamais réaffichée : laissez vide pour la garder.</span></div>
++72 </section>
++73 <section class="card card-danger">
++74 <div class="card-head">
++75 <h2>Retirer la configuration</h2>
++76 </div>
++77 <div class="card-body">
++78 <form action="/admin/piges/s3?handler=Remove" class="form" method="post">
++79 <p>Oublie l'adresse et les clés. Rien n'est effacé du bucket, ni du disque ; les heures qui ne sont plus que dans le bucket ne seront plus accessibles depuis le serveur, et ne seront plus purgées.</p>
++80 <label class="check"><input name="ConfirmRemove" type="checkbox" value="true"> <span>Je confirme le retrait de la configuration</span></label>
++81 <div class="form-actions"><button class="btn btn-danger" type="submit">[icone 16 60b5a6a9] Retirer</button></div>
++82 <input name="__af" type="hidden" value="<jeton>"></form>
++83 </div>
+
+== admin POST /admin/piges/s3?handler=Test
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 3, depuis la vue 2 :
+-1 <div class="flash flash-ok" role="status">[icone 18 4f11eb18]
+-2 <div>Réglages enregistrés. L'envoi est désactivé : rien n'est effacé, ni ici ni dans le bucket. Le serveur qui tient l'antenne le prend en compte sous 30 s.</div>
+-3 </div>
++5 <div class="flash flash-ok" role="status">[icone 18 4f11eb18]
++6 <div><strong>Essai réussi</strong> : rien n'a été enregistré.
++7 <dl class="kv small">
++8 <dt>Écriture</dt>
++9 <dd>ok : objet d'essai écrit (56 octets)</dd>
++10 <dt>Relecture</dt>
++11 <dd>ok : le contenu relu est identique</dd>
++12 <dt>Inventaire</dt>
++13 <dd>ok : l'objet d'essai apparaît dans la liste</dd>
++14 <dt>Effacement</dt>
++15 <dd>ok : objet d'essai effacé</dd>
++16 </dl>
++17 <div class="small muted"><n> ms</div>
++18 </div>
++19 </div>
+
+== admin POST /admin/piges/s3?handler=Test
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 4, depuis la vue 2 :
+-1 <div class="flash flash-ok" role="status">[icone 18 4f11eb18]
+-2 <div>Réglages enregistrés. L'envoi est désactivé : rien n'est effacé, ni ici ni dans le bucket. Le serveur qui tient l'antenne le prend en compte sous 30 s.</div>
+-3 </div>
++5 <div class="flash flash-error" role="status">[icone 18 f4c91d59]
++6 <div><strong>Essai en échec</strong> : rien n'a été enregistré.
++7 <dl class="kv small">
++8 <dt>Écriture</dt>
++9 <dd>ÉCHEC : Accès refusé : cette clé n'a pas le droit d'écrire dans ce bucket.</dd>
++10 </dl>
++11 <div class="small muted"><n> ms</div>
++12 </div>
++13 </div>
+
+== admin POST /admin/piges/s3?handler=Test
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 5, depuis la vue 4 :
+-9 <dd>ÉCHEC : Accès refusé : cette clé n'a pas le droit d'écrire dans ce bucket.</dd>
++9 <dd>ÉCHEC : Clé d'accès inconnue du service.</dd>
+
+== admin POST /admin/piges/s3?handler=Test
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 6, depuis la vue 5 :
+-9 <dd>ÉCHEC : Clé d'accès inconnue du service.</dd>
++9 <dd>ÉCHEC : Signature refusée par le service : clé secrète fausse, ou région incorrecte.</dd>
+
+== admin POST /admin/piges/s3?handler=Test
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 7, depuis la vue 5 :
+-9 <dd>ÉCHEC : Clé d'accès inconnue du service.</dd>
++9 <dd>ÉCHEC : Bucket introuvable : vérifiez son nom, l'adresse du service et le style de chemin.</dd>
+
+== admin POST /admin/piges/s3?handler=Test
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 8, depuis la vue 5 :
+-9 <dd>ÉCHEC : Clé d'accès inconnue du service.</dd>
++9 <dd>ÉCHEC : Le service S3 est en difficulté (HTTP 501, NotImplemented).</dd>
+
+== admin POST /admin/piges/s3?handler=Test
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 9, depuis la vue 5 :
+-9 <dd>ÉCHEC : Clé d'accès inconnue du service.</dd>
++9 <dd>ok : objet d'essai écrit (56 octets)</dd>
++10 <dt>Relecture</dt>
++11 <dd>ÉCHEC : Accès refusé : cette clé n'a pas le droit de lire dans ce bucket.</dd>
++12 <dt>Inventaire</dt>
++13 <dd>ok : l'objet d'essai apparaît dans la liste</dd>
++14 <dt>Effacement</dt>
++15 <dd>ok : objet d'essai effacé</dd>
+
+== admin POST /admin/piges/s3?handler=Test
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 10, depuis la vue 9 :
+-11 <dd>ÉCHEC : Accès refusé : cette clé n'a pas le droit de lire dans ce bucket.</dd>
++11 <dd>ok : le contenu relu est identique</dd>
+-13 <dd>ok : l'objet d'essai apparaît dans la liste</dd>
++13 <dd>ÉCHEC : Accès refusé : cette clé n'a pas le droit de lister dans ce bucket. La purge distante en a besoin.</dd>
+
+== admin POST /admin/piges/s3?handler=Test
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 11, depuis la vue 9 :
+-11 <dd>ÉCHEC : Accès refusé : cette clé n'a pas le droit de lire dans ce bucket.</dd>
++11 <dd>ok : le contenu relu est identique</dd>
+-15 <dd>ok : objet d'essai effacé</dd>
++15 <dd>ÉCHEC : Accès refusé : cette clé n'a pas le droit d'effacer dans ce bucket. L'objet d'essai reste dans le bucket, sous piges/.radio-test/.</dd>
+
+== admin POST /admin/piges/s3?handler=Test
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 12, depuis la vue 5 :
+-9 <dd>ÉCHEC : Clé d'accès inconnue du service.</dd>
++9 <dd>ÉCHEC : Le service refuse la connexion : vérifiez l'adresse et le port.</dd>
+-44 <div class="field"><label for="endpoint">Adresse du service</label> <input id="endpoint" maxlength="256" name="Input.Endpoint" placeholder="https://s3.exemple.org" required="" spellcheck="false" type="url" value="http://127.0.0.1:<port>"> <span class="hint">L'adresse S3 donnée par votre fournisseur, sans le nom du bucket. Préférez https : http n'a de sens que sur un réseau privé.</span></div>
++44 <div class="field"><label for="endpoint">Adresse du service</label> <input id="endpoint" maxlength="256" name="Input.Endpoint" placeholder="https://s3.exemple.org" required="" spellcheck="false" type="url" value="http://127.0.0.1:1"> <span class="hint">L'adresse S3 donnée par votre fournisseur, sans le nom du bucket. Préférez https : http n'a de sens que sur un réseau privé.</span></div>
+
+== admin POST /admin/piges/s3?handler=Save
+302
+-> /admin/piges/s3
+cookie radio_flash=<…>; httponly; path=/admin; samesite=strict
+en-têtes 1
+
+== admin GET /admin/piges/s3
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+vue 13, depuis la vue 12 :
++1 <div class="flash flash-ok" role="status">[icone 18 4f11eb18]
++2 <div>Réglages enregistrés. L'envoi est désactivé : rien n'est effacé, ni ici ni dans le bucket. Le serveur qui tient l'antenne le prend en compte sous 30 s.</div>
++3 </div>
+-5 <div class="flash flash-error" role="status">[icone 18 f4c91d59]
+-6 <div><strong>Essai en échec</strong> : rien n'a été enregistré.
+-7 <dl class="kv small">
+-8 <dt>Écriture</dt>
+-9 <dd>ÉCHEC : Le service refuse la connexion : vérifiez l'adresse et le port.</dd>
+-10 </dl>
+-11 <div class="small muted"><n> ms</div>
+-12 </div>
+-13 </div>
+
+== admin GET /admin/journal
+200
+cookie radio_flash=; expires=1970; httponly; path=/admin; samesite=strict
+en-têtes 0
+cadre -8 <title>Stockage S3 des piges · Administration · Radio Playout</title>
+cadre +8 <title>Journal d'audit · Administration · Radio Playout</title>
+cadre -14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/piges/s3">
+cadre +14 <form action="/admin/theme" class="theme-form" method="post"><input name="rd" type="hidden" value="/admin/journal">
+cadre -28 <a href="/admin/stations">[icone 18 c7b6d178] Stations</a> <a href="/admin/comptes">[icone 18 5baf1ab2] Comptes</a> <a href="/admin/alertes">[icone 18 b032b137] Alertes</a> <a aria-current="page" href="/admin/piges/s3">[icone 18 a18c77b8] Stockage S3 des piges</a> <a href="/admin/postes">[icone 18 f91496e9] Postes</a> <a href="/admin/journal">[icone 18 6344a127] Journal d'audit</a>
+cadre +28 <a href="/admin/stations">[icone 18 c7b6d178] Stations</a> <a href="/admin/comptes">[icone 18 5baf1ab2] Comptes</a> <a href="/admin/alertes">[icone 18 b032b137] Alertes</a> <a href="/admin/piges/s3">[icone 18 a18c77b8] Stockage S3 des piges</a> <a href="/admin/postes">[icone 18 f91496e9] Postes</a> <a aria-current="page" href="/admin/journal">[icone 18 6344a127] Journal d'audit</a>
+vue 0 :
+<main class="content" id="contenu">
+<div class="page-head">
+<h1>Journal d'audit</h1>
+</div>
+<p class="lede">Chaque action sensible des postes, de l'API et de cette administration laisse une ligne : qui, quoi, sur quelle station, depuis quelle adresse, réussie ou refusée. Les mots de passe et la licence Stereo Tool n'y figurent jamais.</p>
+<section class="card">
+<div class="card-head">
+<h2>Filtres</h2>
+</div>
+<form method="get">
+<div class="card-body">
+<div class="form-grid">
+<div class="field"><label for="du">Du</label><input id="du" name="du" type="date" value="<jour-7>"></div>
+<div class="field"><label for="au">Au (inclus)</label><input id="au" name="au" type="date" value="<jour+0>"></div>
+<div class="field"><label for="compte">Compte</label><input id="compte" maxlength="64" name="compte" placeholder="tous" spellcheck="false" type="text"></div>
+<div class="field"><label for="action">Action</label>
+<select id="action" name="action">
+<option>toutes</option>
+<option value="airchecks.">airchecks.* (toutes)</option>
+<option value="airchecks.s3.save">airchecks.s3.save</option>
+<option value="airchecks.s3.test">airchecks.s3.test</option>
+<option value="login">login</option>
+</select>
+</div>
+<div class="field"><label for="station">Station</label>
+<select id="station" name="station">
+<option>toutes</option>
+<option value="2">AUTRE</option>
+<option value="1">RADIO</option>
+</select>
+</div>
+<div class="field"><label for="issue">Issue</label>
+<select id="issue" name="issue">
+<option selected="selected">toutes</option>
+<option value="ok">réussies</option>
+<option value="refus">refusées</option>
+</select>
+</div>
+<div class="field"><label for="nombre">Lignes</label>
+<select id="nombre" name="nombre">
+<option value="100">100</option>
+<option selected="selected" value="200">200</option>
+<option value="500">500</option>
+<option value="1000">1000</option>
+</select>
+</div>
+</div>
+</div>
+<div class="card-foot"><button class="btn btn-primary" type="submit">Filtrer</button> <a class="btn btn-ghost" href="/admin/journal">Réinitialiser</a></div>
+</form>
+</section>
+<section class="card">
+<div class="card-head">
+<h2>Actions</h2>
+<span class="card-note">14 ligne(s)</span></div>
+<div class="table-wrap">
+<table class="table table-stack">
+<thead>
+<tr>
+<th>Date</th>
+<th>Compte</th>
+<th>Action</th>
+<th>Station</th>
+<th>Détail</th>
+<th>Adresse</th>
+<th>Issue</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="mono nowrap" data-label="Date"><à l'instant></td>
+<td class="mono" data-label="Compte">admin</td>
+<td class="mono" data-label="Action">airchecks.s3.save</td>
+<td class="mono" data-label="Station">—</td>
+<td class="small" data-label="Détail">désactivé, adresse http://127.0.0.1:1, région test-region-1, bucket piges-test, préfixe « piges », style de chemin oui, conservation locale 48 h, débit 16 Mb/s · clé secrète modifiée</td>
+<td class="mono muted small" data-label="Adresse">127.0.0.1</td>
+<td data-label="Issue"><span><span class="pill pill-ok">RÉUSSIE</span></span></td>
+</tr>
+<tr>
+<td class="mono nowrap" data-label="Date"><à l'instant></td>
+<td class="mono" data-label="Compte">admin</td>
+<td class="mono" data-label="Action">airchecks.s3.test</td>
+<td class="mono" data-label="Station">—</td>
+<td class="small" data-label="Détail">piges-test : Le service refuse la connexion : vérifiez l'adresse et le port.</td>
+<td class="mono muted small" data-label="Adresse">127.0.0.1</td>
+<td data-label="Issue"><span><span class="pill pill-error">REFUSÉE</span></span></td>
+</tr>
+<tr>
+<td class="mono nowrap" data-label="Date"><à l'instant></td>
+<td class="mono" data-label="Compte">admin</td>
+<td class="mono" data-label="Action">airchecks.s3.test</td>
+<td class="mono" data-label="Station">—</td>
+<td class="small" data-label="Détail">piges-test : Accès refusé : cette clé n'a pas le droit d'effacer dans ce bucket. L'objet d'essai reste dans le bucket, sous piges/.radio-test/.</td>
+<td class="mono muted small" data-label="Adresse">127.0.0.1</td>
+<td data-label="Issue"><span><span class="pill pill-error">REFUSÉE</span></span></td>
+</tr>
+<tr>
+<td class="mono nowrap" data-label="Date"><à l'instant></td>
+<td class="mono" data-label="Compte">admin</td>
+<td class="mono" data-label="Action">airchecks.s3.test</td>
+<td class="mono" data-label="Station">—</td>
+<td class="small" data-label="Détail">piges-test : Accès refusé : cette clé n'a pas le droit de lister dans ce bucket. La purge distante en a besoin.</td>
+<td class="mono muted small" data-label="Adresse">127.0.0.1</td>
+<td data-label="Issue"><span><span class="pill pill-error">REFUSÉE</span></span></td>
+</tr>
+<tr>
+<td class="mono nowrap" data-label="Date"><à l'instant></td>
+<td class="mono" data-label="Compte">admin</td>
+<td class="mono" data-label="Action">airchecks.s3.test</td>
+<td class="mono" data-label="Station">—</td>
+<td class="small" data-label="Détail">piges-test : Accès refusé : cette clé n'a pas le droit de lire dans ce bucket.</td>
+<td class="mono muted small" data-label="Adresse">127.0.0.1</td>
+<td data-label="Issue"><span><span class="pill pill-error">REFUSÉE</span></span></td>
+</tr>
+<tr>
+<td class="mono nowrap" data-label="Date"><à l'instant></td>
+<td class="mono" data-label="Compte">admin</td>
+<td class="mono" data-label="Action">airchecks.s3.test</td>
+<td class="mono" data-label="Station">—</td>
+<td class="small" data-label="Détail">piges-test : Le service S3 est en difficulté (HTTP 501, NotImplemented).</td>
+<td class="mono muted small" data-label="Adresse">127.0.0.1</td>
+<td data-label="Issue"><span><span class="pill pill-error">REFUSÉE</span></span></td>
+</tr>
+<tr>
+<td class="mono nowrap" data-label="Date"><à l'instant></td>
+<td class="mono" data-label="Compte">admin</td>
+<td class="mono" data-label="Action">airchecks.s3.test</td>
+<td class="mono" data-label="Station">—</td>
+<td class="small" data-label="Détail">piges-test : Bucket introuvable : vérifiez son nom, l'adresse du service et le style de chemin.</td>
+<td class="mono muted small" data-label="Adresse">127.0.0.1</td>
+<td data-label="Issue"><span><span class="pill pill-error">REFUSÉE</span></span></td>
+</tr>
+<tr>
+<td class="mono nowrap" data-label="Date"><à l'instant></td>
+<td class="mono" data-label="Compte">admin</td>
+<td class="mono" data-label="Action">airchecks.s3.test</td>
+<td class="mono" data-label="Station">—</td>
+<td class="small" data-label="Détail">piges-test : Signature refusée par le service : clé secrète fausse, ou région incorrecte.</td>
+<td class="mono muted small" data-label="Adresse">127.0.0.1</td>
+<td data-label="Issue"><span><span class="pill pill-error">REFUSÉE</span></span></td>
+</tr>
+<tr>
+<td class="mono nowrap" data-label="Date"><à l'instant></td>
+<td class="mono" data-label="Compte">admin</td>
+<td class="mono" data-label="Action">airchecks.s3.test</td>
+<td class="mono" data-label="Station">—</td>
+<td class="small" data-label="Détail">piges-test : Clé d'accès inconnue du service.</td>
+<td class="mono muted small" data-label="Adresse">127.0.0.1</td>
+<td data-label="Issue"><span><span class="pill pill-error">REFUSÉE</span></span></td>
+</tr>
+<tr>
+<td class="mono nowrap" data-label="Date"><à l'instant></td>
+<td class="mono" data-label="Compte">admin</td>
+<td class="mono" data-label="Action">airchecks.s3.test</td>
+<td class="mono" data-label="Station">—</td>
+<td class="small" data-label="Détail">piges-test : Accès refusé : cette clé n'a pas le droit d'écrire dans ce bucket.</td>
+<td class="mono muted small" data-label="Adresse">127.0.0.1</td>
+<td data-label="Issue"><span><span class="pill pill-error">REFUSÉE</span></span></td>
+</tr>
+<tr>
+<td class="mono nowrap" data-label="Date"><à l'instant></td>
+<td class="mono" data-label="Compte">admin</td>
+<td class="mono" data-label="Action">airchecks.s3.test</td>
+<td class="mono" data-label="Station">—</td>
+<td class="small" data-label="Détail">piges-test : écriture, relecture, inventaire et effacement réussis</td>
+<td class="mono muted small" data-label="Adresse">127.0.0.1</td>
+<td data-label="Issue"><span><span class="pill pill-ok">RÉUSSIE</span></span></td>
+</tr>
+<tr>
+<td class="mono nowrap" data-label="Date"><à l'instant></td>
+<td class="mono" data-label="Compte">admin</td>
+<td class="mono" data-label="Action">airchecks.s3.save</td>
+<td class="mono" data-label="Station">—</td>
+<td class="small" data-label="Détail">désactivé, adresse http://127.0.0.1:<port>, région test-region-1, bucket piges-test, préfixe « piges », style de chemin oui, conservation locale 48 h, débit 16 Mb/s (création)</td>
+<td class="mono muted small" data-label="Adresse">127.0.0.1</td>
+<td data-label="Issue"><span><span class="pill pill-ok">RÉUSSIE</span></span></td>
+</tr>
+<tr>
+<td class="mono nowrap" data-label="Date"><à l'instant></td>
+<td class="mono" data-label="Compte">admin</td>
+<td class="mono" data-label="Action">airchecks.s3.test</td>
+<td class="mono" data-label="Station">—</td>
+<td class="small" data-label="Détail">piges-test : écriture, relecture, inventaire et effacement réussis</td>
+<td class="mono muted small" data-label="Adresse">127.0.0.1</td>
+<td data-label="Issue"><span><span class="pill pill-ok">RÉUSSIE</span></span></td>
+</tr>
+<tr>
+<td class="mono nowrap" data-label="Date"><à l'instant></td>
+<td class="mono" data-label="Compte">admin</td>
+<td class="mono" data-label="Action">login</td>
+<td class="mono" data-label="Station">—</td>
+<td class="small" data-label="Détail">administration web</td>
+<td class="mono muted small" data-label="Adresse">127.0.0.1</td>
+<td data-label="Issue"><span><span class="pill pill-ok">RÉUSSIE</span></span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+
+== `Audit` ORDER BY `Id`
+admin | login | <null> | administration web | 127.0.0.1 | 1
+admin | airchecks.s3.test | <null> | piges-test : écriture, relecture, inventaire et effacement réussis | 127.0.0.1 | 1
+admin | airchecks.s3.save | <null> | désactivé, adresse http://127.0.0.1:<port>, région test-region-1, bucket piges-test, préfixe « piges », style de chemin oui, conservation locale 48 h, débit 16 Mb/s (création) | 127.0.0.1 | 1
+admin | airchecks.s3.test | <null> | piges-test : écriture, relecture, inventaire et effacement réussis | 127.0.0.1 | 1
+admin | airchecks.s3.test | <null> | piges-test : Accès refusé : cette clé n'a pas le droit d'écrire dans ce bucket. | 127.0.0.1 | 0
+admin | airchecks.s3.test | <null> | piges-test : Clé d'accès inconnue du service. | 127.0.0.1 | 0
+admin | airchecks.s3.test | <null> | piges-test : Signature refusée par le service : clé secrète fausse, ou région incorrecte. | 127.0.0.1 | 0
+admin | airchecks.s3.test | <null> | piges-test : Bucket introuvable : vérifiez son nom, l'adresse du service et le style de chemin. | 127.0.0.1 | 0
+admin | airchecks.s3.test | <null> | piges-test : Le service S3 est en difficulté (HTTP 501, NotImplemented). | 127.0.0.1 | 0
+admin | airchecks.s3.test | <null> | piges-test : Accès refusé : cette clé n'a pas le droit de lire dans ce bucket. | 127.0.0.1 | 0
+admin | airchecks.s3.test | <null> | piges-test : Accès refusé : cette clé n'a pas le droit de lister dans ce bucket. La purge distante en a besoin. | 127.0.0.1 | 0
+admin | airchecks.s3.test | <null> | piges-test : Accès refusé : cette clé n'a pas le droit d'effacer dans ce bucket. L'objet d'essai reste dans le bucket, sous piges/.radio-test/. | 127.0.0.1 | 0
+admin | airchecks.s3.test | <null> | piges-test : Le service refuse la connexion : vérifiez l'adresse et le port. | 127.0.0.1 | 0
+admin | airchecks.s3.save | <null> | désactivé, adresse http://127.0.0.1:1, région test-region-1, bucket piges-test, préfixe « piges », style de chemin oui, conservation locale 48 h, débit 16 Mb/s · clé secrète modifiée | 127.0.0.1 | 1
