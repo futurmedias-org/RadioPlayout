@@ -26,7 +26,7 @@
     <EmbeddedResource Include="Admin\Assets\*.*" LogicalName="admin-assets/%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="QRCoder" Version="1.8.1" />
+    <PackageReference Include="QRCoder" Version="1.10.0" />
   </ItemGroup>
 
 </Project>
