@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Bibliotheques Rust livrees avec le serveur et le poste.
 
-  python3 tools/notices.py            ecrit THIRD-PARTY-NOTICES.md (liste, version, licence, projet)
-  python3 tools/notices.py --check    echoue si ce fichier n'est plus a jour
+  python3 tools/notices.py            ecrit THIRD-PARTY-NOTICES.md et .fr.md (liste, version, licence, projet)
+  python3 tools/notices.py --check    echoue si ces fichiers ne sont plus a jour
   python3 tools/notices.py --texts X  ecrit dans X les textes de licence complets, a livrer avec les programmes
 """
 import json
@@ -11,10 +11,10 @@ import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-LISTING = ROOT / "THIRD-PARTY-NOTICES.md"
+LISTINGS = {"en": ROOT / "THIRD-PARTY-NOTICES.md", "fr": ROOT / "THIRD-PARTY-NOTICES.fr.md"}
 PROGRAMS = [
-    ("radio-server-host", "Serveur", ["x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu"]),
-    ("radio-client-desktop", "Poste", ["x86_64-pc-windows-msvc", "x86_64-apple-darwin", "aarch64-apple-darwin", "x86_64-unknown-linux-gnu"]),
+    ("radio-server-host", {"en": "Server", "fr": "Serveur"}, ["x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu"]),
+    ("radio-client-desktop", {"en": "Studio app", "fr": "Poste"}, ["x86_64-pc-windows-msvc", "x86_64-apple-darwin", "aarch64-apple-darwin", "x86_64-unknown-linux-gnu"]),
 ]
 
 
@@ -39,19 +39,38 @@ def packages():
     return {(p["name"], p["version"]): p for p in data["packages"]}
 
 
-def listing(known):
-    text = [
-        "# Bibliothèques Rust livrées",
-        "",
-        "Écrit par `python3 tools/notices.py`, à relancer à chaque changement de dépendance. Chaque bibliothèque reste sous sa propre licence ;",
-        "les textes complets s'obtiennent avec `python3 tools/notices.py --texts <fichier>`. Le code repris d'autres projets, les polices et les",
-        "programmes externes sont dans le [fichier principal](../THIRD-PARTY-NOTICES.md).",
-    ]
-    for program, title, targets in PROGRAMS:
-        text += ["", f"## {title}", "", "| Bibliothèque | Version | Licence | Projet |", "|---|---|---|---|"]
-        for key in sorted(shipped(program, targets)):
+HEADERS = {
+    "en": """# Rust libraries shipped
+
+**English** · [Français](THIRD-PARTY-NOTICES.fr.md)
+
+Written by `python3 tools/notices.py`, to run again whenever a dependency changes. Each library keeps its own license; the full texts come from
+`python3 tools/notices.py --texts <file>`. Code taken from other projects, fonts and external programs are in the
+[main file](../THIRD-PARTY-NOTICES.md).""",
+    "fr": """# Bibliothèques Rust livrées
+
+[English](THIRD-PARTY-NOTICES.md) · **Français**
+
+Écrit par `python3 tools/notices.py`, à relancer à chaque changement de dépendance. Chaque bibliothèque reste sous sa propre licence ;
+les textes complets s'obtiennent avec `python3 tools/notices.py --texts <fichier>`. Le code repris d'autres projets, les polices et les
+programmes externes sont dans le [fichier principal](../THIRD-PARTY-NOTICES.fr.md).""",
+}
+COLUMNS = {"en": "| Library | Version | License | Project |", "fr": "| Bibliothèque | Version | Licence | Projet |"}
+SEE = {"en": "see", "fr": "voir"}
+
+
+def listings(known):
+    keys = {program: sorted(shipped(program, targets)) for program, _, targets in PROGRAMS}
+    return {lang: listing(known, keys, lang) for lang in LISTINGS}
+
+
+def listing(known, keys, lang):
+    text = [HEADERS[lang]]
+    for program, title, _ in PROGRAMS:
+        text += ["", f"## {title[lang]}", "", COLUMNS[lang], "|---|---|---|---|"]
+        for key in keys[program]:
             package = known[key]
-            licence = package["license"] or f"voir `{package['license_file']}`"
+            licence = package["license"] or f"{SEE[lang]} `{package['license_file']}`"
             page = package["repository"] or package["homepage"] or f"https://crates.io/crates/{key[0]}"
             text.append(f"| {key[0]} | {key[1]} | {licence} | {page} |")
     return "\n".join(text) + "\n"
@@ -78,10 +97,12 @@ def main():
     if sys.argv[1:2] == ["--texts"]:
         pathlib.Path(sys.argv[2]).write_text(texts(known), encoding="utf-8")
     elif sys.argv[1:] == ["--check"]:
-        if LISTING.read_text(encoding="utf-8") != listing(known):
-            sys.exit("THIRD-PARTY-NOTICES.md n'est plus à jour : python3 tools/notices.py")
+        for lang, text in listings(known).items():
+            if not LISTINGS[lang].exists() or LISTINGS[lang].read_text(encoding="utf-8") != text:
+                sys.exit(f"{LISTINGS[lang].name} is out of date: python3 tools/notices.py")
     else:
-        LISTING.write_text(listing(known), encoding="utf-8")
+        for lang, text in listings(known).items():
+            LISTINGS[lang].write_text(text, encoding="utf-8")
 
 
 main()

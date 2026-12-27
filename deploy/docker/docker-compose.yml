@@ -1,5 +1,5 @@
 # Radio Playout sur une seule machine : MariaDB 10.11 + serveur d'antenne, Icecast de contrôle en option (profil « icecast »).
-# Démarrage en cinq minutes (README.md du dépôt, « Installer un serveur ») :
+# Démarrage en cinq minutes (README.fr.md du dépôt, « Installer un serveur ») :
 #   cd deploy/docker && cp .env.example .env     # puis renseigner les mots de passe et MEDIA_DIR
 #   docker compose up -d --build                  # ou --profile icecast pour ajouter Icecast
 #   docker compose logs -f radio-server

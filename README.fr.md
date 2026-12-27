@@ -124,7 +124,7 @@ détaille le tout.
 > [!IMPORTANT]
 > Le projet est en version 0.x : une version mineure peut encore demander une adaptation.
 
-- L'interface et la documentation sont en français.
+- L'interface est en français. La documentation est en anglais, avec une version française de chaque page.
 - Le poste existe pour Windows x64 et macOS Apple Silicon. Ses installateurs ne sont pas signés : le système avertit au premier lancement.
 - Une seule instance du serveur tient une station : une mise à jour coupe l'antenne quelques secondes.
 - Stereo Tool, s'il est utilisé, est un logiciel propriétaire à acquérir à part.
@@ -140,4 +140,4 @@ Corrections, idées et retours d'antenne sont bienvenus.
 ## Licence
 
 [GNU AGPL v3.0](LICENSE) ou ultérieure. Vous pouvez utiliser, modifier et redistribuer Radio Playout ; si vous en proposez une version modifiée à d'autres, même par le
-réseau, vous devez en publier les sources. Les composants tiers gardent [leur licence](THIRD-PARTY-NOTICES.md).
+réseau, vous devez en publier les sources. Les composants tiers gardent [leur licence](THIRD-PARTY-NOTICES.fr.md).

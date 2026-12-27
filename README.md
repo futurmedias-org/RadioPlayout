@@ -11,9 +11,9 @@ A server keeps the station on air around the clock.<br>Studio apps for Windows a
 [![.NET 8](https://img.shields.io/badge/.NET-8-512bd4?style=flat-square)](global.json)
 [![Contributions welcome](https://img.shields.io/badge/contributions-welcome-2ea043?style=flat-square)](CONTRIBUTING.md)
 
-[Français](README.md) · **English**
+[Français](README.fr.md) · **English**
 
-[Try it](#try-it-in-two-minutes) · [Install](#install-a-server) · [Documentation (French)](docs/README.md) · [Contribute](#contributing) · [Releases](https://github.com/futurmedias-org/RadioPlayout/releases)
+[Try it](#try-it-in-two-minutes) · [Install](#install-a-server) · [Documentation](docs/README.md) · [Contribute](#contributing) · [Releases](https://github.com/futurmedias-org/RadioPlayout/releases)
 
 </div>
 
@@ -22,7 +22,7 @@ A server keeps the station on air around the clock.<br>Studio apps for Windows a
 <img src="docs/images/antenne.png" alt="The on-air screen: playlist, current and next tracks with their waveforms">
 
 > [!NOTE]
-> The user interface and the documentation are in French. Issues and pull requests in English are welcome.
+> The user interface is in French. The documentation is in English, with a French version of every page.
 
 ## Three ways to run the station
 
@@ -85,7 +85,7 @@ docker compose up -d --build
 
 Open `https://<machine>:8443/admin` and sign in as `admin`. The certificate is self-signed, so expect a browser warning.
 
-Next steps (in French):
+Next steps:
 
 1. [Fill the library](docs/guide/administration/mediatheque-serveur.md)
 2. [Install the studio apps](docs/guide/antenne/installation-poste.md)
@@ -135,7 +135,7 @@ The server and the studio app are written in C# and share one audio engine, so t
 
 Fixes, ideas and feedback from real stations are welcome.
 
-- **Propose a change**: read the [contribution guide](CONTRIBUTING.md) (French). In short: fork, create a branch, run `dotnet format whitespace RadioPlayout.sln` and the
+- **Propose a change**: read the [contribution guide](CONTRIBUTING.md). In short: fork, create a branch, run `dotnet format whitespace RadioPlayout.sln` and the
   tests, then open a pull request. The `CI` check must pass.
 - **Ask a question**: see [where to get help](SUPPORT.md)
 - **Report a vulnerability**: [privately](SECURITY.md), never in a public issue

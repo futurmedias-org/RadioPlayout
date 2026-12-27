@@ -1,0 +1,26 @@
+name: Suggest an idea
+description: A new feature or an improvement
+labels: [amélioration]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: The need
+      description: The situation, on air or in preparation, and what gets in the way today. You can write in English or in French.
+    validations: { required: true }
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you suggest
+    validations: { required: true }
+  - type: textarea
+    id: today
+    attributes:
+      label: How you do it today
+      description: A workaround, or what another application does.
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Contribution
+      options:
+        - label: I would like to work on it

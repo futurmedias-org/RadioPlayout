@@ -58,9 +58,12 @@ Les conventions sont dans [Développement](docs/developpement.fr.md#conventions)
 - **Le produit est générique.** Aucun nom de station, de personne, d'adresse ou de serveur réel, y compris dans les tests.
 - **Aucun secret dans le dépôt.** La CI le vérifie.
 - **Une décision qui engage la suite** s'écrit dans un [ADR](docs/adr/README.fr.md).
-- **Une nouvelle dépendance** se justifie dans la pull request, a une licence compatible avec l'AGPL-3.0 et s'ajoute à [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+- **Une nouvelle dépendance** se justifie dans la pull request, a une licence compatible avec l'AGPL-3.0 et s'ajoute à [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.fr.md).
 
-Un changement visible par l'utilisateur s'ajoute à la section « Non publié » du [journal des versions](CHANGELOG.fr.md).
+Un changement visible par l'utilisateur s'ajoute à la section « Non publié » du [journal des versions](CHANGELOG.fr.md), dans les deux langues.
+
+**La documentation** est écrite en anglais (`page.md`), avec une version française à côté (`page.fr.md`). Mettre à jour les deux ; si vous ne connaissez qu'une des deux langues,
+dites-le dans la pull request et un mainteneur complétera l'autre.
 
 ## Licence des contributions
 

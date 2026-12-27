@@ -1,45 +1,45 @@
-name: Signaler un bug
-description: Quelque chose ne marche pas comme prévu
+name: Report a bug
+description: Something does not work as expected
 labels: [bug]
 body:
   - type: markdown
     attributes:
-      value: Retirez des textes et des captures les mots de passe, adresses et noms de personnes. Vous pouvez écrire en français ou en anglais.
+      value: Remove passwords, addresses and people's names from texts and screenshots. You can write in English or in French.
   - type: dropdown
-    id: partie
+    id: part
     attributes:
-      label: Où
-      options: [Poste (Windows), Poste (macOS), Serveur, Administration web, "Déploiement (Docker, Kubernetes)", Documentation]
+      label: Where
+      options: [Studio app (Windows), Studio app (macOS), Server, Web administration, "Deployment (Docker, Kubernetes)", Documentation]
     validations: { required: true }
   - type: input
     id: version
     attributes:
       label: Version
-      description: Dans le poste, Aide › À propos donne la version du poste et celle du serveur.
-      placeholder: poste 0.6.0, serveur 0.6.0
+      description: In the studio app, Aide › À propos shows the version of the app and of the server.
+      placeholder: app 0.6.0, server 0.6.0
     validations: { required: true }
   - type: textarea
-    id: constat
+    id: observed
     attributes:
-      label: Ce qui se passe, et ce que vous attendiez
+      label: What happens, and what you expected
     validations: { required: true }
   - type: textarea
-    id: etapes
+    id: steps
     attributes:
-      label: Comment le reproduire
+      label: How to reproduce it
       placeholder: |
-        1. Ouvrir…
-        2. Cliquer sur…
+        1. Open…
+        2. Click…
     validations: { required: true }
   - type: dropdown
-    id: antenne
+    id: air
     attributes:
-      label: Effet sur l'antenne
-      options: [Aucun, Antenne perturbée, Antenne coupée]
+      label: Effect on the air
+      options: [None, On-air sound disturbed, Station off air]
     validations: { required: true }
   - type: textarea
-    id: journal
+    id: logs
     attributes:
-      label: Journal
-      description: Les lignes autour de l'incident (« docker compose logs radio-server », ou « ui-errors.log » du poste).
+      label: Logs
+      description: The lines around the incident ("docker compose logs radio-server", or the app's "ui-errors.log").
       render: text

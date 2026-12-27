@@ -275,7 +275,7 @@ cargo build -p radio-server-host
 RADIO_RUST_SERVER=$PWD/target/debug/radio-server cargo test -p radio-client-core --test live_server -- --ignored --test-threads=3
 ```
 
-Après un changement de dépendance, réécrire la liste des bibliothèques livrées ([THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)) :
+Après un changement de dépendance, réécrire la liste des bibliothèques livrées ([THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.fr.md)) :
 
 ```bash
 python3 tools/notices.py

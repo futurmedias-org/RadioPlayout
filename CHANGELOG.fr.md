@@ -15,6 +15,10 @@ portent le même numéro.
 - Une image Docker du serveur Rust (`rust/Dockerfile`), qui s'utilise à la place de l'image actuelle.
 - Un workflow, **Rust packages**, qui construit ces paquets en version d'essai (0.7.0-rc.1), sans les publier.
 
+### Modifié
+
+- La documentation est en anglais, avec une version française de chaque page (`page.fr.md`).
+
 ### Modifié (version Rust seulement)
 
 - Les changements décidés listés dans [`rust/README.md`](rust/README.fr.md#changements-décidés).

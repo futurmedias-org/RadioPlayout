@@ -151,6 +151,7 @@ Un ajout que les anciens postes peuvent ignorer augmente la version mineure du c
 ## Conventions
 
 - **Commentaires du code** : en français, sans accents. Ils disent pourquoi, pas ce que la ligne fait.
+- **Documentation, titres de pull request, commits, CI** : en anglais ; chaque page de documentation a une version française, `page.fr.md`.
 - **Textes affichés** (interface, erreurs, journal) : en français, avec tous les accents, dans les mots du [vocabulaire](ux/vocabulaire.fr.md).
 - **Noms** de classes, de méthodes et de tests : en anglais.
 - **Thread audio** : ni allocation, ni verrou, ni entrée-sortie ([règles](../src/Shared/Radio.Audio/ARCHITECTURE.fr.md)).
