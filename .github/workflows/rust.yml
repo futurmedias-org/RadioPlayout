@@ -147,17 +147,23 @@ jobs:
           key: poste-${{ matrix.cible }}-${{ hashFiles('rust/Cargo.lock', 'rust/rust-toolchain.toml') }}
           restore-keys: poste-${{ matrix.cible }}-
       # Skia se compile ici depuis ses sources (rust/vendor/README.md) : ses regles appellent « python ».
+      # Avec le poste : seule, elle serait compilee une seconde fois (20 min) pour l'installateur.
       - if: runner.os == 'macOS'
         run: |
           mkdir -p "$RUNNER_TEMP/bin" && ln -sf "$(command -v python3)" "$RUNNER_TEMP/bin/python"
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
-          PATH="$RUNNER_TEMP/bin:$PATH" cargo test --locked --release -p skia-bindings --target ${{ matrix.cible }}
+          PATH="$RUNNER_TEMP/bin:$PATH" cargo test --locked --release -p skia-bindings -p radio-client-desktop --lib --target ${{ matrix.cible }}
       - if: runner.os == 'macOS'
         id: ffmpeg
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: tools/ffmpeg/osx-arm64
           key: ffmpeg-osx-arm64-${{ hashFiles('tools/ffmpeg/build-macos.sh') }}
+      # L'outil de l'installateur cherche .NET par DOTNET_ROOT, que cette action pose.
+      - if: runner.os == 'macOS'
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
       - if: runner.os == 'macOS'
         name: Installateur et mise à jour depuis le poste C# (macOS)
         working-directory: .
