@@ -1,5 +1,5 @@
-name: Cache NuGet
-description: Garde les paquets NuGet restaurés, sur main seulement
+name: Save NuGet cache
+description: Save the restored NuGet packages, on main only
 runs:
   using: composite
   steps:

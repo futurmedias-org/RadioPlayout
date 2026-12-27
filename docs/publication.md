@@ -12,7 +12,7 @@ Pour les mainteneurs. Le serveur, le poste, l'image et le chart portent le même
 
 1. Dans une pull request, mettre `X.Y.Z` dans `Directory.Build.props` et dans `deploy/helm/radio-server/Chart.yaml`, et dater la section du
    [journal des versions](../CHANGELOG.md).
-2. Facultatif : lancer le workflow **Publication** à la main sur la branche. Il construit tout sans rien publier.
+2. Facultatif : lancer le workflow **Release** à la main sur la branche. Il construit tout sans rien publier.
 3. Une fois la pull request fusionnée, la CI et le workflow **macOS** de `main` verts, poser le tag :
 
    ```bash
@@ -34,6 +34,17 @@ privés.
 
 Les serveurs qui suivent les versions du projet ([réglage](guide/administration/publication-poste.md#suivre-les-versions-du-projet)) reprennent le poste d'eux-mêmes ;
 aucun serveur n'est mis à jour tout seul.
+
+## Version Rust
+
+Le workflow **Rust packages** construit et essaie l'image du serveur (amd64, arm64) et les postes Windows et macOS de la version Rust. Il ne publie rien : lancé à la main,
+il garde les paquets 90 jours dans les artefacts du passage. Le numéro est celui de `rust/Cargo.toml` (`tools/rust-version.sh`) ; un suffixe `-rc.N` annonce une version
+d'essai.
+
+```bash
+gh workflow run rust-packages.yml
+gunzip -c radio-server-rust-X.Y.Z-amd64.tar.gz | docker load     # l'image téléchargée
+```
 
 ## Signature
 

@@ -24,7 +24,24 @@ qui ne pourra pas être repris.
    dotnet test tests/<le projet touché> -c Release
    ```
 
-5. Ouvrir la pull request vers `main`. Son titre dit l'effet pour l'utilisateur : « La playlist garde sa position après une reconnexion ».
+5. Ouvrir la pull request vers `main`, avec un titre en anglais selon la convention ci-dessous.
+
+### Titre des pull requests
+
+En anglais, au format [Conventional Commits](https://www.conventionalcommits.org/) : `type(scope): summary`. Le titre devient le message du commit sur `main`.
+
+- **type** : `feat` (nouveauté), `fix` (correction), `perf`, `refactor`, `docs`, `test`, `build`, `ci`, `chore`. Un `!` avant les deux-points annonce un changement
+  incompatible : `feat(api)!: …`.
+- **scope**, facultatif : `client`, `server`, `audio`, `api`, `db`, `rust`, `deploy`, `deps`.
+- **summary** : l'effet, à l'impératif, sans majuscule ni point final.
+
+| Exemple | |
+|---|---|
+| `fix(client): keep the playlist position after a reconnection` | correction du poste |
+| `feat(server): export airchecks to S3` | nouveauté du serveur |
+| `ci: build the Rust packages on every pull request` | vérifications |
+
+Les branches suivent le même vocabulaire : `fix/playlist-position`. Les noms des workflows, des jobs et des étapes de la CI sont aussi en anglais.
 
 La CI construit et teste ce que votre changement concerne. Le contrôle **CI** doit être vert et un mainteneur doit relire avant la fusion. Les
 commits d'une pull request sont fusionnés en un seul.

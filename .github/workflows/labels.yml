@@ -1,6 +1,6 @@
-# Etiquettes posees d'apres les fichiers touches (.github/labeler.yml). GitHub bloque pull_request_target sur les depots publics et une pull request
-# venue d'un fork n'a qu'un jeton en lecture : les etiquettes sont posees toutes les six heures, puis a la fusion (les notes de version en dependent).
-name: Étiquettes
+# Labels set from the changed files (.github/labeler.yml). GitHub blocks pull_request_target on public repositories and a pull request from a fork
+# only gets a read-only token: labels are set every six hours, then on merge (the release notes depend on them).
+name: Labels
 
 on:
   schedule:
@@ -12,18 +12,18 @@ on:
 permissions: {}
 
 concurrency:
-  group: etiquettes
+  group: labels
 
 jobs:
-  etiquettes:
-    name: Étiquettes
+  labels:
+    name: Labels
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
       contents: read
       pull-requests: write
     steps:
-      - name: Pull requests concernées
+      - name: Find pull requests
         id: pulls
         env:
           GH_TOKEN: ${{ github.token }}

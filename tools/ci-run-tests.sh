@@ -2,10 +2,10 @@
 # Un job de tests de la CI (.github/workflows/ci.yml) : construit un projet de tests en Release, le lance, relance une fois en cas d'échec.
 #
 #   sh tools/ci-run-tests.sh [options] <projet.csproj>
-#     --deja-construit   ne construit pas : le projet l'est déjà en Release
-#     --sans-charge      écarte les tests de LOAD_SENSITIVE
-#     --charge-ensuite   écarte les tests de LOAD_SENSITIVE, puis les lance seuls, avec leur propre relance
-#     --parts <i,j>/<n>  répartit les tests en <n> parts (tools/ci-test-parts.sh) et lance ensemble les parts <i> et <j>
+#     --no-build              ne construit pas : le projet l'est déjà en Release
+#     --skip-load-sensitive   écarte les tests de LOAD_SENSITIVE
+#     --load-sensitive-last   écarte les tests de LOAD_SENSITIVE, puis les lance seuls, avec leur propre relance
+#     --parts <i,j>/<n>       répartit les tests en <n> parts (tools/ci-test-parts.sh) et lance ensemble les parts <i> et <j>
 #
 # Les parts servent aux tests du poste : un processus n'a qu'un fil d'interface et n'occupe que deux cœurs environ, un runner en a quatre. Le
 # script contrôle avant que la répartition prend chaque test exactement une fois, et après que chaque test de ses parts a tourné. La
@@ -17,11 +17,11 @@ set -eu
 construire=1; sans_charge=0; charge_ensuite=0; parts=""
 while [ $# -gt 1 ]; do
   case "$1" in
-    --deja-construit) construire=0; shift ;;
-    --sans-charge) sans_charge=1; shift ;;
-    --charge-ensuite) sans_charge=1; charge_ensuite=1; shift ;;
+    --no-build) construire=0; shift ;;
+    --skip-load-sensitive) sans_charge=1; shift ;;
+    --load-sensitive-last) sans_charge=1; charge_ensuite=1; shift ;;
     --parts) parts="$2"; shift 2 ;;
-    *) echo "option inconnue : $1" >&2; exit 2 ;;
+    *) echo "unknown option: $1" >&2; exit 2 ;;
   esac
 done
 [ $# -eq 1 ] || { sed -n '4,8p' "$0" >&2; exit 2; }
@@ -43,7 +43,7 @@ fi
 # relance fait échouer le job.
 run() {
   set -- dotnet test "$proj" -c Release --no-build --logger "console;verbosity=minimal" "$@"
-  "$@" || { echo "Relance de $name"; "$@"; }
+  "$@" || { echo "Retrying $name"; "$@"; }
 }
 
 if [ -n "$parts" ]; then
@@ -51,7 +51,7 @@ if [ -n "$parts" ]; then
   out="$PWD/ci-results"; rm -rf "$out"; mkdir -p "$out"
   list="$out/$name.tests"
   sh "$here/ci-test-parts.sh" list "$proj" > "$list"
-  [ -s "$list" ] || { echo "aucun test listé dans $proj" >&2; exit 1; }
+  [ -s "$list" ] || { echo "no test listed in $proj" >&2; exit 1; }
   durees="$(dirname "$proj")/ci-durees.txt"
   [ -f "$durees" ] || durees=""
   # shellcheck disable=SC2086
@@ -80,6 +80,6 @@ fi
 
 # Tests sensibles à la charge, seuls, une relance.
 if [ "$charge_ensuite" -eq 1 ]; then
-  echo "== $name, tests sensibles à la charge"
+  echo "== $name, load-sensitive tests"
   run --filter "$LOAD_SENSITIVE"
 fi

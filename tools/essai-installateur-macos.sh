@@ -32,22 +32,22 @@ attend() {
         if [ -x "$EXE" ] && "$EXE" --update-check "$URL" > "$WORK/etat" 2>&1 && grep -q "installe=True version=$1 " "$WORK/etat"; then cat "$WORK/etat"; return 0; fi
         i=$((i + 1)); sleep 2
     done
-    echo "::error::version $1 attendue"; cat "$WORK/etat" "$WORK/flux.log" 2>/dev/null; ls -la "$APP/Contents/MacOS" || true
+    echo "::error::expected version $1"; cat "$WORK/etat" "$WORK/flux.log" 2>/dev/null; ls -la "$APP/Contents/MacOS" || true
     tail -50 "$HOME"/Library/Logs/velopack*.log /tmp/velopack*.log 2>/dev/null || true
     exit 1
 }
 
-echo "== Poste C# $FROM"
+echo "== C# client $FROM"
 curl -fsSL --retry 3 -o "$WORK/csharp.pkg" "$BASE/RadioPlayoutPoste-osx-Setup.pkg"
 installe "$WORK/csharp.pkg"
 attend "$FROM"
-echo "== Mise a jour vers $VERSION"
+echo "== Update to $VERSION"
 "$EXE" --update-check "$URL" --update-apply
 attend "$VERSION"
 grep -q "a jour" "$WORK/etat"
 # Sans certificat, vpk range ses fichiers dans l'application apres la signature locale : seul le code est verifie, ce que macOS exige pour lancer.
 codesign --verify --ignore-resources "$APP"
-echo "== Installation de $VERSION, sans rien avant"
+echo "== Fresh install of $VERSION"
 rm -rf "$APP"
 installe "$FEED/RadioPlayoutPoste-osx-Setup.pkg"
 attend "$VERSION"
