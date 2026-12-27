@@ -1,45 +1,47 @@
-# Sauvegardes et retour arrière
+# Backups and rollback
 
-Le serveur ne livre aucune sauvegarde automatique : c'est à l'exploitation de l'organiser. Cette page dit quoi sauvegarder, comment
-restaurer, et comment revenir à l'ancien système le jour de la bascule.
+**English** · [Français](sauvegardes.fr.md)
+
+The server ships no automatic backup: operations must organise it. This page says what to back up, how to
+restore, and how to go back to the old system on cut-over day.
 
 > [!WARNING]
-> **Rien n'est livré pour les sauvegardes.** Un dump MariaDB quotidien et une copie du volume de données hors de la machine, avec une
-> restauration testée une fois, restent à organiser.
+> **Nothing is provided for backups.** A daily MariaDB dump and a copy of the data volume off the machine, with a
+> restore tested once, are still to be set up.
 
-## Quoi sauvegarder
+## What to back up
 
-| Donnée | Où | Pourquoi |
+| Data | Where | Why |
 |---|---|---|
-| La base | MariaDB, base `radio` | médiathèque, marqueurs, programmation, playlist, historique de diffusion, comptes, réglages |
-| Voice tracks | `/var/lib/radio-server/voicetracks/` | les prises des animateurs |
-| Piges | `/var/lib/radio-server/logger/` | conservation légale (30 jours minimum) |
-| Certificat TLS | `/var/lib/radio-server/tls/` | le perdre change l'empreinte : tous les postes refuseraient la connexion |
-| Licence et presets Stereo Tool | `/var/lib/radio-server/stereotool/` | la chaîne de traitement |
-| Clé de chiffrement | `RADIO_SECRETS_KEY`, ou `secrets.key` dans `RADIO_TLS_DIR` | à garder **à part de la base** : sans elle, tous les comptes relient de nouveau leur téléphone |
-| Configuration | le `.env` de Compose, ou les valeurs du chart et leurs Secrets | contient des mots de passe : la protéger |
-| Médiathèque | les racines de scan (`/srv/audio/…`) | les fichiers audio eux-mêmes |
+| The database | MariaDB, `radio` database | library, markers, scheduling, playlist, airing history, accounts, settings |
+| Voice tracks | `/var/lib/radio-server/voicetracks/` | the presenters' takes |
+| Air-check recordings | `/var/lib/radio-server/logger/` | legal retention (30 days minimum) |
+| TLS certificate | `/var/lib/radio-server/tls/` | losing it changes the fingerprint: every studio app would refuse the connection |
+| Stereo Tool licence and presets | `/var/lib/radio-server/stereotool/` | the processing chain |
+| Encryption key | `RADIO_SECRETS_KEY`, or `secrets.key` in `RADIO_TLS_DIR` | keep it **apart from the database**: without it, every account has to link their phone again |
+| Configuration | the Compose `.env`, or the chart values and their Secrets | contains passwords: protect it |
+| Library | the scan roots (`/srv/audio/…`) | the audio files themselves |
 
-## Exemple
+## Example
 
 ```bash
-# Kubernetes, base intégrée
+# Kubernetes, bundled database
 kubectl -n radio exec radio-server-mariadb-0 -- sh -c 'mariadb-dump --single-transaction --routines -uroot -p"$MARIADB_ROOT_PASSWORD" radio' > radio-$(date +%F).sql
 ```
 
-Le volume de données : un instantané CSI, Velero ou restic sous Kubernetes, une copie du volume Docker sous Compose. Prendre un dump avant chaque déploiement qui touche le schéma ou la programmation.
+The data volume: a CSI snapshot, Velero or restic on Kubernetes, a copy of the Docker volume on Compose. Take a dump before every deployment that touches the schema or scheduling.
 
-## Restaurer
+## Restore
 
-1. Arrêter le serveur : `kubectl -n radio scale deploy/radio-server --replicas=0`, ou `docker compose stop radio-server`.
-2. Recharger le dump dans la base : `mariadb … radio < radio-AAAA-MM-JJ.sql`.
-3. Restaurer `tls/` du volume de données (sinon : `radio-server tls renew` et « Oublier l'empreinte » sur chaque poste).
-4. Redémarrer : `--replicas=1`, ou `docker compose up -d`. Le schéma est migré au démarrage si l'image est plus récente que le dump.
+1. Stop the server: `kubectl -n radio scale deploy/radio-server --replicas=0`, or `docker compose stop radio-server`.
+2. Reload the dump into the database: `mariadb … radio < radio-AAAA-MM-JJ.sql`.
+3. Restore `tls/` from the data volume (otherwise: `radio-server tls renew` and **Oublier l'empreinte** ("Forget the fingerprint") on every studio app).
+4. Restart: `--replicas=1`, or `docker compose up -d`. The schema is migrated at start if the image is newer than the dump.
 
-## Retour arrière le jour de la bascule
+## Rolling back on cut-over day
 
-1. Rebasculer l'entrée du processeur ou de l'émetteur sur l'ancien système (opération manuelle, moins d'une minute).
-2. Arrêter le serveur ; les données restent en place (base, volume de données).
-3. Noter l'heure et exporter les journaux **avant toute correction** : `kubectl -n radio logs deploy/radio-server -c radio-server --since=2h > incident.log`, ou `docker compose logs --since 2h radio-server > incident.log`.
+1. Switch the input of the processor or transmitter back to the old system (a manual operation, under a minute).
+2. Stop the server; the data stays in place (database, data volume).
+3. Note the time and export the logs **before any fix**: `kubectl -n radio logs deploy/radio-server -c radio-server --since=2h > incident.log`, or `docker compose logs --since 2h radio-server > incident.log`.
 
-Voir aussi [Checklist de mise en antenne](mise-en-antenne.md).
+See also [Going live checklist](mise-en-antenne.md).

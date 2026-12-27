@@ -1,116 +1,116 @@
-# Les séquences musicales
+# Music sequences
 
-Une séquence musicale donne, pour chaque bloc d'une heure, l'ordre des catégories à tirer en boucle : c'est la couleur de l'heure. Elle est
-séparée de l'horloge, comme les modèles musicaux de mAirList : la même structure peut prendre une couleur « journée », « nuit » ou
-« électro » selon l'heure.
+**English** · [Français](sequences.fr.md)
 
-## Le principe du bloc
+A music sequence gives, for each block of an hour, the order of the categories to draw in a loop: it is the colour of the hour. It is
+separate from the clock, like mAirList's music templates: the same structure can take a "daytime", "night" or "electro" colour depending on
+the hour.
 
-- Un créneau d'horloge **Bloc de séquence** ou **Remplissage** porte un **numéro de bloc** (1 par défaut).
-- À la génération, il boucle sur **les catégories de ce bloc dans la séquence affectée à l'heure** par la grille.
-- Si la séquence n'a pas ce bloc, toutes ses catégories servent (repli explicite, jamais une heure vide).
-- Sans séquence du tout : conflit « Aucune séquence musicale », le créneau reste vide. Il n'y a jamais de source implicite.
-- Une séquence propre à un créneau l'emporte sur celle de la grille (horloge spéciale d'émission thématique).
+## The block principle
 
-Quelques structures suffisent souvent pour toute la semaine, et une vingtaine de séquences (journée, nuit, électro du week-end…) changent la musique
-sans toucher à la structure. Exemple, la séquence « JOURNEE », bloc 1 : Superhit, jingle court, Hit, jingle court, Nouveauté, jingle long,
-Recurrent, jingle court, Gold.
+- A **Bloc de séquence** or **Remplissage** clock slot carries a **block number** (1 by default).
+- At generation, it loops over **the categories of that block in the sequence assigned to the hour** by the weekly grid.
+- If the sequence does not have that block, all its categories are used (an explicit fallback, never an empty hour).
+- With no sequence at all: conflict "Aucune séquence musicale", and the slot stays empty. There is never an implicit source.
+- A sequence specific to a slot takes precedence over the grid's (special clock for a themed show).
 
-## L'onglet SÉQUENCES
+A few structures are often enough for the whole week, and about twenty sequences (daytime, night, weekend electro…) change the music without
+touching the structure. Example, the "JOURNEE" sequence, block 1: Superhit, short jingle, Hit, short jingle, New release, long jingle,
+Recurrent, short jingle, Gold.
 
-- La liste des séquences, puis **une colonne étroite par bloc**, les catégories empilées (pastille de couleur, code, nom), et à droite le
-  volet **CATÉGORIES**.
-- Réordonner : glisser une catégorie par sa poignée ⋮⋮ à une autre place du bloc ou dans un autre bloc, Ctrl+↑ / Ctrl+↓ ; retirer : Suppr ou ×.
+## The SÉQUENCES tab
 
-### Ajouter une catégorie à un bloc
+- The list of sequences, then **one narrow column per block**, categories stacked (colour chip, code, name), and on the right the
+  **CATÉGORIES** pane.
+- Reordering: drag a category by its ⋮⋮ handle to another place in the block or into another block, Ctrl+↑ / Ctrl+↓; removing: Del or ×.
 
-Les catégories sont rangées **comme dans la médiathèque** : chaque catégorie sous sa catégorie parente (« Genres › Électro › Club »), dans
-le même ordre, les dossiers repliés. Une station importée de mAirList, avec plus de cent catégories, se lit ainsi dossier par dossier au lieu
-d'une longue liste.
+### Adding a category to a block
 
-- **Glisser-déposer** : prenez une catégorie dans le volet **CATÉGORIES** et déposez-la dans un bloc. Un **trait** montre la place exacte où
-  elle tombera (entre deux catégories, en tête, en fin de bloc) et le bloc visé est souligné. Déposée sur **Ajouter un bloc**, elle ouvre un
-  nouveau bloc qui commence par elle. Échap pendant le glisser l'annule.
-- **Ajouter une catégorie…**, sous chaque bloc, ouvre la **fenêtre d'ajout** : le même arbre, avec une recherche. Elle dit où la catégorie ira
-  (« En fin de bloc, en 5e position. »).
-- **Musique / Toutes** : par défaut seules les catégories de musique s'affichent ; **Toutes** ajoute jingles, pubs, bruitages et les autres
-  natures, chacune avec sa pastille (JIN, PUB…). Une recherche qui ne trouve rien en musique le dit : « Rien en musique pour « impact » :
-  1 catégorie dans les autres natures (« Toutes ») ».
-- **La recherche** porte sur le nom, le chemin et le code : « electro club » trouve Genres › Électro › Club. Elle déplie les dossiers qui
-  contiennent un résultat, et les dossiers parents restent affichés, atténués, pour situer chaque résultat.
-- **Entrée ou double-clic** prend la catégorie. Dans le volet, elle s'ajoute après la catégorie choisie dans un bloc (à défaut en fin du dernier
-  bloc). La catégorie ajoutée est choisie aussitôt : Ctrl+↑ / Ctrl+↓ et Suppr agissent sur elle.
+Categories are arranged **as in the library**: each category under its parent category ("Genres › Électro › Club"), in the same order, folders
+collapsed. A station imported from mAirList, with more than a hundred categories, reads folder by folder instead of as one long list.
 
-### Tout au clavier
+- **Drag and drop**: take a category from the **CATÉGORIES** pane and drop it into a block. A **line** shows the exact place where it will
+  land (between two categories, at the head, at the end of the block) and the target block is underlined. Dropped on **Ajouter un bloc** ("Add a block"), it opens
+  a new block that starts with it. Esc during the drag cancels it.
+- **Ajouter une catégorie…** ("Add a category…"), under each block, opens the **add window**: the same tree, with a search. It says where the
+  category will go ("En fin de bloc, en 5e position.").
+- **Musique / Toutes** ("Music / All"): by default only music categories are shown; **Toutes** adds jingles, ads, sound effects and the other natures,
+  each with its chip (JIN, PUB…). A search that finds nothing in music says so: "Rien en musique pour « impact » : 1 catégorie dans les autres
+  natures (« Toutes »)".
+- **The search** covers the name, the path and the code: "electro club" finds Genres › Électro › Club. It unfolds the folders that contain a
+  result, and the parent folders stay displayed, dimmed, to place each result.
+- **Enter or double-click** takes the category. In the pane, it is added after the chosen category in a block (otherwise at the end of the last
+  block). The added category is chosen at once: Ctrl+↑ / Ctrl+↓ and Del act on it.
 
-| Touche | Action |
+### Everything from the keyboard
+
+| Key | Action |
 |---|---|
-| Inser | Fenêtre d'ajout, pour placer une catégorie juste après celle choisie (sans catégorie choisie : en fin du premier bloc) |
-| ↓ dans la recherche | Descendre sur le résultat actif (le premier trouvé), puis ↑ ↓ pour parcourir |
-| → · ← | Déplier le dossier actif (ou passer à son premier enfant) · le replier (ou remonter au parent) |
-| Entrée | Prendre la catégorie active (repérée par un filet à gauche) |
-| Échap | Effacer la recherche, puis fermer la fenêtre sans rien ajouter |
-| Ctrl+↑ · Ctrl+↓ · Suppr | Monter, descendre, retirer la catégorie choisie dans son bloc |
-| Ctrl+S | Enregistrer la séquence |
+| Insert | Add window, to place a category right after the chosen one (with no chosen category: at the end of the first block) |
+| ↓ in the search | Go down to the active result (the first found), then ↑ ↓ to browse |
+| → · ← | Unfold the active folder (or go to its first child) · fold it (or go up to the parent) |
+| Enter | Take the active category (marked by a line on the left) |
+| Esc | Clear the search, then close the window without adding anything |
+| Ctrl+↑ · Ctrl+↓ · Del | Move up, move down, remove the chosen category in its block |
+| Ctrl+S | Save the sequence |
 
-Dans le volet et dans la fenêtre d'ajout, Suppr et Inser ne touchent pas aux blocs : l'arbre garde ses touches.
+In the pane and in the add window, Del and Insert do not touch the blocks: the tree keeps its keys.
 
-Le même arbre sert, dans l'onglet HORLOGES, à choisir la catégorie d'un **titre tiré** ou d'un **remplissage**, et celle d'un cas « Titre
-tiré » d'un créneau **Condition** (voir [Les horloges](horloges.md)).
+The same tree is used, in the HORLOGES tab, to choose the category of a **drawn track** or a **filling**, and that of a "Titre tiré" case of a
+**Condition** slot (see [Clocks](horloges.md)).
 
-### Le reste de l'onglet
-- Contexte : « Utilisée par STD (blocs 1 et 2) · 112 cases de la grille » ; « aucune horloge ne joue ce bloc » en ambre sous un bloc
-  orphelin.
-- Nouvelle, Dupliquer, Supprimer…, Enregistrer (Ctrl+S).
+### The rest of the tab
+- Context: "Utilisée par STD (blocs 1 et 2) · 112 cases de la grille"; "aucune horloge ne joue ce bloc" in amber under an orphan block.
+- Nouvelle (New), Dupliquer (Duplicate), Supprimer… (Delete…), Enregistrer (Save; Ctrl+S).
 
-La grille affecte horloge **et** séquence par case ; **Séquence seule** (clic droit d'une case) ne change que la séquence. L'aperçu de
-Régénérer et l'heure du LOG indiquent la séquence utilisée.
+The grid assigns clock **and** sequence per cell; **Séquence seule** ("Sequence only"; right click on a cell) changes only the sequence. The
+Régénérer preview and the LOG hour show the sequence used.
 
-## Supprimer une séquence
+## Deleting a sequence
 
-**Supprimer…** retire de la station la séquence affichée, seulement quand **plus rien ne s'en sert**. Tant qu'elle sert, le bouton est grisé
-et la raison est écrite sous le titre de la séquence (et en infobulle du bouton), dans les mots du serveur :
+**Supprimer…** removes the displayed sequence from the station, only when **nothing uses it any more**. As long as it is in use, the button is
+greyed and the reason is written under the sequence's title (and in the button's tooltip), in the server's words:
 
-| Ce qui la retient | Ce qu'il faut faire d'abord |
+| What holds it | What to do first |
 |---|---|
-| « sert dans les horloges MATIN, STD » : un créneau de ces horloges la nomme | HORLOGES : changer ou retirer ces créneaux |
-| « est affectée à 12 case(s) de grille » : toutes listes et toutes rotations comptées | GRILLE : affecter une autre séquence à ces cases, ou « Aucune séquence » (clic droit, **Séquence seule**) |
-| « sert dans 2 exception(s) de date » : dates passées comprises | GRILLE, Exceptions de date : les supprimer ou les refaire avec une autre séquence |
+| "sert dans les horloges MATIN, STD": a slot of these clocks names it | HORLOGES: change or remove these slots |
+| "est affectée à 12 case(s) de grille": all lists and all rotations counted | GRILLE: assign another sequence to these cells, or "Aucune séquence" (right click, **Séquence seule**) |
+| "sert dans 2 exception(s) de date": past dates included | GRILLE, Exceptions de date: delete them or redo them with another sequence |
 
-Une fois la grille, l'horloge ou l'exception enregistrée, le bouton se dégrise de lui-même.
+Once the grid, the clock or the exception is saved, the button un-greys by itself.
 
-Ce que **ce poste** a modifié sans l'enregistrer compte aussi : une horloge ouverte dans HORLOGES dont un créneau choisit la séquence, ou des
-cases de GRILLE qui la reçoivent, grisent le bouton (« L'horloge STD, non enregistrée, la cite : … »). Enregistrez-les ou annulez-les d'abord.
+What **this studio app** has modified without saving also counts: a clock open in HORLOGES with a slot that chooses the sequence, or GRILLE
+cells that receive it, grey the button ("L'horloge STD, non enregistrée, la cite : …"). Save or cancel them first.
 
-- La suppression se **confirme en rouge**. La confirmation le rappelle : **les heures déjà générées ne changent pas**, elles gardent leurs
-  titres et le nom de la séquence. Seules les générations suivantes ne la connaissent plus.
-- Pendant la suppression, l'onglet attend la réponse du serveur : la liste et les champs sont inactifs quelques instants.
-- Après la suppression, la liste est relue et la séquence voisine s'affiche. Les listes de choix des onglets HORLOGES et GRILLE sont relues
-  aussi ; une horloge en cours de modification garde ses modifications.
-- Une séquence supprimée par un autre poste pendant que vous la modifiez : le poste le dit aussitôt. « Dupliquer » la garde comme nouvelle
-  séquence avec vos modifications, « Annuler » les abandonne ; « Enregistrer » ne la recrée jamais en silence.
-- Une séquence supprimée par un autre poste alors que ce poste la cite encore dans une horloge ou une case non enregistrée s'affiche
-  « séquence supprimée » : choisissez-en une autre, le serveur refuserait de l'enregistrer.
-- Une séquence **pas encore enregistrée** n'a rien à supprimer : « Annuler » abandonne la saisie. Une séquence **modifiée sans être
-  enregistrée** se supprime quand même ; la confirmation dit que ses modifications partent avec elle (comme pour une horloge).
-- Si un autre poste a posé la séquence sur la grille entre-temps, le serveur refuse : sa phrase s'affiche telle quelle, rien n'est supprimé
-  et le bouton se grise avec cette raison.
-- Si le serveur ne répond pas (réseau, délai), le poste ne conclut rien : il relit la liste et dit ce qu'il y voit (« supprimée » si elle
-  n'y est plus, « toujours dans la liste » sinon).
+- Deletion is **confirmed in red**. The confirmation reminds you: **hours already generated do not change**, they keep their tracks and the
+  name of the sequence. Only later generations no longer know it.
+- During deletion, the tab waits for the server's answer: the list and the fields are inactive for a few moments.
+- After deletion, the list is reloaded and the neighbouring sequence is displayed. The choice lists of the HORLOGES and GRILLE tabs are
+  reloaded too; a clock being edited keeps its changes.
+- A sequence deleted by another studio app while you are editing it: the studio app says so at once. "Dupliquer" keeps it as a new sequence
+  with your changes, "Annuler" abandons them; "Enregistrer" never recreates it silently.
+- A sequence deleted by another studio app while this one still cites it in an unsaved clock or cell shows "séquence supprimée": choose
+  another one, the server would refuse to save it.
+- A sequence **not yet saved** has nothing to delete: "Annuler" abandons the input. A sequence **modified without being saved** can still
+  be deleted; the confirmation says its changes go with it (as for a clock).
+- If another studio app has placed the sequence on the grid in the meantime, the server refuses: its sentence is shown as is, nothing is
+  deleted and the button greys out with that reason.
+- If the server does not answer (network, timeout), the studio app concludes nothing: it reloads the list and says what it sees there
+  ("supprimée" if it is no longer there, "toujours dans la liste" otherwise).
 
 > [!NOTE]
-> Un serveur plus ancien que le contrat 1.28 ne sait pas supprimer une séquence : le bouton reste grisé et le dit (« Ce serveur est trop
-> ancien… »). Créer, dupliquer et enregistrer marchent comme avant.
+> A server older than contract 1.28 cannot delete a sequence: the button stays greyed and says so ("Ce serveur est trop ancien…"). Creating,
+> duplicating and saving work as before.
 
-## En ligne de commande
+## On the command line
 
 ```bash
 radio-server program sequences RADIO
 radio-server program sequence set RADIO JOURNEE --name "Journée" --b1 SUPERHIT,HIT,NEW --b2 RECURRENT,GOLD
 radio-server program grid RADIO all 6-19 STD --sequence JOURNEE
-radio-server program sequence import RADIO sequences.csv    # lignes « CODE;Nom;bloc;CAT1,CAT2,… »
+radio-server program sequence import RADIO sequences.csv    # lines "CODE;Nom;bloc;CAT1,CAT2,…"
 ```
 
-La migration mAirList crée directement les séquences depuis les modèles musicaux.
+The mAirList migration creates the sequences directly from the music templates.
 
-Décision : [ADR-0025](../../adr/0025-sequences-musicales.md).
+Decision: [ADR-0025](../../adr/0025-sequences-musicales.md).

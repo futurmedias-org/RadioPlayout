@@ -1,64 +1,66 @@
-# Principes d'interface
+# Interface principles
 
-Règles communes à tous les écrans du poste. Le [vocabulaire](vocabulaire.md) tranche les mots, le [système de design](design-system.md) donne les couleurs, les
-tailles et les contrôles, [le poste Avalonia](poste-avalonia.md) dit comment le code est rangé. Le code et les ADR citent ces règles par leur numéro (T1 à T12).
+**English** · [Français](PRINCIPES.fr.md)
 
-## Deux usages
+Rules common to all the screens of the studio app. The [vocabulary](vocabulaire.md) settles the words, the [design system](design-system.md) gives the colours, the
+sizes and the controls, [the Avalonia studio app](poste-avalonia.md) says how the code is organised. The code and the ADRs cite these rules by number (T1 to T12).
 
-- **En régie** : l'écran Antenne, sous les yeux pendant des heures. Le temps restant, le titre à l'antenne, le mode, le prochain départ et une alerte se
-  lisent d'un coup d'œil ; tout le reste est secondaire.
-- **En programmation** : LOG, grille, horloges, médiathèque, éditeurs. Des listes longues, lues de près.
+## Two uses
 
-Une seule échelle, dense, pour les deux. Le cœur de chaque écran tient à **1280 × 720** (T9).
+- **In the studio**: the **Antenne** ("On air") screen, in front of the eyes for hours. The time remaining, the title on the air, the mode, the next start and an alert are
+  read at a glance; everything else is secondary.
+- **In scheduling**: LOG, weekly grid, clocks, library, editors. Long lists, read closely.
 
-## Ce qui passe d'abord
+A single, dense scale for both. The core of each screen fits in **1280 × 720** (T9).
 
-1. Le reste de l'élément à l'antenne et son titre.
-2. Le suivant et le mode.
-3. Les alertes actives, écrites ; rien quand il n'y en a pas.
-4. La playlist et les decks.
-5. Le cartoucheur, les outils, la bande d'état.
+## What comes first
 
-Rien ne bouge sur le chemin d'antenne : ni animation ni boîte de dialogue au départ, au fondu, à l'arrêt ou sur un compteur.
+1. The remaining time of the item on the air and its title.
+2. The next item and the mode.
+3. Active alerts, written out; nothing when there are none.
+4. The playlist and the decks.
+5. The cart wall, the tools, the status bar.
 
-## Les douze règles
+Nothing moves on the air path: no animation and no dialog box at the start, at the fade, at the stop or on a counter.
 
-1. **T1, vocabulaire.** Français partout, un mot par notion, le même sur tous les écrans. Jamais de numéro d'ADR, de nom de fichier, de version de contrat
-   ni de valeur du code à l'écran (`Wording.BannedOnScreen`).
-2. **T2, temps.** Une seule fonction de format, `TimeText`. Heure du jour « 13:21:00 » ; durée « 3:14 » (« 1:02:50 » au-delà d'une heure, jamais « 03:14 ») ;
-   écart « +0:12 » / « −1:30 » ; reste « −3:03 », avec les dixièmes sous 10 s (« −7.9 ») ; précision « 3:01.0 » réservée au cue et au mix ; unités écrites
-   (« 2,8 s », « 120 ms », « 34 min »).
-3. **T3, une seule action primaire par écran.** C'est celle qu'on vient y faire. Le rouge est réservé à l'antenne et au verbe d'une confirmation
-   destructive ; un état normal n'est jamais rouge.
-4. **T4, même squelette.** Titre et contexte en haut, corps, actions à la même place d'un écran à l'autre. Jamais deux barres d'actions empilées, jamais deux
-   « Enregistrer » visibles. Une confirmation à la fermeture seulement si quelque chose serait perdu.
-5. **T5, les actions près de leur objet.** Une action sur une ligne est dans la barre de la liste et au clic droit. Une barre globale ne contient que ce qui
-   marche tout le temps.
-6. **T6, touches.** Une touche a le même sens sur tous les écrans : `ShortcutCatalog.Meanings` dit lequel, `ShortcutCatalog.Uses` dit où, et
-   `ShortcutCatalog.Contradictions()` doit rester vide. Un geste s'écrit toujours par `ShortcutCatalog.Display`, qui suit le système (« Ctrl+S », « ⌘S »).
-7. **T7, confirmations.** Le titre est la question, les boutons sont les verbes, le focus est sur le choix sûr, le rouge seulement si l'action détruit :
-   `ConfirmAsync(question, détail, verbe, gravité, choixSûr)`. Un élément se nomme par `TimeText.ItemLabel` (« Artiste — Titre »).
-8. **T8, lire avant d'éditer.** Une liste s'affiche en lecture ; l'édition se fait dans un volet ou une ligne dépliée, avec des champs à la largeur de leur
-   contenu.
-9. **T9, tenir à 1280 × 720.** Les volets secondaires se replient d'abord. Un texte clé (titre à l'antenne, heure, écart) n'est jamais tronqué.
-10. **T10, états écrits justement.** « À venir » n'est pas « absente ». Un champ hérité montre la valeur héritée. Un panneau vide dit ce qui manque et comment
-    le remplir (`EmptyState`).
-11. **T11, couleur de nature discrète.** Une pastille libellée et un filet, sur un fond de ligne neutre.
-12. **T12, casse.** Casse de phrase partout, boutons compris. Majuscules réservées aux états courts (ON AIR, PRÊT), aux modes (AUTO, ASSIST, LIVE) et aux
-    boutons d'antenne (PLAY NEXT, FADE, STOP). Elles s'écrivent dans le texte, aucun style ne transforme la casse.
+## The twelve rules
 
-## Couleur
+1. **T1, vocabulary.** French everywhere, one word per notion, the same on all screens. Never an ADR number, a file name, a contract version
+   or a code value on screen (`Wording.BannedOnScreen`).
+2. **T2, time.** A single format function, `TimeText`. Time of day "13:21:00"; duration "3:14" ("1:02:50" beyond one hour, never "03:14");
+   offset "+0:12" / "−1:30"; remainder "−3:03", with tenths under 10 s ("−7.9"); precision "3:01.0" reserved for the cue and the mix; units written out
+   ("2,8 s", "120 ms", "34 min").
+3. **T3, a single primary action per screen.** It is the one you come there to do. Red is reserved for the air and for the verb of a destructive
+   confirmation; a normal state is never red.
+4. **T4, same skeleton.** Title and context at the top, body, actions in the same place from one screen to the next. Never two stacked action bars, never two visible
+   **Enregistrer** ("Save"). A confirmation on closing only if something would be lost.
+5. **T5, actions close to their object.** An action on a row is in the list bar and on right-click. A global bar contains only what
+   works all the time.
+6. **T6, keys.** A key has the same meaning on all screens: `ShortcutCatalog.Meanings` says which, `ShortcutCatalog.Uses` says where, and
+   `ShortcutCatalog.Contradictions()` must stay empty. A gesture is always written through `ShortcutCatalog.Display`, which follows the system ("Ctrl+S", "⌘S").
+7. **T7, confirmations.** The title is the question, the buttons are the verbs, the focus is on the safe choice, red only if the action destroys:
+   `ConfirmAsync(question, détail, verbe, gravité, choixSûr)`. An item is named through `TimeText.ItemLabel` ("Artiste — Titre", i.e. "Artist — Title").
+8. **T8, read before editing.** A list is shown for reading; editing is done in a pane or an expanded row, with fields as wide as their
+   content.
+9. **T9, fit in 1280 × 720.** Secondary panes fold first. A key text (title on the air, time, offset) is never truncated.
+10. **T10, states written accurately.** "À venir" ("Upcoming") is not "absente" ("absent"). An inherited field shows the inherited value. An empty panel says what is missing and how to
+    fill it (`EmptyState`).
+11. **T11, colour of a discreet nature.** A labelled pill and a hairline, on a neutral row background.
+12. **T12, case.** Sentence case everywhere, buttons included. Capitals are reserved for short states (ON AIR, PRÊT), for modes (AUTO, ASSIST, LIVE) and for
+    air buttons (PLAY NEXT, FADE, STOP). They are written in the text; no style transforms the case.
 
-Une couleur ne porte jamais seule une information : l'état est aussi écrit, ou accompagné d'une icône. Une vue n'utilise que les jetons du système de design,
-jamais une couleur en dur. Les contrastes sont vérifiés par les tests.
+## Colour
 
-## Erreurs
+A colour never carries information alone: the state is also written out, or accompanied by an icon. A view uses only the tokens of the design system,
+never a hard-coded colour. The contrasts are checked by the tests.
 
-- Une erreur s'écrit à côté de ce qu'elle concerne, ou dans un bandeau. Le refus du serveur est cité tel quel.
-- La dernière information (« Transition appliquée », « Élément ajouté ») passe par un bandeau qui n'interrompt rien.
+## Errors
 
-## Clavier et accessibilité
+- An error is written next to what it concerns, or in a banner. The server's refusal is quoted as is.
+- The latest information ("Transition appliquée", "Élément ajouté", i.e. "Transition applied", "Item added") goes through a banner that interrupts nothing.
 
-- Tout est atteignable au clavier, avec un focus visible et un ordre de tabulation qui suit la lecture.
-- Aucune action seulement au survol. Aucune action d'antenne derrière un double-clic ou un menu contextuel seulement.
-- `AutomationProperties.Name` sur tout ce qui est actionnable sans texte visible.
+## Keyboard and accessibility
+
+- Everything is reachable by keyboard, with a visible focus and a tab order that follows reading.
+- No action only on hover. No air action behind a double-click or a context menu only.
+- `AutomationProperties.Name` on everything actionable without visible text.

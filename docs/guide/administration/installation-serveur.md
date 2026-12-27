@@ -1,32 +1,34 @@
-# Installer le serveur
+# Install the server
 
-Le serveur tourne en conteneur : **Docker Compose** sur une machine (petites stations, essais), ou **chart Helm** sur Kubernetes (production). Les deux sont dans ce dépôt :
-`deploy/docker/` et `deploy/helm/radio-server`.
+**English** · [Français](installation-serveur.fr.md)
 
-Guides complets : [Kubernetes](../../kubernetes.md), [Configuration](../../configuration.md), [Mise en antenne](mise-en-antenne.md).
+The server runs in a container: **Docker Compose** on one machine (small stations, trials), or a **Helm chart** on Kubernetes (production). Both are in this repository:
+`deploy/docker/` and `deploy/helm/radio-server`.
 
-## La machine
+Full guides: [Kubernetes](../../kubernetes.md), [Configuration](../../configuration.md), [Going live](mise-en-antenne.md).
 
-| Besoin | Valeur |
+## The machine
+
+| Need | Value |
 |---|---|
-| Conteneurs | Docker avec Compose 2.23 ou plus, ou Kubernetes 1.25 ou plus avec Helm 3 ; image pour amd64 ou arm64 |
-| Processeur, mémoire | 2 cœurs réservés et 2 Go (4 cœurs avec Stereo Tool) ; sous Kubernetes, **pas de limite CPU** sur le serveur : le quota étrangle le thread audio |
-| Disque | Volume de données : prévoir les piges (≈ 41 Go pour 30 jours à 128 kb/s) |
-| Horloge | synchronisée par NTP sur l'hôte ou les nœuds : les heures fixes partent à la seconde |
-| Base | MariaDB 10.11 en utf8mb4, fournie par Compose et par le chart, ou base existante. À partir de MariaDB 11.6.2, lui donner `innodb_snapshot_isolation=OFF` : le serveur compte sur le comportement de la 10.11 |
-| Médiathèque | montée sous `/srv/audio`, au même chemin que celui des racines de scan ; inscriptible par l'UID 999 si les postes y ajoutent des fichiers |
+| Containers | Docker with Compose 2.23 or later, or Kubernetes 1.25 or later with Helm 3; image for amd64 or arm64 |
+| CPU, memory | 2 reserved cores and 2 GB (4 cores with Stereo Tool); on Kubernetes, **no CPU limit** on the server: the quota chokes the audio thread |
+| Disk | Data volume: plan for the air-check recordings (≈ 41 GB for 30 days at 128 kb/s) |
+| Clock | synchronised by NTP on the host or nodes: fixed times start to the second |
+| Database | MariaDB 10.11 in utf8mb4, provided by Compose and by the chart, or an existing database. From MariaDB 11.6.2, give it `innodb_snapshot_isolation=OFF`: the server relies on the behaviour of 10.11 |
+| Library | mounted under `/srv/audio`, at the same path as the scan roots; writable by UID 999 if the studio apps add files to it |
 
 ## Docker Compose
 
 ```bash
 cd deploy/docker
-cp .env.example .env          # mots de passe, code et nom de la station, dossier audio (MEDIA_DIR)
-docker compose up -d --build  # MariaDB, initialisation (schéma, station), serveur ; --profile icecast pour un Icecast de contrôle
+cp .env.example .env          # passwords, station code and name, audio folder (MEDIA_DIR)
+docker compose up -d --build  # MariaDB, initialisation (schema, station), server; --profile icecast for a test Icecast
 docker compose logs -f radio-server
 ```
 
-Puis ouvrir `https://<machine>:8443/admin` (certificat auto-signé) et se connecter en `admin` avec `RADIO_ADMIN_PASSWORD`. Les postes se connectent à `https://<machine>:8443` et épinglent l'empreinte du certificat au
-premier contact : à comparer une fois avec `radio-server tls fingerprint`. Voir [TLS de l'API](tls.md).
+Then open `https://<machine>:8443/admin` (self-signed certificate) and sign in as `admin` with `RADIO_ADMIN_PASSWORD`. The studio apps connect to `https://<machine>:8443` and pin the certificate fingerprint on
+first contact: compare it once with `radio-server tls fingerprint`. See [API TLS](tls.md).
 
 ## Kubernetes
 
@@ -36,7 +38,7 @@ helm test radio-server -n radio
 ```
 
 ```yaml
-# ma-radio.yaml, gardé hors du dépôt
+# ma-radio.yaml, kept out of the repository
 image:
   repository: ghcr.io/futurmedias-org/radio-server
   tag: "0.6.0"
@@ -45,7 +47,7 @@ station:
   bootstrap:
     name: Ma radio
 media:
-  type: nfs                      # existingClaim | nfs | smb (pilote CSI SMB) | hostPath
+  type: nfs                      # existingClaim | nfs | smb (SMB CSI driver) | hostPath
   nfs:
     server: nas.example.org
     path: /export/audio
@@ -53,45 +55,45 @@ ingress:
   enabled: true
   className: nginx
   host: radio.example.org
-  clusterIssuer: letsencrypt     # cert-manager ; ou ingress.tls.secretName
+  clusterIssuer: letsencrypt     # cert-manager; or ingress.tls.secretName
 ```
 
-Une seule instance à l'antenne (stratégie `Recreate`), migrations dans un conteneur d'initialisation, MariaDB intégrée ou externe. `station.mode: all` tient toutes les stations de la base dans le même pod. Les postes se
-connectent à `https://radio.example.org`, sans port : un certificat valide est accepté sans épinglage.
+One single instance on the air (`Recreate` strategy), migrations in an init container, bundled or external MariaDB. `station.mode: all` runs all the stations of the database in the same pod. The studio apps
+connect to `https://radio.example.org`, without a port: a valid certificate is accepted without pinning.
 
-## Ensuite
+## Next
 
-Les commandes `radio-server …` se lancent **dans le conteneur** :
+The `radio-server …` commands are run **inside the container**:
 
 ```bash
-alias radio-server='docker compose exec radio-server /app/radio-server'                              # Docker Compose (dans deploy/docker/)
+alias radio-server='docker compose exec radio-server /app/radio-server'                              # Docker Compose (in deploy/docker/)
 alias radio-server='kubectl -n radio exec -i deploy/radio-server -c radio-server -- /app/radio-server' # Kubernetes
 ```
 
-1. **Schéma et station** : faits à chaque démarrage par le service `init` de Compose et par le conteneur d'initialisation du chart. Contrôle : `radio-server station list`.
-2. **Médiathèque** : catégories, racines, scan, depuis l'administration web ou par [la ligne de commande](cli.md). Voir [Médiathèque côté serveur](mediatheque-serveur.md).
-3. **Programmation de départ** : `radio-server program demo RADIO` (horloge standard sur toute la grille, à retoucher depuis un poste), ou la [migration mAirList](../../migration-mairlist.md).
-4. **Flux** : une sortie vers Icecast, dans l'administration web (écran Diffusion). Voir [Encodeurs et Icecast](encodeurs.md).
-5. **Premier accès** : `RADIO_ADMIN_PASSWORD` (chart : `admin.existingSecret`) fixe le mot de passe initial d'`admin` quand la base n'a aucun compte. Sans lui, le serveur en tire un au sort et l'écrit **une fois** au journal. Le changer, puis créer les comptes studio :
+1. **Schema and station**: done at every start by the Compose `init` service and by the chart's init container. Check: `radio-server station list`.
+2. **Library**: categories, roots, scan, from the web administration or through [the command line](cli.md). See [The library on the server side](mediatheque-serveur.md).
+3. **Starter scheduling**: `radio-server program demo RADIO` (a standard clock over the whole weekly grid, to be adjusted from a studio app), or the [mAirList migration](../../migration-mairlist.md).
+4. **Streams**: an output to Icecast, in the web administration (Diffusion (Broadcast) screen). See [Encoders and Icecast](encodeurs.md).
+5. **First access**: `RADIO_ADMIN_PASSWORD` (chart: `admin.existingSecret`) sets the initial password of `admin` when the database has no account. Without it, the server draws one at random and writes it **once** to the log. Change it, then create the studio accounts:
 
    ```bash
    radio-server user set admin --password '…'
    radio-server user add julie --allow 'antenne.*@RADIO,mediatheque.voir@RADIO' --password '…'
    ```
 
-La programmation des 14 prochains jours est générée au démarrage, puis chaque nuit.
+The scheduling for the next 14 days is generated at start, then every night.
 
-## Ce qui vit où
+## What lives where
 
-| Chemin dans le conteneur | Contenu |
+| Path in the container | Contents |
 |---|---|
-| `/app/radio-server` | le binaire ; utilisateur `radio`, UID / GID 999 |
-| `/var/lib/radio-server/` | volume de données : piges, voice tracks, licence et presets Stereo Tool, flux de mise à jour du poste, certificat TLS |
-| `/srv/audio` | la médiathèque |
+| `/app/radio-server` | the binary; user `radio`, UID / GID 999 |
+| `/var/lib/radio-server/` | data volume: air-check recordings, voice tracks, Stereo Tool licence and presets, studio app update feed, TLS certificate |
+| `/srv/audio` | the library |
 
-La configuration passe par des variables `RADIO_*` : `.env` sous Compose, valeurs du chart sous Kubernetes. Voir [Configuration et variables](../../configuration.md).
+Configuration goes through `RADIO_*` variables: `.env` on Compose, chart values on Kubernetes. See [Configuration and variables](../../configuration.md).
 
-## Santé et relance
+## Health and restart
 
-Sonde `/healthz/live` sur le port 8081 : 503 seulement si l'audio n'avance plus. `restart: always` et le `HEALTHCHECK` de l'image sous Compose, la sonde de vivacité sous Kubernetes relancent alors le serveur, qui reprend le titre à sa position.
-Voir [Supervision](supervision.md).
+A `/healthz/live` probe on port 8081: 503 only if the audio stops advancing. `restart: always` and the image `HEALTHCHECK` on Compose, the liveness probe on Kubernetes then restart the server, which resumes the track at its position.
+See [Monitoring](supervision.md).

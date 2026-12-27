@@ -1,24 +1,26 @@
-# Sécurité
+# Security
 
-## Signaler une faille
+**English** · [Français](SECURITY.fr.md)
 
-Ne pas ouvrir d'issue publique. Utiliser le [signalement privé](https://github.com/futurmedias-org/RadioPlayout/security/advisories/new) de GitHub (onglet *Security*, puis
-*Report a vulnerability*) et indiquer :
+## Reporting a vulnerability
 
-- la version touchée, du serveur ou du poste ;
-- ce que la faille permet, et avec quel droit de départ ;
-- les étapes pour la reproduire.
+Do not open a public issue. Use GitHub's [private reporting](https://github.com/futurmedias-org/RadioPlayout/security/advisories/new) (the *Security* tab, then
+*Report a vulnerability*) and include:
+
+- the affected version, of the server or the studio app;
+- what the vulnerability allows, and with what starting permission;
+- the steps to reproduce it.
 
 *Please report vulnerabilities privately through the link above, in French or English.*
 
-Les mainteneurs répondent dans le signalement, préparent la correction en privé, puis publient un avis avec la version corrigée. Votre nom y est cité si vous le souhaitez.
+The maintainers reply in the report, prepare the fix in private, then publish an advisory with the fixed version. Your name is credited there if you wish.
 
-## Versions suivies
+## Supported versions
 
-Seule la dernière version publiée reçoit des corrections de sécurité.
+Only the latest published version receives security fixes.
 
-## Ce qui protège une installation
+## What protects an installation
 
-- L'API et l'administration ne s'ouvrent qu'aux studios : réseau local, VPN ou ingress avec TLS. Voir [TLS](docs/guide/administration/tls.md).
-- La double authentification est active par défaut et chaque compte ne reçoit que [les droits utiles](docs/guide/administration/comptes-droits.md).
-- Les ports des métriques et de l'interface de Stereo Tool n'ont pas de mot de passe : ils ne se publient jamais tels quels.
+- The API and the administration are open only to the studios: local network, VPN or ingress with TLS. See [TLS](docs/guide/administration/tls.md).
+- Two-factor authentication is on by default and each account receives only [the permissions it needs](docs/guide/administration/comptes-droits.md).
+- The metrics and Stereo Tool interface ports have no password: they are never published as they are.

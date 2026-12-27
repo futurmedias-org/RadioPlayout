@@ -1,302 +1,302 @@
-# ADR-0041 — Stereo Tool intégré au serveur d'antenne, secours brut automatique, sorties de diffusion réglées depuis le poste
+# ADR-0041 — Stereo Tool built into the on-air server, automatic raw fallback, broadcast outputs set from the studio app
 
-**Statut** : accepté (2026-10-03). **Remplace** la chaîne externe d'ADR-0040 (FLAC vers `/live-in`, Stereo Tool web qui pousse `/live`), qui reste
-documentée comme mode historique et fonctionne toujours tant que le traitement intégré n'est pas activé.
+**English** · [Français](0041-stereo-tool-integre.fr.md)
 
-**Mise à jour du 2026-10-30** (ADR-0043) : le paquet `.deb`, la règle nftables `deploy/stereotool/nftables-stereotool-ui.nft` et les fichiers de
-la chaîne externe (installateur, unité `stereotool.service`) sont retirés du dépôt. Le traitement intégré décrit ici reste la seule chaîne livrée.
-Le binaire `stereo_tool_cmd` est fourni par l'exploitant (argument de construction de l'image `STEREOTOOL_CMD_URL` ou volume monté,
-`RADIO_STEREOTOOL_CMD`) ; licence et presets sont envoyés depuis le poste et gardés sur le volume de données. L'interface web (8091) est
-fermée au réseau par la NetworkPolicy du chart Helm (Kubernetes) ou en ne publiant pas son port (Docker Compose) ; voir `docs/kubernetes.md`.
+**Status**: Accepted (2026-10-03). **Supersedes** the external chain of ADR-0040 (FLAC to `/live-in`, web Stereo Tool pushing `/live`), which remains
+documented as the historical mode and still works as long as the built-in processing is not enabled.
 
-**Contexte** : avant la bêta de production de la première station pilote, la chaîne du serveur d'essai (ADR-0040) a trois défauts pour l'exploitation : la
-configuration de Stereo Tool est un INI édité à la main (service arrêté), son interface web (8081) est ouverte sans mot de passe, et **si
-Stereo Tool tombe, le flux public tombe** (c'est lui qui tient `/live`). L'exploitant demande : « depuis le client, on puisse paramétrer la source de diffusion ICECAST (hébergeur) et le fait de fournir le fichier STS et la licence de Stereo Tool. Il nous faudrait aussi une vue de Stereo
-Tool depuis le client, je pense que cela est possible, et de pouvoir bypass le traitement également. » Thimeo fournit une version console,
-`stereo_tool_cmd` 11.05, déjà téléchargée sur le serveur d'essai (`/opt/stereotool/stereo_tool_cmd`, 29/09) : PCM brut en tube sur stdin / stdout,
-`-s preset.sts`, `-k "<clé>"` (jamais gardée : à passer à chaque démarrage), `-w port` (interface web), `-l trames` (latence d'E/S bornée).
+**Update of 2026-10-30** (ADR-0043): the `.deb` package, the nftables rule `deploy/stereotool/nftables-stereotool-ui.nft` and the files of
+the external chain (installer, `stereotool.service` unit) are removed from the repository. The built-in processing described here remains the only chain shipped.
+The `stereo_tool_cmd` binary is supplied by the operator (image build argument `STEREOTOOL_CMD_URL` or mounted volume,
+`RADIO_STEREOTOOL_CMD`); licence and presets are sent from the studio app and kept on the data volume. The web interface (8091) is
+closed to the network by the Helm chart's NetworkPolicy (Kubernetes) or by not publishing its port (Docker Compose); see `docs/kubernetes.md`.
 
-## Décision
+**Context**: before the production beta of the first pilot station, the test server's chain (ADR-0040) has three defects for operations: Stereo Tool's
+configuration is an INI edited by hand (service stopped), its web interface (8081) is open without a password, and **if
+Stereo Tool goes down, the public stream goes down** (it is the one holding `/live`). The operator asks: "from the client, we should be able to set the ICECAST broadcast source (host) and supply the STS file and the Stereo Tool licence. We would also need a view of Stereo
+Tool from the client, I think it is possible, and to be able to bypass the processing too." Thimeo supplies a console version,
+`stereo_tool_cmd` 11.05, already downloaded on the test server (`/opt/stereotool/stereo_tool_cmd`, 29/09): raw PCM piped on stdin / stdout,
+`-s preset.sts`, `-k "<key>"` (never kept: to be passed at each start), `-w port` (web interface), `-l frames` (bounded I/O latency).
+
+## Decision
 
 ```
-bus ON AIR ──prise──► SignalRouter (thread dédié) ──stdin──► stereo_tool_cmd - - -b 32f -r 48000 -s preset.sts -k <clé> -w 8091 -q
-                          │  historique du brut (retardé)      ◄──stdout── PCM traité
-                          ├──► encodeurs « traité » : traité, ou brut aligné (bypass / secours / démarrage), fondu en S
-                          └──► encodeurs « brut »   : brut, même retard (les deux signaux restent alignés)
+ON AIR bus ──tap──► SignalRouter (dedicated thread) ──stdin──► stereo_tool_cmd - - -b 32f -r 48000 -s preset.sts -k <key> -w 8091 -q
+                          │  raw history (delayed)      ◄──stdout── processed PCM
+                          ├──► "processed" encoders : processed, or aligned raw (bypass / fallback / startup), S-curve fade
+                          └──► "raw" encoders       : raw, same delay (both signals stay aligned)
 ```
 
-### Traitement dans le serveur, jamais dans le thread audio
+### Processing in the server, never in the audio thread
 
-- **`SignalRouter`** (`Radio.Server.Encoders/Processing`) : un thread dédié (priorité AboveNormal, jamais le thread audio) lit la prise
-  « encodeurs » du bus, garde 5,4 s d'historique du brut, donne chaque bloc à `stereo_tool_cmd` par un anneau SPSC (10 s), relit sa sortie
-  (anneau de 8 s, historique de 5,4 s) et sert à **chaque encodeur sa propre prise** (anneau SPSC, un seul lecteur). Correctif au passage :
-  jusqu'ici tous les encodeurs lisaient le même anneau SPSC, deux encodeurs actifs se partageaient les blocs.
-- **`StereoToolProcess`** : le processus, un thread d'écriture sur stdin, un thread de lecture de stdout (trames entières seulement,
-  échantillons NaN / infinis / absurdes comptés), les 30 dernières lignes de stderr (les 20 premières au journal). Sous Linux il est lancé par
-  `prlimit --rtprio=0:0 -- nice -n <n>` : **pas de temps réel** (le service a `LimitRTPRIO=95` pour son moteur, l'enfant en hériterait et ses
-  threads SCHED_FIFO préempteraient le moteur, mesure du 29/09) et **nice 5** (derrière le moteur à −10). `HOME` =
+- **`SignalRouter`** (`Radio.Server.Encoders/Processing`): a dedicated thread (AboveNormal priority, never the audio thread) reads the "encoders" tap
+  of the bus, keeps 5.4 s of raw history, gives each block to `stereo_tool_cmd` through an SPSC ring (10 s), rereads its output
+  (8 s ring, 5.4 s history) and serves **each encoder its own tap** (SPSC ring, a single reader). Fix in passing: until now all the encoders
+  read the same SPSC ring, two active encoders shared the blocks.
+- **`StereoToolProcess`**: the process, a write thread on stdin, a read thread on stdout (whole frames only,
+  NaN / infinite / absurd samples counted), the last 30 stderr lines (the first 20 in the log). Under Linux it is launched by
+  `prlimit --rtprio=0:0 -- nice -n <n>`: **no real time** (the service has `LimitRTPRIO=95` for its engine, the child would inherit it and its
+  SCHED_FIFO threads would preempt the engine, measurement of 29/09) and **nice 5** (behind the engine at −10). `HOME` =
   `/var/lib/radio-server/stereotool/<STATION>/home`.
-- **Alignement** (remplacé par le complément du 2026-10-03 ci-dessous : latence **calibrée par un balayage au démarrage** de chaque
-  instance, jamais changée à l'antenne ; `-l` plus passé ; retard de 2000 ms) : la latence de Stereo Tool (en échantillons) était **mesurée
-  sans rien injecter** : corrélation des enveloppes entrée / sortie
-  (pas de 32 échantillons, robuste à la compression, à l'écrêtage, aux rotations de phase) puis corrélation de la forme d'onde autour du pic
-  (précision à l'échantillon quand le traitement la garde). Fenêtre de 3 s, retard cherché jusqu'à 1 s, vérifiée toutes les 60 s ; antenne
-  trop silencieuse : la dernière mesure du même preset (en base) est reprise après 15 s. Le traité et le brut sortent tous deux avec un
-  **retard commun de 750 ms** (2000 ms depuis le complément du 2026-10-03 ; `stereotool.delayMs`) : l'échantillon traité *m* est mélangé avec le brut de l'index d'entrée correspondant.
-- **Bascule** : fondu en S (gains de somme 1) entre deux signaux alignés : **300 ms** pour un bypass ou un retour au traité, **40 ms** pour un
-  secours. **Garde d'avance de 80 ms** : si la sortie traitée disponible en avance passe sous 80 ms, le brut prend la main *avant* le trou ;
-  après un secours, 1 s de bonne santé est exigée avant de revenir.
+- **Alignment** (replaced by the addendum of 2026-10-03 below: latency **calibrated by a sweep at the start** of each
+  instance, never changed on the air; `-l` no longer passed; delay of 2000 ms): Stereo Tool's latency (in samples) was **measured
+  without injecting anything**: correlation of the input / output envelopes
+  (step of 32 samples, robust to compression, clipping, phase rotations) then correlation of the waveform around the peak
+  (sample-accurate when the processing preserves it). 3 s window, delay searched up to 1 s, checked every 60 s; air
+  too quiet: the last measurement for the same preset (in the database) is taken over after 15 s. Processed and raw both come out with a
+  **common delay of 750 ms** (2000 ms since the addendum of 2026-10-03; `stereotool.delayMs`): the processed sample *m* is mixed with the raw one at the corresponding input index.
+- **Switching**: S-curve fade (sum of gains 1) between two aligned signals: **300 ms** for a bypass or a return to processed, **40 ms** for a
+  fallback. **80 ms lead guard**: if the processed output available in advance falls under 80 ms, the raw takes over *before* the gap;
+  after a fallback, 1 s of good health is required before returning.
 
-### Secours brut automatique (le flux ne s'arrête jamais à cause de Stereo Tool)
+### Automatic raw fallback (the stream never stops because of Stereo Tool)
 
-`StereoToolEngine` (superviseur, toutes les 50 ms) : processus **arrêté** (code, dernière ligne de stderr), **bloqué** (aucune sortie depuis
-500 ms alors que l'entrée arrive), **muet** 10 s après son démarrage, **sortie illisible**, **binaire absent** : fondu de 40 ms vers le brut sur
-ce qui reste de traité en avance, incident d'antenne « traitement » (une fois, puis au plus toutes les 5 min si l'échec se répète), processus
-tué puis relancé avec un recul de 1, 2, 4… 30 s (remis à 1 s après 30 s sans panne) ; binaire absent : nouvelle vérification toutes les 10 s.
-Retour : nouvelle mesure de latence, fondu de 300 ms, incident « Traitement Stereo Tool rétabli ». Un nouveau preset, une nouvelle licence ou
-un autre port : fondu vers le brut, arrêt, relance, mesure, retour (état DÉMARRAGE, pas d'incident). États : **TRAITÉ**, **BYPASS**, **SECOURS
-BRUT**, **DÉMARRAGE**, **DÉSACTIVÉ** (`ProcessingState`).
+`StereoToolEngine` (supervisor, every 50 ms): process **stopped** (code, last stderr line), **stuck** (no output for
+500 ms while input arrives), **silent** 10 s after its start, **unreadable output**, **binary absent**: 40 ms fade to the raw over
+what remains of processed in advance, "processing" air incident (once, then at most every 5 min if the failure repeats), process
+killed then relaunched with a backoff of 1, 2, 4… 30 s (reset to 1 s after 30 s without failure); binary absent: recheck every 10 s.
+Return: new latency measurement, 300 ms fade, incident "Traitement Stereo Tool rétabli". A new preset, a new licence or
+another port: fade to the raw, stop, relaunch, measurement, return (STARTING state, no incident). States: **TRAITÉ** (processed), **BYPASS**, **SECOURS
+BRUT** (raw fallback), **DÉMARRAGE** (starting), **DÉSACTIVÉ** (disabled) (`ProcessingState`).
 
 ### Bypass
 
-`POST S/stereotool/bypass` (administrateur), fenêtre Stereo Tool du poste (confirmé), `radio-server stereotool bypass RADIO on|off` : brut aligné
-avec un fondu de 300 ms, **Stereo Tool continue de tourner** (retour immédiat). Persisté (`stereotool.bypass:RADIO`, survit au redémarrage),
-audité (`stereotool.bypass`), écrit dans l'état.
+`POST S/stereotool/bypass` (administrator), the studio app's Stereo Tool window (confirmed), `radio-server stereotool bypass RADIO on|off`: aligned raw
+with a 300 ms fade, **Stereo Tool keeps running** (immediate return). Persisted (`stereotool.bypass:RADIO`, survives restart),
+audited (`stereotool.bypass`), written in the state.
 
-### Preset STS et licence depuis le poste
+### STS preset and licence from the studio app
 
-- **Preset** : `POST S/stereotool/sts?fileName=` (corps brut), vérification **indulgente** (`StsValidator`) : refus seulement de ce qui ne peut
-  pas en être un (vide, plus de 16 Mo, programme, archive, PDF, audio, image, page web d'un téléchargement raté) ; un fichier texte sans section
-  « [ … ] » ni « clé=valeur », une autre extension que `.sts` ou un fichier binaire (preset protégé ?) passent avec un avertissement : c'est
-  stereo_tool_cmd qui juge au démarrage, et un preset qu'il refuse met le traitement en secours brut, jamais l'antenne en silence. Gardé sous
-  `/var/lib/radio-server/stereotool/<STATION>/sts/` (nom horodaté, **10 derniers**, l'actif jamais supprimé, `index.json` : nom d'origine,
-  dépôt, auteur, taille, SHA-256), appliqué par un redémarrage sans couture. `GET S/stereotool/sts` télécharge l'actif,
-  `GET S/stereotool/sts/history` et `POST S/stereotool/sts/activate?file=` permettent le retour arrière.
-- **Licence** : `PUT S/stereotool/licence` (écriture seule), forme vérifiée (« < … > », une ligne) ; stockée dans `licence.key` **0600** (comme la
-  clé privée TLS d'ADR-0039 ; pas en base : les sauvegardes de la base circulent), lue par le seul serveur pour la passer à `-k` à chaque
-  démarrage. **Jamais renvoyée** : l'état dit « Licence enregistrée (se termine par …1234) » ou « Licence non enregistrée (Stereo Tool ajoute son
-  annonce) » ; l'audit et le journal n'écrivent que sa fin (`-k <…1234>`).
+- **Preset**: `POST S/stereotool/sts?fileName=` (raw body), **lenient** verification (`StsValidator`): refuses only what cannot
+  be one (empty, over 16 MB, program, archive, PDF, audio, image, web page of a failed download); a text file without a
+  "[ … ]" section or "key=value", an extension other than `.sts` or a binary file (protected preset?) pass with a warning: it is
+  stereo_tool_cmd that judges at startup, and a preset it refuses puts the processing in raw fallback, never the air in silence. Kept under
+  `/var/lib/radio-server/stereotool/<STATION>/sts/` (timestamped name, **last 10**, the active one never deleted, `index.json`: original name,
+  upload, author, size, SHA-256), applied by a seamless restart. `GET S/stereotool/sts` downloads the active one,
+  `GET S/stereotool/sts/history` and `POST S/stereotool/sts/activate?file=` allow going back.
+- **Licence**: `PUT S/stereotool/licence` (write-only), form checked ("< … >", one line); stored in `licence.key` **0600** (like the TLS
+  private key of ADR-0039; not in the database: database backups circulate), read only by the server to pass it to `-k` at each
+  start. **Never returned**: the state says "Licence enregistrée (se termine par …1234)" or "Licence non enregistrée (Stereo Tool ajoute son
+  annonce)"; the audit and the log write only its end (`-k <…1234>`).
 
-### Vue de Stereo Tool depuis le poste
+### View of Stereo Tool from the studio app
 
-- `-w` de stereo_tool_cmd ouvre l'interface **sur toutes les interfaces, sans mot de passe** (pas d'option d'adresse) : port **8091** par défaut
-  (`stereotool.webPort`, 0 = aucune interface), fermé au réseau par **`deploy/stereotool/nftables-stereotool-ui.nft`** (règle nftables : tout
-  sauf `lo` rejeté ; équivalent iptables dans le fichier).
-- **Mandataire authentifié** `/api/stations/{code}/stereotool/ui/*` (HTTP **et** WebSocket, hors en-tête de contrat) vers `127.0.0.1:8091`.
-  Un navigateur intégré ne sait pas poser de jeton : le poste demande un **ticket à usage unique** (`POST S/stereotool/ui-ticket`, administrateur,
-  60 s), ouvre l'URL `?ticket=…`, le mandataire l'échange contre un **cookie de session HttpOnly, Secure, SameSite=Strict, limité au chemin** de la
-  station (8 h glissantes, en mémoire), puis redirige sans le ticket. Refusé en HTTP en clair hors boucle locale. Pages HTML réécrites pour
-  marcher sous le préfixe (balise `base`, liens « /x » du site, et un script qui fait de même pour `WebSocket`, `fetch`, `XMLHttpRequest`,
-  `EventSource`) ; redirections et cookies de l'interface ramenés sous le préfixe ; le cookie de session ne part jamais vers Stereo Tool.
-- **Poste** : fenêtre « Stereo Tool » (Paramètres › Diffusion) avec **WebView2** (moteur Evergreen de Windows 10 / 11 ; absent : message clair,
-  le reste de la fenêtre marche). Certificat auto-signé de l'API accepté **seulement si son empreinte SHA-256 est celle épinglée** (TOFU,
-  ADR-0039) pour cet hôte et ce port (`ServerCertificateErrorDetected`), navigation limitée au préfixe du mandataire, nouvelles fenêtres
-  bloquées. En-tête : état (TRAITÉ neutre ; BYPASS, SECOURS BRUT, DÉMARRAGE en ambre), preset et date, licence (ambre si absente), latence,
-  BYPASS (confirmé), « Envoyer un fichier STS… », « Télécharger le STS actif », « Licence… » (clé masquée).
+- stereo_tool_cmd's `-w` opens the interface **on all interfaces, without a password** (no address option): port **8091** by default
+  (`stereotool.webPort`, 0 = no interface), closed to the network by **`deploy/stereotool/nftables-stereotool-ui.nft`** (nftables rule: everything
+  except `lo` rejected; iptables equivalent in the file).
+- **Authenticated proxy** `/api/stations/{code}/stereotool/ui/*` (HTTP **and** WebSocket, outside the contract header) to `127.0.0.1:8091`.
+  An embedded browser cannot set a token: the studio app asks for a **single-use ticket** (`POST S/stereotool/ui-ticket`, administrator,
+  60 s), opens the URL `?ticket=…`, the proxy exchanges it for a **session cookie HttpOnly, Secure, SameSite=Strict, limited to the path** of the
+  station (8 h sliding, in memory), then redirects without the ticket. Refused over plain HTTP outside loopback. HTML pages rewritten to
+  work under the prefix (`base` tag, site "/x" links, and a script that does the same for `WebSocket`, `fetch`, `XMLHttpRequest`,
+  `EventSource`); redirects and cookies of the interface brought back under the prefix; the session cookie never goes to Stereo Tool.
+- **Studio app**: "Stereo Tool" window (Paramètres › Diffusion) with **WebView2** (Evergreen engine of Windows 10 / 11; absent: clear message,
+  the rest of the window works). The API's self-signed certificate is accepted **only if its SHA-256 fingerprint is the pinned one** (TOFU,
+  ADR-0039) for this host and port (`ServerCertificateErrorDetected`), navigation limited to the proxy prefix, new windows
+  blocked. Header: state (TRAITÉ neutral; BYPASS, SECOURS BRUT, DÉMARRAGE in amber), preset and date, licence (amber if absent), latency,
+  BYPASS (confirmed), "Envoyer un fichier STS…", "Télécharger le STS actif", "Licence…" (key masked).
 
-### Sorties de diffusion depuis le poste (Icecast / SHOUTcast)
+### Broadcast outputs from the studio app (Icecast / SHOUTcast)
 
-`GET/PUT S/outputs`, `DELETE S/outputs/{id}`, `POST S/outputs/test` (administrateur, contrat 1.7) sur les profils d'encodeurs existants (CLI
-`radio-server encoder …` inchangée) : nom, type, hôte, port, point de montage, utilisateur, **mot de passe en écriture seule** (« •••• enregistré
-», vide = inchangé ; `GET /encoders` ne le renvoie plus non plus), codec, débit, fréquence, titres, nom / genre / site / annuaire, active, et
-**signal traité ou brut** (`SignalSource`, colonne nouvelle, défaut traité). Chaque enregistrement **redémarre seulement la sortie concernée**
-(rechargement immédiat du `StationEncoderRunner`), jamais l'antenne ; audité (`output.save` avec « mot de passe modifié », jamais sa valeur ;
-`output.delete`, `output.test`). « **Tester la connexion** » : le serveur se connecte, s'authentifie comme source, lit la réponse et referme sans
-rien diffuser : mot de passe refusé (401), point de montage occupé (403 « Mountpoint in use »), adresse introuvable (DNS), connexion refusée,
-délai dépassé, réponse inattendue ; une sortie qui diffuse déjà le dit sans essayer. État en direct : connectée depuis, débit réel
-(`currentKbps`), reconnexions, dernière erreur. Prérèglage **hébergeur Icecast** : Icecast 2, port 80, utilisateur `source`, MP3 128 kb/s ; serveur,
-point de montage et mot de passe à copier depuis l'espace client de l'hébergeur.
+`GET/PUT S/outputs`, `DELETE S/outputs/{id}`, `POST S/outputs/test` (administrator, contract 1.7) on the existing encoder profiles (CLI
+`radio-server encoder …` unchanged): name, type, host, port, mount point, user, **write-only password** ("•••• enregistré
+", empty = unchanged; `GET /encoders` no longer returns it either), codec, bitrate, sample rate, titles, name / genre / site / directory, active, and
+**processed or raw signal** (`SignalSource`, new column, default processed). Each save **restarts only the output concerned**
+(immediate reload of the `StationEncoderRunner`), never the air; audited (`output.save` with "password changed", never its value;
+`output.delete`, `output.test`). "**Tester la connexion**": the server connects, authenticates as a source, reads the response and closes without
+broadcasting anything: password refused (401), mount point in use (403 "Mountpoint in use"), address not found (DNS), connection refused,
+timeout, unexpected response; an output that is already broadcasting says so without trying. Live state: connected since, real bitrate
+(`currentKbps`), reconnections, last error. **Icecast host** preset: Icecast 2, port 80, user `source`, MP3 128 kb/s; server,
+mount point and password to be copied from the host's customer area.
 
-### L'état partout
+### The state everywhere
 
-Bande d'état du poste : « TECHNIQUE OK » inclut le traitement ; BYPASS, SECOURS BRUT et DÉMARRAGE s'écrivent en ambre (« TRAITEMENT : SECOURS
-BRUT »), le détail est dans l'infobulle. WebSocket : message `stereotool`. Santé : contrôle « traitement » (secours = dégradé). Ligne OnAir du
-journal : « | traitement TRAITÉ (latence calibrée 52 ms) ». `status.json` dans le dossier de la station, lu par `radio-server stereotool status`.
+Studio app status band: "TECHNIQUE OK" includes the processing; BYPASS, SECOURS BRUT and DÉMARRAGE are written in amber ("TRAITEMENT : SECOURS
+BRUT"), the detail is in the tooltip. WebSocket: `stereotool` message. Health: "processing" check (fallback = degraded). OnAir log line:
+"| traitement TRAITÉ (latence calibrée 52 ms)". `status.json` in the station folder, read by `radio-server stereotool status`.
 
-### Activation et paquet
+### Activation and package
 
-Désactivé tant que ni `RADIO_STEREOTOOL_CMD` (chemin du binaire) ni `radio-server stereotool enable RADIO` ne l'activent : déployer ce serveur ne
-change rien au son. Activé ou désactivé à chaud, le retard commun passe de 0 à 2000 ms (750 ms avant le complément du 2026-10-03 ; ou l'inverse) : les flux rejouent (ou sautent) une fois
-750 ms. Le paquet crée `/var/lib/radio-server/stereotool` (0700, radio) et livre la règle nftables dans `/usr/share/doc/radio-server/`.
+Disabled as long as neither `RADIO_STEREOTOOL_CMD` (path of the binary) nor `radio-server stereotool enable RADIO` enables it: deploying this server does not
+change the sound. Enabled or disabled hot, the common delay goes from 0 to 2000 ms (750 ms before the addendum of 2026-10-03; or the reverse): the streams replay (or skip) once
+750 ms. The package creates `/var/lib/radio-server/stereotool` (0700, radio) and ships the nftables rule in `/usr/share/doc/radio-server/`.
 
-## Ce que stereo_tool_cmd 11.05 ne sait pas faire (aide du binaire, rien d'inventé)
+## What stereo_tool_cmd 11.05 cannot do (from the binary's help, nothing invented)
 
-- **Pas d'adresse d'écoute** pour `-w` : l'interface écoute partout → pare-feu obligatoire (règle livrée) ou `stereotool.webPort` à 0.
-- **Pas d'export à chaud** : `-x` / `-X` écrivent un STS en traitement de fichier, aucune commande ne le fait pour un processus en tube. Les
-  réglages faits dans l'interface web vivent dans le processus et **sont perdus à son redémarrage** (nouveau preset, licence, panne). Méthode :
-  exporter depuis l'interface si elle le propose (un téléchargement du navigateur intégré va dans le dossier Téléchargements du poste),
-  sinon « Télécharger le STS actif », modifier, « Envoyer un fichier STS… ».
-- **Licence en ligne de commande** : `-k` est la seule façon de la passer ; elle est donc visible dans `/proc/<pid>/cmdline` pour les autres
-  comptes de la machine. Monter `/proc` avec `hidepid=2` sur la machine d'antenne pour la cacher.
-- **Format STS non documenté** : la vérification reste indulgente. Le vrai preset du serveur d'essai (`/srv/audio/presets/mon-preset.sts`)
-  n'a pas été relu pour cette décision (consigne de ne pas toucher au serveur d'essai) : à contrôler à la bascule avec
-  `radio-server stereotool sts RADIO "/srv/audio/presets/mon-preset.sts"` (avertissements écrits).
-- **Pas d'état ni de mesure de latence exportés** : la latence est calibrée par un balayage au démarrage de chaque instance (complément du 2026-10-03), la santé déduite du
-  débit de sortie.
-- **Interface web non inspectée** (binaire non lancé ici) : le mandataire relaie HTTP et WebSocket et réécrit les adresses absolues ; si une
-  version utilise une adresse qu'il ne voit pas (port codé en dur dans un script compilé), l'interface reste accessible par tunnel SSH.
+- **No listening address** for `-w`: the interface listens everywhere → firewall mandatory (rule shipped) or `stereotool.webPort` at 0.
+- **No hot export**: `-x` / `-X` write an STS in file-processing mode, no command does it for a process on a pipe. Settings
+  made in the web interface live in the process and **are lost at its restart** (new preset, licence, failure). Method:
+  export from the interface if it offers it (a download from the embedded browser goes to the studio app's Downloads folder),
+  otherwise "Télécharger le STS actif", modify, "Envoyer un fichier STS…".
+- **Licence on the command line**: `-k` is the only way to pass it; it is therefore visible in `/proc/<pid>/cmdline` to the other
+  accounts of the machine. Mount `/proc` with `hidepid=2` on the on-air machine to hide it.
+- **Undocumented STS format**: the verification stays lenient. The real preset of the test server (`/srv/audio/presets/mon-preset.sts`)
+  was not reread for this decision (instruction not to touch the test server): to be checked at the switch with
+  `radio-server stereotool sts RADIO "/srv/audio/presets/mon-preset.sts"` (warnings written).
+- **No state or latency measurement exported**: latency is calibrated by a sweep at the start of each instance (addendum of 2026-10-03), health deduced from the
+  output rate.
+- **Web interface not inspected** (binary not launched here): the proxy relays HTTP and WebSocket and rewrites absolute addresses; if a
+  version uses an address it does not see (port hard-coded in a compiled script), the interface remains reachable through an SSH tunnel.
 
-## Alternatives écartées
+## Alternatives rejected
 
-- *Garder la chaîne externe* (ADR-0040) : panne de Stereo Tool = flux public coupé, configuration par INI, interface ouverte.
-- *Bibliothèque Stereo Tool dans le processus* : un plantage du DSP tomberait l'antenne ; licence différente.
-- *`ProcessorCommand` par encodeur* (ADR-0013) : un processus par flux, panne = encodeur redémarré (trou), pas de bypass aligné ni de secours.
-- *Injection d'un signal de mesure* (clic, bruit) pour la latence **pendant l'antenne** : audible. Retenue au complément du 2026-10-03
-  sous une autre forme : un balayage donné à une instance neuve **avant** le son de l'antenne, dont la sortie n'atteint jamais les encodeurs.
-- *Interface web exposée avec sa propre protection par mot de passe* : pas d'option dans stereo_tool_cmd, et un mot de passe de plus à gérer ;
-  le mandataire réutilise les comptes et l'audit de l'API.
+- *Keeping the external chain* (ADR-0040): Stereo Tool failure = public stream cut, INI configuration, open interface.
+- *Stereo Tool library in the process*: a DSP crash would bring the air down; different licence.
+- *`ProcessorCommand` per encoder* (ADR-0013): one process per stream, failure = encoder restarted (gap), no aligned bypass or fallback.
+- *Injection of a measurement signal* (click, noise) for latency **during the air**: audible. Retained in the addendum of 2026-10-03
+  in another form: a sweep given to a new instance **before** the air sound, whose output never reaches the encoders.
+- *Web interface exposed with its own password protection*: no option in stereo_tool_cmd, and one more password to manage;
+  the proxy reuses the API's accounts and audit.
 
-## Conséquences
+## Consequences
 
-- Latence du flux traité : +2000 ms (retard commun ; 750 ms avant le complément du 2026-10-03), sans effet pour l'auditeur Icecast ; le délai des titres des sorties reste réglé par sortie.
-- CPU : Stereo Tool tourne dans le cgroup de `radio-server` (≈ 2 cœurs avec un preset chargé), à nice 5 sans temps réel. Surveiller « audio :
-  N overrun(s) » du journal la première semaine.
-- Deux traitements le temps d'une bascule depuis ADR-0040 : courte fenêtre à surveiller (procédure ci-dessous).
-- L'incident « traitement » apparaît dans l'historique du poste ; « SECOURS BRUT » passe la technique en ambre sans couper le son.
+- Latency of the processed stream: +2000 ms (common delay; 750 ms before the addendum of 2026-10-03), no effect for the Icecast listener; the titles delay of the outputs stays set per output.
+- CPU: Stereo Tool runs in the `radio-server` cgroup (≈ 2 cores with a preset loaded), at nice 5 without real time. Watch the log's "audio:
+  N overrun(s)" in the first week.
+- Two processings for the duration of a switch from ADR-0040: short window to watch (procedure below).
+- The "processing" incident appears in the studio app's history; "SECOURS BRUT" turns the technical status amber without cutting the sound.
 
-## Bascule depuis la chaîne ADR-0040 (serveur d'essai, une fois)
+## Switch from the ADR-0040 chain (test server, once)
 
-Procédure suivie une fois sur le serveur d'essai (retirée de `docs/guide/administration/mise-en-antenne.md` le 2026-10-30 avec la chaîne externe). En bref : sauvegarde de la base ; `radio-server migrate`
-(colonne `SignalSource` avec valeur par défaut : l'ancien serveur continue) puis installation du paquet ; règle nftables ; `stereotool sts` et
-`stereotool licence` ; `stereotool enable RADIO` ; sortie « traité » de test sur un mount de contrôle, écoutée ; puis `systemctl disable --now
-stereotool` et, dans la fenêtre Diffusion, la sortie passée sur `/live` (quelques secondes sans source, les auditeurs se reconnectent) ;
-`stereotool-in` (FLAC `/live-in`) désactivé, mount caché retiré d'Icecast ; enfin la sortie de l'hébergeur (prérèglage) testée et activée.
-Retour arrière : `systemctl enable --now stereotool` après avoir désactivé la sortie `/live`, puis `encoder enable RADIO stereotool-in`.
+Procedure followed once on the test server (removed from `docs/guide/administration/mise-en-antenne.md` on 2026-10-30 with the external chain). In brief: database backup; `radio-server migrate`
+(`SignalSource` column with a default value: the old server continues) then package installation; nftables rule; `stereotool sts` and
+`stereotool licence`; `stereotool enable RADIO`; test "processed" output on a control mount, listened to; then `systemctl disable --now
+stereotool` and, in the Diffusion window, the output switched to `/live` (a few seconds without a source, listeners reconnect);
+`stereotool-in` (FLAC `/live-in`) disabled, hidden mount removed from Icecast; finally the host's output (preset) tested and enabled.
+Rollback: `systemctl enable --now stereotool` after disabling the `/live` output, then `encoder enable RADIO stereotool-in`.
 
 ## Tests
 
-Faux `stereo_tool_cmd` (`tests/Radio.FakeStereoTool` : même ligne de commande, retard fixe, gain, blocage, plantage, preset refusé) :
-alignement traité / brut à l'échantillon pendant un fondu de bypass (rapport traité / brut toujours entre le gain et 1), plantage, blocage et
-binaire absent (secours brut, incident, relance, aucune fenêtre muette de 10 ms), nouveau preset sans silence, preset refusé au démarrage,
-licence passée à chaque démarrage et jamais journalisée, mesure de latence sur un signal écrêté, vérification STS. API : rôles, bypass persisté
-et audité, licence en écriture seule (réponse, état, audit, `status.json`), presets et historique, ticket / cookie / mandataire HTTP + WebSocket
-(interface factice servie à la racine), sorties sans mot de passe appliquées à chaud (mini Icecast), test de connexion (succès, mot de passe,
-montage occupé, refus, DNS, délai), nouveau preset qui relance le faux binaire avec la licence. Poste : modèles des fenêtres Stereo Tool et
-Diffusion, puce TECHNIQUE, section Diffusion des Paramètres, rendus hors écran.
+Fake `stereo_tool_cmd` (`tests/Radio.FakeStereoTool`: same command line, fixed delay, gain, blocking, crash, preset refused):
+processed / raw alignment to the sample during a bypass fade (processed / raw ratio always between the gain and 1), crash, blocking and
+absent binary (raw fallback, incident, relaunch, no 10 ms silent window), new preset without silence, preset refused at startup,
+licence passed at each start and never logged, latency measurement on a clipped signal, STS verification. API: roles, bypass persisted
+and audited, write-only licence (response, state, audit, `status.json`), presets and history, ticket / cookie / HTTP + WebSocket proxy
+(dummy interface served at the root), outputs without a password applied hot (mini Icecast), connection test (success, password,
+mount in use, refusal, DNS, timeout), new preset that relaunches the fake binary with the licence. Studio app: view-models of the Stereo Tool and
+Diffusion windows, TECHNIQUE chip, Diffusion section of Paramètres, off-screen renderings.
 
-## Complément du 2026-10-03 — latence calibrée au démarrage, jamais changée à l'antenne (station pilote)
+## Addendum of 2026-10-03 — latency calibrated at start, never changed on the air (pilot station)
 
-- **Constat** (serveur d'essai, 03/10, vrai `stereo_tool_cmd` 11.05, preset d'une station dance, musique autour de 128 BPM) : les
-  vérifications périodiques de la latence basculaient sans cesse d'un candidat à l'autre (« latence passee de X a Y trames, realignement
-  par le brut »). Valeurs relevées à 48 kHz : 216, 221, 729, 710, 23 159, 23 350, 23 389, 46 195, 159, 45 824, 41 984, 41 258, 18 581
-  trames. Toutes sont congrues modulo 22 600 à 22 800 trames environ (0,47 s) : **un temps à 128 BPM**. La corrélation accrochait un pic
-  un ou plusieurs temps à côté, avec une corrélation de 0,6 à 0,79 seulement. Chaque « réalignement » passait par le brut et revenait avec
-  un autre décalage d'index : **un temps de musique sauté ou rejoué** à l'antenne. Une fois, l'estimation fausse a dépassé le retard de
-  sortie (750 ms alors) : SECOURS BRUT pendant plusieurs minutes. Le serveur d'essai tourne depuis avec `--delay 2000 --low-latency 0` (pas de
-  `-l`) ; en tube, `stereo_tool_cmd` ne prend que 3 à 5 % d'un cœur.
-- **Cause** : sur une musique très régulière, la corrélation entrée / sortie a des pics presque égaux à chaque temps ; un traitement
-  d'antenne lourd (compression multibande, écrêtage, AGC) écrase ce qui distingue le bon pic. Et la conception d'origine **changeait la
-  latence en direct** sur la foi de cette mesure.
-- **Décisions**
-  - **Calibration au démarrage de chaque instance, jamais à l'antenne** (`LatencyCalibrator`). Avant le son de l'antenne, le routeur donne
-    au processus neuf un signal de calibration : 300 ms de silence, un **balayage logarithmique de 60 Hz à 8 kHz, −14 dBFS crête, 1,8 s**
-    (montée et descente de 20 ms, identique sur les deux canaux), 300 ms de silence ; 2,4 s, 115 200 trames à 48 kHz. Il **remplace** les
-    2,4 premières secondes de l'antenne dans l'entrée de Stereo Tool, ce qui garde la tenue des index intacte : l'entrée d'index *i* du
-    processus est toujours la trame `StartInputIndex + i` du routeur, l'antenne commence à `LiveInputIndex = StartInputIndex + 115 200`.
-  - **La sortie de la calibration n'atteint jamais les encodeurs** : le routeur refuse toute trame traitée dont l'entrée est avant
-    `LiveInputIndex`, quoi que demande le superviseur (testé avec le traité demandé dès le premier bloc). Les encodeurs restent sur le brut
-    aligné au démarrage, comme avant, tant que le superviseur ne veut pas le traité.
-  - **Recherche du balayage** : le thread du routeur garde les 6,4 premières secondes de sortie (signal + 4 s, en mono) ; le superviseur les
-    examine hors du thread audio et du routeur par un **filtre adapté blanchi (GCC-PHAT)** : corrélation croisée par FFT (2^19 points),
-    chaque fréquence de 60 Hz à 8 kHz ramenée à sa seule phase. La compression, l'écrêtage, l'égalisation et le traitement multibande
-    changent les amplitudes, pas la position du pic. Premier essai à signal + 1 s de sortie (latences jusqu'à 1,3 s environ), dernier à
-    signal + 4 s ; le balayage entier doit tenir dans la sortie examinée, sinon on attend. **Validation** : le pic doit dépasser au moins
-    **3 fois** le pic suivant, hors ± 10 ms autour de lui et hors des images harmoniques connues d'un balayage logarithmique (l'écrêtage
-    les place *avant* le vrai pic, à T·ln(k)/ln(f1/f0) : 255, 404, 509 ms…). Un balayage n'a aucune périodicité : pas de pic concurrent à
-    un temps de musique. Résultat : *L* trames, la sortie *j* correspond à l'entrée *j − L*. Une sortie déjà alignée en index (latence
-    seulement dans le temps) donne *L* ≈ 0 ; une latence négative est tolérée jusqu'à −150 ms. Mesuré sur le faux binaire avec un
-    traitement brutal (attaque ×6, compresseur 8:1, écrêtage dur, gain qui flotte de ± 50 %) : exact à l'échantillon, pic 18 à 300 fois
-    au-dessus du suivant ; sortie muette ou bruit : rapport ≈ 1, refusé.
-  - **La latence d'une instance ne change jamais.** La mesure sur la musique (`LatencyEstimator`) reste toutes les 60 s comme
-    **diagnostic** : journal « verification sur la musique (diagnostic) : X trames contre L calibrees (ecart …) ; latence inchangee »,
-    compteurs `LatencyRechecks` / `LatencyMismatches` dans l'état du superviseur. Elle ne peut demander qu'une **recalibration propre**
-    (redémarrage sans couture, fondu vers le brut, comme pour un nouveau preset), et seulement si **5 vérifications de suite** la
-    contredisent de la même façon (± 2 trames), à l'échantillon, avec une confiance d'au moins 0,9 (enveloppe et forme d'onde), et d'un
-    écart **plus court que 250 ms** : un écart de 250 ms ou plus est un multiple d'une période de temps plausible (60 à 240 BPM), donc une
-    ambiguïté de la musique, jamais une raison. Au plus une recalibration automatique toutes les 10 min.
-  - **Tenue des index rompue → recalibration immédiate** : entrée de Stereo Tool saturée (`FeedDropped`) ou sortie débordée
-    (`OutputDropped`) : fondu de 40 ms vers le brut, instance neuve, calibration. Si rien n'est encore sorti, ou si cela se reproduit moins
-    d'une minute après, c'est une panne (relance avec recul, incident) : jamais de boucle de recalibrations. Une sortie illisible reste une
-    panne (relance, donc calibration). Après une calibration, le traité ne prend la main qu'une fois que la sortie retardée sert des index
-    d'après la calibration (2,4 s + latence − retard) : attente normale, sans alerte de marge, même avec un retard de 5 s. **Conservation des échantillons** : le minimum des trames en vol (données − reçues) par fenêtre de 10 s doit rester stable ;
-    une dérive de plus de 250 ms sur deux fenêtres de suite veut dire que Stereo Tool ajoute (silence) ou perd des trames : incident
-    « Stereo Tool rend plus de trames qu'il n'en reçoit (silence ajouté ?) … vérifier que -l (faible latence) n'est pas passé » et
+- **Finding** (test server, 03/10, real `stereo_tool_cmd` 11.05, a dance station's preset, music around 128 BPM): the periodic
+  latency checks kept switching from one candidate to another ("latence passee de X a Y trames, realignement
+  par le brut"). Values recorded at 48 kHz: 216, 221, 729, 710, 23,159, 23,350, 23,389, 46,195, 159, 45,824, 41,984, 41,258, 18,581
+  frames. All are congruent modulo 22,600 to 22,800 frames or so (0.47 s): **one beat at 128 BPM**. The correlation latched onto a peak
+  one or several beats away, with a correlation of only 0.6 to 0.79. Each "realignment" went through the raw and came back with
+  another index offset: **a beat of music skipped or replayed** on the air. Once, the wrong estimate exceeded the output
+  delay (750 ms then): SECOURS BRUT for several minutes. The test server has run since with `--delay 2000 --low-latency 0` (no
+  `-l`); on a pipe, `stereo_tool_cmd` takes only 3 to 5% of a core.
+- **Cause**: on very regular music, the input / output correlation has nearly equal peaks at each beat; heavy air processing
+  (multiband compression, clipping, AGC) flattens what distinguishes the right peak. And the original design **changed the
+  latency live** on the strength of this measurement.
+- **Decisions**
+  - **Calibration at the start of each instance, never on the air** (`LatencyCalibrator`). Before the air sound, the router gives
+    the new process a calibration signal: 300 ms of silence, a **logarithmic sweep from 60 Hz to 8 kHz, −14 dBFS peak, 1.8 s**
+    (20 ms rise and fall, identical on both channels), 300 ms of silence; 2.4 s, 115,200 frames at 48 kHz. It **replaces** the
+    first 2.4 seconds of the air in Stereo Tool's input, which keeps the index tracking intact: the process's input index *i*
+    is always the router's frame `StartInputIndex + i`, the air starts at `LiveInputIndex = StartInputIndex + 115,200`.
+  - **The calibration output never reaches the encoders**: the router refuses any processed frame whose input is before
+    `LiveInputIndex`, whatever the supervisor asks (tested with the processed requested from the first block). The encoders stay on the raw
+    aligned at startup, as before, as long as the supervisor does not want the processed.
+  - **Searching for the sweep**: the router thread keeps the first 6.4 seconds of output (signal + 4 s, in mono); the supervisor
+    examines them outside the audio thread and the router with a **whitened matched filter (GCC-PHAT)**: FFT cross-correlation (2^19 points),
+    each frequency from 60 Hz to 8 kHz reduced to its phase alone. Compression, clipping, equalisation and multiband processing
+    change the amplitudes, not the position of the peak. First attempt at signal + 1 s of output (latencies up to about 1.3 s), last at
+    signal + 4 s; the whole sweep must fit in the examined output, otherwise we wait. **Validation**: the peak must exceed the next peak by at least
+    **3 times**, excluding ± 10 ms around it and the known harmonic images of a logarithmic sweep (clipping
+    places them *before* the true peak, at T·ln(k)/ln(f1/f0): 255, 404, 509 ms…). A sweep has no periodicity: no competing peak at
+    a musical beat. Result: *L* frames, output *j* corresponds to input *j − L*. An output already aligned in index (latency
+    only in time) gives *L* ≈ 0; a negative latency is tolerated down to −150 ms. Measured on the fake binary with
+    brutal processing (attack ×6, 8:1 compressor, hard clipping, gain wobbling by ± 50%): sample-exact, peak 18 to 300 times
+    above the next; silent output or noise: ratio ≈ 1, refused.
+  - **An instance's latency never changes.** The measurement on the music (`LatencyEstimator`) stays every 60 s as a
+    **diagnostic**: log "verification sur la musique (diagnostic) : X trames contre L calibrees (ecart …) ; latence inchangee",
+    counters `LatencyRechecks` / `LatencyMismatches` in the supervisor state. It can only request a **clean recalibration**
+    (seamless restart, fade to the raw, as for a new preset), and only if **5 checks in a row** contradict it in the same way (± 2 frames),
+    sample-exact, with a confidence of at least 0.9 (envelope and waveform), and with a difference **shorter than 250 ms**: a difference of 250 ms or more is a
+    multiple of a plausible beat period (60 to 240 BPM), hence an ambiguity of the music, never a reason. At most one automatic recalibration every 10 min.
+  - **Index tracking broken → immediate recalibration**: Stereo Tool's input saturated (`FeedDropped`) or output overflowed
+    (`OutputDropped`): 40 ms fade to the raw, new instance, calibration. If nothing has come out yet, or if it recurs less than
+    a minute later, it is a failure (relaunch with backoff, incident): never a loop of recalibrations. An unreadable output remains a
+    failure (relaunch, hence calibration). After a calibration, the processed takes over only once the delayed output serves indexes
+    after the calibration (2.4 s + latency − delay): normal wait, without a margin alert, even with a 5 s delay. **Conservation of samples**: the minimum of frames in flight (given − received) per 10 s window must stay stable;
+    a drift of more than 250 ms over two consecutive windows means Stereo Tool adds (silence) or loses frames: incident
+    "Stereo Tool rend plus de trames qu'il n'en reçoit (silence ajouté ?) … vérifier que -l (faible latence) n'est pas passé" and
     recalibration.
-  - **Balayage introuvable** : un nouvel essai avec un processus neuf ; puis incident « Latence de Stereo Tool non calibrée : le signal de
-    calibration reste introuvable dans sa sortie (deux essais) … » et mesure sur la musique acceptée seulement nette (confiance d'enveloppe
-    ≥ 0,9) et confirmée par une seconde mesure (± 2 trames) ; sinon, après 15 s, la dernière latence **calibrée** pour ce preset **et ce
-    `-l`** (`stereotool.latency:<STATION>` = « sha256/l0:trames » ; l'ancienne forme « sha256:trames » est ignorée) ; sinon le brut, avec un
-    incident après 30 s. Une latence mesurée sur la musique n'est jamais enregistrée comme référence.
-  - **Défauts de production** : retard commun **2000 ms** (borné à 100 – 5000, comme avant), **`-l` non passé** (`stereotool.lowLatency` =
-    0). `-l` est **soupçonné** de laisser Stereo Tool compléter par du silence quand son entrée arrive en retard (comportement d'un
-    périphérique temps réel) : des trames sont ajoutées, la correspondance des index glisse et l'on entend un trou. Sans `-l`, en tube,
-    `stereo_tool_cmd` doit conserver exactement le nombre d'échantillons ; le contrôle de conservation le vérifie en production. À 3 – 5 %
-    d'un cœur, `-l` n'apporte rien en charge, et sa faible latence est inutile derrière un retard de 2 s.
-  - **État** : « Traité par Stereo Tool (latence calibrée 52 ms, marge … ms) », ligne OnAir « | traitement TRAITÉ (latence calibrée
-    52 ms) » ; « latence non calibrée, mesurée sur la musique » ou « latence reprise de la dernière calibration » sinon. `radio-server
-    stereotool status` affiche aussi la faible latence (« non (-l non passe, recommande) »). Démarrage : 2,4 s de signal + la latence + le
-    calcul, TRAITÉ environ 4 à 5 s après le lancement de Stereo Tool (brut aligné en attendant).
-- **Non vérifié sur le vrai binaire** (consigne de ne pas toucher au serveur d'essai) : que `stereo_tool_cmd` sans `-l` conserve bien le nombre
-  d'échantillons en tube ; comment le preset de la station traite un balayage à −14 dBFS (porte de bruit, fondu au démarrage, détection de
-  silence qui couperait la première seconde : un nouvel essai puis le secours le couvrent) ; le retard de groupe des filtres de séparation
-  du preset (le pic pourrait s'écarter de quelques échantillons, sans effet audible sur un fondu) ; l'hypothèse sur `-l`. À contrôler au
-  déploiement : journal « latence calibree … (balayage retrouve a N trames, pic X fois au-dessus du suivant) », aucune ligne « derive » ni
-  « recalibration » dans les premières heures, et la ligne « diagnostic » des vérifications (des écarts d'un temps y sont attendus).
-- **Tests** : calibration exacte (± 1 trame) sous écrêtage dur, compression et gain flottant pour des retards de 0 à 150 000 trames, et
-  à travers le vrai tube du faux binaire ; balayage détruit ou absent refusé ; sortie de la calibration jamais servie aux encodeurs, même
-  avec le traité demandé dès le premier bloc ; **dix minutes simulées** d'une boucle à 128 BPM avec un traitement lourd : la vérification
-  sur la musique se trompe d'un temps (22 500 trames, r ≈ 0,9 : l'ancien superviseur aurait réaligné), la latence calibrée ne bouge pas,
-  jamais de brut, jamais de redémarrage ; balayage introuvable : un nouvel essai puis la mesure sur la musique avec l'incident ; entrée
-  saturée : recalibration sur une instance neuve ; faux processeur qui complète par du silence quand son entrée tarde : vu par le contrôle
-  de conservation, incident, recalibration. Faux binaire étendu (`FAKE_ST_DRIVE`, `FAKE_ST_CLIP`, `FAKE_ST_COMP_THRESHOLD`,
-  `FAKE_ST_COMP_RATIO`, `FAKE_ST_WOBBLE`, `FAKE_ST_MUTE_FRAMES`, `FAKE_ST_PAD_LATE_MS`), traitement partagé avec une chaîne en temps simulé
-  (`SimulatedStereoToolChain` : routeur pas à pas, faux processeur dans le même processus, horloge simulée).
+  - **Sweep not found**: a new attempt with a new process; then incident "Latence de Stereo Tool non calibrée : le signal de
+    calibration reste introuvable dans sa sortie (deux essais) … " and measurement on the music accepted only if clear (envelope confidence
+    ≥ 0.9) and confirmed by a second measurement (± 2 frames); otherwise, after 15 s, the last **calibrated** latency for this preset **and this
+    `-l`** (`stereotool.latency:<STATION>` = "sha256/l0:frames"; the old form "sha256:frames" is ignored); otherwise the raw, with an
+    incident after 30 s. A latency measured on the music is never saved as a reference.
+  - **Production defaults**: common delay **2000 ms** (bounded to 100 – 5000, as before), **`-l` not passed** (`stereotool.lowLatency` =
+    0). `-l` is **suspected** of letting Stereo Tool pad with silence when its input arrives late (behaviour of a real-time
+    device): frames are added, the index correspondence slides and a gap is heard. Without `-l`, on a pipe,
+    `stereo_tool_cmd` must keep exactly the number of samples; the conservation check verifies this in production. At 3 – 5%
+    of a core, `-l` brings nothing under load, and its low latency is useless behind a 2 s delay.
+  - **State**: "Traité par Stereo Tool (latence calibrée 52 ms, marge … ms)", OnAir line "| traitement TRAITÉ (latence calibrée
+    52 ms)"; "latence non calibrée, mesurée sur la musique" or "latence reprise de la dernière calibration" otherwise. `radio-server
+    stereotool status` also shows the low latency ("non (-l non passe, recommande)"). Startup: 2.4 s of signal + the latency + the
+    computation, TRAITÉ about 4 to 5 s after Stereo Tool launches (aligned raw in the meantime).
+- **Not verified on the real binary** (instruction not to touch the test server): that `stereo_tool_cmd` without `-l` does keep the number of
+  samples on a pipe; how the station's preset handles a sweep at −14 dBFS (noise gate, fade at startup, silence detection that would cut the first second: a new attempt then the fallback cover it); the group delay of the preset's
+  crossover filters (the peak could shift by a few samples, with no audible effect on a fade); the assumption about `-l`. To be checked at
+  deployment: log "latence calibree … (balayage retrouve a N trames, pic X fois au-dessus du suivant)", no "derive" or
+  "recalibration" line in the first hours, and the "diagnostic" line of the checks (differences of one beat are expected there).
+- **Tests**: exact calibration (± 1 frame) under hard clipping, compression and wobbling gain for delays from 0 to 150,000 frames, and
+  through the real pipe of the fake binary; destroyed or absent sweep refused; calibration output never served to the encoders, even
+  with the processed requested from the first block; **ten simulated minutes** of a 128 BPM loop with heavy processing: the check
+  on the music is wrong by one beat (22,500 frames, r ≈ 0.9: the old supervisor would have realigned), the calibrated latency does not move,
+  never any raw, never any restart; sweep not found: a new attempt then measurement on the music with the incident; saturated
+  input: recalibration on a new instance; fake processor that pads with silence when its input is late: seen by the conservation
+  check, incident, recalibration. Extended fake binary (`FAKE_ST_DRIVE`, `FAKE_ST_CLIP`, `FAKE_ST_COMP_THRESHOLD`,
+  `FAKE_ST_COMP_RATIO`, `FAKE_ST_WOBBLE`, `FAKE_ST_MUTE_FRAMES`, `FAKE_ST_PAD_LATE_MS`), shared processing with a simulated-time chain
+  (`SimulatedStereoToolChain`: router step by step, fake processor in the same process, simulated clock).
 
-## Complément du 2026-11-04 — réduction du niveau du traité
+## Addendum of 2026-11-04 — level reduction of the processed signal
 
-Une station trouvait son flux traité trop fort. Baisser la sortie dans l'interface web de Stereo Tool ne tient pas : le réglage est perdu au
-prochain redémarrage (voir plus haut). Le serveur applique donc lui-même une **réduction** au son qui sort de Stereo Tool, avant les sorties
-« traité ».
+A station found its processed stream too loud. Lowering the output in Stereo Tool's web interface does not hold: the setting is lost at the
+next restart (see above). The server therefore applies a **reduction** itself to the sound coming out of Stereo Tool, before the
+"processed" outputs.
 
-- **Réglage** : `stereotool.outputGainDb:<STATION>` en base, de −24 à 0 dB par demi-décibel (0 par défaut). On le saisit en réduction
-  positive : « Niveau de sortie » dans la page Stereo Tool de l'administration (audité `stereotool.level`), ou
-  `radio-server stereotool reduce RADIO <dB>`. Pas d'amplification : Stereo Tool sort déjà à son plafond.
-- **Où** : dans le routeur (`SignalRouter.ProcessedGainDb`), sur le seul signal de Stereo Tool, avant le fondu avec le brut. Le brut garde
-  son niveau : sorties « brut », bypass, secours et démarrage. La calibration et la vérification de la latence lisent l'historique non réduit.
-- **Quand** : l'administration l'applique tout de suite, la ligne de commande sous 2 s (relecture des réglages). Le changement passe par une
-  rampe linéaire de 100 ms par écart de gain de 1 (environ 50 ms pour 6 dB), jamais par un saut.
-- **Vu** : page Stereo Tool (« Réduction »), `stereotool status`, ligne OnAir « traitement TRAITÉ (…), niveau −3.0 dB ». Le contrat de
-  l'API ne change pas : le poste ne montre pas encore ce réglage.
-- **Tests** : en temps simulé, le rapport traité / brut passe de 0,5 à 0,25 en une rampe monotone d'environ 50 ms, puis vaut le brut à
-  son niveau pendant un bypass ; dans l'administration, bornes, saisie illisible, persistance, audit et application immédiate au routeur.
+- **Setting**: `stereotool.outputGainDb:<STATION>` in the database, from −24 to 0 dB in half-decibel steps (0 by default). It is entered as a positive
+  reduction: "Niveau de sortie" in the Stereo Tool page of the administration (audited `stereotool.level`), or
+  `radio-server stereotool reduce RADIO <dB>`. No amplification: Stereo Tool already outputs at its ceiling.
+- **Where**: in the router (`SignalRouter.ProcessedGainDb`), on Stereo Tool's signal alone, before the fade with the raw. The raw keeps
+  its level: "raw" outputs, bypass, fallback and startup. Calibration and latency verification read the unreduced history.
+- **When**: the administration applies it immediately, the command line within 2 s (settings reread). The change goes through a
+  linear ramp of 100 ms per gain difference of 1 (about 50 ms for 6 dB), never through a jump.
+- **Seen**: Stereo Tool page ("Réduction"), `stereotool status`, OnAir line "traitement TRAITÉ (…), niveau −3.0 dB". The API contract does not
+  change: the studio app does not show this setting yet.
+- **Tests**: in simulated time, the processed / raw ratio goes from 0.5 to 0.25 in a monotonic ramp of about 50 ms, then equals the raw at
+  its level during a bypass; in the administration, bounds, unreadable input, persistence, audit and immediate application to the router.
 
-## Complément du 2026-11-05 — le niveau vaut pour tout ce qui part sur les sorties « traité »
+## Addendum of 2026-11-05 — the level applies to everything that goes out on the "processed" outputs
 
-Mesures en LUFS sur un flux réel, avec une réduction réglée à −20 dB : traité ≈ −29 LUFS, **brut pendant la calibration ≈ −14,6 LUFS** (crête −1,2 dBFS), soit environ
-15 dB de plus pendant 5 s à chaque redémarrage. Un clic sur bypass ou une panne de Stereo Tool donnait le même saut. Le « brut garde son niveau » du complément précédent est
-abandonné pour les sorties « traité ».
+LUFS measurements on a real stream, with a reduction set to −20 dB: processed ≈ −29 LUFS, **raw during calibration ≈ −14.6 LUFS** (peak −1.2 dBFS), i.e. about
+15 dB louder for 5 s at each restart. A click on bypass or a Stereo Tool failure gave the same jump. The "raw keeps its level" of the previous addendum is
+abandoned for the "processed" outputs.
 
-- **Où** : toujours dans le routeur (`SignalRouter.ProcessedGainDb`), mais après le fondu traité / brut, sur le tampon des seules sorties « traité ». Traité et brut restent alignés et au
-  même gain pendant le fondu. Démarrage, calibration, secours automatique, bypass : le brut part au niveau réglé. Aucune allocation par bloc : ce tampon existait déjà.
-- **Sorties « brut »** : inchangées, elles reçoivent le bus intact (`EncoderSignalSource.Dry`). La calibration et la vérification de la latence lisent toujours l'historique non réduit.
-- **Quand** : acquis d'emblée tant que rien n'est parti, pas de rampe depuis 1 au démarrage. Le réglage est lu avant le premier bloc du routeur (ordre de démarrage : ADR-0051, complément
-  du 2026-11-05). Ensuite, même rampe qu'avant (100 ms par écart de gain de 1), y compris sur le brut pendant un bypass.
-- **Traitement désactivé** : le réglage vaut aussi. Couper Stereo Tool ne fait pas remonter le son d'un coup, l'état le dit (« réduit de 20 dB ») et la carte reste sur la page. Le remettre à
-  0 rend le bus tel quel.
-- **Conséquence voulue** : le brut réduit est plus bas que le traité réduit (≈ −34,6 LUFS contre −29 LUFS dans la mesure ci-dessus) : jamais plus fort, quitte à être un peu plus discret ces
-  quelques secondes.
-- **Vérifié** : mêmes conditions que le complément de l'ADR-0051, faux Stereo Tool de gain 1,9, réduction de 20 dB, sonie momentanée après le retour du serveur : brut **−22,9 LUFS** avant le
-  correctif, **−43,0 LUFS** après, traité −37,3 LUFS dans les deux cas. Tests en temps simulé (`StereoToolOutputLevelTests`) : −20 dB dès la première trame, sorties « brut » identiques
-  au bus à l'échantillon, fondu aligné et monotone, panne au niveau réglé, rampe en bypass, aucune allocation par bloc. **Non joué** : le vrai Stereo Tool.
+- **Where**: still in the router (`SignalRouter.ProcessedGainDb`), but after the processed / raw fade, on the buffer of the "processed" outputs alone. Processed and raw stay aligned and at the
+  same gain during the fade. Startup, calibration, automatic fallback, bypass: the raw goes out at the set level. No allocation per block: this buffer already existed.
+- **"Raw" outputs**: unchanged, they receive the bus intact (`EncoderSignalSource.Dry`). Calibration and latency verification still read the unreduced history.
+- **When**: acquired immediately as long as nothing has gone out, no ramp from 1 at startup. The setting is read before the router's first block (startup order: ADR-0051, addendum
+  of 2026-11-05). Afterwards, same ramp as before (100 ms per gain difference of 1), including on the raw during a bypass.
+- **Processing disabled**: the setting applies too. Switching Stereo Tool off does not bring the sound back up all at once, the state says so ("réduit de 20 dB") and the card stays on the page. Putting it back to
+  0 gives the bus as is.
+- **Intended consequence**: the reduced raw is lower than the reduced processed (≈ −34.6 LUFS against −29 LUFS in the measurement above): never louder, even if a little more discreet during those
+  few seconds.
+- **Verified**: same conditions as the ADR-0051 addendum, fake Stereo Tool with gain 1.9, 20 dB reduction, momentary loudness after the server returns: raw **−22.9 LUFS** before the
+  fix, **−43.0 LUFS** after, processed −37.3 LUFS in both cases. Simulated-time tests (`StereoToolOutputLevelTests`): −20 dB from the first frame, "raw" outputs identical
+  to the bus to the sample, aligned and monotonic fade, failure at the set level, ramp in bypass, no allocation per block. **Not played**: the real Stereo Tool.
 
-## Complément du 2026-10-20 — réglages déplacés vers l'administration web du serveur (poste 0.3.4)
+## Addendum of 2026-10-20 — settings moved to the server's web administration (studio app 0.3.4)
 
-Demande de la direction : « Je ne veux plus voir le site Stereo Tool sur le client ». Les fenêtres **Stereo Tool** (WebView2, ticket,
-certificat épinglé dans le navigateur intégré) et **Diffusion** quittent le poste, avec la section Paramètres › Diffusion et le paquet
-`Microsoft.Web.WebView2`. Bypass, preset, licence, interface de Stereo Tool et sorties se règlent dans l'**administration web servie par le
-serveur** (`{API}/admin/`). Le poste n'y ajoute qu'une entrée « **Administration du serveur…** » (barre du haut et Paramètres ›
-Administration, administrateur seulement, grisée avec sa raison sinon) qui ouvre cette adresse dans le **navigateur par défaut** ; un
-certificat auto-signé épinglé (ADR-0039) y est annoncé en une phrase (le navigateur avertit une fois). La bande d'état garde l'état en
-lecture seule (TRAITEMENT : BYPASS / SECOURS BRUT / DÉMARRAGE, sorties BLOQUÉ, LOGGER COUPÉ). Les routes de l'API (`S/stereotool`,
-`S/outputs`, ticket du mandataire) ne changent pas ; les clients typés `ApiStereoToolStore` et `ApiBroadcastOutputStore` restent dans
-`Radio.Client.Core` pour les tests d'intégration de l'API.
+Request from management: "I no longer want to see the Stereo Tool site on the client". The **Stereo Tool** windows (WebView2, ticket,
+pinned certificate in the embedded browser) and **Diffusion** leave the studio app, with the Paramètres › Diffusion section and the
+`Microsoft.Web.WebView2` package. Bypass, preset, licence, Stereo Tool interface and outputs are set in the **web administration served by the
+server** (`{API}/admin/`). The studio app only adds an entry "**Administration du serveur…**" (top bar and Paramètres ›
+Administration, administrator only, greyed out with its reason otherwise) that opens this address in the **default browser**; a pinned
+self-signed certificate (ADR-0039) is announced there in one sentence (the browser warns once). The status band keeps the state read-only
+(TRAITEMENT : BYPASS / SECOURS BRUT / DÉMARRAGE, outputs BLOQUÉ, LOGGER COUPÉ). The API routes (`S/stereotool`,
+`S/outputs`, proxy ticket) do not change; the typed clients `ApiStereoToolStore` and `ApiBroadcastOutputStore` stay in
+`Radio.Client.Core` for the API integration tests.

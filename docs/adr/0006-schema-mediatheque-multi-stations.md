@@ -1,140 +1,135 @@
-# ADR-0006 — Schéma de médiathèque : par station, marqueurs en base, chemins hachés
+# ADR-0006 — Library schema: per station, markers in the database, hashed paths
 
-**Statut** : accepté (2026-09-20)
+**English** · [Français](0006-schema-mediatheque-multi-stations.fr.md)
 
-**Décisions** :
-- Un `MediaItem` appartient à **une station**. Le même fichier utilisé par deux antennes donne deux
-  éléments (cues, catégories, historique et compteurs indépendants). Le dédoublonnage par empreinte de
-  contenu (taille + 256 Ko début + 256 Ko fin, SHA-256) se fait donc **dans** une station.
-- Les marqueurs sont stockés en deux jeux : `Auto*` (analyse) et manuels (prioritaires). L'effectif est
-  calculé par `EffectiveCues()` ; les tags du fichier ne portent jamais de marqueur.
-- Le chemin de fichier (jusqu'à 1024 caractères) n'est pas indexable en utf8mb4 sur MariaDB : l'unicité
-  porte sur `FilePathHash` (SHA-256 du chemin normalisé, insensible à la casse sous Windows).
-- Recherche : colonne `SearchText` normalisée (minuscules, sans accents) avec index **FULLTEXT** MariaDB
-  en mode booléen (préfixes) ; repli `LIKE` sur SQLite. Filtres indexés : (station, kind, catégorie),
-  artiste, titre, dernière diffusion, date d'ajout, manquant/actif.
-- Dossiers virtuels en arbre à chemin matérialisé (`/Musique/Années 80`), liaison N-N avec les éléments.
+**Status**: accepted (2026-09-20)
 
-**Alternatives écartées** : élément global partagé entre stations (mélange des historiques de rotation),
-marqueurs dans les tags (fichiers réécrits sur un partage, incompatibles avec plusieurs stations),
-colonne JSON pour les cues (non filtrable, migrations opaques).
+**Decisions**:
+- A `MediaItem` belongs to **one station**. The same file used by two stations gives two items (independent cues, categories, history and counters).
+  De-duplication by content fingerprint (size + first 256 KB + last 256 KB, SHA-256) therefore happens **within** a station.
+- Markers are stored in two sets: `Auto*` (analysis) and manual (which take priority). The effective one is computed by `EffectiveCues()`; the file
+  tags never carry a marker.
+- The file path (up to 1024 characters) cannot be indexed in utf8mb4 on MariaDB: uniqueness rests on `FilePathHash` (SHA-256 of the normalised path,
+  case-insensitive on Windows).
+- Search: a normalised `SearchText` column (lower case, no accents) with a MariaDB **FULLTEXT** index in boolean mode (prefixes); `LIKE` fallback on
+  SQLite. Indexed filters: (station, kind, category), artist, title, last airing, date added, missing/active.
+- Virtual folders as a materialised-path tree (`/Musique/Années 80`), many-to-many link with the items.
 
-## Complément du 2026-11-17 — un titre dans plusieurs catégories (contrat 1.33)
+**Alternatives rejected**: a global item shared between stations (rotation histories get mixed), markers in the tags (files rewritten on a share,
+incompatible with several stations), a JSON column for the cues (not filterable, opaque migrations).
 
-**Constat.** Un élément appartient à une seule catégorie (`MediaItems.CategoryId`). Un titre qui doit tourner dans deux couleurs (par exemple
-« Courant » et « Danse ») oblige à dupliquer le fichier : deux fiches, deux historiques, deux clés de séparation « piste ». Le même morceau peut
-alors passer deux fois en trois heures, une fois par fiche, et les statistiques se partagent entre les deux.
+## Addendum of 2026-11-17 — one track in several categories (contract 1.33)
 
-**Décision : une catégorie principale et des catégories secondaires.** Conception écrite avant le code ; les points restés ouverts sont tranchés
-du côté le plus prudent et signalés comme tels.
+**Finding.** An item belongs to a single category (`MediaItems.CategoryId`). A track that must rotate in two colours (for example "Courant"
+("Current") and "Danse" ("Dance")) forces the file to be duplicated: two item details, two histories, two "track" separation keys. The same song can
+then air twice within three hours, once per item, and the statistics are split between the two.
 
-### Modèle, migration, contrat
-- `MediaItems.CategoryId` ne change ni de sens ni de place : c'est la **catégorie principale**. Elle range le titre dans la médiathèque, donne
-  sa nature au geste « Déplacer », ses **règles de catégorie** (fenêtres de séparation, budget de pénalité, plafond par heure) et le compte des
-  plafonds.
-- Nouvelle table d'appartenance `MediaItemCategories (MediaItemId, CategoryId, AddedAt)`, clé (élément, catégorie), index sur la catégorie,
-  clés étrangères en cascade vers `MediaItems` et `Categories` (la cascade ne sert qu'à la suppression d'une station entière : voir plus bas).
-  Une ligne n'est jamais la catégorie principale de l'élément : tout geste qui fait d'une catégorie secondaire la principale retire la ligne.
-- Migration EF `MediaItemCategories` (création de la table seule, aucune donnée touchée : sans ligne, tout se comporte comme avant) et
-  complément SQLite `SqliteCreateMediaItemCategories` (une base SQLite existante reçoit la table au démarrage ; même texte que `EnsureCreated`,
-  vérifié par test). **Déploiement avec migration.**
-- Contrat **1.33** (numéro provisoire, renuméroté à la fusion ; seuil unique `MediaCategoryRules.FirstContractMinor`) : `MediaItemDto` et
-  `MediaDetailDto.SecondaryCategoryIds` ; `MediaQueryDto.IncludeSecondary` (paramètre `secondary=true` de `GET S/media/page`) ;
-  `MediaTreeNodeDto.SecondaryCount` ; `POST S/media/categories` (`MediaCategoryMembershipRequest` : ajouter aussi, ou retirer, sans déplacer ;
-  droit `mediatheque.classer`, comme ranger ; audit `media.categories`) ; `MediaMoveUndoDto.SecondaryCategoryId` / `WasSecondary`.
-- **Nature** : un élément n'entre dans une catégorie secondaire que si un déplacement vers elle ne changerait pas sa nature, entre natures
-  comparables (`MediaCategoryRules.CanAlsoBelong`) : un titre de musique n'entre pas dans des jingles ; un flux, une commande, un voice track ou
-  un montage d'extraits n'entrent dans aucune catégorie secondaire. Un élément sans catégorie principale n'en reçoit pas (« rangez-le d'abord »).
-  Refus nommés, élément par élément ; rien n'est écrit pour eux.
+**Decision: one primary category and secondary categories.** The design was written before the code; the points left open are settled on the more
+cautious side and flagged as such.
 
-### Générateur
-- **Sources** : `MediaCatalog.Matches` retient un titre si sa catégorie principale **ou** une de ses catégories secondaires est dans la source,
-  sous-catégories comprises (une source « Classiques » tire un titre secondaire de « Classiques 80 »). Les autres filtres de la source (années,
-  énergie, genre, humeur, dossier) s'appliquent comme avant. Un titre sans catégorie secondaire passe par le seul test d'avant.
-- **Rotation et séparations** : un titre reste **un seul candidat** (`Candidate`), avec une seule dernière référence (`LastRef`) et ses clés
-  piste, titre, artiste, album. Les séparations se calculent sur le titre, jamais par catégorie : un passage tiré par « Courant » tient le
-  même titre hors de « Danse » pendant la fenêtre. L'ordre « le moins récemment diffusé d'abord » est commun aux deux catégories.
-- **Règles de catégorie** (fenêtres, budget, plafond par heure) : celles de la **catégorie principale**, où que le titre soit tiré. Le plafond
-  par heure compte les titres par catégorie principale (`PlannedEntry.CategoryId` inchangé). *Question ouverte, réponse prudente* : un titre
-  rangé dans « Courant » et tiré par « Danse » ne compte pas dans le plafond de « Danse » et ne prend pas ses fenêtres. C'est la seule lecture
-  où les règles d'un titre ne dépendent pas de la source qui l'a tiré, donc où aucun tirage ne le fait revenir plus tôt ; si l'exploitation
-  veut l'inverse, il faudra une règle explicite et ses tests, pas un effet de bord.
-- **`NoCandidate`, source vide** : `PoolSize` et les phrases comptent les titres secondaires ; une catégorie qui ne contient que des titres
-  secondaires n'est pas « vide ». Rien d'autre ne change dans les conflits.
-- **`PickSource`** et les lignes de log ne changent pas ; la ligne garde la catégorie principale du titre, `SourceLabel` dit toujours le créneau.
-- **Identité stricte** : sans ligne `MediaItemCategories`, le catalogue, l'ordre des candidats, les tirages et le log sont ceux d'avant. Vérifié
-  par une empreinte SHA-256 d'un log de 24 h (horloge qui tire dans chaque catégorie et une sous-catégorie, règles de catégorie, plafonds, heure
-  souple, graine 5) calculée sur `main` (1b7e135) **avant** la fonctionnalité et épinglée dans `MultiCategoryGenerationTests` ; même empreinte
-  quand des titres reçoivent une catégorie secondaire qu'aucune source ne tire. Performance : une requête de plus au chargement du contexte
-  (`MediaItemCategories` de la station), un test de tableau vide par candidat ; le test des 20 000 titres reste sous sa limite.
-- Rejeu sur le vrai moteur en temps simulé (`AirSimulation`) de six heures où des titres ont des catégories secondaires : pas de silence, tops à
-  l'heure, aucun titre rejoué avant la séparation du titre sans que sa ligne le dise.
+### Model, migration, contract
+- `MediaItems.CategoryId` changes neither meaning nor place: it is the **primary category**. It files the track in the library, gives the "Déplacer"
+  ("Move") gesture its nature, supplies its **category rules** (separation windows, penalty budget, per-hour cap) and the count for the caps.
+- New membership table `MediaItemCategories (MediaItemId, CategoryId, AddedAt)`, with key (item, category), an index on the category, and cascading
+  foreign keys to `MediaItems` and `Categories` (the cascade is only for deleting a whole station: see below). A row is never the item's primary
+  category: any gesture that makes a secondary category the primary one removes the row.
+- EF migration `MediaItemCategories` (creates the table only, no data touched: with no rows, everything behaves as before) and SQLite supplement
+  `SqliteCreateMediaItemCategories` (an existing SQLite database gets the table at startup; same text as `EnsureCreated`, checked by a test).
+  **Deployment with migration.**
+- Contract **1.33** (provisional number, renumbered at merge; single threshold `MediaCategoryRules.FirstContractMinor`): `MediaItemDto` and
+  `MediaDetailDto.SecondaryCategoryIds`; `MediaQueryDto.IncludeSecondary` (parameter `secondary=true` of `GET S/media/page`);
+  `MediaTreeNodeDto.SecondaryCount`; `POST S/media/categories` (`MediaCategoryMembershipRequest`: also add, or remove, without moving; permission
+  `mediatheque.classer`, like filing; audit `media.categories`); `MediaMoveUndoDto.SecondaryCategoryId` / `WasSecondary`.
+- **Nature**: an item enters a secondary category only if a move to it would not change its nature, among comparable natures
+  (`MediaCategoryRules.CanAlsoBelong`): a music track does not enter jingles; a stream, a command, a voice track or a hooks montage enter no secondary
+  category. An item with no primary category gets none ("rangez-le d'abord", i.e. file it first). Refusals are named, item by item; nothing is
+  written for them.
 
-### Hors génération
-- **« Régénérer la suite »** et **remplacement d'une ligne d'un élément supprimé** : quand le créneau d'origine est perdu, la source de repli
-  reste la catégorie principale de l'ancienne ligne (comportement d'avant). Le tirage passe par le catalogue : il voit aussi les titres
-  secondaires de cette catégorie.
-- **Bouche-trou et secours** (`AirFillService`) : une source de catégories retient aussi les titres secondaires, **sauf si leur catégorie
-  principale est hors antenne** (« > », « Z_ ») et n'est pas choisie explicitement : un titre rangé à l'écart n'en ressort pas parce qu'on l'a
-  ajouté ailleurs (réponse prudente). « Toute la musique » et la « musique de l'heure » restent calculées sur la catégorie principale.
-- **Action « Insérer depuis une source »** : la catégorie tire aussi ses titres secondaires (même ordre, moins récemment diffusé d'abord).
+### Generator
+- **Sources**: `MediaCatalog.Matches` keeps a track if its primary category **or** one of its secondary categories is in the source, subcategories
+  included (a "Classiques" source draws a secondary track of "Classiques 80"). The source's other filters (years, energy, genre, mood, folder) apply
+  as before. A track with no secondary category goes through the single test it had before.
+- **Rotation and separations**: a track stays **a single candidate** (`Candidate`), with a single last reference (`LastRef`) and its track, title,
+  artist and album keys. Separations are computed on the track, never per category: a pass drawn by "Courant" keeps the same track out of "Danse" for the
+  duration of the window. The "least recently aired first" order is shared by both categories.
+- **Category rules** (windows, budget, per-hour cap): those of the **primary category**, wherever the track is drawn. The per-hour cap counts tracks by
+  primary category (`PlannedEntry.CategoryId` unchanged). *Open question, cautious answer*: a track filed in "Courant" and drawn by "Danse" does not
+  count towards the cap of "Danse" and does not take its windows. This is the only reading where a track's rules do not depend on the source that drew
+  it, so no draw brings it back earlier; if operations want the opposite, it will need an explicit rule and its tests, not a side effect.
+- **`NoCandidate`, empty source**: `PoolSize` and the messages count the secondary tracks; a category that holds only secondary tracks is not "empty".
+  Nothing else changes in the conflicts.
+- **`PickSource`** and the log lines do not change; the line keeps the track's primary category, and `SourceLabel` still says the slot.
+- **Strict identity**: with no `MediaItemCategories` row, the catalogue, the candidate order, the draws and the log are the same as before. Checked by a
+  SHA-256 fingerprint of a 24-hour log (a clock that draws in every category and one subcategory, category rules, caps, soft time, seed 5) computed on
+  `main` (1b7e135) **before** the feature and pinned in `MultiCategoryGenerationTests`; same fingerprint when tracks receive a secondary category that
+  no source draws. Performance: one more query when loading the context (the station's `MediaItemCategories`), one empty-array test per candidate; the
+  20,000-track test stays under its limit.
+- A six-hour replay on the real engine in simulated time (`AirSimulation`) where tracks have secondary categories: no silence, tops on the hour, no
+  track replayed before its separation unless its line says so.
 
-### Contrôles de référence
-- **Suppression d'une catégorie** : refusée tant qu'elle porte des titres en catégorie secondaire (« La catégorie X porte encore N élément(s) en
-  catégorie secondaire : retirez-les d'abord de cette catégorie. »), comme pour ses titres rangés. Réponse prudente : retirer en silence des
-  titres d'une rotation n'est pas un effet de bord acceptable.
-- **Suppression d'un élément** : ses lignes partent avec lui (`MediaDeletionService`, explicitement, comme ses dossiers), et à la suppression
-  d'une station (`StationAdminService`).
-- **Suppression d'un dossier virtuel** : sans rapport, rien ne change.
-- **Changement de nature d'une catégorie** (administration) : les appartenances déjà posées restent ; le tirage ne regarde pas la nature.
+### Outside generation
+- **"Régénérer la suite"** ("Regenerate the rest") and **replacing a line of a deleted item**: when the original slot is lost, the fallback source
+  stays the primary category of the old line (earlier behaviour). The draw goes through the catalogue: it also sees the secondary tracks of that
+  category.
+- **Filler and fallback** (`AirFillService`): a categories source also keeps the secondary tracks, **unless their primary category is off the air**
+  ("> ", "Z_") and is not chosen explicitly: a track filed aside does not come out because it was added elsewhere (cautious answer). "Toute la
+  musique" ("All the music") and the "musique de l'heure" ("music of the hour") stay computed on the primary category.
+- **"Insérer depuis une source" action** ("Insert from a source"): the category also draws its secondary tracks (same order, least recently aired
+  first).
 
-### Déplacer, importer, CLI, exports
-- **Déplacer** (`POST S/media/move`) vers une catégorie secondaire en fait la principale et retire la ligne ; l'annulation la rend
-  (`WasSecondary`). Une annulation renvoyée par un poste plus ancien (sans ces champs) remet les catégories principales seulement. La question
-  « n'aurait plus rien à tirer » compte les titres secondaires. Même règle (la ligne part) pour la fiche (`PUT`), l'ajout d'un fichier relié à
-  une fiche existante et le classement en lot.
-- **Import mAirList** : inchangé. Un item dans plusieurs dossiers reçoit toujours une seule catégorie (le premier dossier de rotation) et un
-  avertissement. *Réponse prudente* : créer d'office des catégories secondaires changerait ce que tire chaque catégorie d'une station déjà
-  importée au moment d'une ré-importation ; l'exploitant les ajoute depuis le poste (l'avertissement le dit). Une ré-importation garde les
-  catégories secondaires posées depuis le poste et retire seulement celle qui redevient la principale.
-- **Administration web** (elle montre et change la catégorie principale),
-  **CLI**, **exports**, **statistiques et relevés** (as-run, droits, audit des heures) : ils lisent la
-  catégorie principale, comme avant ; les relevés de diffusion ne portent pas de catégorie. Le passage d'un titre tiré par sa catégorie
-  secondaire est un passage du titre, compté une fois.
+### Reference checks
+- **Deleting a category**: refused as long as it carries tracks as a secondary category ("La catégorie X porte encore N élément(s) en catégorie
+  secondaire : retirez-les d'abord de cette catégorie."), as for its filed tracks. Cautious answer: silently removing tracks from a rotation is not an
+  acceptable side effect.
+- **Deleting an item**: its rows leave with it (`MediaDeletionService`, explicitly, like its folders), and when a station is deleted
+  (`StationAdminService`).
+- **Deleting a virtual folder**: unrelated, nothing changes.
+- **Changing a category's nature** (administration): the memberships already set remain; the draw does not look at the nature.
 
-### Postes plus anciens
-- Un poste 1.30 ne demande pas `secondary=true` : ses pages de catégorie, ses compteurs et sa fiche ne montrent que la catégorie principale.
-- Son `PUT S/media/{id}` ne porte pas de catégories secondaires et **ne les touche jamais** (la route ne les lit pas) ; seule celle qui devient
-  principale disparaît.
-- Un poste 1.33 face à un serveur plus ancien n'offre aucun des gestes (contrat sous `FirstContractMinor`) et la fiche ne liste que la
-  catégorie principale.
+### Move, import, CLI, exports
+- **Move** (`POST S/media/move`) to a secondary category makes it the primary one and removes the row; undo gives it back (`WasSecondary`). An undo
+  sent back by an older studio app (without these fields) restores the primary categories only. The "would have nothing left to draw" question counts
+  the secondary tracks. Same rule (the row leaves) for the item details (`PUT`), adding a file linked to an existing item, and batch filing.
+- **mAirList import**: unchanged. An item in several folders still gets a single category (the first rotation folder) and a warning. *Cautious
+  answer*: creating secondary categories automatically would change what each category of an already imported station draws at re-import time; the
+  operator adds them from the studio app (the warning says so). A re-import keeps the secondary categories set from the studio app and only removes
+  the one that becomes the primary.
+- **Web administration** (it shows and changes the primary category), **CLI**, **exports**, **statistics and reports** (as-run, royalties, hours
+  audit): they read the primary category, as before; the airing reports carry no category. A track drawn through its secondary category airing is one
+  airing of the track, counted once.
 
-### Complément du 2026-11-17 (relecture indépendante) : nature, annulation, ajout simultané, retour arrière
-- **Nature changée** : quand un geste change la nature d'un titre (déplacement vers une catégorie d'une autre nature, fiche, classement en lot avec
-  alignement, ajout d'un fichier relié à une fiche existante), ses catégories secondaires que la nouvelle nature n'admet plus
-  (`MediaCategoryRules.CanAlsoBelong`) sont retirées dans la même opération : un titre devenu jingle ne reste pas dans « Danse », qu'un créneau de
-  musique tirerait. Le résultat le dit (`MediaMoveResultDto.SecondaryRemoved`, troisième nombre d'`AssignCategoryAsync`, fiche rendue sans elles) ;
-  l'annulation d'un déplacement ne les rend pas.
-- **Annulation d'un déplacement** : la catégorie principale remise est retirée des catégories secondaires du titre (un autre poste a pu l'y ajouter
-  entre-temps) : jamais la même catégorie en principale et en secondaire.
-- **Ajout simultané du même couple** par deux postes : la violation de clé est attendue et absorbée (reprise ligne par ligne, sans les lignes déjà
-  là) ; le geste reste idempotent, jamais une erreur 500. `MediaCategoryMembershipResultDto.ChangedIds` nomme les éléments entrés (ou sortis) par
-  la demande : le poste n'annule que ceux-là.
-- **Compteurs de l'arbre** : regroupés en base par couple (catégorie secondaire, catégorie principale) ; seuls les titres qui ont plusieurs
-  catégories secondaires sont lus ligne à ligne, pour ne compter qu'une fois un titre présent dans deux sous-catégories d'une même famille.
-- **Poste 1.30 qui annule un déplacement vers une catégorie secondaire** : il renvoie l'annulation sans `WasSecondary` ; le titre retrouve sa
-  catégorie principale, mais la catégorie secondaire devenue principale par le déplacement est perdue, sans avertissement (un poste 1.33 la rend).
-  Écrit dans la documentation d'exploitation (GitBook, médiathèque).
-- **Retour arrière vers un serveur sans la fonctionnalité** (1b7e135 ou plus ancien, même base) : la migration n'est pas défaite, la table
-  `MediaItemCategories` reste mais n'est plus lue. Les titres ne sont plus tirés que par leur catégorie principale ; une catégorie qui ne tirait que
-  des titres secondaires devient vide pour le générateur (conflits « source vide » aux prochaines générations, bouche-trous et secours qui
-  passent à la source suivante). Un retour en avant retrouve les appartenances telles qu'elles étaient. Avant un retour arrière, vérifier les
-  horloges qui tirent dans de telles catégories (compteur « + n » de l'arbre sans titre rangé).
+### Older studio apps
+- A 1.30 studio app does not ask for `secondary=true`: its category pages, counters and item details show only the primary category.
+- Its `PUT S/media/{id}` carries no secondary categories and **never touches them** (the route does not read them); only the one that becomes primary
+  disappears.
+- A 1.33 studio app facing an older server offers none of the gestures (contract below `FirstContractMinor`) and the item details list only the
+  primary category.
 
-### Complément du 2026-11-17 (deuxième relecture) : annulation, ré-import, ajout simultané
-- L'**annulation d'un déplacement** applique la même règle de nature : un titre redevenu musique quitte la catégorie de jingles qu'un autre poste
-  lui avait donnée entre-temps (`MediaMoveResultDto.SecondaryRemoved` de l'annulation).
-- Une **ré-importation mAirList** qui change la nature d'une fiche retire ses catégories secondaires d'une autre nature (compteur
-  « categories secondaires retirees (nature) » et avertissement du rapport).
-- **Ajout simultané** : le lot repart d'un point de sauvegarde ; une ligne trouvée déjà là (écrite par l'autre poste) n'est comptée ni dans
-  `changed` ni dans `changedIds` (elle compte dans `unchanged`), et une annulation ne la retire pas.
+### Addendum of 2026-11-17 (independent review): nature, undo, simultaneous add, rollback
+- **Nature changed**: when a gesture changes a track's nature (a move to a category of another nature, item details, batch filing with alignment,
+  adding a file linked to an existing item), its secondary categories that the new nature no longer admits (`MediaCategoryRules.CanAlsoBelong`) are
+  removed in the same operation: a track that became a jingle does not stay in "Danse", which a music slot would draw. The result says so
+  (`MediaMoveResultDto.SecondaryRemoved`, third number of `AssignCategoryAsync`, item details returned without them); undoing a move does not give
+  them back.
+- **Undoing a move**: the primary category put back is removed from the track's secondary categories (another studio app may have added it there in
+  the meantime): never the same category as both primary and secondary.
+- **Simultaneous add of the same pair** by two studio apps: the key violation is expected and absorbed (retry row by row, without the rows already
+  there); the gesture stays idempotent, never a 500 error. `MediaCategoryMembershipResultDto.ChangedIds` names the items that entered (or left) through
+  the request: the studio app only undoes those.
+- **Tree counters**: grouped in the database by pair (secondary category, primary category); only the tracks that have several secondary categories
+  are read row by row, so as to count once a track present in two subcategories of the same family.
+- **1.30 studio app undoing a move to a secondary category**: it sends the undo without `WasSecondary`; the track gets its primary category back, but
+  the secondary category that became primary through the move is lost, without a warning (a 1.33 studio app gives it back). Written in the operations
+  documentation (GitBook, library).
+- **Rollback to a server without the feature** (1b7e135 or older, same database): the migration is not undone, the `MediaItemCategories` table stays
+  but is no longer read. Tracks are only drawn through their primary category; a category that drew only secondary tracks becomes empty for the
+  generator ("empty source" conflicts at the next generations, filler and fallback moving on to the next source). Rolling forward again finds the
+  memberships as they were. Before a rollback, check the clocks that draw in such categories (the "+ n" counter of the tree with no filed track).
+
+### Addendum of 2026-11-17 (second review): undo, re-import, simultaneous add
+- **Undoing a move** applies the same nature rule: a track that is music again leaves the jingles category that another studio app had given it in the
+  meantime (`MediaMoveResultDto.SecondaryRemoved` of the undo).
+- A **mAirList re-import** that changes an item's nature removes its secondary categories of another nature (counter "categories secondaires retirees
+  (nature)" and a warning in the report).
+- **Simultaneous add**: the batch restarts from a savepoint; a row found already there (written by the other studio app) is counted neither in
+  `changed` nor in `changedIds` (it counts in `unchanged`), and an undo does not remove it.

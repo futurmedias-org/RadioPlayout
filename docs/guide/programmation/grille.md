@@ -1,66 +1,69 @@
-# La grille
+# The weekly grid
 
-La grille affecte une horloge et une séquence musicale à chacune des 168 heures de la semaine (7 jours × 24 heures, heure locale de la
-station), avec des rotations de semaines et des exceptions datées. C'est l'équivalent de l'affectation jour × heure de mAirList.
+**English** · [Français](grille.fr.md)
 
-## Lire la grille
+The weekly grid assigns a clock and a music sequence to each of the 168 hours of the week (7 days × 24 hours, station local time), with week
+rotations and dated exceptions. It is the equivalent of mAirList's day × hour assignment.
 
-- La semaine entière à gauche : 7 jours × 24 heures, **les 24 heures visibles sans défiler dès 1280 × 720**.
-- Chaque case écrit le **code de son horloge** sur sa couleur (comme le planning mAirList). La séquence n'est écrite, en petit, que si elle
-  diffère de celle que l'horloge reçoit d'habitude (« sans séq. » quand elle manque). Nom, séquence et résumé de l'horloge en infobulle
-  (« 12 créneaux · ≈ 59:30 planifié · à l'heure »).
-- Case héritée de « toutes les semaines » à 50 % ; case modifiée avec un cadre ambre ; case courante avec un liseret pointillé.
+## Reading the grid
 
-## Affecter
+- The whole week on the left: 7 days × 24 hours, **all 24 hours visible without scrolling from 1280 × 720**.
+- Each cell writes the **code of its clock** on its colour (like the mAirList planning). The sequence is written, small, only if it differs
+  from the one the clock usually gets ("sans séq." when it is missing). Name, sequence and summary of the clock in the tooltip
+  ("12 créneaux · ≈ 59:30 planifié · à l'heure").
+- A cell inherited from "toutes les semaines" at 50 %; a modified cell with an amber frame; the current cell with a dotted edge.
 
-Les outils sont à droite, dans l'ordre du geste :
+## Assigning
 
-1. **Affichage** : la liste (principale ou écran, s'il y en a plusieurs), la couche de semaines, « 168 cases sur 168 affectées ».
-2. **Horloge à poser** : la palette des horloges de la liste affichée ; clic = pinceau.
+The tools are on the right, in the order of the gesture:
+
+1. **Affichage** ("Display"): the list (main or ad break, if there are several), the week layer, "168 cases sur 168 affectées".
+2. **Horloge à poser** ("Clock to place"): the palette of clocks of the displayed list; click = brush.
 3. **Séquence**.
-4. **Affecter** (Entrée) sur les cases sélectionnées · **Pinceau** (Ctrl+B : clic ou glisser affecte directement, bandeau ambre
-   « PINCEAU : STD + JOURNEE ») · **Effacer** (Suppr).
-5. **Copier une journée** (lundi sur mardi, toutes rotations).
+4. **Affecter** ("Assign", Enter) on the selected cells · **Pinceau** ("Brush", Ctrl+B: click or drag assigns directly, amber banner
+   "PINCEAU : STD + JOURNEE") · **Effacer** ("Clear", Del).
+5. **Copier une journée** ("Copy a day"; Monday onto Tuesday, all rotations).
 6. **Exceptions de date**.
-7. Pied : statut, sélection, cases modifiées, Annuler, **Enregistrer la grille** (le seul vert). Seules les cases modifiées sont écrites.
+7. Footer: status, selection, modified cells, Annuler (Undo), **Enregistrer la grille** ("Save the grid"; the only green one). Only the
+   modified cells are written.
 
-Sélection : clic = une case, glisser = un rectangle, Ctrl+clic = ajouter, Maj+clic = étendre ; clic sur un jour = la colonne, sur une heure
-= la ligne ; flèches et Maj+flèches au clavier. Clic droit d'une case : séquence seule, copier / coller la journée, tout sélectionner,
-« Modifier l'horloge STD… ». Échap arrête d'abord le pinceau, puis désélectionne.
+Selection: click = one cell, drag = a rectangle, Ctrl+click = add, Shift+click = extend; click on a day = the column, on an hour = the row;
+arrows and Shift+arrows on the keyboard. Right click on a cell: sequence only, copy / paste the day, select all, "Modifier l'horloge STD…".
+Esc stops the brush first, then deselects.
 
 ## Rotations
 
-Une case est identifiée par (liste, jour, heure, rotation). Chaque rotation est une **couche** de la grille ; sur une couche de rotation,
-les cases sans valeur montrent la valeur par défaut en filigrane.
+A cell is identified by (list, day, hour, rotation). Each rotation is a **layer** of the grid; on a rotation layer, cells with no value show
+the default value as a watermark.
 
-| Rotation | Clé | Sens |
+| Rotation | Key | Meaning |
 |---|---|---|
-| Toutes les semaines | `default` | la valeur par défaut |
-| Semaine k sur n | `w1of2` … `w4of4` | cycle de 2 à 4 semaines, compté depuis le lundi 1er janvier 2024 (pas de rupture au changement d'année) |
-| 1er du mois | `month-first` | le premier jour de ce nom dans le mois |
-| Dernier du mois | `month-last` | le dernier jour de ce nom dans le mois |
+| Toutes les semaines | `default` | the default value |
+| Semaine k sur n | `w1of2` … `w4of4` | a cycle of 2 to 4 weeks, counted from Monday 1 January 2024 (no break at the change of year) |
+| 1er du mois | `month-first` | the first day of that name in the month |
+| Dernier du mois | `month-last` | the last day of that name in the month |
 
-La plus spécifique gagne : mensuelle, puis cycle de semaines, puis défaut.
+The most specific wins: monthly, then week cycle, then default.
 
-## Exceptions de date
+## Date exceptions
 
-Une exception remplace l'horloge (et la séquence) pour **une journée entière** ou **une heure précise** d'une date : « ven. 25/12 · toute
-la journée ». Elle est prioritaire sur toutes les rotations. Une exception sans séquence veut dire « aucune séquence ».
+An exception replaces the clock (and the sequence) for **a whole day** or **a precise hour** of a date: "ven. 25/12 · toute la journée". It
+takes priority over all rotations. An exception without a sequence means "no sequence".
 
-## Les changements d'heure
+## Clock changes
 
-Les heures sont parcourues en UTC : le jour du passage à l'heure d'été compte 23 heures, celui du passage à l'heure d'hiver 25, sans cas
-particulier.
+Hours are walked in UTC: the day of the switch to summer time has 23 hours, the day of the switch to winter time has 25, with no special
+case.
 
-## En ligne de commande
+## On the command line
 
 ```bash
 radio-server program grid RADIO all 6-19 STD --sequence JOURNEE
 radio-server program grid RADIO ven 6-9 STD --rotation w2of2
-radio-server program grid RADIO all all <horloge-d-ecran> --list PUB15
+radio-server program grid RADIO all all <ad-break-clock> --list PUB15
 radio-server program exception RADIO 2026-12-25 day NOEL --sequence WEEKEND
-radio-server program clocks RADIO          # horloges, grille, exceptions, règles
+radio-server program clocks RADIO          # clocks, grid, exceptions, rules
 ```
 
-Décisions : [ADR-0020](../../adr/0020-grille-rotations-listes.md), [ADR-0025](../../adr/0025-sequences-musicales.md),
+Decisions: [ADR-0020](../../adr/0020-grille-rotations-listes.md), [ADR-0025](../../adr/0025-sequences-musicales.md),
 [ADR-0033](../../adr/0033-editeur-horloges-grille-ergonomie.md).

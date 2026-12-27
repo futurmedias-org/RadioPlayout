@@ -1,79 +1,81 @@
-# Comptes et droits
+# Accounts and permissions
 
-Chaque personne a son compte, et chaque compte a ses droits : il n'y a pas de rôle tout fait. Un droit s'accorde ou se refuse par catégorie de fonctions, pour
-toutes les stations ou station par station. Les comptes se règlent dans l'administration web du serveur, ou en ligne de commande pour le dépannage.
+**English** · [Français](comptes-droits.fr.md)
 
-## Ce qu'est un droit
+Each person has their own account, and each account has its own permissions: there is no ready-made role. A permission is granted or denied per category of functions, for
+all stations or station by station. Accounts are managed in the server's web administration, or on the command line for troubleshooting.
 
-- Un **droit** porte le nom de sa catégorie et du geste : `antenne.voir`, `mediatheque.ecouter`, `programmation.voir`, `piges.telecharger`…
-- `antenne.*` vaut toute la catégorie, `*` vaut tout. `@RADIO` limite la règle à une station.
-- **Refusé par défaut** : un compte neuf ne peut rien faire. **Un refus gagne toujours** sur une autorisation.
-- Un **super administrateur** a tout, partout. Il en reste toujours au moins un actif.
-- On n'accorde que ce qu'on détient soi-même, et on ne change pas ses propres droits.
+## What a permission is
 
-Une station où un compte n'a aucun droit n'apparaît nulle part pour lui. Au poste, un bouton sans droit est grisé, avec la raison en infobulle, ou caché.
+- A **permission** is named after its category and the action: `antenne.voir`, `mediatheque.ecouter`, `programmation.voir`, `piges.telecharger`…
+- `antenne.*` means the whole category, `*` means everything. `@RADIO` limits the rule to one station.
+- **Denied by default**: a new account can do nothing. **A denial always wins** over an allowance.
+- A **super administrator** has everything, everywhere. There is always at least one active.
+- You can only grant what you hold yourself, and you cannot change your own permissions.
 
-La liste des écrans et le droit qui ouvre chacun sont dans [Administration web](../../administration-web.md#qui-voit-quoi) ; le catalogue complet est dans
+A station where an account has no permission does not appear anywhere for them. In the studio app, a button without permission is greyed out, with the reason in a tooltip, or hidden.
+
+The list of screens and the permission that opens each one is in [Web administration](../../administration-web.md#who-sees-what); the full catalogue is in
 `src/Shared/Radio.Contracts/Permissions.cs`.
 
-## Quelques comptes types
+## A few typical accounts
 
-Ces exemples sont des points de départ. « Copier les droits d'un autre compte », dans l'administration web, évite de tout refaire.
+These examples are starting points. **Copier les droits d'un autre compte** ("Copy another account's permissions"), in the web administration, saves you from redoing everything.
 
-| Personne | Droits |
+| Person | Permissions |
 |---|---|
-| Elle regarde l'antenne sans y toucher | `antenne.voir`, `mediatheque.voir`, `programmation.voir` |
-| Elle anime sur une station | `antenne.*@RADIO`, `cartwall.*@RADIO`, `voix.*@RADIO`, `mediatheque.voir@RADIO`, `mediatheque.ecouter@RADIO`, `programmation.voir@RADIO` |
-| Elle programme la station | les mêmes, plus `mediatheque.*@RADIO` et `programmation.*@RADIO` |
-| Elle exploite le serveur | super administrateur |
+| Watches the air without touching it | `antenne.voir`, `mediatheque.voir`, `programmation.voir` |
+| Presents on one station | `antenne.*@RADIO`, `cartwall.*@RADIO`, `voix.*@RADIO`, `mediatheque.voir@RADIO`, `mediatheque.ecouter@RADIO`, `programmation.voir@RADIO` |
+| Schedules the station | the same, plus `mediatheque.*@RADIO` and `programmation.*@RADIO` |
+| Runs the server | super administrator |
 
-## Gérer les comptes
+## Managing accounts
 
-Dans l'administration web, écran **Comptes** : créer, régler les droits, désactiver, changer le mot de passe, réinitialiser le téléphone, supprimer. Voir
-[Régler les droits d'un compte](../../administration-web.md#régler-les-droits-dun-compte).
+In the web administration, the **Comptes** (Accounts) screen: create, set permissions, disable, change the password, reset the phone, delete. See
+[Setting an account's permissions](../../administration-web.md#setting-an-accounts-permissions).
 
-En ligne de commande :
+On the command line:
 
 ```bash
 radio-server user list
 radio-server user add julie --name "Julie" --password "…" --allow 'antenne.*@RADIO,mediatheque.voir@RADIO,mediatheque.ecouter@RADIO'
-radio-server user show julie                     # règles, puis résumé en français
+radio-server user show julie                     # rules, then a summary in French
 radio-server user set julie --deny 'antenne.forcer@RADIO'
 radio-server user disable julie
-radio-server user totp-reset julie               # téléphone perdu
+radio-server user totp-reset julie               # lost phone
 radio-server user remove julie
 ```
 
-`--allow` et `--deny` s'ajoutent aux règles du compte ; `--clear` les efface d'abord ; `--super` et `--no-super` posent ou retirent le drapeau de super
-administrateur.
+`--allow` and `--deny` are added to the account's rules; `--clear` erases them first; `--super` and `--no-super` set or remove the super
+administrator flag.
 
-- **Premier démarrage** sans compte : `run` crée `admin` avec `RADIO_ADMIN_PASSWORD`, sinon avec un mot de passe tiré au sort, écrit une seule fois au journal.
-- Les mots de passe sont hachés (PBKDF2-SHA256), jamais journalisés, jamais conservés par le poste.
-- **Gardes** : on ne peut ni supprimer ni désactiver son propre compte, ni retirer le dernier super administrateur actif.
+- **First start** with no account: `run` creates `admin` with `RADIO_ADMIN_PASSWORD`, otherwise with a randomly drawn password, written once to the log.
+- Passwords are hashed (PBKDF2-SHA256), never logged, never kept by the studio app.
+- **Safeguards**: you cannot delete or disable your own account, nor remove the last active super administrator.
 
-## Le code par téléphone
+## The phone code
 
-Une connexion par mot de passe demande aussi un code à six chiffres, donné par une application d'authentification. Le compte la relie à sa première connexion, au
-poste ou dans l'administration web, et reçoit des codes de secours. `RADIO_TOTP=off` retire cette étape pour tout le serveur. Voir
-[Connexion et session](../../administration-web.md#connexion-et-session).
+A password sign-in also asks for a six-digit code, given by an authenticator app. The account links it at its first sign-in, in the studio app or in the web
+administration, and receives recovery codes. `RADIO_TOTP=off` removes this step for the whole server. See
+[Sign-in and session](../../administration-web.md#login-and-session).
 
-## La session du poste
+## The studio app session
 
-- Le poste reçoit un jeton de 12 heures, qu'il renouvelle tout seul tant qu'il tourne.
-- **Rester connecté**, sur l'écran de connexion : le poste relancé reprend la session sans mot de passe. Le secret gardé est chiffré par Windows, ou rangé dans un
-  fichier lisible par le seul utilisateur sous macOS. À laisser décochée sur un poste partagé.
-- Le code du téléphone est **redemandé** régulièrement (toutes les 2 heures par défaut) : le poste prévient cinq minutes avant et ouvre un volet pour le
-  saisir. L'antenne continue pendant ce temps.
-- **Se déconnecter**, dans la barre de titre, termine la session sur le serveur. En studio local, l'antenne est d'abord rendue au serveur.
-- Session expirée ou compte désactivé : le poste l'écrit et propose **Se reconnecter**. En studio local, il continue de jouer.
-- Un droit retiré s'applique en moins d'une minute, sans fermer la session. Un poste à l'antenne n'est jamais coupé.
+- The studio app receives a 12-hour token, which it renews by itself as long as it runs.
+- **Rester connecté** ("Stay signed in"), on the sign-in screen: a restarted studio app resumes the session without a password. The stored secret is encrypted by Windows, or kept in a
+  file readable only by the user on macOS. Leave it unticked on a shared workstation.
+- The phone code is **asked again** regularly (every 2 hours by default): the studio app warns five minutes before and opens a panel to
+  enter it. The air goes on meanwhile.
+- **Se déconnecter** ("Sign out"), in the title bar, ends the session on the server. In local studio mode, the air is first handed back to the server.
+- Session expired or account disabled: the studio app says so and offers **Se reconnecter** ("Sign in again"). In local studio mode, it keeps playing.
+- A removed permission applies in under a minute, without closing the session. A studio app on the air is never cut.
 
-Les durées se règlent par variables : voir [API REST + WebSocket](../../configuration.md#api-rest--websocket).
+The durations are set by variables: see [REST API + WebSocket](../../configuration.md#rest-api--websocket).
 
-## L'audit
+## Audit
 
-Connexions, prises et rendus d'antenne, commandes acceptées et refusées, changements de comptes, de marqueurs, de sorties, imports, exports, ajouts et suppressions
-de la médiathèque, téléchargements de piges : qui, quand, d'où, quoi, avec quel résultat. L'écran **Audit** de l'administration web les filtre.
+Sign-ins, takeovers and returns of the air, accepted and refused commands, changes to accounts, markers, outputs, imports, exports, library additions and deletions,
+air-check recording downloads: who, when, from where, what, with what result. The **Audit** screen of the web administration filters them.
 
-Décisions : [ADR-0016](../../adr/0016-api-rest-websocket-securite.md), [ADR-0056](../../adr/0056-double-authentification.md),
+Decisions: [ADR-0016](../../adr/0016-api-rest-websocket-securite.md), [ADR-0056](../../adr/0056-double-authentification.md),
 [ADR-0059](../../adr/0059-droits-par-compte.md).

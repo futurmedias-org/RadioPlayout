@@ -2,64 +2,67 @@
 
 <img src="docs/images/banniere.png" alt="Radio Playout" width="100%">
 
-### L'automation radio libre, du studio à l'antenne
+### Open-source radio automation, from the studio to the air
 
-Un serveur tient l'antenne 24 h sur 24.<br>Des postes, sous Windows et macOS, la pilotent ou la jouent en direct.
+A server keeps the station on air around the clock.<br>Studio apps for Windows and macOS control it, or play the station live themselves.
 
 [![CI](https://img.shields.io/github/actions/workflow/status/futurmedias-org/RadioPlayout/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/futurmedias-org/RadioPlayout/actions/workflows/ci.yml)
-[![Licence : AGPL v3](https://img.shields.io/badge/licence-AGPL--3.0-22c3e6?style=flat-square)](LICENSE)
+[![License: AGPL v3](https://img.shields.io/badge/license-AGPL--3.0-22c3e6?style=flat-square)](LICENSE)
 [![.NET 8](https://img.shields.io/badge/.NET-8-512bd4?style=flat-square)](global.json)
-[![Contributions bienvenues](https://img.shields.io/badge/contributions-bienvenues-2ea043?style=flat-square)](CONTRIBUTING.md)
+[![Contributions welcome](https://img.shields.io/badge/contributions-welcome-2ea043?style=flat-square)](CONTRIBUTING.md)
 
-**Français** · [English](README.en.md)
+[Français](README.fr.md) · **English**
 
-[Essayer](#essayer-en-deux-minutes) · [Installer](#installer-un-serveur) · [Documentation](docs/README.md) · [Contribuer](#contribuer) · [Versions](https://github.com/futurmedias-org/RadioPlayout/releases)
+[Try it](#try-it-in-two-minutes) · [Install](#install-a-server) · [Documentation](docs/README.md) · [Contribute](#contributing) · [Releases](https://github.com/futurmedias-org/RadioPlayout/releases)
 
 </div>
 
 <br>
 
-<img src="docs/images/antenne.png" alt="L'écran Antenne du poste : playlist, titre à l'antenne et titre suivant avec leurs formes d'onde">
+<img src="docs/images/antenne.png" alt="The on-air screen: playlist, current and next tracks with their waveforms">
 
-## Trois façons de tenir l'antenne
+> [!NOTE]
+> The user interface is in French. The documentation is in English, with a French version of every page.
 
-On change de mode à chaud, sans coupure.
+## Three ways to run the station
 
-| Mode | Qui lance le titre suivant | Pour |
+Switch modes at any time, with no break in the audio.
+
+| Mode | Who starts the next track | Best for |
 |---|---|---|
-| **AUTO** | l'automation, au point de mix | la nuit, le week-end, toute tranche sans animateur |
-| **ASSIST** | l'animateur, sur une playlist préparée | une émission animée |
-| **LIVE** | l'animateur, dans l'ordre qu'il veut | un direct, une interview |
+| **AUTO** | the automation, at the mix point | nights, weekends, any unattended slot |
+| **ASSIST** | the presenter, from a prepared playlist | a presented show |
+| **LIVE** | the presenter, in any order | live broadcasts, interviews |
 
-## Fonctionnalités
+## Features
 
 | | |
 |---|---|
-| **Antenne** | Heures fixes à la seconde, écrans publicitaires, reprise du titre à sa position après un redémarrage |
-| **Programmation** | Horloges, grille de la semaine, règles de rotation, campagnes avec preuve de passage, génération automatique des jours à venir |
-| **Studio** | Playlist, cartoucheur, pré-écoute au casque, éditeurs de cue et d'enchaînement, voice tracking, micro, console DHD |
-| **Médiathèque** | Scan des dossiers, analyse de la sonie et des points de cue, recherche instantanée, ajout de fichiers depuis les postes |
-| **Diffusion** | Icecast et SHOUTcast en MP3, AAC, Opus ou FLAC, métadonnées, piges, relevés SACEM, SABAM et SUISA |
-| **Exploitation** | Plusieurs stations par serveur, administration web, droits par compte, double authentification, Prometheus, alertes Discord |
+| **On air** | To-the-second fixed times, ad breaks, tracks that resume where they were after a restart |
+| **Scheduling** | Clocks, weekly grid, rotation rules, ad campaigns with proof of airing, automatic generation of the days ahead |
+| **Studio** | Playlist, cart wall, headphone preview, cue and segue editors, voice tracking, microphone, DHD consoles |
+| **Library** | Folder scanning, loudness and cue-point analysis, instant search, uploads from the studio |
+| **Streaming** | Icecast and SHOUTcast in MP3, AAC, Opus or FLAC, metadata, air-check recordings, SACEM, SABAM and SUISA reports |
+| **Operations** | Several stations per server, web administration, per-account permissions, two-factor authentication, Prometheus, Discord alerts |
 
-Vous venez de mAirList ? [L'import est prévu](docs/migration-mairlist.md).
+Coming from mAirList? [There is an importer](docs/migration-mairlist.md).
 
-## En images
+## Screenshots
 
 <table>
 <tr>
-<td width="50%"><img src="docs/images/programmation.png" alt="Programmation : le déroulé d'une journée, heure par heure"><p align="center"><b>Programmation</b></p></td>
-<td width="50%"><img src="docs/images/mediatheque.png" alt="Médiathèque : dossiers, titres et fiche"><p align="center"><b>Médiathèque</b></p></td>
+<td width="50%"><img src="docs/images/programmation.png" alt="Scheduling: a day's running order, hour by hour"><p align="center"><b>Scheduling</b></p></td>
+<td width="50%"><img src="docs/images/mediatheque.png" alt="Library: folders, tracks and track details"><p align="center"><b>Library</b></p></td>
 </tr>
 <tr>
-<td><img src="docs/images/cue.png" alt="Éditeur de cue : forme d'onde et marqueurs"><p align="center"><b>Éditeur de cue</b></p></td>
-<td><img src="docs/images/cartoucheur.png" alt="Cartoucheur : cases de sons à lancer"><p align="center"><b>Cartoucheur</b></p></td>
+<td><img src="docs/images/cue.png" alt="Cue editor: waveform and markers"><p align="center"><b>Cue editor</b></p></td>
+<td><img src="docs/images/cartoucheur.png" alt="Cart wall: sounds ready to fire"><p align="center"><b>Cart wall</b></p></td>
 </tr>
 </table>
 
-## Essayer en deux minutes
+## Try it in two minutes
 
-Le mode démonstration ouvre le poste sans serveur. Il faut le [SDK .NET 8](https://dotnet.microsoft.com/download/dotnet/8.0) et
+Demo mode opens the studio app without a server. You need the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) and
 [FFmpeg](https://ffmpeg.org/download.html).
 
 ```bash
@@ -68,76 +71,76 @@ cd RadioPlayout
 dotnet run --project src/Client/Radio.Client.Desktop -- --demo
 ```
 
-L'antenne est simulée ; la pré-écoute et le cartoucheur jouent de vrais sons.
+The on-air output is simulated; preview and the cart wall play real audio.
 
-## Installer un serveur
+## Install a server
 
-Sur une machine avec Docker, depuis le dépôt cloné :
+On a machine with Docker, from the cloned repository:
 
 ```bash
 cd deploy/docker
-cp .env.example .env          # mots de passe, nom de la station, dossier audio
+cp .env.example .env          # passwords, station name, audio folder
 docker compose up -d --build
 ```
 
-Ouvrez `https://<machine>:8443/admin` et connectez-vous avec le compte `admin`. Le certificat est auto-signé : l'avertissement du navigateur est attendu.
+Open `https://<machine>:8443/admin` and sign in as `admin`. The certificate is self-signed, so expect a browser warning.
 
-Ensuite :
+Next steps:
 
-1. [Remplir la médiathèque](docs/guide/administration/mediatheque-serveur.md)
-2. [Installer les postes](docs/guide/antenne/installation-poste.md)
-3. [Mettre à l'antenne](docs/guide/administration/mise-en-antenne.md), avec la liste de contrôle complète
+1. [Fill the library](docs/guide/administration/mediatheque-serveur.md)
+2. [Install the studio apps](docs/guide/antenne/installation-poste.md)
+3. [Go on air](docs/guide/administration/mise-en-antenne.md), with the full checklist
 
-Voir aussi l'[installation détaillée](docs/guide/administration/installation-serveur.md) et le [déploiement sur Kubernetes](docs/kubernetes.md) avec le chart Helm.
+See also the [detailed installation](docs/guide/administration/installation-serveur.md) and the [Kubernetes deployment](docs/kubernetes.md) with the Helm chart.
 
-## Comment c'est fait
+## How it is built
 
 ```mermaid
 flowchart LR
-  P["Postes<br>Windows, macOS"] <-->|"API, WebSocket"| S["Serveur d'antenne<br>Linux, conteneur"]
-  W["Navigateur"] -->|"/admin"| S
+  P["Studio apps<br>Windows, macOS"] <-->|"API, WebSocket"| S["Playout server<br>Linux, container"]
+  W["Browser"] -->|"/admin"| S
   S --> D[("MariaDB")]
-  S -->|FFmpeg| I["Icecast, SHOUTcast"] --> A["Auditeurs"]
+  S -->|FFmpeg| I["Icecast, SHOUTcast"] --> A["Listeners"]
 ```
 
-Le serveur et le poste sont en C# et partagent le même moteur audio : l'antenne passe de l'un à l'autre sans changer de règles. L'[architecture](docs/architecture.md)
-détaille le tout.
+The server and the studio app are written in C# and share one audio engine, so the station can move from one to the other under the same rules. The
+[architecture](docs/architecture.md) page has the details.
 
 <details>
-<summary><b>Organisation du dépôt</b></summary>
+<summary><b>Repository layout</b></summary>
 <br>
 
-| Dossier | Contenu |
+| Folder | Contents |
 |---|---|
-| [`src/Shared`](src/Shared) | moteur audio, automation, contrat de l'API |
-| [`src/Server`](src/Server) | serveur : programmation, diffusion, API, administration web |
-| [`src/Client`](src/Client) | poste : application Avalonia |
-| [`native`](native/radioaudio) | sortie audio native (miniaudio) |
-| [`tests`](tests) | suites de tests |
-| [`deploy`](deploy) | image Docker, Compose, chart Helm, tableau de bord Grafana |
-| [`docs`](docs/README.md) | guide, référence, décisions d'architecture |
+| [`src/Shared`](src/Shared) | audio engine, automation, API contract |
+| [`src/Server`](src/Server) | server: scheduling, streaming, API, web administration |
+| [`src/Client`](src/Client) | studio app, built with Avalonia |
+| [`native`](native/radioaudio) | native audio output (miniaudio) |
+| [`tests`](tests) | test suites |
+| [`deploy`](deploy) | Docker image, Compose, Helm chart, Grafana dashboard |
+| [`docs`](docs/README.md) | guide, reference, architecture decisions |
 
 </details>
 
-## À savoir avant de se lancer
+## Before you start
 
 > [!IMPORTANT]
-> Le projet est en version 0.x : une version mineure peut encore demander une adaptation.
+> The project is at version 0.x: a minor release may still require you to adapt your setup.
 
-- L'interface et la documentation sont en français.
-- Le poste existe pour Windows x64 et macOS Apple Silicon. Ses installateurs ne sont pas signés : le système avertit au premier lancement.
-- Une seule instance du serveur tient une station : une mise à jour coupe l'antenne quelques secondes.
-- Stereo Tool, s'il est utilisé, est un logiciel propriétaire à acquérir à part.
+- The studio app runs on Windows x64 and Apple Silicon Macs. Its installers are not signed, so the system warns on first launch.
+- A station runs on a single server instance: an update takes it off air for a few seconds.
+- Stereo Tool, if you use it, is proprietary software you must obtain separately.
 
-## Contribuer
+## Contributing
 
-Corrections, idées et retours d'antenne sont bienvenus.
+Fixes, ideas and feedback from real stations are welcome.
 
-- **Proposer un changement** : le [guide de contribution](CONTRIBUTING.md)
-- **Poser une question** : [où demander de l'aide](SUPPORT.md)
-- **Signaler une faille** : [en privé](SECURITY.md), jamais dans un ticket public
+- **Propose a change**: read the [contribution guide](CONTRIBUTING.md). In short: fork, create a branch, run `dotnet format whitespace RadioPlayout.sln` and the
+  tests, then open a pull request. The `CI` check must pass.
+- **Ask a question**: see [where to get help](SUPPORT.md)
+- **Report a vulnerability**: [privately](SECURITY.md), never in a public issue
 
-## Licence
+## License
 
-[GNU AGPL v3.0](LICENSE) ou ultérieure. Vous pouvez utiliser, modifier et redistribuer Radio Playout ; si vous en proposez une version modifiée à d'autres, même par le
-réseau, vous devez en publier les sources. Les composants tiers gardent [leur licence](THIRD-PARTY-NOTICES.md).
+[GNU AGPL v3.0](LICENSE) or later. You may use, modify and redistribute Radio Playout; if you offer a modified version to others, even over a network, you must publish its
+source. Third-party components keep [their own licenses](THIRD-PARTY-NOTICES.md).

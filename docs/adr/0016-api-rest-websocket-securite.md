@@ -1,178 +1,196 @@
-# ADR-0016 — API REST + WebSocket, comptes, contrat de version, GPIO
+# ADR-0016 — REST + WebSocket API, accounts, version contract, GPIO
 
-**Statut** : accepté (2026-09-21)
+**English** · [Français](0016-api-rest-websocket-securite.fr.md)
 
-**Décisions** :
-- **ASP.NET Core minimal (Kestrel) dans `Radio.Server.Api`**, référence de framework seulement (aucun paquet NuGet supplémentaire),
-  hébergé dans le processus du serveur d'antenne (`run --api-port 8080 --api-bind 0.0.0.0`, `--no-api` pour l'éteindre). L'API lit
-  l'état en mémoire de `StationPlayoutService` et écrit en base par les services existants : une seule vérité, pas de second processus.
-- **Jetons HS256 signés maison** (`TokenService`, 12 h) plutôt qu'un fournisseur d'identité : secret de 256 bits généré au premier
-  démarrage et conservé dans `ServerSettings` (`api.jwt.secret`, surchargé par `RADIO_API_SECRET`), mots de passe en PBKDF2-SHA256
-  210 000 itérations. Quatre rôles ordonnés **Observer < Host < Programmer < Admin**, périmètre par station (`AllowedStations`, vide = toutes).
-  Le premier démarrage sans utilisateur crée `admin` avec un mot de passe généré, affiché une seule fois dans le journal.
-- **Contrat de version obligatoire** : en-tête `X-Radio-Contract: <majeur>.<mineur>` sur chaque appel (paramètre `contract` pour le
-  WebSocket). Absent → 400 ; majeur différent → **426 Upgrade Required** avec le contrat serveur dans le corps, et le client affiche
-  « Mettez à jour le client » plutôt qu'un comportement dégradé. Le mineur n'est qu'informatif (ajouts compatibles).
-- **WebSocket par station** (`/ws/stations/{code}`) : état complet poussé à chaque changement de signature (playlist, élément courant,
-  reste au quart de seconde, mode, verrou, décalage) et au moins toutes les 10 s, plus les événements `incident`, `encoder`, `silence`,
-  `health`. Pas de diff : un état complet de quelques dizaines de ko est simple à réconcilier et impossible à désynchroniser.
-- **Télécommande sans verrou** : les commandes d'antenne (`/air/commands` : PlayNext, Fade, Stop, SetMode, MakeNext, Remove, Move,
-  Insert) s'exécutent sur le moteur serveur pour un rôle ≥ Host, sauf si un studio tient le verrou (verrou relu en base à chaque
-  commande) : le studio local garde toujours la main. Toute commande, prise ou rendu d'antenne, connexion, modification de cue,
-  d'utilisateur ou de configuration est **auditée** (`Audit` : qui, quand, d'où, quoi, succès).
-- **Client** : `ConnectWindow` (serveur, compte, mot de passe jamais conservé, jeton de session mémorisé, choix d'**une** antenne),
-  `LiveStationBinder` projette l'état serveur sur la fenêtre d'antenne (lignes réconciliées par identifiant, decks = courant et suivant,
-  compteurs lissés entre deux états) et `IAirController` envoie les commandes (`RemoteAirController` par l'API, `LocalAirController`
-  vers le moteur local en studio local). En mode relié, la fenêtre ne simule plus aucun enchaînement. Fichiers : lettre réseau si la
-  correspondance de chemins est configurée, sinon téléchargement HTTP (`/api/media/{id}/file`, plages) dans le cache local.
-- **GPIO** : `IRemoteControlDevice` et `SerialGpioDevice` (boîtiers USB série, lignes texte tolérantes `GPI 3 ON`, `3:1`, `I3+`…),
-  chaque front devient un déclencheur `Gpio` du moteur d'actions (clé `nom:broche:up|down`) ; reconnexion si le port disparaît.
-  Les déclencheurs REST (`/triggers/{kind}/{key}`) couvrent les pupitres IP.
+**Status**: accepted (2026-09-21)
 
-**Alternatives écartées** : gRPC ou SignalR (dépendances et outillage côté client pour un besoin couvert par REST + WS) ; OAuth /
-OpenID (radio locale sans annuaire ; la porte reste ouverte par `TokenAuthenticationHandler`) ; diffs de playlist sur le WebSocket
-(complexité et risque de désynchronisation) ; API dans un processus séparé (double état, double déploiement).
+**Decisions**:
+- **Minimal ASP.NET Core (Kestrel) in `Radio.Server.Api`**, framework reference only (no extra NuGet package), hosted in the on-air server's process
+  (`run --api-port 8080 --api-bind 0.0.0.0`, `--no-api` to turn it off). The API reads the in-memory state of `StationPlayoutService` and writes to the
+  database through the existing services: a single truth, no second process.
+- **In-house signed HS256 tokens** (`TokenService`, 12 h) rather than an identity provider: a 256-bit secret generated at first start and kept in
+  `ServerSettings` (`api.jwt.secret`, overridden by `RADIO_API_SECRET`), passwords in PBKDF2-SHA256 with 210,000 iterations. Four ordered roles
+  **Observer < Host < Programmer < Admin**, scope per station (`AllowedStations`, empty = all). The first start with no user creates `admin` with a
+  generated password, displayed only once in the log.
+- **Mandatory version contract**: header `X-Radio-Contract: <major>.<minor>` on every call (`contract` parameter for the WebSocket). Absent → 400;
+  different major → **426 Upgrade Required** with the server contract in the body, and the client displays "Mettez à jour le client" ("Update the
+  client") rather than a degraded behaviour. The minor is only informative (compatible additions).
+- **WebSocket per station** (`/ws/stations/{code}`): full state pushed at every change of signature (playlist, current item, remaining time at the
+  quarter second, mode, lock, offset) and at least every 10 s, plus the `incident`, `encoder`, `silence` and `health` events. No diff: a full state of a
+  few dozen KB is simple to reconcile and impossible to desynchronise.
+- **Remote control with no lock**: the on-air commands (`/air/commands`: PlayNext, Fade, Stop, SetMode, MakeNext, Remove, Move, Insert) run on the
+  server engine for a role ≥ Host, unless a studio holds the lock (lock re-read from the database at each command): the local studio always keeps
+  control. Every command, air takeover or handover, login, change of cue, user or configuration is **audited** (`Audit`: who, when, from where, what,
+  success).
+- **Client**: `ConnectWindow` (server, account, password never kept, session token remembered, choice of **one** station), `LiveStationBinder`
+  projects the server state onto the air window (lines reconciled by identifier, decks = current and next, counters smoothed between two states) and
+  `IAirController` sends the commands (`RemoteAirController` through the API, `LocalAirController` to the local engine in local studio mode). In
+  connected mode, the window no longer simulates any segue. Files: network drive letter if path mapping is configured, otherwise HTTP download
+  (`/api/media/{id}/file`, ranges) into the local cache.
+- **GPIO**: `IRemoteControlDevice` and `SerialGpioDevice` (USB serial boxes, tolerant text lines `GPI 3 ON`, `3:1`, `I3+`…), each edge becomes a
+  `Gpio` trigger of the actions engine (key `name:pin:up|down`); reconnection if the port disappears. The REST triggers (`/triggers/{kind}/{key}`)
+  cover IP consoles.
 
-**Complément du 2026-09-24 — gestion des comptes depuis le client** : demande de la direction (« côté client, si admin, pouvoir ajouter / supprimer
-des utilisateurs »). Les points d'entrée d'administration existaient (jalon 11, ligne de commande `radio-server user …`) ; il manquait l'écran et
-deux règles.
-- **Section COMPTES de la fenêtre Paramètres** plutôt qu'une fenêtre dédiée : la fenêtre est déjà découpée en sections (navigation à gauche) et les
-  comptes sont un réglage d'administration, pas un outil d'antenne ; la section n'est **listée que pour un administrateur connecté** (les autres
-  rôles lisent une phrase dans SERVEUR). Contrairement aux autres sections, chaque action part tout de suite au serveur et la liste est relue
-  après : l'aide de la section le dit, les boutons ENREGISTRER / ANNULER du pied restent ceux du poste. La liste occupe toute la hauteur (hors du
-  défilement des sections à champs), le formulaire s'ouvre **en ligne sous la liste** (création, modification, nouveau mot de passe), les
-  raccourcis Ins / Suppr / F5 / Entrée / Échap ne valent que quand la section est affichée (`IsActive`) et un champ de texte qui traite lui-même la
-  touche garde la main.
-- **Magasin `IUserAdminStore`** dans `Radio.Client.Core` (`ApiUserAdminStore` : 403 → « rôle administrateur requis », 409 → « Opération refusée :
-  … » avec la phrase du serveur, 400 → « Requête refusée par le serveur : … » ; `DemoUserAdminStore` : quatre comptes en mémoire avec les mêmes
-  règles), règles partagées `UserAdminRules` (identifiant 3–32 caractères `[A-Za-z0-9._-]`, mot de passe ≥ 8, dernier administrateur actif, mot de
-  passe lisible de 12 caractères sans caractères ambigus), libellés `UserRoles`.
-- **Règles serveur ajoutées** (`UserService`, 409 par `InvalidOperationException`, auditées comme refus) : l'appelant ne peut ni **supprimer**, ni
-  **rétrograder**, ni **désactiver son propre compte** ; le **dernier administrateur actif** ne peut être ni rétrogradé, ni désactivé, ni supprimé —
-  la règle de suppression existait mais comptait un administrateur désactivé comme protégé, corrigé. L'acteur est transmis par les points d'entrée
-  ; la ligne de commande (sans acteur) garde seulement la règle du dernier administrateur. Le client reprend ces gardes avant l'appel (message
-  immédiat, pas d'aller-retour) et revérifie l'unicité de l'identifiant sur la liste du serveur juste avant une création, car le `PUT` est un
-  upsert qui écraserait un compte homonyme.
-- **Mot de passe** : jamais journalisé (l'audit note seulement « mot de passe modifié »), jamais conservé par le poste ; montré **une seule fois**
-  après création ou réinitialisation (bandeau Copier / Masquer, effacé à l'action suivante ou en quittant la section).
-- **Écarté** : un drapeau « création seule » dans `UserUpsertRequest` (changement de contrat pour un cas couvert par la vérification côté client) ;
-  la révocation immédiate des jetons d'un compte désactivé (les jetons restent valables jusqu'à 12 h : limite connue, à traiter avec une liste de
-  révocation si le besoin apparaît) ; une modale pour le formulaire (le formulaire en ligne garde la liste sous les yeux).
+**Alternatives rejected**: gRPC or SignalR (dependencies and tooling on the client side for a need covered by REST + WS); OAuth / OpenID (a local
+radio with no directory; the door stays open through `TokenAuthenticationHandler`); playlist diffs on the WebSocket (complexity and risk of
+desynchronisation); API in a separate process (double state, double deployment).
 
-**Complément du 2026-09-26 — renouvellement du jeton et session expirée** : constaté sur le serveur d'essai, le jeton de 12 h expirait pendant que le poste
-tournait ; le poste ne le renouvelait jamais et continuait d'envoyer un heartbeat par seconde et des `GET /encoders/status`, tous refusés en 401 (714
-requêtes refusées en 10 minutes, journal du serveur inondé) en se croyant connecté. « Session reprise » reprenait aussi un jeton qui n'avait parfois plus
-que quelques minutes à vivre.
-- **`POST /api/auth/refresh`** (politique observateur, contrat **1.3**, ajout compatible) : un jeton encore valide contre un jeton neuf de durée pleine,
-  même réponse que la connexion ; le compte est **relu en base** (rôle et stations à jour : une promotion ou un retrait de station passe au
-  renouvellement suivant, sans reconnexion) ; compte supprimé ou désactivé → 401 « compte désactivé » (le renouvellement borne donc à la durée de vie
-  d'un jeton la limite connue « un compte désactivé garde ses jetons ») ; un jeton expiré n'atteint pas le point d'entrée (401 du schéma Bearer). Une
-  ligne d'audit `refresh` par renouvellement : quelques-unes par jour et par poste.
-- **Renouvellement glissant côté poste** (`TokenRenewer`, `Radio.Client.Core`, horloge injectable) : quand il reste moins d'un tiers de la durée de vie
-  ou moins de 30 min, le premier des deux atteint (4 h avant la fin d'un jeton de 12 h), jamais avant la moitié de la vie (jetons courts : pas de
-  boucle) ; échec réseau → nouvel essai après 30 s, 1, 2, 4 puis 5 min tant que le jeton est valide ; 401 → session expirée ; 404 / 405 (serveur 1.2) →
-  arrêt, le jeton va jusqu'à sa fin. L'expiration vient de la réponse du serveur, ou du champ `exp` d'un jeton repris (charge utile lue sans vérifier la
-  signature : elle sert à planifier, jamais à faire confiance). Une session reprise sous le seuil est renouvelée avant d'ouvrir l'antenne. Chaque
-  jeton neuf est réécrit dans `client.json`.
-- **401 sur un appel** (`ApiClient`) : une seule tentative de renouvellement (sérialisée entre les appels concurrents ; un jeton déjà remplacé par un
-  autre appel suffit), puis un seul rejeu ; jamais pour `/api/auth/*`, jamais de boucle. Si le renouvellement est refusé (4xx), la **session est
-  expirée** : `SessionExpired` est levé une seule fois et plus aucun appel authentifié ne part jusqu'à la connexion suivante (échec sur place). Un
-  échec réseau du renouvellement ne conclut pas (30 s sans nouvel essai).
-- **Session expirée à l'écran** : heartbeat (`ClientSession`), sondages encodeurs / santé (`LiveStationBinder`) et reconnexions WebSocket
-  (`HttpStationLink`, socket fermé) s'arrêtent ; la bande d'état écrit **SESSION EXPIRÉE** dans la puce du serveur (ambre, texte et couleur) et un
-  bandeau ambre dit « Session expirée : reconnectez-vous pour reprendre la télécommande. » avec **« Se reconnecter »** : l'écran de connexion en mode
-  reconnexion (serveur de l'antenne non modifiable, identifiant prérempli, même compte exigé, mot de passe seul) rouvre la session sur le même
-  client, et tout repart (`SessionRestored`) sans fermer la fenêtre d'antenne. En studio local, le poste continue de jouer (le serveur reprendra à la
-  fin du bail, comportement existant de la perte de lien) et le bandeau le dit. Règle générale : une boucle qui reçoit 401 s'arrête (session
-  expirée) ou recule (2 s → 60 s), jamais une requête refusée par seconde.
-- **Pas de jeton de rafraîchissement séparé** (paire accès court + refresh long, rotation, révocation) : le jeton dure 12 h et se renouvelle tant que le
-  poste tourne, ce qui couvre une antenne 24 h / 24 sans jamais redemander le mot de passe ; un second jeton de longue durée conservé sur le poste
-  serait un secret de plus, plus puissant, pour le même résultat. Le mot de passe n'est jamais conservé : un poste arrêté plus de 12 h, ou dont le
-  compte a été désactivé, redemande le mot de passe, ce qui est voulu.
-- **Écarté** : une période de grâce pour renouveler un jeton tout juste expiré (le renouvellement proactif a quatre heures de marge) ; la fermeture de
-  l'antenne à l'expiration (la fenêtre reste ouverte, rien ne se coupe) ; une modale de reconnexion (elle masquerait l'antenne).
+**Addendum of 2026-09-24 — account management from the client**: management request ("on the client side, if admin, be able to add / delete users").
+The administration entry points existed (milestone 11, command line `radio-server user …`); what was missing was the screen and two rules.
+- **COMPTES ("Accounts") section of the Settings window** rather than a dedicated window: the window is already split into sections (navigation on the
+  left) and accounts are an administration setting, not an on-air tool; the section is **listed only for a logged-in administrator** (other roles read
+  a sentence in SERVEUR). Unlike the other sections, each action goes to the server at once and the list is re-read afterwards: the section's help
+  says so, the ENREGISTRER / ANNULER buttons at the bottom remain those of the studio app. The list takes the whole height (outside the scrolling of
+  the sections with fields), the form opens **inline under the list** (creation, modification, new password), the Ins / Del / F5 / Enter / Esc
+  shortcuts only apply when the section is displayed (`IsActive`) and a text field that handles the key itself keeps control.
+- **`IUserAdminStore` store** in `Radio.Client.Core` (`ApiUserAdminStore`: 403 → "rôle administrateur requis", 409 → "Opération refusée : …" with the
+  server's sentence, 400 → "Requête refusée par le serveur : …"; `DemoUserAdminStore`: four in-memory accounts with the same rules), shared rules
+  `UserAdminRules` (identifier 3–32 characters `[A-Za-z0-9._-]`, password ≥ 8, last active administrator, readable 12-character password with no
+  ambiguous characters), `UserRoles` labels.
+- **Server rules added** (`UserService`, 409 through `InvalidOperationException`, audited as refusals): the caller can neither **delete**, nor
+  **demote**, nor **disable their own account**; the **last active administrator** can be neither demoted, nor disabled, nor deleted — the deletion
+  rule existed but counted a disabled administrator as protected, fixed. The actor is passed by the entry points; the command line (with no actor)
+  only keeps the last-administrator rule. The client repeats these guards before the call (immediate message, no round trip) and re-checks the
+  uniqueness of the identifier against the server's list just before a creation, because the `PUT` is an upsert that would overwrite a namesake
+  account.
+- **Password**: never logged (the audit only notes "mot de passe modifié"), never kept by the studio app; shown **only once** after creation or reset
+  (Copier / Masquer banner, i.e. "Copy / Hide", cleared at the next action or on leaving the section).
+- **Rejected**: a "creation only" flag in `UserUpsertRequest` (a contract change for a case covered by the client-side check); immediate revocation of
+  the tokens of a disabled account (tokens stay valid for up to 12 h: known limit, to be handled with a revocation list if the need appears); a modal
+  for the form (the inline form keeps the list in view).
 
-## Complément du 2026-11-06 : plus de rôles
+**Addendum of 2026-09-26 — token renewal and expired session**: observed on the test server, the 12 h token expired while the studio app was running;
+the studio app never renewed it and kept sending one heartbeat per second and `GET /encoders/status`, all refused with 401 (714 refused requests in 10
+minutes, server log flooded) while believing itself connected. "Session reprise" ("Resume session") also resumed a token that sometimes had only a
+few minutes left to live.
+- **`POST /api/auth/refresh`** (observer policy, contract **1.3**, compatible addition): a token that is still valid for a new token of full
+  duration, same response as login; the account is **re-read from the database** (role and stations up to date: a promotion or a removal of a station
+  applies at the next renewal, with no reconnection); account deleted or disabled → 401 "compte désactivé" (renewal therefore bounds the known limit
+  "a disabled account keeps its tokens" to the lifetime of a token); an expired token does not reach the entry point (401 from the Bearer scheme). One
+  `refresh` audit line per renewal: a few per day and per studio app.
+- **Sliding renewal on the studio app side** (`TokenRenewer`, `Radio.Client.Core`, injectable clock): when less than a third of the lifetime or less
+  than 30 min remains, whichever comes first (4 h before the end of a 12 h token), never before half of the life (short tokens: no loop); network
+  failure → new attempt after 30 s, 1, 2, 4 then 5 min as long as the token is valid; 401 → expired session; 404 / 405 (server 1.2) → stop, the token
+  runs to its end. Expiry comes from the server's response, or from the `exp` field of a resumed token (payload read without verifying the signature:
+  it is used to plan, never to trust). A session resumed under the threshold is renewed before opening the air. Each new token is rewritten to
+  `client.json`.
+- **401 on a call** (`ApiClient`): a single renewal attempt (serialised between concurrent calls; a token already replaced by another call is enough),
+  then a single replay; never for `/api/auth/*`, never a loop. If the renewal is refused (4xx), the **session is expired**: `SessionExpired` is raised
+  only once and no authenticated call goes out any more until the next login (failure on the spot). A network failure of the renewal does not conclude
+  (30 s with no new attempt).
+- **Expired session on screen**: heartbeat (`ClientSession`), encoder / health polling (`LiveStationBinder`) and WebSocket reconnections
+  (`HttpStationLink`, closed socket) stop; the status band writes **SESSION EXPIRÉE** in the server chip (amber, text and colour) and an amber banner
+  says "Session expirée : reconnectez-vous pour reprendre la télécommande." with **"Se reconnecter"**: the login screen in reconnection mode (air
+  server not editable, identifier prefilled, same account required, password only) reopens the session on the same client, and everything restarts
+  (`SessionRestored`) without closing the air window. In local studio mode, the studio app keeps playing (the server will take over at the end of the
+  lease, the existing behaviour on link loss) and the banner says so. General rule: a loop that receives 401 stops (expired session) or backs off (2 s
+  → 60 s), never one refused request per second.
+- **No separate refresh token** (pair of short access + long refresh, rotation, revocation): the token lasts 12 h and renews itself as long as the
+  studio app is running, which covers a 24/7 air without ever asking for the password again; a second long-lived token kept on the studio app would be
+  one more secret, more powerful, for the same result. The password is never kept: a studio app stopped for more than 12 h, or whose account has been
+  disabled, asks for the password again, which is intended.
+- **Rejected**: a grace period to renew a token that has just expired (proactive renewal has four hours of margin); closing the air at expiry (the
+  window stays open, nothing is cut); a reconnection modal (it would hide the air).
 
-Les quatre rôles et les `AllowedStations` décrits ici sont remplacés par des droits par compte ([ADR-0059](0059-droits-par-compte.md), contrat 1.21). Le jeton garde son format et sa durée, mais plus aucun droit n'y est lu : chaque requête juge sur les droits du compte, relus au plus toutes les 30 s. `role` et `stations` y restent écrits pour qu'une image plus ancienne le reconnaisse après un retour arrière.
+## Addendum of 2026-11-06: no more roles
 
-## Compléments : la session gardée sur le poste
+The four roles and the `AllowedStations` described here are replaced by per-account permissions ([ADR-0059](0059-droits-par-compte.md), contract
+1.21). The token keeps its format and duration, but no permission is read from it any more: each request is judged on the account's permissions,
+re-read at most every 30 s. `role` and `stations` are still written in it so that an older image recognises it after a rollback.
 
-**Complément du 2026-11-07 — « Rester connecté », « Se déconnecter », code du téléphone redemandé (contrat 1.23)** : demande de l'exploitant (« Option "Rester connecté"
-sur le logiciel, et donc ajout d'un bouton pour se déconnecter. TOTP toutes les 2 heures »). Côté serveur : complément du même jour de l'ADR-0056
-(sessions, jeton de renouvellement, réduction des droits à l'échéance du code). Ici, le poste.
-- **Ce complément revient sur « pas de jeton de rafraîchissement séparé »** (complément du 2026-09-26) : il est désormais demandé que le poste se rouvre sans mot de passe après
-  un arrêt. Le second secret de longue durée existe donc, mais il ne suffit pas seul : passé l'échéance du code, il ne rouvre rien sans le code du téléphone, et le serveur peut le
-  terminer (« Se déconnecter », mot de passe changé, compte désactivé, `RADIO_SESSION_REMEMBER=off`).
-- **Case « Rester connecté »** sur l'écran de connexion, décochée la première fois, puis reprise du dernier choix (`ClientConfig.StaySignedIn`, une préférence). Cochée, le poste
-  garde le jeton de renouvellement (`SessionKeeper`, `SessionVault`) ; décochée, rien : le prochain démarrage redemande le mot de passe. **Le jeton porteur ne s'écrit plus jamais en
-  clair dans `client.json`** : il vit en mémoire (`ClientConfig.SessionToken`, d'où le changement d'antenne le relit). Un jeton laissé en clair par un poste antérieur est lu une fois,
-  passe dans le coffre (case cochée : ce poste le gardait déjà), et le fichier se réécrit sans lui.
-- **Le coffre : `session.dat`, à côté de `client.json`** (donc redirigé avec lui : `--settings-dir`, `RADIO_SETTINGS_DIR`, tests). Windows : **DPAPI pour l'utilisateur courant**
-  (`CryptProtectData`, appel direct à crypt32, sans paquet : le poste se publie en Native AOT), avec une entropie propre au poste ; une copie du fichier sur un autre poste ou pour un
-  autre compte Windows ne se déchiffre pas. macOS (et Linux) : **un fichier créé en 0600** dans le dossier du poste, comme une clé SSH. **Écarté : le Trousseau de macOS** : le
-  poste est signé ad hoc (ADR-0037), chaque mise à jour change sa signature, et le Trousseau redemanderait à chaque fois l'autorisation d'y lire, mot de passe de session compris ; une
-  protection qui dérange à chaque mise à jour se fait désactiver. Ce que protège le fichier : un autre compte du poste, une copie du disque sans la session Windows (DPAPI). Ce qu'il
-  ne protège pas : un programme qui tourne déjà sous le compte de l'opérateur, comme pour tout navigateur ; c'est pourquoi le code reste redemandé, et sur un poste partagé la case
-  reste décochée (la phrase sous la case le dit). Fichier illisible, corrompu, d'un autre serveur : oublié, le mot de passe est demandé, jamais d'erreur.
-- **Au démarrage** : jeton de renouvellement (serveur 1.23) → `POST /api/auth/resume`, sans mot de passe ; code dû → l'écran ne montre que le champ du code (« Code de votre
-  téléphone », « Changer de compte » pour revenir au mot de passe) ; session terminée → le coffre est oublié, le compte reste prérempli. **Face à un serveur antérieur à 1.23** :
-  seul le jeton porteur est gardé, protégé de la même façon, et suivi à chaque renouvellement ; il se reprend comme avant (`GET /api/auth/me`) tant qu'il vit, et l'écran dit qu'un
-  arrêt de plus de 12 heures redemandera le mot de passe. Serveur 1.23 qui refuse « Rester connecté » : rien n'est gardé, l'écran le dit.
-- **Code redemandé, antenne ouverte** : l'échéance vient de chaque réponse de connexion (`SecondFactorDueUtc`) ; un geste refusé `403 totp_session_required` la déclenche aussi
-  (`ApiClient.CodeDue`). La coquille la relit chaque seconde (`ShellViewModel.CheckCode`) : à l'échéance, **le volet de la reconnexion s'ouvre de lui-même sur le seul champ du code**
-  (`ConnectViewModel.ForSessionCode`), sans voile, avec ce que fait le poste en attendant ; un bandeau ambre reste jusqu'au code (« Saisir le code »), « Plus tard » ferme le volet ;
-  cinq minutes avant, un bandeau prévient. **Rien ne s'arrête** : ni la session (elle se renouvelle), ni le battement, ni le son ; le serveur ne laisse que les lectures et l'antenne
-  tenue, et le message `access` du WebSocket grise les boutons. Le code (`POST /api/auth/totp/session`, jamais le mot de passe) rend tout. Compte sans téléphone relié (réinitialisé) :
-  le volet passe au mot de passe, qui mènera à relier le nouveau.
-- **« Se déconnecter »** dans la barre de titre (texte et icône ; icône seule à 1280 px) et dans la palette, seulement relié à un serveur. Mêmes gardes que changer d'antenne (micro
-  ouvert refusé, modification en cours gardée ou abandonnée, reconnexion en cours terminée d'abord ; le volet du code n'empêche rien). **En télécommande** : « Se déconnecter ? Le
-  serveur continue l'antenne. » **En studio local** : « Rendre l'antenne de RADIO et se déconnecter ? », geste destructif, choix sûr « Rester à l'antenne » ; confirmé, l'antenne est
-  rendue au serveur (`ReleaseAirAsync`, le serveur reprend à l'heure courante sans attendre la fin du bail) **avant** la fin de session, comme un changement d'antenne (ADR-0008) : jamais
-  une antenne perdue sans geste confirmé, jamais un bail qui expire en silence. Puis `POST /api/auth/logout` avec le jeton porteur et le jeton de renouvellement, au mieux (un serveur
-  injoignable n'empêche pas le poste d'oublier), le coffre est effacé et l'écran de connexion revient, compte prérempli, mot de passe vide. « Changer de compte » sur l'écran de connexion
-  termine aussi la session sur le serveur.
-- **Écarté** : un verrou d'écran du poste seul pendant l'attente du code (rien n'est plus sûr que ce que refuse le serveur, et un verrou cacherait l'antenne) ; une modale pour le code
-  (même raison que la reconnexion) ; redemander le mot de passe toutes les 2 heures ; garder le jeton porteur en clair « comme avant » face à un serveur ancien.
-- **Vérifié** : `SessionStayTests` (poste réel en headless contre un serveur simulé, dossier temporaire ; coffre chiffré relu par DPAPI, `client.json` sans jeton, reprise, code dû,
-  session terminée, serveur 1.22, jeton en clair d'un ancien poste, volet à l'échéance et après un refus, déconnexion en télécommande et en studio local avec l'ordre rendu puis fin de
-  session) ; côté serveur, `SessionApiTests`. **Non joué** : un vrai serveur et un vrai téléphone ensemble, macOS réel, plusieurs postes sur un même compte.
+## Addenda: the session kept on the studio app
 
-**Correctif du 2026-11-08 — la reprise au démarrage n'était jamais lancée** : la case cochée, le poste relancé redemandait le mot
-de passe et le code, sous Windows comme sous macOS. Le jeton de renouvellement était bien gardé dans `session.dat`, mais rien n'appelait `ConnectViewModel.TryResumeAsync` dans le
-poste Avalonia : `App.axaml.cs` n'ouvrait que la démonstration (`--demo`), et l'écran attendait le mot de passe. Seul le premier poste l'appelait.
-Les tests ne l'ont pas vu parce que le banc appelait `TryResumeAsync` à la main.
-- **Qui lance la reprise** : l'écran de connexion, à son premier affichage (`ConnectView.OnLoaded` → `ConnectViewModel.StartAsync`). La logique reste dans le
-  ViewModel ; `StartAsync` ne la lance **qu'une fois par écran** : l'écran qui revient après « Se déconnecter » ou une antenne qui n'a pas pu s'ouvrir ne reprend rien, et la
-  reconnexion comme le code redemandé de l'antenne ouverte sont ignorés par `TryResumeAsync`. Avec `--demo`, la démonstration s'ouvre avant tout affichage de l'écran : rien n'est
-  repris. **Écarté** : l'appel dans `App.axaml.cs`, seul chemin que les tests headless ne parcourent pas (pas de durée de vie de bureau) ; un oubli y redeviendrait invisible.
-- **Pendant la reprise** : le compte gardé est prérempli et l'écran dit « Reprise de la session gardée sur ce poste… » (l'action est grisée tant qu'elle dure) ; un mot de passe tapé
-  entre-temps est effacé quand la session s'ouvre. Code dû : seul le champ du code s'affiche, le curseur dedans.
-- **Serveur injoignable au démarrage** (poste lancé avant le réseau ou le VPN) : l'erreur s'écrit sous l'adresse du serveur, **la session gardée n'est pas oubliée** (seul un refus
-  du serveur, `401`, l'efface), le mot de passe reste possible, et le démarrage suivant la reprend. Pas de nouvel essai automatique.
-- **Vérifié** : `SessionStayTests` passe désormais par le vrai lancement (fenêtre ouverte sur un dossier qui garde une session, aucun appel du banc) : reprise sans mot de passe puis
-  antenne ouverte (`Issue_2_…`), code dû, session terminée (coffre effacé, mot de passe), serveur plus ancien, jeton d'un ancien poste, serveur injoignable puis revenu, « Se
-  déconnecter » après une reprise (fin de session côté serveur avec le jeton de renouvellement, coffre effacé, rien de repris au démarrage suivant). Avant le correctif, 9 de ces 16
-  tests échouent.
+**Addendum of 2026-11-07 — "Rester connecté", "Se déconnecter", phone code asked again (contract 1.23)**: operator request ("A "Rester connecté" ("Stay
+signed in") option in the software, and therefore a button to sign out. TOTP every 2 hours"). Server side: addendum of the same day of ADR-0056
+(sessions, renewal token, reduction of permissions when the code is due). Here, the studio app.
+- **This addendum goes back on "no separate refresh token"** (addendum of 2026-09-26): it is now requested that the studio app reopens without a
+  password after a stop. The second long-lived secret therefore exists, but it is not enough alone: once the code is due, it reopens nothing without
+  the phone code, and the server can end it ("Se déconnecter", password changed, account disabled, `RADIO_SESSION_REMEMBER=off`).
+- **"Rester connecté" checkbox** on the login screen, unticked the first time, then reusing the last choice (`ClientConfig.StaySignedIn`, a
+  preference). Ticked, the studio app keeps the renewal token (`SessionKeeper`, `SessionVault`); unticked, nothing: the next start asks for the
+  password again. **The bearer token is never written in clear in `client.json` any more**: it lives in memory (`ClientConfig.SessionToken`, from
+  which a change of air re-reads it). A token left in clear by an earlier studio app is read once, goes into the vault (box ticked: that studio app
+  was already keeping it), and the file is rewritten without it.
+- **The vault: `session.dat`, next to `client.json`** (hence redirected with it: `--settings-dir`, `RADIO_SETTINGS_DIR`, tests). Windows: **DPAPI for
+  the current user** (`CryptProtectData`, direct call to crypt32, no package: the studio app is published as Native AOT), with an entropy specific to
+  the studio app; a copy of the file on another studio app or for another Windows account cannot be decrypted. macOS (and Linux): **a file created
+  with 0600** in the studio app's folder, like an SSH key. **Rejected: the macOS Keychain**: the studio app is ad-hoc signed (ADR-0037), every update
+  changes its signature, and the Keychain would ask again each time for authorisation to read it, session password included; a protection that
+  bothers at every update gets disabled. What the file protects against: another account on the workstation, a copy of the disk without the Windows
+  session (DPAPI). What it does not protect against: a program already running under the operator's account, as with any browser; this is why the
+  code is still asked again, and on a shared workstation the box stays unticked (the sentence under the box says so). Unreadable, corrupt file, or
+  one from another server: forgotten, the password is asked, never an error.
+- **At startup**: renewal token (server 1.23) → `POST /api/auth/resume`, with no password; code due → the screen shows only the code field ("Code de
+  votre téléphone", "Changer de compte" to go back to the password); session ended → the vault is forgotten, the account stays prefilled. **Facing a
+  server older than 1.23**: only the bearer token is kept, protected the same way, and followed at each renewal; it is resumed as before (`GET
+  /api/auth/me`) as long as it lives, and the screen says that a stop of more than 12 hours will ask for the password again. A 1.23 server that
+  refuses "Rester connecté": nothing is kept, the screen says so.
+- **Code asked again, air open**: the due time comes from each login response (`SecondFactorDueUtc`); a gesture refused with `403
+  totp_session_required` also triggers it (`ApiClient.CodeDue`). The shell re-reads it every second (`ShellViewModel.CheckCode`): when due, **the
+  reconnection panel opens by itself on the code field only** (`ConnectViewModel.ForSessionCode`), with no veil, with what the studio app does in
+  the meantime; an amber banner stays until the code ("Saisir le code"), "Plus tard" closes the panel; five minutes before, a banner warns. **Nothing
+  stops**: neither the session (it renews), nor the heartbeat, nor the sound; the server only leaves reads and the held air, and the WebSocket
+  `access` message greys out the buttons. The code (`POST /api/auth/totp/session`, never the password) restores everything. Account with no phone
+  linked (reset): the panel switches to the password, which will lead to linking the new one.
+- **"Se déconnecter"** in the title bar (text and icon; icon only at 1280 px) and in the palette, only when connected to a server. Same guards as
+  changing air (open microphone refused, modification in progress kept or abandoned, reconnection in progress ended first; the code panel prevents
+  nothing). **In remote control**: "Se déconnecter ? Le serveur continue l'antenne." **In local studio mode**: "Rendre l'antenne de RADIO et se
+  déconnecter ?", a destructive gesture, safe choice "Rester à l'antenne"; once confirmed, the air is handed back to the server (`ReleaseAirAsync`,
+  the server resumes at the current time without waiting for the end of the lease) **before** the session ends, like a change of air (ADR-0008):
+  never an air lost without a confirmed gesture, never a lease expiring silently. Then `POST /api/auth/logout` with the bearer token and the renewal
+  token, on a best-effort basis (an unreachable server does not prevent the studio app from forgetting), the vault is erased and the login screen
+  returns, account prefilled, empty password. "Changer de compte" on the login screen also ends the session on the server.
+- **Rejected**: a studio-app-only screen lock while waiting for the code (nothing is safer than what the server refuses, and a lock would hide the
+  air); a modal for the code (same reason as the reconnection); asking for the password every 2 hours; keeping the bearer token in clear "as before"
+  facing an old server.
+- **Verified**: `SessionStayTests` (real studio app in headless mode against a simulated server, temporary folder; encrypted vault re-read by DPAPI,
+  `client.json` with no token, resumption, code due, ended session, server 1.22, clear token from an old studio app, panel at the due time and after a
+  refusal, sign-out in remote control and in local studio mode with the order handed back then session end); server side, `SessionApiTests`. **Not
+  played**: a real server and a real phone together, a real macOS, several studio apps on the same account.
 
-**Complément du 2026-11-08 — le code redemandé survit au changement d'antenne** : constaté en exploitation, « si on reste trop
-longtemps sur le logiciel, au bout d'un moment, on ne peut plus rien faire ». Cause : changer d'antenne (barre de titre, palette, passage télécommande ↔ studio local) ouvre la nouvelle
-antenne sur un client API neuf, repris sur le jeton de la session (`ConnectViewModel.PrepareSwitchAsync`, `ApiClient.ResumeAsync`, `GET /api/auth/me`). Cette route ne dit que le
-compte : le client neuf ignorait le contrat du serveur et l'échéance du code. La nouvelle antenne se croyait donc face à un serveur sans sessions : ni bandeau cinq minutes avant, ni
-volet à l'échéance, ni entrée « Saisir le code » dans la palette, et un refus `403 totp_session_required` levait bien `ApiClient.CodeDue` mais ne trouvait aucun volet à ouvrir. Passé
-l'échéance (2 heures après le dernier code), le serveur ne laissait que les lectures, le message `access` grisait les boutons, et seul un redémarrage du poste (mot de passe et code)
-rendait la main. Les journaux de production (depuis un redéploiement du 2026-11-07 à 22 h 22 ; le serveur n'écrit pas les gestes refusés) sont compatibles, sans le prouver : code
-redemandé toutes les 2 heures, aucun code jamais redonné sur une session ouverte (aucune ligne `session.totp`), des reconnexions par mot de passe en rafale, et le chemin fautif bel et
-bien emprunté : un changement d'antenne (WebSocket fermé puis rouvert sans `login` ni `resume`), après lequel tous les gestes de la nuit sont passés par un client qui ignorait l'échéance.
-- **Le client neuf reprend ce que le serveur a dit de la session** (`ApiClient.ContinueSessionOf`) : même jeton, donc même session ; contrat, échéance et intervalle du code, code déjà
-  attendu viennent du client de l'antenne qu'on quitte, sans appel de plus au serveur. Le renouvellement suivant ou le code accepté les remplacent par la réponse du serveur. Autre compte :
-  rien n'est repris. **Écarté** : un `POST /api/auth/refresh` à chaque changement d'antenne (un jeton et une ligne d'audit de plus par geste, pour une information que le poste a déjà).
-- **Le code accepté rend les droits tout de suite** (`LiveStationBinder.ApplyAccess` sur `ApiClient.CodeAccepted`) : la réponse porte tous les droits du compte. Le message `access` du
-  WebSocket ne part qu'à un changement vu par la connexion ouverte : un socket rouvert entre l'échéance et le code (mise en veille du PC, coupure réseau) ne le redisait jamais, et les
-  boutons restaient gris après le code.
-- **Non corrigé ici, côté serveur** : un WebSocket qui se rouvre ne reçoit pas les droits du moment (le premier passage de la revue fixe l'empreinte sans rien envoyer) ; un droit
-  retiré ou rendu par l'administration pendant une coupure n'arrive au poste qu'au changement suivant. Piste : envoyer `access` au premier passage quand
-  la session n'a pas ses droits entiers (code dû), ou toujours, le poste ignorant une empreinte inchangée.
-- **Vérifié** : `SessionStayTests` (poste réel en headless contre le serveur simulé) : après un changement d'antenne, le volet s'ouvre à l'échéance et le code rend les gestes ; un geste
-  refusé pour le code ouvre le volet au lieu de laisser le poste bloqué, et le geste se refait après le code ; un code accepté rend les droits sans le WebSocket. **Non joué** : un poste
-  réel laissé ouvert plus de 2 heures contre le serveur de production, une vraie mise en veille.
+**Fix of 2026-11-08 — resumption at startup was never launched**: with the box ticked, the restarted studio app asked again for the password and the
+code, on Windows as on macOS. The renewal token was properly kept in `session.dat`, but nothing called `ConnectViewModel.TryResumeAsync` in the
+Avalonia studio app: `App.axaml.cs` only opened the demo (`--demo`), and the screen waited for the password. Only the first studio app called it. The
+tests did not see it because the test bench called `TryResumeAsync` by hand.
+- **Who launches the resumption**: the login screen, at its first display (`ConnectView.OnLoaded` → `ConnectViewModel.StartAsync`). The logic stays in
+  the ViewModel; `StartAsync` launches it **only once per screen**: the screen that comes back after "Se déconnecter" or an air that could not open
+  resumes nothing, and the reconnection as well as the code asked again from the open air are ignored by `TryResumeAsync`. With `--demo`, the demo
+  opens before any display of the screen: nothing is resumed. **Rejected**: the call in `App.axaml.cs`, the only path the headless tests do not go
+  through (no desktop lifetime); an omission there would become invisible again.
+- **During the resumption**: the kept account is prefilled and the screen says "Reprise de la session gardée sur ce poste…" ("Resuming the session
+  kept on this workstation…") (the action is greyed out while it lasts); a password typed in the meantime is erased when the session opens. Code due:
+  only the code field is displayed, the cursor in it.
+- **Server unreachable at startup** (studio app launched before the network or the VPN): the error is written under the server address, **the kept
+  session is not forgotten** (only a refusal by the server, `401`, erases it), the password stays possible, and the next startup resumes it. No
+  automatic retry.
+- **Verified**: `SessionStayTests` now goes through the real launch (window opened on a folder that keeps a session, no test-bench call): resumption
+  with no password then air opened (`Issue_2_…`), code due, ended session (vault erased, password), older server, token of an old studio app, server
+  unreachable then back, "Se déconnecter" after a resumption (session end on the server with the renewal token, vault erased, nothing resumed at the
+  next startup). Before the fix, 9 of these 16 tests fail.
+
+**Addendum of 2026-11-08 — the code asked again survives a change of air**: observed in operation, "if you stay too long on the software, after a
+while you can't do anything any more". Cause: changing air (title bar, palette, switching remote control ↔ local studio) opens the new air on a new
+API client, resumed on the session's token (`ConnectViewModel.PrepareSwitchAsync`, `ApiClient.ResumeAsync`, `GET /api/auth/me`). This route only
+tells the account: the new client ignored the server's contract and the code's due time. The new air therefore believed it faced a server with no
+sessions: no banner five minutes before, no panel at the due time, no "Saisir le code" entry in the palette, and a `403 totp_session_required`
+refusal did raise `ApiClient.CodeDue` but found no panel to open. Once past the due time (2 hours after the last code), the server only left reads,
+the `access` message greyed out the buttons, and only a restart of the studio app (password and code) gave control back. The production logs (since a
+redeployment of 2026-11-07 at 22:22; the server does not write refused gestures) are consistent with this, without proving it: code asked every 2
+hours, never a code given again on an open session (no `session.totp` line), reconnections by password in bursts, and the faulty path indeed taken: a
+change of air (WebSocket closed then reopened with no `login` or `resume`), after which all the night's gestures went through a client that ignored
+the due time.
+- **The new client takes up what the server said about the session** (`ApiClient.ContinueSessionOf`): same token, hence same session; contract, due
+  time and code interval, code already expected all come from the client of the air being left, with no extra call to the server. The next renewal
+  or the accepted code replaces them with the server's response. Another account: nothing is taken up. **Rejected**: a `POST /api/auth/refresh` at
+  each change of air (one more token and one more audit line per gesture, for information the studio app already has).
+- **The accepted code restores permissions at once** (`LiveStationBinder.ApplyAccess` on `ApiClient.CodeAccepted`): the response carries all the
+  account's permissions. The WebSocket `access` message is only sent on a change seen by the open connection: a socket reopened between the due time
+  and the code (PC sleep, network cut) never said it again, and the buttons stayed grey after the code.
+- **Not fixed here, server side**: a WebSocket that reopens does not receive the permissions of the moment (the first pass of the review sets the
+  fingerprint without sending anything); a permission removed or restored by the administration during an outage only reaches the studio app at the
+  next change. Lead: send `access` on the first pass when the session does not have its full permissions (code due), or always, the studio app
+  ignoring an unchanged fingerprint.
+- **Verified**: `SessionStayTests` (real studio app in headless mode against the simulated server): after a change of air, the panel opens at the due
+  time and the code restores the gestures; a gesture refused for the code opens the panel instead of leaving the studio app blocked, and the gesture
+  is redone after the code; an accepted code restores permissions without the WebSocket. **Not played**: a real studio app left open for more than 2
+  hours against the production server, a real sleep.

@@ -1,44 +1,48 @@
-# Les campagnes publicitaires
+# Ad campaigns
 
-Une campagne réserve des passages d'un spot sur une période, jour × heure × écran. À la génération d'un écran, le créneau « Spots (bloc
-pub) » place les spots réservés par priorité ; l'historique de diffusion donne la preuve de passage.
+**English** · [Français](campagnes.fr.md)
 
-## Une campagne
+A campaign books airings of a spot over a period, by day × hour × ad break. When an ad break is generated, the "Spots (bloc pub)" slot places
+the booked spots by priority. The airing history gives the proof of airing.
 
-| Champ | Sens |
+## A campaign
+
+| Field | Meaning |
 |---|---|
-| Nom, annonceur, notes | |
-| Spot | un élément de nature Pub de la médiathèque |
-| Du / au | dates locales, incluses |
-| Priorité | plus grand = placé en premier |
-| Active | une campagne inactive ne place rien |
-| Réservations | la grille jour × heure × écran, avec un nombre de passages par écran |
+| Name, advertiser, notes | |
+| Spot | an item of Ad nature in the library |
+| From / to | local dates, inclusive |
+| Priority | higher = placed first |
+| Active | an inactive campaign places nothing |
+| Bookings | the day × hour × ad break grid, with a number of airings per ad break |
 
-Un écran est une liste séparée (PUB15, PUB45) ; une campagne peut réserver plusieurs écrans.
+An ad break is a separate list (PUB15, PUB45). A campaign can book several ad breaks.
 
-## Le remplissage des écrans
+## Filling the ad breaks
 
-- Le créneau **Spots (bloc pub)** de l'horloge d'écran place les spots réservés pour cet écran, ce jour et cette heure, **par priorité
-  décroissante puis par nom**, chacun autant de fois que réservé.
-- Le plafond (« Au plus » du créneau) limite l'écran : le surplus est écrit dans le rapport (« Écran plein »), jamais perdu en silence.
-- Aucune réservation : information, écran vide ; spot introuvable ou fichier manquant : erreur nominative.
-- La **durée cible** de l'écran est portée par la liste (`--target`) : le remplissage par des comblages et les conflits de durée se
-  calculent dessus. Un écran trop court est un avertissement.
+- The **Spots (bloc pub)** slot of the ad break clock places the spots booked for that ad break, that day and that hour, **by descending
+  priority, then by name**, each one as many times as booked.
+- The cap ("Au plus", "At most", of the slot) limits the ad break: the surplus is written in the report ("Écran plein", "Ad break full"),
+  never lost silently.
+- No booking: information, empty ad break. Spot not found or file missing: named error.
+- The **target length** of the ad break is carried by the list (`--target`): filling with fillers and length conflicts are computed against
+  it. An ad break that is too short is a warning.
 
-## L'onglet CAMPAGNES
+## The CAMPAGNES tab
 
-- La liste des campagnes en cours (les terminées sur demande), la fiche sur deux lignes.
-- Une grille jour × heure avec **une colonne par écran** : clic = réserver / libérer, Maj+clic = un passage de plus, clic droit = menu.
-  Chaque case écrit « +n » quand d'autres campagnes actives occupent l'écran, et prend un contour ambre quand le remplissage dépasse la durée
-  cible (« 3 spots · 0:55 sur 0:45 »).
-- « n passages/semaine · m sur la période », Nouvelle, Dupliquer, Supprimer, **Rapport de diffusion** en place.
+- The list of current campaigns (finished ones on request), the item details on two lines.
+- A day × hour grid with **one column per ad break**: click = book / release, Shift+click = one more airing, right click = menu. Each cell
+  writes "+n" when other active campaigns occupy the ad break, and gets an amber outline when the filling exceeds the target length
+  ("3 spots · 0:55 sur 0:45").
+- "n passages/semaine · m sur la période" (n airings/week, m over the period), Nouvelle (New), Dupliquer (Duplicate), Supprimer (Delete),
+  **Rapport de diffusion** (airing report) in place.
 
-## La preuve de passage
+## Proof of airing
 
-Le rapport compte les passages **réservés** sur la période (grille × jours de la campagne) et les passages **réels** du spot d'après
-l'historique de diffusion, horodatés. Un spot qui passe aussi hors écran (cart, insertion à la main) est compté.
+The report counts the **booked** airings over the period (grid × days of the campaign) and the **actual** airings of the spot according to
+the airing history, timestamped. A spot that also airs outside an ad break (cart, manual insertion) is counted.
 
-## En ligne de commande
+## On the command line
 
 ```bash
 radio-server program campaigns RADIO [--all]
@@ -49,4 +53,4 @@ radio-server program campaign report RADIO "Garage Martin" --from 2026-10-05 --t
 radio-server program campaign import RADIO campagnes.csv   # Nom;Annonceur;spot;début;fin;priorité;liste;jours;heures[;count]
 ```
 
-Décision : [ADR-0026](../../adr/0026-campagnes-publicitaires.md).
+Decision: [ADR-0026](../../adr/0026-campagnes-publicitaires.md).

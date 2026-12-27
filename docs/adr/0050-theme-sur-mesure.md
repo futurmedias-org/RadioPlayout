@@ -1,78 +1,80 @@
-# ADR-0050 — Thème sur mesure du poste : un manifeste, une palette composée sur le poste, un garde-fou
+# ADR-0050 — Custom studio app theme: one manifest, a palette composed on the studio app, a safeguard
 
-**Date** : 2026-11-05 · **Statut** : accepté, révisé le 2026-12-24 (la palette se compose sur le poste, sans serveur) · **Origine** : depuis le poste, n'importe
-quel utilisateur décrit en quelques mots le thème qu'il veut (« bleu nuit avec des accents orange ») ; le poste l'applique en aperçu, et le garde sous un nom
-dans ses paramètres.
+**English** · [Français](0050-theme-sur-mesure.fr.md)
 
-## Contexte
-- Le poste Avalonia prend ses couleurs dans `Design/Tokens.axaml` et `Design/FluentOverrides.axaml`. Les vues les tiennent massivement par `StaticResource Brush.*`.
-- Une palette composée d'après une phrase, ou relue dans un fichier de réglages, est une donnée non fiable, et un poste d'antenne ne peut pas devenir illisible.
-- Un thème ne concerne que le poste : il n'a pas à dépendre du réseau, du serveur ni d'un droit.
+**Date**: 2026-11-05 · **Status**: Accepted, revised on 2026-12-24 (the palette is composed on the studio app, without a server) · **Origin**: from the studio app, any
+user describes in a few words the theme they want ("midnight blue with orange accents"); the studio app applies it as a preview, and keeps it under a name
+in its settings.
 
-## Décisions
+## Context
+- The Avalonia studio app takes its colours from `Design/Tokens.axaml` and `Design/FluentOverrides.axaml`. The views hold them massively through `StaticResource Brush.*`.
+- A palette composed from a sentence, or read back from a settings file, is untrusted data, and an on-air studio app cannot become unreadable.
+- A theme concerns only the studio app: it must not depend on the network, the server or a permission.
 
-### Un fichier unique : le manifeste
-`Radio.Contracts/ThemeManifest.cs` décrit **tous** les éléments du thème : clé, rôle en quelques mots, valeur d'origine, groupe, nature. Trois natures :
+## Decisions
 
-| Nature | Quoi |
+### A single file: the manifest
+`Radio.Contracts/ThemeManifest.cs` describes **all** the elements of the theme: key, role in a few words, original value, group, nature. Three natures:
+
+| Nature | What |
 |---|---|
-| `Proposed` | Ce qu'un thème choisit : les 8 fonds et filets, 4 textes, l'accent (`Cue`, `Cue.Fill`), `Info`, le focus, la sélection, le survol. **Seuls ceux-là sont enregistrés.** |
-| `Derived` | Calculés (`Same`, `Mix`, `Alpha`) : fonds teintés de l'accent, variantes du bouton principal, formes d'onde, listes, barres de défilement et accents de Fluent. |
-| `Fixed` | Jamais changés : ON AIR, PRÊT, AVERTISSEMENT, ERREUR, modes, natures d'éléments, vumètres, repères, tête de lecture, voile. |
+| `Proposed` | What a theme chooses: the 8 backgrounds and hairlines, 4 texts, the accent (`Cue`, `Cue.Fill`), `Info`, the focus, the selection, the hover. **Only these are saved.** |
+| `Derived` | Computed (`Same`, `Mix`, `Alpha`): backgrounds tinted with the accent, variants of the primary button, waveforms, lists, scroll bars and Fluent accents. |
+| `Fixed` | Never changed: ON AIR, PRÊT, WARNING, ERROR, modes, item kinds, level meters, markers, playhead, veil. |
 
-Un test du poste (`ThemeManifestTests`) compare le manifeste aux deux fichiers AXAML, clé pour clé, dans l'ordre, valeur pour valeur, et vérifie à l'exécution que chaque
-clé est bien un `SolidColorBrush` des ressources de l'application : le manifeste ne peut pas dériver. Ajouter un pinceau sans l'y déclarer fait échouer ce test.
+A studio app test (`ThemeManifestTests`) compares the manifest with the two AXAML files, key by key, in order, value by value, and checks at run time that every
+key really is a `SolidColorBrush` of the application resources: the manifest cannot drift. Adding a brush without declaring it there makes this test fail.
 
-### La palette est composée sur le poste
-`ThemeComposer` (`src/Client/Radio.Client.Core/ClientThemes.cs`) lit les couleurs nommées dans la description : bleu, nuit, marine, cyan, turquoise, émeraude,
-sapin, vert, jaune, doré, orange, rouge, bordeaux, rose, mauve, violet, gris, noir. La première donne les fonds, celle qui suit « accent » donne l'accent.
-Aucune couleur reconnue : rien ne change, et le poste écrit la liste de celles qu'il comprend. Le résultat est immédiat, reproductible, et fonctionne hors ligne,
-en démonstration comme relié à un serveur, quel que soit le compte.
+### The palette is composed on the studio app
+`ThemeComposer` (`src/Client/Radio.Client.Core/ClientThemes.cs`) reads the colours named in the description: bleu (blue), nuit (night), marine (navy), cyan, turquoise, émeraude (emerald),
+sapin (fir), vert (green), jaune (yellow), doré (golden), orange, rouge (red), bordeaux (burgundy), rose (pink), mauve, violet (purple), gris (grey), noir (black). The first gives the backgrounds, the one after "accent" gives the accent.
+No colour recognised: nothing changes, and the studio app writes the list of those it understands. The result is immediate, reproducible, and works offline,
+in demo mode as when connected to a server, whatever the account.
 
-### Le garde-fou
-`Radio.Contracts/ThemeGuard.cs` juge toute palette, qu'elle vienne d'être composée ou qu'elle soit relue des réglages (le fichier peut avoir été changé à la main) :
-- clés proposées seulement (une clé inconnue ou fixe est ignorée) ; couleur `#RRGGBB` ou `#AARRGGBB`, rendue opaque ; plus d'un quart des valeurs absentes ou invalides : **refus**,
-  sinon valeur d'origine pour les manquantes, et c'est dit ;
-- contrastes de `ThemeManifest.ContrastRules`, tous tenus par le thème d'origine (test) : AA 4,5:1 pour le texte et les couleurs d'antenne sur leurs fonds, blanc sur l'aplat de
-  l'accent ; 3:1 pour le focus ; 2:1 pour le texte désactivé, hors du champ d'AA mais qui doit rester distinct ;
-- correction d'abord, et elle est écrite dans l'aperçu : les fonds s'assombrissent **tous du même facteur** pour que les couches gardent leur écart, un texte illisible
-  s'éclaircit, puis son fond s'assombrit. Rejouée sur son résultat, la correction ne change plus rien.
-- `Repair` corrige (une proposition) ; `Validate` ne corrige rien (un thème enregistré : illisible = thème d'origine).
+### The safeguard
+`Radio.Contracts/ThemeGuard.cs` judges every palette, whether just composed or read back from the settings (the file may have been changed by hand):
+- proposed keys only (an unknown or fixed key is ignored); colour `#RRGGBB` or `#AARRGGBB`, made opaque; more than a quarter of the values missing or invalid: **refusal**,
+  otherwise the original value for the missing ones, and it is said;
+- contrasts of `ThemeManifest.ContrastRules`, all met by the original theme (test): AA 4.5:1 for the text and the air colours on their backgrounds, white on the solid of
+  the accent; 3:1 for the focus; 2:1 for disabled text, outside AA's scope but which must stay distinct;
+- correction first, and it is written in the preview: the backgrounds darken **all by the same factor** so that the layers keep their gap, an unreadable text
+  lightens, then its background darkens. Replayed on its result, the correction changes nothing more.
+- `Repair` corrects (a proposal); `Validate` corrects nothing (a saved theme: unreadable = original theme).
 
-### Sens des couleurs d'antenne : fixes, et le rouge réservé
-ON AIR, ERREUR, PRÊT, AVERTISSEMENT, les modes et les natures d'éléments sont **fixes**, à la valeur exacte du thème d'origine. Un thème qui les contiendrait
-les verrait ignorées. Plutôt qu'une teinte contrôlée, plus souple mais qui aurait aussi désaccordé tous les dérivés écrits en dur (bords, fonds de boutons d'antenne), ce sont les fonds qui s'adaptent.
-En plus, **le rouge est réservé** à ON AIR et aux erreurs : l'accent, la sélection et le focus quittent la bande de teinte 325°–20° (déplacés juste à côté, et dit), et un fond dans
-cette bande perd sa saturation. Le reste n'est pas interdit : « accents orange » doit rester possible, et un état se lit toujours aussi par son libellé (ADR-0024).
+### Meaning of the air colours: fixed, and red reserved
+ON AIR, ERROR, PRÊT, WARNING, the modes and the item kinds are **fixed**, at the exact value of the original theme. A theme that contained them
+would see them ignored. Rather than a controlled hue, more flexible but which would also have put all the derivatives written in hard (edges, backgrounds of air buttons) out of tune, it is the backgrounds that adapt.
+In addition, **red is reserved** for ON AIR and errors: the accent, the selection and the focus leave the hue band 325°–20° (moved just beside it, and it is said), and a background in
+this band loses its saturation. The rest is not forbidden: "orange accents" must stay possible, and a state is always also read by its label (ADR-0024).
 
-### Le poste reste un thème sombre
-Conséquence directe : ON AIR (#FF4A4A) à 4,5:1 demande des fonds de luminance 0,02 au plus. Une demande de thème clair donne sa version sombre, et le poste le dit. C'est aussi ce qui garde lisibles les
-couleurs restées en dur, toutes pensées pour un fond sombre, et les clés du thème Fluent en variante sombre que le poste ne remappe pas. Le thème clair reste un autre chantier.
+### The studio app stays a dark theme
+A direct consequence: ON AIR (#FF4A4A) at 4.5:1 asks for backgrounds of luminance 0.02 at most. A request for a light theme gives its dark version, and the studio app says so. This is also what keeps readable the
+colours left hard-coded, all designed for a dark background, and the keys of the Fluent theme in dark variant that the studio app does not remap. The light theme remains another project.
 
-### Application : changer la couleur des pinceaux en place
-`ThemeApplier` (poste) change `SolidColorBrush.Color` sur les instances déjà présentes dans les ressources de l'application : `StaticResource` donne la même instance, tout l'écran suit à chaud,
-sans recharger ni réécrire une vue. **Vérifié par de vrais rendus Skia headless** (`ThemeApplyTests`) : écran déjà ouvert, tous les écrans, éditeurs avec formes d'onde ; aucun fond d'origine ne
-reste à l'écran, et le thème d'origine rend les mêmes couleurs. Les accents de Fluent (`SystemAccentColor*`), qui sont des couleurs lues par `DynamicResource`, se remplacent dans les ressources de
-l'application. Les contrôles dessinés à la main se redessinent, car ils dérivent parfois une opacité au rendu.
+### Application: change the colour of the brushes in place
+`ThemeApplier` (studio app) changes `SolidColorBrush.Color` on the instances already present in the application resources: `StaticResource` gives the same instance, the whole screen follows live,
+without reloading or rewriting a view. **Checked by real headless Skia renders** (`ThemeApplyTests`): an already open screen, all the screens, editors with waveforms; no original background
+remains on screen, and the original theme renders the same colours. Fluent's accents (`SystemAccentColor*`), which are colours read by `DynamicResource`, are replaced in the application
+resources. Hand-drawn controls are redrawn, because they sometimes derive an opacity at render time.
 
-Six pinceaux s'ajoutent aux 72 de `Tokens.axaml` pour sortir l'accent des styles : `Cue.Line`, `Cue.Fill.Border`, `Cue.Fill.Hover`, `Cue.Fill.HoverBorder`, `Cue.Fill.Pressed`, `Info.Line` (mêmes valeurs d'origine). Les
-copies de `Color.*` en pinceaux dans la médiathèque deviennent des alias des `Brush.*` (test : plus aucun `{StaticResource Color.` hors de `Tokens.axaml`).
+Six brushes are added to the 72 of `Tokens.axaml` to get the accent out of the styles: `Cue.Line`, `Cue.Fill.Border`, `Cue.Fill.Hover`, `Cue.Fill.HoverBorder`, `Cue.Fill.Pressed`, `Info.Line` (same original values). The
+copies of `Color.*` as brushes in the library become aliases of the `Brush.*` (test: no more `{StaticResource Color.` outside `Tokens.axaml`).
 
-### Au poste
-- Paramètres › Apparence : description, **aperçu appliqué à tout le poste**, puis **Garder** (un nom, deux thèmes du même nom sont distingués) ou **Annuler**
-  (l'état exact d'avant). Liste des thèmes : reprendre, supprimer (confirmation). Rien n'est gardé sans accord. Un thème gardé s'enregistre tout de suite, hors du brouillon des paramètres.
-- `ClientConfig.ThemePresets` (les valeurs proposées seulement : le reste se recalcule, un nouveau jeton suit donc de lui-même) et `ActiveThemeId`. Sérialisation source-générée.
-- Thème actif appliqué au démarrage, **avant la première fenêtre**. Disparu ou illisible : thème d'origine, et Paramètres › Apparence dit pourquoi.
-- **Le retour au thème d'origine reste toujours accessible** : bouton aux couleurs écrites en dur, volontairement ; commande de la palette (Ctrl+K), depuis n'importe quel écran ; option de lancement `--theme-origine`.
+### On the studio app
+- **Paramètres** › **Apparence** ("Settings" › "Appearance"): description, **preview applied to the whole studio app**, then **Garder** ("Keep"; a name, two themes of the same name are told apart) or **Annuler**
+  ("Cancel"; the exact state from before). Theme list: take up again, delete (confirmation). Nothing is kept without agreement. A kept theme is saved right away, outside the draft of the settings.
+- `ClientConfig.ThemePresets` (the proposed values only: the rest is recomputed, so a new token follows by itself) and `ActiveThemeId`. Source-generated serialisation.
+- Active theme applied at startup, **before the first window**. Gone or unreadable: original theme, and **Paramètres** › **Apparence** says why.
+- **The return to the original theme always stays reachable**: a button in hard-coded colours, on purpose; a command of the palette (Ctrl+K), from any screen; launch option `--theme-origine`.
 
-## Conséquences
-- Ajouter un pinceau au poste = l'ajouter au manifeste, ou le test échoue ; choisir sa nature oblige à se demander s'il doit suivre le thème.
-- Ce qui reste écrit en dur ne suit pas le thème : surtout des dérivés de couleurs fixes (bords et fonds des boutons et bandeaux d'antenne, pastilles d'état), cohérents puisque ces couleurs ne changent pas ; `#CCFFFFFF` sur les boutons
-  principaux, lisible parce que le garde-fou tient l'aplat de l'accent assez foncé pour du blanc ; le voile `#E00A0C0F` du dépôt de fichiers, sombre sur tous les thèmes ; les clés de Fluent non remappées, en variante sombre.
-- Le serveur ne garde rien : un thème vit sur un poste, un autre poste ne le voit pas. Le partager entre postes serait un autre chantier.
+## Consequences
+- Adding a brush to the studio app = adding it to the manifest, or the test fails; choosing its nature forces you to ask whether it should follow the theme.
+- What remains hard-coded does not follow the theme: mostly derivatives of fixed colours (edges and backgrounds of the air buttons and banners, state pills), consistent since these colours do not change; `#CCFFFFFF` on the primary
+  buttons, readable because the safeguard keeps the accent's solid dark enough for white; the veil `#E00A0C0F` of the file drop, dark on all themes; the Fluent keys not remapped, in dark variant.
+- The server keeps nothing: a theme lives on one studio app, another studio app does not see it. Sharing it between studio apps would be another project.
 
-## Écarté
-- **Laisser un thème choisir tous les pinceaux** : bien plus de façons de se tromper, et des couleurs d'antenne qui changeraient de sens.
-- **Composer la palette sur le serveur** (première version de cette décision, retirée du contrat en 1.39) : une dépendance au réseau et un droit de plus pour un
-  réglage qui ne regarde que le poste.
-- **Réécrire les vues en `DynamicResource`** : 600 références à changer, sans gain, puisque changer la couleur en place suffit.
+## Ruled out
+- **Letting a theme choose all the brushes**: far more ways to go wrong, and air colours that would change meaning.
+- **Composing the palette on the server** (first version of this decision, removed from the contract in 1.39): a network dependency and one more permission for a
+  setting that concerns only the studio app.
+- **Rewriting the views with `DynamicResource`**: 600 references to change, with no gain, since changing the colour in place is enough.

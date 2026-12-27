@@ -1,23 +1,25 @@
 # Architecture
 
-Radio Playout a deux programmes : un **serveur** Linux qui tient l'antenne 24 h sur 24, et un **poste** (Windows, macOS) qui la pilote ou la joue lui-même depuis un
-studio. Les deux contiennent le même moteur audio et le même moteur d'automation : quand l'antenne passe de l'un à l'autre, les règles ne changent pas.
+**English** · [Français](architecture.fr.md)
 
-## Vue d'ensemble
+Radio Playout has two programs: a Linux **server** that holds the air 24 hours a day, and a **studio app** (Windows, macOS) that controls it, or plays the air itself from a
+studio. Both contain the same audio engine and the same automation engine: when the air passes from one to the other, the rules do not change.
+
+## Overview
 
 ```mermaid
 flowchart LR
-  subgraph Poste["Poste (Avalonia)"]
-    UI["Écrans et ViewModels"]
-    PE["Moteur partagé"]
-    CS["Carte son"]
+  subgraph Poste["Studio app (Avalonia)"]
+    UI["Screens and ViewModels"]
+    PE["Shared engine"]
+    CS["Sound card"]
     UI --> PE --> CS
   end
   subgraph Serveur["radio-server"]
-    API["API HTTP, WebSocket, /admin"]
-    SE["Moteur partagé"]
-    PG["Programmation"]
-    ENC["Encodeurs, piges"]
+    API["HTTP API, WebSocket, /admin"]
+    SE["Shared engine"]
+    PG["Scheduling"]
+    ENC["Encoders, air checks"]
     API --> SE
     PG --> SE --> ENC
   end
@@ -30,87 +32,86 @@ flowchart LR
   ENC -->|FFmpeg| ICE
 ```
 
-## Les projets
+## The projects
 
-| Projet | Rôle | Dépend de |
+| Project | Role | Depends on |
 |---|---|---|
 | **`src/Shared`** | | |
-| `Radio.Audio` | moteur audio : players, bus de mixage, fondus, décodage FFmpeg, prises | rien |
-| `Radio.Contracts` | types échangés entre serveur et poste, catalogue des droits | rien |
-| `Radio.Automation` | playlist, enchaînements, heures fixes, modes, cartoucheur, actions | `Audio`, `Contracts` |
+| `Radio.Audio` | audio engine: players, mix buses, fades, FFmpeg decoding, taps | nothing |
+| `Radio.Contracts` | types exchanged between server and studio app, permission catalog | nothing |
+| `Radio.Automation` | playlist, segues, fixed times, modes, cart wall, actions | `Audio`, `Contracts` |
 | **`src/Server`** | | |
-| `Radio.Server.Data` | entités et migrations EF Core, scan de la médiathèque | `Audio`, `Contracts` |
-| `Radio.Server.Encoders` | encodeurs, envoi Icecast et Shoutcast, Stereo Tool, piges | `Audio`, `Contracts` |
-| `Radio.Server.Core` | antenne d'une station, verrou, programmation, alertes, migration mAirList | `Automation`, `Data`, `Encoders` |
-| `Radio.Server.Api` | API, WebSocket, administration web, hébergement des stations | `Core` |
-| `Radio.Server.Host` | exécutable `radio-server` : `run` et toutes les commandes | `Data`, `Core`, `Api` |
+| `Radio.Server.Data` | EF Core entities and migrations, library scan | `Audio`, `Contracts` |
+| `Radio.Server.Encoders` | encoders, Icecast and Shoutcast output, Stereo Tool, air-check recordings | `Audio`, `Contracts` |
+| `Radio.Server.Core` | a station's air, lock, scheduling, alerts, mAirList migration | `Automation`, `Data`, `Encoders` |
+| `Radio.Server.Api` | API, WebSocket, web administration, station hosting | `Core` |
+| `Radio.Server.Host` | the `radio-server` executable: `run` and all the commands | `Data`, `Core`, `Api` |
 | **`src/Client`** | | |
-| `Radio.Client.Core` | client de l'API, session, réglages, cache des fichiers, studio local | `Automation` |
-| `Radio.Client.NativeAudio` | WASAPI et Core Audio par miniaudio (`native/radioaudio`) | `Audio` |
-| `Radio.Client.Audio` | ASIO et décodeur de secours sous Windows (NAudio) | `Audio` |
-| `Radio.Client.Presentation` | ViewModels, sans framework d'interface | `Audio`, `Client.Core` |
-| `Radio.Client.Desktop` | application Avalonia | `Presentation`, `NativeAudio`, `Client.Audio` |
+| `Radio.Client.Core` | API client, session, settings, file cache, local studio mode | `Automation` |
+| `Radio.Client.NativeAudio` | WASAPI and Core Audio through miniaudio (`native/radioaudio`) | `Audio` |
+| `Radio.Client.Audio` | ASIO and fallback decoder on Windows (NAudio) | `Audio` |
+| `Radio.Client.Presentation` | ViewModels, with no UI framework | `Audio`, `Client.Core` |
+| `Radio.Client.Desktop` | Avalonia application | `Presentation`, `NativeAudio`, `Client.Audio` |
 
-Le poste et le serveur ne se référencent jamais l'un l'autre : ils ne partagent que `src/Shared`.
+The studio app and the server never reference each other: they share only `src/Shared`.
 
-## Le moteur audio
+## The audio engine
 
-`AudioEngine` ouvre une sortie par `IAudioBackend` et fait tourner des bus (`MixBus`) alimentés par des players. Trois contextes ne se mélangent pas :
+`AudioEngine` opens one output per `IAudioBackend` and runs buses (`MixBus`) fed by players. Three contexts are never mixed:
 
-- le **contrôle** (interface, API, automation) envoie des commandes ;
-- un **décodeur par player** lit le fichier avec FFmpeg et remplit un tampon ;
-- le **thread audio** mélange : ni allocation, ni verrou, ni entrée-sortie.
+- **control** (interface, API, automation) sends commands;
+- **one decoder per player** reads the file with FFmpeg and fills a buffer;
+- the **audio thread** mixes: no allocation, no lock, no I/O.
 
-Le détail et les règles à respecter sont dans [`Radio.Audio/ARCHITECTURE.md`](../src/Shared/Radio.Audio/ARCHITECTURE.md). Au-dessus, `AutomationEngine` décide de ce qui part et
-quand.
+The details and the rules to follow are in [`Radio.Audio/ARCHITECTURE.md`](../src/Shared/Radio.Audio/ARCHITECTURE.md). Above it, `AutomationEngine` decides what goes out and
+when.
 
-Le serveur n'a pas de carte son : sa sortie est une horloge logicielle (`NullAudioBackend`) qui rend le bus en temps réel
+The server has no sound card: its output is a software clock (`NullAudioBackend`) that renders the bus in real time
 ([ADR-0005](adr/0005-sortie-logicielle-horloge-serveur.md)).
 
-## Le chemin du son sur le serveur
+## The sound path on the server
 
 ```mermaid
 flowchart LR
-  F["Fichiers"] -->|FFmpeg| P["Players"] --> B["Bus antenne"]
-  B -->|prise| R["Routeur de signal"]
-  R -->|brut| E["Encodeurs FFmpeg"]
-  R --> ST["Stereo Tool (facultatif)"] -->|traité| E
+  F["Files"] -->|FFmpeg| P["Players"] --> B["Air bus"]
+  B -->|tap| R["Signal router"]
+  R -->|raw| E["FFmpeg encoders"]
+  R --> ST["Stereo Tool (optional)"] -->|processed| E
   E --> I["Icecast / Shoutcast"]
-  B -->|prise| L["Piges, un fichier par heure"]
-  B -->|prise| S["Niveaux, détection de silence"]
+  B -->|tap| L["Air checks, one file per hour"]
+  B -->|tap| S["Levels, silence detection"]
 ```
 
-Une prise (`BusTap`) copie le son du bus sans jamais le retarder : un encodeur bloqué ou un disque lent perd ses propres blocs, l'antenne continue. Chaque sortie
-choisit le signal brut ou traité. Le [flux de secours](kubernetes.md#flux-de-secours) (`radio-server secours`) tourne dans un processus à part et couvre un
-redémarrage du serveur.
+A tap (`BusTap`) copies the sound from the bus without ever delaying it: a blocked encoder or a slow disk loses its own blocks, and the air carries on. Each output chooses
+the raw or the processed signal. The [fallback stream](kubernetes.md#fallback-stream) (`radio-server secours`) runs in a separate process and covers a server restart.
 
-## Qui tient l'antenne
+## Who holds the air
 
-Une station a un seul détenteur à la fois, inscrit en base avec un bail (`AirLockService`) :
+A station has only one holder at a time, recorded in the database with a lease (`AirLockService`):
 
-- par défaut, le **serveur** joue, et les postes le télécommandent ;
-- un poste en **studio local** prend le verrou et joue sur sa carte son ; le serveur passe en veille et suit ;
-- si le poste ne renouvelle plus son bail (5 secondes par défaut), le serveur reprend l'antenne ;
-- prendre l'antenne à un **autre studio** demande une prise forcée, réservée à un droit et inscrite au journal.
+- by default, the **server** plays, and the studio apps control it remotely;
+- a studio app in **local studio mode** takes the lock and plays on its sound card; the server goes on standby and follows;
+- if the studio app stops renewing its lease (5 seconds by default), the server takes the air back;
+- taking the air from **another studio** requires a forced take, reserved to a permission and recorded in the log.
 
-Côté poste, `RemoteAirController` et `LocalAirController` sont les deux façons d'exécuter la même commande. Voir
+On the studio app side, `RemoteAirController` and `LocalAirController` are the two ways of running the same command. See
 [ADR-0008](adr/0008-automation-partagee-et-verrou-antenne.md).
 
-## Le poste et le serveur
+## The studio app and the server
 
-- **REST** sous `/api` pour lire, modifier et commander. L'en-tête `X-Radio-Contract` porte la version du contrat.
-- **WebSocket** `/ws/stations/{code}` pour l'état de l'antenne et les changements faits par les autres postes.
-- Le serveur vérifie chaque droit ; le poste ne fait que griser ce qui serait refusé ([ADR-0059](adr/0059-droits-par-compte.md)).
-- L'**administration web** (`/admin`, pages Razor) est servie par le même processus et ne fait pas partie du contrat.
+- **REST** under `/api` to read, change and command. The `X-Radio-Contract` header carries the contract version.
+- **WebSocket** `/ws/stations/{code}` for the air state and the changes made by the other studio apps.
+- The server checks every permission; the studio app only greys out what would be refused ([ADR-0059](adr/0059-droits-par-compte.md)).
+- The **web administration** (`/admin`, Razor pages) is served by the same process and is not part of the contract.
 
-Le détail est dans [API](api.md).
+The details are in [API](api.md).
 
-## La programmation
+## Scheduling
 
-La grille affecte une horloge à chaque heure de la semaine. `LogGenerator` en tire le LOG d'une journée, avec les règles de rotation ; `LogLoader` charge les
-heures à venir dans la playlist de l'antenne. Voir [Le moteur d'automation](guide/reference/automation.md) et [ADR-0011](adr/0011-programmation-musicale.md).
+The weekly grid assigns a clock to each hour of the week. `LogGenerator` draws a day's LOG from it, with the rotation rules; `LogLoader` loads the upcoming hours into the
+air's playlist. See [The automation engine](guide/reference/automation.md) and [ADR-0011](adr/0011-programmation-musicale.md).
 
-## Plusieurs stations
+## Several stations
 
-Un processus tient une station (`run RADIO`) ou toutes (`run --all`). Chaque station a son `StationHost` : moteur, encodeurs et piges séparés
+One process holds one station (`run RADIO`) or all of them (`run --all`). Each station has its own `StationHost`: separate engine, encoders and air-check recordings
 ([ADR-0049](adr/0049-hebergement-multi-stations.md)).

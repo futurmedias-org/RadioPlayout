@@ -1,42 +1,44 @@
-# ADR-0030 — Éléments « Flux » et « Commande » dans la playlist
+# ADR-0030 — "Stream" and "Command" items in the playlist
 
-**Date** : 2026-09-22 · **Statut** : accepté · **Origine** : analyse d'une base mAirList de production
+**English** · [Français](0030-flux-et-commande.fr.md)
 
-## Contexte
-La base de la station pilote contient quatre éléments `Stream` (flux Liquidsoap relayés) et treize éléments `Command` (commandes d'écran) : chez
-mAirList, une ligne de playlist peut être une URL relayée ou une liste d'actions exécutée quand son tour vient. Chez nous, une ligne
-était toujours un fichier.
+**Date**: 2026-09-22 · **Status**: Accepted · **Origin**: analysis of a production mAirList database
 
-## Décision
-- **Flux** : `ItemKind.Stream`, le chemin est l'URL (`http(s)://`, `icecast://`, `srt://`, `rtmp://`, `rtsp://`, `udp://`). Le décodeur
-  FFmpeg accepte les URL sans vérifier de fichier, ajoute la reconnexion automatique (`-reconnect`, 5 s max) et un délai de lecture borné ;
-  aucun seek dans un direct. La ligne porte une **durée nominale** (backtiming, 60 min par défaut, réglable) et se termine plus tôt si le
-  flux tombe : fin de décodage → fin d'élément → **la suite de la playlist reprend d'elle-même** (reprise après trou), la surveillance du
-  silence (ADR-0015) couvrant le reste. L'automation n'exige jamais que le chemin d'un flux existe sur disque.
-- **Commande** : `ItemKind.Command`, chemin `command:<texte d'actions>` (syntaxe des listes d'actions, ADR-0012). Jamais chargée dans un
-  player, **0 ms de backtiming**. Elle s'exécute **quand son tour vient** : au départ de l'élément qui la suit (segue conservé : l'automation
-  arme le prochain élément jouable), à la fin de l'élément précédent s'il n'y a pas de suivant armé, avant un lancement manuel
-  (`PlayNext`) si elle est en tête, ou à son heure fixe si elle en porte une (l'antenne ne bouge pas). Les actions passent par le moteur
-  d'actions de la station (`AutomationEngine.CommandRunner`, branché sur `StationActionsRunner`) ; elles courent hors du tick, leurs
-  erreurs deviennent des incidents. Sans exécuteur (poste sans moteur d'actions) : sautée avec un incident écrit.
-- **Deux objets de médiathèque** : `stream add <station> <nom> <url> [--duration 3600] [--category CODE]` et `command add <station>
-  <nom> --actions "…" [--category CODE]` créent des `MediaItem` (Kind Flux / Commande) sélectionnables comme n'importe quel élément :
-  créneau `Item` d'horloge, `InsertMedia id=…`, médiathèque, cartwall. Le scanner ne les touche pas (aucune racine ne contient une URL).
-  `InsertMedia file=http://…` et `InsertMedia file=command:…` créent la ligne sans passer par la médiathèque.
-- **Affichage** : types `FLUX` et `CMD`, pastilles « Flux » et « Commandes » dans la médiathèque.
+## Context
+The pilot station's database contains four `Stream` items (relayed Liquidsoap streams) and thirteen `Command` items (screen commands): in
+mAirList, a playlist line can be a relayed URL or an action list executed when its turn comes. On our side, a line
+was always a file.
 
-## Écarté
-- **Détection de silence propre au flux** dans le player : la reconnexion FFmpeg + la fin d'élément + la surveillance du silence de la
-  station suffisent ; un détecteur par player doublerait le chemin RT pour le seul cas des flux.
-- **Exécuter une commande dès qu'elle devient « suivante »** : trop tôt (dès le départ de l'élément précédent) ; l'exécution au départ de
-  l'élément suivant est le moment que l'opérateur attend en la plaçant là.
-- **Arrêter l'antenne quand une commande est sautée** : une commande absente ne justifie jamais un silence ; l'incident suffit.
+## Decision
+- **Stream**: `ItemKind.Stream`, the path is the URL (`http(s)://`, `icecast://`, `srt://`, `rtmp://`, `rtsp://`, `udp://`). The FFmpeg
+  decoder accepts URLs without checking for a file, adds automatic reconnection (`-reconnect`, 5 s max) and a bounded read timeout;
+  no seek in a live stream. The line carries a **nominal duration** (backtiming, 60 min by default, adjustable) and ends earlier if the
+  stream drops: end of decoding → end of item → **the rest of the playlist resumes by itself** (recovery after a gap), silence
+  monitoring (ADR-0015) covering the rest. The automation never requires a stream's path to exist on disk.
+- **Command**: `ItemKind.Command`, path `command:<action text>` (action list syntax, ADR-0012). Never loaded into a
+  player, **0 ms of backtiming**. It runs **when its turn comes**: at the start of the item that follows it (segue kept: the automation
+  arms the next playable item), at the end of the previous item if no next one is armed, before a manual launch
+  (`PlayNext`) if it is at the head, or at its fixed time if it has one (the air does not move). The actions go through the station's
+  action engine (`AutomationEngine.CommandRunner`, plugged into `StationActionsRunner`); they run outside the tick, their
+  errors become incidents. Without a runner (client without an action engine): skipped with a written incident.
+- **Two library objects**: `stream add <station> <name> <url> [--duration 3600] [--category CODE]` and `command add <station>
+  <name> --actions "…" [--category CODE]` create `MediaItem`s (Kind Stream / Command) selectable like any item:
+  `Item` clock slot, `InsertMedia id=…`, library, cart wall. The scanner does not touch them (no root contains a URL).
+  `InsertMedia file=http://…` and `InsertMedia file=command:…` create the line without going through the library.
+- **Display**: `FLUX` and `CMD` types, "Flux" and "Commandes" chips in the library.
 
-## Conséquences
-- Contrat : `ItemKind.Stream = 9`, `ItemKind.Command = 10` (compatibles). `PlaylistEntry.IsCommand / CommandText / IsStream / IsUrlPath`,
+## Rejected
+- **Stream-specific silence detection** in the player: FFmpeg reconnection + end of item + the station's silence
+  monitoring are enough; a detector per player would double the RT path for the sole case of streams.
+- **Running a command as soon as it becomes "next"**: too early (as soon as the previous item starts); running at the start of
+  the next item is the moment the operator expects by placing it there.
+- **Stopping the air when a command is skipped**: a missing command never justifies silence; the incident is enough.
+
+## Consequences
+- Contract: `ItemKind.Stream = 9`, `ItemKind.Command = 10` (compatible). `PlaylistEntry.IsCommand / CommandText / IsStream / IsUrlPath`,
   `CommandEntry`, `StreamEntry`. `FfmpegDecoderFactory.IsUrl`.
-- `AutomationEngine.CommandRunner`, `RunCommandsBefore`, `RunLeadingCommands`, `RunCommandEntry` ; préchargement et vérification de
-  fichier ignorés pour les commandes et les flux.
-- Serveur : `ServerActionHost` crée directement les lignes `command:` et URL ; `Program` branche le `CommandRunner` ; CLI `stream add`,
-  `command add`. Client : types `FLUX` / `CMD`, pastilles.
-- Tests : moteur (commande exécutée au départ du suivant, en tête avant PlayNext, sautée sans exécuteur), modèle, fabrique FFmpeg.
+- `AutomationEngine.CommandRunner`, `RunCommandsBefore`, `RunLeadingCommands`, `RunCommandEntry`; preload and file check
+  ignored for commands and streams.
+- Server: `ServerActionHost` directly creates the `command:` and URL lines; `Program` plugs in the `CommandRunner`; CLI `stream add`,
+  `command add`. Client: `FLUX` / `CMD` types, chips.
+- Tests: engine (command run at the start of the next one, at the head before PlayNext, skipped without a runner), model, FFmpeg factory.

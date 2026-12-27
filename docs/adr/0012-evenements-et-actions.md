@@ -1,31 +1,29 @@
-# ADR-0012 — Événements horodatés et moteur d'Actions
+# ADR-0012 — Timestamped events and the Actions engine
 
-**Statut** : accepté (2026-09-21)
+**English** · [Français](0012-evenements-et-actions.fr.md)
 
-**Décisions** :
-- **Un seul moteur** (`Radio.Automation.Actions.ActionEngine`, partagé) pour tous les déclencheurs : heure (event scheduler),
-  bouton, raccourci, GPIO, REST, début / fin d'élément, silence, démarrage, changement de mode. Les effets passent par
-  `IActionHost` : le serveur headless l'implémente sur son antenne (`ServerActionHost`), le studio local l'implémentera sur
-  la sienne. Le moteur ne touche jamais l'audio directement.
-- **Actions typées, listes XML versionnées** (`<ActionList version="1">`) avec une syntaxe texte équivalente pour la CLI et
-  l'API (`InsertMedia id=12 timing=Hard; PlayNext`). Douze actions en V1 : InsertMedia, InsertFromSource, PlayNext, Fade,
-  Stop, SkipNext, Resume, SetMode, TriggerCart, StopCarts, Log, RunList (listes nommées, profondeur bornée, boucles refusées).
-  Pas de scripting utilisateur (hors périmètre V1) : une action inconnue est refusée à l'enregistrement.
-- **Planification en heure locale de la station** (une fois, quotidien, hebdomadaire ; masque d'heures, liste de minutes,
-  seconde, plage de dates), calcul en UTC : heure inexistante sautée, heure ambiguë tirée une fois. `LeadSeconds` fait partir
-  les actions avant l'heure nominale ; une insertion Hard / Soft garde **l'heure nominale** comme heure fixe (le backtiming
-  fait flotter la playlist devant).
-- **Jamais de double tir, jamais de rejeu tardif** : l'occurrence tirée est mémorisée (survit au rechargement des
-  définitions), un événement raté de plus de 60 s est un incident et non une exécution à contretemps ; au démarrage, seul
-  ce qui a été raté dans la fenêtre est rattrapé.
-- **Chaque action est isolée** : une exception de l'hôte est une erreur du rapport, les actions suivantes s'exécutent, les
-  listes s'exécutent une à la fois. Les erreurs remontent en incident d'antenne ; rien ne coupe le son.
-- **Définitions en base** (événements, liaisons, listes), rechargées toutes les 60 s par le serveur ; import / export XML
-  complet par station pour la sauvegarde et le serveur d'essai.
+**Status**: accepted (2026-09-21)
 
-**Alternatives écartées** : un scheduler distinct du moteur d'actions (deux chemins pour le même effet) ; des actions en
-scripts texte libres (impossibles à valider, à migrer, à afficher) ; rejouer les événements ratés (un flash info de 10 h
-lancé à 10 h 12 est pire que rien) ; heure de tir = heure fixe (la playlist n'aurait pas le temps de flotter).
+**Decisions**:
+- **A single engine** (`Radio.Automation.Actions.ActionEngine`, shared) for all triggers: time (event scheduler), button, shortcut, GPIO, REST, start
+  / end of an item, silence, startup, mode change. Effects go through `IActionHost`: the headless server implements it on its air, the local studio
+  will implement it on its own. The engine never touches the audio directly.
+- **Typed actions, versioned XML lists** (`<ActionList version="1">`) with an equivalent text syntax for the CLI and the API (`InsertMedia id=12
+  timing=Hard; PlayNext`). Twelve actions in V1: InsertMedia, InsertFromSource, PlayNext, Fade, Stop, SkipNext, Resume, SetMode, TriggerCart, StopCarts,
+  Log, RunList (named lists, bounded depth, loops refused). No user scripting (out of V1 scope): an unknown action is refused at save time.
+- **Scheduling in the station's local time** (once, daily, weekly; hour mask, list of minutes, second, date range), computed in UTC: a nonexistent hour
+  is skipped, an ambiguous hour fires once. `LeadSeconds` makes actions start before the nominal time; a Hard / Soft insertion keeps **the nominal
+  time** as its fixed time (backtiming makes the playlist float ahead of it).
+- **Never a double fire, never a late replay**: the fired occurrence is remembered (it survives a reload of the definitions), an event missed by more
+  than 60 s is an incident and not an execution out of time; at startup, only what was missed within the window is caught up.
+- **Each action is isolated**: a host exception is an error in the report, the following actions run, and lists run one at a time. Errors go up as an
+  on-air incident; nothing cuts the sound.
+- **Definitions in the database** (events, bindings, lists), reloaded every 60 s by the server; full XML import / export per station for backup and for
+  the test server.
 
-**Non couvert ici** : GPIO physique et REST (transport au jalon 11 ; le déclencheur et la liaison existent déjà),
-détection de silence (jalon 10, appelle `OnSilence`), cartwall côté serveur (n'existe pas : action de studio).
+**Alternatives rejected**: a scheduler separate from the actions engine (two paths for the same effect); actions as free text scripts (impossible to
+validate, migrate or display); replaying missed events (a news flash at 10:00 started at 10:12 is worse than nothing); fire time = fixed time (the
+playlist would not have time to float).
+
+**Not covered here**: physical GPIO and REST (transport at milestone 11; the trigger and the binding already exist), silence detection (milestone 10,
+calls `OnSilence`), cart wall on the server (does not exist: a studio action).

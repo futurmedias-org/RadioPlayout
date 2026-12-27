@@ -1,37 +1,38 @@
-# L'éditeur de mix
+# The mix editor
 
-L'éditeur de mix règle la transition entre deux lignes consécutives de la playlist, en voyant les deux formes d'onde et en écoutant
-l'enchaînement exactement comme l'antenne le jouera. Le réglage vaut pour cette diffusion ; il s'applique même à chaud sur la ligne à
-l'antenne. Il s'ouvre par **Mix** (rangée d'actions, clic droit) ou **Ctrl+Maj+X**.
+**English** · [Français](editeur-mix.fr.md)
 
-## La fenêtre
+The mix editor sets the transition between two consecutive playlist rows, showing both waveforms and playing the segue exactly as the air will play it. The setting applies to this
+airing; it even applies live to the row that is on air. It opens with **Mix** (action row, right-click) or **Ctrl+Shift+X**.
 
-- **Deux formes d'onde** alignées sur le départ du suivant : le précédent en haut, le suivant en bas, une règle en secondes autour du
-  départ, la zone de chevauchement teintée, les rampes de fondu dessinées.
-- **Cinq poignées**, glissables (prise de 12 px de part et d'autre du trait, allumée au survol) ou au clavier : **1 · Enchaînement**, **2 · Fin du précédent**, **3 · Fondu de sortie**, **4 · Début du
-  suivant**, **5 · Fondu d'entrée**. Résumé : « Chevauchement 2,8 s » ou « Enchaînement sec ». Valeurs au centième (« 3:02.00 »).
-- **Vumètre de pré-écoute** à gauche des poignées : les deux titres additionnés, ce qui fait voir l'écrêtage pendant le chevauchement.
+## The window
 
-## Écouter et appliquer
+- **Two waveforms** aligned on the start of the next track: the previous one at the top, the next one at the bottom, a ruler in seconds around the start, the overlap zone tinted, the fade
+  ramps drawn.
+- **Five handles**, draggable (12 px grip on either side of the line, lit on hover) or by keyboard: **1 · Enchaînement** ("Segue"), **2 · Fin du précédent** ("End of previous"),
+  **3 · Fondu de sortie** ("Fade-out"), **4 · Début du suivant** ("Start of next"), **5 · Fondu d'entrée** ("Fade-in"). Summary: "Chevauchement 2,8 s" ("Overlap 2.8 s") or
+  "Enchaînement sec" ("Hard segue"). Values to the hundredth ("3:02.00").
+- **Headphone preview VU meter** to the left of the handles: the two tracks added together, which shows clipping during the overlap.
 
-| Action | Touche | Effet |
+## Listening and applying
+
+| Action | Key | Effect |
 |---|---|---|
-| **Écouter la transition** | Espace, P | 10 s avant le départ du suivant, les deux fichiers enchaînés au casque, le suivant armé sur l'enchaînement à l'échantillon près. L'écoute s'arrête seule 15 s après le départ du suivant. |
-| **▶ Depuis l'enchaînement** | Maj+P | Part du point de mix lui-même : le précédent reprend à l'enchaînement avec son fondu de sortie, le suivant démarre aussitôt. Même arrêt automatique. |
-| **Enchaînement ici** | S | Pose l'enchaînement à la tête de lecture : le suivant part là. |
-| Choisir une poignée | 1 à 5 | |
-| Caler la poignée | ← / → | ±100 ms (Maj : ±1 s ; Ctrl : ±10 ms) |
-| **Appliquer à cette transition** | Ctrl+S | Le seul vert. Marqueurs des deux lignes mis à jour. |
-| Appliquer et fermer | Entrée | |
-| Revenir à l'origine | Ctrl+Z | Les valeurs de la ligne avant édition. |
-| Zoom | + / − / 0 | 0 recadre sur la transition (30 s de chaque côté). |
-| Fermer | Échap | Confirmation si la transition n'est pas appliquée ; le son s'arrête toujours. |
+| **Écouter la transition** ("Listen to the transition") | Space, P | 10 s before the start of the next track, the two files played in sequence in the headphones, the next one armed on the segue to the sample. The preview stops by itself 15 s after the next track starts. |
+| **▶ Depuis l'enchaînement** ("From the segue") | Shift+P | Starts from the mix point itself: the previous track resumes at the segue with its fade-out, the next one starts at once. Same automatic stop. |
+| **Enchaînement ici** ("Segue here") | S | Sets the segue at the playhead: the next track starts there. |
+| Choose a handle | 1 to 5 | |
+| Nudge the handle | ← / → | ±100 ms (Shift: ±1 s; Ctrl: ±10 ms) |
+| **Appliquer à cette transition** ("Apply to this transition") | Ctrl+S | The only green one. Markers of both rows updated. |
+| Apply and close | Enter | |
+| Revert to the original | Ctrl+Z | The row's values before editing. |
+| Zoom | + / − / 0 | 0 reframes on the transition (30 s on each side). |
+| Close | Esc | Confirmation if the transition is not applied; the sound always stops. |
 
-- **Ligne préchargée** : rechargée avec les nouveaux marqueurs. **Ligne à l'antenne** : enchaînement et fondu de sortie déplacés **à
-  chaud** dans le player, sans coupure.
-- **Enregistrer dans les deux titres…** (confirmé) écrit en plus les marqueurs manuels des deux médias : ils vaudront pour les heures
-  générées ensuite. « Valeurs des titres » recharge les valeurs des médias.
-- Le « départ du suivant » réglé ici est la mesure commune du générateur, du backtiming et du moteur : déplacer l'enchaînement change tout
-  de suite le temps d'antenne de la ligne dans la playlist (heures projetées, écart au point fixe).
+- **Preloaded row**: reloaded with the new markers. **Row on air**: segue and fade-out moved **live** in the player, with no cut.
+- **Enregistrer dans les deux titres…** ("Save in both tracks…", confirmed) also writes the manual markers of the two media items: they will apply to the hours generated afterwards.
+  "Valeurs des titres" ("Track values") reloads the values of the media items.
+- The "start of the next track" set here is the common measure of the generator, the back-timing and the engine: moving the segue immediately changes the airtime of the row in the
+  playlist (projected hours, offset from the fixed point).
 
-Décision : [ADR-0021](../../adr/0021-editeur-de-mix.md).
+Decision: [ADR-0021](../../adr/0021-editeur-de-mix.md).

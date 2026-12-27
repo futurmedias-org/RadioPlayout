@@ -1,12 +1,14 @@
-# Bibliothèques Rust livrées
+# Rust libraries shipped
 
-Écrit par `python3 tools/notices.py`, à relancer à chaque changement de dépendance. Chaque bibliothèque reste sous sa propre licence ;
-les textes complets s'obtiennent avec `python3 tools/notices.py --texts <fichier>`. Le code repris d'autres projets, les polices et les
-programmes externes sont dans le [fichier principal](../THIRD-PARTY-NOTICES.md).
+**English** · [Français](THIRD-PARTY-NOTICES.fr.md)
 
-## Serveur
+Written by `python3 tools/notices.py`, to run again whenever a dependency changes. Each library keeps its own license; the full texts come from
+`python3 tools/notices.py --texts <file>`. Code taken from other projects, fonts and external programs are in the
+[main file](../THIRD-PARTY-NOTICES.md).
 
-| Bibliothèque | Version | Licence | Projet |
+## Server
+
+| Library | Version | License | Project |
 |---|---|---|---|
 | adler2 | 2.0.1 | 0BSD OR MIT OR Apache-2.0 | https://github.com/oyvindln/adler2 |
 | aead | 0.6.1 | MIT OR Apache-2.0 | https://github.com/RustCrypto/traits |
@@ -271,9 +273,9 @@ programmes externes sont dans le [fichier principal](../THIRD-PARTY-NOTICES.md).
 | zerovec | 0.11.9 | Unicode-3.0 | https://github.com/unicode-org/icu4x |
 | zmij | 1.0.23 | MIT | https://github.com/dtolnay/zmij |
 
-## Poste
+## Studio app
 
-| Bibliothèque | Version | Licence | Projet |
+| Library | Version | License | Project |
 |---|---|---|---|
 | ab_glyph | 0.2.33 | Apache-2.0 | https://github.com/alexheretic/ab-glyph |
 | ab_glyph_rasterizer | 0.1.10 | Apache-2.0 | https://github.com/alexheretic/ab-glyph |

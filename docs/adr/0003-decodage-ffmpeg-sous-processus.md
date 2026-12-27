@@ -1,20 +1,19 @@
-# ADR-0003 — Décodage par sous-processus FFmpeg
+# ADR-0003 — Decoding through an FFmpeg subprocess
 
-**Statut** : accepté (2026-09-20)
+**English** · [Français](0003-decodage-ffmpeg-sous-processus.fr.md)
 
-**Contexte** : formats exigés MP3, WAV, FLAC, AAC/M4A, OGG, WMA, Opus, sur Windows et Linux.
-NAudio ne couvre ni FLAC, ni OGG, ni Opus et n'existe pas sous Linux.
+**Status**: accepted (2026-09-20)
 
-**Décision** : `FfmpegDecoderFactory` lance un processus `ffmpeg` par élément
-(`-ss cue-in -i fichier -f f32le -ar <moteur> -ac 2 -`) et lit le PCM sur stdout depuis le thread
-décodeur. Binaire LGPL embarqué (`tools/ffmpeg/<rid>/`), localisé par `RADIO_FFMPEG`, dossier
-applicatif, puis PATH. La durée n'est pas demandée à FFmpeg au moment de la lecture : elle vient de
-la base (scan avec `ffprobe`).
+**Context**: required formats are MP3, WAV, FLAC, AAC/M4A, OGG, WMA and Opus, on Windows and Linux. NAudio covers neither FLAC, OGG nor Opus, and does
+not exist on Linux.
 
-**Pourquoi un processus et pas une lib** : un crash ou une fuite dans un codec ne touche pas le
-process de playout (exigence « un fichier corrompu passe au suivant ») ; aucune dépendance native
-à charger dans le process .NET ; mêmes résultats sur les deux OS. Coût : ~30–60 ms de démarrage
-par élément, absorbé par le pré-chargement (les players sont `Ready` bien avant leur segue).
+**Decision**: `FfmpegDecoderFactory` starts one `ffmpeg` process per item (`-ss cue-in -i fichier -f f32le -ar <moteur> -ac 2 -`) and reads the PCM on
+stdout from the decoder thread. The binary is LGPL and bundled (`tools/ffmpeg/<rid>/`); it is located through `RADIO_FFMPEG`, then the application
+folder, then PATH. The duration is not requested from FFmpeg at playback time: it comes from the database (scan with `ffprobe`).
 
-**Alternatives écartées** : FFmpeg.AutoGen / libav en P/Invoke (crash = antenne coupée),
-NVorbis + Concentus + NAudio.Flac (trois bibliothèques, pas de WMA/AAC sous Linux).
+**Why a process and not a library**: a crash or a leak in a codec does not touch the playout process (requirement: "a corrupt file moves on to the
+next one"); no native dependency to load into the .NET process; same results on both OSes. Cost: ~30–60 ms of startup per item, absorbed by
+preloading (the players are `Ready` well before their segue).
+
+**Alternatives rejected**: FFmpeg.AutoGen / libav through P/Invoke (a crash = dead air), NVorbis + Concentus + NAudio.Flac (three libraries, and no
+WMA/AAC on Linux).

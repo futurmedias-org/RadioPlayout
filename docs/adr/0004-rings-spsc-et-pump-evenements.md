@@ -1,18 +1,16 @@
-# ADR-0004 — Rings SPSC lock-free, événements RT republiés vers `Channel<T>`
+# ADR-0004 — Lock-free SPSC rings, RT events republished to `Channel<T>`
 
-**Statut** : accepté (2026-09-20)
+**English** · [Français](0004-rings-spsc-et-pump-evenements.fr.md)
 
-**Décision** : toutes les frontières vers ou depuis le thread audio sont des `SpscRingBuffer<T>`
-(un producteur, un consommateur, index monotones, sans verrou) :
-échantillons décodeur→RT, commandes contrôle→RT, événements RT→pump. Un thread « pump » draine les
-rings d'événements et écrit dans un `Channel<AudioEvent>` non borné, consommé par l'UI ou le serveur.
+**Status**: accepted (2026-09-20)
 
-**Pourquoi pas `Channel<T>` directement depuis le RT** : `UnboundedChannel<T>.TryWrite` alloue un
-segment tous les 32 éléments et `BoundedChannel<T>` prend un verrou. Ni l'un ni l'autre n'est
-acceptable dans le callback. Le `Channel<T>` reste l'interface publique, exactement comme demandé,
-mais il est alimenté hors RT.
+**Decision**: every boundary to or from the audio thread is a `SpscRingBuffer<T>` (one producer, one consumer, monotonic indexes, no lock): samples
+decoder→RT, commands control→RT, events RT→pump. A "pump" thread drains the event rings and writes to an unbounded `Channel<AudioEvent>`, consumed by
+the UI or the server.
 
-**Segue sur le thread audio** : le démarrage du player suivant est déclenché dans `RenderAdd` du
-player courant, avec l'offset exact dans le bloc, et le bus fait une seconde passe pour les
-players déjà rendus dans ce bloc. Alternative écartée : événement `SegueReached` → automation →
-`Play()` (précision d'un bloc pilote + latence de commande, pas de gapless garanti).
+**Why not `Channel<T>` directly from the RT thread**: `UnboundedChannel<T>.TryWrite` allocates a segment every 32 elements and `BoundedChannel<T>`
+takes a lock. Neither is acceptable in the callback. `Channel<T>` remains the public interface, exactly as requested, but it is fed outside RT.
+
+**Segue on the audio thread**: the start of the next player is triggered in the current player's `RenderAdd`, with the exact offset within the block,
+and the bus makes a second pass for the players already rendered in that block. Alternative rejected: a `SegueReached` event → automation → `Play()`
+(driver-block precision plus command latency, no guaranteed gapless playback).

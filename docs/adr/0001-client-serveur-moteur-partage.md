@@ -1,18 +1,19 @@
-# ADR-0001 — Client Windows / serveur Linux, un seul moteur audio partagé
+# ADR-0001 — Windows client / Linux server, one shared audio engine
 
-**Statut** : accepté (2026-09-20)
+**English** · [Français](0001-client-serveur-moteur-partage.fr.md)
 
-**Contexte** : le produit est un serveur Linux headless qui tient l'antenne seul, et un poste studio de bureau
-qui peut prendre l'antenne en local. Les deux lisent des fichiers, mixent, crossfadent.
+**Status**: accepted (2026-09-20)
 
-**Décision** : un unique projet `Radio.Audio` (net8.0, zéro API Windows) porte players, bus, rings,
-événements et contrat RT. Les pilotes sont derrière `IAudioBackend` : `Radio.Client.Audio` (WASAPI /
-ASIO via NAudio), `Radio.Server.Audio` (ALSA / PipeWire, ou `NullAudioBackend` comme horloge quand
-il n'y a pas de carte son). Le découpage demandé `Radio.Server.Audio` / `Radio.Client.Audio` est
-conservé, mais ce sont des couches pilote au-dessus du cœur, pas deux moteurs.
+**Context**: the product is a headless Linux server that holds the air on its own, and a desktop studio app that can take the air locally. Both read
+files, mix and crossfade.
 
-**Alternatives écartées** :
-- Deux moteurs distincts : deux fois les bugs de segue et de fade, comportements divergents à la
-  reprise d'antenne serveur ↔ client, crossfade de bascule impossible à garantir identique.
-- Moteur natif (C/C++) : meilleure maîtrise RT, mais double toolchain et P/Invoke sur le chemin
-  critique ; le test « zéro allocation » montre que .NET suffit avec de la discipline.
+**Decision**: a single `Radio.Audio` project (net8.0, no Windows API) carries the players, buses, rings, events and the RT contract. The drivers sit
+behind `IAudioBackend`: `Radio.Client.Audio` (WASAPI / ASIO through NAudio) and `Radio.Server.Audio` (ALSA / PipeWire, or `NullAudioBackend` as a
+clock when there is no sound card). The requested split into `Radio.Server.Audio` / `Radio.Client.Audio` is kept, but these are driver layers on top
+of the core, not two engines.
+
+**Alternatives rejected**:
+- Two separate engines: twice the segue and fade bugs, diverging behaviour when the air is handed over between server and client, and no way to
+  guarantee that the switchover crossfade is identical.
+- A native engine (C/C++): better RT control, but a double toolchain and P/Invoke on the critical path; the "zero allocation" test shows that .NET is
+  enough with some discipline.

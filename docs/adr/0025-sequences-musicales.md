@@ -1,236 +1,238 @@
-# ADR-0025 — Séquences musicales séparées des horloges
+# ADR-0025 — Music sequences separate from clocks
 
-**Date** : 2026-09-22 · **Statut** : accepté · **Origine** : analyse d'une base mAirList de production
+**English** · [Français](0025-sequences-musicales.fr.md)
 
-## Contexte
-Chez mAirList, une heure est le produit de deux objets : le **modèle d'heure** (`templates`) donne la structure — top horaire, blocs
-musicaux avec durée, écrans pub, remplissage — et le **modèle musical** (`musictemplates`) donne la couleur — pour chaque bloc, la suite
-ordonnée des dossiers à tirer en boucle. La grille jour × heure affecte les deux indépendamment : 4 structures suffisent pour toute la
-semaine de la station pilote, et 19 couleurs (journée, nuit, électro du week-end…) changent la musique sans toucher à la structure.
-Chez nous, jusqu'ici, l'horloge portait les deux (créneaux `Pick` avec source, créneaux `Template` référençant une séquence propre) :
-changer la couleur d'une tranche obligeait à dupliquer l'horloge.
+**Date**: 2026-09-22 · **Status**: Accepted · **Origin**: analysis of a production mAirList database
 
-## Décision
-- **Le bloc est le lien entre l'horloge et la séquence.** Un créneau d'horloge `Template` ou `Fill` porte un numéro de **bloc**
-  (`ClockSlot.Block`, 1 par défaut) ; un créneau de séquence porte le sien (`MusicTemplateSlot.Block`). À la génération, un créneau
-  `Template` sans séquence propre — et tout créneau `Fill` sans source — boucle sur **les créneaux de ce bloc dans la séquence affectée
-  à l'heure**. Si la séquence n'a pas ce bloc, tous ses créneaux servent (repli explicite, pas d'heure vide). Sans séquence du tout, la
-  génération écrit un conflit « Aucune séquence musicale » et laisse le créneau vide : aucune source implicite.
-- **La grille affecte les deux** : `GridAssignment.MusicTemplateId` et `GridException.MusicTemplateId` (nullable), résolus par
-  `GridResolver.ResolveBoth` avec **la même précédence** que l'horloge (exception d'heure > exception de journée > rotation la plus
-  spécifique > défaut). Une exception sans séquence signifie « aucune » : on ne mélange pas l'exception et la case de grille qu'elle
-  remplace. L'heure générée mémorise la séquence utilisée (`LogHour.MusicTemplateId`), visible dans l'aperçu de GÉNÉRER et le log.
-- **Une séquence propre au créneau l'emporte** sur celle de la grille (`Template` avec `MusicTemplateId`) : les horloges spéciales
-  (émission thématique) restent possibles sans passer par la grille.
-- **Éditeur dans Programmation** (onglet SÉQUENCES) : liste des séquences, blocs numérotés, suite de catégories par bloc (ajout,
-  ordre, retrait), création, duplication, enregistrement ; l'onglet GRILLE affecte horloge + séquence (AFFECTER) ou la séquence seule,
-  et l'écrit dans la case (code de la séquence à droite du nom de l'horloge). Sans interface dans les ViewModels : tout est testé.
-- **Import mAirList** : `program sequence import <station> <fichier.csv>` (lignes `CODE;Nom;bloc;CAT1,CAT2,…`), après conversion des
-  dossiers en catégories ; les modèles de la station pilote passent par ce fichier au jalon 13 (le générateur du fichier depuis `musictemplates`
-  vit avec l'outil de migration, pas dans le serveur).
+## Context
+In mAirList, an hour is the product of two objects: the **hour template** (`templates`) gives the structure — top of the hour, music
+blocks with duration, ad breaks, filling — and the **music template** (`musictemplates`) gives the colour — for each block, the ordered
+sequence of folders to draw from in a loop. The day × hour grid assigns the two independently: 4 structures are enough for the whole
+week of the pilot station, and 19 colours (daytime, night, weekend electro…) change the music without touching the structure.
+On our side, until now, the clock carried both (`Pick` slots with a source, `Template` slots referencing their own sequence):
+changing the colour of a time band forced a duplication of the clock.
 
-## Écarté
-- **Fusionner séquence et horloge** (état antérieur) : chaque variante de couleur dupliquait la structure ; 4 × 19 horloges dans la base de la station pilote.
-- **Une séquence par horloge** (référence unique) : ne couvre pas « même structure, couleur différente selon l'heure », qui est
-  exactement le cas d'usage.
-- **Un bloc implicite par position** (1er créneau musical = bloc 1…) : fragile dès qu'on insère un jingle ; le numéro explicite
-  se lit dans l'éditeur et dans le CLI.
-- **Suppression de séquence depuis le client** : pas de route tant que la grille peut la référencer ; on renomme ou on remplace.
-  À ajouter avec une vérification de références quand le besoin apparaîtra.
+## Decision
+- **The block is the link between the clock and the sequence.** A `Template` or `Fill` clock slot carries a **block** number
+  (`ClockSlot.Block`, 1 by default); a sequence slot carries its own (`MusicTemplateSlot.Block`). At generation, a `Template`
+  slot without its own sequence — and any `Fill` slot without a source — loops over **the slots of that block in the sequence assigned
+  to the hour**. If the sequence does not have that block, all its slots are used (explicit fallback, no empty hour). With no sequence at all, the
+  generation writes a "Aucune séquence musicale" ("No music sequence") conflict and leaves the slot empty: no implicit source.
+- **The grid assigns both**: `GridAssignment.MusicTemplateId` and `GridException.MusicTemplateId` (nullable), resolved by
+  `GridResolver.ResolveBoth` with **the same precedence** as the clock (hour exception > day exception > most
+  specific rotation > default). An exception without a sequence means "none": the exception and the grid cell it
+  replaces are not mixed. The generated hour remembers the sequence used (`LogHour.MusicTemplateId`), visible in the GÉNÉRER preview and the log.
+- **A sequence specific to the slot wins** over the grid's (`Template` with `MusicTemplateId`): special clocks
+  (themed show) remain possible without going through the grid.
+- **Editor in Programmation** (SÉQUENCES tab): list of sequences, numbered blocks, series of categories per block (add,
+  order, remove), creation, duplication, saving; the GRILLE tab assigns clock + sequence (AFFECTER, "Assign") or the sequence alone,
+  and writes it in the cell (sequence code to the right of the clock name). No UI in the ViewModels: everything is tested.
+- **mAirList import**: `program sequence import <station> <file.csv>` (lines `CODE;Name;block;CAT1,CAT2,…`), after converting the
+  folders to categories; the pilot station's templates go through this file at milestone 13 (the generator of the file from `musictemplates`
+  lives with the migration tool, not in the server).
 
-## Conséquences
-- Migration EF `MusicSequences` (colonnes `Block`, `MusicTemplateId` sur grille, exceptions, heures de log) ; contrat 1.x compatible
-  (champs optionnels avec valeur par défaut).
-- `LogGenerator.GenerateHour(hour, clock, gridTemplate)` ; `HourPlan.MusicTemplate` ; `SchedulingService` valide l'existence de la
-  séquence à l'écriture de la grille.
-- CLI : `program sequences`, `program sequence set <station> <code> --b1 … --b2 …`, `program grid … --sequence CODE|none`,
+## Rejected
+- **Merging sequence and clock** (previous state): each colour variant duplicated the structure; 4 × 19 clocks in the pilot station's database.
+- **One sequence per clock** (single reference): does not cover "same structure, different colour depending on the hour", which is
+  exactly the use case.
+- **An implicit block by position** (1st music slot = block 1…): fragile as soon as a jingle is inserted; the explicit number
+  can be read in the editor and in the CLI.
+- **Deleting a sequence from the client**: no route as long as the grid can reference it; you rename or replace.
+  To be added with a reference check when the need appears.
+
+## Consequences
+- EF migration `MusicSequences` (columns `Block`, `MusicTemplateId` on grid, exceptions, log hours); compatible 1.x contract
+  (optional fields with default values).
+- `LogGenerator.GenerateHour(hour, clock, gridTemplate)`; `HourPlan.MusicTemplate`; `SchedulingService` validates the existence of the
+  sequence when the grid is written.
+- CLI: `program sequences`, `program sequence set <station> <code> --b1 … --b2 …`, `program grid … --sequence CODE|none`,
   `program exception … --sequence CODE`, `program sequence import`.
-- Client : `ILogStore.GetTemplatesAsync / SaveTemplateAsync / GetCategoriesAsync`, `GridEditorViewModel` (valeur de case = horloge +
-  séquence), `SequenceEditorViewModel`, `SequenceEditorPanel`, lancement `--sequences`.
+- Client: `ILogStore.GetTemplatesAsync / SaveTemplateAsync / GetCategoriesAsync`, `GridEditorViewModel` (cell value = clock +
+  sequence), `SequenceEditorViewModel`, `SequenceEditorPanel`, `--sequences` launch.
 
-## Complément du 2026-11-11 — supprimer une séquence depuis le poste (« Ajouter la possibilité de supprimer une séquence si elle n'est utilisée par aucun bloc »)
+## Addendum of 2026-11-11 — deleting a sequence from the client ("Add the ability to delete a sequence if no block uses it")
 
-La décision d'origine écartait la suppression depuis le client « tant que la grille peut la référencer », à ajouter « avec une vérification de
-références quand le besoin apparaîtra ». Cette vérification existe depuis le complément ADR-0047 du 2026-11-01
- (`SchedulingService.DeleteTemplateAsync`). Le besoin est là : le poste n'avait aucun moyen de retirer une
-séquence créée par erreur ou devenue inutile.
+The original decision rejected deletion from the client "as long as the grid can reference it", to be added "with a reference check when the need
+appears". This check has existed since the ADR-0047 addendum of 2026-11-01
+(`SchedulingService.DeleteTemplateAsync`). The need is here: the client had no way to remove a
+sequence created by mistake or no longer useful.
 
-- **Route** : `DELETE S/templates/{id}` (contrat 1.28), droit `programmation.horloges`, celui de `PUT S/templates` : qui écrit une séquence
-  peut la supprimer. 200 avec la séquence supprimée, 409 avec la raison, 404 « séquence inconnue », audit `sequence.delete` (refus compris).
-- **Règle inchangée, en un seul endroit.** Une séquence part seulement quand plus rien ne la cite : ni créneau d'horloge (séquence propre au
-  créneau), ni case de grille, ni exception de date, toutes listes et toutes rotations confondues, dates passées comprises. Aucune base
-  n'impose cette règle (pas de clé étrangère) : elle tient dans `SchedulingService.TemplateDeleteBlockersAsync`, que la suppression appelle
-  avant d'écrire. Le refus est la première raison de cette liste : la suppression et les raisons affichées ne peuvent pas diverger. Les
-  phrases elles-mêmes sont dans le contrat (`SequenceDeletion.Blockers`) : la démonstration du poste répond avec les mêmes mots.
-- **Le poste sait avant de demander.** `MusicTemplateDto.DeleteBlockers`, rempli par `GET S/templates` et par la réponse de
-  `PUT S/templates` : les raisons en mots d'opérateur (codes des horloges, nombre de cases, nombre d'exceptions) ; vide : elle peut partir ;
-  null : serveur plus ancien. Elles sont calculées pour toutes les séquences de la station en trois requêtes groupées, pas une par séquence.
-  Le poste grise son bouton avec ces phrases ; le serveur revérifie toujours (un autre poste a pu poser la séquence entre-temps).
-- **Les heures déjà générées ne changent pas.** Une heure de log est une copie figée : ses lignes restent, `LogHour.MusicTemplateName` garde
-  le nom de la séquence, `LogHour.MusicTemplateId` garde son ancien identifiant (simple trace, jamais relue pour tirer). Régénérer une heure
-  suit la grille du moment.
+- **Route**: `DELETE S/templates/{id}` (contract 1.28), permission `programmation.horloges`, that of `PUT S/templates`: whoever writes a sequence
+  can delete it. 200 with the deleted sequence, 409 with the reason, 404 "séquence inconnue" ("unknown sequence"), audit `sequence.delete` (refusals included).
+- **Unchanged rule, in a single place.** A sequence goes only when nothing cites it any more: no clock slot (sequence specific to the
+  slot), no grid cell, no date exception, all lists and all rotations combined, past dates included. No database
+  enforces this rule (no foreign key): it lives in `SchedulingService.TemplateDeleteBlockersAsync`, which the deletion calls
+  before writing. The refusal is the first reason in that list: the deletion and the displayed reasons cannot diverge. The
+  sentences themselves are in the contract (`SequenceDeletion.Blockers`): the client demo answers with the same words.
+- **The client knows before asking.** `MusicTemplateDto.DeleteBlockers`, filled by `GET S/templates` and by the response of
+  `PUT S/templates`: the reasons in operator's words (clock codes, number of cells, number of exceptions); empty: it can go;
+  null: older server. They are computed for all the station's sequences in three grouped queries, not one per sequence.
+  The client greys out its button with these sentences; the server always rechecks (another client may have set the sequence in the meantime).
+- **Hours already generated do not change.** A log hour is a frozen copy: its lines remain, `LogHour.MusicTemplateName` keeps
+  the sequence name, `LogHour.MusicTemplateId` keeps its old identifier (a mere trace, never read again for drawing). Regenerating an hour
+  follows the grid of the moment.
 
-### Écarté
-- **Détacher d'office** (vider les cases et les créneaux qui citent la séquence) : une suppression qui réécrit la grille en silence laisse
-  des heures sans couleur à la génération suivante (« Aucune séquence musicale »). L'opérateur réaffecte d'abord, en voyant ce qu'il change.
-- **Ignorer les exceptions passées** : une exception de date passée ne sert plus à la génération, mais la règle reste la même partout,
-  l'API et le poste ; l'opérateur la supprime dans l'onglet GRILLE. À revoir si le cas gêne en exploitation.
-- **Un second chemin de calcul pour l'affichage** (compter côté poste d'après la grille qu'il a lue) : le poste ne lit que la grille de la
-  liste affichée ; ses comptes divergeraient de la règle du serveur.
+### Rejected
+- **Detaching automatically** (emptying the cells and slots that cite the sequence): a deletion that silently rewrites the grid leaves
+  hours without colour at the next generation ("Aucune séquence musicale"). The operator reassigns first, seeing what they change.
+- **Ignoring past exceptions**: a past date exception no longer serves generation, but the rule stays the same everywhere,
+  the API and the client; the operator deletes it in the GRILLE tab. To be revisited if the case is a nuisance in operation.
+- **A second computation path for display** (counting on the client from the grid it has read): the client only reads the grid of the
+  displayed list; its counts would diverge from the server's rule.
 
-### Conséquences
-- Contrat 1.28, ajouts compatibles : un poste 1.27 ignore `deleteBlockers` et n'appelle pas la route ; un poste 1.28 face à un serveur plus
-  ancien (`deleteBlockers` absent) n'offre pas la suppression. Pas de migration de base.
-- Tests : `SequenceDeletionTests` (raisons, requêtes groupées, heures générées intactes), `SequenceDeleteApiTests` (200, 409 par nature
-  d'usage, 404, droits, poste 1.27).
+### Consequences
+- Contract 1.28, compatible additions: a 1.27 client ignores `deleteBlockers` and does not call the route; a 1.28 client facing an older
+  server (`deleteBlockers` absent) does not offer deletion. No database migration.
+- Tests: `SequenceDeletionTests` (reasons, grouped queries, generated hours intact), `SequenceDeleteApiTests` (200, 409 by kind
+  of use, 404, permissions, 1.27 client).
 
-### Relecture du 2026-11-11 — références pendantes et demandes simultanées
-La première version laissait trois chemins vers une séquence supprimée encore citée, ou vers une erreur interne :
-- **Horloge enregistrée après la suppression** (un poste qui gardait l'horloge modifiée à l'écran) : `SaveClockAsync` ne vérifiait pas que la
-  séquence d'un créneau existe, et l'heure générée sortait vide. Un créneau qui cite une séquence inconnue de la station est maintenant
-  refusé (400, `SchedulingService.UnknownSequenceInSlot` : « Créneau n : la séquence musicale n° x n'existe pas (ou plus)… »).
-- **Vérification puis suppression sans verrou** : une case de grille, une exception ou une horloge écrite entre les deux citait une séquence
-  disparue. La suppression et toute écriture qui cite une séquence (grille, exception, horloge) passent par un **verrou sur la ligne de la
-  séquence**, pris en premier dans une transaction (`LockTemplatesAsync` : sur MariaDB `SELECT … FOR UPDATE`, verrou exclusif de la
-  ligne ; sur SQLite une écriture sur la ligne, qui prend le verrou d'écriture de la base) : l'une attend l'autre, et la seconde voit ce que la première a écrit (refus de
-  la suppression, ou refus de l'écriture). Dans la transaction de l'appelant quand il en a une.
-  **Pas de clé étrangère** : une base qui contiendrait déjà une référence pendante ferait échouer la migration.
-- **Deux suppressions simultanées** : la seconde recevait 500 (`DbUpdateConcurrencyException`). Elle attend la première et rend 404
-  « La séquence X a déjà été supprimée. ».
-- Au passage, `PUT S/templates` avec le numéro d'une séquence supprimée la recréait sous un autre numéro : refusé (409, « … n'existe plus
-  dans cette station : elle a été supprimée. Pour la garder, enregistrez-la comme une nouvelle séquence (Dupliquer). »).
+### Review of 2026-11-11 — dangling references and simultaneous requests
+The first version left three paths to a deleted sequence that was still cited, or to an internal error:
+- **Clock saved after the deletion** (a client that kept the modified clock on screen): `SaveClockAsync` did not check that the
+  sequence of a slot exists, and the generated hour came out empty. A slot that cites a sequence unknown to the station is now
+  refused (400, `SchedulingService.UnknownSequenceInSlot`: "Créneau n : la séquence musicale n° x n'existe pas (ou plus)…").
+- **Check then delete without a lock**: a grid cell, an exception or a clock written between the two cited a sequence that
+  had disappeared. The deletion and any write that cites a sequence (grid, exception, clock) go through a **lock on the sequence's
+  row**, taken first in a transaction (`LockTemplatesAsync`: on MariaDB `SELECT … FOR UPDATE`, exclusive lock on the
+  row; on SQLite a write on the row, which takes the database's write lock): one waits for the other, and the second sees what the first wrote (refusal of
+  the deletion, or refusal of the write). Inside the caller's transaction when it has one.
+  **No foreign key**: a database that already contained a dangling reference would make the migration fail.
+- **Two simultaneous deletions**: the second received a 500 (`DbUpdateConcurrencyException`). It now waits for the first and returns 404
+  "La séquence X a déjà été supprimée.".
+- Along the way, `PUT S/templates` with the number of a deleted sequence recreated it under another number: refused (409, "… n'existe plus
+  dans cette station : elle a été supprimée. Pour la garder, enregistrez-la comme une nouvelle séquence (Dupliquer).").
 
-Tests : `SequenceDeletionTests` (créneau qui cite une séquence supprimée ou d'une autre station ; entrelacement forcé dans les deux sens pour
-la grille, les exceptions et les horloges ; écritures et suppressions en concurrence libre sans référence pendante ; deux suppressions
-simultanées ; enregistrement d'une séquence supprimée), `SequenceDeleteApiTests` (400, 409, 200 + 404). Tests MariaDB : voir la deuxième relecture.
+Tests: `SequenceDeletionTests` (slot citing a deleted sequence or one from another station; interleaving forced both ways for
+the grid, exceptions and clocks; writes and deletions in free concurrency with no dangling reference; two simultaneous
+deletions; saving a deleted sequence), `SequenceDeleteApiTests` (400, 409, 200 + 404). MariaDB tests: see the second review.
 
-### Deuxième relecture du 2026-11-11 — MariaDB, transaction partagée
-Sur MariaDB (REPEATABLE READ), une **transaction partagée** par plusieurs écritures lit souvent avant d'appeler le service :
-son instantané est alors pris **avant** le verrou, et une vérification par lecture ordinaire ne voyait pas ce qu'un poste avait validé
-entre-temps (la suppression pouvait manquer une case posée, une case pouvait citer une séquence supprimée). Les lectures qui décident se font
-maintenant dans l'état valide le plus récent : l'existence des séquences par la lecture verrouillante qui prend le verrou
-(`SELECT … FOR UPDATE`), ce qui cite la séquence à supprimer par des lectures verrouillantes (`LOCK IN SHARE MODE`, `CurrentUsesAsync`).
-SQLite n'est pas concerné (la transaction tient le verrou d'écriture, ses lectures sont à jour). Les phrases restent celles de
-`SequenceDeletion.Blockers`, pour la liste comme pour le refus.
+### Second review of 2026-11-11 — MariaDB, shared transaction
+On MariaDB (REPEATABLE READ), a **transaction shared** by several writes often reads before calling the service:
+its snapshot is then taken **before** the lock, and a check by ordinary read did not see what a client had committed
+in the meantime (the deletion could miss a cell that was set, a cell could cite a deleted sequence). The reads that decide are now made
+in the most recent committed state: the existence of sequences by the locking read that takes the lock
+(`SELECT … FOR UPDATE`), and what cites the sequence to delete by locking reads (`LOCK IN SHARE MODE`, `CurrentUsesAsync`).
+SQLite is not concerned (the transaction holds the write lock, its reads are up to date). The sentences remain those of
+`SequenceDeletion.Blockers`, for the list as for the refusal.
 
-L'audit du perdant d'un double clic n'est plus un échec : « … par l'API : déjà supprimée par une autre demande ».
+The audit of the loser of a double click is no longer a failure: "… par l'API : déjà supprimée par une autre demande".
 
-Tests sur MariaDB 10.11 (`SequenceDeletionMariaDbTests`, 14, instance portable éphémère démarrée par `MariaDbFixture` : variable
-`RADIO_MARIADB_PORTABLE` quand elle n'est pas dans un dossier parent des tests ; ignorés sans MariaDB) : écriture pendant la suppression et
-suppression pendant l'écriture qui attendent réellement le verrou de ligne (grille, exception, horloge) ; suppression en transaction partagée qui voit
-une utilisation validée par un poste après sa première lecture ; écriture qui ne peut pas citer une séquence supprimée entre-temps ; 25 courses libres sans référence pendante ni erreur interne. Ils échouent sans
-le verrou (`FOR UPDATE` retiré) et sans les lectures verrouillantes.
+Tests on MariaDB 10.11 (`SequenceDeletionMariaDbTests`, 14, ephemeral portable instance started by `MariaDbFixture`: `RADIO_MARIADB_PORTABLE`
+variable when it is not in a parent folder of the tests; skipped without MariaDB): write during deletion and
+deletion during write that really wait for the row lock (grid, exception, clock); deletion in a shared transaction that sees
+a use committed by a client after its first read; write that cannot cite a sequence deleted in the meantime; 25 free races with no dangling reference or internal error. They fail without
+the lock (`FOR UPDATE` removed) and without the locking reads.
 
-## Complément du 2026-11-11 — supprimer une séquence : le poste
+## Addendum of 2026-11-11 — deleting a sequence: the client
 
-La décision d'origine écartait la suppression depuis le client, « à ajouter avec une vérification de références quand le besoin apparaîtra ».
-Le serveur porte cette vérification depuis le 2026-11-01 et l'expose depuis le contrat 1.28 : route
-`DELETE S/templates/{id}` et `MusicTemplateDto.DeleteBlockers` (la règle, ses phrases et la décision côté serveur sont dans l'ADR-0025, complément du même jour).
+The original decision rejected deletion from the client, "to be added with a reference check when the need appears".
+The server has carried this check since 2026-11-01 and has exposed it since contract 1.28: route
+`DELETE S/templates/{id}` and `MusicTemplateDto.DeleteBlockers` (the rule, its sentences and the server-side decision are in ADR-0025, addendum of the same day).
 
-- **Un bouton « Supprimer… » dans l'en-tête de SÉQUENCES**, sur la séquence affichée, à côté de Dupliquer. Il est **grisé tant que le
-  serveur donne une raison** (`DeleteBlockers` : horloges qui la citent, nombre de cases de grille, nombre d'exceptions de date). La raison
-  est en infobulle (règle du design system : désactivé = atténué, raison en infobulle) **et écrite sous le titre** (« Ne peut pas être
-  supprimée. … ») : une infobulle sur un bouton grisé se découvre mal. Le poste ne recompte rien lui-même : il ne lit que la grille de la
-  liste affichée, ses comptes divergeraient de la règle du serveur.
-- **Confirmation destructive** (« Supprimer la séquence X ? », choix sûr « Garder la séquence ») qui dit que **les heures déjà générées ne
-  changent pas**. Après la suppression, la liste est relue et la séquence qui prend la place est affichée (la précédente si c'était la
-  dernière ; une nouvelle séquence si la liste est vide). La grille et les horloges relisent aussitôt leurs listes de choix.
-- **Comme une horloge** pour les cas limites : une séquence jamais enregistrée n'a rien à supprimer (bouton grisé, « Annuler » abandonne la
-  saisie) ; une séquence modifiée non enregistrée se supprime, la confirmation dit que ses modifications partent avec elle.
-- **Le serveur reste juge.** Un 409 arrivé entre la lecture et le geste s'écrit avec la phrase du serveur (« Séquence X non supprimée : … »,
-  barre d'état et message), jamais un « refusé » inventé ; la liste relue grise le bouton avec cette raison, et les modifications en cours
-  restent à l'écran. Un 404 écrit par le serveur : elle a déjà été supprimée ailleurs, la liste relue le montre.
-- **Pas de réponse n'est pas un refus** (délai, coupure, mandataire, erreur interne après l'écriture) : `SequenceDeleteUnknownException`,
-  le poste relit la liste avant de conclure — « supprimée » si elle n'y est plus, « toujours dans la liste relue » sinon, « peut-être
-  supprimée » si la liste elle-même ne se relit pas. Il ne redemande jamais la suppression de lui-même.
-- **Compatibilité.** Serveur de moins de 1.28 (`ApiLogStore.DeletesTemplates` faux) : bouton grisé, « Ce serveur est trop ancien… », la
-  route n'est jamais appelée. Serveur qui annonce 1.28 sans donner les raisons, ou sans la route (la copie du serveur de ce dépôt : 404 du
-  routage, sans corps) : grisé, ou « Ce serveur ne sait pas supprimer une séquence », jamais un refus ni une suppression supposée.
-- **Le bouton suit ce poste.** Une grille, une exception ou une horloge enregistrée ici fait relire aussitôt ce qui retient chaque séquence
-  (`GridEditorViewModel.Written`, `ClockEditorViewModel.Saved` / `Deleted` → `SequenceEditorViewModel.RefreshUsageAsync`), sans toucher à
-  l'édition en cours ; ce qui change ailleurs arrive par la synchronisation (ADR-0048).
-- **Démonstration** : `DemoLogStore` répond comme un serveur 1.28, avec la règle et les phrases du contrat (`SequenceDeletion.Blockers`).
+- **A "Supprimer…" ("Delete…") button in the SÉQUENCES header**, on the displayed sequence, next to Dupliquer. It is **greyed out as long as the
+  server gives a reason** (`DeleteBlockers`: clocks that cite it, number of grid cells, number of date exceptions). The reason
+  is in a tooltip (design system rule: disabled = muted, reason in a tooltip) **and written under the title** ("Ne peut pas être
+  supprimée. …"): a tooltip on a greyed-out button is hard to discover. The client recounts nothing itself: it only reads the grid of the
+  displayed list, its counts would diverge from the server's rule.
+- **Destructive confirmation** ("Supprimer la séquence X ?", safe choice "Garder la séquence") which says that **hours already generated do not
+  change**. After the deletion, the list is reread and the sequence that takes its place is displayed (the previous one if it was the
+  last; a new sequence if the list is empty). The grid and the clocks immediately reread their choice lists.
+- **Like a clock** for edge cases: a sequence never saved has nothing to delete (button greyed out, "Annuler" abandons the
+  input); a modified, unsaved sequence can be deleted, the confirmation says that its changes go with it.
+- **The server remains the judge.** A 409 that arrives between the read and the action is written with the server's sentence ("Séquence X non supprimée : … ",
+  status bar and message), never an invented "refused"; the reread list greys out the button with that reason, and the changes in progress
+  stay on screen. A 404 written by the server: it has already been deleted elsewhere, the reread list shows it.
+- **No response is not a refusal** (timeout, cut, proxy, internal error after the write): `SequenceDeleteUnknownException`,
+  the client rereads the list before concluding — "supprimée" ("deleted") if it is no longer there, "toujours dans la liste relue" ("still in the reread list") otherwise, "peut-être
+  supprimée" ("possibly deleted") if the list itself cannot be reread. It never requests the deletion again by itself.
+- **Compatibility.** Server older than 1.28 (`ApiLogStore.DeletesTemplates` false): button greyed out, "Ce serveur est trop ancien… ", the
+  route is never called. A server that announces 1.28 without giving the reasons, or without the route (this repository's server copy: routing 404,
+  no body): greyed out, or "Ce serveur ne sait pas supprimer une séquence", never a refusal or an assumed deletion.
+- **The button follows this client.** A grid, an exception or a clock saved here immediately rereads what holds each sequence
+  (`GridEditorViewModel.Written`, `ClockEditorViewModel.Saved` / `Deleted` → `SequenceEditorViewModel.RefreshUsageAsync`), without touching
+  the edit in progress; what changes elsewhere arrives through synchronisation (ADR-0048).
+- **Demo**: `DemoLogStore` answers like a 1.28 server, with the contract's rule and sentences (`SequenceDeletion.Blockers`).
 
-### Écarté
-- **« Supprimer » dans un menu « … »** comme dans HORLOGES : l'onglet n'a pas d'autre action secondaire à y ranger, et la demande est de
-  rendre la suppression possible, donc visible.
-- **Bouton toujours actif qui explique au clic** : contraire à la règle « désactivé = atténué » et à la suppression d'une catégorie.
-- **Retirer d'office la séquence des cases qui la citent** : une suppression qui réécrit la grille laisserait des heures sans couleur.
+### Rejected
+- **"Supprimer" in a "…" menu** as in HORLOGES: the tab has no other secondary action to put there, and the request is to
+  make deletion possible, therefore visible.
+- **Always-active button that explains on click**: contrary to the "disabled = muted" rule and to the deletion of a category.
+- **Automatically removing the sequence from the cells that cite it**: a deletion that rewrites the grid would leave hours without colour.
 
-Tests : `SequenceDeleteTests` (headless : grisé avec la raison, mise en page à 1280 px, suppression confirmée et voisine affichée, jamais
-enregistrée / modifiée, refus arrivé entre-temps, grille de ce poste, serveur ancien ; magasin de l'API devant un faux serveur : 200, 409,
-404, sans réponse, serveur 1.27, route absente ; démonstration : règle du serveur).
+Tests: `SequenceDeleteTests` (headless: greyed out with the reason, layout at 1280 px, confirmed deletion and neighbour displayed, never
+saved / modified, refusal arrived in the meantime, this client's grid, old server; API store in front of a fake server: 200, 409,
+404, no response, 1.27 server, route absent; demo: the server's rule).
 
-### Relecture du 2026-11-11 — ce que ce poste n'a pas encore enregistré, et la suppression en vol
-- **Le travail non enregistré de ce poste compte.** Une horloge modifiée dans HORLOGES ou des cases modifiées dans GRILLE qui citent la
-  séquence grisent « Supprimer… » avec leur raison (« L'horloge STD, non enregistrée, la cite : … », « La grille, non enregistrée, la pose
-  sur 2 case(s) : … ») ; le serveur ne le sait pas encore, le poste si (`SequenceEditorViewModel.UnsavedUses`, posé par
-  `LogEditorViewModel` ; relu quand ces onglets changent d'état et au retour dans SÉQUENCES). La confirmation ne dit plus « plus rien ne
-  s'en sert » mais « aucune horloge, case de grille ni exception de date enregistrée ».
-- **Après une suppression**, la grille et les horloges relisent leurs listes de choix ; une horloge modifiée garde ses modifications
-  (`ClockEditorViewModel.RefreshSequencesAsync`). Une séquence supprimée ailleurs mais encore citée par ce qui est à l'écran se dit
-  « séquence supprimée » (créneau, case, exception), jamais « #4 » ; l'enregistrer est refusé par le serveur avec sa phrase.
-- **Pendant la suppression**, jusqu'à la réponse (ou son délai), l'onglet reste occupé (compteur : une relecture qui finit ne le libère
-  plus) et sa saisie est inactive ; une relecture venue de la synchronisation attend la fin. À la fin, la voisine ne remplace que la séquence
-  supprimée : une autre séquence ouverte entre-temps reste, avec ses modifications. Plus généralement, une relecture qui finit après que
-  l'opérateur a commencé une modification ne la recharge pas ; de deux relectures simultanées, la plus récente l'emporte (plus de liste
-  doublée). « Recharger » du bandeau « modifié ailleurs » abandonne explicitement les modifications avant de relire.
-- « INUTILISÉE » ne s'affiche plus quand le serveur dit que la séquence sert ailleurs que dans la grille de la liste principale (écrans).
+### Review of 2026-11-11 — what this client has not saved yet, and the deletion in flight
+- **This client's unsaved work counts.** A clock modified in HORLOGES or cells modified in GRILLE that cite the
+  sequence grey out "Supprimer…" with their reason ("L'horloge STD, non enregistrée, la cite : … ", "La grille, non enregistrée, la pose
+  sur 2 case(s) : … "); the server does not know yet, the client does (`SequenceEditorViewModel.UnsavedUses`, set by
+  `LogEditorViewModel`; reread when these tabs change state and when returning to SÉQUENCES). The confirmation no longer says "nothing
+  uses it any more" but "no saved clock, grid cell or date exception".
+- **After a deletion**, the grid and the clocks reread their choice lists; a modified clock keeps its changes
+  (`ClockEditorViewModel.RefreshSequencesAsync`). A sequence deleted elsewhere but still cited by what is on screen is called
+  "séquence supprimée" (slot, cell, exception), never "#4"; saving it is refused by the server with its sentence.
+- **During the deletion**, until the response (or its timeout), the tab stays busy (counter: a reread that finishes no longer frees it)
+  and its input is inactive; a reread coming from synchronisation waits for the end. At the end, the neighbour replaces only the deleted
+  sequence: another sequence opened in the meantime stays, with its changes. More generally, a reread that finishes after the
+  operator has started an edit does not reload it; of two simultaneous rereads, the most recent wins (no more doubled
+  list). "Recharger" in the "modified elsewhere" banner explicitly abandons the changes before rereading.
+- "INUTILISÉE" ("Unused") is no longer displayed when the server says the sequence is used somewhere other than the grid of the main list (breaks).
 
-Tests (`SequenceDeleteTests`, 12 de plus) : horloge et grille non enregistrées, listes de choix relues après suppression (horloge propre et
-modifiée), séquence supprimée ailleurs nommée telle, suppression en vol avec relecture de synchronisation (réponse reçue ou perdue), séquence
-ouverte et modifiée pendant le vol, relecture lente pendant une saisie, deux relectures simultanées, suppression dont la liste ne se relit
-pas. Chacun a été vérifié en remettant le défaut correspondant dans le code (mutations) : il échoue.
+Tests (`SequenceDeleteTests`, 12 more): unsaved clock and grid, choice lists reread after deletion (clean and modified clock), sequence deleted
+elsewhere named as such, deletion in flight with synchronisation reread (response received or lost), sequence
+opened and modified during the flight, slow reread during an input, two simultaneous rereads, deletion whose list cannot be
+reread. Each was verified by putting the corresponding defect back into the code (mutations): it fails.
 
-### Deuxième relecture du 2026-11-11 — séquence supprimée ailleurs pendant sa modification
-Si un autre poste supprime la séquence que ce poste modifie, la liste relue ne la contient plus : le formulaire restait, et « Enregistrer »
-envoyait le numéro 0, ce qui la **recréait** sous un nouveau numéro en annonçant « enregistrée ». Le poste garde maintenant le numéro de la
-séquence éditée (le serveur répond 409 « n'existe plus… Dupliquer », affiché tel quel) et le dit dès la relecture : « La séquence X vient
-d'être supprimée par un autre poste : « Dupliquer » la garde comme nouvelle séquence avec vos modifications, « Annuler » les abandonne. »
-« Dupliquer » en fait une nouvelle séquence, code et modifications gardés ; jamais de recréation silencieuse. La démonstration refuse de même
-le numéro d'une séquence supprimée. « INUTILISÉE » ne s'affiche plus quand une horloge ou une grille non enregistrée de ce poste la cite.
-Tests : `SequenceDeleteTests` (relecture par synchronisation ou par une grille enregistrée ici, Enregistrer refusé puis Dupliquer, Annuler).
+### Second review of 2026-11-11 — sequence deleted elsewhere while being modified
+If another client deletes the sequence this client is modifying, the reread list no longer contains it: the form stayed, and "Enregistrer"
+sent number 0, which **recreated** it under a new number while announcing "enregistrée". The client now keeps the number of the
+edited sequence (the server answers 409 "n'existe plus… Dupliquer", displayed as is) and says so as soon as it rereads: "La séquence X vient
+d'être supprimée par un autre poste : « Dupliquer » la garde comme nouvelle séquence avec vos modifications, « Annuler » les abandonne."
+"Dupliquer" makes it a new sequence, code and changes kept; never a silent recreation. The demo likewise refuses
+the number of a deleted sequence. "INUTILISÉE" is no longer displayed when an unsaved clock or grid of this client cites it.
+Tests: `SequenceDeleteTests` (reread by synchronisation or by a grid saved here, Enregistrer refused then Dupliquer, Annuler).
 
-## Complément du 2026-11-17 — catégories rangées par dossier dans l'éditeur — côté poste
+## Addendum of 2026-11-17 — categories arranged by folder in the editor — client side
 
-**Constat** (capture de l'onglet SÉQUENCES) : ajouter une catégorie à un bloc passait par une liste déroulante qui listait toutes les
-catégories à plat. Sur une station importée de mAirList (plus de cent catégories, bruitages, jingles, pubs et corbeilles compris), elle
-ne se lisait pas. L'éditeur d'horloges avait la même liste pour la source d'un « titre tiré » et pour les cas d'un créneau Condition.
+**Finding** (screenshot of the SÉQUENCES tab): adding a category to a block went through a drop-down list that listed all the
+categories flat. On a station imported from mAirList (more than a hundred categories, sound effects, jingles, ads and trash included), it
+was unreadable. The clock editor had the same list for the source of a "drawn track" and for the cases of a Condition slot.
 
-**Décision**, côté poste seulement (le contrat ne change pas : les catégories et leur `ParentId` sont déjà lus par la médiathèque) :
+**Decision**, client side only (the contract does not change: categories and their `ParentId` are already read by the library):
 
-- **Un sélecteur en arbre partagé** (`CategoryTreePickerViewModel`, vue `CategoryTreePicker`) : chaque catégorie sous sa parente, dans
-  l'ordre de la médiathèque (`CategoryOrder.PreOrder` : numéros de la station, puis noms, ce qu'un signe met à part en dernier), dossiers
-  repliés, pastille de nature (MUS, JIN, PUB… montrée avec « Toutes » ou sur ce qui n'est pas de la musique). **Musique** par défaut,
-  **Toutes** sur demande ; une recherche qui ne trouve rien en musique dit combien elle trouve ailleurs. La recherche porte sur le chemin et le
-  code, déplie les dossiers qui contiennent un résultat et garde les parents, atténués, pour situer. La ligne active, celle qu'Entrée prend,
-  porte un filet de 3 px (comme les résultats de recherche, ≥ 3:1).
-- **SÉQUENCES** : un volet **CATÉGORIES** à droite des blocs. On glisse une catégorie dans un bloc : un trait montre le rang exact
-  (moitié haute d'une case = avant elle), le bloc visé est souligné ; sur « Ajouter un bloc », un bloc de plus commence par elle. Les cases
-  d'un bloc se glissent aussi par leur poignée, dans le bloc ou vers un autre (le geste que le poste Avalonia n'avait pas encore).
-  « Ajouter une catégorie… » remplace la liste déroulante du bloc et ouvre la **fenêtre d'ajout** (même arbre, recherche), qui dit où la
-  catégorie ira. `SequenceEditorViewModel.InsertCategory`, `AddBlockWith`, `OpenAddAt` ; l'enregistrement ne change pas (positions
-  renumérotées bloc par bloc).
-- **Clavier complet** : Inser ouvre la fenêtre pour placer la catégorie après celle choisie ; ↓ dans la recherche descend sur le résultat
-  actif, ↑ ↓ parcourent, → ← déplient et replient, Entrée ou double-clic prend, Échap efface la recherche puis ferme ; la catégorie ajoutée
-  reçoit le clavier (Ctrl+↑/↓, Suppr). Leçons de les commandes des lignes se lisent sur le contexte du sélecteur
-  (`$parent[CategoryTreePicker]`), pas sur celui d'une liste ; ↓ puis Entrée prend la ligne active. Un conteneur de classe `keepskeys`
-  garde ses touches de navigation sans modificateur (`KeyRouter`) : Suppr ou Entrée dans l'arbre ne visent pas la liste de l'écran derrière ;
-  les touches de fonction (FADE, STOP) passent toujours. Dans SÉQUENCES, `ProgrammingScreenViewModel.SequencePickerHasFocus` tient aussi
-  Ctrl+↑/↓ à l'écart tant que le clavier est dans le volet.
-- **HORLOGES** : le même sélecteur choisit la catégorie d'un titre tiré, d'un remplissage et d'un cas « Titre tiré » (bouton « CODE · chemin »,
-  arbre déplié dessous, catégorie actuelle marquée ACTUELLE). Il se partage proprement : le sélecteur relit `Choices.Categories` à chaque
-  ouverture et ne rend jamais « aucune » (`ForChoice`), ce qui garde la leçon sans liste déroulante liée à la vue.
-- **Démonstration** : quatorze catégories de plus, imbriquées (Décennies › Années 80…, Genres › Électro › Club…, Bruitages › Ambiances,
-  Pubs, une corbeille mise à part), pour montrer l'arbre.
+- **A shared tree picker** (`CategoryTreePickerViewModel`, view `CategoryTreePicker`): each category under its parent, in
+  the library's order (`CategoryOrder.PreOrder`: the station's numbers, then names, with a sign setting it last), folders
+  collapsed, kind badge (MUS, JIN, PUB… shown with "Toutes" or on what is not music). **Musique** by default,
+  **Toutes** on request; a search that finds nothing in music says how many it finds elsewhere. The search covers the path and the
+  code, expands the folders that contain a result and keeps the parents, muted, for context. The active row, the one Enter takes,
+  carries a 3 px bar (like the search results, ≥ 3:1).
+- **SÉQUENCES**: a **CATÉGORIES** pane to the right of the blocks. You drag a category into a block: a line shows the exact position
+  (top half of a cell = before it), the target block is underlined; on "Ajouter un bloc", one more block starts with it. The cells
+  of a block can also be dragged by their handle, within the block or to another (the gesture the Avalonia client did not have yet).
+  "Ajouter une catégorie…" replaces the block's drop-down list and opens the **add window** (same tree, search), which says where the
+  category will go. `SequenceEditorViewModel.InsertCategory`, `AddBlockWith`, `OpenAddAt`; saving does not change (positions
+  renumbered block by block).
+- **Full keyboard**: Insert opens the window to place the category after the chosen one; ↓ in the search goes down to the active
+  result, ↑ ↓ browse, → ← expand and collapse, Enter or double-click takes, Esc clears the search then closes; the added category
+  receives the keyboard (Ctrl+↑/↓, Delete). Lesson: the row commands are read from the picker's context
+  (`$parent[CategoryTreePicker]`), not from that of a list; ↓ then Enter takes the active row. A container with the `keepskeys` class
+  keeps its navigation keys without modifier (`KeyRouter`): Delete or Enter in the tree do not target the screen's list behind it;
+  function keys (FADE, STOP) always pass through. In SÉQUENCES, `ProgrammingScreenViewModel.SequencePickerHasFocus` also keeps
+  Ctrl+↑/↓ out of the way while the keyboard is in the pane.
+- **HORLOGES**: the same picker chooses the category of a drawn track, a fill and a "Titre tiré" case ("CODE · path" button,
+  tree expanded below, current category marked ACTUELLE). It is shared cleanly: the picker rereads `Choices.Categories` at each
+  opening and never returns "none" (`ForChoice`), which keeps the lesson without a drop-down list bound to the view.
+- **Demo**: fourteen more categories, nested (Décennies › Années 80…, Genres › Électro › Club…, Bruitages › Ambiances,
+  Pubs, a trash set apart), to show the tree.
 
-**Écarté** : un `TreeView` Avalonia (son clavier et sa sélection ne suivent pas « ↓ puis Entrée » ni le filet de la ligne active, et il
-aurait fallu un second modèle pour la recherche) ; une liste déroulante filtrée (illisible au-delà de quelques dizaines d'entrées, et c'est
-elle qui perdait la catégorie) ; un ordre propre à l'éditeur (l'opérateur retrouve les dossiers de sa médiathèque).
+**Rejected**: an Avalonia `TreeView` (its keyboard and selection do not follow "↓ then Enter" or the active row bar, and it
+would have needed a second model for the search); a filtered drop-down list (unreadable beyond a few dozen entries, and it is
+what lost the category); an order specific to the editor (the operator finds the folders of their library).
 
-Tests (`SequenceCategoryTreeTests`, headless, 12) : arbre et filtre du volet ; fenêtre d'ajout (recherche qui déplie, Entrée, ↓ ↓ Entrée,
-« Toutes », bouton, Échap) ; double-clic et → ←  ; glisser du volet au rang du trait, en fin d'un autre bloc, sur « Ajouter un bloc »,
-lâcher hors des blocs ; glisser une case par sa poignée vers un autre bloc ; clavier complet puis enregistrement relu (mêmes blocs, mêmes
-catégories, positions renumérotées) ; nouvelle séquence construite au glisser et enregistrée ; source d'un titre tiré dans HORLOGES ;
-filet de la ligne active et contraste AA des textes ; captures 1280 × 720 et 1600 × 900. Les tests qui lisaient la
-liste déroulante lisent maintenant le bouton du choix.
+Tests (`SequenceCategoryTreeTests`, headless, 12): tree and filter of the pane; add window (search that expands, Enter, ↓ ↓ Enter,
+"Toutes", button, Esc); double-click and → ←; drag from the pane to the line's position, to the end of another block, onto "Ajouter un bloc",
+drop outside the blocks; drag a cell by its handle to another block; full keyboard then saving reread (same blocks, same
+categories, positions renumbered); new sequence built by dragging and saved; source of a drawn track in HORLOGES;
+active row bar and AA contrast of the texts; 1280 × 720 and 1600 × 900 screenshots. The tests that read the
+drop-down list now read the choice button.

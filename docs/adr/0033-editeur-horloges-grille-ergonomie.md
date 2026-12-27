@@ -1,468 +1,470 @@
-# ADR-0033 — Éditeur d'horloges dans le client et ergonomie mAirList de la grille
+# ADR-0033 — Clock editor in the client and mAirList-style grid ergonomics
+
+**English** · [Français](0033-editeur-horloges-grille-ergonomie.fr.md)
 
 > [!NOTE]
-> Décision écrite pour le premier poste studio, remplacé depuis par le poste Avalonia (`src/Client/Radio.Client.Desktop`). Les choix d'ergonomie valent toujours ;
-> les fichiers, contrôles et classes cités ici peuvent avoir changé de nom ou disparu.
+> Decision written for the first studio app, since replaced by the Avalonia client (`src/Client/Radio.Client.Desktop`). The ergonomic choices still hold;
+> the files, controls and classes cited here may have been renamed or removed.
 
-**Date** : 2026-09-22 · **Statut** : accepté · **Origine** : retour de l'exploitant sur l'UX des écrans de programmation (« boutons Fermer inertes,
-UX de la grille et des horloges à revoir »), pratiques de l'éditeur de modèles d'heure et de l'affectation du scheduler de mAirList
+**Date**: 2026-09-22 · **Status**: Accepted · **Origin**: operator feedback on the UX of the scheduling screens ("inert Close buttons,
+UX of the grid and clocks to be reviewed"), practices of mAirList's hour template editor and scheduler assignment
 
-## Contexte
-Les horloges (structure d'une heure : créneaux `Pick`, `Item`, `Template`, `Marker`, `Fill`, `AdBreak`, `AutoHook`) n'étaient éditables que par
-la CLI (`program …`) et la migration mAirList ; le client ne savait que les affecter dans la grille. La grille elle-même demandait un clic par
-case puis un bouton AFFECTER, sans clavier, sans glisser, sans menu contextuel, et sans dire ce que contenait une horloge. Enfin, les boutons
-« Fermer » des fenêtres secondaires portaient `IsCancel="True"` : ce mécanisme ne ferme que les fenêtres ouvertes par `ShowDialog()`, or ces
-fenêtres sont ouvertes par `Show()` — le bouton ne faisait rien.
+## Context
+Clocks (structure of an hour: `Pick`, `Item`, `Template`, `Marker`, `Fill`, `AdBreak`, `AutoHook` slots) could only be edited through
+the CLI (`program …`) and the mAirList migration; the client could only assign them in the grid. The grid itself required one click per
+cell then an AFFECTER button, with no keyboard, no drag, no context menu, and no indication of what a clock contained. Finally, the
+"Fermer" buttons of the secondary windows carried `IsCancel="True"`: this mechanism only closes windows opened with `ShowDialog()`, whereas these
+windows are opened with `Show()` — the button did nothing.
 
-## Décision
-- **Onglet HORLOGES** dans la fenêtre Programmation (`ClockEditorPanel`, `ClockEditorViewModel`), après RÈGLES pour ne pas décaler les index
-  d'onglets utilisés au lancement (`--grid`, `--sequences`…) ; la grille ouvre une horloge (« Modifier l'horloge… », menu contextuel) et
-  l'éditeur renvoie à la grille ; un enregistrement d'horloge rafraîchit la grille (noms, couleurs, légende, infobulles).
-- **Tout s'édite en ligne**, sans dialogue : nature, catégorie / séquence / bloc, élément fixe (recherche de médiathèque dépliée sous la
-  rangée : Entrée prend le premier résultat), libellé, timing (enchaîné / H / S), offset, borne « jusqu'à », plafond ; code, nom, couleur
-  (champ + palette), liste et notes de l'horloge en tête. Clavier : Ins insère un titre tiré après la sélection (même catégorie), Ctrl+D
-  duplique, Suppr retire (sans confirmation : Annuler rend tout tant que rien n'est enregistré), Alt+↑/↓ déplace, Ctrl+S enregistre, F2
-  renomme ; glisser-déposer par la poignée ⋮⋮. Retirer un créneau ou en déplacer un ne demande rien ; supprimer une horloge, si.
-- **Compteur de temps** (`ClockPlanner`, pur, testé) : chaque créneau reçoit une durée planifiée — élément fixe : durée d'antenne réelle
-  (cue-out − cue-in, lue dans la médiathèque), tirage : **moyenne d'antenne de la catégorie** (200 premiers éléments, calculée à la demande),
-  sinon 3:30 ; bloc de séquence : nombre de catégories du bloc × 3:30 ; remplissage : jusqu'à sa borne, sinon le prochain repère ou créneau à
-  heure fixe / souple (même règle que le générateur), sinon la fin de l'heure ; écran : 30 s par spot ; extraits : 8 s par titre. Les repères
-  et heures fixes déplacent le curseur : **trou** (ambre) ou **débordement** (rouge) écrits ; une heure souple en retard attend sans couper.
-  Total comparé à la cible : 60:00 pour la liste principale, `TargetMs` de la liste pour un écran (sans cible = total seul), tolérance 30 s
-  comme le générateur : badge À L'HEURE / MANQUE / DÉBORDE toujours libellé.
-- **Vue de l'heure** (`ClockTimelineControl`, dessin direct) : segments proportionnels à la durée planifiée dans la couleur de la catégorie
-  (tirage, remplissage) ou de la nature, libellé et durée écrits (≈ = estimée), repères en traits ambre, trous / débordements hachurés,
-  cible en pointillé, fin planifiée en vert, manque ou dépassement final écrit ; clic = sélection du créneau ; infobulle par segment. Légende
-  des natures avec explication en français (aussi en infobulle des listes déroulantes et des boutons « + »).
-- **Grille** : clic = une case, glisser = rectangle, Ctrl+clic = ajouter, Maj+clic = étendre depuis l'ancre, flèches / Maj+flèches déplacent
-  ou étendent une **case courante** (liseret pointillé), Entrée = AFFECTER, Suppr = effacer, Échap = désélectionner, Ctrl+A = tout, Ctrl+S
-  = enregistrer ; **mode PINCEAU** (Ctrl+B, bandeau ambre) : clic ou glisser affecte directement l'horloge + séquence choisies, sans passer
-  par la sélection ; **clic droit** = menu (Affecter, Séquence seule, Effacer, Copier la journée, Coller la journée, Modifier l'horloge) sur
-  la case cliquée ; **presse-papiers de journée** (Ctrl+C / Ctrl+V, toutes rotations) en plus de la copie par listes ; **légende des
-  horloges** (couleur, code, nom, nombre de cases sur la couche affichée, résumé) : clic = pinceau ; **infobulle de case** = jour, heure,
-  horloge, séquence, puis « n créneaux · ≈ mm:ss planifié · à l'heure / manque / déborde ». Rotations et exceptions inchangées.
-- **Fermeture** : le bouton Fermer de la fenêtre Programmation appelle `Close()` ; la fermeture (bouton, croix, Alt+F4) demande confirmation
-  quand la grille, une horloge, une séquence ou une campagne n'est pas enregistrée (`LogEditorViewModel.ConfirmClose`). Les gestes sans
-  modificateur du log (« R » = nouveau tirage, Suppr = retirer) sont posés sur la liste du LOG et non sur la fenêtre : posés sur la fenêtre,
-  ils se déclenchaient en tapant dans les champs des autres onglets (un `TextBox` ne marque pas une lettre comme traitée).
-- **Raccourcis des horloges** : Alt+↑/↓ et Ins sont traités en `PreviewKeyDown` du panneau, sinon un `ComboBox` focalisé ouvrait sa liste
-  sur Alt+↓ et un `TextBox` basculait en refrappe sur Ins ; la liste déroulante ouverte garde ses flèches. Les raccourcis de la grille
-  (Suppr, Échap, Ctrl+A / C / V) sont au niveau du panneau, la zone des cases prend le focus à l'ouverture de l'onglet, et la légende des
-  horloges est triée par code (un tri par nombre de cases faisait sauter les entrées sous la souris pendant la peinture).
-- **API client** : `ILogStore.SaveClockAsync` / `DeleteClockAsync` (membres par défaut, implémentés par l'API REST existante `PUT/DELETE
-  …/clocks` et par le bouchon de démonstration, dont les horloges ont désormais des créneaux réalistes).
+## Decision
+- **HORLOGES tab** in the Programmation window (`ClockEditorPanel`, `ClockEditorViewModel`), after RÈGLES so as not to shift the tab
+  indexes used at launch (`--grid`, `--sequences`…); the grid opens a clock ("Modifier l'horloge…", context menu) and
+  the editor refers back to the grid; saving a clock refreshes the grid (names, colours, legend, tooltips).
+- **Everything is edited inline**, without a dialog: kind, category / sequence / block, fixed item (library search expanded under the
+  row: Enter takes the first result), label, timing (chained / H / S), offset, "until" bound, cap; code, name, colour
+  (field + palette), list and notes of the clock at the top. Keyboard: Ins inserts a drawn track after the selection (same category), Ctrl+D
+  duplicates, Delete removes (without confirmation: Undo restores everything as long as nothing is saved), Alt+↑/↓ moves, Ctrl+S saves, F2
+  renames; drag and drop by the ⋮⋮ handle. Removing or moving a slot asks nothing; deleting a clock does.
+- **Time counter** (`ClockPlanner`, pure, tested): each slot receives a planned duration — fixed item: actual air duration
+  (cue-out − cue-in, read from the library), draw: **air average of the category** (first 200 items, computed on demand),
+  otherwise 3:30; sequence block: number of categories in the block × 3:30; fill: up to its bound, otherwise the next marker or fixed /
+  soft time slot (same rule as the generator), otherwise the end of the hour; break: 30 s per spot; hooks: 8 s per track. Markers
+  and fixed times move the cursor: **gap** (amber) or **overrun** (red) written out; a late soft time waits without cutting.
+  Total compared to the target: 60:00 for the main list, the list's `TargetMs` for a break (no target = total alone), tolerance 30 s
+  like the generator: badge À L'HEURE / MANQUE / DÉBORDE ("ON TIME" / "SHORT" / "OVER") always labelled.
+- **Hour view** (`ClockTimelineControl`, direct drawing): segments proportional to the planned duration in the category's colour
+  (draw, fill) or the kind's, label and duration written (≈ = estimated), markers as amber lines, gaps / overruns hatched,
+  target dotted, planned end in green, final shortfall or excess written; click = slot selection; tooltip per segment. Legend
+  of the kinds with an explanation in French (also in the tooltip of the drop-down lists and the "+" buttons).
+- **Grid**: click = one cell, drag = rectangle, Ctrl+click = add, Shift+click = extend from the anchor, arrows / Shift+arrows move
+  or extend a **current cell** (dotted rule), Enter = AFFECTER, Delete = clear, Esc = deselect, Ctrl+A = all, Ctrl+S
+  = save; **BRUSH mode** (PINCEAU, Ctrl+B, amber banner): click or drag directly assigns the chosen clock + sequence, without going through
+  the selection; **right click** = menu (Affecter, Séquence seule, Effacer, Copier la journée, Coller la journée, Modifier l'horloge) on
+  the clicked cell; **day clipboard** (Ctrl+C / Ctrl+V, all rotations) in addition to copy by lists; **clock
+  legend** (colour, code, name, number of cells on the displayed layer, summary): click = brush; **cell tooltip** = day, hour,
+  clock, sequence, then "n créneaux · ≈ mm:ss planifié · à l'heure / manque / déborde". Rotations and exceptions unchanged.
+- **Closing**: the Close button of the Programmation window calls `Close()`; closing (button, cross, Alt+F4) asks for confirmation
+  when the grid, a clock, a sequence or a campaign is not saved (`LogEditorViewModel.ConfirmClose`). The log's gestures without a
+  modifier ("R" = new draw, Delete = remove) are set on the LOG list and not on the window: set on the window,
+  they fired while typing in the fields of the other tabs (a `TextBox` does not mark a letter as handled).
+- **Clock shortcuts**: Alt+↑/↓ and Ins are handled in the panel's `PreviewKeyDown`, otherwise a focused `ComboBox` opened its list
+  on Alt+↓ and a `TextBox` switched to overtype on Ins; the open drop-down list keeps its arrows. The grid's shortcuts
+  (Delete, Esc, Ctrl+A / C / V) are at panel level, the cell area takes focus when the tab opens, and the clock legend
+  is sorted by code (sorting by number of cells made entries jump under the mouse while painting).
+- **Client API**: `ILogStore.SaveClockAsync` / `DeleteClockAsync` (default members, implemented by the existing REST API `PUT/DELETE
+  …/clocks` and by the demo stub, whose clocks now have realistic slots).
 
-## Écarté
-- Un dialogue modal par créneau (comme la fiche mAirList) : casse le rythme d'édition ; tout tient sur une rangée, la recherche de
-  médiathèque se déplie en place.
-- Une durée moyenne de catégorie côté serveur : demanderait un contrat et une agrégation ; la moyenne sur 200 éléments suffit à un
-  compteur de temps et reste marquée « ≈ ».
-- Placer HORLOGES avant GRILLE : `App.xaml.cs` et les tests indexent les onglets par position ; l'aller-retour par boutons compense.
-- Peindre au clic simple sans mode : un clic malheureux réaffecterait une case ; le mode PINCEAU est explicite, écrit en ambre, et Ctrl+B
-  le bascule.
+## Rejected
+- A modal dialog per slot (like the mAirList form): breaks the editing rhythm; everything fits on one row, the library
+  search expands in place.
+- An average category duration on the server side: it would require a contract and an aggregation; the average over 200 items is enough for a
+  time counter and stays marked "≈".
+- Placing HORLOGES before GRILLE: `App.xaml.cs` and the tests index the tabs by position; the round trip through buttons compensates.
+- Painting on a simple click without a mode: an unlucky click would reassign a cell; BRUSH mode is explicit, written in amber, and Ctrl+B
+  toggles it.
 
-## Limites connues
-- Les durées d'éléments fixes et les moyennes de catégories viennent de la médiathèque du client (`IMediaStore`) : sans elle (poste sans
-  droits, bouchon), les estimations par défaut s'appliquent et sont marquées « ≈ ».
-- Un bloc de séquence dont la séquence vient de la grille (non imposée) est estimé à 3 titres : l'éditeur ne sait pas quelle séquence
-  l'heure recevra.
-- Échap ne ferme pas la fenêtre Programmation (son bouton Fermer n'est plus `IsCancel` : il appelle `Close()` et passe par la confirmation),
-  alors que les autres fenêtres secondaires se ferment par Échap grâce au gestionnaire de classe de `App.xaml.cs`. Assumé : l'éditeur porte
-  un état non enregistré et Échap y sert déjà (désélection dans la grille, repli de la recherche d'élément).
-- Dans l'onglet GRILLE, Entrée et les flèches n'agissent que quand la zone des cases a le focus (pris à l'ouverture de l'onglet et au clic) ;
-  Suppr, Échap, Ctrl+A / C / V agissent depuis toute la zone de l'onglet sauf dans un champ texte, qui les consomme.
+## Known limits
+- The durations of fixed items and the category averages come from the client's library (`IMediaStore`): without it (client without
+  rights, stub), the default estimates apply and are marked "≈".
+- A sequence block whose sequence comes from the grid (not imposed) is estimated at 3 tracks: the editor does not know which sequence
+  the hour will receive.
+- Esc does not close the Programmation window (its Close button is no longer `IsCancel`: it calls `Close()` and goes through the confirmation),
+  whereas the other secondary windows close with Esc thanks to the class handler in `App.xaml.cs`. Accepted: the editor carries
+  unsaved state and Esc is already used there (deselection in the grid, collapsing the item search).
+- In the GRILLE tab, Enter and the arrows only act when the cell area has focus (taken when the tab opens and on click);
+  Delete, Esc, Ctrl+A / C / V act from anywhere in the tab area except in a text field, which consumes them.
 
-## Complément du 2026-09-24 — fenêtres de programmation responsive
+## Addendum of 2026-09-24 — responsive scheduling windows
 
-**Origine** : retour de l'exploitant (« gros rework sur le fait que chaque fenêtre doit être responsive ») : la fenêtre Programmation et le dialogue
-Générer étaient dessinés pour 1920 × 1080 (colonnes de 308 / 339 px, barres d'actions de 1 600 px, rangée de créneau de 1 230 px au minimum) ;
-sur un portable 1366 × 768 ou un écran à 125–150 % les colonnes se chevauchaient, la barre d'actions était coupée et la grille ne s'étirait pas.
+**Origin**: operator feedback ("big rework on the fact that every window must be responsive"): the Programmation window and the Generate
+dialog were designed for 1920 × 1080 (columns of 308 / 339 px, action bars of 1,600 px, slot row of at least 1,230 px);
+on a 1366 × 768 laptop or a screen at 125–150% the columns overlapped, the action bar was cut off and the grid did not stretch.
 
-### Décision
-- **Contrat commun aux trois groupes** : MinWidth / MinHeight déclarés (Programmation 1024 × 640, Générer 800 × 520), `ResizeMode=CanResize`,
-  position mémorisée conservée mais **ramenée dans la zone de travail** à l'ouverture (`ResponsiveProg.FitToWorkArea` : jamais plus grand que
-  `SystemParameters.WorkArea`, une position mémorisée entièrement sur un second écran plus grand est gardée) ; plus aucune largeur fixe pour une
-  région de contenu (Grid étoilé + Min / Max, DockPanel, WrapPanel), pixels fixes réservés aux icônes, pastilles, puces et au rail des heures ;
-  tout texte long se tronque (`CharacterEllipsis`) ou se replie ; les listes défilent verticalement ; **aucun défilement horizontal** (les colonnes
-  du LOG se partagent la largeur : `ResponsiveProg.FitColumns` / `StarWidth` sur les `GridViewColumn`, qui n'ont pas de largeur étoilée).
-- **Classe de taille** : `ResponsiveProg.SizeClass` (propriété attachée héritée, copie locale du groupe dans `Services/ResponsiveProgLocal.cs` ;
-  le lead la remplace par `Responsive.SizeClass` partagée après la fusion) — **Compact** < 1280 px de fenêtre, **Regular** 1280–1799, **Wide**
-  ≥ 1800. La fenêtre la tient à jour (`ResponsiveProg.Track="True"`), les vues la lisent par `DataTrigger` sur
-  `(local:ResponsiveProg.SizeClass)` lié à la fenêtre (RelativeSource AncestorType=Window), y compris sur les `ColumnDefinition` /
-  `RowDefinition` (largeurs étoilées, 0 ou fixes selon la classe) et sur `Grid.Row` / `Grid.Column` (un même panneau change de place).
-  Les styles communs (`Prog.Responsive.Hint` masqué en Compact, `Hint.Wide` écrit seulement en Wide, `Button.WideOnly` / `NotCompact` /
-  `NotWide`, `ToggleButton.CompactOnly` / `NotWide`, `Panel.CompactOnly` / `NotCompact`, `Element.*`, `TabHeader`) vivent dans
-  `Themes/ProgResponsive.xaml`, fusionné par chaque vue du groupe ; les jetons dans `Tokens.xaml` (`Prog.Responsive.*`).
-- **Fenêtre Programmation** : en-tête en WrapPanel (deux rangées quand il le faut), indices de raccourci des boutons de navigation écrits en
-  Wide seulement, « Actualiser » en icône + infobulle sous Wide ; barre d'actions à trois zones (boutons d'antenne, statut tronqué, actions) —
-  Importer / Exporter écrits en Wide, sinon dans le menu **« ⋯ »** (Regénérer l'heure y entre aussi en Compact) ; les sous-libellés des boutons
-  d'antenne (« R · nouveau tirage ») disparaissent en Compact ; la médiathèque repliée partage la hauteur avec les onglets (ligne étoilée, 180 px
-  au moins) au lieu d'une hauteur fixe de 380 px.
-- **LOG** : trois colonnes proportionnelles (heures 1,3* de 240 à 340 px, lignes 3*, conflits 1,2* de 260 à 460 px, 1,5* jusqu'à 600 px en Wide).
-  En Compact les heures deviennent un **rail** de 116 px (heure, état, badge ; horloge, compteur et écart en infobulle) et les conflits passent
-  **sous les lignes en bandeau repliable** (en-tête avec le compteur « n à corriger · n à vérifier », ▸ / ▾, 0,7* de la hauteur une fois déplié).
-- **GRILLE** : les 168 cases **s'étirent** avec la fenêtre (UniformGrid de 24 rangées, hauteur au moins celle de la vue, défilement en dessous de
-  22 px par case) ; légende / copie de journée / exceptions en colonne de droite (0,42* de 300 à 440 px ; deux colonnes de légende en Wide), le
-  formulaire d'ajout d'exception derrière « Ajouter ▸ » sous Wide ; en Compact la légende devient un **bandeau de puces** sous les cases (clic =
-  pinceau) et copie / exceptions un **volet** par-dessus la grille ouvert par « Exceptions… » ; indices et rappel des gestes masqués.
-- **HORLOGES** : **Wide = trois colonnes** (horloges | horloge | vue de l'heure verticale + légende) ; **Regular et Compact = deux colonnes**, la
-  vue de l'heure devient un **bandeau horizontal** repliable sous les créneaux (`ClockTimelineControl.Horizontal`, ouvert en Regular, replié en
-  Compact, légende des natures en puces dans son en-tête) ; les champs de l'horloge (code, nom, couleur, liste, notes) se replient derrière
-  « Champs ▸ » sous Wide (le titre porte déjà code et nom) ; boutons « + » avec le code court (TITRE, FIXE, SÉQ…) sous Wide ; rangée de créneau sur
-  **une ligne** (colonnes fixes serrées + source étoilée, ▲ ▼ de rangée écrits en Wide seulement) et sur **deux lignes** en Compact
-  (nature · source · libellé / timing · À · jusqu'à · max · durée · de → à) ; les gabarits de recherche d'élément, de source et de boutons sont
-  partagés entre les deux dessins.
-- **SÉQUENCES / CAMPAGNES / RÈGLES** : colonnes de liste proportionnelles (plus étroites en Compact), pieds en WrapPanel avec statut tronqué,
-  blocs de séquence sur deux colonnes en Wide, réservations de campagne étirées comme la grille, surcharges par catégorie en colonnes
-  étoilées (catégorie ≤ 420 px), séparations et pénalités côte à côte en Wide.
-- **Générer** : aperçu et rapport en colonnes proportionnelles (rapport 1,4* en Compact, 2* en Regular, 2,4* en Wide), lignes d'aperçu en
-  colonnes étoilées avec la note d'exception écrite en Wide (infobulle ailleurs), indices masqués en Compact.
-- **Tests** (`tests/Radio.Client.Tests/Responsive/`) : `ResponsiveAssertProg` dispose une fenêtre jamais montrée à 1024 × 640, 1280 × 720,
-  1366 × 768, 1920 × 1080 et 2560 × 1440 (taille cliente = fenêtre moins le cadre), pose la classe de taille, puis parcourt l'arbre visuel :
-  aucun élément visible ne sort de la zone cliente ni de son parent de plus d'un pixel (4 px de jeu pour les liserets), sauf dans le sens où une
-  zone défile ; aucun `ScrollViewer` à défilement horizontal désactivé n'a un contenu plus large que sa vue ; les contrôles nommés sont visibles à
-  1280 × 720 ; Compact / Regular / Wide changent bien le dessin (rail, bandeau des conflits, « ⋯ », colonnes des horloges). Six onglets × cinq
-  tailles × trois skins, plus le dialogue Générer.
+### Decision
+- **Common contract for the three groups**: declared MinWidth / MinHeight (Programmation 1024 × 640, Generate 800 × 520), `ResizeMode=CanResize`,
+  remembered position kept but **brought back into the work area** at opening (`ResponsiveProg.FitToWorkArea`: never larger than
+  `SystemParameters.WorkArea`, a remembered position entirely on a larger second screen is kept); no more fixed width for a
+  content region (star Grid + Min / Max, DockPanel, WrapPanel), fixed pixels reserved for icons, chips, pills and the hour rail;
+  any long text truncates (`CharacterEllipsis`) or wraps; lists scroll vertically; **no horizontal scrolling** (the LOG columns
+  share the width: `ResponsiveProg.FitColumns` / `StarWidth` on the `GridViewColumn`s, which have no star width).
+- **Size class**: `ResponsiveProg.SizeClass` (inherited attached property, local copy of the group in `Services/ResponsiveProgLocal.cs`;
+  the lead replaces it with the shared `Responsive.SizeClass` after the merge) — **Compact** < 1280 px of window, **Regular** 1280–1799, **Wide**
+  ≥ 1800. The window keeps it up to date (`ResponsiveProg.Track="True"`), the views read it through `DataTrigger`s on
+  `(local:ResponsiveProg.SizeClass)` bound to the window (RelativeSource AncestorType=Window), including on `ColumnDefinition` /
+  `RowDefinition` (star, 0 or fixed widths depending on the class) and on `Grid.Row` / `Grid.Column` (the same panel changes place).
+  The common styles (`Prog.Responsive.Hint` hidden in Compact, `Hint.Wide` written only in Wide, `Button.WideOnly` / `NotCompact` /
+  `NotWide`, `ToggleButton.CompactOnly` / `NotWide`, `Panel.CompactOnly` / `NotCompact`, `Element.*`, `TabHeader`) live in
+  `Themes/ProgResponsive.xaml`, merged by each view of the group; the tokens in `Tokens.xaml` (`Prog.Responsive.*`).
+- **Programmation window**: header in a WrapPanel (two rows when needed), shortcut hints of the navigation buttons written in
+  Wide only, "Actualiser" as an icon + tooltip below Wide; three-zone action bar (air buttons, truncated status, actions) —
+  Importer / Exporter written in Wide, otherwise in the **"⋯"** menu (Regénérer l'heure goes in too in Compact); the sub-labels of the air
+  buttons ("R · nouveau tirage") disappear in Compact; the collapsed library shares the height with the tabs (star row, at least 180 px)
+  instead of a fixed height of 380 px.
+- **LOG**: three proportional columns (hours 1.3* from 240 to 340 px, lines 3*, conflicts 1.2* from 260 to 460 px, 1.5* up to 600 px in Wide).
+  In Compact the hours become a 116 px **rail** (time, state, badge; clock, counter and offset in a tooltip) and the conflicts move
+  **under the lines as a collapsible banner** (header with the counter "n à corriger · n à vérifier", ▸ / ▾, 0.7* of the height once expanded).
+- **GRILLE**: the 168 cells **stretch** with the window (UniformGrid of 24 rows, height at least that of the view, scrolling below
+  22 px per cell); legend / day copy / exceptions in a right column (0.42* from 300 to 440 px; two legend columns in Wide), the
+  exception add form behind "Ajouter ▸" below Wide; in Compact the legend becomes a **band of chips** under the cells (click =
+  brush) and copy / exceptions a **pane** over the grid opened by "Exceptions…"; hints and gesture reminder hidden.
+- **HORLOGES**: **Wide = three columns** (clocks | clock | vertical hour view + legend); **Regular and Compact = two columns**, the
+  hour view becomes a collapsible **horizontal band** under the slots (`ClockTimelineControl.Horizontal`, open in Regular, collapsed in
+  Compact, legend of the kinds as chips in its header); the clock's fields (code, name, colour, list, notes) collapse behind
+  "Champs ▸" below Wide (the title already carries code and name); "+" buttons with the short code (TITRE, FIXE, SÉQ…) below Wide; slot row on
+  **one line** (tight fixed columns + star source, row ▲ ▼ written in Wide only) and on **two lines** in Compact
+  (kind · source · label / timing · À · jusqu'à · max · duration · from → to); the item search, source and button templates are
+  shared between the two layouts.
+- **SÉQUENCES / CAMPAGNES / RÈGLES**: proportional list columns (narrower in Compact), footers in a WrapPanel with truncated status,
+  sequence blocks on two columns in Wide, campaign reservations stretched like the grid, per-category overrides in star
+  columns (category ≤ 420 px), separations and penalties side by side in Wide.
+- **Generate**: preview and report in proportional columns (report 1.4* in Compact, 2* in Regular, 2.4* in Wide), preview rows in
+  star columns with the exception note written in Wide (tooltip elsewhere), hints hidden in Compact.
+- **Tests** (`tests/Radio.Client.Tests/Responsive/`): `ResponsiveAssertProg` lays out a never-shown window at 1024 × 640, 1280 × 720,
+  1366 × 768, 1920 × 1080 and 2560 × 1440 (client size = window minus the frame), sets the size class, then walks the visual tree:
+  no visible element leaves the client area or its parent by more than one pixel (4 px of play for the thin rules), except in the direction in which an
+  area scrolls; no `ScrollViewer` with horizontal scrolling disabled has content wider than its view; the named controls are visible at
+  1280 × 720; Compact / Regular / Wide do change the layout (rail, conflict band, "⋯", clock columns). Six tabs × five
+  sizes × three skins, plus the Generate dialog.
 
-### Écarté
-- Mesurer la fenêtre elle-même hors écran : `Window.MeasureOverride` suppose un HWND ; le contenu est mesuré par le `ContentPresenter` du gabarit,
-  ce qui garde le lien visuel fenêtre → contenu dont les `DataTrigger` ont besoin.
-- Une colonne `Auto` pour le rail des heures : une colonne Auto mesure ses listes en largeur infinie et leurs lignes débordent ; le rail est fixe.
-- Cacher des colonnes du LOG en Compact : tout reste, en proportion, avec troncature ; le titre garde la plus grande part (3*).
-- Un vrai `Expander` pour les bandeaux : pas de style dans le système de design ; un `ToggleButton` + visibilité par trigger suffit.
+### Rejected
+- Measuring the window itself off screen: `Window.MeasureOverride` assumes an HWND; the content is measured by the template's `ContentPresenter`,
+  which keeps the visual link window → content that the `DataTrigger`s need.
+- An `Auto` column for the hour rail: an Auto column measures its lists at infinite width and their lines overflow; the rail is fixed.
+- Hiding LOG columns in Compact: everything stays, in proportion, with truncation; the title keeps the biggest share (3*).
+- A real `Expander` for the bands: no style in the design system; a `ToggleButton` + visibility by trigger is enough.
 
-### Limites connues
-- Le bandeau de la vue de l'heure et les champs de l'horloge dépliés en même temps à 1280 × 720 laissent environ 100 px aux créneaux : c'est le
-  minimum utile, la fenêtre reste sans chevauchement.
-- La classe de taille dépend de la largeur de fenêtre seulement (contrat) : une fenêtre large et basse garde ses colonnes et fait défiler.
-- Le panneau Médiathèque hébergé sous le log appartient au groupe C : l'hôte est responsive, son contenu n'est pas vérifié ici.
+### Known limits
+- The hour view band and the clock's fields expanded at the same time at 1280 × 720 leave about 100 px for the slots: this is the
+  useful minimum, the window stays free of overlap.
+- The size class depends only on the window width (contract): a wide and short window keeps its columns and scrolls.
+- The Médiathèque panel hosted under the log belongs to group C: the host is responsive, its content is not checked here.
 
-## Complément du 2026-10-01 — Refonte 2026-10, lot C : horloges « lire avant d'éditer », grille 24 heures
+## Addendum of 2026-10-01 — 2026-10 redesign, batch C: clocks "read before editing", 24-hour grid
 
-**Origine** : audit UX du poste 0.2.12 ( HORLOGES classée 2e et GRILLE 3e des pages « vraiment
-trop bizarres »). HORLOGES : chaque créneau était un formulaire permanent de 6 à 8 contrôles (6 créneaux sur 10 visibles à 1600 × 900, un et
-demi à 1280 × 720, « Top hor », « Éléme… », champs horaires de 56 px qui affichaient « 1 » pour 15:00), « + PUB » et « + ÉCRAN » de la même
-couleur, « + HOOKS » en anglais et de la teinte du remplissage, Alt+↑/↓ qui contredisait H−1 / H+1 du LOG. GRILLE : 8 heures sur 24 à
-1280 × 720, cases « Nuit (gold, sans j… NUIT » mêlant nom d'horloge tronqué et code de séquence, onze commandes en barre, trois verts.
-Règles appliquées : T1, T2, T3, T5, T7, T8, T9, T10, T11, T12 (`docs/ux/PRINCIPES.md`).
+**Origin**: UX audit of client 0.2.12 (HORLOGES ranked 2nd and GRILLE 3rd of the pages "really
+too weird"). HORLOGES: each slot was a permanent form of 6 to 8 controls (6 slots out of 10 visible at 1600 × 900, one and
+a half at 1280 × 720, "Top hor", "Éléme…", 56 px time fields that displayed "1" for 15:00), "+ PUB" and "+ ÉCRAN" of the same
+colour, "+ HOOKS" in English and of the fill's tint, Alt+↑/↓ contradicting H−1 / H+1 of the LOG. GRILLE: 8 hours out of 24 at
+1280 × 720, cells "Nuit (gold, sans j… NUIT" mixing truncated clock name and sequence code, eleven commands in the bar, three greens.
+Rules applied: T1, T2, T3, T5, T7, T8, T9, T10, T11, T12 (`docs/ux/PRINCIPES.md`).
 
-### Décision — HORLOGES
-- **Trois colonnes dans toutes les classes de taille** : horloges | créneaux de l'horloge **en lecture**, vue de l'heure en bandeau dessous |
-  **volet d'édition** du créneau choisi. Les colonnes se resserrent (horloges 150 à 300 px, volet 252 à 400 px) ; plus de dessin sur deux
-  lignes en Compact ni de vue de l'heure verticale en Wide : une seule mise en page à apprendre.
-- **Une ligne de 28 px par créneau, texte entier** : poignée ⋮⋮ · filet de 3 px (couleur de la catégorie, sinon de la nature : celle du
-  segment de la vue de l'heure) · numéro · **départ** « 15:00 » · **pastille de nature** (`ClockKindChip`) · **libellé** entier (le libellé
-  saisi, sinon ce que fait le créneau : « Remplissage jusqu'à 15:00 », « Écran pub H15 », « Bloc 2 », la catégorie tirée, l'élément fixe)
-  suivi de sa **source** en secondaire (« HIT · Succès », « séquence de l'heure · bloc 1 », « PUB15 · cible 1:35 », « 3 titres au plus ») ·
-  **heure dite écrite** « fixe 15:00 » / « souple 30:00 » (vide = enchaîné) · durée « ≈ 3:10 » · fin. L'écart ne prend de place que s'il
-  existe : pastille « trou 0:45 » / « retard 0:20 » (ambre) ou « déborde 0:20 » (rouge : l'heure fixe coupe ce qui précède) au bout du
-  libellé. Au moins 8 créneaux visibles à 1280 × 720 (T9), toute l'horloge STD de démonstration (11 lignes) à 1600 × 900.
-- **Volet d'édition** (T8) : « Créneau 3 sur 11 » + pastille, explication de la nature, puis des champs à la largeur de leur contenu :
-  Nature, Catégorie, Séquence + Bloc (3 caractères), Élément (recherche de médiathèque dans le volet, Entrée = premier résultat), Écran,
-  Libellé, **Départ en trois bascules** Enchaîné · Fixe · Souple (pas d'« Enchaîné » pour un repère), Heure (« 15:00 », champ mono d'au moins
-  76 px qui s'élargit avec son texte), Jusqu'à, Au plus (+ unité titres / spots), Prévu (départ → fin, durée, écart). Chaque modification
-  recompte l'heure tout de suite ; on enregistre l'horloge entière.
-- **Natures** : noms et abrégés du glossaire (`Wording.SlotKindName` / `SlotKindShort` : Titre tiré, Élément fixe, Bloc de séquence, Repère
-  horaire, Remplissage, Spots (bloc pub), Extraits à venir, Écran (liste séparée)) et **une couleur par nature, sans doublon** (testé) :
-  titre bleu (`Type.Music`), fixe or (`Type.Jingle`), séquence violet (`Mode.Assist`), repère ambre (`Alert`, comme ses traits sur la vue de
-  l'heure), remplissage turquoise (`Mode.Live`), spots bleu clair (`Info`), extraits gris (`Type.Bed`), écran rose (`Type.Ad`, comme la bande
-  « ÉCRAN PUB H15 » du LOG). Ni vert (action primaire) ni rouge (antenne) ; aucune clé de thème ajoutée.
-- **Ajout** par « Ajouter un créneau ▾ » (menu des huit natures : pastille + nom, explication en infobulle, « Inser » écrit sur « Titre
-  tiré ») et par « Ajouter après ▸ » du clic droit d'une ligne. Barre de la liste (T5) : Ajouter · Dupliquer (Ctrl+D) · Retirer (Suppr) ·
-  ↑ · ↓ (Ctrl+↑ / Ctrl+↓) · « Vue de l'heure ▾ » à droite ; le clic droit d'une ligne reprend ces actions et « Modifier le créneau » (Entrée).
-- **En-tête de l'horloge** (`WindowHeader`) : « Horloge STD · Standard musique + habillage », contexte « Liste principale · 10 créneaux ·
-  1 repère · 1:00:00 planifié (écart +0:00) · cible 1:00:00 » ; badge d'état toujours écrit : « À L'HEURE » (neutre, le vert est réservé à
-  l'action primaire), « MANQUE 1:30 » (ambre), « DÉBORDE 1:40 » (rouge) ; « Propriétés ▸ » déplie code, nom, couleur, liste, notes (ouvert
-  d'office pour une nouvelle horloge, par F2 et par un enregistrement refusé faute de code ou de nom) ; « ⋯ » : Dupliquer l'horloge,
-  Renommer, Voir dans la grille, Supprimer l'horloge… (plus de bouton rouge permanent). Colonne de gauche : « Horloges » + « Nouvelle », puis
-  la liste (filet de couleur, code, écran éventuel en pastille, nom, « 10 créneaux · à l'heure », total planifié en infobulle).
-- **Pied** (`WindowFooter`) : statut (badge ambre en erreur) · « non enregistrée » (ambre, seulement s'il y a des changements) · Annuler ·
-  **« Enregistrer l'horloge »**, le seul vert, neutre tant que rien n'a changé. Plus de « 5 horloges, 6 catégories » dans le pied.
-- **Vue de l'heure** : bandeau de 56 px (84 en Wide), replié d'office en Compact ; chaque segment porte le numéro de son créneau et son
-  libellé (« 3 · Ouverture »), texte clair ou sombre au contraste ; les étiquettes de la règle cèdent la place aux drapeaux des repères
-  (« H 0:00 ») et à la cible ; fin planifiée en trait plein (plus en vert), cible en pointillé.
-- **Temps** (T2) : tout passe par `TimeText` (`ClockPlanner.Time` = `TimeText.Duration`) : départ « 0:00 », « 15:00 », durée « 3:10 », écart
-  « +0:12 » / « −40:00 », fin d'heure « 1:00:00 ». `ClockPlanner.Clock` / `Signed` (« mm:ss ») restent pour le LOG et le convertisseur
-  `MsToClock`, que leurs lots migrent.
-- **Touches** : **Ctrl+↑ / Ctrl+↓** déplacent le créneau (le sens de Ctrl+↑/↓ dans tout le poste ; Alt+↑/↓ reste « heure précédente /
-  suivante » du LOG) ; Entrée dans la liste donne le focus au volet, Échap dans le volet revient à la ligne ; Inser, Ctrl+D, Suppr, Ctrl+S,
-  F2 inchangés. Ctrl+↑/↓ et Inser restent pris en `PreviewKeyDown` (la liste, un champ ou la fenêtre hôte, qui donne Ctrl+↑/↓ aux lignes du
-  LOG, les prendraient sinon). `ShortcutCatalog.Uses` mis à jour : contradiction levée.
-- **Confirmations** (T7) : changer d'horloge avec des modifications → « Abandonner les modifications de l'horloge STD ? » (Abandonner les
-  modifications, rouge / Continuer l'édition) ; supprimer → « Supprimer l'horloge STD ? » (destructif ; les cases de la grille seront à
-  réaffecter) ; enregistrer une horloge vide → « Enregistrer une horloge sans créneau ? » (Enregistrer quand même, vert).
+### Decision — HORLOGES
+- **Three columns in all size classes**: clocks | clock slots **in read mode**, hour view as a band below |
+  **edit pane** for the chosen slot. The columns tighten (clocks 150 to 300 px, pane 252 to 400 px); no more two-line
+  layout in Compact or vertical hour view in Wide: a single layout to learn.
+- **A 28 px row per slot, whole text**: ⋮⋮ handle · 3 px rule (category colour, otherwise the kind's: that of the hour view
+  segment) · number · **start** "15:00" · **kind chip** (`ClockKindChip`) · whole **label** (the typed label,
+  otherwise what the slot does: "Remplissage jusqu'à 15:00", "Écran pub H15", "Bloc 2", the drawn category, the fixed item)
+  followed by its **source** in secondary ("HIT · Succès", "séquence de l'heure · bloc 1", "PUB15 · cible 1:35", "3 titres au plus") ·
+  **stated time written** "fixe 15:00" / "souple 30:00" (empty = chained) · duration "≈ 3:10" · end. The offset takes space only if it
+  exists: chip "trou 0:45" / "retard 0:20" (amber) or "déborde 0:20" (red: the fixed time cuts what precedes) at the end of the
+  label. At least 8 slots visible at 1280 × 720 (T9), the whole demo STD clock (11 rows) at 1600 × 900.
+- **Edit pane** (T8): "Créneau 3 sur 11" + chip, explanation of the kind, then fields at the width of their content:
+  Nature, Catégorie, Séquence + Bloc (3 characters), Élément (library search in the pane, Enter = first result), Écran,
+  Libellé, **Start as three toggles** Enchaîné · Fixe · Souple (no "Enchaîné" for a marker), Heure ("15:00", mono field of at least
+  76 px that widens with its text), Jusqu'à, Au plus (+ unit titres / spots), Prévu (start → end, duration, offset). Each edit
+  recounts the hour immediately; the whole clock is saved.
+- **Kinds**: names and abbreviations from the glossary (`Wording.SlotKindName` / `SlotKindShort`: Titre tiré, Élément fixe, Bloc de séquence, Repère
+  horaire, Remplissage, Spots (bloc pub), Extraits à venir, Écran (liste séparée)) and **one colour per kind, no duplicates** (tested):
+  title blue (`Type.Music`), fixed gold (`Type.Jingle`), sequence purple (`Mode.Assist`), marker amber (`Alert`, like its lines on the hour
+  view), fill turquoise (`Mode.Live`), spots light blue (`Info`), hooks grey (`Type.Bed`), break pink (`Type.Ad`, like the
+  "ÉCRAN PUB H15" band of the LOG). Neither green (primary action) nor red (air); no theme key added.
+- **Adding** through "Ajouter un créneau ▾" (menu of the eight kinds: chip + name, explanation in a tooltip, "Inser" written on "Titre
+  tiré") and through "Ajouter après ▸" in a row's right-click menu. List bar (T5): Ajouter · Dupliquer (Ctrl+D) · Retirer (Delete) ·
+  ↑ · ↓ (Ctrl+↑ / Ctrl+↓) · "Vue de l'heure ▾" on the right; a row's right-click menu repeats these actions and "Modifier le créneau" (Enter).
+- **Clock header** (`WindowHeader`): "Horloge STD · Standard musique + habillage", context "Liste principale · 10 créneaux ·
+  1 repère · 1:00:00 planifié (écart +0:00) · cible 1:00:00"; state badge always written: "À L'HEURE" (neutral, green is reserved for the
+  primary action), "MANQUE 1:30" (amber), "DÉBORDE 1:40" (red); "Propriétés ▸" expands code, name, colour, list, notes (open
+  by default for a new clock, by F2 and by a save refused for lack of code or name); "⋯": Dupliquer l'horloge,
+  Renommer, Voir dans la grille, Supprimer l'horloge… (no more permanent red button). Left column: "Horloges" + "Nouvelle", then
+  the list (colour rule, code, break chip if any, name, "10 créneaux · à l'heure", planned total in a tooltip).
+- **Footer** (`WindowFooter`): status (amber badge on error) · "non enregistrée" (amber, only if there are changes) · Annuler ·
+  **"Enregistrer l'horloge"**, the only green, neutral as long as nothing has changed. No more "5 horloges, 6 catégories" in the footer.
+- **Hour view**: 56 px band (84 in Wide), collapsed by default in Compact; each segment carries its slot's number and
+  label ("3 · Ouverture"), light or dark text by contrast; the ruler labels give way to the marker flags
+  ("H 0:00") and the target; planned end as a solid line (no longer green), target dotted.
+- **Time** (T2): everything goes through `TimeText` (`ClockPlanner.Time` = `TimeText.Duration`): start "0:00", "15:00", duration "3:10", offset
+  "+0:12" / "−40:00", end of hour "1:00:00". `ClockPlanner.Clock` / `Signed` ("mm:ss") remain for the LOG and the `MsToClock`
+  converter, which their batches migrate.
+- **Keys**: **Ctrl+↑ / Ctrl+↓** move the slot (the meaning of Ctrl+↑/↓ across the whole client; Alt+↑/↓ remains "previous / next
+  hour" of the LOG); Enter in the list gives focus to the pane, Esc in the pane returns to the row; Insert, Ctrl+D, Delete, Ctrl+S,
+  F2 unchanged. Ctrl+↑/↓ and Insert remain taken in `PreviewKeyDown` (the list, a field or the host window, which gives Ctrl+↑/↓ to the
+  LOG lines, would take them otherwise). `ShortcutCatalog.Uses` updated: contradiction lifted.
+- **Confirmations** (T7): changing clock with modifications → "Abandonner les modifications de l'horloge STD ?" (Abandonner les
+  modifications, red / Continuer l'édition); deleting → "Supprimer l'horloge STD ?" (destructive; the grid cells will have to be
+  reassigned); saving an empty clock → "Enregistrer une horloge sans créneau ?" (Enregistrer quand même, green).
 
-### Décision — GRILLE
-- **La semaine à gauche, entière** : 7 jours (« Lundi » … « Dimanche », clic = la colonne) × 24 heures (« 08:00 », clic = la ligne), rangées
-  d'une hauteur entière commune (la vue divisée par 24, 17 px au moins) qui grandit avec la fenêtre : **les 24 heures sans défiler à
-  1280 × 720** (T9) ; un séparateur de 1 px est dessiné dans chaque case (des rangées fractionnaires d'une `UniformGrid`, arrondies chacune de
-  leur côté, se chevauchaient d'un pixel et le masquaient). Chaque case écrit le **code** de son
-  horloge sur sa couleur (comme le planning mAirList), texte clair ou sombre au contraste ; la séquence n'est écrite, en petit, que dans les
-  cases où elle **diffère de celle que l'horloge reçoit d'habitude** sur la couche affichée (« sans séq. » quand elle manque) ; nom, séquence
-  et résumé de l'horloge en infobulle. Case héritée de « toutes les semaines » à 50 %, sélection = cadre de focus, case modifiée = cadre
-  ambre, case courante = liseret pointillé.
-- **Tous les outils regroupés à droite** (colonne de 270 à 460 px, qui défile si la fenêtre est basse), dans l'ordre du geste :
-  **Affichage** (Liste — seulement s'il y a plusieurs listes —, Semaines, « 168 cases sur 168 affectées · 0 avec séquence ») ·
-  **Horloge à poser** : palette des horloges **de la liste affichée** (l'horloge d'écran PUB15 n'apparaît plus sur la liste principale),
-  pastille code + couleur, nom, nombre de cases, le pinceau encadré ; clic = pinceau (et affectation des cases sélectionnées) ; puis Séquence,
-  **Affecter** (Entrée) · **Pinceau** (Ctrl+B ; bandeau ambre « PINCEAU : STD + JOURNEE · … ») · **Effacer** (Suppr) · **Copier une
-  journée** (Lundi sur Mardi, toutes rotations) · **Exceptions de date (n)** (« ven. 25/12 · toute la journée » ou « 09:00 », ce qui passe à
-  la place, note ; « Ajouter ▸ » déplie le formulaire ; « Supprimer… » confirme) · **pied** : statut, sélection, cases modifiées, Annuler,
-  **« Enregistrer la grille »**, le seul vert. Le reste est au clic droit d'une case : séquence seule, copier / coller la journée, tout
-  sélectionner, désélectionner, « Modifier l'horloge STD… ».
-- **États vides** (T10) : grille sans case affectée sur la couche → « Aucune heure n'a d'horloge pour ces semaines » + le geste ; liste sans
-  horloge → « Aucune horloge pour cette liste » + « Ouvrir l'onglet Horloges » ; aucune exception → une phrase qui dit ce qu'est une exception.
-- **Échap** arrête d'abord le pinceau, puis désélectionne. Confirmations nommées : « Abandonner les cases modifiées ? » (changement de liste),
-  « Supprimer l'exception du ven. 25/12 (toute la journée) ? ».
+### Decision — GRILLE
+- **The week on the left, whole**: 7 days ("Lundi" … "Dimanche", click = the column) × 24 hours ("08:00", click = the row), rows
+  of a common whole height (the view divided by 24, 17 px at least) that grows with the window: **the 24 hours without scrolling at
+  1280 × 720** (T9); a 1 px separator is drawn in each cell (fractional rows of a `UniformGrid`, each rounded on its own
+  side, overlapped by one pixel and hid it). Each cell writes the **code** of its
+  clock on its colour (like the mAirList schedule), light or dark text by contrast; the sequence is written, small, only in the
+  cells where it **differs from the one the clock usually receives** on the displayed layer ("sans séq." when missing); name, sequence
+  and summary of the clock in a tooltip. Cell inherited from "all weeks" at 50%, selection = focus frame, modified cell = amber
+  frame, current cell = dotted rule.
+- **All tools grouped on the right** (column of 270 to 460 px, which scrolls if the window is short), in the order of the gesture:
+  **Affichage** (Liste — only if there are several lists —, Semaines, "168 cases sur 168 affectées · 0 avec séquence") ·
+  **Horloge à poser**: palette of the clocks **of the displayed list** (the PUB15 break clock no longer appears on the main list),
+  code chip + colour, name, number of cells, the brush framed; click = brush (and assignment of the selected cells); then Séquence,
+  **Affecter** (Enter) · **Pinceau** (Ctrl+B; amber banner "PINCEAU : STD + JOURNEE · …") · **Effacer** (Delete) · **Copier une
+  journée** (Lundi sur Mardi, all rotations) · **Exceptions de date (n)** ("ven. 25/12 · toute la journée" or "09:00", what plays in
+  its place, note; "Ajouter ▸" expands the form; "Supprimer…" confirms) · **footer**: status, selection, modified cells, Annuler,
+  **"Enregistrer la grille"**, the only green. The rest is in a cell's right-click menu: sequence alone, copy / paste the day, select
+  all, deselect, "Modifier l'horloge STD…".
+- **Empty states** (T10): grid with no assigned cell on the layer → "Aucune heure n'a d'horloge pour ces semaines" + the gesture; list with no
+  clock → "Aucune horloge pour cette liste" + "Ouvrir l'onglet Horloges"; no exception → a sentence saying what an exception is.
+- **Esc** first stops the brush, then deselects. Named confirmations: "Abandonner les cases modifiées ?" (list change),
+  "Supprimer l'exception du ven. 25/12 (toute la journée) ?".
 
-### Écarté
-- Une ligne de créneau dépliée en place plutôt qu'un volet : elle repousse les lignes suivantes et cache la lecture de l'heure pendant
-  l'édition ; le volet garde les 8 créneaux et la vue de l'heure à l'écran.
-- Garder un bouton « + » par nature : huit boutons colorés (deux rangées à 1280 px) pour un geste rare ; le menu écrit le nom entier.
-- Une vue de l'heure verticale en troisième colonne (Wide) : la colonne revient au volet d'édition ; le bandeau horizontal est le même
-  dans toutes les classes.
-- Ajouter des couleurs de nature aux thèmes : les trois thèmes ont assez de teintes distinctes, et les ajouter aurait touché des fichiers
-  partagés.
-- Une barre d'outils au-dessus de la grille : elle coûtait la hauteur qui manquait aux 24 heures ; la colonne de droite existait déjà.
+### Rejected
+- A slot row expanded in place rather than a pane: it pushes the following rows down and hides the reading of the hour during
+  editing; the pane keeps the 8 slots and the hour view on screen.
+- Keeping a "+" button per kind: eight coloured buttons (two rows at 1280 px) for a rare gesture; the menu writes the full name.
+- A vertical hour view as a third column (Wide): the column goes back to the edit pane; the horizontal band is the same
+  in all classes.
+- Adding kind colours to the themes: the three themes have enough distinct hues, and adding them would have touched shared
+  files.
+- A toolbar above the grid: it cost the height that the 24 hours were missing; the right column already existed.
 
-### Limites connues
-- `WindowHeader` / `WindowFooter` sont des `UserControl` à portée de noms propre : leur contenu ne peut pas porter `x:Name` (erreur MC3093).
-  Les actions et le badge de l'horloge sont donc posés à côté du `WindowHeader`, et les boutons « Enregistrer » sont nommés `SaveButton`
-  par le code-behind.
-- Les listes d'horloges et de créneaux n'utilisent plus de panneau virtualisé : le `VirtualizingStackPanel` garde la largeur de la plus
-  large ligne déjà vue, et après un rétrécissement de la fenêtre les lignes débordaient de la liste ; ces listes sont courtes.
-- À 1280 × 720, tant que la fenêtre Programmation garde l'en-tête et la barre du LOG sur tous les onglets (cadre du lot B), il reste huit
-  créneaux et demi visibles et la colonne d'outils de la grille défile sous « Effacer » ; le cadre allégé rend cette hauteur.
-- Une position dans l'heure s'écrit comme une durée (`TimeText.Duration`) : la fin d'heure s'écrit « 1:00:00 », pas « 60:00 » comme dans
-  mAirList ; un format « minute de l'heure » relève du socle.
+### Known limits
+- `WindowHeader` / `WindowFooter` are `UserControl`s with their own name scope: their content cannot carry `x:Name` (error MC3093).
+  The clock's actions and badge are therefore placed beside the `WindowHeader`, and the "Enregistrer" buttons are named `SaveButton`
+  by the code-behind.
+- The clock and slot lists no longer use a virtualised panel: the `VirtualizingStackPanel` keeps the width of the widest
+  row already seen, and after the window shrank the rows overflowed the list; these lists are short.
+- At 1280 × 720, as long as the Programmation window keeps the LOG header and bar on all tabs (batch B frame), eight and a half
+  slots remain visible and the grid's tool column scrolls below "Effacer"; the lighter frame gives this height back.
+- A position within the hour is written as a duration (`TimeText.Duration`): the end of the hour is written "1:00:00", not "60:00" as in
+  mAirList; a "minute of the hour" format belongs to the foundation.
 
-## Complément du 2026-10-01 — Refonte 2026-10, lot B : la fenêtre Programmation devient un cadre (LOG, Régénérer, SÉQUENCES, RÈGLES, CAMPAGNES)
+## Addendum of 2026-10-01 — 2026-10 redesign, batch B: the Programmation window becomes a frame (LOG, Regenerate, SÉQUENCES, RÈGLES, CAMPAGNES)
 
-**Origine** : retour de l'exploitant (« certaines pages sont vraiment trop bizarres, il faut les adapter à la logique du truc ») et audit
-Audit UX du poste, rang 1 : le cadre commun. La fenêtre était le LOG avec cinq éditeurs glissés dessous : l'en-tête
-et la barre du bas du LOG restaient sur les cinq autres onglets, où ils agissaient sur une heure invisible ; chaque onglet empilait sa barre
-« Annuler / ENREGISTRER … » au-dessus ; trois verts (GÉNÉRER LA JOURNÉE, AFFECTER, ENREGISTRER) ; les touches Ctrl+T, Ctrl+G, Ctrl+E, R du
-LOG contredisaient leur sens à l'antenne. Ce complément couvre les fichiers du lot B ; GRILLE et HORLOGES (lot C) sont hébergés tels quels.
+**Origin**: operator feedback ("some pages are really too weird, they must be adapted to the logic of the thing") and UX audit
+of the client, rank 1: the common frame. The window was the LOG with five editors slipped underneath: the LOG's header
+and bottom bar stayed on the five other tabs, where they acted on an invisible hour; each tab stacked its
+"Annuler / ENREGISTRER …" bar above; three greens (GÉNÉRER LA JOURNÉE, AFFECTER, ENREGISTRER); the LOG's keys Ctrl+T, Ctrl+G, Ctrl+E, R
+contradicted their meaning on the air window. This addendum covers batch B's files; GRILLE and HORLOGES (batch C) are hosted as is.
 
-### Décision
-- **Un cadre, six onglets dans l'ordre du métier** : LOG · GRILLE · HORLOGES · SÉQUENCES · RÈGLES · CAMPAGNES (`ProgrammingTab`,
-  `ProgrammingTabs.Name` / `FromArguments`). Les onglets se désignent par leur nom ; l'index codé en dur qui reléguait HORLOGES en dernier
-  (décision d'origine de cet ADR) disparaît. Arguments de lancement : `--log-editor`, `--grid`, `--clocks` (nouveau), `--sequences`, `--rules`,
-  `--campaigns`. La barre d'onglets est en haut avec le nom de la station à droite ; **chaque onglet porte son en-tête (`WindowHeader`), son
-  corps et son pied (`WindowFooter`)** : plus aucune barre commune, jamais deux barres empilées, jamais deux « Enregistrer », au plus un vert
-  (vérifié par `Each_tab_carries_only_its_own_actions_and_at_most_one_green`).
-- **Fermeture** : plus de bouton Fermer ; la croix et **Échap** ferment (la limite « Échap ne ferme pas » ci-dessus est levée) avec une
-  confirmation qui nomme ce qui serait perdu (« Fermer la programmation sans enregistrer ? — Non enregistré : la grille, les règles. »,
-  verbe « Fermer sans enregistrer », choix sûr « Continuer l'édition ») ; les règles non enregistrées comptent désormais. Échap dans la
-  médiathèque hébergée efface la recherche puis replie le volet, jamais la fenêtre.
-- **LOG** : en-tête = la journée (titre), son résumé (contexte), navigation (◀ Aujourd'hui ▶, Actualiser) et **Régénérer…** ; corps = rail
-  des heures | **journée groupée par heure** | conflits ; pied = statut + Médiathèque. Toutes les touches du LOG vivent dans l'onglet LOG
-  (le focus y entre à l'ouverture de l'onglet) : une touche ne fait jamais rien sur un onglet invisible.
-  - *Rail* : heure, écart, état écrit au féminin (NON GÉNÉRÉE, PLANIFIÉE, CHARGÉE, INTÉGRÉE — c'est l'heure), pastille de conflits ; nom
-    d'horloge seulement quand il change ; écart en ambre hors tolérance **−5 s / +10 s** (`LogHourViewModel.ShortToleranceMs` /
-    `LongToleranceMs`), gras quand il manque du temps ; ▲ ▼ et « Maintenant » en tête du rail ; clic droit = actions de l'heure.
-  - *Journée* : `DayEntries` (toutes les lignes, mêmes instances que `Entries`) groupées par heure dans une `ListCollectionView`
-    (`LogEditorWindow.DayView`, groupes triés par heure pour qu'une heure vide qui reçoit ses premières lignes reste à sa place) ; **une heure
-    = un bloc repliable** comme les blocs horaires de mAirList, l'heure choisie dépliée ; un clic sur un en-tête déplie et choisit l'heure, une
-    ligne d'un autre bloc choisit son heure ; une opération remplace les lignes de l'heure en place (les nouvelles entrent avant que les
-    anciennes sortent : le bloc garde sa place et le défilement). Colonnes de la playlist : Heure · Type (pastille `TypeChip`) · Titre ·
-    Artiste · Durée · **Fin** · Catégorie ; la colonne Note (vide neuf fois sur dix) devient « assoupli » sur le titre, détail en infobulle ;
-    lignes passées grisées.
-  - *Actions de ligne* dans la barre de la liste (Remplacer R, Retirer… Suppr, ▲ ▼, « ⋯ ») et au clic droit ; Importer / Exporter /
-    Régénérer l'heure dans « ⋯ » et au clic droit du rail (T5).
-  - *Conflits* : une ligne par conflit (gravité, libellé, #position), le détail (phrase, conseil) du conflit choisi dessous ; « ? » ouvre
-    l'aide **sur la nature du conflit affiché** (`ConflictHelpWindow(kind, severity)`, entrée encadrée et amenée à l'écran).
-  - *Plus de « GÉNÉRER LA JOURNÉE » vert* : la génération automatique du serveur prépare les jours à venir ; une journée vide affiche un
-    `EmptyState` (« Aucune heure générée pour ce jour… ») avec « Générer la journée » ; régénérer des heures planifiées demande une
-    confirmation qui compte et nomme (« Régénérer les heures planifiées du lundi 21 septembre 2026 ? », verbe « Régénérer 12 heures »).
-- **Gravités jamais rouges** (règle T3) : à corriger = ambre plein, à vérifier = contour ambre, info = neutre, partout (rail, en-têtes de bloc,
-  conflits, rapport, aide) via `Prog.Conflict.Pill` / `Prog.Hour.Badge` (`Themes/ProgResponsive.xaml`). L'infobulle d'un conflit ne montre
-  plus « Nature : MarkerGap · gravité : Error » : le détail technique seul (T1).
-- **Touches remises d'équerre** (T6, `ShortcutCatalog.Uses`) : Aujourd'hui Ctrl+T → **Alt+Origine** ; Exporter XML Ctrl+E → **Ctrl+Maj+E** ;
-  Régénérer l'heure Ctrl+G → retiré (menu « ⋯ » et clic droit) ; Ctrl+Maj+G (générer la journée sans aperçu) → **Régénérer…** (dialogue à
-  aperçu obligatoire) ; Ctrl+Alt+G retiré (doublon) ; R gardé mais seulement dans la liste des lignes et écrit sur le bouton Remplacer ;
-  Ctrl+↑ / ↓ et Suppr posés sur la liste (la liste consommait Ctrl+↑ / ↓ avant qu'ils n'atteignent la fenêtre) ; Échap ferme la fenêtre.
-  Nouvelles portées SÉQUENCES / RÈGLES / CAMPAGNES (Ctrl+S, Ctrl+↑ / ↓, Suppr).
-- **Régénérer** (ex-« Générer… », § 10) : période + plage horaire en listes d'heures (« 06:00 », plus de « 0 » / « 23 » nus),
-  « Écraser les heures planifiées » **décoché par défaut**, numéro de tirage sous « Avancé » ; aperçu calculé à l'ouverture et **groupé par
-  effet** (`PreviewGroups` : à générer, à régénérer, conservées, déjà dans la playlist : intouchables — gris, replié ; plus de « VERROUILLÉE »
-  rouge) ; heure seule pour une période d'un jour ; le seul vert dit son effet (`RunText` : « Régénérer 13 heures », « Rien à générer » neutre) ;
-  rapport à droite seulement après l'écriture.
-- **SÉQUENCES** (§ 6) : une colonne étroite par bloc, catégories empilées (code jamais collé au nom), glisser-déposer dans un bloc ou vers un
-  autre (`MoveSlotTo`), Ctrl+↑ / ↓, Suppr et clic droit ; contexte « Utilisée par STD (blocs 1 et 2) · 112 cases de la grille » (horloges des
-  cases et exceptions qui l'affectent, blocs que ces horloges jouent : créneaux « Bloc de séquence » et remplissages sans source propre) ;
-  « aucune horloge ne joue ce bloc » en ambre sous un bloc orphelin ; « 3 séquences · 6 catégories » au lieu de « 3 séquence(s) ».
-- **RÈGLES** (§ 8) : « Séparations » (même artiste, même titre, même fichier — ex-« piste » —, même album, « min » écrit à côté), « Tirage »
-  (%, s, « sur 10 »), « Assouplissement » avec les préréglages **Strict (écart accepté 0) · Équilibré (40) · Souple (100)** qui remettent les
-  coûts par défaut sans toucher aux séparations (`RulesPreset`, « Réglage actuel : personnalisé » sinon), valeurs détaillées repliées ; plus de
-  « valeurs de la station pilote », d'« ADR-0027 » ni de « comme mAirList sur la station pilote » ; surcharges par catégorie avec **la valeur de la station en gris dans
-  chaque champ vide** (T10) ; en Wide, les surcharges à droite des réglages de la station.
-- **CAMPAGNES** (§ 7) : formulaire sur deux lignes fixes ; grille jour × heure avec **une colonne par écran** (les listes séparées, plus toute
-  liste où la campagne réserve, plus l'écran courant) ; chaque case écrit « +n » quand d'autres campagnes actives de la même période
-  occupent l'écran et prend un contour ambre quand le remplissage dépasse la durée cible de l'écran (infobulle « 3 spots · 0:55 sur 0:45 ») ;
-  ouverture sur la première réservation (`FirstBookedHour`) ; clic = réserver / libérer, Maj+clic = un passage de plus, clic droit = menu ;
-  « Libérer cet écran » devient « Effacer ses passages » (réversible par Annuler tant que rien n'est enregistré) ; « as-run » → « historique
-  de diffusion ».
-- **Confirmations** (T7) : tous les appels de ces ViewModels passent par `Confirm(question, détail, verbe, gravité, choix sûr)` ; un élément
-  se nomme par `TimeText.ItemQuoted` (« Retirer « Jingle » de l'heure 10:00 ? », jamais « « – Jingle » »). **Temps** (T2) : `TimeText` partout
-  (« 3:14 », « +1:20 », « 13:21:00 », « lun. 21/09 04:00 »), plus de `ClockPlanner.Clock` ni de `ToString("HH:mm")` dans ces fichiers.
-- **Noms dans les en-têtes et pieds** : un `x:Name` est refusé par le compilateur dans le contenu d'un `WindowHeader`, `WindowFooter` ou
-  `EmptyState` (MC3093 : ces UserControls ont leur propre portée de noms, contrairement à ce que dit leur documentation) ;
-  `Controls/ProgName` (`c:ProgName.As="SaveButton"`) pose le nom à l'exécution et `ProgName.Register` l'inscrit dans la portée de la fenêtre
-  pour `FindName`.
+### Decision
+- **One frame, six tabs in trade order**: LOG · GRILLE · HORLOGES · SÉQUENCES · RÈGLES · CAMPAGNES (`ProgrammingTab`,
+  `ProgrammingTabs.Name` / `FromArguments`). Tabs are designated by their name; the hard-coded index that relegated HORLOGES to last
+  (original decision of this ADR) disappears. Launch arguments: `--log-editor`, `--grid`, `--clocks` (new), `--sequences`, `--rules`,
+  `--campaigns`. The tab bar is at the top with the station name on the right; **each tab carries its header (`WindowHeader`), its
+  body and its footer (`WindowFooter`)**: no more common bar, never two stacked bars, never two "Enregistrer", at most one green
+  (checked by `Each_tab_carries_only_its_own_actions_and_at_most_one_green`).
+- **Closing**: no more Close button; the cross and **Esc** close (the "Esc does not close" limit above is lifted) with a
+  confirmation that names what would be lost ("Fermer la programmation sans enregistrer ? — Non enregistré : la grille, les règles.",
+  verb "Fermer sans enregistrer", safe choice "Continuer l'édition"); unsaved rules now count. Esc in the
+  hosted library clears the search then collapses the pane, never the window.
+- **LOG**: header = the day (title), its summary (context), navigation (◀ Aujourd'hui ▶, Actualiser) and **Régénérer…**; body = hour
+  rail | **day grouped by hour** | conflicts; footer = status + Médiathèque. All the LOG's keys live in the LOG tab
+  (focus enters it when the tab opens): a key never does anything on an invisible tab.
+  - *Rail*: hour, offset, state written in the feminine (NON GÉNÉRÉE, PLANIFIÉE, CHARGÉE, INTÉGRÉE — it is the hour), conflict chip; clock
+    name only when it changes; offset in amber outside the **−5 s / +10 s** tolerance (`LogHourViewModel.ShortToleranceMs` /
+    `LongToleranceMs`), bold when time is missing; ▲ ▼ and "Maintenant" at the head of the rail; right click = hour actions.
+  - *Day*: `DayEntries` (all lines, same instances as `Entries`) grouped by hour in a `ListCollectionView`
+    (`LogEditorWindow.DayView`, groups sorted by hour so that an empty hour receiving its first lines stays in place); **one hour
+    = one collapsible block** like mAirList's hourly blocks, the chosen hour expanded; a click on a header expands and chooses the hour, a
+    line of another block chooses its hour; an operation replaces the hour's lines in place (the new ones come in before the old ones
+    leave: the block keeps its place and the scroll position). Playlist columns: Time · Type (`TypeChip` chip) · Title ·
+    Artist · Duration · **End** · Category; the Note column (empty nine times out of ten) becomes "assoupli" ("relaxed") on the title, detail in a tooltip;
+    past lines greyed out.
+  - *Line actions* in the list bar (Remplacer R, Retirer… Delete, ▲ ▼, "⋯") and in the right-click menu; Importer / Exporter /
+    Régénérer l'heure in "⋯" and in the rail's right-click menu (T5).
+  - *Conflicts*: one row per conflict (severity, label, #position), the detail (sentence, advice) of the chosen conflict below; "?" opens
+    the help **on the kind of the displayed conflict** (`ConflictHelpWindow(kind, severity)`, entry framed and brought into view).
+  - *No more green "GÉNÉRER LA JOURNÉE"*: the server's automatic generation prepares the coming days; an empty day shows an
+    `EmptyState` ("Aucune heure générée pour ce jour…") with "Générer la journée"; regenerating scheduled hours asks for a
+    confirmation that counts and names ("Régénérer les heures planifiées du lundi 21 septembre 2026 ?", verb "Régénérer 12 heures").
+- **Severities never red** (rule T3): to fix = solid amber, to check = amber outline, info = neutral, everywhere (rail, block headers,
+  conflicts, report, help) via `Prog.Conflict.Pill` / `Prog.Hour.Badge` (`Themes/ProgResponsive.xaml`). A conflict's tooltip no longer shows
+  "Nature : MarkerGap · gravité : Error": the technical detail alone (T1).
+- **Keys put back in order** (T6, `ShortcutCatalog.Uses`): Today Ctrl+T → **Alt+Home**; Export XML Ctrl+E → **Ctrl+Shift+E**;
+  Regenerate the hour Ctrl+G → removed ("⋯" menu and right click); Ctrl+Shift+G (generate the day without preview) → **Régénérer…** (dialog with
+  mandatory preview); Ctrl+Alt+G removed (duplicate); R kept but only in the line list and written on the Remplacer button;
+  Ctrl+↑ / ↓ and Delete set on the list (the list consumed Ctrl+↑ / ↓ before they reached the window); Esc closes the window.
+  New scopes SÉQUENCES / RÈGLES / CAMPAGNES (Ctrl+S, Ctrl+↑ / ↓, Delete).
+- **Regenerate** (formerly "Générer…", § 10): period + hour range as hour lists ("06:00", no more bare "0" / "23"),
+  "Écraser les heures planifiées" **unchecked by default**, draw number under "Avancé"; preview computed at opening and **grouped by
+  effect** (`PreviewGroups`: to generate, to regenerate, kept, already in the playlist: untouchable — grey, collapsed; no more red "VERROUILLÉE");
+  hour alone for a one-day period; the only green states its effect (`RunText`: "Régénérer 13 heures", neutral "Rien à générer");
+  report on the right only after writing.
+- **SÉQUENCES** (§ 6): a narrow column per block, stacked categories (code never stuck to the name), drag and drop within a block or to another
+  (`MoveSlotTo`), Ctrl+↑ / ↓, Delete and right click; context "Utilisée par STD (blocs 1 et 2) · 112 cases de la grille" (clocks of the
+  cells and exceptions that assign it, blocks that these clocks play: "Bloc de séquence" slots and fills without their own source);
+  "aucune horloge ne joue ce bloc" in amber under an orphan block; "3 séquences · 6 catégories" instead of "3 séquence(s)".
+- **RÈGLES** (§ 8): "Séparations" (same artist, same title, same file — formerly "piste" —, same album, "min" written beside), "Tirage"
+  (%, s, "sur 10"), "Assouplissement" with the presets **Strict (offset accepted 0) · Équilibré (40) · Souple (100)** that restore the default
+  costs without touching the separations (`RulesPreset`, "Réglage actuel : personnalisé" otherwise), detailed values collapsed; no more
+  "valeurs de la station pilote", "ADR-0027" or "comme mAirList sur la station pilote"; per-category overrides with **the station's value in grey in
+  each empty field** (T10); in Wide, the overrides to the right of the station settings.
+- **CAMPAGNES** (§ 7): form on two fixed rows; day × hour grid with **one column per break** (the separate lists, plus any
+  list where the campaign reserves, plus the current break); each cell writes "+n" when other active campaigns of the same period
+  occupy the break and takes an amber outline when the filling exceeds the break's target duration (tooltip "3 spots · 0:55 sur 0:45");
+  opening on the first reservation (`FirstBookedHour`); click = reserve / release, Shift+click = one more airing, right click = menu;
+  "Libérer cet écran" becomes "Effacer ses passages" (reversible by Annuler as long as nothing is saved); "as-run" → "historique
+  de diffusion".
+- **Confirmations** (T7): all calls from these ViewModels go through `Confirm(question, detail, verb, severity, safe choice)`; an item
+  is named by `TimeText.ItemQuoted` ("Retirer « Jingle » de l'heure 10:00 ?", never "« – Jingle »"). **Times** (T2): `TimeText` everywhere
+  ("3:14", "+1:20", "13:21:00", "lun. 21/09 04:00"), no more `ClockPlanner.Clock` or `ToString("HH:mm")` in these files.
+- **Names in headers and footers**: an `x:Name` is refused by the compiler in the content of a `WindowHeader`, `WindowFooter` or
+  `EmptyState` (MC3093: these UserControls have their own name scope, contrary to what their documentation says);
+  `Controls/ProgName` (`c:ProgName.As="SaveButton"`) sets the name at run time and `ProgName.Register` registers it in the window's scope
+  for `FindName`.
 
-### Écarté
-- **Garder une barre commune « Fermer »** sous les onglets : elle s'empilait avec le pied de chaque onglet (T4) ; la croix et Échap suffisent.
-- **Supprimer le rail des heures** au profit des seuls blocs : le rail donne les 24 heures d'un coup d'œil (« à corriger », écart) quand les
-  blocs n'en montrent qu'une poignée ; les deux se répondent (l'heure choisie est en évidence des deux côtés).
-- **Médiathèque en volet latéral** (audit § 4) : `MediaBrowserPanel` (lot D) se dessine selon la classe de taille de la *fenêtre*, pas selon
-  sa propre largeur ; dans un volet de 560 px il déborderait. Elle reste sous la journée, au-dessus du pied (qui ne se retrouve plus au
-  milieu) ; demande faite au lot D.
-- **Durée estimée par bloc de séquence** (audit § 6) : une catégorie ne porte pas de durée moyenne côté poste, et la durée d'un bloc dépend
-  de l'horloge qui le joue (remplissage jusqu'à un repère) ; afficher « ≈ 14 min » serait inventé. Remplacé par « joué par STD ».
-- **Un dialogue à plusieurs choix pour « Régénérer la journée »** : la confirmation à verbe compte les heures, le dialogue « Régénérer… »
-  sert pour choisir.
+### Rejected
+- **Keeping a common "Fermer" bar** under the tabs: it stacked with each tab's footer (T4); the cross and Esc are enough.
+- **Removing the hour rail** in favour of the blocks alone: the rail gives the 24 hours at a glance ("à corriger", offset) when the
+  blocks show only a handful; the two answer each other (the chosen hour is highlighted on both sides).
+- **Library as a side pane** (audit § 4): `MediaBrowserPanel` (batch D) draws itself according to the *window's* size class, not according to
+  its own width; in a 560 px pane it would overflow. It stays under the day, above the footer (which no longer ends up in the
+  middle); request made to batch D.
+- **Estimated duration per sequence block** (audit § 6): a category carries no average duration on the client side, and the duration of a block depends
+  on the clock that plays it (fill up to a marker); displaying "≈ 14 min" would be invented. Replaced by "joué par STD".
+- **A multi-choice dialog for "Régénérer la journée"**: the verb confirmation counts the hours, the "Régénérer…" dialog
+  is used for choosing.
 
-### Limites connues
-- Le poste ne connaît ni l'heure ni l'horizon de la génération automatique (réglages serveur, sans API) : le LOG écrit « la génération
-  automatique du serveur prépare chaque nuit les jours à venir », pas « généré jusqu'au 15/10 · prochaine passe à 03:30 ».
-- La gravité d'un conflit vient du serveur : un « Heure trop longue » envoyé en INFO reste neutre même si sa phrase annonce une coupe.
-- La catégorie d'une ligne du LOG est le libellé de source du serveur (« PUB · Garage du centre », « DECRO… ») : tronquée avec infobulle.
-- Le glisser-déposer des catégories se fait à la souris ; au clavier, Ctrl+↑ / ↓ ne déplacent que dans le bloc (passer d'un bloc à l'autre :
-  retirer puis ajouter).
+### Known limits
+- The client knows neither the time nor the horizon of automatic generation (server settings, no API): the LOG writes "la génération
+  automatique du serveur prépare chaque nuit les jours à venir", not "généré jusqu'au 15/10 · prochaine passe à 03:30".
+- A conflict's severity comes from the server: a "Heure trop longue" sent as INFO stays neutral even if its sentence announces a cut.
+- The category of a LOG line is the server's source label ("PUB · Garage du centre", "DECRO…"): truncated with a tooltip.
+- Drag and drop of categories is done with the mouse; with the keyboard, Ctrl+↑ / ↓ only move within the block (to go from one block to another:
+  remove then add).
 
-## Complément du 2026-11-12 — Créneau « Condition » dans l'éditeur d'horloges (contrat 1.30)
+## Addendum of 2026-11-12 — "Condition" slot in the clock editor (contract 1.30)
 
-Contexte : un créneau dont le contenu dépend du jour et de l'heure, à la minute (« s'il est de telle heure à telle heure je fais ça, sinon
-telle heure je fais ça, sinon rien »). Le modèle, la règle du jugement et la génération sont côté serveur (complément ADR-0011 du
-2026-11-11 côté serveur) ; le code de la règle est dans le contrat (`ClockConditions`), recopié tel quel ici.
+Context: a slot whose content depends on the day and the hour, to the minute ("if it is from such an hour to such an hour I do this, otherwise
+such an hour I do that, otherwise nothing"). The model, the judging rule and the generation are on the server side (ADR-0011 addendum of
+2026-11-11 on the server side); the rule's code is in the contract (`ClockConditions`), copied as is here.
 
-### Décision
-- **Une seule règle, celle du contrat.** `ClockPlanner.Judge` appelle `ClockConditions.JudgedOffsetsMs` puis `Match` ; `Compute` remplace
-  chaque Condition par `ClockConditions.Effective` avant de compter. Le compteur de temps et l'aperçu retiennent donc le même cas que le
-  générateur (prouvé sur les vecteurs de `LogGeneratorConditionTests` et sur les 168 heures contre `ClockConditions.Resolve`). Le jugement
-  se fait **à la position prévue du créneau** (heure fixe ou souple, sinon repère ou heure dite précédente, sinon fin du remplissage
-  précédent, sinon le top), jamais au départ estimé : le tirage ne change jamais le cas. Pour juger un créneau à sa propre minute, on lui
-  donne une heure souple (règle validée par l'exploitant).
-- **Interface** : la nature « Condition » (teinte `Brush.Mode.Auto`, la seule libre parmi les natures ; aucune clé de thème ajoutée) n'entre
-  pas dans `ClockPlanner.Kinds` (l'ancien poste lie et épingle les neuf natures) ; elle passe par `ClockSlotChoices.Kinds` (`KindsFor`), que
-  lisent la liste du volet et le menu « Ajouter un créneau » (refait à chaque ouverture, la Condition en dernier après un trait). Le volet
-  montre une carte par cas : sept bascules de jours (lundi d'abord), « de [06:30] à [09:15] » en `TextBox.mono` (« 6:30 », « 06h30 »,
-  « 0630 » ; saisie appliquée à la sortie du champ ou à Entrée, voir plus bas), « Toute la journée », « jusqu'au lendemain », contenu en segments
-  Élément fixe · Titre tiré · Rien, recherche d'élément en ligne (`MediaItemPicker`), monter / descendre / dupliquer / retirer, « Ajouter un
-  cas » ; « Sinon » est toujours la dernière carte. Sous chaque cas, `ClockConditions.Hits` : « s'applique à n heures sur 168 », ou la
-  puce ambre « jamais atteint à +30:00 ». Ligne de la liste : `ClockConditions.Describe` par cas (deux au plus, puis « + n autres »),
-  « sinon : … », puce « jugé à +30:00 » (ambre si un cas n'est jamais atteint ou si le départ estimé changerait de cas). Sous le cadran,
-  « Aperçu pour [jour] à [heure] » (maintenant par défaut) pilote le cadran et la durée prévue, et la carte du cas retenu porte « APERÇU ».
-- **Avertissement d'écart** : si le départ estimé d'un créneau enchaîné change de cas pour au moins une des 168 heures
-  (`ClockPlanner.CaseShifts`), le volet écrit « prévu vers 3:30, jugé à 0:00 : donnez-lui une heure souple ».
-- **Compatibilité** : `ILogStore.SupportsConditionSlots` (API : contrat ≥ 30 ; démonstration : vrai). Face à un serveur plus ancien,
-  l'entrée est grisée avec `ClockConditions.TooOldServer` (infobulle visible même grisée) et ni l'éditeur ni `ApiLogStore.SaveClockAsync`
-  n'envoient une horloge qui contient une Condition (ce serveur perdrait les cas sans le dire). **Relecture après écriture** : si l'horloge
-  rendue par le PUT n'a plus les cas (serveur qui annonce 1.30 sans le code, comme la copie de serveur de ce dépôt), le poste le dit,
-  garde l'horloge « non enregistrée » telle que faite et reprend l'identifiant rendu (le geste suivant ne crée pas de doublon). Une nature
-  inconnue (≥ 10) s'affiche « Créneau d'un type plus récent », en lecture seule, et bloque l'enregistrement.
-- **Horloge d'un écran** : une Condition ne se pose que dans l'horloge de la liste principale (un écran passe à sa minute d'insertion, la
-  condition y serait jugée au début de l'heure) ; dans l'horloge d'un écran l'entrée est grisée avec `ClockConditions.MainListOnly` et
-  l'enregistrement est refusé avec la même phrase que le serveur.
-- **Ligne de la liste** : le libellé et la précision sont dans un `DockPanel` (et non plus un `StackPanel` horizontal) ; une précision
-  longue s'abrège avec « … » au lieu d'élargir la ligne au-delà de la liste (la durée prévue était coupée).
+### Decision
+- **A single rule, the contract's.** `ClockPlanner.Judge` calls `ClockConditions.JudgedOffsetsMs` then `Match`; `Compute` replaces
+  each Condition with `ClockConditions.Effective` before counting. The time counter and the preview therefore retain the same case as the
+  generator (proven on the vectors of `LogGeneratorConditionTests` and on the 168 hours against `ClockConditions.Resolve`). The judging
+  is done **at the slot's planned position** (fixed or soft time, otherwise marker or stated time before it, otherwise end of the previous
+  fill, otherwise the top), never at the estimated start: the draw never changes the case. To judge a slot at its own minute, it is
+  given a soft time (rule validated by the operator).
+- **Interface**: the "Condition" kind (tint `Brush.Mode.Auto`, the only one free among the kinds; no theme key added) does not enter
+  `ClockPlanner.Kinds` (the old client binds and pins the nine kinds); it goes through `ClockSlotChoices.Kinds` (`KindsFor`), which
+  the pane's list and the "Ajouter un créneau" menu read (rebuilt at each opening, Condition last after a line). The pane
+  shows one card per case: seven day toggles (Monday first), "de [06:30] à [09:15]" in `TextBox.mono` ("6:30", "06h30",
+  "0630"; entry applied on leaving the field or on Enter, see below), "Toute la journée", "jusqu'au lendemain", content as segments
+  Élément fixe · Titre tiré · Rien, inline item search (`MediaItemPicker`), move up / down / duplicate / remove, "Ajouter un
+  cas"; "Sinon" is always the last card. Under each case, `ClockConditions.Hits`: "s'applique à n heures sur 168", or the
+  amber chip "jamais atteint à +30:00". List row: `ClockConditions.Describe` per case (two at most, then "+ n autres"),
+  "sinon : …", chip "jugé à +30:00" (amber if a case is never reached or if the estimated start would change case). Under the dial,
+  "Aperçu pour [jour] à [heure]" (now by default) drives the dial and the planned duration, and the chosen case's card carries "APERÇU".
+- **Offset warning**: if the estimated start of a chained slot changes case for at least one of the 168 hours
+  (`ClockPlanner.CaseShifts`), the pane writes "prévu vers 3:30, jugé à 0:00 : donnez-lui une heure souple".
+- **Compatibility**: `ILogStore.SupportsConditionSlots` (API: contract ≥ 30; demo: true). Facing an older server,
+  the entry is greyed out with `ClockConditions.TooOldServer` (tooltip visible even when greyed) and neither the editor nor `ApiLogStore.SaveClockAsync`
+  sends a clock that contains a Condition (this server would lose the cases without saying so). **Reread after writing**: if the clock
+  returned by the PUT no longer has the cases (a server that announces 1.30 without the code, like this repository's server copy), the client says so,
+  keeps the clock "unsaved" as made and takes up the returned identifier (the next gesture does not create a duplicate). An unknown
+  kind (≥ 10) is displayed "Créneau d'un type plus récent", read-only, and blocks saving.
+- **Break clock**: a Condition can only be placed in the main list's clock (a break plays at its insertion minute, the
+  condition would be judged there at the start of the hour); in a break's clock the entry is greyed out with `ClockConditions.MainListOnly` and
+  saving is refused with the same sentence as the server.
+- **List row**: the label and the detail are in a `DockPanel` (no longer a horizontal `StackPanel`); a long detail
+  is abbreviated with "…" instead of widening the row beyond the list (the planned duration was cut off).
 
-### Écarté
-- Mettre la Condition dans `ClockPlanner.Kinds` : casse l'épingle et la liste de l'ancien poste, qui ne doit plus évoluer.
-- Juger au départ estimé du compteur : le cas dépendrait des durées estimées et ne serait plus celui du générateur.
-- Un libellé par cas dans le volet : le contrat le porte (`ClockSlotBranchDto.Label`) et le poste le renvoie tel quel, sans le proposer à
-  la saisie pour garder la carte compacte.
+### Rejected
+- Putting the Condition in `ClockPlanner.Kinds`: breaks the pin and the list of the old client, which must no longer evolve.
+- Judging at the counter's estimated start: the case would depend on estimated durations and would no longer be the generator's.
+- A label per case in the pane: the contract carries it (`ClockSlotBranchDto.Label`) and the client sends it back as is, without offering it for
+  entry to keep the card compact.
 
-### Limites connues
-- L'aperçu juge une semaine de référence sans changement d'heure ; les nuits de passage été / hiver sont jugées par le serveur à l'instant
-  réel (`ClockConditions.LocalAt`).
-- La liste des horloges compte chaque Condition avec le cas retenu à l'heure de l'aperçu (elle est recalculée quand l'aperçu change) ; la grille,
-  sans aperçu, la compte avec son cas « Sinon ».
+### Known limits
+- The preview judges a reference week without a clock change; the summer / winter changeover nights are judged by the server at the real
+  instant (`ClockConditions.LocalAt`).
+- The clock list counts each Condition with the case retained at the preview's time (recomputed when the preview changes); the grid,
+  without a preview, counts it with its "Sinon" case.
 
-### Ajout du même jour — conflits des écrans intégrés (relecture du serveur)
-Le serveur écrit le conflit d'une Condition posée dans l'horloge d'un écran (`ClockConditions.MainListOnly`) dans l'heure de l'écran, pas
-dans l'heure principale qui intègre cet écran : le LOG de la liste principale disait cette heure « rien à corriger ». Désormais, liste
-principale affichée, le poste lit les heures des écrans présents dans la journée (une lecture par écran, toutes en même temps) et chaque heure principale compte,
-en plus des siens, les conflits à corriger et à vérifier des écrans dont elle porte les copies (rail, résumé de la journée, volet des
-conflits, phrase préfixée « Écran « nom » : », sans position). Sans réponse pour un écran, ou si les heures rendues ne sont pas celles de sa liste, chaque heure qui l'intègre porte
-un conflit « Écran non lu » (à vérifier) au lieu de se dire propre ; une
-opération sur l'heure garde ceux de l'écran tant qu'il y est.
+### Addition of the same day — conflicts of integrated breaks (server review)
+The server writes the conflict of a Condition placed in a break's clock (`ClockConditions.MainListOnly`) in the break's hour, not
+in the main hour that integrates this break: the main list's LOG called this hour "nothing to fix". Now, with the main
+list displayed, the client reads the hours of the breaks present in the day (one read per break, all at the same time) and each main hour counts,
+in addition to its own, the to-fix and to-check conflicts of the breaks whose copies it carries (rail, day summary, conflict
+pane, sentence prefixed "Écran « nom » : ", without position). With no response for a break, or if the returned hours are not those of its list, each hour that integrates it carries
+a "Écran non lu" ("Break not read") conflict (to check) instead of calling itself clean; an
+operation on the hour keeps those of the break as long as it is there.
 
-### Ajout du même jour — seconde relecture du poste
-- **Heures tapées au clavier** : les champs « de » / « à » d'un cas, l'heure dite et la borne « jusqu'à » d'un créneau s'appliquent à la
-  sortie du champ ou à Entrée (liaison `Explicit`, `ClocksPage.Commit`), jamais à chaque frappe : « 25:00 » tapé lettre à lettre laissait
-  02:00, « 18 h 30 » laissait 18:00, « 7:3 » laissait 07:00, sans rien dire. Une saisie illisible, vide ou hors bornes laisse la valeur
-  d'avant, le champ la reprend (la liaison ne republie pas une valeur inchangée : `Commit` relit la propriété) et une phrase sous le cas ou
-  le créneau dit pourquoi ; les espaces sont permis (« 18 h 30 »). L'heure dite n'est plus ramenée en silence à 24:00:00.
-- « Cochez au moins un jour » et « La fin doit différer du début » s'affichent sous le cas pendant la saisie ; boutons et champs des cas
-  portent un nom lu par le lecteur d'écran (« Monter le cas 2 », « Début du cas 2 ») ; Échap ferme la recherche d'élément d'un cas.
-- La relecture après écriture compare le contenu des cas (jours, plage, nature, élément, source, libellé), pas seulement leur nombre.
-- **Saisie en cours** (troisième passe) : tant qu'un champ à saisie appliquée contient un texte différent du modèle, l'éditeur le sait
-  (`HasPendingInput`, posé par la vue à chaque frappe). Enregistrer (Ctrl+S, bouton) applique d'abord la saisie (`PendingInputCommitter`) ;
-  refusée, rien n'est enregistré et la raison est dite. Changer de créneau (même par le code ou le cadran), d'horloge, créer ou dupliquer
-  l'applique aussi d'abord, au créneau qu'elle visait. L'onglet compte comme modifié : une relecture venue de la synchronisation attend
-  l'enregistrement ou l'abandon au lieu d'effacer la saisie. Annuler abandonne la saisie avec le reste. « Au plus », « bloc » et la durée
-  d'un voice track suivent la même règle (durée hors bornes : ramenée et dite) ; les messages de saisie s'effacent quand on quitte le créneau
-  ou qu'on annule ; une heure dite au-delà de la cible le dit dès la sortie du champ (l'enregistrement la refuse toujours).
-- **Quatrième passe** : une saisie en attente compte aussi pour la fermeture du poste (`HasUnsavedChanges`, nom de l'horloge dans la
-  confirmation) et pour le point de l'onglet ; à la fermeture, elle s'applique d'abord (refusée : le poste reste ouvert sur la Programmation
-  et dit pourquoi). **Échap** dans un champ qui contient une saisie l'abandonne (le champ reprend la valeur d'avant, l'horloge ne change pas) ;
-  un second Échap revient à la liste. Un refus va aussi dans la ligne d'état, qu'une relecture différée ne fait plus taire. Une saisie qui
-  reformule la même valeur (« 7:00 » pour 07:00) n'est pas en attente : la valeur interprétée est comparée, pas le texte.
+### Addition of the same day — second review of the client
+- **Times typed on the keyboard**: the "de" / "à" fields of a case, the stated time and the "jusqu'à" bound of a slot apply on
+  leaving the field or on Enter (`Explicit` binding, `ClocksPage.Commit`), never at each keystroke: "25:00" typed letter by letter left
+  02:00, "18 h 30" left 18:00, "7:3" left 07:00, without saying anything. An unreadable, empty or out-of-bounds entry leaves the previous
+  value, the field takes it back (the binding does not republish an unchanged value: `Commit` rereads the property) and a sentence under the case or
+  the slot says why; spaces are allowed ("18 h 30"). The stated time is no longer silently brought back to 24:00:00.
+- "Cochez au moins un jour" and "La fin doit différer du début" are displayed under the case during entry; the cases' buttons and fields
+  carry a name read by the screen reader ("Monter le cas 2", "Début du cas 2"); Esc closes a case's item search.
+- The reread after writing compares the content of the cases (days, range, kind, item, source, label), not only their number.
+- **Entry in progress** (third pass): as long as an applied-on-exit field contains text different from the model, the editor knows it
+  (`HasPendingInput`, set by the view at each keystroke). Saving (Ctrl+S, button) first applies the entry (`PendingInputCommitter`);
+  if refused, nothing is saved and the reason is stated. Changing slot (even by code or the dial), clock, creating or duplicating
+  applies it first too, to the slot it targeted. The tab counts as modified: a reread coming from synchronisation waits for
+  saving or abandoning instead of erasing the entry. Annuler abandons the entry with the rest. "Au plus", "bloc" and the duration
+  of a voice track follow the same rule (out-of-bounds duration: brought back and stated); the entry messages clear when you leave the slot
+  or cancel; a stated time beyond the target says so as soon as the field is left (saving always refuses it).
+- **Fourth pass**: a pending entry also counts for closing the client (`HasUnsavedChanges`, clock name in the
+  confirmation) and for the tab's dot; on closing, it is applied first (refused: the client stays open on Programmation
+  and says why). **Esc** in a field that contains an entry abandons it (the field takes the previous value back, the clock does not change);
+  a second Esc returns to the list. A refusal also goes into the status line, which a deferred reread no longer silences. An entry that
+  restates the same value ("7:00" for 07:00) is not pending: the interpreted value is compared, not the text.
 
-### Complément du 2026-11-14 — choix d'un élément dans un cas de Condition
-- **Défaut** : dans la recherche d'élément d'un cas « Élément fixe », le clic sur un résultat ne prenait rien. Le bouton de chaque ligne
-  cherchait sa commande sur le contexte de la liste en le lisant comme un `MediaItemPicker`, alors que ce contexte est le cas
-  (`ClockBranchViewModel`) : la liaison compilée tombait sur sa valeur de repli (aucune commande), le clic ne faisait que sélectionner la
-  ligne (fond à peine plus clair, perdu au retour sur la page) et l'enregistrement redemandait l'élément. La saisie différée des heures
-  (`HasPendingInput`) n'y était pour rien. La commande se lit désormais par `((ClockBranchViewModel)DataContext).Picker.PickCommand`.
-- **Clavier**, pour le créneau fixe comme pour un cas (la ligne d'état promettait « Entrée ou clic = prendre » sans que rien ne le fasse) :
-  ↓ dans le champ descend sur le premier résultat, les flèches parcourent ensuite la liste, **Entrée** prend le résultat actif (à défaut le
-  premier) ; une recherche tapée pas encore revenue ne prend rien. La recherche refermée, le focus revient au bouton « Choisir… ». La
-  coquille laisse Entrée à une liste de classe `keepsenter` (sinon Entrée sur une ligne de résultat donnait le focus au volet).
-- **Résultat actif visible** : la ligne active porte un filet de 3 px à gauche en `Brush.Cue` (au moins 3:1 sur le fond de la liste, WCAG
-  1.4.11) ; le fond de sélection seul faisait 1,2:1.
+### Addendum of 2026-11-14 — choosing an item in a Condition case
+- **Defect**: in the item search of an "Élément fixe" case, clicking a result took nothing. Each row's button
+  looked for its command on the list's context reading it as a `MediaItemPicker`, whereas this context is the case
+  (`ClockBranchViewModel`): the compiled binding fell back to its default value (no command), the click only selected the
+  row (barely lighter background, lost when returning to the page) and saving asked for the item again. The deferred entry of times
+  (`HasPendingInput`) had nothing to do with it. The command is now read through `((ClockBranchViewModel)DataContext).Picker.PickCommand`.
+- **Keyboard**, for the fixed slot as for a case (the status line promised "Entrée ou clic = prendre" without anything doing it):
+  ↓ in the field goes down to the first result, the arrows then browse the list, **Enter** takes the active result (otherwise the
+  first); a typed search that has not come back yet takes nothing. With the search closed, focus returns to the "Choisir…" button. The
+  shell leaves Enter to a list of class `keepsenter` (otherwise Enter on a result row gave focus to the pane).
+- **Active result visible**: the active row carries a 3 px rule on the left in `Brush.Cue` (at least 3:1 on the list background, WCAG
+  1.4.11); the selection background alone gave 1.2:1.
 
-## Complément du 2026-11-17 — Composer une heure depuis la médiathèque dans le LOG
+## Addendum of 2026-11-17 — Composing an hour from the library in the LOG
 
-**Constat** : dans Programmation › LOG, ajouter un titre passait par le volet Médiathèque (choisir, puis « Après la ligne ») ou par l'écran
-Médiathèque. Pour composer une heure, c'était lent : un aller-retour par titre, pas de glisser vers une place précise.
+**Finding**: in Programmation › LOG, adding a track went through the Médiathèque pane (choose, then "Après la ligne") or through the Médiathèque
+screen. For composing an hour, this was slow: one round trip per track, no dragging to a precise place.
 
-**Décision, côté poste seulement (le contrat ne change pas : on réutilise `InsertEntryAsync` et la recherche de la médiathèque)** :
+**Decision, client side only (the contract does not change: we reuse `InsertEntryAsync` and the library search)**:
 
-- **Fenêtre « Ajouter des éléments »** (Inser, bouton « Ajouter… » de la barre de la ligne) : calquée sur « Ajouter un élément… » de
-  l'Antenne. Recherche, pastilles de nature, et l'**arbre des catégories rangées par dossier** (fusionnée
-  pendant ce travail : le même sélecteur que dans SÉQUENCES et HORLOGES, sous un bouton « Toute la médiathèque » ▾, « × » pour revenir à tout). Elle se pose **à
-  la place du volet de droite, sans voile** (colonne élargie à 420 px, 340 px en 1280) : la liste du jour reste utilisable, on peut y cliquer
-  une autre ligne pendant que la fenêtre est ouverte. Elle **reste ouverte** après une insertion : la ligne insérée devient la ligne choisie,
-  l'insertion suivante se pose après elle, l'heure se compose dans l'ordre. Sous le titre, « Heure 19:00 · après « Artiste — Titre » » suit la
-  ligne choisie, ou dit pourquoi rien ne peut entrer.
-- **Clavier complet** : la frappe reste au champ, ↑ ↓ changent le résultat actif, Entrée l'insère après la ligne
-  choisie, Maj+Entrée en fin d'heure, Échap ferme et rend le clavier à la liste du jour. Le clavier dans la liste du jour, ses touches
-  (R, Suppr, Ctrl+↑ ↓, Alt+↑ ↓) restent les siennes : la fenêtre n'est pas modale. La commande d'une pastille est lue sur le contexte de la
-  fenêtre ; le résultat actif porte le filet de 3 px `Brush.Cue`.
-- **Glisser-déposer** : depuis la fenêtre (Ctrl ou Maj + clic pour en choisir plusieurs) ou depuis le volet Médiathèque, passé en sélection
-  multiple. Un vrai glisser-déposer au format des lignes de la médiathèque (`MediaRowsFormat`, `MediaRowsDragSource`) ; attraper une ligne
-  d'une sélection multiple garde la sélection. La liste du jour est la cible : moitié haute d'une ligne = avant, moitié basse = après ; en-tête
-  d'écran = avant l'écran ; en-tête d'une heure dépliée = en début d'heure, repliée = en fin. Plusieurs titres **gardent leur ordre**, chacun
-  juste après le précédent. Un trait `Brush.Cue` montre la place.
-- **Jamais au milieu d'un écran pub** (`LogEditorViewModel.PlaceIn`) : un titre déposé entre deux lignes d'un écran va au bord le plus proche
-  (avant l'écran à égalité), et la phrase d'état le dit (« placé avant l'écran « Écran pub H15 », pour ne pas le couper ») ; « après la
-  ligne » d'une ligne d'écran choisie se pose après tout l'écran. La règle des écrans elle-même reste celle du serveur :
-  le poste évite seulement de couper un écran par ses propres insertions.
-- **Refus dits** (`MediaInsertRefusal`) : heure non générée, **heure passée**, **heure chargée** dans la playlist (elle se modifie à
-  l'antenne), **autre heure** que l'heure choisie (« cliquez d'abord dans l'heure 20:00 » : un dépôt n'entre que dans l'heure sur laquelle on
-  travaille, pour ne pas poser un titre dans un bloc voisin déplié par mégarde), modification en cours. Pendant le survol, la raison
-  s'écrit sur la ligne visée (« Dépôt refusé : … », jamais une couleur seule) ; au lâcher, dans la ligne d'état du LOG. Un refus du serveur
-  au milieu d'un lot garde ce qui est entré et dit combien.
+- **"Ajouter des éléments" window** (Insert, "Ajouter…" button of the line bar): modelled on "Ajouter un élément…" of the
+  Antenne window. Search, kind chips, and the **tree of categories arranged by folder** (merged
+  during this work: the same picker as in SÉQUENCES and HORLOGES, under a "Toute la médiathèque" ▾ button, "×" to go back to everything). It is placed **in
+  place of the right pane, without a veil** (column widened to 420 px, 340 px at 1280): the day's list stays usable, you can click
+  another line in it while the window is open. It **stays open** after an insertion: the inserted line becomes the chosen line,
+  the next insertion goes after it, the hour is composed in order. Under the title, "Heure 19:00 · après « Artiste — Titre »" follows the
+  chosen line, or says why nothing can go in.
+- **Full keyboard**: typing stays in the field, ↑ ↓ change the active result, Enter inserts it after the chosen
+  line, Shift+Enter at the end of the hour, Esc closes and gives the keyboard back to the day's list. Keyboard in the day's list, its keys
+  (R, Delete, Ctrl+↑ ↓, Alt+↑ ↓) remain its own: the window is not modal. A chip's command is read from the window's
+  context; the active result carries the 3 px `Brush.Cue` rule.
+- **Drag and drop**: from the window (Ctrl or Shift + click to choose several) or from the Médiathèque pane, switched to multiple
+  selection. A real drag and drop in the library rows' format (`MediaRowsFormat`, `MediaRowsDragSource`); grabbing a row
+  of a multiple selection keeps the selection. The day's list is the target: top half of a row = before, bottom half = after; break
+  header = before the break; header of an expanded hour = at the start of the hour, collapsed = at the end. Several tracks **keep their order**, each
+  right after the previous one. A `Brush.Cue` line shows the place.
+- **Never in the middle of an ad break** (`LogEditorViewModel.PlaceIn`): a track dropped between two lines of a break goes to the nearest edge
+  (before the break on a tie), and the status sentence says so ("placé avant l'écran « Écran pub H15 », pour ne pas le couper"); "after the
+  line" of a chosen break line goes after the whole break. The break rule itself remains the server's:
+  the client only avoids cutting a break with its own insertions.
+- **Stated refusals** (`MediaInsertRefusal`): hour not generated, **past hour**, hour **loaded** in the playlist (it is edited on the
+  air window), **another hour** than the chosen hour ("cliquez d'abord dans l'heure 20:00": a drop only goes into the hour being
+  worked on, so as not to put a track in a neighbouring block expanded by mistake), edit in progress. During hover, the reason
+  is written on the targeted line ("Dépôt refusé : … ", never a colour alone); on release, in the LOG's status line. A server refusal
+  in the middle of a batch keeps what went in and says how many.
 
-**Écarté** : une fenêtre modale par-dessus le LOG (comme à l'Antenne) — on ne pourrait pas glisser vers la liste du jour ; une fenêtre qui
-se referme après chaque insertion — composer une heure demande plusieurs titres ; accepter un dépôt dans n'importe quelle heure dépliée —
-une heure voisine ouverte par mégarde recevrait le titre ; couper un écran puis laisser le serveur le recoller.
+**Rejected**: a modal window over the LOG (as on the air window) — you could not drag to the day's list; a window that
+closes after each insertion — composing an hour takes several tracks; accepting a drop in any expanded hour —
+a neighbouring hour opened by mistake would receive the track; cutting a break then letting the server glue it back.
 
-**Code** : nouveaux fichiers `LogEditorViewModel.MediaInsert.cs`, `LogPageViewModel.AddMedia.cs`, `LogAddPickerViewModel.cs`,
-`ProgrammingScreenViewModel.LogAdd.cs`, `LogAddPickerView`, `MediaRowsDragSource`, `LogPage.AddMedia.cs` ; les fichiers communs (LOG, volet)
-ne reçoivent que les points d'accroche. Tests : `LogAddMediaTests` (gestes réels headless : Inser, ↓ puis Entrée, Maj+Entrée, Échap, clic
-sur une pastille, arbre des catégories (↓ puis Entrée), Ctrl+clic puis glisser depuis la fenêtre, glisser depuis le volet, dépôt dans l'ordre, au bord d'un écran,
-refus autre heure / passée / chargée ; captures 1280 × 720 et 1600 × 900).
+**Code**: new files `LogEditorViewModel.MediaInsert.cs`, `LogPageViewModel.AddMedia.cs`, `LogAddPickerViewModel.cs`,
+`ProgrammingScreenViewModel.LogAdd.cs`, `LogAddPickerView`, `MediaRowsDragSource`, `LogPage.AddMedia.cs`; the shared files (LOG, pane)
+only receive the hooks. Tests: `LogAddMediaTests` (real headless gestures: Insert, ↓ then Enter, Shift+Enter, Esc, click
+on a chip, category tree (↓ then Enter), Ctrl+click then drag from the window, drag from the pane, drop in order, at a break's edge,
+refusal other hour / past / loaded; 1280 × 720 and 1600 × 900 screenshots).

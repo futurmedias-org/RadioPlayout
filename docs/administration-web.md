@@ -1,245 +1,247 @@
-# Administration web du serveur
+# Server web administration
 
-Le serveur d'antenne sert lui-même son administration, à l'adresse de l'API suivie de `/admin` : c'est ce qu'ouvre l'entrée
-« Administration » du poste. Mêmes identifiants que le poste. Décision et détails techniques : [ADR-0044](adr/0044-administration-web.md).
+**English** · [Français](administration-web.fr.md)
 
-## Adresse
+The on-air server serves its own administration, at the API address followed by `/admin`: this is what the "Administration" entry of the
+studio app opens. Same credentials as the studio app. Decision and technical details: [ADR-0044](adr/0044-administration-web.md).
 
-| Installation | Adresse |
+## Address
+
+| Installation | Address |
 |---|---|
-| Kubernetes, ingress des postes (`ingress.enabled`) | `https://radio.example.org/admin` |
-| Kubernetes, hôte d'administration (`adminIngress`) | `https://admin.radio.example.org/admin` |
-| Docker Compose ou serveur nu (HTTPS auto-signé d'ADR-0039) | `https://<machine>:8443/admin` (accepter le certificat, ou comparer l'empreinte : `radio-server tls fingerprint`) |
-| Essai sur la machine du serveur | `http://127.0.0.1:8080/admin` |
+| Kubernetes, studio app ingress (`ingress.enabled`) | `https://radio.example.org/admin` |
+| Kubernetes, administration host (`adminIngress`) | `https://admin.radio.example.org/admin` |
+| Docker Compose or bare server (self-signed HTTPS of ADR-0039) | `https://<machine>:8443/admin` (accept the certificate, or compare the fingerprint: `radio-server tls fingerprint`) |
+| Trial on the server machine | `http://127.0.0.1:8080/admin` |
 
-L'administration exige une **connexion chiffrée** : en HTTP en clair depuis le réseau, elle affiche « Connexion chiffrée requise » et le
-lien https. Derrière un ingress ou un mandataire qui chiffre, il doit être déclaré dans `RADIO_TRUSTED_PROXIES` (le chart le fait quand
-la NetworkPolicy est active).
+The administration requires an **encrypted connection**: over plain HTTP from the network, it shows "Connexion chiffrée requise" ("Encrypted connection required") and the
+https link. Behind an ingress or a proxy that encrypts, the proxy must be declared in `RADIO_TRUSTED_PROXIES` (the chart does it when
+the NetworkPolicy is active).
 
-## Connexion et session
+## Login and session
 
-- Identifiant et mot de passe du poste. Cinq échecs pour un même compte depuis une même adresse (ou vingt depuis une adresse) bloquent
-  les essais 15 minutes, pour le poste comme pour le web.
-- **Code par téléphone** ([ADR-0056](adr/0056-double-authentification.md), `RADIO_TOTP`, actif par défaut) : après le mot de passe, le code à 6 chiffres d'une appli du téléphone, ou un code de secours.
-  Mêmes règles pour le poste. Les essais de code comptent avec ceux du mot de passe. La session ne s'ouvre qu'une fois le code accepté.
-- **Première connexion** d'un compte, y compris un compte qui existait déjà : le mot de passe accepté, la page explique pas à pas comment relier une appli (QR code, ou clé à recopier), demande un
-  premier code, puis montre dix codes de secours, **une seule fois**. Aucun accès avant ce premier code.
-- **Téléphone perdu** : un code de secours ; ou un compte qui a le droit « Réinitialiser l'accès », page du compte, « Réinitialiser le téléphone » (audité, le compte en reliera un autre à sa prochaine connexion) ; ou, si plus personne
-  ne peut entrer, sur le serveur, `radio-server user totp-reset <compte>`. Aucune session n'est coupée : un poste à l'antenne continue. Si le téléphone a été volé, changez aussi le mot de passe.
-- **Mon compte** montre les codes de secours restants et en génère de nouveaux, sur présentation d'un code de l'appli ; les anciens ne valent alors plus rien.
-- **Clé de chiffrement perdue ou changée** (`RADIO_SECRETS_KEY`, ou le fichier `secrets.key` de `RADIO_TLS_DIR`) : plus aucun code n'est accepté, la page le dit. Les codes de secours passent encore. Chaque compte se
-  réinitialise, comme pour un téléphone perdu, et relie de nouveau son téléphone. Sans aucune clé utilisable, personne ne peut relier de téléphone, et le journal le dit dès le démarrage.
-- **Issue de secours** : `RADIO_TOTP=off` (chart : `api.totp.enabled: false`) repasse tout le serveur au mot de passe seul, sans rien perdre des téléphones reliés. Les pages des comptes ne montrent plus alors ni la colonne ni les encarts « Code par téléphone » ; tout revient en rallumant l'exigence.
-- La session dure tant qu'elle sert : fermée après **2 h d'inactivité**, et au plus **12 h** après la connexion. « Se déconnecter » : l'icône
-  en haut à droite.
-- Désactiver un compte, le supprimer ou changer son mot de passe ferme ses sessions web ; changer ses droits s'applique à la page suivante. Les postes gardent leur jeton
-  jusqu'à sa fin (12 h au plus), mais un droit retiré s'y applique en moins d'une minute, sans les fermer ; un poste qui tient l'antenne n'est jamais coupé ([ADR-0059](adr/0059-droits-par-compte.md)).
+- Username and password of the studio app. Five failures for the same account from the same address (or twenty from one address) block
+  attempts for 15 minutes, for the studio app and the web alike.
+- **Phone code** ([ADR-0056](adr/0056-double-authentification.md), `RADIO_TOTP`, on by default): after the password, the 6-digit code from a phone app, or a backup code.
+  Same rules for the studio app. Code attempts count together with password attempts. The session opens only once the code is accepted.
+- **First login** of an account, including an account that already existed: once the password is accepted, the page explains step by step how to link an app (QR code, or key to copy), asks for a
+  first code, then shows ten backup codes, **only once**. No access before this first code.
+- **Lost phone**: a backup code; or an account that has the "Réinitialiser l'accès" ("Reset access") permission, on the account page, "Réinitialiser le téléphone" ("Reset the phone") (audited, the account will link another one at its next login); or, if nobody
+  can get in any more, on the server, `radio-server user totp-reset <account>`. No session is cut: a studio app that holds the air carries on. If the phone was stolen, change the password too.
+- **Mon compte** ("My account") shows the remaining backup codes and generates new ones, on presentation of a code from the app; the old ones are then worthless.
+- **Encryption key lost or changed** (`RADIO_SECRETS_KEY`, or the `secrets.key` file of `RADIO_TLS_DIR`): no code is accepted any more, and the page says so. Backup codes still work. Each account
+  resets, as for a lost phone, and links its phone again. With no usable key at all, nobody can link a phone, and the log says so from startup.
+- **Emergency exit**: `RADIO_TOTP=off` (chart: `api.totp.enabled: false`) puts the whole server back to password only, without losing any linked phone. The account pages then no longer show the column or the "Code par téléphone" ("Phone code") panels; everything comes back when the requirement is turned on again.
+- The session lasts as long as it is used: closed after **2 h of inactivity**, and at most **12 h** after login. "Se déconnecter" ("Sign out"): the icon
+  at the top right.
+- Deactivating an account, deleting it or changing its password closes its web sessions; changing its permissions applies at the next page. Studio apps keep their token
+  until it ends (12 h at most), but a removed permission applies to them in under a minute, without closing them; a studio app that holds the air is never cut ([ADR-0059](adr/0059-droits-par-compte.md)).
 
-## Se repérer
+## Finding your way around
 
-- **Les touches du haut**, une par station que votre compte peut voir : lampe, code, état écrit (ON AIR, AU STUDIO, EN ERREUR, EN ATTENTE,
-  DÉSACTIVÉE, AILLEURS…), triangle s'il y a quelque chose à regarder. La touche allumée est la station de la page. Elle change la station de
-  la page ouverte ; depuis une page de tout le serveur (Stations, Comptes, Alertes, Journal d'audit…), elle ouvre sa fiche au tableau de bord. Le menu
-  garde la station choisie d'un écran à l'autre.
-- **Clair ou sombre** : les trois boutons en haut à droite (système, toujours clair, toujours sombre). Le choix est retenu par ce navigateur,
-  un an, sans lien avec le compte. La page se recharge : terminez d'abord une saisie en cours.
-- **Sur un téléphone** : le menu s'ouvre par le bouton en haut à gauche, la touche de la station choisie passe en premier, les tableaux
-  deviennent des fiches. Rien n'est réservé au bureau.
+- **The keys at the top**, one per station that your account can see: lamp, code, written state (ON AIR, AU STUDIO, EN ERREUR, EN ATTENTE,
+  DÉSACTIVÉE, AILLEURS…), a triangle if there is something to look at. The lit key is the station of the page. It changes the station of
+  the open page; from a page for the whole server (Stations, Comptes, Alertes, Journal d'audit…), it opens its details on the dashboard. The menu
+  keeps the chosen station from one screen to the next.
+- **Light or dark**: the three buttons at the top right (system, always light, always dark). The choice is remembered by this browser,
+  for a year, unrelated to the account. The page reloads: finish any input in progress first.
+- **On a phone**: the menu opens with the button at the top left, the key of the chosen station comes first, tables
+  become cards. Nothing is reserved for the desktop.
 
-## Qui voit quoi
+## Who sees what
 
-Il n'y a pas de rôle : chaque compte a ses droits, par catégorie de fonctions, droit par droit, pour toutes les stations ou station par station ([ADR-0059](adr/0059-droits-par-compte.md)). Le menu ne montre que ce que le compte peut ouvrir ; une station où il n'a aucun droit n'apparaît nulle part.
+There is no role: each account has its permissions, by category of functions, permission by permission, for all stations or station by station ([ADR-0059](adr/0059-droits-par-compte.md)). The menu shows only what the account can open; a station where it has no permission appears nowhere.
 
-| Écran | Droit qui l'ouvre |
+| Screen | Permission that opens it |
 |---|---|
-| Tableau de bord, Mon compte (changer son mot de passe, nouveaux codes de secours), Télécharger le poste | tout compte connecté |
-| Programmation : Voice tracks (lecture seule) | `voix.voir` |
-| Médiathèque | `mediatheque.sources` (racines, scan), `mediatheque.classer` (catégories) |
+| Tableau de bord (Dashboard), Mon compte (change your password, new backup codes), Télécharger le poste (Download the studio app) | any signed-in account |
+| Programmation: Voice tracks (read-only) | `voix.voir` |
+| Médiathèque | `mediatheque.sources` (roots, scan), `mediatheque.classer` (categories) |
 | Piges | `piges.regler` |
 | Diffusion | `diffusion.sorties` |
 | Stereo Tool | `traitement.regler` (presets, interface), `traitement.bypass`, `traitement.licence` |
-| Stations | `stations.voir` ; `stations.modifier`, `stations.activer` par station ; `stations.creer`, `stations.supprimer` |
-| Comptes | `comptes.voir` ; `comptes.creer`, `comptes.modifier`, `comptes.droits`, `comptes.securite`, `comptes.supprimer` |
+| Stations | `stations.voir`; `stations.modifier`, `stations.activer` per station; `stations.creer`, `stations.supprimer` |
+| Comptes | `comptes.voir`; `comptes.creer`, `comptes.modifier`, `comptes.droits`, `comptes.securite`, `comptes.supprimer` |
 | Journal d'audit | `serveur.journal` |
 | Alertes, Stockage S3 des piges, Postes | `serveur.alertes`, `serveur.stockage`, `serveur.postes` |
 
-Une page sans droit renvoie vers une page qui dit quel droit manque. Un formulaire demande son propre droit, même page ouverte. Un compte **super administrateur** a tout, partout.
+A page without the permission redirects to a page that says which permission is missing. A form asks for its own permission, even on a page that is already open. A **super administrator** account has everything, everywhere.
 
-## Régler les droits d'un compte
+## Setting an account's permissions
 
-Page **Comptes**, ouvrir un compte.
+Page **Comptes**, open an account.
 
-- **Ce que ce compte peut faire** : le résumé en français de ses droits réels, refus déjà appliqués. C'est ce qu'il faut relire après un changement.
-- **Toutes les stations**, puis un bloc par station pour les **exceptions**. Dans chaque bloc, chaque catégorie (Antenne, Médiathèque, Programmation, Piges…) a un choix rapide : **Aucun**, **Tout** ou **Personnalisé**, qui déplie le détail droit par droit : **Autoriser**, **Refuser** ou **Hériter**.
-- **Refusé par défaut.** Un refus l'emporte toujours, y compris sur une autorisation donnée pour toutes les stations. « Hériter » ne décide rien ici ; sur une station, c'est ce qui vaut pour toutes les stations. Pour limiter un compte à une station : laisser « Aucun » dans « Toutes les stations », et choisir dans le bloc de cette station.
-- **Copier les droits d'un autre compte** remplace toutes les règles de celui-ci, sans le drapeau de super administrateur. La création d'un compte propose la même copie ; sans elle, un compte neuf n'a aucun droit.
-- **On n'accorde que ce qu'on détient** : ce que vous ne détenez pas est grisé, et le serveur le refuse de toute façon. Retirer ou refuser reste possible. On ne change pas ses propres droits. Réinitialiser le mot de passe d'un compte plus large que le sien est refusé : ce serait prendre ses droits.
-- **Super administrateur** : case visible par un super administrateur seulement, seul à pouvoir l'accorder, et à pouvoir modifier, réinitialiser ou supprimer un autre super administrateur. Il en reste toujours au moins un actif, y compris si deux personnes se le retirent en même temps. Le drapeau contourne tout, même un refus : pour limiter un compte, il faut le lui retirer.
-- Chaque changement a sa ligne au **Journal d'audit** (`user.upsert`) : qui, avant, après ; jamais de mot de passe.
-- **Quand ça s'applique** : dans ce processus, tout de suite ; d'un autre processus ou de la ligne de commande, en moins d'une minute, sans fermer les sessions. Un poste qui tient l'antenne n'est jamais coupé : ses commandes sont refusées, son son et sa session continuent.
-- **Les comptes d'avant** ont reçu, à la mise à jour, exactement les droits de leur ancien rôle sur leurs stations ; un ancien administrateur sans restriction de station est devenu super administrateur.
+- **Ce que ce compte peut faire** ("What this account can do"): the summary in French of its actual permissions, denials already applied. This is what to read again after a change.
+- **Toutes les stations** ("All stations"), then one block per station for **exceptions**. In each block, each category (Antenne, Médiathèque, Programmation, Piges…) has a quick choice: **Aucun** ("None"), **Tout** ("All") or **Personnalisé** ("Custom"), which unfolds the detail permission by permission: **Autoriser** ("Allow"), **Refuser** ("Deny") or **Hériter** ("Inherit").
+- **Denied by default.** A denial always wins, even over an allowance given for all stations. "Hériter" decides nothing here; on a station, it means what applies to all stations. To limit an account to one station: leave "Aucun" in "Toutes les stations", and choose in the block of that station.
+- **Copier les droits d'un autre compte** ("Copy another account's permissions") replaces all the rules of this one, without the super administrator flag. Creating an account offers the same copy; without it, a new account has no permission.
+- **You can only grant what you hold**: what you do not hold is greyed out, and the server refuses it anyway. Removing or denying stays possible. You cannot change your own permissions. Resetting the password of an account broader than yours is refused: it would be taking its permissions.
+- **Super administrateur**: a box visible only to a super administrator, who alone can grant it, and alone can change, reset or delete another super administrator. At least one always stays active, even if two people remove it from themselves at the same time. The flag bypasses everything, even a denial: to limit an account, you must remove it.
+- Each change has its line in the **Journal d'audit** (`user.upsert`): who, before, after; never a password.
+- **When it applies**: in this process, at once; from another process or from the command line, in under a minute, without closing sessions. A studio app that holds the air is never cut: its commands are refused, its sound and its session continue.
+- **Earlier accounts** received, at the update, exactly the permissions of their former role on their stations; a former administrator without a station restriction became a super administrator.
 
-## Écrans
+## Screens
 
-- **Tableau de bord** : une phrase dit si tout va bien (« 2 stations demandent votre attention »), puis une ligne par station : état, mode,
-  titre à l'antenne, reste, ce qui ne va pas. En dessous, la fiche de la station choisie (touche, ligne du tableau, ou `/admin?station=CODE` ; la
-  première tenue ici par défaut) : état d'antenne, santé (horloge audio, base, sorties, logger de piges, Stereo Tool), sorties, alertes des
-  48 dernières heures. Version du serveur, contrat d'API et stations à l'antenne en bas de page. Rafraîchi toutes les 30 secondes.
-- **Stations** (ADR-0049) : pour chaque station, son état d'hébergement — À L'ANTENNE, DÉMARRAGE, ARRÊT EN COURS, ARRÊTÉE,
-  EN ATTENTE (limite `RADIO_MAX_STATIONS` atteinte), EN ERREUR (démarrage en échec) — avec la raison et depuis quand, l'adresse publique de
-  son flux, l'état de ses encodeurs quand elle tourne ici et ses cinq derniers incidents. Actions : créer (code fixe, par exemple `DEMO`,
-  nom, fuseau `Europe/Paris` ; droit `stations.creer`), renommer, changer le fuseau, activer ou désactiver d'un clic, réessayer
-  (station en erreur ou en attente), supprimer en tapant son code (droit `stations.supprimer` ; ses données quittent la base, ses
-  fichiers restent sur le disque). En mode plusieurs stations (`run --all`, `station.mode: all`), une station créée ou activée démarre sur ce
-  serveur en quelques secondes et une station désactivée s'arrête proprement ; le nouveau fuseau s'applique à son prochain démarrage. En mode
-  une station, une station créée ici passe à l'antenne quand un serveur la tient (`radio-server run DEMO`, `RADIO_STATION`, ou `station.code`
-  du chart). Après une action qui démarre ou arrête une station, un suivi en direct se recharge toutes les 3 secondes, sans aucun formulaire ; la page complète revient quand plus rien ne bouge. Hors de ce suivi, la page ne se recharge jamais seule : une saisie en cours ne se perd pas (« Actualiser », « Suivre en direct »).
-- **Comptes** : créer (mot de passe initial à transmettre par un canal sûr), régler les droits (voir [Régler les droits d'un compte](#régler-les-droits-dun-compte)), désactiver,
-  réinitialiser le mot de passe ou le téléphone, supprimer. La colonne « Code par téléphone » dit où en est chaque compte : RELIÉ, EN COURS (QR code ouvert, premier code pas encore saisi) ou PAS ENCORE. Le dernier super administrateur actif ne peut perdre son drapeau, ni être désactivé, ni supprimé.
-- **Alertes** : les webhooks Discord qui reçoivent les pannes et les événements d'antenne : voir [Alertes Discord](#alertes-discord) ci-dessous.
-- **Stockage S3 des piges** : envoyer les piges vers un service compatible S3 pour ne plus remplir le disque : voir [Stockage S3 des piges](#stockage-s3-des-piges) ci-dessous.
-- **Diffusion** : les sorties Icecast ou SHOUTcast de chaque station, par exemple vers un hébergeur de flux : hôte, port, point de montage,
-  identifiant et mot de passe source, codec et débit, signal traité ou brut, envoi des titres. « Tester la connexion » essaie 8 secondes avec
-  les valeurs du formulaire, sans enregistrer. Une sortie enregistrée redémarre seule, sans toucher à l'antenne. « Relayée depuis le montage
-  local » (flux de secours, [ADR-0051](adr/0051-flux-de-secours.md)) : le serveur ne l'encode plus, le processus de secours y recopie le montage indiqué, sans réencoder ; le format doit
-  être le même, et sans flux de secours en marche la sortie ne diffuse rien. Sur une station couverte par le flux de secours, la sortie vers `/<code en minuscules>` est marquée « ALIMENTE LE SECOURS » :
-  la désactiver, la supprimer ou la déplacer demande de cocher une case qui dit la conséquence (plus de secours), et le tableau de bord affiche « Secours inactif » tant qu'elle n'est pas rétablie.
-  Carte **Titrage** sous les sorties : format du titre (`{artist}`, `{title}`, `{station}`, `{kind}`, `{duration}`, `{started}`),
-  natures d'éléments qui mettent à jour le titre (musique seule par défaut ; une commande ne change jamais le titre ; « Autre » pour les émissions et fichiers posés dans une heure libre),
-  texte par défaut (vide : le code de la station) et comportement sur les éléments non cochés (garder le titre précédent ou afficher le texte par
-  défaut). « Tout titrer » et « Musique seule » enregistrent tout de suite. Même réglage que `PUT S/nowplaying` et `radio-server nowplaying` :
-  la carte se voit avec « Gérer les sorties » et enregistrer demande en plus « Modifier les encodeurs », garde les fichiers et le webhook, va au journal (`nowplaying.save`) et vaut dès le
-  prochain élément (encodeurs rechargés quand ce serveur tient la station, relecture sous 60 s sinon ; le flux de secours relit le même réglage).
-  Quand la station est à l'antenne ici, la carte montre le titre que les réglages enregistrés donnent à l'élément en cours.
-- **Stereo Tool** : état du traitement, activation, bypass (son brut à l'antenne, Stereo Tool continue de tourner), licence, envoi d'un
-  preset `.sts` (actif tout de suite), presets précédents, et **Ouvrir l'interface** de Stereo Tool dans un nouvel onglet, avec la même
+- **Tableau de bord**: a sentence says whether all is well ("2 stations demandent votre attention", "2 stations need your attention"), then one line per station: state, mode,
+  track on air, time left, what is wrong. Below, the details of the chosen station (key, table line, or `/admin?station=CODE`; the
+  first one hosted here by default): on-air state, health (audio clock, database, outputs, air-check logger, Stereo Tool), outputs, alerts of the last
+  48 hours. Server version, API contract and stations on air at the bottom of the page. Refreshed every 30 seconds.
+- **Stations** (ADR-0049): for each station, its hosting state — À L'ANTENNE, DÉMARRAGE, ARRÊT EN COURS, ARRÊTÉE,
+  EN ATTENTE (`RADIO_MAX_STATIONS` limit reached), EN ERREUR (startup failed) — with the reason and since when, the public address of
+  its stream, the state of its encoders when it runs here and its last five incidents. Actions: create (fixed code, for example `DEMO`,
+  name, time zone `Europe/Paris`; permission `stations.creer`), rename, change the time zone, activate or deactivate in one click, retry
+  (station in error or waiting), delete by typing its code (permission `stations.supprimer`; its data leaves the database, its
+  files stay on the disk). In multi-station mode (`run --all`, `station.mode: all`), a station that is created or activated starts on this
+  server within a few seconds and a deactivated station stops cleanly; the new time zone applies at its next start. In
+  single-station mode, a station created here goes on air when a server holds it (`radio-server run DEMO`, `RADIO_STATION`, or `station.code`
+  of the chart). After an action that starts or stops a station, a live follow-up reloads every 3 seconds, with no form at all; the full page comes back when nothing moves any more. Outside this follow-up, the page never reloads by itself: an input in progress is not lost ("Actualiser" ("Refresh"), "Suivre en direct" ("Follow live")).
+- **Comptes**: create (initial password to pass on through a safe channel), set permissions (see [Setting an account's permissions](#setting-an-accounts-permissions)), deactivate,
+  reset the password or the phone, delete. The "Code par téléphone" column says where each account stands: RELIÉ (linked), EN COURS (in progress: QR code opened, first code not yet entered) or PAS ENCORE (not yet). The last active super administrator cannot lose the flag, nor be deactivated, nor deleted.
+- **Alertes**: the Discord webhooks that receive failures and on-air events: see [Discord alerts](#discord-alerts) below.
+- **Stockage S3 des piges**: send air-check recordings to an S3-compatible service so they stop filling the disk: see [S3 storage of air-check recordings](#s3-storage-of-air-check-recordings) below.
+- **Diffusion**: the Icecast or SHOUTcast outputs of each station, for example to a stream host: host, port, mount point,
+  source username and password, codec and bitrate, processed or raw signal, sending of titles. "Tester la connexion" ("Test the connection") tries for 8 seconds with
+  the values of the form, without saving. A saved output restarts by itself, without touching the air. "Relayée depuis le montage
+  local" ("Relayed from the local mount") (fallback stream, [ADR-0051](adr/0051-flux-de-secours.md)): the server no longer encodes it, the fallback process copies the given mount into it, without re-encoding; the format must
+  be the same, and with no fallback stream running the output broadcasts nothing. On a station covered by the fallback stream, the output to `/<lowercase code>` is marked "ALIMENTE LE SECOURS" ("FEEDS THE FALLBACK"):
+  deactivating, deleting or moving it requires ticking a box that states the consequence (no more fallback), and the dashboard shows "Secours inactif" ("Fallback inactive") until it is restored.
+  **Titrage** ("Titling") card under the outputs: title format (`{artist}`, `{title}`, `{station}`, `{kind}`, `{duration}`, `{started}`),
+  kinds of items that update the title (music only by default; a command never changes the title; "Autre" ("Other") for shows and files placed in a free hour),
+  default text (empty: the station code) and behaviour on unticked items (keep the previous title or show the default
+  text). "Tout titrer" ("Title everything") and "Musique seule" ("Music only") save at once. Same setting as `PUT S/nowplaying` and `radio-server nowplaying`:
+  the card is visible with "Gérer les sorties" ("Manage outputs") and saving also requires "Modifier les encodeurs" ("Edit encoders"), keeps the files and the webhook, goes to the log (`nowplaying.save`) and applies from the
+  next item (encoders reloaded when this server holds the station, read again within 60 s otherwise; the fallback stream reads the same setting).
+  When the station is on air here, the card shows the title that the saved settings give to the current item.
+- **Stereo Tool**: processing state, activation, bypass (raw sound on air, Stereo Tool keeps running), licence, upload of an
+  `.sts` preset (active at once), previous presets, and **Ouvrir l'interface** ("Open the interface") of Stereo Tool in a new tab, with the same
   session.
-- **Médiathèque** : catégories (création, nom, nature, couleur ; **Supprimer**, avec confirmation, seulement pour une catégorie vide et
-  inutilisée : le bouton est grisé, avec la raison, tant que des éléments y sont rangés, fichiers manquants compris, qu'elle a des
-  sous-catégories, qu'une horloge ou une séquence y tire, ou qu'une racine de scan la donne par défaut), racines de scan (dossiers de la médiathèque montée, par exemple `musique` sous `/srv/audio`), lancement d'un
-  scan et son avancement, derniers passages. Lancer un scan ouvre son suivi en direct (rechargé toutes les 5 secondes, réglages masqués) ; la page des réglages, elle, ne se recharge jamais seule : une saisie en cours ne se perd pas.
-- **Piges** : qualité (débit MP3) et rétention des enregistrements d'antenne, place occupée et libre ; appliqué à la prochaine heure ronde. La rétention vaut aussi pour le bucket, si le stockage S3 est actif ; son état y est rappelé.
-- **Voice tracks** (groupe « Programmation », lecture seule, tout compte sur ses stations) : les voix prévues par les horloges (créneau
-  « Voice track ») sur les 7 prochains jours, en heure de la station : combien restent à enregistrer (et leur durée prévue), combien sont
-  enregistrées, la prochaine à enregistrer, les jours dont la programmation n'est pas encore générée ; par jour, les voix à enregistrer heure
-  par heure ; la liste des emplacements vides avec ce qui les entoure (« après » le titre précédent, « avant » le suivant) et l'état de leur
-  heure (déjà chargée ou commencée : trop tard). L'enregistrement se fait au poste, qui a un micro. Un emplacement encore vide quand son heure
-  est chargée dans la playlist est retiré, jamais diffusé, et signalé dans les alertes du tableau de bord.
-- **Journal d'audit** : toutes les actions sensibles (postes, API, administration web), avec filtres par période, compte, action, station
-  et issue.
+- **Médiathèque**: categories (creation, name, kind, colour; **Supprimer** ("Delete"), with confirmation, only for an empty and
+  unused category: the button is greyed out, with the reason, as long as items are filed in it, missing files included, it has
+  subcategories, a clock or a sequence draws from it, or a scan root gives it as default), scan roots (folders of the mounted library, for example `musique` under `/srv/audio`), starting a
+  scan and its progress, latest runs. Starting a scan opens its live follow-up (reloaded every 5 seconds, settings hidden); the settings page itself never reloads by itself: an input in progress is not lost.
+- **Piges**: quality (MP3 bitrate) and retention of on-air recordings, space used and free; applied at the next round hour. Retention also applies to the bucket, if S3 storage is active; its state is recalled there.
+- **Voice tracks** (group "Programmation", read-only, any account on its stations): the voices planned by the clocks ("Voice track"
+  slot) over the next 7 days, in station time: how many remain to be recorded (and their planned duration), how many are
+  recorded, the next one to record, the days whose scheduling is not generated yet; per day, the voices to record hour
+  by hour; the list of empty slots with what surrounds them ("après" ("after") the previous track, "avant" ("before") the next) and the state of their
+  hour (already loaded or started: too late). Recording is done at the studio app, which has a microphone. A slot still empty when its hour
+  is loaded into the playlist is removed, never aired, and flagged in the dashboard alerts.
+- **Journal d'audit**: all sensitive actions (studio apps, API, web administration), with filters by period, account, action, station
+  and outcome.
 
-## Alertes Discord
+## Discord alerts
 
-[ADR-0053](adr/0053-alertes-discord.md). Le serveur qui tient l'antenne prévient un salon Discord quand quelque chose ne va pas. **Une panne de Discord ne touche jamais l'antenne.**
+[ADR-0053](adr/0053-alertes-discord.md). The server that holds the air warns a Discord channel when something is wrong. **A Discord outage never affects the air.**
 
-1. Dans Discord : paramètres du salon, **Intégrations**, **Webhooks**, **Nouveau webhook**, **Copier l'URL du webhook**.
-2. Dans l'administration : **Alertes**, **Ajouter un webhook**. Donnez un nom, collez l'adresse, puis choisissez :
-   - les **stations** concernées (toutes, y compris celles créées plus tard, ou une liste) ;
-   - les **événements** ;
-   - la **gravité minimale** : Information, Attention ou Critique. Les événements moins graves ne sont pas envoyés, même cochés ;
-   - le **délai de regroupement** (300 secondes par défaut, de 30 à 3 600).
-3. **Envoyer un test** dit le résultat tout de suite, sans rien enregistrer. Ensuite, **Enregistrer** : le serveur qui tient l'antenne prend le webhook en compte aussitôt, ou sous 30 s s'il
-   s'agit d'un autre processus.
+1. In Discord: channel settings, **Intégrations**, **Webhooks**, **Nouveau webhook**, **Copier l'URL du webhook**.
+2. In the administration: **Alertes**, **Ajouter un webhook**. Give a name, paste the address, then choose:
+   - the **stations** concerned (all, including those created later, or a list);
+   - the **events**;
+   - the **minimum severity**: Information, Attention or Critique. Less severe events are not sent, even if ticked;
+   - the **grouping delay** (300 seconds by default, from 30 to 3,600).
+3. **Envoyer un test** ("Send a test") gives the result at once, without saving anything. Then **Enregistrer**: the server that holds the air takes the webhook into account immediately, or within 30 s if
+   it is another process.
 
-On peut ajouter plusieurs webhooks : par exemple, les seuls événements critiques vers un salon technique, tout le reste vers un salon d'exploitation.
+You can add several webhooks: for example, only critical events to a technical channel, everything else to an operations channel.
 
-| Événement | Gravité | Fin annoncée |
+| Event | Severity | End announced |
 |---|---|---|
-| Silence à l'antenne (seulement quand le serveur tient l'antenne) | Critique | Retour du son, avec sa durée |
-| Station en panne : ne démarre pas, attend une place libre, moteur audio figé | Critique | Station de nouveau à l'antenne |
-| Sortie déconnectée | Critique | Sortie reconnectée |
-| Station arrêtée : désactivée, supprimée, retirée de la liste du serveur | Attention | Station redémarrée |
-| Stereo Tool hors traitement : panne ou bypass | Attention | Stereo Tool de nouveau actif |
-| Piges interrompues | Attention | Piges rétablies |
-| Piges en retard d'envoi sur S3 : plus de deux heures sans envoi, disque bas avec des fichiers en attente, heures disparues du bucket | Attention | Envoi des piges rétabli |
-| Base de données injoignable | Attention | Base de données rétablie |
-| Flux de secours sans source : la sortie locale d'une station couverte est désactivée ou absente | Attention | Flux de secours de nouveau prêt |
-| Fichier illisible | Attention | — |
-| Génération en échec | Attention | Génération de nouveau réussie |
-| Peu d'heures planifiées d'avance (seuil de la station, `station set`) | Attention | Programmation de nouveau planifiée |
-| Serveur démarré | Information | — |
+| Silence on air (only when the server holds the air) | Critique | Sound back, with its duration |
+| Station down: does not start, waits for a free place, frozen audio engine | Critique | Station back on air |
+| Output disconnected | Critique | Output reconnected |
+| Station stopped: deactivated, deleted, removed from the server's list | Attention | Station restarted |
+| Stereo Tool out of processing: failure or bypass | Attention | Stereo Tool active again |
+| Air-check recording interrupted | Attention | Air-check recording restored |
+| Air-check recordings late to upload to S3: more than two hours without upload, low disk with files waiting, hours missing from the bucket | Attention | Air-check upload restored |
+| Database unreachable | Attention | Database restored |
+| Fallback stream without a source: the local output of a covered station is deactivated or missing | Attention | Fallback stream ready again |
+| Unreadable file | Attention | — |
+| Generation failed | Attention | Generation succeeded again |
+| Few hours scheduled ahead (threshold of the station, `station set`) | Attention | Scheduling planned again |
+| Server started | Information | — |
 
-Un événement ajouté à cette liste arrive d'office dans les webhooks déjà enregistrés, tant que sa case n'a pas été décochée (la gravité minimale s'applique toujours).
+An event added to this list reaches the already saved webhooks automatically, as long as its box has not been unticked (the minimum severity still applies).
 
-**Pas de rafale.** Pour une même station et un même événement, la première annonce part tout de suite, et au plus une autre par délai de regroupement : le reste est compté et résumé au message
-suivant. Plusieurs sorties qui tombent ensemble font un seul message. Une coupure de quelques secondes n'envoie rien, sauf si elle se répète. La fin part dès que c'est stable (30 s).
+**No bursts.** For the same station and the same event, the first announcement goes out at once, and at most one more per grouping delay: the rest is counted and summarised in the next
+message. Several outputs that fall together make a single message. An outage of a few seconds sends nothing, unless it repeats. The end goes out as soon as it is stable (30 s).
 
-**L'adresse est un secret** : quiconque la connaît écrit dans le salon. Elle n'est jamais réaffichée après enregistrement (forme masquée seulement), ni écrite au journal ou à l'audit. Pour la
-changer, collez la nouvelle ; champ vide = inchangée. Si elle a fuité, supprimez le webhook côté Discord. Seules les adresses `https` de Discord sont acceptées.
+**The address is a secret**: anyone who knows it can write in the channel. It is never shown again after saving (masked form only), nor written to the log or to the audit. To
+change it, paste the new one; empty field = unchanged. If it leaked, delete the webhook on the Discord side. Only Discord `https` addresses are accepted.
 
-La colonne **Dernier envoi** dit ce que ce processus a envoyé et, le cas échéant, son dernier échec (par exemple « webhook introuvable (404) »). Sur un webhook refusé par Discord, le serveur
-n'insiste pas pendant 10 minutes. Les messages donnent la station, son heure locale, l'événement et le détail, et jamais de chemin de fichier ni d'adresse interne.
+The **Dernier envoi** ("Last send") column says what this process sent and, if any, its last failure (for example "webhook introuvable (404)"). On a webhook that Discord refuses, the server
+does not insist for 10 minutes. Messages give the station, its local time, the event and the detail, and never a file path or an internal address.
 
-Pour un essai sur une copie de la base : `RADIO_ALERTS=off` (ou `run --no-alerts`), sinon cette copie écrira dans les salons de production.
+For a trial on a copy of the database: `RADIO_ALERTS=off` (or `run --no-alerts`), otherwise this copy will write to the production channels.
 
-## Stockage S3 des piges
+## S3 storage of air-check recordings
 
-[ADR-0057](adr/0057-stockage-s3-des-piges.md). Les piges partent vers un service compatible S3 (AWS, Scaleway, OVH, Backblaze, MinIO…) au lieu de remplir le disque : 41 Go par station sur 30 jours à 128 kb/s. Le poste continue d'écouter et de télécharger par le serveur, qui relaie le flux : il ne parle jamais au bucket. **Un service lent ou coupé ne touche ni l'antenne, ni l'enregistrement.**
+[ADR-0057](adr/0057-stockage-s3-des-piges.md). Air-check recordings go to an S3-compatible service (AWS, Scaleway, OVH, Backblaze, MinIO…) instead of filling the disk: 41 GB per station over 30 days at 128 kb/s. The studio app keeps listening and downloading through the server, which relays the stream: it never talks to the bucket. **A slow or cut service affects neither the air nor the recording.**
 
-1. Chez le fournisseur : un bucket privé réservé à ces piges, et une clé limitée à ce bucket, avec les droits de lire, écrire, lister et effacer. Pas de règle d'expiration plus courte que la rétention : c'est le serveur qui efface.
-2. Dans l'administration : **Stockage S3 des piges**. Remplissez, puis **Tester** : l'essai écrit, relit, liste et efface un petit objet sous `<préfixe>/.radio-test/`, et dit quelle étape échoue, sans rien enregistrer.
-3. Cochez **Envoi actif**, **Enregistrer**. Aucun redémarrage : le serveur qui tient l'antenne le prend tout de suite s'il sert la page, sous 30 s sinon. Les piges déjà présentes partent à leur tour, à débit limité.
+1. At the provider: a private bucket reserved for these recordings, and a key limited to this bucket, with the rights to read, write, list and delete. No expiry rule shorter than the retention: the server does the deleting.
+2. In the administration: **Stockage S3 des piges**. Fill in, then **Tester** ("Test"): the test writes, reads back, lists and deletes a small object under `<prefix>/.radio-test/`, and says which step fails, without saving anything.
+3. Tick **Envoi actif** ("Upload active"), **Enregistrer**. No restart: the server that holds the air takes it at once if it serves the page, within 30 s otherwise. The recordings already present then go too, at a limited rate.
 
-| Champ | Exemples | |
+| Field | Examples | |
 |---|---|---|
-| Adresse du service | `https://s3.eu-west-3.amazonaws.com`, `https://s3.fr-par.scw.cloud`, `https://s3.gra.io.cloud.ovh.net`, `https://s3.eu-central-003.backblazeb2.com`, `http://minio.example.org:9000` | Sans le nom du bucket. http seulement sur un réseau privé. Le certificat doit être reconnu par le serveur. |
-| Région | `eu-west-3`, `fr-par`, `gra` | Celle du bucket ; vide : `us-east-1`, accepté par les services qui n'en ont pas. |
-| Bucket, préfixe | `radio-piges`, `piges` | Objets : `<préfixe>/<STATION>/<aaaa-MM-jj>/<HH>.mp3`. Un préfixe par serveur si plusieurs serveurs partagent un bucket. |
-| Clé d'accès, clé secrète | | La clé secrète est chiffrée en base, jamais réaffichée, ni écrite au journal ou à l'audit ; champ vide = inchangée. |
-| Style de chemin | | Coché : `service/bucket/objet` (MinIO, la plupart des services compatibles). Décoché : `bucket.service/objet` (AWS recommande ce style). |
-| Conservation locale après envoi | `48` | Heures pendant lesquelles le fichier reste aussi sur le disque, une fois sa copie vérifiée. 0 : dès la vérification. |
-| Débit maximal d'envoi | `16` | Mb/s, pour tout le processus. Gardez-le nettement sous votre débit montant : les flux d'antenne passent par le même lien. |
+| Adresse du service (Service address) | `https://s3.eu-west-3.amazonaws.com`, `https://s3.fr-par.scw.cloud`, `https://s3.gra.io.cloud.ovh.net`, `https://s3.eu-central-003.backblazeb2.com`, `http://minio.example.org:9000` | Without the bucket name. http only on a private network. The certificate must be recognised by the server. |
+| Région (Region) | `eu-west-3`, `fr-par`, `gra` | That of the bucket; empty: `us-east-1`, accepted by services that have none. |
+| Bucket, préfixe (Bucket, prefix) | `radio-piges`, `piges` | Objects: `<prefix>/<STATION>/<yyyy-MM-dd>/<HH>.mp3`. One prefix per server if several servers share a bucket. |
+| Clé d'accès, clé secrète (Access key, secret key) | | The secret key is encrypted in the database, never shown again, nor written to the log or to the audit; empty field = unchanged. |
+| Style de chemin (Path style) | | Ticked: `service/bucket/object` (MinIO, most compatible services). Unticked: `bucket.service/object` (AWS recommends this style). |
+| Conservation locale après envoi (Local retention after upload) | `48` | Hours during which the file also stays on the disk, once its copy is verified. 0: as soon as it is verified. |
+| Débit maximal d'envoi (Maximum upload rate) | `16` | Mb/s, for the whole process. Keep it well under your upstream bandwidth: the on-air streams go through the same link. |
 
-**Ce qui se passe.** Moins d'une minute après chaque heure ronde, le fichier fermé part (en plusieurs parties au-delà de 64 Mo). Un fichier n'est effacé du disque qu'une fois sa copie **vérifiée** (taille et empreinte), la conservation passée, et l'objet retrouvé tel quel juste avant. Au moindre doute, il reste. Le fichier de l'heure en cours n'est jamais touché.
+**What happens.** Less than a minute after each round hour, the closed file goes out (in several parts above 64 MB). A file is deleted from the disk only once its copy is **verified** (size and fingerprint), the retention has passed, and the object has been found unchanged just before. At the slightest doubt, it stays. The file of the current hour is never touched.
 
-**Rétention.** Celle de l'écran Piges vaut aussi pour le bucket : au-delà, le serveur efface les objets de la forme ci-dessus, jamais plus jeunes, jamais rien d'autre, même sous le préfixe.
+**Retention.** That of the Piges screen also applies to the bucket: beyond it, the server deletes objects of the form above, never younger ones, never anything else, even under the prefix.
 
-**Une panne se voit** : le tableau **État** de la page (fichiers en attente, dernier envoi, espace libre, dernière erreur), un incident du logger et l'alerte `Piges en retard d'envoi sur S3` après deux heures sans envoi, ou si l'espace baisse sous 5 Go avec des fichiers en attente, et les métriques `radio_aircheck_s3_*`. Pendant ce temps, l'enregistrement continue sur le disque ; il s'arrête toujours sous 2 Go libres, en dernier recours.
+**A failure shows**: the **État** ("State") table of the page (files waiting, last upload, free space, last error), a logger incident and the alert `Piges en retard d'envoi sur S3` after two hours without upload, or if space drops under 5 GB with files waiting, and the `radio_aircheck_s3_*` metrics. Meanwhile, recording continues on the disk; it always stops under 2 GB free, as a last resort.
 
-**Désactiver n'efface rien** : plus d'envoi, plus de suppression, plus de purge distante, et les piges envoyées restent listées et lisibles. **Retirer la configuration** n'efface rien non plus, mais ce qui n'est plus que dans le bucket n'est plus accessible d'ici ; la page dit combien d'heures sont concernées. Changer de bucket : ce qui est encore sur le disque repart vers le nouveau, le reste réapparaît si on revient à l'ancien. La page dit combien d'heures manquent à l'inventaire.
+**Deactivating deletes nothing**: no more upload, no more deletion, no more remote purge, and the uploaded recordings stay listed and playable. **Removing the configuration** deletes nothing either, but what is now only in the bucket is no longer reachable from here; the page says how many hours are concerned. Changing bucket: what is still on the disk goes again to the new one, the rest reappears if you go back to the old one. The page says how many hours are missing from the inventory.
 
-**La clé de chiffrement** vient de `RADIO_SECRETS_KEY`, sinon du fichier `secrets.key` créé dans `RADIO_TLS_DIR` ; c'est aussi elle qui chiffre les téléphones reliés aux comptes. Plusieurs processus sur une même base doivent partager `RADIO_SECRETS_KEY`. Si elle change, la page le dit : ressaisissez la clé secrète. Rien n'est perdu entre-temps, tout attend sur le disque.
+**The encryption key** comes from `RADIO_SECRETS_KEY`, otherwise from the `secrets.key` file created in `RADIO_TLS_DIR`; it is also what encrypts the phones linked to accounts. Several processes on one database must share `RADIO_SECRETS_KEY`. If it changes, the page says so: enter the secret key again. Nothing is lost meanwhile, everything waits on the disk.
 
-Pour un essai sur une copie de la base : `RADIO_AIRCHECK_S3=off` (ou `run --no-aircheck-s3`), sinon cette copie enverra dans le bucket de production, et y purgera.
+For a trial on a copy of the database: `RADIO_AIRCHECK_S3=off` (or `run --no-aircheck-s3`), otherwise this copy will upload to the production bucket, and purge it.
 
 ## Secrets
 
-Les mots de passe des sorties, la licence Stereo Tool, les mots de passe des comptes, la clé secrète du stockage S3, la clé d'une appli reliée et les codes de secours sont **en écriture seule** : jamais réaffichés.
-Un champ « inchangé » laissé vide garde la valeur enregistrée. Le journal d'audit note qu'un mot de passe a changé, jamais sa valeur ; de
-la licence, il ne garde que les quatre derniers caractères. La clé secrète S3 et le lien avec le téléphone de chaque compte sont en outre chiffrés en base, avec une clé gardée hors de la base (`RADIO_SECRETS_KEY` ou `secrets.key`).
+Output passwords, the Stereo Tool licence, account passwords, the secret key of S3 storage, the key of a linked app and backup codes are **write-only**: never shown again.
+An "inchangé" ("unchanged") field left empty keeps the saved value. The audit log notes that a password changed, never its value; of
+the licence, it keeps only the last four characters. The S3 secret key and the link with each account's phone are also encrypted in the database, with a key kept outside the database (`RADIO_SECRETS_KEY` or `secrets.key`).
 
-## Interface Stereo Tool par l'ingress (facultatif)
+## Stereo Tool interface through the ingress (optional)
 
-Avec le chart, `stereoToolIngress` publie l'interface de Stereo Tool sous `https://admin.radio.example.org/stereotool/`, protégée par
-ingress-nginx : chaque requête est vérifiée auprès de `/api/admin/auth-check` (session de l'administration web, droit `traitement.regler`), et sans
-session le navigateur est renvoyé vers `/admin/login`. Voir [Kubernetes](kubernetes.md#administration-web-hôte-dadministration-et-interface-stereo-tool).
+With the chart, `stereoToolIngress` publishes the Stereo Tool interface under `https://admin.radio.example.org/stereotool/`, protected by
+ingress-nginx: each request is checked against `/api/admin/auth-check` (web administration session, `traitement.regler` permission), and without a
+session the browser is sent to `/admin/login`. See [Kubernetes](kubernetes.md#web-administration-administration-host-and-stereo-tool-interface).
 
-## Applications déclarées
+## Declared applications
 
-L'exploitant peut déclarer des applications web (un wiki par exemple) qui confient leur connexion à ce serveur ([configuration](configuration.md#applications-déclarées-oidc), [Kubernetes](kubernetes.md#connexion-dapplications-déclarées-oidc), [ADR-0058](adr/0058-connexion-des-applications-par-la-session-d-administration.md)). Sans déclaration, rien de cela n'existe.
+The operator can declare web applications (a wiki, for example) that hand their login over to this server ([configuration](configuration.md#declared-applications-oidc), [Kubernetes](kubernetes.md#login-for-declared-applications-oidc), [ADR-0058](adr/0058-connexion-des-applications-par-la-session-d-administration.md)). Without a declaration, none of this exists.
 
-- **Le menu** montre le groupe « Applications » : les applications dont le compte a le droit (`applications.<id>`, joker `applications.*`), ouvertes dans un nouvel onglet.
-- **La connexion n'aboutit que si la session de l'administration est valide.** Connecté : on entre sans rien saisir (une courte page de transition peut s'afficher). Pas connecté : la page de connexion de l'administration s'ouvre, puis on revient à l'application.
-- **Le compte** vu par l'application : son identifiant, son nom affiché et une adresse de courriel synthétique, `<identifiant>@<domaine réglé>`, car les comptes n'en ont pas ici. Aucun courrier n'y arrive.
-- **Droit manquant** : l'application reçoit un refus et l'affiche ; aucun compte n'y est créé.
-- **Le journal d'audit** note chaque connexion accordée ou refusée (`oidc.connexion`) et chaque échange refusé (`oidc.jeton`).
+- **The menu** shows the "Applications" group: the applications the account has the permission for (`applications.<id>`, wildcard `applications.*`), opened in a new tab.
+- **Login succeeds only if the administration session is valid.** Signed in: you get in without typing anything (a short transition page may appear). Not signed in: the administration login page opens, then you return to the application.
+- **The account** as the application sees it: its identifier, its display name and a synthetic email address, `<identifier>@<configured domain>`, because accounts have none here. No mail arrives there.
+- **Missing permission**: the application receives a refusal and shows it; no account is created there.
+- **The audit log** notes each login granted or refused (`oidc.connexion`) and each exchange refused (`oidc.jeton`).
 
-**Se déconnecter de l'administration, désactiver un compte ou changer son mot de passe n'éteint pas tout de suite une session déjà ouverte dans une application** : le serveur n'a aucun moyen de la joindre. Il refuse seulement toute nouvelle connexion, et toute vérification que l'application lui demande. La durée réelle dépend de chaque application : à regarder au moment de la déclarer. Pour couper un accès sur-le-champ, suspendre aussi le compte dans l'application.
+**Signing out of the administration, deactivating an account or changing its password does not immediately end a session already open in an application**: the server has no way to reach it. It only refuses any new login, and any check that the application asks of it. The real duration depends on each application: look at it when declaring it. To cut off access on the spot, also suspend the account in the application.
 
-## Ce qui reste au poste ou à la ligne de commande
+## What stays in the studio app or on the command line
 
-- Écoute des piges, éditeur de cue, voice tracking, playlist d'antenne : le poste. La programmation (catégories, horloges, grille,
-  événements, campagnes, logs, champs de programmation des éléments) se fait au poste.
-- Port de l'interface, retard et faible latence de Stereo Tool, bouche-trous et secours, génération automatique, mot de passe du compte
-  `admin` sans aucun accès web : la ligne de commande (`radio-server stereotool enable --port …`, `station set`, `user set admin --password …`, `user totp-reset admin` pour le téléphone du dernier super administrateur).
-- Racines de scan en dehors de la médiathèque montée, ou sur un serveur sans `RADIO_MEDIA_ROOT` : `radio-server root add`.
+- Listening to air-check recordings, cue editor, voice tracking, on-air playlist: the studio app. Scheduling (categories, clocks, weekly grid,
+  events, campaigns, logs, scheduling fields of items) is done in the studio app.
+- Interface port, delay and low latency of Stereo Tool, fillers and fallback, automatic generation, password of the `admin` account
+  with no web access at all: the command line (`radio-server stereotool enable --port …`, `station set`, `user set admin --password …`, `user totp-reset admin` for the phone of the last super administrator).
+- Scan roots outside the mounted library, or on a server without `RADIO_MEDIA_ROOT`: `radio-server root add`.
 
-## Postes
+## Studio apps
 
-`/admin/postes` (droit `serveur.postes`, ADR-0055) montre la version du poste que ce serveur sert à chaque système et le lien de son installateur, pour la première installation : ensuite, les postes se mettent à jour seuls et appliquent la nouvelle version à leur sortie, jamais pendant l'antenne.
+`/admin/postes` (permission `serveur.postes`, ADR-0055) shows the studio app version that this server serves for each system and the link to its installer, for the first installation: afterwards, studio apps update themselves and apply the new version when they exit, never during the air.
 
-Avec une source de versions (`RADIO_UPDATES_SOURCE`), la page dit aussi ce que la source propose. « EN ATTENTE » : cette version a été construite pour un serveur plus récent, elle arrivera une fois ce serveur déployé. « Vérifier maintenant » lance une reprise en arrière-plan sans attendre le prochain passage.
+With a version source (`RADIO_UPDATES_SOURCE`), the page also says what the source offers. "EN ATTENTE" (waiting): this version was built for a newer server, it will arrive once this server is deployed. "Vérifier maintenant" ("Check now") starts a background pick-up without waiting for the next pass.
 
-## Télécharger le poste
+## Download the studio app
 
-`/admin/telecharger` est ouverte à tout compte connecté, même sans aucun droit : on peut se connecter juste pour installer son poste. La page donne l'installateur de chaque système, les étapes, ce que Windows ou macOS va demander et l'adresse du serveur à saisir ensuite. Elle ne montre rien d'autre et ne permet aucune action.
+`/admin/telecharger` is open to any signed-in account, even without any permission: you can sign in just to install your studio app. The page gives the installer for each system, the steps, what Windows or macOS will ask, and the server address to enter next. It shows nothing else and allows no action.

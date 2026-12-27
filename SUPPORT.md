@@ -1,10 +1,12 @@
-# Obtenir de l'aide
+# Getting help
 
-- **Utiliser ou installer** : la [documentation](docs/README.md), en particulier la [mise en antenne](docs/guide/administration/mise-en-antenne.md) et la
-  [supervision](docs/guide/administration/supervision.md).
-- **Poser une question** : les [discussions](https://github.com/futurmedias-org/RadioPlayout/discussions).
-- **Signaler un bug ou proposer une idée** : les [issues](https://github.com/futurmedias-org/RadioPlayout/issues/new/choose).
-- **Signaler une faille** : [en privé](SECURITY.md).
+**English** · [Français](SUPPORT.fr.md)
 
-Aucun délai de réponse n'est garanti. Si l'antenne est coupée, commencer par revenir à la version précédente
-([mises à jour](docs/guide/administration/deploiement.md)), puis ouvrir une issue.
+- **Using or installing**: the [documentation](docs/README.md), in particular [going live](docs/guide/administration/mise-en-antenne.md) and
+  [monitoring](docs/guide/administration/supervision.md).
+- **Asking a question**: the [discussions](https://github.com/futurmedias-org/RadioPlayout/discussions).
+- **Reporting a bug or suggesting an idea**: the [issues](https://github.com/futurmedias-org/RadioPlayout/issues/new/choose).
+- **Reporting a vulnerability**: [in private](SECURITY.md).
+
+No response time is guaranteed. If the air is cut, start by going back to the previous version ([updates](docs/guide/administration/deploiement.md)), then open an
+issue.

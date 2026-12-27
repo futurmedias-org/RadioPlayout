@@ -1,257 +1,259 @@
-# Radio Playout en Rust
+# Radio Playout in Rust
 
-Réécriture du serveur et du poste en Rust. La version C# de `src/` sert de référence : le portage reprend son comportement, sauf ses bugs, corrigés ici seulement et listés plus bas.
+**English** · [Français](README.fr.md)
 
-## Règles
+A rewrite of the server and the studio app in Rust. The C# version in `src/` is the reference: the port keeps its behaviour, except for its bugs, which are fixed here only and listed below.
 
-- **Même contrat.** Mêmes routes, même JSON, même base de données, mêmes variables d'environnement, mêmes commandes. Un poste C# parle au serveur Rust, et inversement.
-- **Même poste, au pixel près.** Le client Rust lit les fichiers `.axaml` de `src/Client/Radio.Client.Desktop` et les dessine avec Skia, comme Avalonia. Un écran ne se
-  réécrit pas : il se charge. Les captures du client C# servent de référence.
-- **Mêmes tests.** Chaque test C# est porté avec le même nom, en `snake_case`. Une brique est finie quand tous les siens passent. Un test écarté est noté ici avec sa raison.
-- **Une crate par projet C#**, et un module par fichier : on retrouve le code d'origine sans chercher.
-- Noms en anglais, commentaires et messages en français, comme dans le C#. Les commentaires qui expliquent une règle sont repris.
-- Pas d'`unsafe` hors des appels au système et du chemin temps réel, et toujours avec un commentaire `SAFETY`.
-- Le chemin temps réel de `radio-audio` n'alloue pas, ne verrouille pas et ne fait pas d'entrée-sortie.
+## Rules
 
-## Avancement
+- **Same contract.** Same routes, same JSON, same database, same environment variables, same commands. A C# client talks to the Rust server, and the other way round.
+- **Same studio app, pixel for pixel.** The Rust client reads the `.axaml` files of `src/Client/Radio.Client.Desktop` and draws them with Skia, like Avalonia. A screen is
+  not rewritten: it is loaded. The screenshots of the C# client are the reference.
+- **Same tests.** Every C# test is ported with the same name, in `snake_case`. A building block is done when all of its tests pass. A test that is dropped is noted here with its reason.
+- **One crate per C# project**, and one module per file: the original code is easy to find.
+- Names in English, comments and messages in French, as in the C#. Comments that explain a rule are kept.
+- No `unsafe` outside system calls and the real-time path, and always with a `SAFETY` comment.
+- The real-time path of `radio-audio` does not allocate, does not lock and does no I/O.
 
-| Crate | Projet C# | État |
+## Progress
+
+| Crate | C# project | Status |
 |---|---|---|
-| `radio-contracts` | `Radio.Contracts` | fait |
-| `radio-audio` | `Radio.Audio` | fait |
-| `radio-ui` | Avalonia (la partie utilisée par le poste) | fait ([architecture](crates/radio-ui/ARCHITECTURE.md)) ; la fenêtre n'a été essayée que sous Linux |
-| `radio-automation` | `Radio.Automation` | fait |
-| `radio-server-data` | `Radio.Server.Data` | fait |
-| `radio-server-encoders` | `Radio.Server.Encoders` | fait |
-| `radio-server-core` | `Radio.Server.Core` | fait |
-| `radio-server-api` | `Radio.Server.Api` | fait |
-| `radio-server-host` | `Radio.Server.Host` | fait : programme `radio-server` |
-| `radio-client-native-audio`, `radio-client-audio` | `Radio.Client.NativeAudio`, `Radio.Client.Audio` | fait ; sortie Windows essayée sur un vrai Windows, par la sortie son du bureau à distance ; jamais essayé avec une carte son physique, ni ASIO, ni micro |
-| `radio-client-core` | `Radio.Client.Core` | fait, essayé avec le serveur C# et le serveur Rust |
-| `radio-client-presentation` | `Radio.Client.Presentation` | fait |
-| `radio-client-desktop` (programme `radio-post`) | `Radio.Client.Desktop` | fait ; écrans comparés au C# dans une vraie fenêtre, en démonstration et avec le serveur C#, sous Linux seulement ; sous Windows, installateur et mise à jour depuis le poste C# essayés par la CI ; jamais avec une vraie carte son |
+| `radio-contracts` | `Radio.Contracts` | done |
+| `radio-audio` | `Radio.Audio` | done |
+| `radio-ui` | Avalonia (the part the client uses) | done ([architecture](crates/radio-ui/ARCHITECTURE.md)); the window has only been tried on Linux |
+| `radio-automation` | `Radio.Automation` | done |
+| `radio-server-data` | `Radio.Server.Data` | done |
+| `radio-server-encoders` | `Radio.Server.Encoders` | done |
+| `radio-server-core` | `Radio.Server.Core` | done |
+| `radio-server-api` | `Radio.Server.Api` | done |
+| `radio-server-host` | `Radio.Server.Host` | done: the `radio-server` program |
+| `radio-client-native-audio`, `radio-client-audio` | `Radio.Client.NativeAudio`, `Radio.Client.Audio` | done; Windows output tried on a real Windows machine, through the sound output of the remote desktop; never tried with a physical sound card, nor ASIO, nor a microphone |
+| `radio-client-core` | `Radio.Client.Core` | done, tried with the C# server and the Rust server |
+| `radio-client-presentation` | `Radio.Client.Presentation` | done |
+| `radio-client-desktop` (program `radio-post`) | `Radio.Client.Desktop` | done; screens compared with the C# in a real window, in demo mode and with the C# server, on Linux only; on Windows, the installer and the update from the C# client were tried by the CI; never with a real sound card |
 
-## Références produites par le C#
+## References produced by the C#
 
-| Outil | Ce qu'il écrit |
+| Tool | What it writes |
 |---|---|
-| `tools/reference-contracts` | le JSON et les résultats de fonctions de `Radio.Contracts` (`crates/radio-contracts/tests/golden`), comparés octet par octet |
-| `tools/reference-audio` | le mixage, les fondus et les mesures de `Radio.Audio` (`crates/radio-audio/tests/golden`), comparés échantillon par échantillon |
-| `tools/reference-data` | la base (SQLite et MariaDB) remplie puis relue par le C#, et les étiquettes des fichiers audio (`crates/radio-server-data/tests/golden`) |
-| `tools/reference-encoders` | requêtes Icecast / SHOUTcast, arguments FFmpeg, now-playing, piges, chaîne Stereo Tool simulée (`crates/radio-server-encoders/tests/golden`) |
-| `tools/reference-client-audio` | rééchantillonnage, lecture WAV / AIFF et conversions de NAudio (`crates/radio-client-audio/tests/golden`), comparés échantillon par échantillon |
-| `tools/reference-automation` | JSON, planificateurs, horaires, consoles et décisions du moteur sur 170 scénarios (`crates/radio-automation/tests/golden`) |
-| `tools/reference-scheduling` | génération, retouches et chargement de journées sur des bases tirées au hasard : 10 scénarios, 2 100 opérations (`crates/radio-server-core/tests/golden/scheduling`) |
-| `tools/reference-server-core` | requêtes S3, alertes Discord, comptes rendus, secrets, reprise mAirList, playlist et secours (`crates/radio-server-core/tests/golden`) |
-| `tools/reference-server-api` | une installation entière (comptes, sessions, clés), plus de 850 échanges HTTP et WebSocket du serveur C# et sa table des routes (`crates/radio-server-api/tests/golden`) ; `verify` fait reprendre par le C# une installation écrite en Rust |
-| `tools/reference-server-api`, `PageServer.cs` | 23 visites de l'administration web : pages, redirections, cookies et journal (`crates/radio-server-api/tests/golden/admin`), rejouées par `admin_pages` en UTC |
-| `tools/admin-captures.py` | les captures des pages d'administration des deux serveurs, comparées au pixel (Chromium) |
-| `tools/reference-server-host` | les commandes du programme C# : textes, code de sortie et base laissée (`crates/radio-server-host/tests/golden`) |
-| `tools/reference-client-core` | plus de 280 requêtes du client C#, `client.json`, thèmes, cartoucheur et journaux (`crates/radio-client-core/tests/golden`) |
-| `tools/reference-presentation` | ce que rendent les magasins de démonstration après les mêmes gestes (`crates/radio-client-presentation/tests/golden`) |
-| `tools/reference-clocks` | le plan d'une horloge et ses textes, sur 465 cas, dont des horloges tirées au hasard (`crates/radio-client-presentation/tests/golden/clock_*.jsonl`) |
-| `tools/reference-ui` | la capture et la mise en page d'un écran rendu par le vrai poste |
+| `tools/reference-contracts` | the JSON and function results of `Radio.Contracts` (`crates/radio-contracts/tests/golden`), compared byte for byte |
+| `tools/reference-audio` | the mixing, fades and measurements of `Radio.Audio` (`crates/radio-audio/tests/golden`), compared sample by sample |
+| `tools/reference-data` | the database (SQLite and MariaDB) filled then read back by the C#, and the audio file tags (`crates/radio-server-data/tests/golden`) |
+| `tools/reference-encoders` | Icecast / SHOUTcast requests, FFmpeg arguments, now-playing, air-check recordings, simulated Stereo Tool chain (`crates/radio-server-encoders/tests/golden`) |
+| `tools/reference-client-audio` | resampling, WAV / AIFF reading and NAudio conversions (`crates/radio-client-audio/tests/golden`), compared sample by sample |
+| `tools/reference-automation` | JSON, schedulers, times, consoles and engine decisions over 170 scenarios (`crates/radio-automation/tests/golden`) |
+| `tools/reference-scheduling` | generation, edits and loading of days on randomly drawn databases: 10 scenarios, 2,100 operations (`crates/radio-server-core/tests/golden/scheduling`) |
+| `tools/reference-server-core` | S3 requests, Discord alerts, reports, secrets, mAirList handover, playlist and fallback (`crates/radio-server-core/tests/golden`) |
+| `tools/reference-server-api` | a whole installation (accounts, sessions, keys), more than 850 HTTP and WebSocket exchanges of the C# server and its route table (`crates/radio-server-api/tests/golden`); `verify` makes the C# take over an installation written in Rust |
+| `tools/reference-server-api`, `PageServer.cs` | 23 visits to the web administration: pages, redirects, cookies and log (`crates/radio-server-api/tests/golden/admin`), replayed by `admin_pages` in UTC |
+| `tools/admin-captures.py` | the screenshots of the administration pages of both servers, compared pixel by pixel (Chromium) |
+| `tools/reference-server-host` | the commands of the C# program: texts, exit code and the database left behind (`crates/radio-server-host/tests/golden`) |
+| `tools/reference-client-core` | more than 280 requests of the C# client, `client.json`, themes, cart wall and logs (`crates/radio-client-core/tests/golden`) |
+| `tools/reference-presentation` | what the demo stores render after the same gestures (`crates/radio-client-presentation/tests/golden`) |
+| `tools/reference-clocks` | the plan of a clock and its texts, over 465 cases, including randomly drawn clocks (`crates/radio-client-presentation/tests/golden/clock_*.jsonl`) |
+| `tools/reference-ui` | the capture and layout of a screen rendered by the real client |
 
-## Règles entre crates
+## Rules between crates
 
-- **JSON** : toujours par `radio_contracts::json`, jamais `serde_json::to_string` seul, dont les octets diffèrent (`1.0`, accents). Options : `WEB` (WebSocket, requêtes du poste), `HTTP` (réponses REST), `FILE` (fichiers de réglages), `STORED` (colonnes JSON de la base), `DEFAULT` (détails d'audit).
-- **Types échangés** : déclarés avec `record!` et `wire_enum!`.
-- **Dates** : `radio_contracts::DateTime`, qui garde la distinction UTC / non précisé du C# (elle décide du `Z` final).
-- **Audio** : un `Arc<AudioEngine>` partagé ; chaque consommateur appelle `subscribe_events()` pour lui-même. Rendre un player par `release_player`. Durées en `radio_audio::TimeSpan` (troncature de .NET). Pas de `panic = "abort"` : le moteur isole un player fautif avec `catch_unwind`.
-- **Base** : voir l'exemple et la table « EF Core → ici » en tête de `radio-server-data`. Une opération, un `db.context()`. Le bloc de `transaction!` peut être rejoué : il relit ses données. `update` et `delete` en masse n'incrémentent pas les versions de synchronisation : appeler `mark_changed`.
-- **Encodeurs** : règles en tête de `radio-server-encoders`. Objets à créer dans un runtime tokio multi-thread ; `spawn_blocking` pour `AudioLogger::rotate`, `StereoToolEngine::dispose` et `SignalRouter::dispose`.
-- **Son du poste** : `radio-client-native-audio` charge à l'exécution la même bibliothèque `radioaudio` que le C# (`native/radioaudio`, binaires dans `src/Client/Radio.Client.NativeAudio/runtimes`). À livrer à côté de l'exécutable, avec sa licence, et à garder quand `src/` disparaîtra.
-- **Interface** : Skia est figé à la version m88, celle de SkiaSharp 2.88.9 (`vendor/skia-bindings`) ; une version plus récente change les bords arrondis. Pas de Skia m88 précompilé pour les Mac à puce Apple ni pour Linux ARM. Dans le test d'un écran, `ui.take_binding_failures()` doit être vide.
-- **Automation** : règles en tête de `radio-automation`. Le verrou de la playlist n'est pas réentrant ; un abonné n'arrête pas le moteur depuis un événement ; `ActionEngine` se crée dans un runtime tokio.
-- **Cœur du serveur** : règles en tête de `radio-server-core`, avec l'ordre de création et d'arrêt d'une station. Après avoir écrit les réglages S3 ou un webhook, appeler `refresh`.
-- **API** : règles en tête de `radio-server-api`. Aucune route sans décision d'accès ; un droit se lit toujours par `AccessService`, jamais dans un jeton.
-- **Nombres** : `text::fixed` est le format `0.0` de .NET ; `F1` est `{:.1}` de Rust. Les deux n'arrondissent pas pareil.
-- **HTTP** : cargo réunit les options de reqwest de toutes les crates. Un client du serveur appelle `no_gzip`, `no_brotli` et `no_deflate`.
-- **Écrans du poste** : règles et exemple en tête de `radio-client-presentation`. Un écran s'ajoute par `ScreenModules`, sans toucher à la coquille.
-- **Client de studio** : règles en tête de `radio-client-core`. Un `async fn` ne fait rien avant `spawn` ; les événements arrivent sur le fil du réseau ou de l'automation. Fermer une session ne rend pas l'antenne : `can_close`, puis `release_air`. La reprise de session TLS reste coupée, sinon l'empreinte du certificat n'est plus vérifiée.
+- **JSON**: always through `radio_contracts::json`, never `serde_json::to_string` alone, whose bytes differ (`1.0`, accents). Options: `WEB` (WebSocket, client requests), `HTTP` (REST responses), `FILE` (settings files), `STORED` (JSON columns of the database), `DEFAULT` (audit details).
+- **Exchanged types**: declared with `record!` and `wire_enum!`.
+- **Dates**: `radio_contracts::DateTime`, which keeps the C# distinction between UTC and unspecified (it decides the final `Z`).
+- **Audio**: one shared `Arc<AudioEngine>`; each consumer calls `subscribe_events()` for itself. Give a player back with `release_player`. Durations in `radio_audio::TimeSpan` (.NET truncation). No `panic = "abort"`: the engine isolates a faulty player with `catch_unwind`.
+- **Database**: see the example and the "EF Core → here" table at the top of `radio-server-data`. One operation, one `db.context()`. The block of `transaction!` may be replayed: it re-reads its data. Bulk `update` and `delete` do not increment the sync versions: call `mark_changed`.
+- **Encoders**: rules at the top of `radio-server-encoders`. Objects must be created in a multi-thread tokio runtime; `spawn_blocking` for `AudioLogger::rotate`, `StereoToolEngine::dispose` and `SignalRouter::dispose`.
+- **Client sound**: `radio-client-native-audio` loads, at run time, the same `radioaudio` library as the C# (`native/radioaudio`, binaries in `src/Client/Radio.Client.NativeAudio/runtimes`). Ship it next to the executable, with its licence, and keep it when `src/` goes away.
+- **Interface**: Skia is pinned to version m88, the one of SkiaSharp 2.88.9 (`vendor/skia-bindings`); a newer version changes rounded edges. There is no precompiled Skia m88 for Apple-silicon Macs or for Linux ARM. In a screen test, `ui.take_binding_failures()` must be empty.
+- **Automation**: rules at the top of `radio-automation`. The playlist lock is not reentrant; a subscriber does not stop the engine from inside an event; `ActionEngine` is created in a tokio runtime.
+- **Server core**: rules at the top of `radio-server-core`, with the order in which a station is created and stopped. After writing the S3 settings or a webhook, call `refresh`.
+- **API**: rules at the top of `radio-server-api`. No route without an access decision; a permission is always read through `AccessService`, never from a token.
+- **Numbers**: `text::fixed` is the .NET `0.0` format; `F1` is Rust's `{:.1}`. The two do not round the same way.
+- **HTTP**: cargo merges the reqwest options of all crates. A server client calls `no_gzip`, `no_brotli` and `no_deflate`.
+- **Client screens**: rules and example at the top of `radio-client-presentation`. A screen is added through `ScreenModules`, without touching the shell.
+- **Studio client**: rules at the top of `radio-client-core`. An `async fn` does nothing before `spawn`; events arrive on the network or automation thread. Closing a session does not hand the air back: `can_close`, then `release_air`. TLS session resumption stays off, otherwise the certificate fingerprint is no longer checked.
 
-## Tests C# pas encore portés
+## C# tests not yet ported
 
-À reprendre avec la crate dont ils dépendent.
+To be taken up with the crate they depend on.
 
-| Test | Attend |
+| Test | Waits for |
 |---|---|
-| `VoiceTrackMacTests`, curseurs, contrastes, menus contextuels de la médiathèque | `radio-client-desktop` |
+| `VoiceTrackMacTests`, cursors, contrasts, context menus of the library | `radio-client-desktop` |
 
-## Écarts admis avec le C#
+## Accepted differences from the C#
 
-- Un texte, une liste ou un objet obligatoire absent ou nul se lit vide, et non nul.
-- Une date avec décalage (`+02:00`) est convertie en UTC, et non à l'heure de la machine.
-- `1e999` est refusé au lieu d'être lu comme l'infini.
-- Les fuseaux sont des noms IANA, pas des identifiants Windows.
-- Un texte coupé au milieu d'un emoji perd l'emoji entier.
-- Étiquettes audio : quelques durées et débits plus justes que TagLibSharp (liste dans `crates/radio-server-data/tests/tag_reader.rs`).
-- Un `trustedServers` illisible dans `client.json` devient une entrée vide ; le C# s'arrête. Un texte nul y est relu et réécrit `""`.
-- Un serveur HTTPS dont la clé est P-521 est refusé.
-- Alertes : le nom technique d'une erreur de base diffère. Textes des lecteurs XML et JSON aussi.
-- Relevés : à égalité de diffusions, l'ordre peut changer.
-- S3 : en-têtes techniques différents (`User-Agent`, `Expect`). Un nom d'hôte accentué reste en punycode.
-- Une prise de voix est une seule transaction : le numéro de synchronisation avance d'un au lieu de deux.
-- Un événement ou une liste d'actions illisible est sauté, comme à l'antenne.
-- API : pas d'en-tête `Server: Kestrel`, `Content-Length` au lieu d'un corps en morceaux, 401 au lieu de 403 pour un corps du mauvais type sans jeton, 415 pour un JSON qui n'est pas en UTF-8. Le QR code a le même contenu, dessiné autrement.
-- API : 404 là où le C# donnait une erreur 500 vide ; 400 ou 413 pour un envoi abîmé ou trop gros. WebSocket sans compression.
-- Métriques : pas de séries `dotnet_*` (les panneaux Grafana du ramasse-miettes restent vides) ; `process_*` sous Linux seulement.
-- Journaux du serveur : pas de pile d'appels ni de couleurs.
-- Administration web : un formulaire trop gros donne 413 ; le jeton anti-falsification n'est lu que dans le formulaire ; un message très long est raccourci.
-- API : 64 Ko au plus pour un corps de connexion, 4 096 connexions par port. Les dates du journal d'audit s'écrivent `AAAA-MM-JJ` ou `MM/JJ/AAAA`.
-- Poste : un menu ou une liste déroulante ne sort pas de sa fenêtre. Pas de barre de menus macOS.
-- Poste : une commande grisée ne s'exécute jamais. Quelques détails techniques d'erreurs de réseau, de disque et de JSON diffèrent.
-- Poste : l'ancienne prise de voix est rendue avant l'ouverture de la nouvelle. Les fichiers et les cartes son se lisent hors du fil de l'interface ; les touches tapées pendant ce temps sont gardées.
-- Poste : la mention « lecture seule » suit les droits en direct. Si une heure mal tapée empêche de fermer une horloge, la raison s'affiche.
+- A required text, list or object that is missing or null reads as empty, not null.
+- A date with an offset (`+02:00`) is converted to UTC, not to the machine's local time.
+- `1e999` is rejected instead of being read as infinity.
+- Time zones are IANA names, not Windows identifiers.
+- A text cut in the middle of an emoji loses the whole emoji.
+- Audio tags: a few durations and bit rates are more accurate than TagLibSharp (list in `crates/radio-server-data/tests/tag_reader.rs`).
+- An unreadable `trustedServers` in `client.json` becomes an empty entry; the C# stops. A null text there is read back and rewritten as `""`.
+- An HTTPS server whose key is P-521 is rejected.
+- Alerts: the technical name of a database error differs. So do the texts of the XML and JSON readers.
+- Reports: when airings are tied, the order may change.
+- S3: different technical headers (`User-Agent`, `Expect`). An accented host name stays in punycode.
+- A voice recording is a single transaction: the sync number advances by one instead of two.
+- An unreadable event or action list is skipped, as on the air.
+- API: no `Server: Kestrel` header, `Content-Length` instead of a chunked body, 401 instead of 403 for a body of the wrong type without a token, 415 for JSON that is not UTF-8. The QR code has the same content, drawn differently.
+- API: 404 where the C# gave an empty 500 error; 400 or 413 for a damaged or too large upload. WebSocket without compression.
+- Metrics: no `dotnet_*` series (the Grafana garbage-collector panels stay empty); `process_*` on Linux only.
+- Server logs: no stack trace and no colours.
+- Web administration: a form that is too large gives 413; the anti-forgery token is read only from the form; a very long message is shortened.
+- API: at most 64 KB for a login body, 4,096 connections per port. Audit log dates are written `YYYY-MM-DD` or `MM/DD/YYYY`.
+- Client: a menu or a drop-down list does not go outside its window. No macOS menu bar.
+- Client: a greyed-out command never runs. A few technical details of network, disk and JSON errors differ.
+- Client: the old voice recording is handed back before the new one opens. Files and sound cards are read off the interface thread; keys typed in the meantime are kept.
+- Client: the "read-only" notice follows live permissions. If a badly typed time prevents closing a clock, the reason is shown.
 
-## Bugs du C# corrigés ici
+## C# bugs fixed here
 
-| Bug du C# | Ici |
+| C# bug | Here |
 |---|---|
-| Interblocage MariaDB pendant l'incrément des versions : l'erreur est avalée, l'enregistrement est annoncé mais perdu | la transaction est rejouée |
-| `load()` pendant le bloc où un élément commence ou se termine : le player peut rester bloqué | le nouvel élément est gardé et partira |
-| Manque de données audio : jamais signalé (`Underrun`), donc aucun incident « sous-alimentation du player » | signalé, une fois par seconde de lecture au plus |
-| Résumé des rapports : titres et artistes les plus diffusés vides (`{}`) dans l'API | `{"artist","title","plays"}` et `{"artist","plays"}` |
-| Titres rapprochés : exports now-playing écrits en même temps, un ancien titre peut rester affiché | exports dans l'ordre, les périmés sont sautés |
-| Pige : si le fichier de l'heure ne s'ouvre pas, plus rien n'est enregistré jusqu'à l'heure suivante, sans aucun message | nouvel essai toutes les 10 s, avec un avertissement puis une ligne de reprise |
-| Webhook now-playing trop lent : échec jamais journalisé | journalisé |
-| Test de connexion SHOUTcast, point de montage 0 ou négatif : mauvais port essayé | même port que la diffusion |
-| Titre envoyé à un encodeur arrêté : exception | ignoré |
-| Processeur externe impossible à démarrer : FFmpeg reste lancé | il est arrêté |
-| ASIO : après un démarrage refusé, les suivants ne font rien, sans message | nouvel essai possible |
-| WASAPI : micro débranché pendant une prise, le poste se ferme ; après un premier démarrage raté, plus aucune prise | erreur rendue, nouvel essai possible |
-| WASAPI : sortie débranchée, le redémarrage ne fait rien | elle redémarre |
-| Fichiers AIFF : 8 bits lus à l'envers, clic à la fin, certains fichiers refusés | lus correctement |
-| Fichier rééchantillonné : reste de l'ancienne position après un déplacement | reparti à neuf |
-| Un fichier illisible peut faire sauter le titre chargé juste après lui, pourtant bon | l'erreur est rattachée à son propre fichier |
-| Reprise sur « extraits à venir » : l'élément est perdu | rendu d'abord |
-| Tapis en boucle : il s'arrête à la fin du fichier après une reprise ou un redémarrage | il continue de boucler |
-| Un événement à l'horaire illisible fait disparaître tous les suivants | ils sont gardés, le mauvais est signalé |
-| Cartouche en boucle dont le fichier disparaît : un incident toutes les 10 ms | un seul incident |
-| Cartoucheur fermé : ses players ne sont jamais rendus | rendus |
-| Prise d'antenne interrompue après l'accord du serveur : le verrou reste pris et personne ne diffuse | le verrou est rendu |
-| Prise d'antenne : pendant la copie des premiers titres, le bail n'est pas renouvelé et l'antenne peut être perdue | renouvelé |
-| Réponse à un battement envoyé avant la prise : lue comme « antenne reprise » par le serveur | ignorée |
-| Antenne reprise par le serveur : le moteur du poste baisse le son sans jamais s'arrêter ; un arrêt différé peut couper un moteur plus récent | il s'arrête, et n'arrête que lui |
-| Nouvelle connexion : l'ancienne liaison peut marquer la nouvelle déconnectée | ignorée |
-| `client.json` : deux raccourcis qui ne diffèrent que par la casse, ou `detachedScreens` nul, font perdre les réglages | réglages gardés |
-| Journal de diffusion ou de voix coupé par une panne de courant : la ligne suivante est perdue aussi | gardée |
-| Session : ancien jeton effacé avant que le coffre soit écrit ; fichier temporaire lisible par d'autres ; jeton laissé actif après une reprise ratée | corrigé |
-| Linux : si le dossier de données n'existe pas, les réglages vont dans un dossier relatif | chemin complet |
-| Téléchargement partagé : celui qui l'a demandé le premier annule, et les autres échouent | il continue tant que quelqu'un attend |
-| Cache audio : un fichier plus gros que la limite est effacé juste après sa copie | gardé |
-| WAV au bloc `fmt ` abîmé : pas de forme d'onde | lue quand même |
-| Prise de voix sur un bus plein : micro et premier player gardés | rendus |
-| Cartoucheur : si la copie locale ne s'écrit pas, une lecture ou un envoi pourtant réussi échoue | simple avertissement |
-| Génération : un titre de durée nulle la fait tourner sans fin | elle s'arrête et le signale |
-| Code de liste comparé tel que tapé : `" main "` crée une seconde liste MAIN | comparé dans sa forme rangée |
-| Poser, remplir ou effacer une voix écrase une heure changée entre-temps | refusé |
-| Deux prises de voix simultanées du même nom s'écrasent | deux fichiers |
-| Heure recalculée ou rechargée en plusieurs écritures : une panne au milieu laisse un écran publicitaire marqué « intégré » que personne ne diffuse | une transaction |
-| MariaDB : une génération rejouée donne un autre tirage pour la même graine | même tirage |
-| Playlist : gain, intro, outro et titre modifiés jamais enregistrés | enregistrés |
-| Le serveur et un studio peuvent prendre l'antenne au même moment | un seul |
-| Silence : le bouche-trou d'urgence passe au titre suivant même si le son est revenu | il vérifie |
-| Secours : une sortie reste ouverte après un démarrage raté ; une station retirée peut continuer à diffuser | fermées |
-| Journal : une opération qui échoue bloque toutes les suivantes ; un enregistrement refusé peut être annoncé réussi | écartée ; dit |
-| Suppression d'un titre : annoncée comme échouée alors qu'elle est faite, si la programmation échoue ensuite | réussie, avec une note |
-| Piges S3 : le dossier illisible d'une station arrête la copie de toutes ; une liste vide ou en HTML est prise pour « aucun fichier » | les autres continuent ; erreur |
-| Alertes : une date de démarrage dans le futur les rend muettes ; le refus d'une ancienne adresse bloque la nouvelle 10 minutes | corrigé |
-| Compte rendu XML : un caractère de contrôle fait échouer l'export | retiré |
-| Icecast de la maison : il écrase une sortie manuelle nommée `web-auto` | `web-auto-2` |
-| Auditeurs : `/live` est confondu avec `/jazz/live` | point de montage exact |
-| Import mAirList : la pénalité est multipliée par 10 à chaque import ; des clés en double le font échouer | gardée ; la première compte |
-| Envoi d'un fichier au nom trop long : erreur 500 et reste sur le disque | refusé proprement |
-| `secrets.key` reste vide si le disque est plein à sa création | effacé |
-| Connexion : le temps de réponse révèle si un compte existe | même durée |
-| Connexion : des essais envoyés ensemble passent la limite de tentatives | comptés dès le départ |
-| Un mot de passe rangé vide accepte n'importe quel mot de passe | refusé |
-| MariaDB : « jose » modifie ses propres droits en écrivant « josé » | refusé |
-| Une session peut reprendre après une déconnexion simultanée | refusé |
-| Une durée trop grande dans les réglages arrête le serveur | erreur claire |
-| Audit : ligne perdue si le nom tapé est trop long (MariaDB) ; un client peut écrire de fausses lignes au journal | gardée ; impossible |
-| Deux premiers démarrages simultanés créent deux secrets de connexion | un seul |
-| Génération au démarrage (SQLite) : elle garde la base pour elle pendant tout le calcul, et les battements d'un studio à l'antenne sont refusés jusqu'à deux minutes | le calcul se fait sans bloquer la base |
-| Une heure de plus peut être générée après l'ordre d'arrêt | arrêt immédiat |
-| `PUT /rules/categories` accepte la catégorie d'une autre station | refusé |
-| Stereo Tool : les cookies de session sont transmis à son interface, et sa liaison reste ouverte quand le droit est retiré | ni l'un ni l'autre |
-| Import d'événements au XML abîmé, ou `/log/generate` avec un corps vide : erreur 500 | 400 ; aucune heure générée |
-| Port de l'API déjà pris : le serveur garde l'antenne sans API | antenne rendue, le programme s'arrête |
-| Commandes : valeur ignorée pour `station set --auto-generate*` et `encoder listen --source-timeout` ; ordre d'arguments documenté de `program` refusé | lue ; les deux ordres acceptés |
-| Administration web : un message identique au précédent, pas encore lu, disparaît | affiché |
-| Bouton MIC : mauvaise touche affichée au lancement si elle a été changée | la bonne |
-| Démonstration : durées de plus d'une heure tronquées, « LOG MODIFIÉ » affiché à tort, heure fixe perdue en retirant des titres | corrigé |
-| LOG : la réponse tardive d'un ancien jour ou d'une autre liste remplace ce qui est affiché ; listes en double ; sélection et blocs dépliés perdus pendant une relecture | ignorée ; une seule fois ; gardés |
-| Horloges : une heure énorme devient négative ; copier une condition perd les titres de ses cas ; titres jamais relus après un échec | refusée ; gardés ; relus |
-| Grille : après avoir choisi une autre liste et gardé ses modifications, « Enregistrer » écrit dans la mauvaise liste | dans la bonne |
-| Grille et règles : ce qui est modifié pendant un enregistrement est marqué enregistré sans être envoyé | reste à enregistrer |
-| Séquences : confirmer un retrait après avoir changé de séquence marque la mauvaise comme modifiée | la bonne |
-| Campagnes : cocher « terminées » ou ouvrir une autre campagne pendant un enregistrement perd les modifications ; bilan affiché sous la mauvaise campagne ; une période jusqu'à l'an 9999 fige l'écran | corrigé |
-| Réglages : une carte son absente du Lecteur B est effacée à l'enregistrement ; « non enregistré » affiché à tort | gardée, « (absent) » ; corrigé |
-| Éditeurs de points et de mix : une écoute impossible ne dit pas pourquoi ; « Marqueurs indisponibles » aussitôt effacé | dit ; gardé |
-| Piges : durée de conservation illisible et lecture impossible sans message | affichées |
-| Fenêtres détachées : leur place est effacée par un enregistrement suivant | gardée |
-| Médiathèque face à un vrai serveur : les colonnes fixes sont écrasées à 20 pixels, car les titres arrivent après l'écran | leur largeur normale |
-| LOG : l'heure choisie ne se place pas en haut | en haut |
-| Éditeur de mix : « Appliquer et fermer » grisé alors que l'enchaînement est chargé | actif dès le chargement |
-| Voix : passer, arrêter ou abandonner pendant l'envoi perd la prise ; un import par-dessus une prise laisse l'ancien fichier | gardée ; effacé |
+| MariaDB deadlock while incrementing versions: the error is swallowed, the save is announced but lost | the transaction is replayed |
+| `load()` during the block where an item starts or ends: the player may stay stuck | the new item is kept and will go out |
+| Missing audio data: never reported (`Underrun`), so no "player underrun" incident | reported, at most once per second of playback |
+| Report summary: most-aired titles and artists empty (`{}`) in the API | `{"artist","title","plays"}` and `{"artist","plays"}` |
+| Titles close together: now-playing exports written at the same time, an old title may stay displayed | exports in order, stale ones are skipped |
+| Air-check recording: if the file for the hour does not open, nothing more is recorded until the next hour, with no message | retry every 10 s, with a warning then a resume line |
+| Now-playing webhook too slow: failure never logged | logged |
+| SHOUTcast connection test, mount point 0 or negative: wrong port tried | same port as the broadcast |
+| Title sent to a stopped encoder: exception | ignored |
+| External processor that cannot start: FFmpeg stays running | it is stopped |
+| ASIO: after a refused start, the next ones do nothing, with no message | a new try is possible |
+| WASAPI: microphone unplugged during a take, the client closes; after a first failed start, no more takes | error returned, a new try is possible |
+| WASAPI: output unplugged, the restart does nothing | it restarts |
+| AIFF files: 8-bit read backwards, click at the end, some files rejected | read correctly |
+| Resampled file: leftover of the old position after a seek | restarted from scratch |
+| An unreadable file can make the title loaded right after it skip, though it is fine | the error is attached to its own file |
+| Handover on "upcoming hooks": the item is lost | handed back first |
+| Looping bed: it stops at the end of the file after a handover or a restart | it keeps looping |
+| An event with an unreadable time makes all the following ones disappear | they are kept, the bad one is reported |
+| Looping cart whose file disappears: one incident every 10 ms | a single incident |
+| Cart wall closed: its players are never given back | given back |
+| Taking the air interrupted after the server agreed: the lock stays taken and nobody broadcasts | the lock is given back |
+| Taking the air: while the first tracks are copied, the lease is not renewed and the air may be lost | renewed |
+| Reply to a heartbeat sent before taking the air: read by the server as "air taken back" | ignored |
+| Air taken back by the server: the client engine fades out without ever stopping; a deferred stop can cut a newer engine | it stops, and stops only itself |
+| New connection: the old link may mark the new one disconnected | ignored |
+| `client.json`: two shortcuts that differ only by case, or a null `detachedScreens`, lose the settings | settings kept |
+| Broadcast or voice log cut by a power failure: the next line is lost too | kept |
+| Session: old token deleted before the vault is written; temporary file readable by others; token left active after a failed resume | fixed |
+| Linux: if the data folder does not exist, the settings go to a relative folder | full path |
+| Shared download: whoever asked first cancels, and the others fail | it continues as long as someone is waiting |
+| Audio cache: a file bigger than the limit is deleted right after its copy | kept |
+| WAV with a damaged `fmt ` chunk: no waveform | read anyway |
+| Voice recording on a full bus: microphone and first player kept | given back |
+| Cart wall: if the local copy cannot be written, a playback or an upload that succeeded fails | simple warning |
+| Generation: a title of zero duration makes it loop forever | it stops and reports it |
+| List code compared as typed: `" main "` creates a second list MAIN | compared in its stored form |
+| Placing, filling or clearing a voice overwrites an hour changed in the meantime | refused |
+| Two simultaneous voice recordings of the same name overwrite each other | two files |
+| Hour recalculated or reloaded in several writes: a failure in the middle leaves an ad break marked "integrated" that nobody airs | one transaction |
+| MariaDB: a replayed generation gives a different draw for the same seed | same draw |
+| Playlist: gain, intro, outro and title edited but never saved | saved |
+| The server and a studio can take the air at the same moment | only one |
+| Silence: the emergency filler moves to the next title even if the sound is back | it checks |
+| Fallback: an output stays open after a failed start; a removed station may keep broadcasting | closed |
+| Log: an operation that fails blocks all the following ones; a refused save may be announced as successful | discarded; reported |
+| Deleting a track: announced as failed although it is done, if scheduling then fails | successful, with a note |
+| S3 air-check recordings: an unreadable folder of one station stops the copy of all; an empty or HTML list is taken for "no file" | the others continue; error |
+| Alerts: a start date in the future silences them; the refusal of an old address blocks the new one for 10 minutes | fixed |
+| XML report: a control character makes the export fail | removed |
+| The house Icecast: it overwrites a manual output named `web-auto` | `web-auto-2` |
+| Listeners: `/live` is confused with `/jazz/live` | exact mount point |
+| mAirList import: the penalty is multiplied by 10 at every import; duplicate keys make it fail | kept; the first counts |
+| Upload of a file with a name that is too long: 500 error and a leftover on disk | cleanly refused |
+| `secrets.key` stays empty if the disk is full when it is created | deleted |
+| Login: the response time reveals whether an account exists | same duration |
+| Login: attempts sent together get past the attempt limit | counted from the start |
+| A password stored empty accepts any password | refused |
+| MariaDB: "jose" edits their own permissions by writing "josé" | refused |
+| A session can resume after a simultaneous disconnect | refused |
+| A duration that is too large in the settings stops the server | clear error |
+| Audit: line lost if the typed name is too long (MariaDB); a client can write fake lines to the log | kept; impossible |
+| Two simultaneous first starts create two login secrets | only one |
+| Generation at startup (SQLite): it keeps the database to itself for the whole calculation, and the heartbeats of a studio on the air are refused for up to two minutes | the calculation runs without blocking the database |
+| One more hour can be generated after the stop order | immediate stop |
+| `PUT /rules/categories` accepts the category of another station | refused |
+| Stereo Tool: session cookies are passed on to its interface, and its link stays open when the permission is removed | neither of the two |
+| Event import with damaged XML, or `/log/generate` with an empty body: 500 error | 400; no hour generated |
+| API port already taken: the server keeps the air without the API | air handed back, the program stops |
+| Commands: value ignored for `station set --auto-generate*` and `encoder listen --source-timeout`; documented argument order of `program` refused | read; both orders accepted |
+| Web administration: a message identical to the previous one, not yet read, disappears | displayed |
+| MIC button: wrong key shown at launch if it was changed | the right one |
+| Demo: durations over one hour truncated, "LOG MODIFIÉ" shown wrongly, fixed time lost when removing titles | fixed |
+| LOG: the late response of an old day or another list replaces what is displayed; duplicate lists; selection and expanded blocks lost during a reload | ignored; only once; kept |
+| Clocks: a huge time becomes negative; copying a condition loses the titles of its cases; titles never reloaded after a failure | refused; kept; reloaded |
+| Weekly grid: after choosing another list and keeping its changes, "Enregistrer" ("Save") writes to the wrong list | to the right one |
+| Weekly grid and rules: what is edited during a save is marked saved without being sent | stays to be saved |
+| Sequences: confirming a removal after switching sequence marks the wrong one as modified | the right one |
+| Campaigns: ticking "terminées" ("finished") or opening another campaign during a save loses the changes; summary shown under the wrong campaign; a period up to the year 9999 freezes the screen | fixed |
+| Settings: a sound card absent from Deck B is erased on save; "non enregistré" ("not saved") shown wrongly | kept, "(absent)"; fixed |
+| Marker and mix editors: a preview that is impossible does not say why; "Marqueurs indisponibles" ("Markers unavailable") immediately erased | says why; kept |
+| Air-check recordings: retention period unreadable and playback impossible without a message | displayed |
+| Detached windows: their position is erased by a later save | kept |
+| Library against a real server: fixed columns are squashed to 20 pixels, because titles arrive after the screen | their normal width |
+| LOG: the chosen time is not placed at the top | at the top |
+| Mix editor: "Appliquer et fermer" ("Apply and close") greyed out although the segue is loaded | active as soon as it loads |
+| Voice: skipping, stopping or abandoning during the upload loses the take; an import over a take leaves the old file | kept; deleted |
 
-## Changements décidés
+## Decided changes
 
-Ici, le poste ou le serveur C# faisait ce qui était prévu ; la version Rust fait autrement, à dessein.
+Here, the C# client or server did what was intended; the Rust version does otherwise, on purpose.
 
-| C# | Ici |
+| C# | Here |
 |---|---|
-| Passage à l'heure d'hiver : `01.mp3` contient deux heures d'antenne | Un fichier par heure réelle : `02.mp3`, puis `02b.mp3` pour la seconde 02 h, case « 02h bis » dans les piges. Un poste C# ne montre pas cette case. Dans l'API, c'est l'heure `24` |
-| `{duration}` perd les heures dans les titres diffusés : `1:05` pour 1 h 01 min 05 s | `1:01:05` |
-| Carte son débranchée ou bloquée : rien ne prévient l'opérateur | Au bout de 2 secondes sans son : bandeau, « SORTIE SON COUPÉE » dans la bande d'état, ligne au journal. Le retour du son l'efface |
-| Pilote ASIO qui demande un redémarrage (taille de tampon changée dans son panneau) : accepté, puis ignoré | La sortie est rouverte avec les nouveaux réglages, avec une très courte coupure |
-| Médiathèque : un clic sur un en-tête de colonne ne trie jamais | Il trie, un second clic inverse |
-| « Dupliquer » une campagne ou une séquence modifiée perd les modifications | Le poste demande avant |
-| Fermer le poste perd sans question des repères, un mix ou une voix non validés, ou une voix posée puis modifiée | Le poste demande avant, et ramène à l'écran concerné. Pareil au changement d'antenne |
-| Après une reprise, la playlist reste où elle était | Elle va au titre à l'antenne : à la connexion, au retour du serveur, et quand l'antenne passe du poste au serveur ou l'inverse |
+| Switch to winter time: `01.mp3` contains two hours of air | One file per real hour: `02.mp3`, then `02b.mp3` for the second 02:00 hour, "02h bis" box in the air-check recordings. A C# client does not show this box. In the API, it is hour `24` |
+| `{duration}` loses the hours in broadcast titles: `1:05` for 1 h 01 min 05 s | `1:01:05` |
+| Sound card unplugged or blocked: nothing warns the operator | After 2 seconds without sound: banner, "SORTIE SON COUPÉE" ("SOUND OUTPUT CUT") in the status bar, a line in the log. The return of the sound clears it |
+| ASIO driver that asks for a restart (buffer size changed in its panel): accepted, then ignored | The output is reopened with the new settings, with a very short gap |
+| Library: a click on a column header never sorts | It sorts, a second click reverses |
+| "Dupliquer" ("Duplicate") a modified campaign or sequence loses the changes | The client asks first |
+| Closing the client loses unvalidated markers, a mix or a voice, or a voice placed then edited, without asking | The client asks first, and goes back to the screen concerned. Same when changing the air |
+| After a handover, the playlist stays where it was | It goes to the track on the air: on connection, when the server comes back, and when the air passes from the client to the server or the other way |
 
-## Comportements gardés, à trancher
+## Behaviours kept, to be decided
 
-Les changer modifierait des fichiers, ou ce que voient les auditeurs ou l'opérateur.
+Changing them would alter files, or what the listeners or the operator see.
 
-- **Modèles de titre** : un `{title}` écrit dans un nom d'artiste est remplacé aussi.
-- **Événement manqué** : le retard toléré se compte depuis l'heure prévue, pas depuis l'heure de déclenchement.
-- **« Lancer une liste »** : compté comme exécuté même si la liste n'existe pas ou est refusée.
-- **Ligne « Commande » en tête de file** : après une reprise, elle est marquée « dépassé » et ne s'exécute jamais.
-- **Tapis en boucle** : après un redémarrage, il n'est pas repris s'il a déjà joué plus longtemps que son fichier.
-- **Webhooks rapprochés** : ils peuvent arriver dans le désordre.
-- **Cache audio du poste** : deux fichiers du serveur qui ne diffèrent que par la casse partagent une copie ; un téléchargement repris ne vérifie pas que le fichier n'a pas changé.
-- **Antenne rendue** : le titre en train de baisser n'est pas écrit au journal de diffusion.
-- **Lot du journal de diffusion refusé par le serveur** : il bloque la file, la liaison reste « dégradée ».
-- **`client.json` abîmé** : remplacé par les réglages par défaut, sans message.
-- **Fichier de voix dont le nom contient `"`** : l'envoi échoue (macOS, Linux).
-- **Programmation** : un genre et une ambiance de même texte partagent une taille de réserve ; l'historique ignore la séparation des titres ; une voix libre insérée recalcule l'heure sans les écrans des événements ; un import refusé laisse une heure vide.
-- **Suppression** : une station supprimée laisse ses piges archivées et son nom dans les webhooks ; supprimer un original promeut toutes ses copies.
-- **Durées** : « Retour du son après mm:ss » perd les heures ; les alertes disent « 60 s » et non « 1 min ».
-- **Prise d'antenne par un studio** : le titre coupé n'a pas de ligne au journal de diffusion.
-- **mAirList** : une pénalité négative arrête l'import en cours de route ; les noms de script se coupent sur `/`.
-- **Limite de tentatives** : en IPv6, comptée par adresse exacte et non par réseau `/64`.
-- **Tableau de bord Grafana et `docs/kubernetes.md`** : ils citent encore les métriques `dotnet_*`.
-- **Fichiers de l'administration web** : compilés depuis `src/Server/Radio.Server.Api/Admin/Assets`, à déplacer quand `src/` disparaîtra.
-- **Éditeur de repères** : la ligne pointillée qui suit la souris est invisible.
-- **Cartoucheur** : après l'ajout d'une page, une touche peut encore jouer une cartouche de l'ancienne page.
-- **Choix d'une cartouche** : Entrée avant la fin de la recherche pose l'ancienne ligne.
-- **Médiathèque, recherche** : la première page est demandée deux fois à l'ouverture ; une recherche dépassée peut encore afficher son erreur ; une ligne relue perd ses catégories secondaires et ses dates.
-- **Médiathèque, dossiers** : un sous-dossier illisible fait ignorer tout le dossier déposé ; « vide » ne tient compte des catégories secondaires que pour masquer un dossier, pas pour le griser.
-- **Campagne dupliquée** : elle ne s'enregistre pas tant qu'aucun champ n'a changé.
-- **Saisie pendant un enregistrement** (horloge, séquence, campagne) : remplacée par la version enregistrée.
-- **Droits de programmation** : lus une fois, à l'ouverture de l'écran.
-- **Import d'une heure** : « Les 1 élément de l'heure ».
-- **« Enregistrer dans les deux titres »** : annoncé fait même si des lignes sont refusées.
-- **Décaler une voix placée pendant sa réécoute** : la réécoute continue, alors que l'éditeur de voix l'arrête.
-- **« Vider le cache »** : seulement les fichiers du premier niveau.
-- **Playlist d'antenne** : après une reprise, la ligne que le serveur jouait reste « ON AIR ».
-- **Colonnes déjà enregistrées trop étroites par le poste C#** : pas réparées.
-- **Console** : le texte d'apprentissage parle d'une liste qui n'existe pas.
-- **Aide** : la liste des licences tierces est celle du C#.
+- **Title templates**: a `{title}` written in an artist name is replaced too.
+- **Missed event**: the tolerated delay is counted from the planned time, not from the trigger time.
+- **"Lancer une liste"** ("Start a list"): counted as executed even if the list does not exist or is refused.
+- **"Commande" ("Command") line at the head of the queue**: after a handover, it is marked "dépassé" ("overrun") and never runs.
+- **Looping bed**: after a restart, it is not resumed if it has already played longer than its file.
+- **Webhooks close together**: they may arrive out of order.
+- **Client audio cache**: two server files that differ only by case share one copy; a resumed download does not check that the file has not changed.
+- **Air handed back**: the title that is fading is not written to the broadcast log.
+- **Broadcast log batch refused by the server**: it blocks the queue, the link stays "degraded".
+- **Damaged `client.json`**: replaced by the default settings, without a message.
+- **Voice file whose name contains `"`**: the upload fails (macOS, Linux).
+- **Scheduling**: a genre and a mood with the same text share a reserve size; the history ignores the separation of titles; a free voice inserted recalculates the hour without the ad breaks of the events; a refused import leaves an empty hour.
+- **Deletion**: a deleted station leaves its archived air-check recordings and its name in the webhooks; deleting an original promotes all its copies.
+- **Durations**: "Retour du son après mm:ss" ("Sound back after mm:ss") loses the hours; alerts say "60 s" and not "1 min".
+- **A studio taking the air**: the title that is cut has no line in the broadcast log.
+- **mAirList**: a negative penalty stops the import halfway; script names are cut at `/`.
+- **Attempt limit**: in IPv6, counted per exact address and not per `/64` network.
+- **Grafana dashboard and `docs/kubernetes.md`**: they still cite the `dotnet_*` metrics.
+- **Web administration files**: compiled from `src/Server/Radio.Server.Api/Admin/Assets`, to be moved when `src/` goes away.
+- **Marker editor**: the dotted line that follows the mouse is invisible.
+- **Cart wall**: after a page is added, a key can still play a cart from the old page.
+- **Choosing a cart**: Enter before the search ends places the old line.
+- **Library, search**: the first page is requested twice at opening; an outdated search can still show its error; a reloaded row loses its secondary categories and its dates.
+- **Library, folders**: an unreadable subfolder makes the whole dropped folder be ignored; "empty" takes secondary categories into account only to hide a folder, not to grey it out.
+- **Duplicated campaign**: it cannot be saved until a field has changed.
+- **Typing during a save** (clock, sequence, campaign): replaced by the saved version.
+- **Scheduling permissions**: read once, when the screen opens.
+- **Importing an hour**: "Les 1 élément de l'heure" ("The 1 items of the hour").
+- **"Enregistrer dans les deux titres"** ("Save to both titles"): announced as done even if some lines are refused.
+- **Shifting a placed voice during its replay**: the replay continues, whereas the voice editor stops it.
+- **"Vider le cache"** ("Clear the cache"): only the files at the first level.
+- **On-air playlist**: after a handover, the line the server was playing stays "ON AIR".
+- **Columns already saved too narrow by the C# client**: not repaired.
+- **Console**: the learning text mentions a list that does not exist.
+- **Help**: the list of third-party licences is the C# one.
 
-## Vérifier
+## Checking
 
 ```bash
 cd rust
@@ -260,46 +262,46 @@ cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace   # un test ouvre une vraie fenêtre ; sans écran : xvfb-run -a cargo test --workspace
 ```
 
-Le client de studio contre un vrai serveur C# (`dotnet publish src/Server/Radio.Server.Host`), avec .NET et FFmpeg :
+The studio client against a real C# server (`dotnet publish src/Server/Radio.Server.Host`), with .NET and FFmpeg:
 
 ```bash
 RADIO_CSHARP_SERVER=…/radio-server.dll cargo test -p radio-client-core --test live_server -- --ignored --test-threads=3
 ```
 
-Le même essai contre le serveur Rust, sans .NET :
+The same test against the Rust server, without .NET:
 
 ```bash
 cargo build -p radio-server-host
 RADIO_RUST_SERVER=$PWD/target/debug/radio-server cargo test -p radio-client-core --test live_server -- --ignored --test-threads=3
 ```
 
-Après un changement de dépendance, réécrire la liste des bibliothèques livrées ([THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)) :
+After a dependency change, rewrite the list of shipped libraries ([THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)):
 
 ```bash
 python3 tools/notices.py
 ```
 
-L'image Docker du serveur Rust, à la place de l'image C#, avec les mêmes réglages et la même base (depuis la racine du dépôt). Sauvegarder la base avant de l'essayer sur une vraie installation :
+The Docker image of the Rust server, in place of the C# image, with the same settings and the same database (from the root of the repository). Back up the database before trying it on a real installation:
 
 ```bash
 docker build -f rust/Dockerfile -t radio-server-rust:local .
 cd deploy/docker && SERVER_IMAGE=radio-server-rust:local docker compose up -d --no-build
 ```
 
-Le poste entier contre le serveur C# (connexion, prise d'antenne, coupure, second facteur, changements de station) :
+The whole client against the C# server (login, taking the air, cut, second factor, station changes):
 
 ```bash
 RADIO_CSHARP_SERVER=…/radio-server.dll cargo test -p radio-client-desktop --test live -- --ignored
 ```
 
-Ouvrir le poste, sans serveur ou avec un dossier de réglages à part :
+Open the client, without a server or with a separate settings folder:
 
 ```bash
 cargo run --release -p radio-client-desktop -- --demo
 cargo run --release -p radio-client-desktop -- --settings-dir /tmp/essai
 ```
 
-Les tests du serveur avec MariaDB, et ceux où le vrai serveur C# reprend une installation écrite en Rust. Sans ces variables, ils ne vérifient rien et comptent comme réussis :
+The server tests with MariaDB, and those where the real C# server takes over an installation written in Rust. Without these variables, they verify nothing and count as passed:
 
 ```bash
 dotnet build tools/reference-server-api -c Release

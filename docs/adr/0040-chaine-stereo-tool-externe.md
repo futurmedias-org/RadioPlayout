@@ -1,92 +1,94 @@
-# ADR-0040 — Chaîne Stereo Tool externe : FLAC vers un mount Icecast d'entrée, Stereo Tool pousse le flux public
+# ADR-0040 — External Stereo Tool chain: FLAC to an input Icecast mount, Stereo Tool pushes the public stream
 
-**Statut** : **remplacé par ADR-0041** (2026-10-03, Stereo Tool intégré au serveur) ; conservé comme mode historique, toujours utilisable tant que le traitement intégré n'est pas activé. Accepté le 2026-09-25 ; chaîne vérifiée sur le serveur d'essai (Debian 13, Stereo Tool 11.05, entrée `/live` → Stereo Tool →
-mount de test `/live-st`, son contrôlé) avant la bascule sur `/live-in` → `/live`.
+**English** · [Français](0040-chaine-stereo-tool-externe.fr.md)
 
-**Retrait du 2026-10-30** (ADR-0043) : les fichiers de cette chaîne (`deploy/stereotool/install-stereotool.sh`, unité `stereotool.service`,
-règle `nftables-stereotool-ui.nft`), le paquet `.deb` et l'unité systemd du serveur sont retirés du dépôt ; ce mode n'est plus livré ni
-documenté pour l'installation. Le champ de profil `MetadataMount` (`--metadata-mount`) reste disponible dans le serveur pour tout montage
-Icecast où les titres doivent partir vers un autre point de montage que celui alimenté. Ce document reste comme trace historique.
+**Status**: **superseded by ADR-0041** (2026-10-03, Stereo Tool built into the server); kept as the historical mode, still usable as long as the built-in processing is not enabled. Accepted on 2026-09-25; chain verified on the test server (Debian 13, Stereo Tool 11.05, `/live` input → Stereo Tool →
+`/live-st` test mount, sound checked) before the switch to `/live-in` → `/live`.
 
-**Contexte** : jusqu'ici la chaîne du serveur d'essai est *serveur d'antenne → encodeur FFmpeg MP3 → Icecast `/live`* : le son part sans traitement
-multibande. L'exploitant veut le passer par **Stereo Tool** avec son preset `.sts`, dans la **version web** (binaire `stereo_tool_gui_64` lancé
-`--no-gui -p <port> -w <whitelist CIDR>`, ses seules options ; pas de `--help`) : un processus séparé sur la même machine, dont l'interface web
-sert à régler, charger la licence et surveiller. Cette version ne lit pas stdin : son entrée « Stream or file (via FFmpeg) » passe par un `ffmpeg`
-externe qui lit une URL, sa sortie streaming est intégrée (libshout, LAME, fdk-aac). ADR-0013 avait prévu Stereo Tool en ligne de commande
-(`ProcessorCommand`, PCM stdin → stdout devant FFmpeg) : pas d'interface web, DSP lié au processus d'antenne.
+**Removal of 2026-10-30** (ADR-0043): the files of this chain (`deploy/stereotool/install-stereotool.sh`, `stereotool.service` unit,
+`nftables-stereotool-ui.nft` rule), the `.deb` package and the server's systemd unit are removed from the repository; this mode is no longer shipped nor
+documented for installation. The `MetadataMount` profile field (`--metadata-mount`) remains available in the server for any Icecast
+mount where titles must go to a different mount point than the one being fed. This document remains as a historical record.
 
-**Décision** : le serveur pousse un **flux sans perte** vers un mount Icecast intermédiaire caché ; Stereo Tool le lit en entrée, traite et
-pousse lui-même le flux public.
+**Context**: until now the test server's chain was *on-air server → FFmpeg MP3 encoder → Icecast `/live`*: the sound left without multiband
+processing. The operator wants to put it through **Stereo Tool** with their `.sts` preset, in the **web version** (binary `stereo_tool_gui_64` launched
+`--no-gui -p <port> -w <CIDR whitelist>`, its only options; no `--help`): a separate process on the same machine, whose web interface
+is used to adjust, load the licence and monitor. This version does not read stdin: its "Stream or file (via FFmpeg)" input goes through an external
+`ffmpeg` that reads a URL, its streaming output is built in (libshout, LAME, fdk-aac). ADR-0013 had planned Stereo Tool on the command line
+(`ProcessorCommand`, PCM stdin → stdout in front of FFmpeg): no web interface, DSP tied to the on-air process.
+
+**Decision**: the server pushes a **lossless stream** to a hidden intermediate Icecast mount; Stereo Tool reads it as input, processes it and
+pushes the public stream itself.
 
 ```
-bus ON AIR ──FfmpegStreamEncoder FLAC──► Icecast /live-in (caché, burst 0) ──► Stereo Tool (entrée FFmpeg → DSP → sortie Icecast intégrée) ──► Icecast /live ──► auditeurs
-      └── titres : /admin/metadata?mount=/live ──────────────────────────────────────────────────────────────────────────────────────────┘
+ON AIR bus ──FfmpegStreamEncoder FLAC──► Icecast /live-in (hidden, burst 0) ──► Stereo Tool (FFmpeg input → DSP → built-in Icecast output) ──► Icecast /live ──► listeners
+      └── titles: /admin/metadata?mount=/live ───────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-- **`StreamCodec.Flac = 3`** : `-c:a flac -sample_fmt s32 -f ogg` (Ogg FLAC 24 bits, ce que FFmpeg choisit de lui-même pour du f32le, figé),
-  pas de `-b:a` : le débit du profil est ignoré et affiché « FLAC sans perte » ; `Content-Type: audio/ogg` ; `ice-audio-info` sans débit ;
-  file bornée de l'encodeur dimensionnée sur le pire cas (2 304 kb/s). Mesuré : bruit rose à −6 dBFS ≈ 1 Mb/s, musique 1 à 1,5 Mb/s.
-- **Titres sur le mount public** : Icecast ignore `/admin/metadata` sur un mount Ogg, et le flux que les auditeurs écoutent est tenu par
-  Stereo Tool. Nouveau champ de profil **`MetadataMount`** (`--metadata-mount /live`, colonne `MetadataMount`, migration du même nom, contrat
-  1.2) : `IcecastSink.UpdateMetadataAsync` vise ce mount avec les identifiants source, null = le mount alimenté. Un profil FLAC avec titres
-  (`MetadataMode` ≠ `Off`) sans mount public est **refusé** à l'enregistrement, message explicite. Stereo Tool n'envoie pas de métadonnées.
-- **Auditeurs** : `ListenerPoller` compte sur `MetadataMount ?? Mount` : `/live-in` n'a qu'un auditeur (Stereo Tool), le public est sur `/live`.
-- **Logger d'antenne** : refuse le FLAC (piges compressées : dimensionnement disque et seuil d'heure plausible) ; `AircheckCatalog` connaît
-  tout de même `.ogg` / `audio/ogg` pour ce codec. **SHOUTcast** : ni Opus ni FLAC ; `--metadata-mount` n'a de sens que pour Icecast.
-- **Stereo Tool sur la machine** (vérifié) : binaire dans `/opt/stereotool/stereo_tool`, utilisateur système `stereotool`, `HOME=/var/lib/stereotool`
-  ; dépendances Debian 13 `libasound2t64 libx11-6 libxfixes3 libxpm4 ffmpeg` (ffmpeg dans le PATH pour l'entrée) et, pour la sortie streaming
-  intégrée (sinon « Streaming is disabled »), `libmp3lame0 libmp3lame-dev` (il ouvre `libmp3lame.so` sans version), `libshout3`, `libfdk-aac2`
-  (**non-free** : composant à ajouter dans `debian.sources`). Unité `deploy/stereotool/stereotool.service` : `Restart=always`, `Nice=5`,
-  `CPUWeight=50`, sans priorité temps réel (complément du 29/09 ci-dessous), pas de limite CPU ;
-  consommation observée avec le preset par défaut ≈ 210 % CPU (deux cœurs) et 420 Mo.
-- **Configuration = un fichier INI** `~/.stereo_tool.rc` (sections `[Nom]`, `Clé=valeur`), écrit par Stereo Tool à l'arrêt et régulièrement :
-  **service arrêté avant toute édition**. Clés de la chaîne : `[Soundcard - Input]` `Device ID=FFmpeg`, `Stream URI=http://127.0.0.1:8000/live-in`,
-  `Sample rate=48000`, `Number of active input channels=2` ; `[Output stream]` (première des huit sorties) `Enabled=1`, `Connection=Icecast`,
+- **`StreamCodec.Flac = 3`**: `-c:a flac -sample_fmt s32 -f ogg` (24-bit Ogg FLAC, what FFmpeg chooses by itself for f32le, frozen),
+  no `-b:a`: the profile bitrate is ignored and shown as "FLAC sans perte"; `Content-Type: audio/ogg`; `ice-audio-info` without bitrate;
+  the encoder's bounded queue sized for the worst case (2,304 kb/s). Measured: pink noise at −6 dBFS ≈ 1 Mb/s, music 1 to 1.5 Mb/s.
+- **Titles on the public mount**: Icecast ignores `/admin/metadata` on an Ogg mount, and the stream listeners hear is held by
+  Stereo Tool. New profile field **`MetadataMount`** (`--metadata-mount /live`, `MetadataMount` column, migration of the same name, contract
+  1.2): `IcecastSink.UpdateMetadataAsync` targets this mount with the source credentials, null = the mount being fed. A FLAC profile with titles
+  (`MetadataMode` ≠ `Off`) without a public mount is **refused** at save time, with an explicit message. Stereo Tool does not send metadata.
+- **Listeners**: `ListenerPoller` counts on `MetadataMount ?? Mount`: `/live-in` has a single listener (Stereo Tool), the public is on `/live`.
+- **Air logger**: refuses FLAC (compressed air-check recordings: disk sizing and plausible hour threshold); `AircheckCatalog` nevertheless knows
+  `.ogg` / `audio/ogg` for this codec. **SHOUTcast**: neither Opus nor FLAC; `--metadata-mount` only makes sense for Icecast.
+- **Stereo Tool on the machine** (verified): binary in `/opt/stereotool/stereo_tool`, system user `stereotool`, `HOME=/var/lib/stereotool`
+  ; Debian 13 dependencies `libasound2t64 libx11-6 libxfixes3 libxpm4 ffmpeg` (ffmpeg in the PATH for the input) and, for the built-in streaming
+  output (otherwise "Streaming is disabled"), `libmp3lame0 libmp3lame-dev` (it opens `libmp3lame.so` without a version), `libshout3`, `libfdk-aac2`
+  (**non-free**: component to add in `debian.sources`). Unit `deploy/stereotool/stereotool.service`: `Restart=always`, `Nice=5`,
+  `CPUWeight=50`, no real-time priority (addendum of 29/09 below), no CPU limit;
+  consumption observed with the default preset ≈ 210% CPU (two cores) and 420 MB.
+- **Configuration = an INI file** `~/.stereo_tool.rc` (sections `[Name]`, `Key=value`), written by Stereo Tool at shutdown and regularly:
+  **service stopped before any edit**. Keys of the chain: `[Soundcard - Input]` `Device ID=FFmpeg`, `Stream URI=http://127.0.0.1:8000/live-in`,
+  `Sample rate=48000`, `Number of active input channels=2`; `[Output stream]` (first of the eight outputs) `Enabled=1`, `Connection=Icecast`,
   `IP address=127.0.0.1`, `Port=8000`, `Mount point=/live`, `Login name=source`, `Password=…`, `Codec/format=MP3`, `Bitrate=128`, `Public=1`,
-  `Name=Ma radio`, `Stream via=Built-in` ; `[Stereo Tool Dynamic Settings]` `Poll STS Enabled=1`, `Poll STS File name=/var/lib/stereotool/presets/live.sts`,
-  `Poll STS Load all settings=1` (Stereo Tool recharge le preset déposé là : c'est ainsi que l'exploitant fournit le sien) ; `[Stereo Tool Configuration]`
-  `Registration key=` (licence), `Port=` / `Whitelist=` (écrasés par `-p` / `-w`), `Password protection on=0` (à activer depuis l'interface,
-  menu engrenage, avant d'exposer le port hors LAN, ou restreindre `-w`). `deploy/stereotool/install-stereotool.sh` (idempotent) fait tout :
-  dépôts non-free, dépendances, utilisateur, dossiers dont `presets/`, téléchargement du binaire (contrôle ELF / taille), unité, **premier
-  démarrage puis arrêt** pour que Stereo Tool écrive son `.rc` complet, patch Python idempotent des clés ci-dessus (mot de passe Icecast par
-  `ICECAST_SOURCE_PASSWORD`), redémarrage.
+  `Name=Ma radio`, `Stream via=Built-in`; `[Stereo Tool Dynamic Settings]` `Poll STS Enabled=1`, `Poll STS File name=/var/lib/stereotool/presets/live.sts`,
+  `Poll STS Load all settings=1` (Stereo Tool reloads the preset dropped there: this is how the operator supplies theirs); `[Stereo Tool Configuration]`
+  `Registration key=` (licence), `Port=` / `Whitelist=` (overridden by `-p` / `-w`), `Password protection on=0` (to be enabled from the interface,
+  gear menu, before exposing the port outside the LAN, or restrict `-w`). `deploy/stereotool/install-stereotool.sh` (idempotent) does everything:
+  non-free repositories, dependencies, user, folders including `presets/`, binary download (ELF / size check), unit, **first
+  start then stop** so that Stereo Tool writes its complete `.rc`, idempotent Python patch of the keys above (Icecast password through
+  `ICECAST_SOURCE_PASSWORD`), restart.
 
-**Alternatives écartées** :
-- *Stereo Tool en `ProcessorCommand`* (version ligne de commande) : pas d'interface web ; un plantage du processeur redémarre l'encodeur ; couplé
-  au processus d'antenne. Reste disponible pour un traitement sans interface.
-- *Bibliothèque Stereo Tool dans le processus d'antenne* (`IDspStage`) : un plantage du DSP tomberait l'antenne, licence différente, serveur Linux headless.
-- *Opus / MP3 vers l'entrée* : perte avant traitement, refusée. *FLAC 16 bits* (≈ 40 % de moins) : écarté pour rester strictement sans perte
-  depuis le bus flottant post-limiteur ; le débit ne compte pas en boucle locale.
-- *Tube / FIFO local entre les deux processus* : Stereo Tool web lit des URL ; une FIFO recouple les cycles de vie et perd l'observabilité de `status-json.xsl`.
-- *Générer un `.stereo_tool.rc` minimal* : Stereo Tool attend son fichier complet (centaines de clés) ; on le laisse l'écrire une fois, puis on
-  ne touche que les clés de la chaîne.
+**Alternatives rejected**:
+- *Stereo Tool as `ProcessorCommand`* (command-line version): no web interface; a processor crash restarts the encoder; coupled
+  to the on-air process. Remains available for processing without an interface.
+- *Stereo Tool library in the on-air process* (`IDspStage`): a DSP crash would bring the air down, different licence, headless Linux server.
+- *Opus / MP3 to the input*: loss before processing, refused. *16-bit FLAC* (≈ 40% less): rejected to stay strictly lossless
+  from the post-limiter floating-point bus; bitrate does not matter on a local loop.
+- *Local pipe / FIFO between the two processes*: web Stereo Tool reads URLs; a FIFO recouples the lifecycles and loses the observability of `status-json.xsl`.
+- *Generating a minimal `.stereo_tool.rc`*: Stereo Tool expects its complete file (hundreds of keys); we let it write it once, then touch
+  only the keys of the chain.
 
-**Conséquences** :
-- Latence ajoutée : pages Ogg de l'encodeur (moins d'une seconde) + Icecast `/live-in` sans burst + tampon d'entrée de Stereo Tool : régler
-  `--delay` du profil pour que le titre suive le son.
-- L'as-run et le now-playing ne changent pas : les titres partent du serveur (`StationEncoderRunner` → `EncoderManager` → `/admin/metadata`)
-  vers `/live` ; fichiers / webhook now-playing inchangés.
-- Deux processus à surveiller : `radio-server` (santé, watchdog) et `stereotool` (`Restart=always`, pas de sd_notify) ; `status-json.xsl` doit
-  montrer deux sources (`/live-in` source radio-server, `/live` source Stereo Tool). Journal `journalctl -u stereotool` très bavard (ffmpeg en
-  `-loglevel debug`) : « FFmpeg command: … » = l'entrée démarre ; « FFmpeg has not returned any samples » transitoire au démarrage, **en boucle =
-  mount d'entrée absent**. Le serveur continue de pousser `/live-in` quand Stereo Tool est arrêté (Icecast garde la source).
-- Dimensionnement : deux cœurs et 512 Mo de plus sur la machine d'antenne.
-- Bascule **sans trou** : 1) déployer radio-server avec le profil FLAC vers `/live-in` (profil MP3 `/live` encore actif), 2) pointer l'entrée de
-  Stereo Tool sur `/live-in`, 3) `radio-server encoder disable RADIO icecast` puis sortie Stereo Tool sur `/live` (Icecast n'accepte qu'une
-  source par mount ; Stereo Tool retente tout seul). Retour arrière : `systemctl stop stereotool` puis `encoder enable RADIO icecast`.
-- Contrat 1.2 : enum étendu et champ facultatif ; le poste ne lit pas les profils, seulement `EncoderStatusDto.Format` (texte).
+**Consequences**:
+- Added latency: Ogg pages of the encoder (under a second) + Icecast `/live-in` without burst + Stereo Tool's input buffer: set the profile's
+  `--delay` so that the title follows the sound.
+- The as-run and the now-playing do not change: titles leave the server (`StationEncoderRunner` → `EncoderManager` → `/admin/metadata`)
+  towards `/live`; now-playing files / webhook unchanged.
+- Two processes to monitor: `radio-server` (health, watchdog) and `stereotool` (`Restart=always`, no sd_notify); `status-json.xsl` must
+  show two sources (`/live-in` radio-server source, `/live` Stereo Tool source). `journalctl -u stereotool` log very chatty (ffmpeg at
+  `-loglevel debug`): "FFmpeg command: …" = the input starts; "FFmpeg has not returned any samples" transient at startup, **in a loop =
+  input mount absent**. The server keeps pushing `/live-in` when Stereo Tool is stopped (Icecast keeps the source).
+- Sizing: two cores and 512 MB more on the on-air machine.
+- **Gapless** switch: 1) deploy radio-server with the FLAC profile to `/live-in` (MP3 `/live` profile still active), 2) point Stereo Tool's input at
+  `/live-in`, 3) `radio-server encoder disable RADIO icecast` then Stereo Tool output on `/live` (Icecast accepts only one
+  source per mount; Stereo Tool retries by itself). Rollback: `systemctl stop stereotool` then `encoder enable RADIO icecast`.
+- Contract 1.2: extended enum and optional field; the studio app does not read the profiles, only `EncoderStatusDto.Format` (text).
 
-**Procédure** : retirée de `docs/guide/administration/mise-en-antenne.md` le 2026-10-30. Profil du serveur d'essai :
+**Procedure**: removed from `docs/guide/administration/mise-en-antenne.md` on 2026-10-30. Test server profile:
 `radio-server encoder add RADIO stereotool-in --host 127.0.0.1 --port 8000 --mount /live-in --codec flac --password … --metadata-mount /live`.
 
-**Tests** : `BuildArguments` FLAC (pas de `-b:a`, `-f ogg`, `-c:a flac`), `ContentType` / `Describe`, flux Ogg FLAC réel vers le mini Icecast
-(`OggS` + `fLaC`, `audio/ogg`, `ice-audio-info` sans débit), titres envoyés au mount public, options CLI → profil → SQLite → relecture,
-validations (FLAC sans mount public, codec inconnu, SHOUTcast), catalogue `.ogg`, logger qui refuse le FLAC, auditeurs sur le mount public.
+**Tests**: `BuildArguments` FLAC (no `-b:a`, `-f ogg`, `-c:a flac`), `ContentType` / `Describe`, real Ogg FLAC stream to the mini Icecast
+(`OggS` + `fLaC`, `audio/ogg`, `ice-audio-info` without bitrate), titles sent to the public mount, CLI options → profile → SQLite → reread,
+validations (FLAC without public mount, unknown codec, SHOUTcast), `.ogg` catalogue, logger that refuses FLAC, listeners on the public mount.
 
-## Complément 2026-09-29 : Stereo Tool passe derrière le moteur d'antenne
+## Addendum 2026-09-29: Stereo Tool goes behind the on-air engine
 
-Mesure sur le serveur d'essai : avec la priorité temps réel (`CAP_SYS_NICE`, threads SCHED_FIFO), les threads de Stereo Tool préemptaient le
-moteur d'antenne (SCHED_OTHER, nice −10) : environ 11 dépassements du temps de rendu par heure, rendu max 90 ms, trou max 381 ms,
-charge 5,4. Sans temps réel, `Nice=5` et `CPUWeight=50` pour Stereo Tool, `CPUWeight=1000` pour `radio-server` : 3 dépassements en
-une heure, rendu max 27 ms, trou max 197 ms, charge 2,0. C'est le moteur d'antenne qui fait l'horloge de toute la chaîne ; Stereo Tool
-lit un flux Icecast tamponné et supporte d'être servi en second. Les deux unités livrées portent ces réglages.
+Measurement on the test server: with real-time priority (`CAP_SYS_NICE`, SCHED_FIFO threads), Stereo Tool's threads preempted the
+on-air engine (SCHED_OTHER, nice −10): about 11 render-time overruns per hour, max render 90 ms, max gap 381 ms,
+load 5.4. Without real time, `Nice=5` and `CPUWeight=50` for Stereo Tool, `CPUWeight=1000` for `radio-server`: 3 overruns in
+one hour, max render 27 ms, max gap 197 ms, load 2.0. It is the on-air engine that keeps the clock of the whole chain; Stereo Tool
+reads a buffered Icecast stream and can bear being served second. Both shipped units carry these settings.

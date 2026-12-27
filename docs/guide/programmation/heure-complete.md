@@ -1,56 +1,57 @@
-# Durée d'antenne et heure complète
+# Air time and the full hour
 
-Une heure d'antenne fait **60:00, écrans compris**, à −5 s / +10 s. Pour y arriver, le générateur, le backtiming, le poste et le moteur
-comptent le temps de la même façon : la **durée d'antenne effective** (`AirTime`) de chaque ligne.
+**English** · [Français](heure-complete.fr.md)
 
-## La durée d'antenne effective
+An hour of air is **60:00, ad breaks included**, at −5 s / +10 s. To get there, the generator, backtiming, the studio app and the engine count
+time the same way: the **effective air time** (`AirTime`) of each line.
 
-Une ligne dure **de son début au départ du suivant** :
+## Effective air time
 
-- le départ du suivant est l'**enchaînement** de la ligne, sinon sa fin, sinon la fin du fichier ; jamais de « point de mix par défaut à
-  3 s de la fin » ;
-- un suivant à heure fixe part à son heure (ancre comprise) ; un suivant à heure souple jamais avant la sienne ;
-- une ligne « Commande » compte 0 ; une voix posée « pendant » un élément n'ajoute rien.
+A line lasts **from its start to the start of the next one**:
 
-Un titre qui enchaîne 12 s avant sa fin compte donc 12 s de moins ; un titre sans enchaînement compte jusqu'au bout. C'est la même mesure
-dans l'éditeur de mix, l'onglet HORLOGES, la colonne Fin de la playlist et le moteur.
+- the start of the next one is the line's **segue**, otherwise its end, otherwise the end of the file; never a "default mix point 3 s before the
+  end";
+- a next line with a fixed time starts at its time (anchor included); a next line with a soft time never before its own;
+- a "Commande" line counts 0; a voice-over "during" an item adds nothing.
 
-## La cible : 60:00 à −5 s / +10 s
+So a track that segues 12 s before its end counts 12 s less; a track with no segue counts to the end. It is the same measure in the mix editor,
+the HORLOGES tab, the Fin (end) column of the playlist and the engine.
 
-- Le générateur vise **de préférence un peu long** : un léger débordement est coupé en fondu par le top ; un trou appelle un bouche-trou.
-- Loin de la fin, tirage normal ; près de la fin, chaque titre se choisit pour finir dans la fenêtre, **règles de rotation respectées
-  d'abord** : un élément qui finit 0 à 10 s après la cible, sinon juste avant ; puis un titre qui laisse un reste finissable ; puis un
-  élément plus court d'une autre source ; en dernier recours, en assouplissant (toujours écrit).
-- La même mesure vaut pour toutes les cibles : « jusqu'à », prochain repère, fin de l'heure, en réservant la place des créneaux fixes qui
-  suivent.
-- Mesuré sur 4 horloges × 3 tirages × 96 heures : **toutes les heures dans la fenêtre** (moyenne +4 s), aucune règle assouplie.
+## The target: 60:00 at −5 s / +10 s
 
-## Écrans compris
+- The generator aims **for slightly long**: a slight overrun is cut with a fade by the top of the hour; a gap calls for a filler.
+- Far from the end, normal draw; near the end, each track is chosen to finish in the window, **rotation rules respected first**: an item that
+  finishes 0 to 10 s after the target, otherwise just before; then a track that leaves a finishable remainder; then a shorter item from another
+  source; as a last resort, by relaxing (always written).
+- The same measure applies to all targets: "until", next marker, end of the hour, reserving the place of the fixed slots that follow.
+- Measured over 4 clocks × 3 draws × 96 hours: **all hours in the window** (average +4 s), no rule relaxed.
 
-- Une heure principale avec deux écrans de 1:35 et 1:20 fait **≈ 57:05 de principale + 2:55 d'écrans = 60:00**.
-- Écrans intégrés par un créneau « Écran (liste séparée) » : leurs lignes sont des lignes de l'heure.
-- Écrans insérés par leur événement : la principale **réserve leur place** (durée planifiée de l'écran, sinon sa cible), à l'endroit où
-  l'action les placera. Une liste qu'aucun événement n'insère n'est pas réservée (« Écran non inséré »).
-- Un écran vide ou absent à l'insertion laisse un trou, comblé par le bouche-trou et écrit au poste.
+## Ad breaks included
 
-## Ce que voit le poste
+- A main hour with two ad breaks of 1:35 and 1:20 is **≈ 57:05 of main + 2:55 of ad breaks = 60:00**.
+- Ad breaks included by an "Écran (liste séparée)" slot: their lines are lines of the hour.
+- Ad breaks inserted by their event: the main list **reserves their place** (the ad break's scheduled length, otherwise its target), where the
+  action will put them. A list that no event inserts is not reserved ("Écran non inséré").
+- An ad break that is empty or absent at insertion leaves a gap, filled by the filler and written in the studio app.
 
-- Colonne **Fin** de chaque ligne (départ + temps d'antenne). Un titre qui part à 01:52 et dure 7:54 affiche « fin 01:59:54 » : l'heure ne
-  s'arrête pas à 52.
-- Ligne **Fin de l'heure** sous la dernière ligne : « Fin de l'heure 01:59:54 · top 02:00:00 », puis « trou de 0:45 comblé par le
-  bouche-trou » ou « déborde de 0:12, coupé en fondu » ; en ambre hors de la fenêtre.
-- Résumé de l'heure du LOG : « n éléments · total 57:05 · écrans réservés 2:55 · heure 60:00 ».
-- `program log RADIO <date> <heure>` écrit « … | +0:04 (ecrans compris : 02:55 reserves) | planifiee ».
+## What the studio app shows
 
-## Heures déjà générées
+- **Fin** column on each line (start + air time). A track that starts at 01:52 and lasts 7:54 shows "fin 01:59:54": the hour does not stop at
+  52.
+- **Fin de l'heure** line under the last line: "Fin de l'heure 01:59:54 · top 02:00:00", then "trou de 0:45 comblé par le bouche-trou" or
+  "déborde de 0:12, coupé en fondu"; in amber outside the window.
+- Summary of the hour in the LOG: "n éléments · total 57:05 · écrans réservés 2:55 · heure 60:00".
+- `program log RADIO <date> <hour>` writes "… | +0:04 (ecrans compris : 02:55 reserves) | planifiee".
 
-Les heures en base **ne changent pas d'elles-mêmes** (jamais de programmation changée dans le dos de l'opérateur) : pour en profiter,
-régénérer les heures futures non chargées avec `--keep-manual`. Voir [Générer et régénérer](generation.md).
+## Hours already generated
 
-## Vérifié par un rejeu de l'antenne
+Hours in the database **do not change by themselves** (never a schedule changed behind the operator's back): to benefit, regenerate the future
+hours that are not loaded with `--keep-manual`. See [Generating and regenerating](generation.md).
 
-`AirTimeSimulationTests` rejoue des heures générées avec le vrai moteur, les vrais players et le vrai bus, sur une horloge manuelle et sans
-carte son (une heure en environ une seconde) : fin réelle = plan à 1 s près, chaque ligne à moins d'1 s de son heure, et sur **six heures
-d'affilée** aucun trou de plus de 10 s avant un top ni aucun top retardé (+20 ms, un pas).
+## Verified by an air replay
 
-Décisions : [ADR-0011](../../adr/0011-programmation-musicale.md) (compléments des 29 et 30 septembre), [ADR-0021](../../adr/0021-editeur-de-mix.md).
+`AirTimeSimulationTests` replays generated hours with the real engine, the real players and the real bus, on a manual clock and with no sound
+card (an hour in about a second): real end = plan within 1 s, each line within 1 s of its time, and over **six hours in a row** no gap of more
+than 10 s before a top of the hour and no late top (+20 ms, one step).
+
+Decisions: [ADR-0011](../../adr/0011-programmation-musicale.md) (addenda of 29 and 30 September), [ADR-0021](../../adr/0021-editeur-de-mix.md).

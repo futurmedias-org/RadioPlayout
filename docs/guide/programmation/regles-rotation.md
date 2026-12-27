@@ -1,72 +1,73 @@
-# Règles et tirage par pénalités
+# Rules and penalty-based draw
 
-Les règles de rotation disent à quelle distance un même artiste, un même titre ou un même fichier peut revenir. Le générateur tire parmi
-les titres les moins récemment diffusés qui respectent ces règles ; s'il n'en trouve pas, il assouplit et **l'écrit toujours** dans le
-rapport.
+**English** · [Français](regles-rotation.fr.md)
 
-## Les règles
+Rotation rules say how far apart the same artist, the same track or the same file may come back. The generator draws among the least
+recently aired tracks that respect these rules. If it finds none, it relaxes them and **always writes it** in the report.
 
-| Règle | Défaut station | Exemple |
+## The rules
+
+| Rule | Station default | Example |
 |---|---|---|
-| Séparation **même artiste** | 60 min | 2 h |
-| Séparation **même titre** (même artiste + titre, reprises comprises) | 180 min | 3 h |
-| Séparation **même fichier** (la piste) | 180 min | 3 h |
-| Séparation **même album** | 30 min | — |
-| Flux d'énergie | jamais deux titres lents de suite (l'habillage intercalé ne compte pas) | |
-| Fenêtre de tirage | 15 % : tirage au hasard parmi les 15 % les moins récemment diffusés | |
-| Tolérance | 30 s | |
-| Plafond par heure | par catégorie | |
+| **Same artist** separation | 60 min | 2 h |
+| **Same track** separation (same artist + title, covers included) | 180 min | 3 h |
+| **Same file** separation (the audio track) | 180 min | 3 h |
+| **Same album** separation | 30 min | — |
+| Energy flow | never two slow tracks in a row (imaging in between does not count) | |
+| Draw window | 15%: random draw among the 15% least recently aired | |
+| Tolerance | 30 s | |
+| Cap per hour | per category | |
 
-Chaque règle se **surcharge par catégorie** : titre, artiste, fichier, album, plafond par heure, budget. Par exemple : Nouveautés artiste 4 h
-et fichier 4 h, Gold fichier 5 h, jingles tout à 0.
+Each rule can be **overridden per category**: title, artist, file, album, cap per hour, budget. For example: New releases artist 4 h and file
+4 h, Gold file 5 h, jingles all at 0.
 
-Un titre rangé dans plusieurs catégories (contrat 1.33) garde les surcharges de sa **catégorie principale**, où qu'il soit tiré : il ne compte pas
-dans le plafond par heure d'une catégorie où il n'est qu'en secondaire (voir [la médiathèque](../antenne/mediatheque.md#un-titre-dans-plusieurs-catégories)).
+A track filed in several categories (contract 1.33) keeps the overrides of its **main category**, wherever it is drawn: it does not count
+towards the per-hour cap of a category where it is only secondary (see [the library](../antenne/mediatheque.md#a-track-in-several-categories)).
 
-Les filtres durs ne sont **jamais** assouplis : masque de diffusion, période de validité, durée maximale, fichier manquant, fiche hors diffusion.
+Hard filters are **never** relaxed: airing mask, validity period, maximum length, missing file, item off air.
 
-## Le tirage par pénalités
+## The penalty-based draw
 
-Chaque séparation enfreinte coûte une pénalité **graduée** : pleine si le passage est collé, nulle à la limite de la fenêtre
-(`P × (fenêtre − distance) / fenêtre`). « Deux lents de suite » coûte sa propre pénalité. Les candidats sont triés des moins pénalisés aux
-plus pénalisés, puis des moins récemment diffusés, et le tirage aléatoire porte sur le début de cette liste.
+Each separation broken costs a **graded** penalty: full if the airings are back to back, zero at the edge of the window
+(`P × (window − distance) / window`). "Two slow ones in a row" costs its own penalty. Candidates are sorted from least to most penalised,
+then from least recently aired, and the random draw is made on the start of this list.
 
-| Pénalité par défaut | Valeur |
+| Default penalty | Value |
 |---|---|
-| Même fichier | 100 |
-| Même titre | 80 |
-| Même artiste | 50 |
-| Même album | 20 |
-| Énergie | 10 |
+| Same file | 100 |
+| Same track | 80 |
+| Same artist | 50 |
+| Same album | 20 |
+| Energy | 10 |
 
-Le **budget** (`MaxPenalty`, par station et par catégorie) fixe ce qui est acceptable :
+The **budget** (`MaxPenalty`, per station and per category) sets what is acceptable:
 
-- **0 = règles dures** (le défaut) ;
-- au-delà, un titre dont la pénalité tient dans le budget est tiré sans assouplissement, et l'écart est écrit en information
-  (« Écart accepté »).
+- **0 = hard rules** (the default);
+- above that, a track whose penalty fits within the budget is drawn without relaxing, and the offset is written as information
+  ("Écart accepté").
 
-## L'assouplissement
+## Relaxing
 
-Si aucun candidat ne passe, les règles sont tolérées par paliers, chacun **écrit** sur la ligne et dans le rapport :
+If no candidate passes, the rules are tolerated in steps, each one **written** on the line and in the report:
 
-1. énergie ;
-2. album ;
-3. artiste toléré à partir de la moitié de la fenêtre ;
-4. artiste au quart et titre à la moitié ;
-5. tout (le fichier n'est jamais toléré avant ce dernier palier ; jamais deux fois le même élément de suite).
+1. energy;
+2. album;
+3. artist tolerated from half the window;
+4. artist at a quarter and track at half;
+5. everything (the file is never tolerated before this last step; never the same item twice in a row).
 
-Le rapport le dit en mots : « séparation artiste réduite de moitié : même artiste il y a 22 min (minimum 1 h) ». Voir
-[Comprendre les conflits](conflits.md).
+The report says it in words: "séparation artiste réduite de moitié : même artiste il y a 22 min (minimum 1 h)". See
+[Understanding conflicts](conflits.md).
 
-## L'onglet RÈGLES
+## The RÈGLES tab
 
-- **Séparations** en minutes (même artiste, même titre, même fichier, même album).
-- **Tirage** : fenêtre en %, tolérance en s, flux d'énergie.
-- **Assouplissement** : préréglages **Strict** (écart accepté 0) · **Équilibré** (40) · **Souple** (100), qui remettent les coûts par défaut
-  sans toucher aux séparations ; valeurs détaillées repliées.
-- **Surcharges par catégorie** : la valeur de la station s'affiche en gris dans chaque champ vide ; vider une ligne retire la surcharge.
+- **Separations** in minutes (same artist, same track, same file, same album).
+- **Draw**: window in %, tolerance in s, energy flow.
+- **Relaxing**: presets **Strict** (accepted offset 0) · **Équilibré** ("Balanced", 40) · **Souple** ("Loose", 100), which restore the default costs
+  without touching the separations; detailed values folded away.
+- **Overrides per category**: the station's value shows in grey in each empty field; clearing a line removes the override.
 
-## En ligne de commande
+## On the command line
 
 ```bash
 radio-server program rules RADIO --artist 120 --title 180 --track 180 --max-penalty 0
@@ -77,7 +78,7 @@ radio-server program category-rule RADIO JINGLE --title 0 --artist 0 --track 0 -
 radio-server program category-rule RADIO GOLD --clear
 ```
 
-L'historique pris en compte comprend l'historique de diffusion, le log déjà planifié (avant **et** après l'heure générée) et la playlist en
-attente. La migration mAirList reprend 1,3 million de lignes d'historique : la mémoire de séparation existe dès le premier jour.
+The history taken into account includes the airing history, the already scheduled log (before **and** after the generated hour) and the
+waiting playlist. The mAirList migration brings over 1.3 million lines of history: the separation memory exists from day one.
 
-Décisions : [ADR-0011](../../adr/0011-programmation-musicale.md), [ADR-0027](../../adr/0027-tirage-par-penalites.md).
+Decisions: [ADR-0011](../../adr/0011-programmation-musicale.md), [ADR-0027](../../adr/0027-tirage-par-penalites.md).

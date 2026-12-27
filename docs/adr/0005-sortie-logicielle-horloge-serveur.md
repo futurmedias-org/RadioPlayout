@@ -1,15 +1,15 @@
-# ADR-0005 — La sortie logicielle est une sortie de production, pas un bouchon de test
+# ADR-0005 — The software output is a production output, not a test stub
 
-**Statut** : accepté (2026-09-20)
+**English** · [Français](0005-sortie-logicielle-horloge-serveur.fr.md)
 
-**Contexte** : le serveur nominal (VPS) n'a pas de carte son ; il doit pourtant cadencer l'antenne
-et alimenter les encodeurs. Le client doit aussi pouvoir tourner « sans aucune carte son physique ».
+**Status**: accepted (2026-09-20)
 
-**Décision** : `NullAudioBackend` cadence le bus avec une horloge `Stopwatch` (attente hybride
-sommeil + spin, `timeBeginPeriod(1)` sur Windows), livre chaque bloc via `Tap` (futur
-`Radio.Server.Encoders`), et est traité comme n'importe quel autre backend : mêmes tests, mêmes
-statistiques, même repli. Une sortie ALSA/PipeWire viendra en plus, pas à la place.
+**Context**: the nominal server (a VPS) has no sound card, yet it must pace the air and feed the encoders. The client must also be able to run "without
+any physical sound card".
 
-**Conséquence** : la dérive de l'horloge logicielle par rapport au temps réel doit rester nulle en
-moyenne (rattrapage borné à 4 périodes pour ne pas rafaler après une pause de debug). Elle sera
-mesurée dans le test d'endurance serveur du jalon 8.
+**Decision**: `NullAudioBackend` paces the bus with a `Stopwatch` clock (hybrid wait: sleep + spin, `timeBeginPeriod(1)` on Windows), delivers each
+block through `Tap` (the future `Radio.Server.Encoders`), and is treated like any other backend: same tests, same statistics, same fallback. An
+ALSA/PipeWire output will come in addition, not instead.
+
+**Consequence**: the drift of the software clock against real time must stay zero on average (catch-up bounded to 4 periods so as not to burst after a
+debugger pause). It will be measured in the server endurance test of milestone 8.

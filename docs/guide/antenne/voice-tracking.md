@@ -1,62 +1,59 @@
-# Voice tracking entre deux éléments
+# Voice tracking between two items
 
-Le voice tracking enregistre la voix de l'animateur entre deux éléments, en écoutant la fin du précédent et le début du suivant comme à
-l'antenne. Tout se pilote à la barre d'espace, en quatre étapes. La prise devient un élément de playlist ordinaire.
+**English** · [Français](voice-tracking.fr.md)
 
-## Ouvrir
+Voice tracking records the presenter's voice between two items, listening to the end of the previous one and the start of the next one as on the air. Everything is driven with the space bar, in
+four steps. The take becomes an ordinary playlist item.
 
-- **Ctrl+T** sur l'élément sélectionné (A) : voix **entre A et B** si un suivant est en attente, voix **après A** sinon.
-- **Clic droit › Voice track avant… / après…** : voix calée sur un seul élément. **Voice track pendant…** pose une voix par-dessus un
-  élément : voir [Voice track avant, après, pendant](voice-track-libre.md).
+## Opening
 
-## Les quatre étapes (Espace)
+- **Ctrl+T** on the selected item (A): voice **between A and B** if a next item is pending, voice **after A** otherwise.
+- **Right-click › Voice track avant… / après…**: a voice fitted to a single item. **Voice track pendant…** lays a voice over an item: see [Voice track before, after, during](voice-track-libre.md).
 
-Le bandeau du haut écrit « 1 DÉPART · 2 PARLER · 3 LANCER · 4 STOP · ÉCOUTER · VALIDER » ; une phrase dessous dit toujours ce que fera la
-prochaine touche.
+## The four steps (Space)
 
-| Étape | Touche | Ce qui se passe | Compteur |
+The banner at the top reads "1 DÉPART · 2 PARLER · 3 LANCER · 4 STOP · ÉCOUTER · VALIDER" ("1 START · 2 SPEAK · 3 LAUNCH · 4 STOP · LISTEN · CONFIRM"); a sentence below always says what the next
+key will do.
+
+| Step | Key | What happens | Counter |
 |---|---|---|---|
-| 1. **DÉPART** | Espace (ou P) | La fin de A joue au casque depuis 8 s avant son enchaînement. | « fin de A dans 8.0 » |
-| 2. **PARLER** | Espace (ou M) | Le micro s'ouvre, la musique baisse ; la piste « Voix » se dessine en direct. | « voix 0:03 » |
-| 3. **LANCER** | Espace | B part sous la voix. | « intro restante 0:12 », ambre sous 3 s, rouge avec « vous parlez sur le chant » |
-| 4. **STOP** | Espace (ou F12) | Fin de la prise. La même image devient le résultat. | « prise » |
+| 1. **DÉPART** | Space (or P) | The end of A plays in the headphones from 8 s before its segue. | "fin de A dans 8.0" ("end of A in 8.0") |
+| 2. **PARLER** | Space (or M) | The microphone opens, the music ducks; the "Voix" track is drawn live. | "voix 0:03" ("voice 0:03") |
+| 3. **LANCER** | Space | B starts under the voice. | "intro restante 0:12" ("intro remaining 0:12"), amber under 3 s, red with "vous parlez sur le chant" ("you are talking over the vocals") |
+| 4. **STOP** | Space (or F12) | End of the take. The same picture becomes the result. | "prise" ("take") |
 
-M ouvre directement le micro, sans écouter A. Dans le cas « après A », il n'y a pas d'étape LANCER : la prise s'arrête au STOP et le VT
-enchaîne à sa fin. Dans le cas « avant B », il n'y a pas d'écoute : la prise démarre à PARLER et Espace lance B.
+M opens the microphone directly, without listening to A. In the "after A" case, there is no LANCER step: the take stops at STOP and the VT segues at its end. In the "before B" case, there is no
+listening: the take starts at PARLER and Space launches B.
 
-## La ligne de temps
+## The timeline
 
-Un axe en secondes (0 = l'enchaînement de A) et trois pistes, une seule tête de lecture :
+An axis in seconds (0 = the segue of A) and three tracks, a single playhead:
 
-- **A — fin** : la vraie forme d'onde du précédent, marqueurs « enchaînement » et « fin », dessinée plus bas et éteinte là où elle baisse
-  sous la voix ;
-- **VOIX** : la prise, construite en direct à partir des crêtes réelles du micro (silences du gate éteints), recalculée depuis le fichier
-  WAV après le STOP ;
-- **B — intro** : le suivant depuis son début, marqueur « fin d'intro », en fantôme tant qu'il n'est pas lancé.
+- **A — fin** (end): the real waveform of the previous item, "segue" and "end" markers, drawn lower and dimmed where it ducks under the voice;
+- **VOIX** (voice): the take, built live from the microphone's real peaks (gate silences dimmed), recomputed from the WAV file after STOP;
+- **B — intro**: the next item from its start, "end of intro" marker, ghosted until it is launched.
 
-Le micro a son vumètre à trois zones écrites (trop bas · bon · trop fort) et deux puces : « Silence / Voix détectée » (le gate) et
-« Compression −1,8 dB ».
+The microphone has its VU meter with three written zones (trop bas · bon · trop fort, i.e. too low · good · too loud) and two chips: "Silence / Voix détectée" ("Silence / Voice detected", the
+gate) and "Compression −1,8 dB".
 
-## Caler, réécouter, valider
+## Adjusting, listening again, confirming
 
-- **Glisser** la voix (par rapport à A) ou le départ de B (dans la voix) à la souris ; ou choisir la poignée (**1** la voix, **2** le
-  départ de B) et la caler avec ← / → (0,1 s ; Maj 1 s ; Ctrl 0,01 s). Un déplacement refusé est expliqué en une phrase.
-- **◁ Réécouter** (Espace) : le résultat comme à l'antenne, depuis 3 s avant la voix (trois players chaînés au casque).
-- **↺ Nouvelle prise** (Retour arrière), **✓ Valider** (Ctrl+S : insère dans la playlist et ferme), **Annuler** (Échap ; confirmation
-  seulement si une prise serait perdue).
-- **Son · dessous −12 dB** : gain de la voix et baisse de ce qui joue sous elle (voir [voice track libre](voice-track-libre.md)).
+- **Drag** the voice (relative to A) or the start of B (within the voice) with the mouse; or choose the handle (**1** the voice, **2** the start of B) and nudge it with ← / → (0.1 s; Shift 1 s;
+  Ctrl 0.01 s). A refused move is explained in one sentence.
+- **◁ Réécouter** ("Listen again", Space): the result as on the air, from 3 s before the voice (three chained players in the headphones).
+- **↺ Nouvelle prise** ("New take", Backspace), **✓ Valider** ("Confirm", Ctrl+S: inserts into the playlist and closes), **Annuler** ("Cancel", Esc; confirmation only if a take would be lost).
+- **Son · dessous −12 dB**: voice gain and ducking of what plays under it (see [free voice track](voice-track-libre.md)).
 
-L'état est écrit dans l'en-tête : PRÊT, ÉCOUTE, ENREGISTREMENT, TERMINÉ, ANNULÉ, avec sa phrase.
+The state is written in the header: PRÊT, ÉCOUTE, ENREGISTREMENT, TERMINÉ, ANNULÉ (ready, listening, recording, finished, cancelled), with its sentence.
 
-## Ce que devient la prise
+## What becomes of the take
 
-- Un **élément de playlist ordinaire** (nature Voice track, fichier WAV 24 bits) : début et fin rognés des silences, **enchaînement = l'instant
-  où B démarre** (talk-over sur l'intro). L'automation rejoue exactement ce que l'animateur a entendu.
-- Les marqueurs **de cette diffusion** de A sont révisés (enchaînement avancé au début de la voix, fondu de 2 s si la voix coupe la fin) ;
-  le titre A en médiathèque n'est pas modifié.
-- Côté serveur, le WAV devient un élément de la station (dossier `voicetracks/<station>/<aaaa>/<mm>/`), l'auteur dans le commentaire. Les
-  voice tracks non utilisés de plus de 30 jours sont purgés une fois par jour.
-- Chaîne micro : coupe-bas 80 Hz, gate, compresseur léger, limiteur ; réglable dans Paramètres › Voice tracking.
-- Avertissements en phrases : « La voix dépasse la fin d'intro de « B » de 2 s : le début du chant sera couvert. »
+- An **ordinary playlist item** (kind Voice track, 24-bit WAV file): start and end trimmed of silences, **segue = the moment B starts** (talk-over on the intro). The automation replays exactly what
+  the presenter heard.
+- The markers **of this airing** of A are revised (segue moved up to the start of the voice, 2 s fade if the voice cuts the end); the track A in the library is not modified.
+- On the server side, the WAV becomes an item of the station (folder `voicetracks/<station>/<yyyy>/<mm>/`), the author in the comment. Unused voice tracks older than 30 days are purged once a day.
+- Microphone chain: 80 Hz low-cut, gate, light compressor, limiter; adjustable in Paramètres › Voice tracking.
+- Warnings in sentences: "La voix dépasse la fin d'intro de « B » de 2 s : le début du chant sera couvert." ("The voice runs 2 s past the end of the intro of "B": the start of the vocals will be
+  covered.")
 
-Décision : [ADR-0014](../../adr/0014-voice-tracking.md).
+Decision: [ADR-0014](../../adr/0014-voice-tracking.md).

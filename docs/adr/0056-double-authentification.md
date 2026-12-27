@@ -1,152 +1,154 @@
-# ADR-0056 — Double authentification : un code par téléphone aux connexions par mot de passe, jamais sur une session ouverte
+# ADR-0056 — Two-factor authentication: a phone code on password logins, never on an open session
 
-**Date** : 2026-11-06 · **Statut** : accepté · **Origine** : « Rajouter du TOTP à la première connexion avec les instructions ». **Contrat** : 1.20 (mineur). **Liens** : ADR-0016 (comptes, jetons,
-renouvellement), ADR-0044 (administration web, limitation des tentatives), ADR-0051 (secours en lecture seule), ADR-0055 (une version du poste attend son serveur), ADR-0057 (`ServerSecretBox`).
+**English** · [Français](0056-double-authentification.fr.md)
 
-## Contexte
-- Le poste et l'administration web partagent les mêmes comptes, protégés par un mot de passe seul (PBKDF2, limitation partagée, ADR-0044). Ces comptes pilotent une antenne.
-- **Un poste à l'antenne ne doit jamais être coupé.** Son jeton de session vit 12 h, se renouvelle tout seul (`/api/auth/refresh`) et se reprend au démarrage. Rien de cela ne doit dépendre d'un
-  téléphone, ni un jour de panne, ni à 3 h du matin.
-- Comment le dépôt protège ses secrets : le secret des jetons, les clés de protection des données et les adresses de webhooks sont en clair en base (« la base est le coffre », `DbXmlRepository`). ADR-0057, écrit
-  en même temps, a introduit `ServerSecretBox`, avec une clé hors de la base : c'est le modèle suivi ici.
-- Produit loué à plusieurs radios : rien de propre à une station ou à un déploiement.
+**Date**: 2026-11-06 · **Status**: Accepted · **Origin**: "Add TOTP at the first login with the instructions". **Contract**: 1.20 (minor). **Links**: ADR-0016 (accounts, tokens,
+renewal), ADR-0044 (web administration, attempt limiting), ADR-0051 (read-only fallback), ADR-0055 (a studio app version waits for its server), ADR-0057 (`ServerSecretBox`).
 
-## Décisions
+## Context
+- The studio app and the web administration share the same accounts, protected by a password alone (PBKDF2, shared limiting, ADR-0044). These accounts drive an air.
+- **An on-air studio app must never be cut.** Its session token lives 12 h, renews itself (`/api/auth/refresh`) and is resumed at startup. None of this must depend on a
+  phone, neither on an outage day, nor at 3 a.m.
+- How the repository protects its secrets: the token secret, the data protection keys and the webhook addresses are in clear in the database ("the database is the vault", `DbXmlRepository`). ADR-0057, written
+  at the same time, introduced `ServerSecretBox`, with a key outside the database: this is the model followed here.
+- Product rented to several radios: nothing specific to a station or a deployment.
 
-### Seules les connexions par mot de passe sont concernées
-Un mot de passe bon ne donne plus de session : il donne l'étape suivante. Jetons existants, reprise, renouvellement, WebSocket, session web ouverte : aucune de ces routes ne regarde le second
-facteur. Une réinitialisation ne coupe rien non plus. Un poste dont la session a expiré se reconnecte par le mot de passe puis le code ; l'écran du poste sait le faire sur le client de l'antenne ouverte
-(`ConnectViewModel.ForReconnect`), le studio local continue alors de jouer. Dans le nouveau poste, un bandeau propose « Se reconnecter » dès que le serveur refuse le jeton, et cet écran s'ouvre à côté de l'antenne,
-sans fermer la session ni couper l'audio .
+## Decisions
 
-### Deux étapes, avec un jeton court qui n'ouvre rien
-`POST /api/auth/login` répond **403** avec `code` `totp_required` ou `totp_enrollment_required` et un jeton de deuxième étape (`challenge`). L'administration web pose le même jeton dans un cookie
-`radio_2fa` (HttpOnly, SameSite=Strict, chemin `/admin/login`) et redirige vers `/admin/login/code` ou `/admin/login/enrolement`. Aucun cookie `radio_admin`, aucun jeton porteur avant le code. Le chemin
-de retour (`rd`) traverse ces pages : une application déclarée (ADR-0058, `/oidc/authorize`) n'obtient rien avant le code, et son retour aboutit ensuite.
+### Only password logins are concerned
+A good password no longer gives a session: it gives the next step. Existing tokens, resumption, renewal, WebSocket, open web session: none of these routes looks at the second
+factor. A reset cuts nothing either. A studio app whose session has expired reconnects through the password then the code; the studio app screen knows how to do this on the client of the open air
+(`ConnectViewModel.ForReconnect`), the local studio then keeps playing. In the new studio app, a banner offers **Se reconnecter** ("Reconnect") as soon as the server refuses the token, and this screen opens beside the air,
+without closing the session or cutting the audio.
 
-Le jeton : deux segments signés HMAC-SHA-256 avec une clé dérivée à part (HKDF). Il ne peut donc pas passer pour un jeton porteur (trois segments, autre clé), ni l'inverse. Il porte le compte,
-l'étape, l'empreinte du mot de passe (le changer le rend caduc), un nonce et sa fin : **5 min** pour saisir un code, **20 min** pour un enrôlement (installer une appli prend du temps).
+### Two steps, with a short token that opens nothing
+`POST /api/auth/login` answers **403** with `code` `totp_required` or `totp_enrollment_required` and a second-step token (`challenge`). The web administration puts the same token in a cookie
+`radio_2fa` (HttpOnly, SameSite=Strict, path `/admin/login`) and redirects to `/admin/login/code` or `/admin/login/enrolement`. No `radio_admin` cookie, no bearer token before the code. The return path
+(`rd`) goes through these pages: a declared application (ADR-0058, `/oidc/authorize`) gets nothing before the code, and its return then succeeds.
 
-**Pas de remise à zéro des échecs au bon mot de passe.** Le limiteur (`LoginThrottle`) n'oublie les échecs qu'une fois le code accepté : sinon, qui connaît le mot de passe essaierait des codes sans
-limite en se reconnectant tous les quatre essais. `LastLoginUtc` et la ligne d'audit `login` n'arrivent aussi qu'à la fin.
+The token: two segments signed HMAC-SHA-256 with a separately derived key (HKDF). It therefore cannot pass for a bearer token (three segments, another key), nor the other way round. It carries the account,
+the step, the fingerprint of the password (changing it makes it void), a nonce and its end: **5 min** to enter a code, **20 min** for an enrolment (installing an app takes time).
 
-### RFC 6238, avec anti-rejeu en base
-SHA-1, pas de 30 s, 6 chiffres : c'est ce que toutes les applis comprennent (Google Authenticator ignore le reste), et HMAC-SHA-1 reste sûr ici. Tolérance d'un pas de chaque côté. Comparaison à temps
-constant, tous les pas comparés. Dernier pas accepté en base (`UserTotp.LastStep`), mis à jour par un `UPDATE … WHERE LastStep < pas` : de deux requêtes simultanées, y compris sur deux processus, une
-seule passe. Le code qui confirme l'enrôlement consomme son pas. Un rejeu compte comme un échec dans le limiteur, mais il est dit à l'écran (« ce code vient déjà de servir ») : deux connexions dans
-les mêmes 30 s arrivent à des gens honnêtes.
+**No reset of failures at the right password.** The limiter (`LoginThrottle`) forgets the failures only once the code is accepted: otherwise, whoever knows the password would try codes without
+limit by logging in again every four tries. `LastLoginUtc` and the `login` audit line also arrive only at the end.
 
-### Secret chiffré au repos : `ServerSecretBox`, clé hors de la base
-`UserTotp.SecretProtected` passe par `ServerSecretBox` (ADR-0057) : AES-256-GCM, format `v1.nonce.tag.chiffre`, le compte dans le but du chiffrement (une ligne copiée sur un autre compte ne se déchiffre pas). La clé est
-`RADIO_SECRETS_KEY`, sinon le fichier `secrets.key` tiré au sort dans `RADIO_TLS_DIR`. Le secret n'est rendu que pendant un enrôlement non confirmé, jamais après.
+### RFC 6238, with anti-replay in the database
+SHA-1, 30 s step, 6 digits: this is what all apps understand (Google Authenticator ignores the rest), and HMAC-SHA-1 remains safe here. Tolerance of one step on each side. Constant-time
+comparison, all steps compared. Last accepted step in the database (`UserTotp.LastStep`), updated by an `UPDATE … WHERE LastStep < step`: of two simultaneous requests, including on two processes, only
+one goes through. The code that confirms the enrolment consumes its step. A replay counts as a failure in the limiter, but it is said on screen ("ce code vient déjà de servir", i.e. "this code has just been used"): two logins within
+the same 30 s happen to honest people.
 
-**Écarté : une clé dérivée de `RADIO_API_SECRET`**, la première version de cet ADR. Ce secret est gardé en base par défaut : une copie de la base aurait donné à la fois le secret chiffré et de quoi le déchiffrer.
+### Secret encrypted at rest: `ServerSecretBox`, key outside the database
+`UserTotp.SecretProtected` goes through `ServerSecretBox` (ADR-0057): AES-256-GCM, format `v1.nonce.tag.cipher`, the account in the purpose of the encryption (a row copied to another account cannot be decrypted). The key is
+`RADIO_SECRETS_KEY`, otherwise the file `secrets.key` drawn at random in `RADIO_TLS_DIR`. The secret is returned only during an unconfirmed enrolment, never afterwards.
 
-Ce que ce chiffrement protège vraiment : une copie de la base seule ne donne pas les secrets des téléphones. La base **et** le volume (ou la variable), si : c'est pourquoi la clé se sauvegarde à part. Il ne ferme pas une
-autre porte, qui existait avant lui : sans `RADIO_API_SECRET`, qui lit la base peut forger un jeton porteur et un cookie d'administration pour le serveur en service, sans passer par le code. Un déploiement qui veut fermer
-aussi celle-là fixe `RADIO_API_SECRET` (chart : `api.secret.existingSecret`). Le jeton court de la deuxième étape reste signé avec une clé dérivée de ce secret : il ne vit que quelques minutes et n'est pas gardé.
+**Ruled out: a key derived from `RADIO_API_SECRET`**, the first version of this ADR. This secret is kept in the database by default: a copy of the database would have given both the encrypted secret and the means to decrypt it.
 
-**Si la clé est perdue ou change** (volume perdu, base restaurée ailleurs, `RADIO_SECRETS_KEY` remplacée) : les secrets ne se déchiffrent plus, aucun compte ne peut plus valider son code. Le serveur **refuse** (409
-`totp_unreadable`, ligne d'audit, avertissement au journal) : jamais d'entrée sans vérification, jamais de réenrôlement automatique, qui donnerait la main à quiconque connaît le mot de passe. Les codes de secours passent encore
-(ils ne dépendent pas de la clé). Réparer : `radio-server user totp-reset <compte>`, qui n'a pas besoin de la clé, ou la page du compte depuis un administrateur entré par un code de secours ; chaque compte relie alors de
-nouveau son téléphone, sous la nouvelle clé. Pendant l'opération, `RADIO_TOTP=off` laisse entrer au mot de passe seul.
+What this encryption really protects: a copy of the database alone does not give the phone secrets. The database **and** the volume (or the variable) does: that is why the key is backed up separately. It does not close another
+door, which existed before it: without `RADIO_API_SECRET`, whoever reads the database can forge a bearer token and an administration cookie for the running server, without going through the code. A deployment that wants to close
+that one too sets `RADIO_API_SECRET` (chart: `api.secret.existingSecret`). The short second-step token stays signed with a key derived from this secret: it lives only a few minutes and is not kept.
 
-**Sans aucune clé utilisable** (dossier en lecture seule, `RADIO_SECRETS_KEY` trop courte) : `ServerSecretBox` refuse d'écrire, rien ne part en clair. Personne ne peut relier de téléphone (503 `totp_key_unavailable`, message à
-l'écran) ni valider un code, seuls les codes de secours passent ; le journal le dit en erreur dès le démarrage. Les sessions ouvertes et l'antenne n'en souffrent pas. Issue : corriger la clé, ou `RADIO_TOTP=off`.
+**If the key is lost or changes** (volume lost, database restored elsewhere, `RADIO_SECRETS_KEY` replaced): the secrets can no longer be decrypted, no account can validate its code any more. The server **refuses** (409
+`totp_unreadable`, audit line, warning in the log): never an entry without verification, never an automatic re-enrolment, which would hand control to whoever knows the password. The backup codes still work
+(they do not depend on the key). To repair: `radio-server user totp-reset <account>`, which does not need the key, or the account page from an administrator who got in with a backup code; each account then links
+its phone again, under the new key. During the operation, `RADIO_TOTP=off` lets people in with the password alone.
 
-**Plusieurs processus `run` sur une même base** (plusieurs releases du chart) : ils doivent partager la clé (`RADIO_SECRETS_KEY`, chart : `secretsKey.existingSecret`, le même Secret partout). Chacun avec son propre `secrets.key`,
-un téléphone relié par l'un serait refusé par l'autre. Même chose sur un volume non persistant, où le fichier se perd à chaque redémarrage : les notes du chart le signalent. **Le flux de secours n'en a pas besoin** : il ne lit
-ni ces tables ni la clé, et le chart ne la lui donne pas.
+**With no usable key at all** (read-only folder, `RADIO_SECRETS_KEY` too short): `ServerSecretBox` refuses to write, nothing goes out in clear. Nobody can link a phone (503 `totp_key_unavailable`, message on
+screen) nor validate a code, only the backup codes work; the log says so as an error from startup. Open sessions and the air do not suffer from it. Way out: fix the key, or `RADIO_TOTP=off`.
 
-### L'enrôlement n'est effectif qu'au premier code, et le titulaire garde la main
-Une ligne sans `ConfirmedAtUtc` n'a aucun effet : le compte n'entre toujours pas. Le même jeton rend le même secret (recharger la page garde le QR code), une nouvelle connexion par mot de passe en tire
-un autre et rend l'ancien jeton caduc (nonce `EnrollNonce`). Quelqu'un qui connaîtrait le mot de passe et aurait lancé un enrôlement avant le titulaire ne connaît donc pas le secret que celui-ci
-confirmera. **Écarté** : réutiliser le secret en attente pour éviter une ligne en double dans l'appli ; c'est exactement cette attaque. L'écran dit de supprimer l'ancienne ligne.
+**Several `run` processes on the same database** (several chart releases): they must share the key (`RADIO_SECRETS_KEY`, chart: `secretsKey.existingSecret`, the same Secret everywhere). Each with its own `secrets.key`,
+a phone linked by one would be refused by the other. Same on a non-persistent volume, where the file is lost at every restart: the chart notes say so. **The fallback stream does not need it**: it reads
+neither these tables nor the key, and the chart does not give it to it.
 
-**Reste possible** : un voleur de mot de passe qui enrôle le premier s'approprie le compte. C'est inhérent à un enrôlement à la première connexion. L'audit le montre (`totp.enroll`, adresse), le
-titulaire se retrouve dehors et le signale, l'administrateur réinitialise.
+### Enrolment is effective only at the first code, and the owner keeps control
+A row without `ConfirmedAtUtc` has no effect: the account still does not get in. The same token returns the same secret (reloading the page keeps the QR code), a new password login draws
+another one and makes the old token void (nonce `EnrollNonce`). Someone who knew the password and had started an enrolment before the owner therefore does not know the secret that the owner will
+confirm. **Ruled out**: reusing the pending secret to avoid a duplicate line in the app; it is exactly this attack. The screen says to delete the old line.
 
-### Codes de secours
-Dix codes de 16 caractères (80 bits, base32 de Crockford, saisie tolérante : minuscules, sans tirets, O pour 0, I ou L pour 1), montrés une seule fois, empreintes SHA-256 liées au compte, usage unique
-par un `UPDATE … WHERE UsedAtUtc IS NULL`. **Écarté** : PBKDF2 comme pour les mots de passe. À 80 bits, une recherche exhaustive est hors de portée ; dix PBKDF2 à chaque essai pèseraient sur un serveur
-d'antenne pour rien. « Mon compte » montre ce qu'il reste et en génère de nouveaux, sur présentation d'un code frais. Rejouer la page qui les affiche ne les réaffiche pas : ils ne sont dans aucun cookie.
+**Still possible**: a password thief who enrols first takes over the account. This is inherent to an enrolment at first login. The audit shows it (`totp.enroll`, address), the
+owner finds themselves locked out and reports it, the administrator resets.
 
-### Perte du téléphone
-Dans l'ordre : un code de secours ; un administrateur, page Comptes (case à cocher, audit `totp.reset`) ; `radio-server user totp-reset <compte>` pour le dernier administrateur enfermé dehors (sur le
-serveur, audit `totp.reset`). Le compte se réenrôle à sa prochaine connexion. **Écarté** : un point d'entrée d'API pour la réinitialisation, personne ne s'en servirait aujourd'hui ; l'écran
-Paramètres › Comptes du poste ne la propose pas, elle se fait dans l'administration web.
+### Backup codes
+Ten codes of 16 characters (80 bits, Crockford base32, tolerant input: lower case, no dashes, O for 0, I or L for 1), shown only once, SHA-256 fingerprints tied to the account, single use
+by an `UPDATE … WHERE UsedAtUtc IS NULL`. **Ruled out**: PBKDF2 as for passwords. At 80 bits, an exhaustive search is out of reach; ten PBKDF2 at each try would weigh on an on-air
+server for nothing. **Mon compte** ("My account") shows what is left and generates new ones, on presentation of a fresh code. Replaying the page that displays them does not display them again: they are in no cookie.
 
-### Issue de secours : `RADIO_TOTP=off`
-Tout le serveur repasse au mot de passe seul, enrôlements gardés ; `on` les retrouve tels quels. Le chart l'expose par `api.totp.enabled` (vrai par défaut). Valeur inconnue : le démarrage s'arrête, une
-faute de frappe ne doit ni ouvrir ni fermer un serveur en silence. Sur l'objet `ApiOptions`, le défaut est éteint, comme TLS (tests, hôtes embarqués) ; `radio-server run` l'active.
+### Loss of the phone
+In order: a backup code; an administrator, **Comptes** ("Accounts") page (checkbox, audit `totp.reset`); `radio-server user totp-reset <account>` for the last administrator locked out (on the
+server, audit `totp.reset`). The account re-enrols at its next login. **Ruled out**: an API entry point for the reset, nobody would use it today; the **Paramètres** › **Comptes** screen
+of the studio app does not offer it, it is done in the web administration.
 
-### Contrat 1.20 et postes anciens
-Ajouts : `ApiErrorDto.Challenge`, `LoginResponse.RecoveryCodesLeft`, `ApiErrorCodes` (`totp_required`, `totp_enrollment_required`, `totp_invalid`, `totp_replayed`, `totp_challenge_expired`,
+### Way out: `RADIO_TOTP=off`
+The whole server goes back to the password alone, enrolments kept; `on` finds them as they were. The chart exposes it as `api.totp.enabled` (true by default). Unknown value: startup stops, a
+typo must neither open nor close a server silently. On the `ApiOptions` object, the default is off, like TLS (tests, embedded hosts); `radio-server run` turns it on.
+
+### Contract 1.20 and old studio apps
+Additions: `ApiErrorDto.Challenge`, `LoginResponse.RecoveryCodesLeft`, `ApiErrorCodes` (`totp_required`, `totp_enrollment_required`, `totp_invalid`, `totp_replayed`, `totp_challenge_expired`,
 `totp_unreadable`, `totp_key_unavailable`), `POST /api/auth/totp/verify`, `/enroll`, `/enroll/confirm`.
 
-Un poste qui annonce moins de 1.20, après le **bon** mot de passe seulement, reçoit **426** : tous les postes lisent déjà ce statut comme « mettez-vous à jour » (écran de connexion, reconnexion), et un
-poste installé télécharge alors la version de son serveur (ADR-0037). **Écarté** : un 403 lisible, qui aurait laissé l'opérateur devant « connexion refusée » sans rien déclencher. Jeton et
-renouvellement de ce poste continuent sans changement. Ordre de déploiement : le serveur d'abord ; le poste 1.20 l'attend de lui-même (ADR-0055).
+A studio app that announces less than 1.20, after the **right** password only, receives **426**: all studio apps already read this status as "update yourself" (login screen, reconnection), and an
+installed studio app then downloads the version of its server (ADR-0037). **Ruled out**: a readable 403, which would have left the operator facing "login refused" without triggering anything. Token and
+renewal of this studio app continue unchanged. Deployment order: the server first; the 1.20 studio app waits for it by itself (ADR-0055).
 
-### Tables à part, migration simple
-`UserTotp` et `UserRecoveryCodes`, supprimées en cascade avec le compte. `UserRow` ne porte jamais le secret : il reste lu partout (jetons, pages) sans le transporter. Le secours (ADR-0051) ne lit ni ces
-tables ni `Users` ; un processus d'une version précédente sur la même base, pendant une mise à jour, ignore ces tables. Migration `UserTotp` sur MariaDB, `CREATE TABLE IF NOT EXISTS` sur une base SQLite
-existante.
+### Separate tables, simple migration
+`UserTotp` and `UserRecoveryCodes`, deleted in cascade with the account. `UserRow` never carries the secret: it stays read everywhere (tokens, pages) without transporting it. The fallback (ADR-0051) reads neither these
+tables nor `Users`; a process of an earlier version on the same database, during an update, ignores these tables. Migration `UserTotp` on MariaDB, `CREATE TABLE IF NOT EXISTS` on an existing SQLite
+database.
 
-### Les mêmes mots partout
-Les textes sont dans `Radio.Contracts.TotpGuide`, partagés par le poste et l'administration web : phrases courtes, le mot « TOTP » n'apparaît pas à l'écran. QR code rendu côté serveur (QRCoder, MIT) : le
-poste reçoit la matrice et la dessine (aucune dépendance de plus sur un poste en Native AOT) ; le web la pose en SVG par attributs (CSP sans style en ligne), noir sur blanc quel que soit le thème, avec les
-quatre modules de marge de la norme.
+### The same words everywhere
+The texts are in `Radio.Contracts.TotpGuide`, shared by the studio app and the web administration: short sentences, the word "TOTP" does not appear on screen. QR code rendered on the server side (QRCoder, MIT): the
+studio app receives the matrix and draws it (no extra dependency on a Native AOT studio app); the web puts it as SVG through attributes (CSP without inline style), black on white whatever the theme, with the
+four modules of margin of the standard.
 
-## Conséquences
-- **À la prochaine connexion par mot de passe**, chaque compte existant relie son téléphone. Les sessions ouvertes n'en voient rien.
-- Un script qui se connecte par mot de passe doit franchir le code, ou garder un jeton et le renouveler. Pas de compte de service exempté : `RADIO_TOTP` vaut pour tout le serveur.
-- Limitation par couple adresse + compte, comme le mot de passe (pas de blocage d'un compte toutes adresses confondues, ADR-0044). Une attaque répartie, avec le mot de passe, garde 5 essais par adresse et
-  par quart d'heure, à trois chances sur un million l'essai.
-- Une horloge de téléphone très décalée échoue : l'écran dit de mettre l'heure en automatique. Une horloge de serveur très décalée ferait échouer tout le monde : `RADIO_TOTP=off`, et NTP.
+## Consequences
+- **At the next password login**, each existing account links its phone. Open sessions see nothing of it.
+- A script that logs in by password must get past the code, or keep a token and renew it. No exempted service account: `RADIO_TOTP` applies to the whole server.
+- Limiting per address + account pair, like the password (no blocking of an account with all addresses combined, ADR-0044). A distributed attack, with the password, keeps 5 tries per address and
+  per quarter hour, at three chances in a million per try.
+- A very offset phone clock fails: the screen says to set the time to automatic. A very offset server clock would make everybody fail: `RADIO_TOTP=off`, and NTP.
 
-## Ce qui a été joué
-Algorithme contre les vecteurs des RFC 6238, 4226 et 4648. Parcours complets sur Kestrel réel : API (`TotpApiTests`) et administration avec cookies et jetons antiforgery (`TotpAdminWebTests`), migration et
-requêtes simultanées sur MariaDB réelle (`TotpMariaDbTests`), clé de chiffrement perdue, changée ou absente, poste 1.19, sessions existantes (`ApiClient` réel : reprise, renouvellement), retour d'une application déclarée à travers
-les deux étapes (`OidcTotpTests`). Poste en headless ; le vrai écran de connexion du poste contre un vrai `radio-server` sur SQLite (`LiveServerSecondFactorTests`, même dépôt).
+## What was exercised
+The algorithm against the vectors of RFC 6238, 4226 and 4648. Complete flows on a real Kestrel: API (`TotpApiTests`) and administration with cookies and anti-forgery tokens (`TotpAdminWebTests`), migration and
+simultaneous requests on a real MariaDB (`TotpMariaDbTests`), encryption key lost, changed or absent, 1.19 studio app, existing sessions (real `ApiClient`: resumption, renewal), return of a declared application through
+the two steps (`OidcTotpTests`). Studio app headless; the real login screen of the studio app against a real `radio-server` on SQLite (`LiveServerSecondFactorTests`, same repository).
 
-**Non joué** : un vrai téléphone qui scanne le QR code (matrice vérifiée, pas le scan), Kubernetes (`helm template` seulement), une vraie mise à jour glissante avec un ancien poste en production.
+**Not exercised**: a real phone scanning the QR code (matrix checked, not the scan), Kubernetes (`helm template` only), a real rolling update with an old studio app in production.
 
-## Complément du 2026-11-07 — « Rester connecté », « Se déconnecter », code redemandé toutes les 2 heures (contrat 1.23)
+## Addendum of 2026-11-07 — "Rester connecté" ("Stay logged in"), "Se déconnecter" ("Log out"), code asked again every 2 hours (contract 1.23)
 
-Demande de l'exploitant : « Option "Rester connecté" sur le logiciel, et donc ajout d'un bouton pour se déconnecter. TOTP toutes les 2 heures ». Côté poste : complément du 2026-11-07 de l'ADR-0016.
+Operator's request: "A 'Rester connecté' option on the software, and therefore a button to log out. TOTP every 2 hours". On the studio app side: addendum of 2026-11-07 of ADR-0016.
 
-### Une session par connexion, nommée dans le jeton
-Le jeton porteur reste sans état (HS256, 12 h, renouvellement glissant) ; il porte désormais `sid`, l'identifiant d'une ligne `ApiSessions` ouverte à chaque connexion aboutie : dernier code du téléphone accepté, empreinte du jeton de renouvellement, empreinte du mot de passe à l'ouverture, fin. L'état d'une session se relit en base au plus une fois par 30 s et par session (comme les droits, ADR-0059), tout de suite dans ce processus après un code ou une déconnexion. Base injoignable : le dernier état connu, sinon la session vit ; l'antenne ne dépend jamais de la base. Un `sid` inconnu (base restaurée, ligne nettoyée) vaut un jeton sans session. Les sessions terminées, expirées ou abandonnées quittent la base après 14 jours. L'administration web garde sa session par cookie, inchangée.
+### One session per login, named in the token
+The bearer token stays stateless (HS256, 12 h, sliding renewal); it now carries `sid`, the identifier of an `ApiSessions` row opened at every successful login: last phone code accepted, fingerprint of the renewal token, fingerprint of the password at opening, end. The state of a session is re-read from the database at most once per 30 s and per session (like permissions, ADR-0059), immediately in this process after a code or a logout. Database unreachable: the last known state, otherwise the session lives; the air never depends on the database. An unknown `sid` (database restored, row cleaned) is worth a token without a session. Sessions that are ended, expired or abandoned leave the database after 14 days. The web administration keeps its cookie session, unchanged.
 
-### « Rester connecté » : un jeton de renouvellement, jamais le mot de passe
-`remember: true` à la connexion rend `renewalToken` (`rs1.<session>.<secret>`, 256 bits), cette seule fois ; le serveur n'en garde que l'empreinte SHA-256. Au démarrage suivant, `POST /api/auth/resume` rouvre la **même** session, sans mot de passe, et repousse son échéance d'une durée pleine (`RADIO_SESSION_REMEMBER`, 30 jours sans reprise par défaut). Refus (`401 session_ended`, audité avec la raison) : jeton inconnu ou expiré, session terminée, compte supprimé ou désactivé, **mot de passe changé** depuis l'ouverture, plus de téléphone relié, « Rester connecté » éteint (`RADIO_SESSION_REMEMBER=off` : aucun jeton n'est tiré, ceux qui existent ne valent plus).
-- **Le code n'est pas contourné** : une reprise dont le code est dû répond `403 totp_session_required` et ne rouvre qu'avec lui. Un jeton de renouvellement volé ne donne donc rien au-delà de l'échéance de la session.
-- **Écarté** : la rotation du jeton à chaque reprise. Un poste qui s'arrête entre la réponse et l'écriture de son fichier perdrait sa session ; la détection de réutilisation n'arrête pas un voleur qui agit pendant que le poste est éteint. Le jeton se termine par « Se déconnecter », le mot de passe changé, le compte désactivé.
-- **Écarté** : limiter les essais de jetons inconnus. 256 bits ne se devinent pas, et un poste qui présente un jeton expiré n'est pas une attaque : il ne doit pas bloquer les autres postes de son adresse.
+### "Rester connecté": a renewal token, never the password
+`remember: true` at login returns `renewalToken` (`rs1.<session>.<secret>`, 256 bits), this one time only; the server keeps only its SHA-256 fingerprint. At the next startup, `POST /api/auth/resume` reopens the **same** session, without a password, and pushes its deadline back by a full duration (`RADIO_SESSION_REMEMBER`, 30 days without resumption by default). Refusal (`401 session_ended`, audited with the reason): token unknown or expired, session ended, account deleted or disabled, **password changed** since opening, no more phone linked, "Rester connecté" turned off (`RADIO_SESSION_REMEMBER=off`: no token is drawn, existing ones are no longer valid).
+- **The code is not bypassed**: a resumption whose code is due answers `403 totp_session_required` and reopens only with it. A stolen renewal token therefore gives nothing beyond the session's deadline.
+- **Ruled out**: rotating the token at every resumption. A studio app that stops between the response and the writing of its file would lose its session; reuse detection does not stop a thief who acts while the studio app is off. The token ends with "Se déconnecter", a changed password, a disabled account.
+- **Ruled out**: limiting tries of unknown tokens. 256 bits cannot be guessed, and a studio app presenting an expired token is not an attack: it must not block the other studio apps of its address.
 
-### « Se déconnecter » termine la session sur le serveur
-`POST /api/auth/logout` (public : le jeton porteur, ou le jeton de renouvellement quand le porteur a expiré) termine la session : plus aucun droit pour ses jetons (le WebSocket est fermé à sa revue suivante), plus de renouvellement (`401 session_ended`), plus de reprise. Toujours `204`. **Le serveur continue l'antenne** : le poste qui la tient en studio local la rend d'abord (`control/release`, après confirmation sur le poste). Un jeton de renouvellement faux ne termine rien.
+### "Se déconnecter" ends the session on the server
+`POST /api/auth/logout` (public: the bearer token, or the renewal token when the bearer has expired) ends the session: no more permissions for its tokens (the WebSocket is closed at its next review), no more renewal (`401 session_ended`), no more resumption. Always `204`. **The server continues the air**: the studio app that holds it in local studio mode hands it back first (`control/release`, after confirmation on the studio app). A false renewal token ends nothing.
 
-### Le code toutes les 2 heures, sans jamais couper l'antenne
-`RADIO_TOTP_REVERIFY` (`2h` pour `radio-server run`, de 5 min à 7 jours, `off` ; éteint par défaut sur `ApiOptions`, comme `Totp`) : le code se compte depuis le dernier code accepté pour la session, jamais le mot de passe. Chaque réponse de connexion dit l'échéance (`secondFactorDueUtc`) et l'intervalle (`secondFactorMinutes`), pour que le poste le demande à l'heure dite. Passé l'échéance, la session est **à confirmer** :
-- **ni coupée, ni expirée** : `/api/auth/refresh` répond toujours 200, le WebSocket reste ouvert ;
-- elle **regarde** : ses droits se réduisent aux lectures de l'ancien observateur (`Perm.KeptWhileCodeDue` : antenne, médiathèque et écoute, programmation, voix, cartwall, diffusion, traitement), station par station, refus compris, jamais plus que le compte (`AccountAccess.Within`) ; le WebSocket le dit au poste par son message « access », ses boutons suivent ;
-- elle **garde l'antenne qu'elle tient** : le bail se renouvelle, le prochain titre se télécharge, ce qui a été joué se note, par le mécanisme de l'ADR-0059 (`Perm.KeptWhileOnAir`, détenteur du bail) ; prendre l'antenne attend le code ;
-- tout autre geste répond `403 totp_session_required`, avec le droit en jeu : le droit n'est pas retiré, il revient avec le code (`POST /api/auth/totp/session`, 6 chiffres ou code de secours, même limitation et même anti-rejeu qu'à la connexion). Un vrai droit manquant reste `permission_denied`.
+### The code every 2 hours, never cutting the air
+`RADIO_TOTP_REVERIFY` (`2h` for `radio-server run`, from 5 min to 7 days, `off`; off by default on `ApiOptions`, like `Totp`): the code is counted from the last code accepted for the session, never the password. Every login response states the deadline (`secondFactorDueUtc`) and the interval (`secondFactorMinutes`), so that the studio app asks for it at the due time. Past the deadline, the session is **to be confirmed**:
+- **neither cut nor expired**: `/api/auth/refresh` still answers 200, the WebSocket stays open;
+- it **looks**: its permissions are reduced to the reads of the former observer (`Perm.KeptWhileCodeDue`: air, library and listening, scheduling, voices, cart wall, broadcast, processing), station by station, refusals included, never more than the account (`AccountAccess.Within`); the WebSocket tells the studio app through its "access" message, its buttons follow;
+- it **keeps the air it holds**: the lease is renewed, the next title is downloaded, what was played is noted, through the mechanism of ADR-0059 (`Perm.KeptWhileOnAir`, lease holder); taking the air waits for the code;
+- every other gesture answers `403 totp_session_required`, with the permission at stake: the permission is not removed, it comes back with the code (`POST /api/auth/totp/session`, 6 digits or backup code, same limiting and same anti-replay as at login). A really missing permission stays `permission_denied`.
 
-**Écarté : refuser `/api/auth/refresh` avec le jeton court de deuxième étape** (première idée). Le jeton porteur aurait vécu jusqu'à 12 h après l'échéance avec tous ses droits, puis serait mort : un poste en studio local sans personne devant à 3 h du matin aurait perdu son battement, et le serveur aurait repris l'antenne. Réduire les droits ferme les gestes dès l'échéance et laisse l'antenne en dehors. **Écarté aussi** : couper le jeton porteur à l'échéance (même effet sur le battement) ; un verrou d'écran du seul poste (rien n'empêcherait un autre client de jouer les gestes) ; redemander le mot de passe.
-- **Jeton d'un serveur précédent** (sans `sid`, poste ouvert pendant la mise à jour) : son échéance part de son émission ; au renouvellement, il reçoit une session avec la même échéance. Un poste ouvert ne gagne pas 2 heures neuves en traversant la mise à jour.
-- **Session ouverte sans code** (`RADIO_TOTP=off` à ce moment), puis exigence rallumée : l'échéance part de l'ouverture de la session.
-- **Plus de téléphone relié** (réinitialisé par un administrateur) : le code ne peut pas venir ; `409 totp_enrollment_required`, le poste repasse par le mot de passe, qui mène à relier le nouveau téléphone.
-- **Poste de moins de 1.23** : rien ne change à la connexion ; passé l'échéance, il lit `403` et le texte en clair (« Le serveur attend le code de votre téléphone… »), garde son antenne et son affichage, et retrouve ses gestes en se reconnectant (mot de passe et code). D'où l'ordre de déploiement : le serveur et le poste 1.23 ensemble, ou `RADIO_TOTP_REVERIFY=off` le temps que les postes se mettent à jour (ADR-0055).
+**Ruled out: refusing `/api/auth/refresh` with the short second-step token** (first idea). The bearer token would have lived up to 12 h after the deadline with all its permissions, then been dead: a studio app in local studio mode with nobody in front at 3 a.m. would have lost its heartbeat, and the server would have taken the air back. Reducing permissions closes the gestures as of the deadline and leaves the air out of it. **Also ruled out**: cutting the bearer token at the deadline (same effect on the heartbeat); a screen lock of the studio app alone (nothing would prevent another client from playing the gestures); asking for the password again.
+- **Token from a previous server** (without `sid`, studio app open during the update): its deadline starts from its issue; at renewal, it receives a session with the same deadline. An open studio app does not gain 2 new hours by crossing the update.
+- **Session opened without a code** (`RADIO_TOTP=off` at that time), then the requirement turned back on: the deadline starts from the opening of the session.
+- **No more phone linked** (reset by an administrator): the code cannot come; `409 totp_enrollment_required`, the studio app goes back through the password, which leads to linking the new phone.
+- **Studio app below 1.23**: nothing changes at login; past the deadline, it reads `403` and the plain text ("Le serveur attend le code de votre téléphone…", i.e. "The server is waiting for the code from your phone…"), keeps its air and its display, and gets its gestures back by reconnecting (password and code). Hence the deployment order: the server and the 1.23 studio app together, or `RADIO_TOTP_REVERIFY=off` while the studio apps update (ADR-0055).
 
-### Complément du 2026-11-08 : retour des droits et trace des refus
+### Addendum of 2026-11-08: return of the permissions and trace of the refusals
 
-Un poste qui ne redemandait pas le code après un changement d'antenne restait « sans aucune action » (corrigé côté poste), et le serveur n'en gardait aucune trace. Deux ajouts :
-- **Le WebSocket redit les droits à l'ouverture** : le message `access` part au premier passage de la revue des droits (ADR-0059), puis à chaque changement. Un socket rouvert entre l'échéance du code et sa saisie (mise en veille, coupure) ne redisait jamais que les droits étaient revenus : les boutons restaient gris après le code. Un poste qui le reçoit sans changement ne fait que relire ses boutons.
-- **Les refus « code requis » vont au journal** : quand la barrière refuse un geste parce que la session attend le code (`403 totp_session_required`), une ligne `session.code_due` (échec, compte, droit en jeu, station, méthode et chemin) est écrite, **une au plus par session toutes les 5 minutes** : un poste bloqué qui insiste ne remplit pas le journal. La reprise au démarrage qui demande le code (`POST /api/auth/resume`) n'y va pas : c'est le chemin normal. Le journal ne fait jamais échouer le refus.
-- **Écarté** : journaliser chaque refus (un poste qui réessaie en boucle remplirait la table), ou seulement compter les refus dans une métrique (on veut savoir qui, quand et sur quel geste).
+A studio app that did not ask for the code again after an air change stayed "without any action" (fixed on the studio app side), and the server kept no trace of it. Two additions:
+- **The WebSocket restates the permissions at opening**: the `access` message goes out at the first pass of the permission review (ADR-0059), then at each change. A socket reopened between the deadline of the code and its entry (sleep, cut) never said again that the permissions were back: the buttons stayed grey after the code. A studio app that receives it without a change only re-reads its buttons.
+- **"Code required" refusals go to the log**: when the barrier refuses a gesture because the session is waiting for the code (`403 totp_session_required`), a `session.code_due` line (failure, account, permission at stake, station, method and path) is written, **at most one per session every 5 minutes**: a blocked studio app that insists does not fill the log. The resumption at startup that asks for the code (`POST /api/auth/resume`) does not go there: it is the normal path. The log never makes the refusal fail.
+- **Ruled out**: logging every refusal (a studio app that retries in a loop would fill the table), or only counting the refusals in a metric (we want to know who, when and on which gesture).
 
-### Ce qui a été joué
-API réelle sur Kestrel et SQLite (`SessionApiTests`) : rester connecté et reprise sans mot de passe (empreinte seule en base, jetons forgés refusés), code dû à la reprise (refus, mauvais code, anti-rejeu), session à confirmer qui lit, se renouvelle et ne change rien jusqu'au code (refus lisible par un poste 1.22), plus de téléphone relié, exigence éteinte, jeton d'un serveur précédent, déconnexion par le jeton porteur et par le jeton de renouvellement, mot de passe changé, compte désactivé, « Rester connecté » éteint, expiration du jeton de renouvellement ; **un poste en studio local dont le code est dû** (FFmpeg réel) : bail renouvelé, fichier, état, as-run, commandes et prise d'antenne refusées, code rendu sans mot de passe. Règles hors serveur (`SessionRulesTests`) : lecture des durées, droits gardés station par station. Chart rendu par `helm template` (valeurs et schéma). **Non joué** : un vrai téléphone, plusieurs processus réels sur MariaDB, une vraie mise à jour avec des postes 1.22 ouverts.
+### What was exercised
+Real API on Kestrel and SQLite (`SessionApiTests`): stay logged in and resumption without a password (fingerprint alone in the database, forged tokens refused), code due at resumption (refusal, wrong code, anti-replay), session to be confirmed that reads, renews and changes nothing until the code (refusal readable by a 1.22 studio app), no more phone linked, requirement turned off, token from a previous server, logout by the bearer token and by the renewal token, password changed, account disabled, "Rester connecté" turned off, expiry of the renewal token; **a studio app in local studio mode whose code is due** (real FFmpeg): lease renewed, file, state, as-run, commands and taking the air refused, code returned without a password. Rules outside the server (`SessionRulesTests`): reading of durations, permissions kept station by station. Chart rendered by `helm template` (values and schema). **Not exercised**: a real phone, several real processes on MariaDB, a real update with 1.22 studio apps open.

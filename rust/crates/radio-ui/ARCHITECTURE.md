@@ -1,88 +1,90 @@
 # radio-ui
 
-L'interface du poste en Rust doit être identique à celle du client C#. Elle ne la réécrit donc pas : elle lit les mêmes fichiers `.axaml` et reproduit la partie
-d'Avalonia 11.3.22 dont ils se servent.
+**English** · [Français](ARCHITECTURE.fr.md)
 
-## Pourquoi c'est possible
+The Rust studio app interface must be identical to that of the C# client. So it does not rewrite it: it reads the same `.axaml` files and reproduces the part
+of Avalonia 11.3.22 that they use.
 
-- Les écrans emploient un sous-ensemble régulier d'Avalonia : une soixantaine de types, neuf extensions de balisage, des sélecteurs simples.
-- Avalonia dessine avec Skia et met le texte en forme avec HarfBuzz. `skia-safe` et `harfrust` donnent les mêmes pixels, à condition de reprendre les mêmes réglages
-  ([`src/text`](src/text)) et le même Skia.
-- Le thème Fluent est lui-même en XAML, sous licence MIT. Ses gabarits, copiés sans changement dans [`theme/fluent`](theme/fluent), se chargent comme les écrans.
+## Why this is possible
 
-## Les étages
+- The screens use a regular subset of Avalonia: about sixty types, nine markup extensions, simple selectors.
+- Avalonia draws with Skia and shapes text with HarfBuzz. `skia-safe` and `harfrust` give the same pixels, provided they use the same settings
+  ([`src/text`](src/text)) and the same Skia.
+- The Fluent theme is itself in XAML, under the MIT licence. Its templates, copied unchanged into [`theme/fluent`](theme/fluent), load like the screens.
 
-| Module | Rôle | État |
+## The stages
+
+| Module | Role | Status |
 |---|---|---|
-| `xaml` | fichier AXAML → arbre d'objets, sans interprétation | fait |
-| `value` | valeurs typées, conversions depuis le texte XAML | fait |
-| `registry` | types, propriétés, valeurs par défaut d'Avalonia et du poste, lus dans [`types/`](types) | fait |
-| `tree` | éléments, propriétés et leurs priorités, classes, pseudo-classes, arbres logique et visuel | fait |
-| `style` | ressources, sélecteurs, styles, `ControlTheme`, gabarits | fait |
-| `loader` | objets XAML → éléments, styles, ressources ; liaisons gardées dans l'arbre | fait |
-| `text` | polices, retour à la ligne, coupure, alignement, morceaux de styles différents | fait ; ni soulignement ni surlignage, dont le poste ne se sert pas |
-| `layout` | mesure et placement, avec l'arrondi d'Avalonia ; listes virtualisées | fait |
-| `render` | dessin avec Skia, et ce qu'il faut en refaire | fait |
-| `controls`, `views` | ce qu'un contrôle d'Avalonia ou le code d'une vue calcule : gabarits, conteneurs, classes de taille, convertisseurs du poste | fait |
-| `model` | ce que les ViewModels en Rust exposent aux vues : propriétés, listes, actions, horloges | fait |
-| `tree/bindings` | liaisons, dans les deux sens | fait |
-| `reactive` | qui a lu quoi : ne refaire que ce qui dépend d'un changement | fait |
-| `input` | souris, clavier, focus, tabulation, raccourcis, touches d'accès, glisser-déposer, presse-papiers, minuteries | fait |
-| `behaviour` | ce que chaque contrôle fait de ces événements : boutons, listes, menus, champs, calendrier, fenêtres surgies, barre de titre | fait |
-| `data_grid` | la grille de la médiathèque, un paquet à part d'Avalonia | fait pour ce que le poste en emploie |
-| `instruments` | contrôles que le poste dessine lui-même : ondes, éditeur de repères, pistes de mixage et de voix, cadrans, vumètres, QR code | fait |
-| `window`, `files` | fenêtres du système (`winit`), presse-papiers, sélecteurs de fichiers | fait ; essayé sous Linux (X11), seulement compilé pour Windows et macOS |
+| `xaml` | AXAML file → object tree, without interpretation | done |
+| `value` | typed values, conversions from XAML text | done |
+| `registry` | types, properties, default values of Avalonia and of the studio app, read from [`types/`](types) | done |
+| `tree` | elements, properties and their priorities, classes, pseudo-classes, logical and visual trees | done |
+| `style` | resources, selectors, styles, `ControlTheme`, templates | done |
+| `loader` | XAML objects → elements, styles, resources; bindings kept in the tree | done |
+| `text` | fonts, line wrapping, breaking, alignment, runs of different styles | done; no underline or highlight, which the studio app does not use |
+| `layout` | measure and placement, with Avalonia's rounding; virtualised lists | done |
+| `render` | drawing with Skia, and what must be redone | done |
+| `controls`, `views` | what an Avalonia control or the code of a view computes: templates, containers, size classes, studio app converters | done |
+| `model` | what the ViewModels in Rust expose to the views: properties, lists, actions, clocks | done |
+| `tree/bindings` | bindings, in both directions | done |
+| `reactive` | who read what: redo only what depends on a change | done |
+| `input` | mouse, keyboard, focus, tabbing, shortcuts, access keys, drag and drop, clipboard, timers | done |
+| `behaviour` | what each control does with these events: buttons, lists, menus, fields, calendar, popups, title bar | done |
+| `data_grid` | the library grid, a separate Avalonia package | done for what the studio app uses of it |
+| `instruments` | controls that the studio app draws itself: waveforms, marker editor, mix and voice tracks, dials, level meters, QR code | done |
+| `window`, `files` | system windows (`winit`), clipboard, file pickers | done; tried on Linux (X11), only compiled for Windows and macOS |
 
-L'arbre appartient à un seul fil. Un élément est désigné par un identifiant dans une arène : ni compteur de références, ni cycle.
+The tree belongs to a single thread. An element is designated by an identifier in an arena: no reference counting, no cycles.
 
-## Ne refaire que ce qui change
+## Redo only what changes
 
-Une valeur se calcule quand on la demande. Pendant le calcul, [`reactive`](src/reactive.rs) note ce qu'il lit : une propriété d'un élément, une classe, une place, un
-`Observable` d'un ViewModel. Quand l'une de ces lectures change, le calcul est marqué, et ceux qui en dépendent sont « à vérifier » : si le résultat est le même, rien ne va
-plus loin. La mesure, le placement, la composition et le dessin de chaque élément sont quatre calculs de cette sorte. Aucune propriété n'a donc à dire si elle touche la mise
-en page (`AffectsMeasure`, `AffectsRender`) : cela se déduit de ce que le contrôle lit.
+A value is computed when it is asked for. During the computation, [`reactive`](src/reactive.rs) notes what it reads: a property of an element, a class, a position, an
+`Observable` of a ViewModel. When one of these reads changes, the computation is marked, and those that depend on it are "to check": if the result is the same, nothing goes
+further. The measure, the placement, the composition and the drawing of each element are four computations of this kind. So no property has to say whether it affects the
+layout (`AffectsMeasure`, `AffectsRender`): this is deduced from what the control reads.
 
-`Tree::layout` refait les mesures et les placements marqués, comme le `LayoutManager` d'Avalonia. `Tree::redraw` ne redessine que les rectangles touchés, sur une image gardée
-d'une fois à l'autre ; `Tree::draw` redessine tout.
+`Tree::layout` redoes the marked measures and placements, like Avalonia's `LayoutManager`. `Tree::redraw` redraws only the touched rectangles, on an image kept from one time to the
+next; `Tree::draw` redraws everything.
 
-Un contrôle dessiné d'un bloc (une onde, une piste) se compare trait par trait : chaque trait laisse une marque ([`render/marks.rs`](src/render/marks.rs)), et seules les
-marques qui changent sont redessinées. Une tête de lecture ne coûte ainsi que sa colonne de pixels.
+A control drawn as one block (a waveform, a track) is compared stroke by stroke: each stroke leaves a mark ([`render/marks.rs`](src/render/marks.rs)), and only the marks
+that change are redrawn. A playhead thus costs only its column of pixels.
 
-Coût d'un changement à l'antenne, écran Antenne de 1920 × 1080, sur un cœur (`cargo bench -p radio-ui --bench frame_cost`) :
+Cost of a change on the air, **Antenne** ("On air") screen at 1920 × 1080, on one core (`cargo bench -p radio-ui --bench frame_cost`):
 
-| Ce qui change | Avant (tout refaire) | Maintenant | Pixels redessinés |
+| What changes | Before (redo everything) | Now | Pixels redrawn |
 |---|---|---|---|
-| vumètre | 16 ms | 0,09 ms | 245 |
-| grand compteur | 16 ms | 0,21 ms | 30 806 |
-| tête de lecture de l'onde | 16 ms | 0,27 ms | 1 661 |
-| tête de lecture de l'éditeur de repères, en plein écran | — | 0,45 ms | 71 723 |
-| une valeur sans effet à l'écran | 16 ms | 1 à 6 µs | 0 |
+| level meter | 16 ms | 0.09 ms | 245 |
+| big counter | 16 ms | 0.21 ms | 30,806 |
+| waveform playhead | 16 ms | 0.27 ms | 1,661 |
+| marker editor playhead, full screen | — | 0.45 ms | 71,723 |
+| a value with no effect on screen | 16 ms | 1 to 6 µs | 0 |
 
-L'horloge du poste bat à 25 Hz (40 ms). `tests/incremental.rs` change des valeurs au hasard et vérifie qu'une mise à jour partielle donne la mise en page et les pixels d'une
-mise à jour complète.
+The studio app clock ticks at 25 Hz (40 ms). `tests/incremental.rs` changes values at random and checks that a partial update gives the layout and the pixels of a
+full update.
 
-## Écrire un ViewModel
+## Writing a ViewModel
 
-[`tests/view_models.rs`](tests/view_models.rs) contient un exemple complet, et la vue qui va avec. Le passage du C# au Rust :
+[`tests/view_models.rs`](tests/view_models.rs) contains a complete example, and the view that goes with it. The move from C# to Rust:
 
 | C# (CommunityToolkit.Mvvm) | Rust (`radio_ui::model`) |
 |---|---|
-| `[ObservableProperty] private string _title;` | `title: Observable<String>` ; `title.get()`, `title.set(...)`, `title.with(\|t\| ...)` |
-| `partial void OnTitleChanged(string value)` | `this.title.changed(&Rc::downgrade(&this), Self::on_title_changed)` dans `new` |
-| `public string Remaining => ...` et `[NotifyPropertyChangedFor]` | une méthode, déclarée `fn remaining` dans `bindable!` ; rien à annoncer, elle suit ce qu'elle lit |
-| `OnPropertyChanged(nameof(X))` pour un état ordinaire | `Trigger` : `track()` dans la lecture, `raise()` après l'écriture |
-| `ObservableCollection<T>` | `ObservableList<T>` : `push`, `insert`, `remove`, `move_item`, `set`, `replace_all` |
+| `[ObservableProperty] private string _title;` | `title: Observable<String>`; `title.get()`, `title.set(...)`, `title.with(\|t\| ...)` |
+| `partial void OnTitleChanged(string value)` | `this.title.changed(&Rc::downgrade(&this), Self::on_title_changed)` in `new` |
+| `public string Remaining => ...` and `[NotifyPropertyChangedFor]` | a method, declared `fn remaining` in `bindable!`; nothing to announce, it follows what it reads |
+| `OnPropertyChanged(nameof(X))` for an ordinary state | `Trigger`: `track()` in the read, `raise()` after the write |
+| `ObservableCollection<T>` | `ObservableList<T>`: `push`, `insert`, `remove`, `move_item`, `set`, `replace_all` |
 | `[RelayCommand(CanExecute = nameof(CanPlay))]` | `Command::new(this, Self::play).when(this, Self::can_play)` |
-| `[RelayCommand] async Task SaveAsync()` | `Command::future(this, Self::save)` ; occupée tant que la tâche n'a pas fini |
-| `NotifyCanExecuteChanged()` | inutile si `can_play` ne lit que des `Observable` ; la méthode existe pour le reste |
-| `vm.PropertyChanged += ...` | `vm.title.subscribe(...)` : l'abonnement cesse quand on lâche ce qu'il rend |
-| `if (e.PropertyName is "A" or "B")` | `watch(\|\| (vm.a.get(), vm.b.get()), \|valeurs\| ...)`, une fois par tour du fil |
-| `Dispatcher.UIThread.Post` | `Dispatcher::post` ; depuis un autre fil, `Dispatcher::remote()` donne de quoi poster |
-| `DispatcherTimer` | `Dispatcher::every(durée, ...)`, arrêté quand on lâche la `Timer` rendue |
+| `[RelayCommand] async Task SaveAsync()` | `Command::future(this, Self::save)`; busy until the task has finished |
+| `NotifyCanExecuteChanged()` | unneeded if `can_play` reads only `Observable`s; the method exists for the rest |
+| `vm.PropertyChanged += ...` | `vm.title.subscribe(...)`: the subscription ends when you drop what it returns |
+| `if (e.PropertyName is "A" or "B")` | `watch(\|\| (vm.a.get(), vm.b.get()), \|valeurs\| ...)`, once per turn of the thread |
+| `Dispatcher.UIThread.Post` | `Dispatcher::post`; from another thread, `Dispatcher::remote()` gives something to post with |
+| `DispatcherTimer` | `Dispatcher::every(durée, ...)`, stopped when you drop the `Timer` it returns |
 | `await Task.Delay` | `delay(durée).await` |
-| classe de base | un champ, et `..base` dans `bindable!` |
-| `record` | `bindable!(record Type { ... })` avec `#[derive(PartialEq)]` |
-| `enum` | `bindable_enum!`, puis `Ui::set_enum` pour `x:Static` |
+| base class | a field, and `..base` in `bindable!` |
+| `record` | `bindable!(record Type { ... })` with `#[derive(PartialEq)]` |
+| `enum` | `bindable_enum!`, then `Ui::set_enum` for `x:Static` |
 
 ```rust
 struct DeckViewModel {
@@ -108,40 +110,40 @@ impl DeckViewModel {
 }
 ```
 
-- Un ViewModel vit sur le fil de l'interface, dans un `Rc`. Un autre fil n'en tient aucun : il poste ce qu'il a appris.
-- Les noms Rust répondent aux noms C# que citent les vues : `is_on_air` pour `IsOnAir`. Les noms de type des gabarits (`DataType="vm:IDeck"`) sont ceux de `bindable!`.
-- Une valeur égale ne prévient personne, comme `SetProperty`.
-- `changed` et `subscribe` répondent tout de suite, dans l'ordre d'inscription ; une vue ne se met à jour qu'au prochain `Tree::layout`.
-- Une liste garde les conteneurs des éléments qui restent. Un `Rc` se reconnaît à son identité, un `record` à son contenu.
-- Une liaison n'écrit dans son ViewModel que si sa propriété le fait d'elle-même dans Avalonia (`TextBox.Text`, `IsChecked`, `SelectedItem`...) ou si `Mode` le dit.
-- L'application donne à [`Ui`](src/ui.rs) ses énumérations (`set_enum`), ses autres membres statiques (`set_member`) et ses convertisseurs (`set_converter`). Ceux du client C#
-  et la vue de chaque ViewModel (`ViewLocator`) sont déjà dans [`src/views/converters.rs`](src/views/converters.rs).
-- Dans un test, `Dispatcher::advance(durée)` fait passer le temps sans attendre.
-- Une liaison qui cite un membre inconnu n'arrête rien, comme dans Avalonia, mais elle est notée : `ui.take_binding_failures()` rend l'élément, le type et le membre. À vérifier
-  dans l'essai de chaque écran : `assert!(ui.take_binding_failures().is_empty())`. Un objet absent n'est pas une faute.
+- A ViewModel lives on the interface thread, in an `Rc`. Another thread holds none: it posts what it has learned.
+- The Rust names answer the C# names that the views cite: `is_on_air` for `IsOnAir`. The type names of the templates (`DataType="vm:IDeck"`) are those of `bindable!`.
+- An equal value notifies nobody, like `SetProperty`.
+- `changed` and `subscribe` answer right away, in the order of registration; a view updates only at the next `Tree::layout`.
+- A list keeps the containers of the items that remain. An `Rc` is recognised by its identity, a `record` by its content.
+- A binding writes to its ViewModel only if its property does so by itself in Avalonia (`TextBox.Text`, `IsChecked`, `SelectedItem`...) or if `Mode` says so.
+- The application gives [`Ui`](src/ui.rs) its enumerations (`set_enum`), its other static members (`set_member`) and its converters (`set_converter`). Those of the C# client
+  and the view of each ViewModel (`ViewLocator`) are already in [`src/views/converters.rs`](src/views/converters.rs).
+- In a test, `Dispatcher::advance(durée)` makes time pass without waiting.
+- A binding that cites an unknown member stops nothing, as in Avalonia, but it is noted: `ui.take_binding_failures()` returns the element, the type and the member. To check
+  in the test of each screen: `assert!(ui.take_binding_failures().is_empty())`. An absent object is not a fault.
 
-## Les événements et le code des vues
+## Events and view code
 
-`tests/input` montre chaque contrôle à l'œuvre. Pour le code d'une vue (`.axaml.cs`) :
+`tests/input` shows each control at work. For the code of a view (`.axaml.cs`):
 
 | C# | Rust |
 |---|---|
-| `Click="OnAdd"` dans `CartsPage.axaml` | `ui.set_handler("CartsPage.OnAdd", \|tree, id, event\| ...)` |
-| constructeur, après `InitializeComponent` | `ui.set_code("CartsPage", \|tree, id\| ...)` |
-| `OnDataContextChanged`, `OnAttachedToVisualTree` | `ui.set_ready_code(...)`, juste avant la première mesure |
-| `control.PointerPressed += ...` | `tree.on(id, EventKind::PointerPressed, ...)` ; `add_handler` pour la phase `Tunnel` et les événements déjà pris |
-| `OnPropertyChanged`, `TextChanged`, `SelectionChanged` | `tree.on_change(id, propriété, ...)`, au tour suivant |
-| `DispatcherTimer`, `Dispatcher.UIThread.Post` d'une vue | `tree.after`, `tree.every`, `tree.post` |
+| `Click="OnAdd"` in `CartsPage.axaml` | `ui.set_handler("CartsPage.OnAdd", \|tree, id, event\| ...)` |
+| constructor, after `InitializeComponent` | `ui.set_code("CartsPage", \|tree, id\| ...)` |
+| `OnDataContextChanged`, `OnAttachedToVisualTree` | `ui.set_ready_code(...)`, just before the first measure |
+| `control.PointerPressed += ...` | `tree.on(id, EventKind::PointerPressed, ...)`; `add_handler` for the `Tunnel` phase and events already handled |
+| `OnPropertyChanged`, `TextChanged`, `SelectionChanged` | `tree.on_change(id, propriété, ...)`, on the next turn |
+| `DispatcherTimer`, `Dispatcher.UIThread.Post` of a view | `tree.after`, `tree.every`, `tree.post` |
 | `DragDrop.DoDragDrop` | `tree.start_drag(données, effets, fin)` |
 | `WindowTitleBar.Attach(bar)` | `radio_ui::attach_title_bar(tree, bar)` |
 
-- Les places dans un texte sont en octets, et non en unités UTF-16.
-- Une date passe par les liaisons en texte ISO (`2026-12-25`). Le jour courant est celui du poste, ou le membre `DateTime.Today`.
-- Le survol change à la souris et après un dessin : un élément qui passe sous une souris immobile est survolé au `tick` qui suit l'image.
-- Les transitions du thème et de l'application avancent avec `tick` ; `Ui::set_reduced_motion` coupe celles de l'application.
-- Les glisser restent dans l'application. Les fichiers venus du système entrent par `drag_entered`, `drag_over` et `dropped`.
+- Positions in a text are in bytes, not in UTF-16 units.
+- A date goes through the bindings as ISO text (`2026-12-25`). The current day is the studio app's, or the `DateTime.Today` member.
+- Hover changes with the mouse and after a draw: an element that passes under a still mouse is hovered at the `tick` that follows the frame.
+- Theme and application transitions advance with `tick`; `Ui::set_reduced_motion` turns off the application's.
+- Drags stay inside the application. Files coming from the system enter through `drag_entered`, `drag_over` and `dropped`.
 
-## La fenêtre
+## The window
 
 ```rust
 window::run(move |windows| {
@@ -149,52 +151,52 @@ window::run(move |windows| {
 })?;
 ```
 
-Une fenêtre montre un arbre. La racine, une `Window`, donne le titre, la taille, les bornes et l'état ; `tree.set_window_state` l'agrandit, et la propriété suit l'opérateur
-s'il le fait lui-même. `Windows` se copie dans un ViewModel : chaque demande (ouvrir, activer, fermer, `run` sur un arbre) est faite à la fin du tour. `on_closing` peut
-refuser une fermeture ; `place`, `screens` et `on_placed` donnent de quoi garder et remettre la place d'une fenêtre.
+A window shows a tree. The root, a `Window`, gives the title, size, bounds and state; `tree.set_window_state` maximises it, and the property follows the operator
+if they do it themselves. `Windows` can be copied into a ViewModel: each request (open, activate, close, `run` on a tree) is carried out at the end of the turn. `on_closing` can
+refuse a closing; `place`, `screens` and `on_placed` give the means to keep and restore the position of a window.
 
-- `winit` donne les fenêtres et les événements des trois systèmes. L'image est dessinée en mémoire, par le même code et avec les mêmes pixels que les essais, puis `softbuffer`
-  recopie ce qui a changé : 5 µs pour un vumètre, 1,7 ms pour un écran de 1920 × 1080 entier. Aucun pilote graphique n'entre en jeu.
-- Les fenêtres surgies (menus, listes, bulles) sont posées dans l'image de leur fenêtre. Elles n'en dépassent pas, alors qu'une fenêtre d'Avalonia va jusqu'au bord de l'écran :
-  près du bas d'une fenêtre qui n'est pas agrandie, une liste s'ouvre vers le haut plus tôt que dans le client C#.
-- Sous Windows, le cadre est celui qu'Avalonia dessine (`TitleBar`, `CaptionButtons`) ; sous macOS, les boutons du système sont sur le contenu ; sous Linux, le système garde
-  son cadre, comme avec Avalonia. `WindowFrame::Drawn` force le premier, pour l'essayer partout.
-- Sous Windows, le système retient la boucle tant qu'on tient la barre de titre : un fil la réveille à l'heure de chaque minuterie, et les compteurs avancent.
-- Le système n'annonce pas la souris pendant un glisser de fichiers. Sa place est demandée à Windows ; ailleurs, c'est la dernière connue.
-- `skia-safe` 0.37.0 n'a pas de Skia déjà compilé pour les Mac à puce Apple : il faut l'y compiler, ou livrer la version Intel.
+- `winit` gives the windows and the events of the three systems. The image is drawn in memory, by the same code and with the same pixels as the tests, then `softbuffer`
+  copies what has changed: 5 µs for a level meter, 1.7 ms for a whole 1920 × 1080 screen. No graphics driver is involved.
+- Popup windows (menus, lists, tooltips) are placed in the image of their window. They do not go beyond it, whereas an Avalonia window goes to the edge of the screen:
+  near the bottom of a window that is not maximised, a list opens upwards sooner than in the C# client.
+- On Windows, the frame is the one Avalonia draws (`TitleBar`, `CaptionButtons`); on macOS, the system buttons sit on the content; on Linux, the system keeps
+  its frame, as with Avalonia. `WindowFrame::Drawn` forces the first, to try it everywhere.
+- On Windows, the system holds the loop while the title bar is held: a thread wakes it at the time of each timer, and the counters advance.
+- The system does not announce the mouse during a file drag. Its position is asked of Windows; elsewhere, it is the last known one.
+- `skia-safe` 0.37.0 has no precompiled Skia for Apple-silicon Macs: it must be compiled there, or the Intel version shipped.
 
-`cargo test -p radio-ui --test window` ouvre une vraie fenêtre s'il y a un écran X (`xvfb-run -a` en donne un), y joue des gestes par le serveur, et compare l'écran à ce que
-l'arbre dessine : aucun pixel différent, à 100 % et à 150 %. Sans la fonctionnalité `window`, la bibliothèque n'a besoin d'aucun système de fenêtres.
+`cargo test -p radio-ui --test window` opens a real window if there is an X screen (`xvfb-run -a` provides one), plays gestures in it through the server, and compares the screen with what
+the tree draws: not one pixel differs, at 100% and at 150%. Without the `window` feature, the library needs no window system.
 
-`types/avalonia.txt` et `types/application.txt` viennent de `reference-ui --types`, qui les lit dans les assemblages : à refaire quand Avalonia ou un contrôle du poste
-change.
+`types/avalonia.txt` and `types/application.txt` come from `reference-ui --types`, which reads them in the assemblies: redo them when Avalonia or a studio app control
+changes.
 
-## La version de Skia
+## The Skia version
 
-`skia-safe` reste en 0.37.0, qui contient Skia m88, comme le SkiaSharp 2.88.9 du client C#. Un Skia récent calcule autrement les bords arrondis (jusqu'à 28 niveaux
-d'écart) et arrondit les couleurs translucides au lieu de les tronquer. Avec la même version, tout est identique.
+`skia-safe` stays at 0.37.0, which contains Skia m88, like the SkiaSharp 2.88.9 of the C# client. A recent Skia computes rounded edges differently (up to 28 levels
+of difference) and rounds translucent colours instead of truncating them. With the same version, everything is identical.
 
-Reste FreeType. Sous Linux, `skia-safe` prend celle du système ; SkiaSharp contient la 2.10.4. Quelques contours de JetBrains Mono en diffèrent d'une fraction de pixel. Avec
-une FreeType 2.10.4 chargée par `LD_LIBRARY_PATH`, les tests ne trouvent aucun pixel différent ; avec celle du système, les fichiers touchés ont une tolérance, écrite à côté
-de sa cause dans `tests/golden.rs`. Le poste ne livre pas la 2.10.4, qui a des failles connues. Windows et macOS dessinent les glyphes eux-mêmes, pour les deux clients.
+That leaves FreeType. On Linux, `skia-safe` takes the system one; SkiaSharp contains 2.10.4. A few outlines of JetBrains Mono differ by a fraction of a pixel. With
+a FreeType 2.10.4 loaded through `LD_LIBRARY_PATH`, the tests find not one differing pixel; with the system one, the files affected have a tolerance, written next to
+its cause in `tests/golden.rs`. The studio app does not ship 2.10.4, which has known vulnerabilities. Windows and macOS draw the glyphs themselves, for both clients.
 
-## La preuve
+## The proof
 
-[`tools/reference-ui`](../../tools/reference-ui) charge un fichier AXAML avec l'application C# réelle et produit deux fichiers :
+[`tools/reference-ui`](../../tools/reference-ui) loads an AXAML file with the real C# application and produces two files:
 
-- `nom.layout` : chaque élément visuel, avec sa position et sa taille. Un élément caché n'y a que son nom : Avalonia lui laisse la place qu'il avait avant ;
-- `nom.png` : l'image, une fois les transitions finies et la fenêtre entièrement redessinée.
+- `nom.layout`: each visual element, with its position and size. A hidden element has only its name there: Avalonia leaves it the room it had before;
+- `nom.png`: the image, once the transitions are over and the window is fully redrawn.
 
-Un test charge le même AXAML avec `radio-ui` et compare les deux. Quand un écart apparaît, la mise en page se corrige avant l'image : c'est presque toujours elle.
+A test loads the same AXAML with `radio-ui` and compares the two. When a difference appears, fix the layout before the image: it is almost always the layout.
 
-- `tests/golden` : de petits fichiers, un par sujet.
-- `tests/screens` : toutes les vues du poste, sans ViewModel, dans une fenêtre courante, une grande, et sur un écran agrandi à 150 %.
-- `tests/session` : la fenêtre du poste avec la session de démonstration du client C# (`DemoPost`). L'outil écrit aussi ce que les vues lisent des ViewModels, et le test
-  donne ces mêmes données aux mêmes liaisons, listes, gabarits et convertisseurs.
-- `tests/input` : des gestes (`nom.input`) joués sur une petite vue (`nom.axaml`) par le vrai Avalonia puis par `radio-ui`. À chaque `shot`, la mise en page, les
-  pseudo-classes, les curseurs de texte et l'image de chaque fenêtre sont comparés. Les commandes sont décrites en tête de
-  [`Input.cs`](../../tools/reference-ui/Input.cs). Le `Tag` d'une vue y ajoute du code : une scène de glisser, une grille, un instrument.
-- `tests/controls.rs`, `tests/data_grid.rs`, `tests/instruments.rs` : les essais du client C# qui ne portent que sur des contrôles.
+- `tests/golden`: small files, one per subject.
+- `tests/screens`: all the views of the studio app, without a ViewModel, in a normal window, a large one, and on a screen enlarged to 150%.
+- `tests/session`: the studio app window with the demo session of the C# client (`DemoPost`). The tool also writes what the views read from the ViewModels, and the test
+  gives these same data to the same bindings, lists, templates and converters.
+- `tests/input`: gestures (`nom.input`) played on a small view (`nom.axaml`) by the real Avalonia then by `radio-ui`. At each `shot`, the layout, the
+  pseudo-classes, the text cursors and the image of each window are compared. The commands are described at the top of
+  [`Input.cs`](../../tools/reference-ui/Input.cs). The `Tag` of a view adds code to it: a drag scene, a grid, an instrument.
+- `tests/controls.rs`, `tests/data_grid.rs`, `tests/instruments.rs`: the tests of the C# client that concern only controls.
 
 ```bash
 cd rust
@@ -208,5 +210,5 @@ RADIO_UI_REDUCE=1 cargo test -p radio-ui --test session   # ne garde que les mem
 RADIO_UI_GOLDEN=Shell cargo test -p radio-ui --test screens -- --nocapture
 ```
 
-L'image obtenue est gardée dans `target/tmp/golden`. Les textes que le code C# donne aux vues (`x:Static`) sont lus dans ses sources par le test ; l'application
-les donnera par `Ui::set_member`.
+The image obtained is kept in `target/tmp/golden`. The texts that the C# code gives to the views (`x:Static`) are read from its sources by the test; the application
+will give them through `Ui::set_member`.

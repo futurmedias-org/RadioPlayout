@@ -1,156 +1,156 @@
-# Les horloges
+# Clocks
 
-Une horloge est le modèle d'une heure : une suite de créneaux (top horaire, blocs musicaux, écrans pub, remplissage). Elle donne la
-structure ; la séquence musicale donne la couleur. Les horloges s'éditent dans l'onglet HORLOGES, avec un compteur de temps qui dit si
-l'heure tombe juste.
+**English** · [Français](horloges.fr.md)
 
-## Les natures de créneau
+A clock is the template of an hour: a series of slots (top of the hour, music blocks, ad breaks, filling). It gives the structure; the music
+sequence gives the colour. Clocks are edited in the HORLOGES tab, with a time counter that says whether the hour comes out right.
 
-| Nature | Pastille | Ce qu'il fait |
+## Slot natures
+
+| Nature | Chip | What it does |
 |---|---|---|
-| **Titre tiré** | bleu | Un élément tiré dans une catégorie (ou un dossier), selon les règles de rotation. |
-| **Élément fixe** | or | Un élément précis de la médiathèque (jingle top horaire, flux, commande…). |
-| **Bloc de séquence** | violet | Les catégories du bloc n de la séquence, tirées en boucle. |
-| **Repère horaire** | ambre | Une heure fixe ou souple à une position de l'heure (« 30:00 »). |
-| **Remplissage** | turquoise | Des titres jusqu'au prochain repère, à une borne « jusqu'à », ou à la fin de l'heure. |
-| **Spots (bloc pub)** | bleu clair | Les spots réservés par les [campagnes](campagnes.md) pour cet écran, ce jour, cette heure. |
-| **Extraits à venir** | gris | Les extraits des N prochains titres, montés à la volée. |
-| **Écran (liste séparée)** | rose | Recopie les lignes d'une liste d'écran (PUB15, PUB45) à cette place. Voir [Les écrans pub](ecrans-pub.md). |
-| **Condition** | cyan (comme AUTO) | Selon le jour et l'heure, à la minute : un élément fixe, un titre tiré ou rien. Voir [Le créneau Condition](#le-créneau-condition). |
+| **Titre tiré** ("Drawn track") | blue | An item drawn from a category (or a folder), following the rotation rules. |
+| **Élément fixe** ("Fixed item") | gold | A specific library item (top-of-the-hour jingle, stream, command…). |
+| **Bloc de séquence** ("Sequence block") | purple | The categories of block n of the sequence, drawn in a loop. |
+| **Repère horaire** ("Time marker") | amber | A fixed or soft time at a position in the hour ("30:00"). |
+| **Remplissage** ("Filling") | turquoise | Tracks up to the next marker, up to an "until" limit, or to the end of the hour. |
+| **Spots (bloc pub)** | light blue | The spots booked by the [campaigns](campagnes.md) for this ad break, this day, this hour. |
+| **Extraits à venir** ("Upcoming hooks") | grey | The hooks of the next N tracks, mixed on the fly. |
+| **Écran (liste séparée)** ("Ad break (separate list)") | pink | Copies the lines of an ad break list (PUB15, PUB45) at this place. See [Ad breaks](ecrans-pub.md). |
+| **Condition** | cyan (like AUTO) | Depending on the day and the time, to the minute: a fixed item, a drawn track or nothing. See [The Condition slot](#the-condition-slot). |
 
-Chaque créneau a un **départ** : **enchaîné** (après le précédent), **fixe** (part à son heure et coupe ce qui joue) ou **souple** (attend
-la fin de ce qui joue, jamais avant son heure). Un créneau à heure fixe qui produit plusieurs éléments ne donne son heure **qu'au
-premier** ; un créneau vide ne pose aucune heure.
+Each slot has a **start**: **chained** (after the previous one), **fixed** (starts at its time and cuts what is playing) or **soft** (waits for
+the end of what is playing, never before its time). A fixed-time slot that produces several items gives its time **to the first one only**; an
+empty slot sets no time.
 
-## Le créneau Condition
+## The Condition slot
 
-Un créneau **Condition** change de contenu selon le jour et l'heure, à la minute : « s'il est entre telle heure et telle heure, je fais
-ça ; sinon, entre telle et telle heure, je fais ça ; sinon rien ». Il porte une liste de **cas**, lus dans l'ordre : **le premier qui
-correspond gagne**. Le dernier cas, **Sinon**, est toujours là : il vaut quand aucun cas au-dessus ne correspond.
+A **Condition** slot changes its content depending on the day and the time, to the minute: "if it is between this time and that time, I do
+this; otherwise, between this and that time, I do this; otherwise nothing". It carries a list of **cases**, read in order: **the first one
+that matches wins**. The last case, **Sinon** ("Otherwise"), is always there: it applies when no case above matches.
 
-Chaque cas a :
+Each case has:
 
-- des **jours** cochés (lun … dim) ;
-- une plage **de [06:30] à [09:15]** : début compris, fin exclue. Les heures se tapent « 6:30 », « 06h30 », « 18 h 30 » ou « 0630 »,
-  et comptent quand on quitte le champ (Tab, clic ailleurs) ou à Entrée ; **Échap** abandonne ce qui vient d'être tapé (le champ reprend
-  l'heure d'avant, l'horloge ne change pas). Une heure illisible est refusée, le champ reprend l'heure d'avant et une phrase sous le cas (et
-  la ligne d'état) dit pourquoi. Enregistrer (Ctrl+S) ou fermer le poste pendant la saisie l'applique d'abord. Une fin à « 00:00 » veut dire minuit en fin de journée. **Toute la journée** coche 00:00 à minuit. Une fin avant le début **passe minuit** (« jusqu'au
-  lendemain ») : la plage appartient au jour où elle commence (vendredi 23:00 à 02:00 vaut le vendredi soir et la nuit de vendredi à
-  samedi, jamais la nuit de jeudi à vendredi) ;
-- un **contenu** : **Élément fixe** (un élément précis de la médiathèque), **Titre tiré** (dans une catégorie, selon les règles de
-  rotation) ou **Rien**.
+- ticked **days** (Mon … Sun);
+- a range **from [06:30] to [09:15]**: start included, end excluded. Times are typed "6:30", "06h30", "18 h 30" or "0630", and count when you
+  leave the field (Tab, click elsewhere) or on Enter; **Esc** abandons what was just typed (the field goes back to the previous time, the clock
+  does not change). An unreadable time is refused, the field goes back to the previous time and a sentence under the case (and the status line)
+  says why. Saving (Ctrl+S) or closing the studio app while typing applies it first. An end at "00:00" means midnight at the end of the day.
+  **Toute la journée** ("All day") ticks 00:00 to midnight. An end before the start **crosses midnight** ("until the next day"): the range
+  belongs to the day on which it starts (Friday 23:00 to 02:00 means Friday evening and the night from Friday to Saturday, never the night
+  from Thursday to Friday);
+- a **content**: **Élément fixe** (a specific library item), **Titre tiré** (in a category, following the rotation rules) or **Rien** ("Nothing").
 
-Exemple, juste après le jingle du top :
+Example, right after the top-of-the-hour jingle:
 
-| Cas | Jours | Plage | Contenu |
+| Case | Days | Range | Content |
 |---|---|---|---|
-| 1 | lun–ven | 06:30 à 09:15 | Élément fixe « Jingle matin » |
-| 2 | sam, dim | 07:00 à 12:00 | Titre tiré dans JINGLE |
-| Sinon | | | Rien |
+| 1 | Mon–Fri | 06:30 to 09:15 | Fixed item "Jingle matin" |
+| 2 | Sat, Sun | 07:00 to 12:00 | Drawn track in JINGLE |
+| Sinon | | | Nothing |
 
-La ligne de la liste le dit en une phrase : « lun–ven 06:30–09:15 : Jingle matin · sam, dim 07:00–12:00 : un titre de JINGLE · sinon :
-rien », suivie de la pastille **jugé à +00:00**.
+The list line says it in one sentence: "lun–ven 06:30–09:15 : Jingle matin · sam, dim 07:00–12:00 : un titre de JINGLE · sinon :
+rien", followed by the chip **jugé à +00:00** ("judged at +00:00").
 
-### À quel moment le créneau est jugé
+### When the slot is judged
 
-Le cas est choisi **à la position prévue du créneau dans l'horloge**, sans compter la durée des titres (le tirage ne change donc jamais le
-cas, et l'heure garde sa durée) :
+The case is chosen **at the slot's planned position in the clock**, without counting the length of the tracks (so the draw never changes the
+case, and the hour keeps its length):
 
-1. le créneau a une **heure fixe ou souple** : à cette heure ;
-2. sinon, l'heure du **repère** (ou du créneau à heure dite) qui le précède ;
-3. sinon, la fin du **remplissage** qui le précède : sa borne « jusqu'à », ou la dernière milliseconde avant le prochain repère (ou la
-   fin de l'heure) — le créneau appartient encore à ce qui finit là ;
-4. sinon, le **top** de l'heure.
+1. the slot has a **fixed or soft time**: at that time;
+2. otherwise, the time of the **marker** (or timed slot) that precedes it;
+3. otherwise, the end of the **filling** that precedes it: its "until" limit, or the last millisecond before the next marker (or the end of
+   the hour) — the slot still belongs to what ends there;
+4. otherwise, the **top** of the hour.
 
-Un créneau enchaîné derrière plusieurs titres est donc jugé à l'heure qui ouvre son bloc, même s'il part quelques minutes plus tard.
-**Pour qu'il soit jugé à sa propre minute, donnez-lui une heure souple** : il est jugé à cette heure-là, et part à la fin du titre en
-cours. Le volet prévient quand le départ estimé changerait de cas à au moins une heure de la semaine : « prévu vers 40:30, jugé à 30:00 :
-donnez-lui une heure souple ».
+A slot chained behind several tracks is therefore judged at the time that opens its block, even if it starts a few minutes later.
+**For it to be judged at its own minute, give it a soft time**: it is judged at that time, and starts at the end of the current track. The pane
+warns when the estimated start would change the case in at least one hour of the week: "prévu vers 40:30, jugé à 30:00 : donnez-lui une heure
+souple" (planned around 40:30, judged at 30:00: give it a soft time).
 
-### Dans le volet
+### In the pane
 
-- une carte par cas : bascules des jours, « de … à … », **Toute la journée**, contenu (pour un élément fixe : **Choisir…**, tapez quelques
-  lettres, puis un clic sur le résultat, ou ↓ et Entrée ; Entrée seule prend le premier) ; monter, descendre, **dupliquer** (une deuxième
-  plage pour le même contenu), retirer ; **Ajouter un cas** (12 au plus, « Sinon » compris) ;
-- sous chaque cas, « s'applique à 15 heures sur 168 » (les heures de la semaine où il gagne, à la position jugée) ; un cas que les cas
-  au-dessus couvrent déjà porte la pastille ambre **jamais atteint à +00:00** ; « Sinon » dit le reste ;
-- sous le cadran, **Aperçu pour [samedi] à [08:00]** (maintenant par défaut) : le cas retenu par chaque créneau Condition, avec la pastille
-  **APERÇU** sur sa carte ; le cadran et la durée prévue comptent ce que cette heure jouerait.
+- one card per case: day toggles, "from … to …", **Toute la journée**, content (for a fixed item: **Choisir…** ("Choose…"), type a few letters,
+  then click the result, or ↓ and Enter; Enter alone takes the first one); move up, move down, **duplicate** (a second range for the same
+  content), remove; **Ajouter un cas** ("Add a case"; 12 at most, "Sinon" included);
+- under each case, "s'applique à 15 heures sur 168" (applies to 15 hours out of 168; the hours of the week where it wins, at the judged
+  position); a case that the cases above already cover carries the amber chip **jamais atteint à +00:00** ("never reached at +00:00"); "Sinon" says the rest;
+- under the dial, **Aperçu pour [samedi] à [08:00]** ("Preview for [Saturday] at [08:00]"; now by default): the case chosen by each Condition slot,
+  with the chip **APERÇU** on its card; the dial and the planned length count what that hour would play.
 
-L'enregistrement refuse un cas incomplet, en le nommant : « Créneau 3 (condition), cas 1 : choisissez un élément », « … : cochez au moins
-un jour », « … : la fin doit différer du début ». Une Condition ne se pose que dans une horloge de la **liste principale** (un écran passe
-à sa minute d'insertion, la condition y serait jugée au début de l'heure) : dans l'horloge d'un écran, l'entrée est grisée.
+Saving refuses an incomplete case, naming it: "Créneau 3 (condition), cas 1 : choisissez un élément", "… : cochez au moins un jour", "… : la
+fin doit différer du début". A Condition can only be placed in a clock of the **main list** (an ad break starts at its insertion minute, the
+condition would be judged there at the start of the hour): in an ad break's clock, the entry is greyed.
 
-Un serveur trop ancien (avant le contrat 1.30) ne connaît pas ce créneau : l'entrée « Condition » est grisée avec la raison, et le poste
-n'envoie jamais une horloge qui en contient. Un créneau venu d'une version plus récente que le poste s'affiche « Créneau d'un type plus
-récent », en lecture seule, et l'horloge ne s'enregistre pas depuis ce poste.
+A server that is too old (before contract 1.30) does not know this slot: the "Condition" entry is greyed with the reason, and the studio app
+never sends a clock that contains one. A slot from a version newer than the studio app shows "Créneau d'un type plus récent", read-only, and
+the clock cannot be saved from this studio app.
 
-## Un exemple : une heure de journée
+## An example: a daytime hour
 
-Une horloge avec un top, trois blocs musicaux et deux écrans pub :
+A clock with a top, three music blocks and two ad breaks:
 
-| # | Créneau | Départ |
+| # | Slot | Start |
 |---|---|---|
-| 1 | Élément fixe tiré dans « TOP HORAIRE AUTO » | fixe 0:00 |
-| 2 | Remplissage, bloc 1 de la séquence, jusqu'à 14:30 | enchaîné |
-| 3 | Écran pub H15 (liste PUB15) | fixe 15:00 ou enchaîné |
-| 4 | Jingle court | enchaîné |
-| 5 | Remplissage, bloc 2 | enchaîné |
-| 6 | Écran pub H45 (liste PUB45) | enchaîné |
-| 7 | Jingle court | enchaîné |
-| 8 | Remplissage, bloc 3, jusqu'à la fin de l'heure | enchaîné |
+| 1 | Fixed item drawn from "TOP HORAIRE AUTO" | fixed 0:00 |
+| 2 | Filling, block 1 of the sequence, until 14:30 | chained |
+| 3 | Ad break H15 (list PUB15) | fixed 15:00 or chained |
+| 4 | Short jingle | chained |
+| 5 | Filling, block 2 | chained |
+| 6 | Ad break H45 (list PUB45) | chained |
+| 7 | Short jingle | chained |
+| 8 | Filling, block 3, until the end of the hour | chained |
 
-## L'onglet HORLOGES
+## The HORLOGES tab
 
-Trois colonnes à toutes les tailles :
+Three columns at all sizes:
 
-1. **Les horloges** : « Nouvelle », puis la liste (filet de couleur, code, nom, « 10 créneaux · à l'heure »).
-2. **Les créneaux en lecture** : une ligne de 28 px par créneau, texte entier — poignée ⋮⋮ · numéro · départ « 15:00 » · pastille de
-   nature · libellé et source (« HIT · Succès », « séquence de l'heure · bloc 1 », « PUB15 · cible 1:35 ») · heure dite (« fixe 15:00 »,
-   « souple 30:00 ») · durée « ≈ 3:10 » · fin. Pastille « trou 0:45 » / « retard 0:20 » (ambre) ou « déborde 0:20 » (rouge) quand il y a
-   un écart. Dessous, la **vue de l'heure** : un bandeau de segments proportionnels, numérotés, repères en traits ambre, trous hachurés,
-   cible en pointillé.
-3. **Le volet d'édition** du créneau choisi : Nature, Catégorie, Séquence + Bloc, Élément (recherche dans la médiathèque, Entrée = premier
-   résultat), Écran, Libellé, Départ (Enchaîné · Fixe · Souple), Heure, Jusqu'à, Au plus (titres ou spots), Prévu (départ → fin, durée,
-   écart). Chaque modification recompte l'heure tout de suite.
+1. **The clocks**: "Nouvelle" ("New"), then the list (colour bar, code, name, "10 créneaux · à l'heure").
+2. **The slots, read-only**: one 28 px line per slot, full text — ⋮⋮ handle · number · start "15:00" · nature chip · label and source
+   ("HIT · Succès", "séquence de l'heure · bloc 1", "PUB15 · cible 1:35") · set time ("fixe 15:00", "souple 30:00") · length "≈ 3:10" · end. A
+   chip "trou 0:45" / "retard 0:20" (amber) or "déborde 0:20" (red) when there is an offset. Below, the **view of the hour**: a band of
+   proportional, numbered segments, markers as amber lines, gaps hatched, target dotted.
+3. **The edit pane** of the chosen slot: Nature, Catégorie, Séquence + Bloc, Élément (library search, Enter = first result), Écran, Libellé,
+   Départ (Enchaîné · Fixe · Souple), Heure, Jusqu'à, Au plus (tracks or spots), Prévu (start → end, length, offset). Each change recounts the
+   hour straight away.
 
-   **La catégorie** d'un titre tiré, d'un remplissage ou d'un cas « Titre tiré » se choisit dans l'**arbre des catégories**, le même que
-   l'onglet [SÉQUENCES](sequences.md) : le bouton dit la catégorie et son chemin (« CLUB · Genres › Électro
-   › Club ») ; il déplie l'arbre, avec la catégorie actuelle marquée **ACTUELLE** et ses dossiers dépliés. Recherche, **Musique / Toutes**,
-   ↓ puis Entrée ou double-clic pour choisir, Échap pour refermer sans rien changer.
+   **The category** of a drawn track, a filling or a "Titre tiré" case is chosen in the **category tree**, the same as in the
+   [SÉQUENCES](sequences.md) tab: the button gives the category and its path ("CLUB · Genres › Électro › Club"); it unfolds the tree, with the
+   current category marked **ACTUELLE** and its folders unfolded. Search, **Musique / Toutes** ("Music / All"), ↓ then Enter or double-click to choose, Esc to
+   close without changing anything.
 
-En-tête : « Horloge STD · Standard musique + habillage », contexte « Liste principale · 10 créneaux · 1 repère · 1:00:00 planifié (écart
-+0:00) · cible 1:00:00 », badge **À L'HEURE**, **MANQUE 1:30** (ambre) ou **DÉBORDE 1:40** (rouge). « Propriétés ▸ » : code, nom,
-couleur, liste, notes. « ⋯ » : Dupliquer, Renommer (F2), Voir dans la grille, Supprimer l'horloge… Pied : **Enregistrer l'horloge**
-(le seul vert, neutre tant que rien n'a changé).
+Header: "Horloge STD · Standard musique + habillage", context "Liste principale · 10 créneaux · 1 repère · 1:00:00 planifié (écart
++0:00) · cible 1:00:00", badge **À L'HEURE** ("on time"), **MANQUE 1:30** ("short by", amber) or **DÉBORDE 1:40** ("overrun", red). "Propriétés ▸": code, name,
+colour, list, notes. "⋯": Dupliquer, Renommer (F2), Voir dans la grille, Supprimer l'horloge… Footer: **Enregistrer l'horloge** ("Save the clock";
+the only green one, neutral as long as nothing has changed).
 
-Ajout : **Ajouter un créneau ▾** (menu des natures ; « Condition » en dernier, après un trait) ou « Ajouter après ▸ » au clic droit ; Inser ajoute un titre tiré après le
-créneau choisi ; Ctrl+D duplique ; Suppr retire ; Ctrl+↑ / Ctrl+↓ déplacent.
+Adding: **Ajouter un créneau ▾** ("Add a slot"; menu of natures, "Condition" last, after a line) or "Ajouter après ▸" on right click; Insert adds a drawn track after the
+chosen slot; Ctrl+D duplicates; Del removes; Ctrl+↑ / Ctrl+↓ move.
 
-## Le compteur de temps
+## The time counter
 
-Chaque créneau reçoit une durée planifiée :
+Each slot receives a planned length:
 
-| Créneau | Durée estimée |
+| Slot | Estimated length |
 |---|---|
-| Élément fixe | son temps d'antenne réel (du début à l'enchaînement) |
-| Titre tiré | la moyenne d'antenne de la catégorie (≈), sinon 3:30 |
-| Bloc de séquence | nombre de catégories du bloc × 3:30 |
-| Remplissage | jusqu'à sa borne, au prochain repère, ou à la fin de l'heure |
-| Spots | 30 s par spot |
-| Extraits à venir | 8 s par titre |
-| Écran (liste séparée) | la durée cible de l'écran |
-| Condition | ce que joue le cas retenu pour l'heure de l'aperçu (« Rien » : 0) |
+| Élément fixe | its real air time (from start to segue) |
+| Titre tiré | the category's average air time (≈), otherwise 3:30 |
+| Bloc de séquence | number of categories in the block × 3:30 |
+| Remplissage | up to its limit, the next marker, or the end of the hour |
+| Spots | 30 s per spot |
+| Extraits à venir | 8 s per track |
+| Écran (liste séparée) | the ad break's target length |
+| Condition | what the chosen case plays for the preview hour ("Rien": 0) |
 
-Les repères et heures fixes déplacent le curseur : **trou** ou **débordement** écrits. Le total est comparé à 60:00 (ou à la durée cible
-d'un écran pour une horloge d'écran).
+Markers and fixed times move the cursor: a **gap** or an **overrun** is written. The total is compared with 60:00 (or with the target length of
+an ad break for an ad break clock).
 
-## En ligne de commande
+## On the command line
 
 ```bash
-radio-server program clocks RADIO                 # horloges, grille, exceptions, règles
-radio-server program demo RADIO                   # horloge standard STD + grille complète, pour démarrer
-radio-server clock screens RADIO --dry-run        # convertit les spots de liste principale en créneaux Écran
+radio-server program clocks RADIO                 # clocks, grid, exceptions, rules
+radio-server program demo RADIO                   # standard clock STD + full grid, to get started
+radio-server clock screens RADIO --dry-run        # converts main-list spots into Ad break slots
 ```
 
-Décisions : [ADR-0011](../../adr/0011-programmation-musicale.md), [ADR-0033](../../adr/0033-editeur-horloges-grille-ergonomie.md).
+Decisions: [ADR-0011](../../adr/0011-programmation-musicale.md), [ADR-0033](../../adr/0033-editeur-horloges-grille-ergonomie.md).

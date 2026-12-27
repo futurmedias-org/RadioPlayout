@@ -1,47 +1,49 @@
-# ADR-0055 — Le serveur reprend lui-même les versions du poste, si elles vont avec lui
+# ADR-0055 — The server takes over the studio app versions itself, if they go with it
 
-**Date** : 2026-11-06 · **Statut** : accepté · **Origine** : « passer à l'installateur pour les applications, et le serveur effectue la mise à jour du client si besoin ». Le poste s'installe et se met à jour avec Velopack depuis le
-flux de son serveur (ADR-0037), mais rien ne remplissait ce flux : sous Kubernetes il restait vide, et le dépôt à la main (`scp`) ne s'y prête pas.
+**English** · [Français](0055-le-serveur-reprend-les-versions-du-poste.fr.md)
 
-## Contexte
-- Le serveur sert déjà `RADIO_UPDATES_ROOT` sous `/updates/`, sans jeton, sur le volume de données. Les postes n'ont besoin de parler qu'à leur serveur.
-- Le poste et le serveur se publient à des rythmes différents : une version du poste peut attendre une nouveauté du serveur qui n'est pas encore déployée.
-- Le produit est loué à plusieurs radios : aucune adresse propre à un déploiement dans le code, le chart ou la documentation.
-- Rien de tout cela ne doit pouvoir gêner l'antenne, ni un démarrage.
+**Date**: 2026-11-06 · **Status**: Accepted · **Origin**: "move to the installer for the applications, and the server does the client update if needed". The studio app installs and updates with Velopack from the
+feed of its server (ADR-0037), but nothing filled this feed: under Kubernetes it stayed empty, and manual deposit (`scp`) does not suit it.
 
-## Décisions
+## Context
+- The server already serves `RADIO_UPDATES_ROOT` under `/updates/`, without a token, on the data volume. The studio apps need to talk only to their server.
+- The studio app and the server are published at different rhythms: a studio app version may wait for a server novelty that is not yet deployed.
+- The product is rented to several radios: no address specific to a deployment in the code, the chart or the documentation.
+- None of this must be able to hinder the air, or a startup.
 
-### Le serveur va chercher, la CI ne pousse pas
-`RADIO_UPDATES_SOURCE` donne un dossier HTTP où la CI publie `poste.<canal>.json` et ses fichiers. Le serveur le lit peu après le démarrage puis toutes les 15 min (`RADIO_UPDATES_SOURCE_MINUTES`), canaux `win` et `osx`.
-**Écarté** : donner à la CI un accès à chaque serveur. Il faudrait autant de secrets que de radios, et une CI capable d'écrire sur un serveur d'antenne. **Écarté aussi** : embarquer le poste dans l'image du serveur, 200 Mo de plus à chaque image, et chaque
-nouvelle version du poste imposerait de redémarrer l'antenne.
+## Decisions
 
-### Une version ne passe que si elle va avec ce serveur
-`poste.<canal>.json` porte le contrat d'API avec lequel le poste a été construit. Même majeur (sinon ce serveur refuserait le poste), mineur pas plus récent que le sien (sinon le poste chercherait des fonctions absentes). Sinon la version reste de côté et
-l'administration dit pourquoi. **Conséquence voulue : un poste n'arrive jamais avant son serveur, et déployer un serveur amène le poste qui l'attendait**, à la reprise suivante. C'est ce qui décide « si besoin » : personne n'a à accorder les deux versions à la main.
+### The server fetches, the CI does not push
+`RADIO_UPDATES_SOURCE` gives an HTTP folder where the CI publishes `poste.<channel>.json` and its files. The server reads it shortly after startup then every 15 min (`RADIO_UPDATES_SOURCE_MINUTES`), channels `win` and `osx`.
+**Ruled out**: giving the CI access to each server. It would take as many secrets as radios, and a CI able to write to an on-air server. **Also ruled out**: embedding the studio app in the server image, 200 MB more in every image, and every
+new studio app version would force restarting the air.
 
-Jamais de retour en arrière : une version plus ancienne que celle servie est ignorée. Une mauvaise version se corrige par une version suivante, puisque le correctif du numéro est le numéro de construction de la CI.
+### A version goes through only if it goes with this server
+`poste.<channel>.json` carries the API contract with which the studio app was built. Same major (otherwise this server would refuse the studio app), minor not newer than its own (otherwise the studio app would look for missing functions). Otherwise the version stays aside and
+the administration says why. **Intended consequence: a studio app never arrives before its server, and deploying a server brings the studio app that was waiting for it**, at the next pickup. This is what decides "if needed": nobody has to match the two versions by hand.
 
-### Rien n'est visible tant que tout n'est pas vérifié
-Téléchargement dans `.incoming/<canal>/` (un dossier à point, que le serveur de fichiers ne sert pas), taille et SHA-256 contrôlées, puis mise en place du plus inerte au plus visible : paquets, manifestes de Velopack, `poste.<canal>.json` en dernier. Un poste qui lit le
-flux pendant la copie voit l'ancienne version ou la nouvelle, jamais un paquet absent. Les fichiers de la version d'avant restent jusqu'à la suivante, pour un poste qui venait de lire l'ancien manifeste. Il faut garder 2 Go libres en plus du téléchargement : les piges passent avant.
+Never a step back: a version older than the one served is ignored. A bad version is fixed by a following version, since the patch number is the CI build number.
 
-### Tout échec s'arrête au journal
-Source injoignable, empreinte fausse, disque plein : avertissement une seule fois par cause, le flux reste tel quel, la page Postes le montre. Une adresse invalide est ignorée au démarrage, comme les autres réglages de supervision.
-Le manifeste de la source est traité comme une entrée non fiable : un nom de fichier finit dans un chemin, donc une liste blanche de caractères, ni `..`, ni dossier, ni nom réservé. Des identifiants dans l'adresse sont refusés, ils finiraient au journal : ils ont leurs variables, qui viennent d'un Secret.
+### Nothing is visible until everything is checked
+Download into `.incoming/<channel>/` (a dot folder, which the file server does not serve), size and SHA-256 checked, then put in place from the most inert to the most visible: packages, Velopack manifests, `poste.<channel>.json` last. A studio app that reads the
+feed during the copy sees the old version or the new one, never a missing package. The files of the previous version stay until the next one, for a studio app that had just read the old manifest. 2 GB must be kept free in addition to the download: air-check recordings come first.
 
-### Une page Télécharger, pour le premier poste
-`/admin/telecharger`, ouverte à tout compte connecté : installateur de chaque système, étapes, adresse du serveur à saisir. Un animateur s'y connecte pour installer son poste, sans rien voir d'autre. Page en lecture seule, sans action.
+### Every failure stops at the log
+Source unreachable, wrong fingerprint, full disk: a warning once per cause, the feed stays as it is, the **Postes** ("Studio apps") page shows it. An invalid address is ignored at startup, like the other monitoring settings.
+The source's manifest is treated as untrusted input: a file name ends up in a path, so a whitelist of characters, no `..`, no folder, no reserved name. Credentials in the address are refused, they would end up in the log: they have their variables, which come from a Secret.
 
-### Une page Postes, pour l'administrateur
-`/admin/postes` (administrateur de tout le serveur) : version servie par système, lien de l'installateur, état de la source, bouton « Vérifier maintenant ». L'installateur ne sert qu'à la première installation : `/updates/` est public, pour que `Setup.exe` et `Update.exe` y accèdent sans jeton (ADR-0037).
+### A **Télécharger** ("Download") page, for the first studio app
+`/admin/telecharger`, open to any logged-in account: installer for each system, steps, server address to enter. A presenter logs in there to install their studio app, without seeing anything else. Read-only page, no action.
 
-## Ce qu'on n'a pas fait
-- **Signature des versions par la CI** : le serveur fait confiance au TLS de la source et à son compte de lecture, le poste à l'empreinte de son serveur. Quiconque peut écrire sur la source peut faire exécuter un programme par tous les postes des serveurs qui la suivent. Le compte d'envoi est le seul à pouvoir y
-  écrire ; une signature (clé privée dans la CI, clé publique dans le serveur) fermerait ce risque à la prochaine étape, en même temps que la signature de code.
-- **Choisir à la main quelle version publier** : le contrat suffit pour la compatibilité. Une radio qui veut figer ses postes retire `RADIO_UPDATES_SOURCE` : le flux reste sur la dernière version reprise.
-- **Mise à jour immédiate des postes** : la relecture du flux reste au lancement, à la connexion et toutes les six heures. Rien ne presse : un poste ne s'applique de toute façon la mise à jour qu'à sa sortie.
+### A **Postes** ("Studio apps") page, for the administrator
+`/admin/postes` (administrator of the whole server): version served per system, installer link, source state, button "Vérifier maintenant" ("Check now"). The installer is only for the first installation: `/updates/` is public, so that `Setup.exe` and `Update.exe` reach it without a token (ADR-0037).
 
-## Conséquences
-- Une reprise, c'est au plus 106 Mo pour Windows et l'équivalent pour macOS sur le volume de données, deux générations gardées, quelques minutes de téléchargement en tâche de fond.
-- Un serveur sans source se comporte comme avant : le dossier se remplit à la main, la page Postes le montre.
+## What we did not do
+- **Signing of versions by the CI**: the server trusts the source's TLS and its read account, the studio app the fingerprint of its server. Anyone who can write to the source can make all the studio apps of the servers that follow it run a program. The upload account is the only one that can
+  write there; a signature (private key in the CI, public key in the server) would close this risk at the next step, at the same time as code signing.
+- **Choosing by hand which version to publish**: the contract is enough for compatibility. A radio that wants to freeze its studio apps removes `RADIO_UPDATES_SOURCE`: the feed stays on the last version taken.
+- **Immediate update of studio apps**: the re-read of the feed stays at launch, at connection and every six hours. Nothing is urgent: a studio app applies the update only on exit anyway.
+
+## Consequences
+- A pickup is at most 106 MB for Windows and the equivalent for macOS on the data volume, two generations kept, a few minutes of background download.
+- A server without a source behaves as before: the folder is filled by hand, the **Postes** page shows it.

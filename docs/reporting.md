@@ -1,21 +1,23 @@
-# Journal de diffusion et relevés de droits
+# Broadcast log and royalty reports
 
-Le journal de diffusion (as-run) est écrit par l'antenne (serveur ou studio qui tient l'antenne) dans la table `AsRun`,
-une ligne par élément réellement diffusé (heure de départ UTC, durée jouée, source, note « coupé » le cas échéant).
-Les exports le croisent avec la médiathèque pour les données de droits : auteur, compositeur, éditeur, label, ISRC.
+**English** · [Français](reporting.fr.md)
 
-Redémarrage du serveur pendant un titre (complément ADR-0008 du 2026-10-03) : le titre repris compte **une** fois (même départ, donc même
-clé), écrit à sa fin avec la durée réellement diffusée (sans le trou de l'arrêt) et la note « repris après redémarrage (arrêt de 6 s) » ;
-un titre non repris (fin trop proche, heure fixe passée pendant l'arrêt) est écrit à la reprise avec la note « interrompu (redémarrage) »
-et la durée diffusée jusqu'à l'arrêt.
+The broadcast log (as-run) is written by the air (the server or the studio that holds the air) in the `AsRun` table,
+one row per item actually aired (UTC start time, duration played, source, "cut" note where applicable).
+The exports cross it with the library for rights data: author, composer, publisher, label, ISRC.
 
-Avec le flux de secours (complément ADR-0051 du 2026-11-08), le secours n'écrit rien : ce qu'il a joué entièrement pendant l'arrêt n'est
-pas au journal (ligne de playlist notée « passé pendant l'arrêt (flux de secours) » ; un incident par ligne, durable, avec son type et son
-heure prévue : « Passé pendant l'arrêt (flux de secours) : publicité « … », prévu à 21:30:49 », à croiser pour les preuves de passage). Le titre
-que le serveur rejoint en cours de route est écrit une fois, avec la durée diffusée par le serveur et la note « repris à 0:02 après
-redémarrage (début pendant l'arrêt) ». Aucun titre n'est compté deux fois.
+Server restart during a track (addendum to ADR-0008 of 2026-10-03): the resumed track counts **once** (same start, hence same
+key), written at its end with the duration actually aired (without the gap of the outage) and the note "repris après redémarrage (arrêt de 6 s)" ("resumed after restart, 6 s outage");
+a track that is not resumed (end too close, fixed time passed during the outage) is written on resumption with the note "interrompu (redémarrage)" ("interrupted (restart)")
+and the duration aired up to the outage.
 
-## Commandes
+With the fallback stream (addendum to ADR-0051 of 2026-11-08), the fallback writes nothing: what it played in full during the outage is
+not in the log (playlist row marked "passé pendant l'arrêt (flux de secours)" ("played during the outage (fallback stream)"); one incident per row, durable, with its type and its
+scheduled time: "Passé pendant l'arrêt (flux de secours) : publicité « … », prévu à 21:30:49", to be cross-checked for proof of airing). The track
+that the server joins part-way through is written once, with the duration aired by the server and the note "repris à 0:02 après
+redémarrage (début pendant l'arrêt)" ("resumed at 0:02 after restart, started during the outage"). No track is counted twice.
+
+## Commands
 
 ```bash
 radio-server report summary RADIO 2026-09-01 2026-10-01
@@ -23,35 +25,33 @@ radio-server report export RADIO 2026-09-01 2026-10-01 --format sacem --out /var
 radio-server report export RADIO 2026-09-21 2026-09-22 --format xml
 ```
 
-Les dates sont des jours locaux de la station (borne de fin exclue). Sans `--out`, le fichier est écrit dans le dossier courant
-sous le nom `<station>-<format>-<aaaammjj>-<aaaammjj>.csv|xml`. En conteneur (système de fichiers en lecture seule), passer `--out` sur le
-volume de données, par exemple `/var/lib/radio-server/exports`, puis récupérer le fichier (`docker compose cp`, `kubectl cp`).
+Dates are local days of the station (end bound excluded). Without `--out`, the file is written in the current folder
+under the name `<station>-<format>-<yyyymmdd>-<yyyymmdd>.csv|xml`. In a container (read-only file system), pass `--out` on the
+data volume, for example `/var/lib/radio-server/exports`, then retrieve the file (`docker compose cp`, `kubectl cp`).
 
 ## Formats
 
-Tous les CSV : séparateur `;`, UTF-8 **avec BOM** (Excel français), fin de ligne CRLF, champs contenant `;` `"` ou un retour à
-la ligne entre guillemets doublés. Les relevés de droits ne contiennent que la musique (`Kind = Music`) ; le CSV et le XML
-génériques contiennent tout (jingles, pubs, infos, voice tracks).
+All the CSVs: separator `;`, UTF-8 **with BOM** (French Excel), CRLF line endings, fields containing `;` `"` or a line break
+in doubled quotes. The royalty reports contain only music (`Kind = Music`); the generic CSV and XML
+contain everything (jingles, ads, news, voice tracks).
 
-| Format | Colonnes | Dates | Durée |
+| Format | Columns | Dates | Duration |
 |---|---|---|---|
 | `csv` | DebutUTC, DebutLocal, Type, Titre, Artiste, Auteur, Compositeur, Editeur, Label, ISRC, DureeJouee, DureeElement, Source, Note | `yyyy-MM-dd HH:mm:ss` | `hh:mm:ss` |
 | `sacem` (France) | Date, Heure, Titre, Interprete, Auteur, Compositeur, Editeur, Duree, ISRC, Label | `dd/MM/yyyy`, `HH:mm:ss` | `hh:mm:ss` |
-| `sabam` (Belgique) | Datum/Date, Uur/Heure, Titel/Titre, Uitvoerder/Interprete, Auteur, Componist/Compositeur, Uitgever/Editeur, Duur/Duree (s), ISRC, Label, Radio | `yyyy-MM-dd`, `HH:mm:ss` | secondes entières |
-| `suisa` (Suisse) | Sendedatum, Sendezeit, Titel, Interpret, Autor, Komponist, Verlag, Dauer, ISRC, Label, Sender | `dd.MM.yyyy`, `HH:mm:ss` | `hh:mm:ss` |
+| `sabam` (Belgium) | Datum/Date, Uur/Heure, Titel/Titre, Uitvoerder/Interprete, Auteur, Componist/Compositeur, Uitgever/Editeur, Duur/Duree (s), ISRC, Label, Radio | `yyyy-MM-dd`, `HH:mm:ss` | whole seconds |
+| `suisa` (Switzerland) | Sendedatum, Sendezeit, Titel, Interpret, Autor, Komponist, Verlag, Dauer, ISRC, Label, Sender | `dd.MM.yyyy`, `HH:mm:ss` | `hh:mm:ss` |
 | `xml` | `<asrun version="1" station fromUtc toUtc timeZone><entry startedUtc startedLocal kind><title/><artist/><author/><composer/><publisher/><label/><isrc/><playedMs/><durationMs/><source/><note/></entry>…` | ISO 8601 | ms |
 
-Les sociétés de gestion acceptent des relevés tabulaires ; ces gabarits reprennent les colonnes qu'elles demandent, dans un ordre
-lisible. Si un portail impose un gabarit exact (en-têtes, codes), l'ajuster ici (`ReportService.Export`) : c'est un rendu pur, testé.
+Rights societies accept tabular reports; these templates use the columns they ask for, in a readable order. If a portal requires an exact template (headers, codes),
+adjust it here (`ReportService.Export`): it is pure rendering, and tested.
 
-## Données manquantes
+## Missing data
 
-`report summary` compte les titres musicaux diffusés sans auteur, compositeur ou ISRC (`MissingRightsData`). Les tags de fichiers
-fournissent le compositeur (TCOM) et l'ISRC (TSRC) quand ils existent ; l'auteur des paroles n'est pas dans les tags génériques :
-il se renseigne dans la médiathèque (champs `Author`, `Composer`, `Publisher`, jamais écrasés par un nouveau scan).
-La migration mAirList (jalon 13) reprendra ces champs de la base existante quand ils y sont.
+`report summary` counts the music tracks aired without an author, composer or ISRC (`MissingRightsData`). File tags provide the composer (TCOM) and the ISRC (TSRC) when they
+exist; the lyrics author is not in the generic tags: it is entered in the library (`Author`, `Composer`, `Publisher` fields, never overwritten by a new scan).
+The mAirList migration (milestone 13) will take these fields from the existing database when they are there.
 
-## Conservation
+## Retention
 
-Le journal n'est jamais purgé automatiquement. L'enregistreur d'antenne (audio logger) conserve 62 jours par défaut, un fichier
-MP3 par heure locale : `<racine>/<station>/<aaaa-MM-jj>/<HH>.mp3`.
+The log is never purged automatically. The air logger (audio logger) keeps 62 days by default, one MP3 file per local hour: `<root>/<station>/<yyyy-MM-dd>/<HH>.mp3`.

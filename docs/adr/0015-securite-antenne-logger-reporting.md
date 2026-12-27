@@ -1,76 +1,73 @@
-# ADR-0015 — Sécurité d'antenne, logger d'antenne, santé et reporting
+# ADR-0015 — On-air safety, on-air logger, health and reporting
 
-**Statut** : accepté (2026-09-21). **Mise à jour du 2026-10-30** (ADR-0043) : l'unité `deploy/radio-server.service` et le paquet `.deb` sont
-retirés du dépôt. En conteneur, la sonde de vivacité `/healthz/live` (ADR-0042) applique la même règle que l'ancien watchdog systemd : elle
-n'échoue que si la santé est en panne (horloge audio figée), et Kubernetes relance alors le pod. Les décisions sur le logger, la santé et le
-reporting restent valables.
+**English** · [Français](0015-securite-antenne-logger-reporting.fr.md)
 
-**Décisions** :
-- **Détection de silence hors du thread audio** : un consommateur de prise de bus (`SilenceDetector`) mesure la crête par
-  bloc, déclare le silence après 10 s sous −50 dBFS (réglable) et le retour après 1 s de signal ; une sortie qui ne rend plus
-  de blocs depuis une seconde est aussi un silence. Rien n'est ajouté au chemin RT.
-- **Escalade bornée et explicite** (`AirSafetyMonitor`) quand le serveur tient l'antenne en AUTO : 1) déclencheur `Silence` du
-  moteur d'actions (l'exploitant décide en premier), 2) après 5 s de grâce : élément suivant, ou reprise si rien ne joue,
-  3) playlist vide : remplissage de secours (catégorie `--emergency-category`, sinon les titres les moins récemment diffusés),
-  4) nouveau palier toutes les 15 s tant que le silence dure. Chaque étape est un incident ; le retour du son journalise la
-  durée du trou. En ASSIST / LIVE ou quand un studio tient l'antenne : incident seulement, jamais d'action (l'humain a la main).
-- **Logger d'antenne** (`AudioLogger`) sur la même prise que les encodeurs : un MP3 64 kb/s par heure locale
-  (`<racine>/<station>/<aaaa-MM-jj>/<HH>.mp3`, ~28 Mo/h), rotation à la frontière de l'heure sans perte (la prise tamponne
-  pendant le redémarrage de FFmpeg), rétention 62 jours (obligation légale de deux mois en France : conservation d'un mois
-  minimum, on garde large), suspension avec incident si l'espace disque passe sous 2 Go.
-- **Santé et watchdog** (`HealthMonitor`, `SystemdNotifier`) : contrôles nommés (audio qui avance, base dégradée, silence,
-  encodeurs, logger) ; le watchdog systemd n'est nourri que si aucun contrôle n'est en panne. Unité `deploy/radio-server.service`
-  (`Type=notify`, `WatchdogSec=60`, `Restart=always`, GC borné à 2 tas, gen0 32 Mo) : un serveur dont l'audio ne rend plus de
-  blocs est relancé par systemd et reprend à l'heure courante (playlist persistante, reprise déjà en place depuis le jalon 3).
-  sd_notify est implémenté en datagrammes Unix sans dépendance native ; no-op sous Windows ou hors systemd.
-- **Reporting** (`ReportService`) : as-run croisé avec la médiathèque (auteur, compositeur, éditeur, label, ISRC : champs
-  `Author` / `Composer` ajoutés, migration `Reporting`, jamais écrasés par un scan), exports CSV générique, XML, et relevés
-  SACEM / SABAM / SUISA en CSV point-virgule UTF-8 BOM à colonnes fixes (documentés dans `docs/reporting.md`) ; résumé avec
-  compteur des titres sans données de droits.
-- **Endurance** : scripts `tools/endurance.ps1` / `.sh` (N heures, mini Icecast, mémoire par minute, rapport) prêts ; exécution
-  au jalon 13 comme convenu.
+**Status**: accepted (2026-09-21). **Update of 2026-10-30** (ADR-0043): the `deploy/radio-server.service` unit and the `.deb` package are removed
+from the repository. In a container, the `/healthz/live` liveness probe (ADR-0042) applies the same rule as the old systemd watchdog: it only fails if
+the health is down (frozen audio clock), and Kubernetes then restarts the pod. The decisions on the logger, health and reporting remain valid.
 
-**Alternatives écartées** : détecteur de silence dans la chaîne DSP (contrainte RT inutile pour une mesure à 100 ms) ;
-action automatique en ASSIST / LIVE (l'animateur peut vouloir un silence) ; escalade illimitée ou immédiate (les actions
-configurées doivent avoir le temps d'agir) ; logger en WAV (700 Mo/h) ; gabarits « officiels » codés en dur des sociétés de
-gestion (ils changent et diffèrent par portail : rendu pur et testé, facile à ajuster).
+**Decisions**:
+- **Silence detection outside the audio thread**: a bus-tap consumer (`SilenceDetector`) measures the peak per block, declares silence after 10 s below
+  −50 dBFS (adjustable) and the return after 1 s of signal; an output that has rendered no blocks for one second is also a silence. Nothing is added to
+  the RT path.
+- **Bounded, explicit escalation** (`AirSafetyMonitor`) when the server holds the air in AUTO: 1) `Silence` trigger of the actions engine (the operator
+  decides first), 2) after a 5 s grace: next item, or resume if nothing is playing, 3) empty playlist: fallback fill (category
+  `--emergency-category`, otherwise the least recently aired tracks), 4) a new step every 15 s as long as the silence lasts. Each step is an incident;
+  the return of sound logs the duration of the gap. In ASSIST / LIVE or when a studio holds the air: incident only, never an action (the human is in
+  control).
+- **On-air logger** (`AudioLogger`) on the same tap as the encoders: one 64 kb/s MP3 per local hour (`<racine>/<station>/<aaaa-MM-jj>/<HH>.mp3`,
+  ~28 MB/h), rotation at the hour boundary without loss (the tap buffers while FFmpeg restarts), 62 days of retention (the legal obligation in France
+  is two months: a minimum of one month of storage, so we keep a wide margin), suspension with an incident if the disk space falls below 2 GB.
+- **Health and watchdog** (`HealthMonitor`, `SystemdNotifier`): named checks (audio advancing, database degraded, silence, encoders, logger); the
+  systemd watchdog is only fed if no check is down. `deploy/radio-server.service` unit (`Type=notify`, `WatchdogSec=60`, `Restart=always`, GC bounded
+  to 2 heaps, gen0 32 MB): a server whose audio no longer renders blocks is restarted by systemd and resumes at the current time (persistent
+  playlist, resumption already in place since milestone 3). sd_notify is implemented with Unix datagrams with no native dependency; no-op on Windows
+  or outside systemd.
+- **Reporting** (`ReportService`): as-run crossed with the library (author, composer, publisher, label, ISRC: `Author` / `Composer` fields added,
+  migration `Reporting`, never overwritten by a scan), generic CSV and XML exports, and SACEM / SABAM / SUISA royalty reports as semicolon-separated
+  UTF-8 BOM CSV with fixed columns (documented in `docs/reporting.md`); summary with a count of tracks lacking rights data.
+- **Endurance**: scripts `tools/endurance.ps1` / `.sh` (N hours, mini Icecast, memory per minute, report) ready; run at milestone 13 as agreed.
 
-**Complément du 2026-09-24 — piges téléchargeables et rétention réglable** : le logger d'antenne devient la source des **piges** demandées par la
-direction (« enregistrer chaque heure côté serveur, pouvoir les télécharger depuis le client, rétention 30 jours modifiable côté client »).
-- **Rétention** : 30 jours par défaut (le minimum légal en France ; les 62 jours de la décision initiale restent atteignables, jusqu'à 365), portée
-  par un réglage serveur persistant (`ServerSettings`, clé `logger.retentionDays:<STATION>`) lu au démarrage. `--logger-days` initialise la clé au
-  premier lancement et, s'il est passé, l'emporte pour ce lancement sans l'écraser. `AudioLogger.RetentionDays` est modifiable à chaud
-  (thread-safe) et lu par chaque purge : un changement s'applique à la **rotation suivante** (heure ronde), jamais en cours d'heure, pour laisser
-  le temps de corriger une saisie trop courte avant qu'elle ne supprime des fichiers.
-- **Qualité** (même jour, retour de la direction : la pige téléchargée à 64 kb/s est « médiocre ») : 128 kb/s par défaut, réglage serveur persistant
-  `logger.bitrateKbps:<STATION>` parmi 64 / 96 / 128 / 160 / 192 / 256 / 320 (pas de valeur libre), `--logger-bitrate` aux mêmes règles que
-  `--logger-days` ; `AudioLogger.BitrateKbps` modifiable à chaud et lu à chaque rotation pour l'encodeur du nouveau fichier : l'heure en cours garde
-  son débit d'un bout à l'autre, rien n'est réencodé, le client règle les deux valeurs d'un seul envoi et affiche l'encombrement estimé.
-- **Catalogue** (`AircheckCatalog`) séparé du logger : il lit l'arborescence sans rien écrire, marque l'heure en cours (le fichier encore écrit,
-  jamais téléchargeable : 409), déclare incomplète une heure achevée sous 1 Mo (~2 min : serveur relancé en cours d'heure), mesure l'occupation.
-  Il existe même avec `--no-logger` (les fichiers des lancements précédents restent listables).
-- **API** : `GET S/airchecks`, `GET S/airchecks/{date}/{heure}` (fichier en plages HTTP pour la reprise et la lecture directe, nom
-  `RADIO_2026-09-23_21h.mp3`), `GET/PUT S/airchecks/settings`. Liste et téléchargement au rôle **Host** (l'animateur récupère sa pige), rétention au
-  rôle **Programmer** ; téléchargements (début seulement, pas les plages de reprise) et changements de rétention audités.
-- **Client** : fenêtre « Piges » (Ctrl+G), une colonne : état, journées, grille des 24 heures, téléchargements (deux à la fois, `.part` repris par
-  `Range`), rétention. Aucun fichier n'est lu sur le serveur autrement que par l'API : pas de partage réseau à monter pour les piges.
+**Alternatives rejected**: a silence detector in the DSP chain (an RT constraint that is useless for a 100 ms measurement); automatic action in ASSIST
+/ LIVE (the presenter may want a silence); unlimited or immediate escalation (the configured actions must have time to act); logger in WAV (700
+MB/h); hard-coded "official" templates of the rights societies (they change and differ by portal: pure, tested rendering, easy to adjust).
 
-**Alternatives écartées (complément)** : purge immédiate à l'enregistrement de la rétention (irréversible : une faute de frappe effacerait un mois de
-piges) ; téléchargement de l'heure en cours (MP3 tronqué et en mouvement : on attend l'heure ronde) ; découpage à la demande d'un extrait (un fichier
-par heure suffit à l'usage légal et aux réécoutes ; un lecteur qui se déplace utilise les plages HTTP) ; rétention seulement en ligne de commande
-(elle doit se régler depuis le poste, sans redémarrage) ; rôle Observer pour la liste (la pige est un document de la station, pas un état d'antenne).
+**Addendum of 2026-09-24 — downloadable air checks and adjustable retention**: the on-air logger becomes the source of the **air-check recordings**
+requested by management ("record every hour on the server, be able to download them from the client, 30-day retention adjustable from the client").
+- **Retention**: 30 days by default (the legal minimum in France; the 62 days of the initial decision stay reachable, up to 365), carried by a
+  persistent server setting (`ServerSettings`, key `logger.retentionDays:<STATION>`) read at startup. `--logger-days` initialises the key at first
+  launch and, if passed, takes precedence for that launch without overwriting it. `AudioLogger.RetentionDays` can be changed live (thread-safe) and is
+  read by each purge: a change applies at the **next rotation** (round hour), never mid-hour, to leave time to correct an entry that is too short
+  before it deletes files.
+- **Quality** (same day, management feedback: the air check downloaded at 64 kb/s is "poor"): 128 kb/s by default, persistent server setting
+  `logger.bitrateKbps:<STATION>` among 64 / 96 / 128 / 160 / 192 / 256 / 320 (no free value), `--logger-bitrate` with the same rules as
+  `--logger-days`; `AudioLogger.BitrateKbps` can be changed live and is read at each rotation for the new file's encoder: the current hour keeps its
+  bitrate throughout, nothing is re-encoded, the client sets both values in a single send and shows the estimated size.
+- **Catalogue** (`AircheckCatalog`) separate from the logger: it reads the tree without writing anything, marks the current hour (the file still being
+  written, never downloadable: 409), declares incomplete a finished hour under 1 MB (~2 min: server restarted mid-hour), and measures the usage. It
+  exists even with `--no-logger` (the files of earlier launches stay listable).
+- **API**: `GET S/airchecks`, `GET S/airchecks/{date}/{heure}` (file with HTTP ranges for resumption and direct playback, name
+  `RADIO_2026-09-23_21h.mp3`), `GET/PUT S/airchecks/settings`. List and download at the **Host** role (the presenter retrieves their air check),
+  retention at the **Programmer** role; downloads (start only, not the resume ranges) and retention changes are audited.
+- **Client**: "Piges" ("Air checks") window (Ctrl+G), one column: status, days, 24-hour grid, downloads (two at a time, `.part` resumed through
+  `Range`), retention. No file is read on the server other than through the API: no network share to mount for the air checks.
 
-**Complément du 2026-09-29 — reprise de secours sans émission ni bed** (journal du serveur d'essai : la reprise de secours a lancé « LA VOYANCE EM03P1 »,
-une émission d'une heure, à 18:33 ; le remplissage prenait `--emergency-category`, sinon **toute la médiathèque**, les moins récemment diffusés
-d'abord, donc les éléments jamais diffusés : beds, émissions, catégories hors diffusion).
-- **Source** : la catégorie de secours — `--emergency-category` du lancement, sinon le réglage serveur `emergencyCategory:<STATION>` (à chaud,
-  `radio-server station set <STATION> --emergency-category CODE`) —, puis les bouche-trous longs (`filler.longCategories:<STATION>`, défaut : la
-  musique de l'heure en cours), puis toute la musique. Même service que les bouche-trous avant une heure fixe (`AirFillService`, complément
-  ADR-0011 du même jour) et mêmes règles : éléments *Music* seulement, **7 min au plus** (jamais une émission), jamais de bed / jingle / voicetrack /
-  pub / flux / commande, jamais la corbeille ni une catégorie « > » ou « Z_ » non configurée, rotation de la station (séparations et pénalités de
-  la génération, as-run et playlist compris), aucune ligne déjà en attente. Une catégorie de secours qui ne contient que des émissions ne donne rien :
-  la musique prend le relais. Les éléments insérés portent la note « secours : catégorie de secours SECOURS » ; journal « Secours : 5 titre(s) de … ».
-- **Écarté** : un secours « le plus long possible » pour tenir longtemps (c'est ce qui choisissait l'émission) ; garder toute la médiathèque en
-  dernier recours (la musique suffit et ne surprend jamais l'antenne).
-- **Tests** : secours sans configuration (musique seulement, ni « Z_ » ni « > »), catégorie de secours en réglage puis option de lancement
-  prioritaire, catégorie de secours d'émissions (repli sur la musique), assemblage serveur avec une catégorie de secours de jingles.
+**Alternatives rejected (addendum)**: immediate purge on saving the retention (irreversible: a typo would erase a month of air checks); downloading the
+current hour (a truncated, moving MP3: we wait for the round hour); cutting an excerpt on demand (one file per hour is enough for the legal use and for
+listening back; a player that seeks uses the HTTP ranges); retention on the command line only (it must be set from the studio app, without a
+restart); Observer role for the list (the air check is a document of the station, not an on-air state).
+
+**Addendum of 2026-09-29 — fallback resumption without shows or beds** (test server log: the fallback resumption started "LA VOYANCE EM03P1", a
+one-hour show, at 18:33; the fill took `--emergency-category`, otherwise **the whole library**, least recently aired first, hence the never-aired
+items: beds, shows, off-air categories).
+- **Source**: the fallback category — `--emergency-category` of the launch, otherwise the server setting `emergencyCategory:<STATION>` (live,
+  `radio-server station set <STATION> --emergency-category CODE`) —, then the long fillers (`filler.longCategories:<STATION>`, default: the music of
+  the current hour), then all the music. Same service as the fillers before a fixed time (`AirFillService`, ADR-0011 addendum of the same day) and the
+  same rules: *Music* items only, **7 min at most** (never a show), never a bed / jingle / voicetrack / ad / stream / command, never the trash nor an
+  unconfigured "> " or "Z_" category, the station's rotation (separations and penalties of the generation, as-run and playlist included), no line
+  already pending. A fallback category that contains only shows gives nothing: music takes over. The inserted items carry the note "secours :
+  catégorie de secours SECOURS"; log "Secours : 5 titre(s) de …".
+- **Rejected**: a "longest possible" fallback to last a long time (that is what picked the show); keeping the whole library as a last resort (music is
+  enough and never surprises the air).
+- **Tests**: fallback with no configuration (music only, neither "Z_" nor "> "), fallback category as a setting then launch option taking priority,
+  fallback category of shows (falling back on music), server assembly with a fallback category of jingles.

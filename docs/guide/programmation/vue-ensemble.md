@@ -1,124 +1,126 @@
-# La fenêtre Programmation et le LOG
+# The Programmation window and the LOG
 
-La programmation fabrique à l'avance, heure par heure, le LOG de chaque journée ; le serveur charge ensuite chaque heure dans la playlist
-d'antenne vers H:45. La fenêtre Programmation (Ctrl+L) regroupe les six métiers de la programmation en onglets.
+**English** · [Français](vue-ensemble.fr.md)
 
-## Du modèle à l'antenne
+Scheduling builds the LOG of each day in advance, hour by hour. The server then loads each hour into the on-air playlist around H:45. The
+Programmation window (Ctrl+L) groups the six scheduling jobs in tabs.
+
+## From template to air
 
 ```mermaid
 flowchart LR
-    H[Horloges<br/>structure de l'heure] --> G
-    S[Séquences<br/>couleur musicale] --> G
-    G[Grille 7 × 24<br/>rotations, exceptions] --> GEN[Génération<br/>règles de rotation]
-    R[Règles] --> GEN
-    C[Campagnes] --> GEN
-    GEN --> LOG[LOG<br/>heures planifiées]
-    LOG -->|chargement vers H:45| PL[Playlist d'antenne]
-    PL --> AR[Historique de diffusion]
+    H[Clocks<br/>structure of the hour] --> G
+    S[Sequences<br/>musical colour] --> G
+    G[7 × 24 grid<br/>rotations, exceptions] --> GEN[Generation<br/>rotation rules]
+    R[Rules] --> GEN
+    C[Campaigns] --> GEN
+    GEN --> LOG[LOG<br/>scheduled hours]
+    LOG -->|loading around H:45| PL[On-air playlist]
+    PL --> AR[Airing history]
 ```
 
-1. Une **horloge** donne la structure d'une heure (top, blocs musicaux, écrans pub, remplissage).
-2. Une **séquence musicale** donne, par bloc, l'ordre des catégories à tirer.
-3. La **grille** affecte une horloge et une séquence à chaque heure de la semaine.
-4. La **génération** tire les titres en respectant les règles de rotation et pose les spots réservés par les campagnes. Le serveur génère
-   seul chaque nuit jusqu'à J+14.
-5. Le **LOG** garde les heures planifiées, éditables à la main.
-6. Le serveur **charge** l'heure suivante dans la playlist vers H:45. Une heure chargée ne se modifie plus que dans la playlist.
+1. A **clock** gives the structure of an hour (top, music blocks, ad breaks, filling).
+2. A **music sequence** gives, per block, the order of the categories to draw.
+3. The **weekly grid** assigns a clock and a sequence to each hour of the week.
+4. **Generation** draws the tracks while respecting the rotation rules, and places the spots booked by the campaigns. The server generates by
+   itself every night up to D+14.
+5. The **LOG** keeps the scheduled hours, editable by hand.
+6. The server **loads** the next hour into the playlist around H:45. A loaded hour can only be changed in the playlist.
 
-## Les sept onglets
+## The seven tabs
 
-| Onglet | Rôle | Page |
+| Tab | Role | Page |
 |---|---|---|
-| **LOG** | Lire et corriger la journée heure par heure | cette page |
-| **GRILLE** | Affecter horloge + séquence aux 168 heures | [La grille](grille.md) |
-| **HORLOGES** | Éditer la structure des heures | [Les horloges](horloges.md) |
-| **SÉQUENCES** | Éditer les enchaînements de catégories | [Les séquences musicales](sequences.md) |
-| **RÈGLES** | Séparations et assouplissement du tirage | [Règles et tirage par pénalités](regles-rotation.md) |
-| **CAMPAGNES** | Réservations des spots publicitaires | [Les campagnes](campagnes.md) |
-| **VOICE TRACK** | Voix à enregistrer dans les heures à venir | [Le voice tracking](../antenne/voice-tracking.md) |
+| **LOG** | Read and correct the day hour by hour | this page |
+| **GRILLE** | Assign clock + sequence to the 168 hours | [The weekly grid](grille.md) |
+| **HORLOGES** | Edit the structure of the hours | [Clocks](horloges.md) |
+| **SÉQUENCES** | Edit the chains of categories | [Music sequences](sequences.md) |
+| **RÈGLES** | Separations and relaxing of the draw | [Rules and penalty-based draw](regles-rotation.md) |
+| **CAMPAGNES** | Bookings of advertising spots | [Campaigns](campagnes.md) |
+| **VOICE TRACK** | Voice to record in upcoming hours | [Voice tracking](../antenne/voice-tracking.md) |
 
-Chaque onglet a son en-tête, son corps et son pied ; au plus un bouton vert ; jamais deux « Enregistrer ». **Échap** quitte l'écran, avec une confirmation qui nomme ce qui serait perdu (« Non enregistré : la grille, les règles »).
+Each tab has its header, its body and its footer; at most one green button; never two "Enregistrer". **Esc** leaves the screen, with a
+confirmation that names what would be lost ("Non enregistré : la grille, les règles").
 
-## L'onglet LOG
+## The LOG tab
 
-- **En-tête** : la journée, son résumé, la navigation (◀ Aujourd'hui ▶, Actualiser) et **Régénérer…**.
-- **Rail des heures** (à gauche) : l'heure, son écart (ambre hors de −5 s / +10 s), son état écrit — **NON GÉNÉRÉE**, **PLANIFIÉE**,
-  **CHARGÉE**, **INTÉGRÉE** (heure d'un écran recopiée dans l'heure principale) — et une pastille de conflits (« 1 à corriger · 2 à
-  vérifier »). Le nom d'horloge n'apparaît que quand il change.
-- **La journée** groupée par heure, chaque heure en bloc repliable comme les blocs horaires de mAirList. Colonnes : Heure · Type · Titre ·
-  Artiste · Durée · Fin · Catégorie ; lignes passées grisées ; écrans groupés sous « ÉCRAN PUB H15 · 1:35 ». Sous les lignes de l'heure :
-  « n éléments · total 57:05 · 2 écrans intégrés 02:55 · heure 60:00 ».
-- **Les conflits** (à droite) : une ligne par conflit, le détail (phrase et conseil) du conflit choisi dessous, « ? » pour l'aide de la
-  nature affichée. Voir [Comprendre les conflits](conflits.md).
-- **Audit de l'heure** : « modifiée par julie (studio-1) le 22/09 à 14:05 ».
+- **Header**: the day, its summary, navigation (◀ Aujourd'hui ▶, Actualiser) and **Régénérer…**.
+- **Hour rail** (on the left): the hour, its offset (amber outside −5 s / +10 s), its written state — **NON GÉNÉRÉE** ("not generated"),
+  **PLANIFIÉE** ("scheduled"), **CHARGÉE** ("loaded"), **INTÉGRÉE** ("included": the hour of an ad break copied into the main hour) — and a conflict chip ("1 à corriger · 2 à
+  vérifier"). The clock name only appears when it changes.
+- **The day** grouped by hour, each hour a collapsible block like mAirList's hour blocks. Columns: Heure · Type · Titre · Artiste · Durée ·
+  Fin · Catégorie; past lines greyed; ad breaks grouped under "ÉCRAN PUB H15 · 1:35". Under the hour's lines:
+  "n éléments · total 57:05 · 2 écrans intégrés 02:55 · heure 60:00".
+- **The conflicts** (on the right): one line per conflict, the detail (sentence and advice) of the chosen conflict below, "?" for the help on
+  the nature shown. See [Understanding conflicts](conflits.md).
+- **Hour audit**: "modifiée par julie (studio-1) le 22/09 à 14:05".
 
-## Corriger une heure
+## Correcting an hour
 
-| Action | Geste | Remarque |
+| Action | Gesture | Note |
 |---|---|---|
-| **Remplacer** | R (dans la liste) | Nouveau tirage dans la source du créneau, règles vérifiées contre le reste du log. |
-| **Retirer** | Suppr | Confirmation nommée. Une ligne seule part comme avant. |
-| **Choisir plusieurs lignes** | Ctrl+clic (Cmd+clic sur Mac) ajoute ou enlève une ligne ; Maj+clic ou Maj+↑ / Maj+↓ étend depuis la dernière ligne choisie ; Ctrl+A prend toute l'heure ; Échap revient à une seule ligne | Les lignes choisies portent une coche et un fond ; la barre dit « 5 lignes choisies · 14:00 et 15:00 ». Remplacer, Monter et Descendre ne portent que sur une ligne : ils sont grisés. |
-| **Retirer plusieurs lignes** | Suppr, ou **Retirer 5 lignes** | Une seule confirmation dit combien de lignes partent, lesquelles et dans quelles heures, et celles qui **ne seront pas retirées** avec leur raison : heure déjà chargée, ligne d'un écran pub (elle se retire avec l'écran ou dans sa liste), ligne déjà passée ou commencée, voix enregistrée (voice track, emplacement rempli, voix posée ; elle se retire seule). Un emplacement encore vide part avec les autres. Le serveur retire tout en une demande (une écriture par heure, une ligne d'audit) et dit s'il a gardé une ligne de plus, et pourquoi. Sans réponse du serveur, le poste relit le log et dit ce qu'il y trouve (« peut-être retirées »). Serveur trop ancien (avant le contrat 1.32) : grisé avec sa raison, les lignes se retirent une à une. Déplacer plusieurs lignes d'un coup n'existe pas (encore). |
-| **Monter / descendre** | Ctrl+↑ / Ctrl+↓, ou glisser la ligne à la souris | Dans son heure seulement, heure planifiée (pas encore chargée), hors écran pub ; un trait montre où la ligne tombera. L'heure fixe reste attachée à la position, pas à l'élément déplacé. |
-| **Insérer** | **Inser** ou **Ajouter…** (fenêtre « Ajouter des éléments »), glisser des titres dans l'heure, ou le volet Médiathèque (Ctrl+M) | Après la ligne choisie, en fin d'heure, ou à la place où on lâche. Voir [Composer une heure depuis la médiathèque](#composer-une-heure-depuis-la-médiathèque). |
-| **Voice track** | Clic droit › avant / après / pendant | Voir [Voice track libre](../antenne/voice-track-libre.md). |
-| **Régénérer l'heure** | « ⋯ » ou clic droit du rail | Sur une heure chargée pas encore finie, le bouton devient **Régénérer la suite** (voir plus bas). |
-| **Exporter / importer** | Ctrl+Maj+E / Ctrl+I | XML Radio (réimportable) ou M3U étendu. |
+| **Remplacer** ("Replace") | R (in the list) | New draw in the slot's source, rules checked against the rest of the log. |
+| **Retirer** ("Remove") | Del | Named confirmation. A single line leaves as before. |
+| **Choose several lines** | Ctrl+click (Cmd+click on Mac) adds or removes a line; Shift+click or Shift+↑ / Shift+↓ extends from the last chosen line; Ctrl+A takes the whole hour; Esc goes back to a single line | Chosen lines carry a tick and a background; the bar says "5 lignes choisies · 14:00 et 15:00". Replace, Move up and Move down only apply to one line: they are greyed. |
+| **Remove several lines** | Del, or **Retirer 5 lignes** | A single confirmation says how many lines leave, which ones and in which hours, and those that **will not be removed** with their reason: hour already loaded, ad break line (it is removed with the ad break or in its list), line already past or started, recorded voice (voice track, filled slot, voice-over; it is removed on its own). A slot that is still empty leaves with the others. The server removes everything in one request (one write per hour, one audit line) and says whether it kept one more line, and why. With no answer from the server, the studio app reloads the log and says what it finds ("peut-être retirées", "maybe removed"). Server too old (before contract 1.32): greyed with its reason, lines are removed one by one. Moving several lines at once does not exist (yet). |
+| **Move up / down** | Ctrl+↑ / Ctrl+↓, or drag the line with the mouse | Within its hour only, scheduled hour (not yet loaded), outside an ad break; a line shows where it will land. The fixed time stays attached to the position, not to the moved item. |
+| **Insert** | **Insert** or **Ajouter…** ("Add…"; "Ajouter des éléments" window), drag tracks into the hour, or the Médiathèque pane (Ctrl+M) | After the chosen line, at the end of the hour, or where you drop. See [Composing an hour from the library](#composing-an-hour-from-the-library). |
+| **Voice track** | Right click › before / after / during | See [Free voice track](../antenne/voice-track-libre.md). |
+| **Régénérer l'heure** ("Regenerate the hour") | "⋯" or right click on the rail | On a loaded hour that has not finished yet, the button becomes **Régénérer la suite** (see below). |
+| **Export / import** | Ctrl+Shift+E / Ctrl+I | Radio XML (re-importable) or extended M3U. |
 
-Toute édition marque l'heure **modifiée à la main** : une régénération avec « conserver les heures modifiées » la garde. Une ligne d'écran
-pub ne se modifie pas dans l'heure principale (« modifiez-la dans la liste de l'écran ») : choisir la liste de l'écran.
+Every edit marks the hour as **edited by hand**: a regeneration with "keep edited hours" keeps it. An ad break line cannot be edited in the main
+hour ("modifiez-la dans la liste de l'écran"): choose the ad break's list.
 
-## Composer une heure depuis la médiathèque
+## Composing an hour from the library
 
-**Inser** (ou le bouton **Ajouter…** sous la journée) ouvre la fenêtre **Ajouter des éléments** à droite du LOG. Elle ne cache pas la
-journée : on peut cliquer une autre ligne pendant qu'elle est ouverte.
+**Insert** (or the **Ajouter…** button under the day) opens the **Ajouter des éléments** window to the right of the LOG. It does not hide the
+day: you can click another line while it is open.
 
-- **Chercher** : tapez un titre ou un artiste ; les pastilles (Tout, Musique, Jingles…) filtrent par nature, le bouton **Toute la
-  médiathèque** ouvre l'arbre des catégories (le même que dans les séquences et les horloges : recherche, ↓ puis Entrée) pour chercher dans une seule ; « × » revient à toute la médiathèque.
-- **Au clavier** : la frappe reste dans le champ, **↑ ↓** choisissent le résultat (il porte un filet bleu à gauche), **Entrée** l'insère
-  après la ligne choisie, **Maj+Entrée** en fin d'heure, **Échap** ferme. Sous le titre, la fenêtre dit où le prochain titre ira
-  (« Heure 19:00 · après « Artiste — Titre » »).
-- **La fenêtre reste ouverte** : le titre inséré devient la ligne choisie, le suivant se pose après lui. On compose l'heure dans l'ordre,
-  titre après titre.
-- **Glisser** : attrapez un résultat et lâchez-le dans la journée. Un trait montre la place : moitié haute d'une ligne = avant elle,
-  moitié basse = après. **Ctrl** ou **Maj** + clic en choisissent plusieurs : ils partent ensemble et gardent leur ordre. Le volet
-  Médiathèque (Ctrl+M) se glisse de la même façon.
-- **Écrans pub** : un titre n'est jamais posé au milieu d'un écran. Lâché entre deux spots, il va au bord le plus proche de l'écran, et la
-  ligne d'état le dit (« placé avant l'écran « Écran pub H15 », pour ne pas le couper »). Une ligne d'écran choisie : le titre se pose après
-  tout l'écran.
-- **Quand rien n'entre**, la raison est écrite sur la ligne visée pendant le glisser, puis dans la ligne d'état : **heure passée**, **heure
-  chargée** dans la playlist (elle se modifie à l'antenne), heure non générée, ou **autre heure** que celle sur laquelle vous travaillez
-  (cliquez d'abord dans cette heure).
+- **Search**: type a title or an artist; the chips (Tout, Musique, Jingles…) filter by nature, the **Toute la médiathèque** button opens the
+  category tree (the same as in the sequences and the clocks: search, ↓ then Enter) to search in just one; "×" goes back to the whole library.
+- **From the keyboard**: typing stays in the field, **↑ ↓** choose the result (it carries a blue line on the left), **Enter** inserts it
+  after the chosen line, **Shift+Enter** at the end of the hour, **Esc** closes. Under the title, the window says where the next track will go
+  ("Heure 19:00 · après « Artiste — Titre »").
+- **The window stays open**: the inserted track becomes the chosen line, the next one goes after it. You compose the hour in order, track
+  after track.
+- **Drag**: grab a result and drop it into the day. A line shows the place: upper half of a line = before it, lower half = after it. **Ctrl**
+  or **Shift** + click choose several: they go together and keep their order. The Médiathèque pane (Ctrl+M) is dragged the same way.
+- **Ad breaks**: a track is never placed in the middle of an ad break. Dropped between two spots, it goes to the nearest edge of the ad break,
+  and the status line says so ("placé avant l'écran « Écran pub H15 », pour ne pas le couper"). With an ad break line chosen, the track goes
+  after the whole ad break.
+- **When nothing fits**, the reason is written on the targeted line during the drag, then in the status line: **past hour**, hour **loaded**
+  in the playlist (it is edited on the air), hour not generated, or **another hour** than the one you are working on (click in that hour
+  first).
 
-## Quand l'heure arrive à l'antenne
+## When the hour reaches the air
 
-- Le serveur charge l'heure suivante **15 minutes avant son début** (vers H:45) ; « Charger l'heure suivante » le fait tout de suite.
-- L'heure est insérée **à sa place** (après l'heure précédente, avant ce qui est prévu plus tard), jamais deux fois.
-- Au démarrage à froid en cours d'heure, les lignes déjà dépassées sont sautées pour reprendre à l'horaire.
-- La première ligne d'une heure de la liste principale part **à 00:00 en heure fixe**, même si l'horloge ne pose pas de repère.
-- Une heure **CHARGÉE** se retouche dans le LOG comme une heure planifiée (serveur 1.35 ; avant, lecture seule) : remplacer, retirer, déplacer,
-  insérer. **La playlist d'antenne ne change pas** : l'heure porte la puce **LOG MODIFIÉ** et **Recharger l'heure** (bouton de l'heure ici, ou
-  « RECHARGER… » dans l'en-tête d'heure de l'Antenne, droit « Charger ou retirer une heure ») y applique le LOG après un aperçu : ce qui joue, ce
-  qui est passé, préchargé ou part dans les 20 secondes ne bouge pas ; les lignes inchangées restent telles quelles (retouches comprises) ; les
-  lignes ajoutées entrent à leur place, celles retirées sortent ; une ligne ajoutée au LOG avant ce qui est déjà parti ne passe pas (le LOG le
-  note) ; vos ajouts à la main dans la playlist restent, une ligne retirée à la main ne revient pas ; aucune heure fixe ne revient d'elle-même.
-  L'aperçu prévient d'un silence devant un repère souple ou d'une voix dont la voisine change ; la confirmation est rouge quand un spot sort.
-  Ne se modifient pas dans le LOG d'une heure chargée (le serveur refuse en disant pourquoi ; voix et lignes sautées grisées) : les lignes déjà passées, celle à l'antenne et celles déjà
-  préparées (préchargées), les voix, les lignes d'un écran, une heure libre, l'heure qui suit une heure libre encore à l'antenne. Une ligne ajoutée
-  dont l'élément a quitté la médiathèque n'entre pas. Tant que le LOG est modifié, « Régénérer la suite » attend le rechargement.
-- Sur une heure chargée, **Régénérer la suite**
-  (le bouton de l'heure, serveur 1.26, droits « Générer » et « Charger ou retirer une heure ») tire à nouveau **ce qui reste à venir** avec la grille, les
-  horloges et les règles actuelles, calé sur les repères de l'horloge. La suite part à la fin de ce qui joue et de ce que l'automation a déjà
-  préchargé (souvent les deux titres suivants, soit quelques minutes), et s'arrête à la **première ligne gardée** (ou à tout ce qui n'est pas de
-  l'heure glissé au milieu) : celle-ci et tout ce qui la suit dans l'heure gardent leur place et leur heure. Un aperçu dit à partir de quand et
-  jusqu'où, combien d'éléments et ce qui reste en place ; la confirmation est rouge, et refusée si la playlist ou l'horloge ont changé entre-temps
-  (relire l'aperçu). Ne bougent jamais : ce qui joue, ce qui est passé, ce qui est préchargé ou part dans les 20 secondes, les extraits à venir
-  déjà montés et les titres qu'ils annoncent, les ajouts, déplacements et retouches à la main, les voix et leurs voisines, un écran pub commencé
-  ou inséré par son événement, les autres heures ; un spot déjà diffusé ne revient jamais. **L'antenne d'abord** : rien n'est remplacé, avec un
-  message qui dit quoi faire, si la nouvelle suite ne tombe pas juste avant la ligne gardée (retirez ou déplacez cette ligne, ou régénérez une
-  fois qu'elle est passée), si un spot ou un écran ne retrouve pas sa place, si l'heure joue avant son heure (chargée « en suivant »), ou tant
-  qu'un studio local tient l'antenne (sa playlist est sur son poste : rendre l'antenne au serveur d'abord).
+- The server loads the next hour **15 minutes before its start** (around H:45); "Charger l'heure suivante" does it at once.
+- The hour is inserted **in its place** (after the previous hour, before what is planned later), never twice.
+- On a cold start in the middle of an hour, lines already past are skipped to resume on schedule.
+- The first line of an hour of the main list starts **at 00:00 as a fixed time**, even if the clock sets no marker.
+- A **CHARGÉE** hour is touched up in the LOG like a scheduled hour (server 1.35; before that, read-only): replace, remove, move, insert.
+  **The on-air playlist does not change**: the hour carries the **LOG MODIFIÉ** chip and **Recharger l'heure** (the hour's button here, or
+  "RECHARGER…" in the hour header of the Antenne, permission "Charger ou retirer une heure") applies the LOG to it after a preview: what is
+  playing, what has passed, been preloaded or starts within 20 seconds does not move; unchanged lines stay as they are (edits included); added
+  lines enter in their place, removed ones leave; a line added to the LOG before what has already left does not air (the LOG notes it); your
+  manual additions in the playlist stay, a line removed by hand does not come back; no fixed time comes back by itself. The preview warns of
+  a silence in front of a soft marker or of a voice whose neighbour changes; the confirmation is red when a spot leaves. Cannot be edited in the
+  LOG of a loaded hour (the server refuses, saying why; voices and skipped lines greyed): lines already past, the one on the air and those
+  already prepared (preloaded), voices, the lines of an ad break, a free hour, the hour after a free hour that is still on the air. A line
+  added whose item has left the library does not enter. As long as the LOG is modified, "Régénérer la suite" waits for the reload.
+- On a loaded hour, **Régénérer la suite**
+  (the hour's button, server 1.26, permissions "Générer" and "Charger ou retirer une heure") draws **what is still to come** again with the
+  current grid, clocks and rules, aligned to the clock's markers. The rest starts at the end of what is playing and of what the automation has
+  already preloaded (often the next two tracks, a few minutes), and stops at the **first kept line** (or at anything that is not part of the
+  hour slipped into the middle): that line and everything after it in the hour keep their place and time. A preview says from when and to
+  where, how many items and what stays in place; the confirmation is red, and refused if the playlist or the clock changed in the meantime
+  (read the preview again). Never moved: what is playing, what has passed, what is preloaded or starts within 20 seconds, upcoming hooks
+  already mixed and the tracks they announce, manual additions, moves and edits, voices and their neighbours, an ad break that has started
+  or was inserted by its event, the other hours; a spot already aired never comes back. **The air comes first**: nothing is replaced, with a
+  message that says what to do, if the new rest does not land right before the kept line (remove or move that line, or regenerate once it has
+  passed), if a spot or an ad break does not find its place again, if the hour plays before its time (loaded "next"), or as long as a local
+  studio holds the air (its playlist is on its workstation: hand the air back to the server first).
 
-Voir [Heures fixes et top à 00:00](heures-fixes.md). Décisions : [ADR-0011](../../adr/0011-programmation-musicale.md),
-[ADR-0020](../../adr/0020-grille-rotations-listes.md), [ADR-0033](../../adr/0033-editeur-horloges-grille-ergonomie.md) (cadre, lot B).
+See [Fixed times and the top at 00:00](heures-fixes.md). Decisions: [ADR-0011](../../adr/0011-programmation-musicale.md),
+[ADR-0020](../../adr/0020-grille-rotations-listes.md), [ADR-0033](../../adr/0033-editeur-horloges-grille-ergonomie.md) (frame, batch B).

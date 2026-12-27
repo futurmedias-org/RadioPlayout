@@ -1,161 +1,162 @@
-# Configuration du serveur
+# Server configuration
 
-Le serveur se configure **par variables d'environnement** `RADIO_*`, lues au démarrage de chaque commande `radio-server` (il n'y a
-pas de fichier de configuration). Les options de la ligne de commande, quand elles existent (`--api-port`, `--logger-root`…),
-l'emportent sur la variable pour ce lancement. Les réglages d'exploitation (rétention des piges, génération automatique,
-bouche-trous, Stereo Tool, sorties de diffusion, comptes, stations…) sont **en base** : ils se changent depuis l'administration web
-(`https://<hôte>/admin`, [guide](administration-web.md)), depuis un poste ou par la ligne de commande (`station set`, `stereotool …`),
-sans redémarrer.
+**English** · [Français](configuration.fr.md)
 
-Cette liste est tirée du code (`src/Server/Radio.Server.Host/Program.cs` et des bibliothèques qu'il appelle) : toute variable
-absente ici n'est pas lue par le serveur.
+The server is configured **through `RADIO_*` environment variables**, read at the start of every `radio-server` command (there is no
+configuration file). Command-line options, where they exist (`--api-port`, `--logger-root`…), override the variable for that run.
+Operating settings (air-check retention, automatic generation, fillers, Stereo Tool, broadcast outputs, accounts, stations…) are
+**in the database**: you change them from the web administration (`https://<host>/admin`, [guide](administration-web.md)), from a studio app
+or from the command line (`station set`, `stereotool …`), without a restart.
 
-## Variables `RADIO_*`
+This list comes from the code (`src/Server/Radio.Server.Host/Program.cs` and the libraries it calls): any variable missing here is
+not read by the server.
 
-« Défaut » : valeur quand la variable est absente, hors image. « Image » : valeur posée par l'image Docker
-(`deploy/docker/Dockerfile`), reprise par Docker Compose et par le chart Helm. `<binaire>` désigne le dossier de l'exécutable.
+## `RADIO_*` variables
 
-### Base de données
+"Default": the value when the variable is absent, outside the image. "Image": the value set by the Docker image
+(`deploy/docker/Dockerfile`), reused by Docker Compose and by the Helm chart. `<binary>` means the folder of the executable.
 
-| Variable | Défaut | Image | Rôle | Commandes |
+### Database
+
+| Variable | Default | Image | Role | Commands |
 |---|---|---|---|---|
-| `RADIO_DB` | MariaDB : `Server=localhost;Port=3306;Database=radio;User=radio;Password=radio` ; SQLite : `Data Source=radio.db` | — | Chaîne de connexion (MySqlConnector pour MariaDB, Microsoft.Data.Sqlite pour SQLite). Ajouter `CharSet=utf8mb4` pour MariaDB. Lue aussi par `dotnet ef` (fabrique de conception des migrations). | toutes |
-| `RADIO_DB_PROVIDER` | `mariadb` | `mariadb` | `mariadb` (ou `mysql`) en production, `sqlite` pour le développement et les essais. | toutes |
-| `RADIO_DB_WAIT` | `0` | — | Secondes d'attente de la base au démarrage de `migrate` et de `run` (nouvel essai toutes les 1 à 10 s), plutôt qu'un échec immédiat : utile quand la base démarre après le serveur (Compose, Kubernetes). Ignorée avec SQLite. | `migrate`, `run` |
+| `RADIO_DB` | MariaDB: `Server=localhost;Port=3306;Database=radio;User=radio;Password=radio`; SQLite: `Data Source=radio.db` | — | Connection string (MySqlConnector for MariaDB, Microsoft.Data.Sqlite for SQLite). Add `CharSet=utf8mb4` for MariaDB. Also read by `dotnet ef` (the design-time factory for migrations). | all |
+| `RADIO_DB_PROVIDER` | `mariadb` | `mariadb` | `mariadb` (or `mysql`) in production, `sqlite` for development and trials. | all |
+| `RADIO_DB_WAIT` | `0` | — | Seconds to wait for the database when `migrate` and `run` start (retrying every 1 to 10 s), instead of failing at once: useful when the database starts after the server (Compose, Kubernetes). Ignored with SQLite. | `migrate`, `run` |
 
-### Antenne
+### On air
 
-| Variable | Défaut | Image | Rôle | Commandes |
+| Variable | Default | Image | Role | Commands |
 |---|---|---|---|---|
-| `RADIO_STATION` | — | — | Code de la station tenue par `run` quand la commande ne la donne pas (`radio-server run`) : mode une station. | `run` |
-| `RADIO_STATIONS` | — | — | Plusieurs stations dans le processus (ADR-0049) : `*` (ou `all`) = toutes les stations actives de la base, `A,B` = ces codes. Non vide, l'emporte sur `RADIO_STATION` (ordre : `run CODE`, `run --all`, `RADIO_STATIONS`, `RADIO_STATION`). Une station créée ou activée démarre à chaud, désactivée elle s'arrête. `--gpio` et `--console` sont alors ignorés. | `run` |
-| `RADIO_MAX_STATIONS` | `10` | — | Limite du mode plusieurs stations (`--max-stations`) : au-delà, une station active reste « en attente » avec la raison et démarre dès qu'une place se libère. | `run` |
-| `RADIO_INSTANCE_ID` | nom de la machine | — | Identité du serveur dans le verrou d'antenne (ADR-0008). À fixer en conteneur (le nom d'hôte change à chaque pod) : le serveur relancé reconnaît son propre bail et reprend l'antenne sans attendre son expiration. Deux serveurs actifs ne doivent jamais partager la même valeur. | `run` |
-| `RADIO_ADMIN_PASSWORD` | — | — | Mot de passe du compte `admin`, super administrateur, créé au premier démarrage, **seulement si la base n'a encore aucun compte** ; jamais écrit au journal. Absent : un mot de passe est tiré au sort et écrit une fois au journal (`Aucun compte : administrateur « admin » cree avec le mot de passe …`). Sans effet ensuite (`user set admin --password …`). | `run` |
-| `RADIO_ALERTS` | `on` | — | `off` : aucune alerte Discord pour ce processus (`run --no-alerts`), par exemple pour un essai sur une copie de la base. Les webhooks se règlent dans l'administration web (ADR-0053). | `run` |
-| `RADIO_AIRCHECK_S3` | `on` | — | `off` : ni envoi ni purge S3 des piges pour ce processus (`run --no-aircheck-s3`) ; indispensable pour un essai sur une copie de la base, qui sinon enverrait dans le bucket de production et y purgerait. Le stockage se règle dans l'administration web (ADR-0057). | `run` |
-| `RADIO_SECRETS_KEY` | fichier `secrets.key` tiré au sort dans `RADIO_TLS_DIR` au premier besoin (droits 600) | — | Clé de chiffrement des secrets gardés en base (ADR-0057) : la clé secrète du stockage S3 des piges et les téléphones reliés aux comptes ([ADR-0056](adr/0056-double-authentification.md)). Texte de 32 caractères au moins. Sans clé utilisable, un tel secret n'est pas enregistré, jamais écrit en clair. À fixer si `RADIO_TLS_DIR` n'est pas persistant, et à partager entre tous les processus `run` d'une même base (pas le flux de secours, qui n'en a pas besoin). Si elle change ou se perd, la clé secrète S3 est à ressaisir, et plus aucun code par téléphone n'est accepté : chaque compte passe par un code de secours, ou se réinitialise (page du compte, `radio-server user totp-reset`) et relie de nouveau son téléphone. À sauvegarder à part de la base. | `run` |
-| `RADIO_FFMPEG` | recherche : dossier du binaire, `<binaire>/ffmpeg/`, `tools/ffmpeg/<rid>/` d'un dépôt parent, puis `PATH` | `/usr/bin/ffmpeg` | Chemin de `ffmpeg` (décodage, analyse, encodeurs, logger d'antenne, flux, extraits à venir). `run` s'arrête s'il est introuvable. Lue aussi par les tests. | `run`, `scan`, `analyze`, `encoder test` |
+| `RADIO_STATION` | — | — | Code of the station that `run` handles when the command does not give one (`radio-server run`): single-station mode. | `run` |
+| `RADIO_STATIONS` | — | — | Several stations in the process (ADR-0049): `*` (or `all`) = every active station in the database, `A,B` = these codes. When not empty, it overrides `RADIO_STATION` (order: `run CODE`, `run --all`, `RADIO_STATIONS`, `RADIO_STATION`). A station that is created or activated starts live; a deactivated one stops. `--gpio` and `--console` are then ignored. | `run` |
+| `RADIO_MAX_STATIONS` | `10` | — | Limit of the multi-station mode (`--max-stations`): beyond it, an active station stays "waiting" with the reason, and starts as soon as a place is free. | `run` |
+| `RADIO_INSTANCE_ID` | machine name | — | Identity of the server in the on-air lock (ADR-0008). Set it in a container (the host name changes with every pod): a restarted server recognises its own lease and takes the air back without waiting for it to expire. Two active servers must never share the same value. | `run` |
+| `RADIO_ADMIN_PASSWORD` | — | — | Password of the `admin` account, the super administrator, created at first start, **only if the database has no account yet**; never written to the log. When absent, a random password is drawn and written once to the log (`Aucun compte : administrateur « admin » cree avec le mot de passe …`). No effect afterwards (`user set admin --password …`). | `run` |
+| `RADIO_ALERTS` | `on` | — | `off`: no Discord alert for this process (`run --no-alerts`), for example for a trial on a copy of the database. Webhooks are set in the web administration (ADR-0053). | `run` |
+| `RADIO_AIRCHECK_S3` | `on` | — | `off`: no S3 upload or purge of air-check recordings for this process (`run --no-aircheck-s3`); essential for a trial on a copy of the database, which would otherwise upload to the production bucket and purge it. Storage is set in the web administration (ADR-0057). | `run` |
+| `RADIO_SECRETS_KEY` | `secrets.key` file drawn at random in `RADIO_TLS_DIR` when first needed (permissions 600) | — | Encryption key for the secrets kept in the database (ADR-0057): the secret key of the air-check S3 storage and the phones linked to accounts ([ADR-0056](adr/0056-double-authentification.md)). Text of at least 32 characters. Without a usable key, such a secret is not saved, and never written in clear. Set it if `RADIO_TLS_DIR` is not persistent, and share it between all `run` processes of one database (not the fallback stream, which does not need it). If it changes or is lost, the S3 secret key must be entered again, and no phone code is accepted any more: each account goes through a backup code, or resets (account page, `radio-server user totp-reset`) and links its phone again. Back it up apart from the database. | `run` |
+| `RADIO_FFMPEG` | search: folder of the binary, `<binary>/ffmpeg/`, `tools/ffmpeg/<rid>/` of a parent repository, then `PATH` | `/usr/bin/ffmpeg` | Path of `ffmpeg` (decoding, analysis, encoders, on-air logger, streams, upcoming hooks). `run` stops if it is not found. Also read by the tests. | `run`, `scan`, `analyze`, `encoder test` |
 
-### API REST + WebSocket
+### REST API + WebSocket
 
-| Variable | Défaut | Image | Rôle | Commandes |
+| Variable | Default | Image | Role | Commands |
 |---|---|---|---|---|
-| `RADIO_API_PORT` | `8080` | `8080` | Port HTTP en clair de l'API (`--api-port`). | `run` |
-| `RADIO_API_BIND` | `0.0.0.0` | `0.0.0.0` | Adresse d'écoute de l'API et du port des sondes (`--api-bind`). | `run` |
-| `RADIO_API_HTTP` | `public` | — | Exposition du HTTP en clair (`--api-http`) : `public` (adresse d'écoute ; derrière un ingress ou un mandataire), `local` (127.0.0.1 seulement), `off`. `off` avec `RADIO_API_TLS=off` est refusé (rien à écouter). | `run` |
-| `RADIO_API_TLS` | `auto` | — | HTTPS propre au serveur (ADR-0039, `--api-tls`) : `auto` (certificat auto-signé généré au premier démarrage dans `RADIO_TLS_DIR`, empreinte épinglée par les postes), `off` (TLS terminé par un ingress ou un mandataire), ou le chemin d'un certificat `.pem` (avec `RADIO_API_TLS_KEY`) ou `.pfx` (avec `RADIO_API_TLS_PFX_PASSWORD`). | `run` |
-| `RADIO_API_TLS_PORT` | `8443` | — | Port HTTPS (`--api-tls-port`). | `run` |
-| `RADIO_API_TLS_KEY` | — | — | Clé privée PEM du certificat donné par `RADIO_API_TLS`. | `run` |
-| `RADIO_API_TLS_PFX_PASSWORD` | — | — | Mot de passe du certificat `.pfx` donné par `RADIO_API_TLS`. | `run` |
-| `RADIO_API_SECRET` | généré (48 octets aléatoires) et gardé en base au premier démarrage | — | Secret de signature des jetons des postes. Le fixer permet de restaurer ou de déplacer une base sans déconnecter les postes. Le changer ferme les sessions des postes et les connexions en cours de saisie du code ; les téléphones reliés n'en dépendent pas (`RADIO_SECRETS_KEY`). | `run` |
-| `RADIO_TOTP` | `on` | — (chart : `api.totp.enabled`, vrai par défaut) | Code par téléphone aux connexions par mot de passe, poste et administration web ([ADR-0056](adr/0056-double-authentification.md)). `off` : tout le serveur repasse au mot de passe seul, enrôlements gardés ; c'est l'**issue de secours** (téléphones inutilisables, horloge du serveur décalée, `RADIO_SECRETS_KEY` perdue). Autre valeur : le démarrage s'arrête. Les sessions ouvertes n'en dépendent jamais. | `run` |
-| `RADIO_TOTP_REVERIFY` | `2h` | — (chart : `api.totp.reverify`) | Code du téléphone **redemandé sur une session de poste ouverte**, à cet intervalle (contrat 1.23, [ADR-0056](adr/0056-double-authentification.md), complément du 2026-11-07) : `2h`, `90m`, `1d`… (de 5 min à 7 jours), ou `off` (le code ne se donne qu'à la connexion, comme avant). Jamais le mot de passe. Passé l'échéance, la session n'est ni coupée ni expirée : elle ne garde que ses lectures (antenne, médiathèque, programmation, voix, cartwall, diffusion, traitement), l'antenne qu'elle tient en studio local continue par son bail, et tout geste répond 403 `totp_session_required` jusqu'au code. Sans effet si `RADIO_TOTP=off`. Valeur illisible : le démarrage s'arrête. | `run` |
-| `RADIO_SESSION_REMEMBER` | `30d` | — (chart : `api.session.remember`) | Durée d'une session « **Rester connecté** » d'un poste sans reprise (contrat 1.23) : chaque démarrage du poste la repousse ; au-delà, le mot de passe est redemandé. De 1 h à 366 jours (`12h`, `30d`…). `off` : « Rester connecté » refusé sur ce serveur, aucun jeton de renouvellement n'est donné et ceux déjà donnés ne valent plus. Valeur illisible : le démarrage s'arrête. | `run` |
-| `RADIO_PROBE_PORT` | `0` (aucun) | `8081` | Port des sondes : HTTP en clair qui ne sert que `/healthz/live` (503 seulement si la santé est en panne : horloge audio figée) et `/healthz/ready` (503 pendant l'arrêt) ; tout autre chemin y répond 404. Les mêmes chemins restent servis sur le port de l'API. | `run` |
-| `RADIO_METRICS_PORT` | `0` (aucun) | `0` | Port de l'export Prometheus (ADR-0052) : HTTP en clair, sans authentification, sur `RADIO_API_BIND`, qui ne sert que `GET /metrics` ; tout autre chemin y répond 404, et `/metrics` n'existe sur aucun autre port. Aucun secret, chemin, identifiant ni titre dans la sortie. Un port inutilisable est signalé au journal et n'empêche pas l'API de démarrer. | `run` |
-| `RADIO_TRUSTED_PROXIES` | — (en-têtes ignorés) | — | Mandataires dont les en-têtes `X-Forwarded-For` / `X-Forwarded-Proto` sont crus, séparés par des virgules : adresses (`10.0.0.5`) ou réseaux CIDR (`10.42.0.0/16`), par exemple le réseau des pods du contrôleur d'ingress. Une entrée illisible arrête le démarrage. Indispensable derrière un mandataire qui chiffre : l'administration web (`/admin`) n'accepte qu'une requête chiffrée ou locale, et pose alors un cookie `Secure`. | `run` |
+| `RADIO_API_PORT` | `8080` | `8080` | Plain HTTP port of the API (`--api-port`). | `run` |
+| `RADIO_API_BIND` | `0.0.0.0` | `0.0.0.0` | Listening address of the API and of the probe port (`--api-bind`). | `run` |
+| `RADIO_API_HTTP` | `public` | — | Exposure of plain HTTP (`--api-http`): `public` (listening address; behind an ingress or a proxy), `local` (127.0.0.1 only), `off`. `off` together with `RADIO_API_TLS=off` is refused (nothing to listen on). | `run` |
+| `RADIO_API_TLS` | `auto` | — | The server's own HTTPS (ADR-0039, `--api-tls`): `auto` (self-signed certificate generated at first start in `RADIO_TLS_DIR`, fingerprint pinned by the studio apps), `off` (TLS ended by an ingress or a proxy), or the path of a `.pem` certificate (with `RADIO_API_TLS_KEY`) or `.pfx` certificate (with `RADIO_API_TLS_PFX_PASSWORD`). | `run` |
+| `RADIO_API_TLS_PORT` | `8443` | — | HTTPS port (`--api-tls-port`). | `run` |
+| `RADIO_API_TLS_KEY` | — | — | PEM private key of the certificate given by `RADIO_API_TLS`. | `run` |
+| `RADIO_API_TLS_PFX_PASSWORD` | — | — | Password of the `.pfx` certificate given by `RADIO_API_TLS`. | `run` |
+| `RADIO_API_SECRET` | generated (48 random bytes) and kept in the database at first start | — | Secret that signs the studio app tokens. Setting it lets you restore or move a database without disconnecting the studio apps. Changing it closes the studio app sessions and the connections where a code is being entered; linked phones do not depend on it (`RADIO_SECRETS_KEY`). | `run` |
+| `RADIO_TOTP` | `on` | — (chart: `api.totp.enabled`, true by default) | Phone code for password logins, in the studio app and in the web administration ([ADR-0056](adr/0056-double-authentification.md)). `off`: the whole server goes back to password only, enrolments kept; this is the **emergency exit** (unusable phones, wrong server clock, lost `RADIO_SECRETS_KEY`). Any other value: startup stops. Open sessions never depend on it. | `run` |
+| `RADIO_TOTP_REVERIFY` | `2h` | — (chart: `api.totp.reverify`) | Phone code **asked again on an open studio app session**, at this interval (contract 1.23, [ADR-0056](adr/0056-double-authentification.md), addendum of 2026-11-07): `2h`, `90m`, `1d`… (from 5 minutes to 7 days), or `off` (the code is only given at login, as before). Never the password. Once the deadline passes, the session is neither cut nor expired: it keeps only its reads (on air, library, scheduling, voice, cart wall, broadcast, processing), the air it holds in local studio mode continues through its lease, and every action answers 403 `totp_session_required` until the code is given. No effect if `RADIO_TOTP=off`. Unreadable value: startup stops. | `run` |
+| `RADIO_SESSION_REMEMBER` | `30d` | — (chart: `api.session.remember`) | Duration of a "**Rester connecté**" ("Stay signed in") session of a studio app with no resume (contract 1.23): each start of the studio app pushes it back; beyond it, the password is asked again. From 1 h to 366 days (`12h`, `30d`…). `off`: "Rester connecté" is refused on this server, no renewal token is given, and those already given are no longer valid. Unreadable value: startup stops. | `run` |
+| `RADIO_PROBE_PORT` | `0` (none) | `8081` | Probe port: plain HTTP that serves only `/healthz/live` (503 only if health is down: frozen audio clock) and `/healthz/ready` (503 during shutdown); any other path answers 404. The same paths are still served on the API port. | `run` |
+| `RADIO_METRICS_PORT` | `0` (none) | `0` | Prometheus export port (ADR-0052): plain HTTP, no authentication, on `RADIO_API_BIND`, serving only `GET /metrics`; any other path answers 404, and `/metrics` exists on no other port. No secret, path, identifier or title in the output. An unusable port is reported in the log and does not prevent the API from starting. | `run` |
+| `RADIO_TRUSTED_PROXIES` | — (headers ignored) | — | Proxies whose `X-Forwarded-For` / `X-Forwarded-Proto` headers are trusted, separated by commas: addresses (`10.0.0.5`) or CIDR networks (`10.42.0.0/16`), for example the pod network of the ingress controller. An unreadable entry stops startup. Essential behind a proxy that encrypts: the web administration (`/admin`) accepts only an encrypted or local request, and then sets a `Secure` cookie. | `run` |
 
-### Administration web (`/admin`)
+### Web administration (`/admin`)
 
-Servie par `run` sur les mêmes ports que l'API (ADR-0044, [guide](administration-web.md)), avec les comptes de la base ; aucune variable
-n'est nécessaire. Session et jetons antiforgery utilisent des clés gardées en base (`ServerSettings`, `dataprotection.key:…`). Limitation
-des tentatives de connexion (poste et web) : 5 échecs par compte et par adresse, 20 par adresse, en 15 minutes, puis 15 minutes de blocage.
+Served by `run` on the same ports as the API (ADR-0044, [guide](administration-web.md)), with the accounts of the database; no variable
+is needed. The session and antiforgery tokens use keys kept in the database (`ServerSettings`, `dataprotection.key:…`). Login attempts
+(studio app and web) are limited: 5 failures per account and per address, 20 per address, within 15 minutes, then a 15-minute block.
 
-| Variable | Défaut | Image | Rôle | Commandes |
+| Variable | Default | Image | Role | Commands |
 |---|---|---|---|---|
-| `RADIO_MEDIA_ROOT` | — | — (Compose : `/srv/audio` ; chart : `media.mountPath`) | Médiathèque montée : l'administration web n'accepte une racine de scan que dessous (un chemin relatif s'y rattache, le dossier doit exister). Absente : les racines ne s'ajoutent qu'en ligne de commande (`root add`). | `run` |
-| `RADIO_STEREOTOOL_UI_URL` | — | — (posée par le chart avec `stereoToolIngress`) | Adresse https de l'interface Stereo Tool publiée par l'ingress d'administration, affichée par l'administration web à côté de « Ouvrir l'interface ». | `run` |
+| `RADIO_MEDIA_ROOT` | — | — (Compose: `/srv/audio`; chart: `media.mountPath`) | Mounted library: the web administration accepts a scan root only below it (a relative path is attached to it, the folder must exist). When absent, roots can only be added on the command line (`root add`). | `run` |
+| `RADIO_STEREOTOOL_UI_URL` | — | — (set by the chart with `stereoToolIngress`) | https address of the Stereo Tool interface published by the administration ingress, shown by the web administration next to "Ouvrir l'interface" ("Open the interface"). | `run` |
 
-### Applications déclarées (`/oidc`)
+### Declared applications (`/oidc`)
 
-Le serveur fournit la connexion d'applications déclarées à partir de la session de l'administration web, en OpenID Connect ([ADR-0058](adr/0058-connexion-des-applications-par-la-session-d-administration.md), [guide](administration-web.md#applications-déclarées)). **Sans `RADIO_OIDC_CLIENTS`, aucune route n'existe.** Une déclaration fausse est signalée au journal et n'empêche jamais le serveur de démarrer : l'application fautive (ou tout le module, si l'émetteur ou le domaine sont faux) reste éteinte.
+The server provides login for declared applications from the web administration session, using OpenID Connect ([ADR-0058](adr/0058-connexion-des-applications-par-la-session-d-administration.md), [guide](administration-web.md#declared-applications)). **Without `RADIO_OIDC_CLIENTS`, no route exists.** A wrong declaration is reported in the log and never prevents the server from starting: the faulty application (or the whole module, if the issuer or the domain is wrong) stays off.
 
-| Variable | Défaut | Image | Rôle | Commandes |
+| Variable | Default | Image | Role | Commands |
 |---|---|---|---|---|
-| `RADIO_OIDC_CLIENTS` | — | — (chart : `oidc.clients`) | Applications déclarées, en JSON : `[{"id":"wiki","redirectUri":"https://wiki.example.org/auth/oidc.callback","secretFile":"/run/secrets/wiki","label":"Wiki","url":"https://wiki.example.org"}]`. `id` : minuscules, chiffres, `.`, `_`, `-`. `redirectUri` : comparée à l'identique. `secretFile` : fichier du secret, 16 caractères au moins, relu à chaque échange (le changer ne demande pas de redémarrage). Un compte l'ouvre s'il a le droit `applications.<id>` (joker `applications.*`, [ADR-0059](adr/0059-droits-par-compte.md)). `minRole`, ancien réglage, reste lu et s'ajoute au droit, avec un avertissement au journal. `label` et `url` : entrée du menu de l'administration, absente sans `url`. | `run` |
-| `RADIO_OIDC_ISSUER` | — (obligatoire avec des applications) | — (chart : `oidc.issuer`) | Adresse du serveur telle que la voit le navigateur, sans chemin : `https://radio.example.org`. Jamais déduite de la requête. | `run` |
-| `RADIO_OIDC_EMAIL_DOMAIN` | — (obligatoire avec des applications) | — (chart : `oidc.emailDomain`) | Domaine de l'adresse de courriel synthétique des comptes, qui n'en ont pas : `<identifiant>@<domaine>`. Aucun courrier n'y arrive. | `run` |
-| `RADIO_OIDC_ACCESS_TOKEN_MINUTES` | `5` | — (chart : `oidc.accessTokenMinutes`) | Durée du jeton d'accès, de 1 à 720. Une application qui revérifie son jeton sur `userinfo` perd sa session quand il expire, et repasse par la session de l'administration. | `run` |
-| `RADIO_OIDC_PLAIN_BACKCHANNEL` | `false` | — (chart : `oidc.plainBackchannel`) | `true` : `token` et `userinfo` acceptent le HTTP en clair depuis le réseau, pour une application voisine dans le cluster, qui évite ainsi le certificat auto-signé. Le secret de l'application voyage alors en clair sur le réseau des pods. `authorize`, qui porte le cookie de session, reste chiffré. | `run` |
+| `RADIO_OIDC_CLIENTS` | — | — (chart: `oidc.clients`) | Declared applications, as JSON: `[{"id":"wiki","redirectUri":"https://wiki.example.org/auth/oidc.callback","secretFile":"/run/secrets/wiki","label":"Wiki","url":"https://wiki.example.org"}]`. `id`: lowercase letters, digits, `.`, `_`, `-`. `redirectUri`: compared exactly. `secretFile`: file holding the secret, at least 16 characters, read again at each exchange (changing it needs no restart). An account opens it if it has the `applications.<id>` permission (wildcard `applications.*`, [ADR-0059](adr/0059-droits-par-compte.md)). `minRole`, an old setting, is still read and added to the permission, with a warning in the log. `label` and `url`: entry of the administration menu, absent without `url`. | `run` |
+| `RADIO_OIDC_ISSUER` | — (required with applications) | — (chart: `oidc.issuer`) | Address of the server as the browser sees it, without a path: `https://radio.example.org`. Never deduced from the request. | `run` |
+| `RADIO_OIDC_EMAIL_DOMAIN` | — (required with applications) | — (chart: `oidc.emailDomain`) | Domain of the synthetic email address of accounts that have none: `<identifier>@<domain>`. No mail arrives there. | `run` |
+| `RADIO_OIDC_ACCESS_TOKEN_MINUTES` | `5` | — (chart: `oidc.accessTokenMinutes`) | Lifetime of the access token, from 1 to 720. An application that rechecks its token on `userinfo` loses its session when it expires, and goes back through the administration session. | `run` |
+| `RADIO_OIDC_PLAIN_BACKCHANNEL` | `false` | — (chart: `oidc.plainBackchannel`) | `true`: `token` and `userinfo` accept plain HTTP from the network, for a neighbouring application in the cluster, which thus avoids the self-signed certificate. The application's secret then travels in clear over the pod network. `authorize`, which carries the session cookie, stays encrypted. | `run` |
 
-### Dossiers de données
+### Data folders
 
-À sauvegarder avec la base (sauf les journaux). Dans l'image, tous sont sous le volume `/var/lib/radio-server`.
+To back up with the database (except the logs). In the image, all of them are under the `/var/lib/radio-server` volume.
 
-| Variable | Défaut | Image | Contenu | Commandes |
+| Variable | Default | Image | Content | Commands |
 |---|---|---|---|---|
-| `RADIO_VT_ROOT` | `<binaire>/voicetracks` | `/var/lib/radio-server/voicetracks` | Voice tracks enregistrés depuis les postes (voix libres, emplacements remplis). `run` purge chaque jour ceux de plus de `--vt-days` jours (30) qui ne sont plus référencés, dont les prises remplacées ou retirées d'un emplacement. | `run`, `vt …` |
-| `RADIO_LOGGER_ROOT` | `<binaire>/airlog` | `/var/lib/radio-server/logger` | Piges du logger d'antenne (un fichier par heure, 30 jours par défaut, réglable depuis un poste) ; `--logger-root` l'emporte. Avec le [stockage S3 des piges](administration-web.md#stockage-s3-des-piges), seule la conservation locale y reste. | `run` |
-| `RADIO_UPDATES_ROOT` | `<binaire>/updates` | `/var/lib/radio-server/updates` | Flux de mise à jour du poste, Windows et macOS, servi sous `/updates/`. | `run` |
-| `RADIO_UPDATES_SOURCE` | (aucune) | (aucune) | Dossier HTTP où le serveur reprend les versions du poste compatibles avec lui (ADR-0055), sans identifiants dans l'adresse. Vide : le flux se remplit à la main. | `run` |
-| `RADIO_UPDATES_SOURCE_USER`, `RADIO_UPDATES_SOURCE_PASSWORD` | (aucun) | (aucun) | Compte de lecture de cette source, s'il en faut un. | `run` |
-| `RADIO_UPDATES_SOURCE_MINUTES` | `15` | `15` | Période de la reprise. | `run` |
-| `RADIO_TLS_DIR` | `<binaire>/tls` | `/var/lib/radio-server/tls` | Certificat auto-signé de l'API (`server.crt`, `server.key`) en mode `RADIO_API_TLS=auto` ; `--dir` l'emporte pour `tls`. | `run`, `tls fingerprint`, `tls renew` |
-| `RADIO_STEREOTOOL_DIR` | `<binaire>/stereotool` | `/var/lib/radio-server/stereotool` | Presets (10 derniers gardés), licence (fichier 0600) et état du traitement Stereo Tool intégré, un dossier par station. | `run`, `stereotool …` |
+| `RADIO_VT_ROOT` | `<binary>/voicetracks` | `/var/lib/radio-server/voicetracks` | Voice tracks recorded from the studio apps (free voices, filled slots). Every day, `run` purges those older than `--vt-days` days (30) that are no longer referenced, including takes replaced or removed from a slot. | `run`, `vt …` |
+| `RADIO_LOGGER_ROOT` | `<binary>/airlog` | `/var/lib/radio-server/logger` | Air-check recordings of the on-air logger (one file per hour, 30 days by default, adjustable from a studio app); `--logger-root` overrides it. With the [S3 storage of air-check recordings](administration-web.md#s3-storage-of-air-check-recordings), only local retention stays here. | `run` |
+| `RADIO_UPDATES_ROOT` | `<binary>/updates` | `/var/lib/radio-server/updates` | Update feed of the studio app, Windows and macOS, served under `/updates/`. | `run` |
+| `RADIO_UPDATES_SOURCE` | (none) | (none) | HTTP folder from which the server picks up the studio app versions compatible with it (ADR-0055), with no credentials in the address. Empty: the feed is filled by hand. | `run` |
+| `RADIO_UPDATES_SOURCE_USER`, `RADIO_UPDATES_SOURCE_PASSWORD` | (none) | (none) | Read account for this source, if one is needed. | `run` |
+| `RADIO_UPDATES_SOURCE_MINUTES` | `15` | `15` | Period of the pick-up. | `run` |
+| `RADIO_TLS_DIR` | `<binary>/tls` | `/var/lib/radio-server/tls` | Self-signed certificate of the API (`server.crt`, `server.key`) in `RADIO_API_TLS=auto` mode; `--dir` overrides it for `tls`. | `run`, `tls fingerprint`, `tls renew` |
+| `RADIO_STEREOTOOL_DIR` | `<binary>/stereotool` | `/var/lib/radio-server/stereotool` | Presets (last 10 kept), licence (0600 file) and state of the built-in Stereo Tool processing, one folder per station. | `run`, `stereotool …` |
 
-### Journal
+### Logs
 
-| Variable | Défaut | Image | Rôle | Commandes |
+| Variable | Default | Image | Role | Commands |
 |---|---|---|---|---|
-| `RADIO_LOG_FORMAT` | texte (`HH:mm:ss NIV message`) | — | `json` : une ligne JSON par événement sur la sortie standard (horodatage complet, propriétés structurées), pour une collecte (Loki, Elasticsearch…). | toutes |
-| `RADIO_LOG_LEVEL` | `Information` | — | Niveau minimal : `Verbose`, `Debug`, `Information`, `Warning`, `Error`, `Fatal`. EF Core et ASP.NET Core restent à `Warning`. | toutes |
-| `RADIO_Logging__Directory` | `<binaire>/logs` | `/var/log/radio-server` | Copie fichier du journal, un fichier par jour, 30 jours gardés ; `off` : sortie standard seulement (conteneur collecté par le cluster). | toutes |
+| `RADIO_LOG_FORMAT` | text (`HH:mm:ss LVL message`) | — | `json`: one JSON line per event on standard output (full timestamp, structured properties), for a collector (Loki, Elasticsearch…). | all |
+| `RADIO_LOG_LEVEL` | `Information` | — | Minimum level: `Verbose`, `Debug`, `Information`, `Warning`, `Error`, `Fatal`. EF Core and ASP.NET Core stay at `Warning`. | all |
+| `RADIO_Logging__Directory` | `<binary>/logs` | `/var/log/radio-server` | File copy of the log, one file per day, 30 days kept; `off`: standard output only (container collected by the cluster). | all |
 
-### Stereo Tool intégré
+### Built-in Stereo Tool
 
-| Variable | Défaut | Image | Rôle | Commandes |
+| Variable | Default | Image | Role | Commands |
 |---|---|---|---|---|
-| `RADIO_STEREOTOOL_CMD` | — | — | Chemin de `stereo_tool_cmd` (binaire fourni par l'exploitant, jamais livré). Non vide, il **active** le traitement intégré au démarrage quel que soit le réglage en base (`stereotool disable` le signale) ; sinon le traitement suit `stereotool enable` / `disable` et son `--cmd` (défaut `/opt/stereotool/stereo_tool_cmd`). Licence et preset s'envoient depuis un poste ou par `stereotool licence` / `stereotool sts`. **Plusieurs stations** (ADR-0049) : chemin du binaire seulement ; chaque station s'active à part (`stereotool enable CODE`), port d'interface par défaut `8091 + id − 1`. | `run`, `stereotool status` |
+| `RADIO_STEREOTOOL_CMD` | — | — | Path of `stereo_tool_cmd` (binary supplied by the operator, never shipped). When not empty, it **enables** the built-in processing at startup whatever the setting in the database (`stereotool disable` reports it); otherwise the processing follows `stereotool enable` / `disable` and its `--cmd` (default `/opt/stereotool/stereo_tool_cmd`). Licence and preset are sent from a studio app or with `stereotool licence` / `stereotool sts`. **Several stations** (ADR-0049): path of the binary only; each station is enabled separately (`stereotool enable CODE`), default interface port `8091 + id − 1`. | `run`, `stereotool status` |
 
-### Icecast maison (ADR-0049)
+### Home-run Icecast (ADR-0049)
 
-Remplies par le chart quand `icecast.enabled` (et `icecast.autoEncoders`, vrai par défaut). Avec un hôte connu, chaque station hébergée
-reçoit au démarrage, si elle n'a encore aucune sortie vers cet Icecast ni vers son point de montage, une sortie « web » MP3 128 kb/s vers
-`/<code en minuscules>`. Une sortie réglée à la main n'est jamais modifiée.
+Filled in by the chart when `icecast.enabled` (and `icecast.autoEncoders`, true by default). With a known host, each hosted station
+gets at startup, if it has no output yet to this Icecast or to its mount point, a "web" MP3 128 kb/s output to
+`/<lowercase code>`. An output set by hand is never changed.
 
-| Variable | Défaut | Image | Rôle | Commandes |
+| Variable | Default | Image | Role | Commands |
 |---|---|---|---|---|
-| `RADIO_ICECAST_HOST` | — | — (chart : `<release>-icecast`) | Hôte de l'Icecast maison. Absent : aucune sortie automatique. | `run`, `secours` |
+| `RADIO_ICECAST_HOST` | — | — (chart: `<release>-icecast`) | Host of the home-run Icecast. When absent: no automatic output. | `run`, `secours` |
 | `RADIO_ICECAST_PORT` | `8000` | — | Port. | `run`, `secours` |
-| `RADIO_ICECAST_SOURCE_PASSWORD` | — | — (chart : Secret, clé `source-password`) | Mot de passe source ; absent, la sortie n'est pas créée (journal). Jamais écrit au journal ni rendu par l'API. | `run` |
-| `RADIO_ICECAST_SOURCE_USER` | `source` | — | Utilisateur source. | `run` |
-| `RADIO_ICECAST_PUBLIC_URL` | — | — (chart : `icecast.publicUrl`, sinon `https://<icecast.ingress.host>`) | Adresse publique des points de montage : `streamUrl` des stations (API, administration) = cette adresse + le point de montage. | `run` |
+| `RADIO_ICECAST_SOURCE_PASSWORD` | — | — (chart: Secret, key `source-password`) | Source password; when absent, the output is not created (log). Never written to the log or returned by the API. | `run` |
+| `RADIO_ICECAST_SOURCE_USER` | `source` | — | Source user. | `run` |
+| `RADIO_ICECAST_PUBLIC_URL` | — | — (chart: `icecast.publicUrl`, otherwise `https://<icecast.ingress.host>`) | Public address of the mount points: the `streamUrl` of stations (API, administration) = this address + the mount point. | `run` |
 
-### Flux de secours (ADR-0051)
+### Fallback stream (ADR-0051)
 
-Lues par `radio-server secours` (chart : `secours.*`). Il n'a besoin que de la base (lecture seule), de `RADIO_FFMPEG` et de `RADIO_ICECAST_HOST` / `RADIO_ICECAST_PORT`. `run` lit aussi `RADIO_SECOURS_STATIONS` (chart : posée dans sa ConfigMap quand `secours.enabled`) : il avertit quand une station de cette liste n'a plus de sortie locale active (administration, alerte, métrique). Sans elle, il n'en parle pas.
+Read by `radio-server secours` (chart: `secours.*`). It needs only the database (read-only), `RADIO_FFMPEG` and `RADIO_ICECAST_HOST` / `RADIO_ICECAST_PORT`. `run` also reads `RADIO_SECOURS_STATIONS` (chart: set in its ConfigMap when `secours.enabled`): it warns when a station of this list no longer has an active local output (administration, alert, metric). Without it, it says nothing.
 
-| Variable | Défaut | Image | Rôle | Commandes |
+| Variable | Default | Image | Role | Commands |
 |---|---|---|---|---|
-| `RADIO_SECOURS_STATIONS` | `RADIO_STATIONS`, sinon `RADIO_STATION` | — (chart : `secours.stations`) | Stations couvertes : `A,B`, ou `*` (toutes les stations actives). Option `--stations`. | `secours` |
-| `RADIO_SECOURS_GAIN_DB` | `0` | — (chart : `secours.gainDb`) | Gain du signal de secours, −40 à 12 dB, limiteur à −1 dBFS compris. Option `--gain-db`. | `secours` |
-| `RADIO_SECOURS_PROBE_PORT` | aucune sonde | — (chart : `secours.probePort`) | Port de `/healthz/live` et `/healthz/ready`. Option `--probe-port`. | `secours` |
+| `RADIO_SECOURS_STATIONS` | `RADIO_STATIONS`, otherwise `RADIO_STATION` | — (chart: `secours.stations`) | Covered stations: `A,B`, or `*` (all active stations). Option `--stations`. | `secours` |
+| `RADIO_SECOURS_GAIN_DB` | `0` | — (chart: `secours.gainDb`) | Gain of the fallback signal, −40 to 12 dB, including the −1 dBFS limiter. Option `--gain-db`. | `secours` |
+| `RADIO_SECOURS_PROBE_PORT` | no probe | — (chart: `secours.probePort`) | Port of `/healthz/live` and `/healthz/ready`. Option `--probe-port`. | `secours` |
 
-## Autres variables
+## Other variables
 
-| Variable | Rôle |
+| Variable | Role |
 |---|---|
-| `TZ` | Fuseau du processus (horodatage du journal). Le fuseau d'antenne est celui de chaque station, en base ; `station add` sans `--tz` prend `TZ` s'il désigne un fuseau IANA connu, sinon `Europe/Paris`. Image : `Europe/Paris`. |
-| `NOTIFY_SOCKET`, `WATCHDOG_USEC` | Posées par systemd pour une unité `Type=notify` avec `WatchdogSec=` : `run` signale alors qu'il est prêt et nourrit le chien de garde tant que la santé n'est pas en panne. Sans elles (conteneur), rien n'est envoyé. |
-| `DOTNET_gcServer=1`, `DOTNET_GCHeapCount=2`, `DOTNET_GCgen0size=0x2000000` | Posées par l'image : ramasse-miettes serveur borné à deux tas, première génération de 32 Mio (pauses courtes, mémoire contenue ; le binaire fixe aussi `System.GC.HeapCount=2`). |
-| `DOTNET_CLI_TELEMETRY_OPTOUT=1` | Posée par l'image et la CI. |
-| `RADIO_TEST_MARIADB` | Tests seulement : chaîne de connexion vers une base MariaDB jetable, avant Testcontainers et MariaDB portable (ADR-0007). |
+| `TZ` | Time zone of the process (log timestamps). The on-air time zone is that of each station, in the database; `station add` without `--tz` takes `TZ` if it names a known IANA zone, otherwise `Europe/Paris`. Image: `Europe/Paris`. |
+| `NOTIFY_SOCKET`, `WATCHDOG_USEC` | Set by systemd for a `Type=notify` unit with `WatchdogSec=`: `run` then signals that it is ready and feeds the watchdog as long as health is not down. Without them (container), nothing is sent. |
+| `DOTNET_gcServer=1`, `DOTNET_GCHeapCount=2`, `DOTNET_GCgen0size=0x2000000` | Set by the image: server garbage collector limited to two heaps, first generation of 32 MiB (short pauses, contained memory; the binary also sets `System.GC.HeapCount=2`). |
+| `DOTNET_CLI_TELEMETRY_OPTOUT=1` | Set by the image and the CI. |
+| `RADIO_TEST_MARIADB` | Tests only: connection string to a disposable MariaDB database, tried before Testcontainers and portable MariaDB (ADR-0007). |
 
-## Exemples
+## Examples
 
-Développement sur SQLite :
+Development on SQLite:
 
 ```bash
 export RADIO_DB_PROVIDER=sqlite RADIO_DB="Data Source=radio-dev.db" RADIO_Logging__Directory=off
 radio-server migrate && radio-server station add RADIO "Ma radio" && radio-server run RADIO
 ```
 
-Chaque connexion SQLite passe la base en journal WAL (les lectures ne bloquent plus l'écriture) et attend jusqu'à `Default Timeout`
-secondes (chaîne de connexion, 30 par défaut) un verrou d'écriture pris par une autre connexion. Le fichier doit être sur un disque
-local : sur un partage réseau, SQLite garde son journal classique.
+Each SQLite connection puts the database in WAL journal mode (reads no longer block writes) and waits up to `Default Timeout`
+seconds (connection string, 30 by default) for a write lock held by another connection. The file must be on a local disk: on a
+network share, SQLite keeps its classic journal.
 
-Conteneur derrière un ingress qui termine TLS (ce que fait le chart Helm) :
+Container behind an ingress that ends TLS (what the Helm chart does):
 
 ```bash
 RADIO_DB="Server=mariadb;Port=3306;Database=radio;User=radio;Password=…;CharSet=utf8mb4"

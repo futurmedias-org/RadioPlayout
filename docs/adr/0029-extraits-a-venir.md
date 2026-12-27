@@ -1,41 +1,43 @@
-# ADR-0029 — « Extraits à venir » : hooks des prochains titres montés à la volée
+# ADR-0029 — "Upcoming hooks": hooks of the next tracks assembled on the fly
 
-**Date** : 2026-09-22 · **Statut** : accepté · **Origine** : analyse d'une base mAirList de production
+**English** · [Français](0029-extraits-a-venir.fr.md)
 
-## Contexte
-L'`AutoHookContainer` de mAirList joue, quand il démarre, le hook (`HookIn` → `HookOut`) des N prochains titres avec un fondu interne :
-le « dans un instant » se fabrique tout seul. Nos marqueurs portent déjà les hooks (contrat 1.1, détectés ou posés dans l'éditeur de cue),
-mais rien ne les enchaînait à l'antenne.
+**Date**: 2026-09-22 · **Status**: Accepted · **Origin**: analysis of a production mAirList database
 
-## Décision
-- **Un élément de playlist « à rendre »** : `Kind = Hook`, chemin `hook:N` (N titres, 1 à 10, 3 par défaut), durée nominale
-  8 s × N pour le backtiming. Il s'écrit comme n'importe quelle ligne (log généré, action, insertion), se persiste tel quel et se
-  résout au dernier moment.
-- **Le montage se fait au préchargement, hors thread audio.** Quand l'automation s'apprête à charger l'élément (tick de préchargement :
-  quelques éléments avant l'antenne), elle prend les N prochains **titres musicaux en attente qui ont un hook**, lance le rendu en tâche
-  de fond (`IHookRenderer`), puis remplace chemin, durée et marqueurs de la ligne dès que le fichier est prêt. Un lancement manuel ou
-  une heure fixe qui tombent avant la fin du rendu attendent au plus 1,5 s, sinon l'élément est **sauté avec un incident écrit**
-  (jamais de silence) ; idem sans moteur de rendu (FFmpeg absent) ou sans titre suivant porteur de hook.
-- **Rendu FFmpeg** (`FfmpegHookRenderer`, comme le décodage, ADR-0003) : découpe à l'entrée (`-ss`/`-t`), enchaînement `acrossfade`
-  (1 s par défaut, `AutomationOptions.HookCrossfadeMs`), WAV 48 kHz stéréo dans un dossier de travail purgé au-delà d'un jour ; la durée
-  réelle vient de la taille du fichier. Les extraits plus courts que le fondu sont écartés quand il y a un enchaînement.
-- **Trois portes d'entrée** : créneau d'horloge `AutoHook` (MaxItems = N, Label = titre affiché) pour le générateur ; action
-  `InsertHook count=3 [position] [timing]` pour un événement, un bouton, une touche, un GPIO ou un cart (via `TriggerCart` d'une liste
-  d'actions) ; `InsertMedia file=hook:3` reste accepté (même chemin). Le serveur crée l'élément lui-même sans passer par la médiathèque.
-- **Affichage** : type `HOOK` (badge et couleur de la famille habillage), note « extraits : titre A · titre B » écrite au montage.
+## Context
+mAirList's `AutoHookContainer` plays, when it starts, the hook (`HookIn` → `HookOut`) of the next N tracks with an internal fade:
+the "coming up" teaser builds itself. Our markers already carry the hooks (contract 1.1, detected or set in the cue editor),
+but nothing chained them on air.
 
-## Écarté
-- **Rendre au démarrage de l'élément** (mot pour mot mAirList) : le rendu FFmpeg prend une fraction de seconde à quelques secondes ;
-  au préchargement, il est prêt bien avant et la liste ne bouge presque jamais entre-temps. Si elle bouge, le montage reflète l'état
-  au moment du rendu : acceptable et tracé dans la note.
-- **Enchaîner les hooks en direct dans le player** (lecture multi-segments) : plus élégant, mais nouveau chemin dans le cœur RT
-  (zéro allocation, fondus internes, seeks multiples) pour un usage rare ; le fichier rendu réutilise tout ce qui existe.
-- **Un élément de cartwall dédié** : un cart tient un média ; un cart qui déclenche `InsertHook` couvre le besoin sans nouveau moteur.
+## Decision
+- **A playlist item "to be rendered"**: `Kind = Hook`, path `hook:N` (N tracks, 1 to 10, 3 by default), nominal duration
+  8 s × N for backtiming. It is written like any other line (generated log, action, insertion), is persisted as is and is
+  resolved at the last moment.
+- **The assembly happens at preload, off the audio thread.** When the automation is about to load the item (preload tick:
+  a few items before the air), it takes the next N **waiting music tracks that have a hook**, starts the rendering as a background
+  task (`IHookRenderer`), then replaces the line's path, duration and markers as soon as the file is ready. A manual launch or
+  a fixed time that falls before the rendering ends waits at most 1.5 s, otherwise the item is **skipped with a written incident**
+  (never silence); same without a rendering engine (FFmpeg missing) or without a next track carrying a hook.
+- **FFmpeg rendering** (`FfmpegHookRenderer`, like decoding, ADR-0003): cut at input (`-ss`/`-t`), `acrossfade` chaining
+  (1 s by default, `AutomationOptions.HookCrossfadeMs`), 48 kHz stereo WAV in a working folder purged after one day; the actual
+  duration comes from the file size. Hooks shorter than the fade are discarded when there is a chain.
+- **Three entry points**: `AutoHook` clock slot (MaxItems = N, Label = displayed title) for the generator; `InsertHook count=3 [position] [timing]`
+  action for an event, a button, a key, a GPIO or a cart (via `TriggerCart` of an action
+  list); `InsertMedia file=hook:3` is still accepted (same path). The server creates the item itself without going through the library.
+- **Display**: `HOOK` type (badge and colour of the imaging family), note "extraits : titre A · titre B" ("hooks: title A · title B") written at assembly.
 
-## Conséquences
-- Contrat : `ItemKind.Hook = 8`, `ClockSlotKind.AutoHook = 6` (compatibles). `PlaylistEntry.DurationMs` devient modifiable
+## Rejected
+- **Rendering when the item starts** (word for word mAirList): FFmpeg rendering takes a fraction of a second to a few seconds;
+  at preload, it is ready well before and the list almost never moves in the meantime. If it does move, the assembly reflects the state
+  at rendering time: acceptable and traced in the note.
+- **Chaining the hooks live in the player** (multi-segment playback): more elegant, but a new path in the RT core
+  (zero allocation, internal fades, multiple seeks) for a rare use; the rendered file reuses everything that exists.
+- **A dedicated cart wall item**: a cart holds one media item; a cart that triggers `InsertHook` covers the need without a new engine.
+
+## Consequences
+- Contract: `ItemKind.Hook = 8`, `ClockSlotKind.AutoHook = 6` (compatible). `PlaylistEntry.DurationMs` becomes editable
   (`HookPlaceholder`, `IsHookPlaceholder`, `HookCount`). `AutomationOptions.HookRenderer` / `HookCrossfadeMs`.
-- `Radio.Audio.Rendering` (`IHookRenderer`, `HookSource`, `HookRender`, `FfmpegHookRenderer`) ; `AutomationEngine.PrepareHook` ;
-  `IActionHost.InsertHookAsync` (défaut = `InsertMedia hook:N`), `InsertHookAction` ; `LogGenerator.PlaceHook` ; serveur et client
-  branchent le renderer quand FFmpeg est trouvé.
-- Tests : moteur (rendu au préchargement, saut avec incident), générateur, actions (aller-retour XML), rendu FFmpeg réel sur WAV.
+- `Radio.Audio.Rendering` (`IHookRenderer`, `HookSource`, `HookRender`, `FfmpegHookRenderer`); `AutomationEngine.PrepareHook`;
+  `IActionHost.InsertHookAsync` (default = `InsertMedia hook:N`), `InsertHookAction`; `LogGenerator.PlaceHook`; server and client
+  plug in the renderer when FFmpeg is found.
+- Tests: engine (rendering at preload, skip with incident), generator, actions (XML round trip), real FFmpeg rendering on WAV.

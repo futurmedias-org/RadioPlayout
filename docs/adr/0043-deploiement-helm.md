@@ -1,88 +1,90 @@
-# ADR-0043 — Déploiement Helm, Kustomize retiré
+# ADR-0043 — Helm deployment, Kustomize removed
 
-**Statut** : accepté (2026-10-30). **Remplace en partie** ADR-0042 (manifestes Kustomize `deploy/k8s`) et ADR-0017 (paquet `.deb`, unité
-systemd). Restent valables les décisions côté serveur d'ADR-0042 : une seule instance à l'antenne, sondes `/healthz/live` et
-`/healthz/ready` sur `RADIO_PROBE_PORT`, `RADIO_TRUSTED_PROXIES`, `RADIO_INSTANCE_ID`, `RADIO_DB_WAIT`, `RADIO_ADMIN_PASSWORD`, journaux
-JSON sur la sortie standard, TLS terminé à l'ingress, pas de limite CPU.
+**English** · [Français](0043-deploiement-helm.fr.md)
 
-**Contexte** : Radio Playout est un produit générique, destiné à être loué à de nombreuses stations ; les premières stations déployées ne
-sont que des exploitations parmi d'autres. Or le dépôt portait :
+**Status**: Accepted (2026-10-30). **Partly supersedes** ADR-0042 (Kustomize manifests `deploy/k8s`) and ADR-0017 (`.deb` package, systemd
+unit). The server-side decisions of ADR-0042 remain valid: a single instance on the air, probes `/healthz/live` and
+`/healthz/ready` on `RADIO_PROBE_PORT`, `RADIO_TRUSTED_PROXIES`, `RADIO_INSTANCE_ID`, `RADIO_DB_WAIT`, `RADIO_ADMIN_PASSWORD`, JSON
+logs on standard output, TLS terminated at the ingress, no CPU limit.
 
-- des **overlays Kustomize par station** (`deploy/k8s/overlays/<station>`) : noms, domaines, registre, nœuds, tailles de volumes et
-  particularités d'un cluster donné, versionnés avec le produit ;
-- une **base Kustomize** peu paramétrable : chaque variante (base externe, médiathèque NFS ou SMB, Traefik, Stereo Tool, Icecast) demandait
-  un patch JSON écrit à la main par l'exploitant ;
-- **trois façons d'installer** le serveur (`.deb` + systemd, Docker Compose, Kubernetes), chacune avec sa documentation et ses scripts, plus
-  les fichiers de la chaîne Stereo Tool externe d'ADR-0040 (installateur, unité, règle nftables), remplacée depuis par le traitement
-  intégré d'ADR-0041.
+**Context**: Radio Playout is a generic product, meant to be rented to many stations; the first stations deployed are
+only some operations among others. Yet the repository carried:
 
-Une première tentative de chart Helm (branche locale `archive/helm-chart`, antérieure au travail Kubernetes de la forge) avait de bons
-choix (Recreate, secrets générés et conservés, modes de médiathèque, ingress d'administration préparé), mais reposait sur une variable
-`RADIO_API_FORWARDED_HEADERS` depuis remplacée par `RADIO_TRUSTED_PROXIES`, sur `/api/health` comme sonde et sur un script d'attente de la base.
+- **per-station Kustomize overlays** (`deploy/k8s/overlays/<station>`): names, domains, registry, nodes, volume sizes and
+  particularities of a given cluster, versioned with the product;
+- a barely configurable **Kustomize base**: each variant (external database, NFS or SMB library, Traefik, Stereo Tool, Icecast) required
+  a JSON patch written by hand by the operator;
+- **three ways of installing** the server (`.deb` + systemd, Docker Compose, Kubernetes), each with its own documentation and scripts, plus
+  the files of the external Stereo Tool chain of ADR-0040 (installer, unit, nftables rule), since replaced by the built-in
+  processing of ADR-0041.
 
-## Décision
+A first attempt at a Helm chart (local branch `archive/helm-chart`, predating the forge's Kubernetes work) had good
+choices (Recreate, generated and kept secrets, library modes, prepared administration ingress), but relied on a variable
+`RADIO_API_FORWARDED_HEADERS` since replaced by `RADIO_TRUSTED_PROXIES`, on `/api/health` as a probe and on a database wait script.
 
-### Deux méthodes d'installation, une seule image
+## Decision
 
-- **Kubernetes : chart Helm `deploy/helm/radio-server`**, méthode de production. Générique (station `RADIO`, « Ma radio », `/srv/audio`,
-  `radio.example.org`), sûr par défaut, vérifié par `helm lint --strict` et `helm template` sur six jeux de valeurs (`ci/`), publié dans le
-  registre Helm de la forge sur chaque tag `vX.Y.Z`.
-- **Docker Compose `deploy/docker`**, pour essayer sur une machine ou équiper une petite station : MariaDB, service `init`, serveur, Icecast
-  de contrôle en profil.
-- **Retirés** : `deploy/k8s` (Kustomize), `deploy/deb`, `tools/deb-check.sh`, `deploy/radio-server.service`, `deploy/stereotool`, et les jobs
-  de CI correspondants. Le code ne connaît plus l'arborescence du `.deb` ; la configuration passe par les seules variables `RADIO_*`
+### Two installation methods, a single image
+
+- **Kubernetes: Helm chart `deploy/helm/radio-server`**, the production method. Generic (station `RADIO`, "Ma radio", `/srv/audio`,
+  `radio.example.org`), safe by default, verified by `helm lint --strict` and `helm template` on six value sets (`ci/`), published in the
+  forge's Helm registry on each `vX.Y.Z` tag.
+- **Docker Compose `deploy/docker`**, to try on a machine or equip a small station: MariaDB, `init` service, server, control Icecast
+  in a profile.
+- **Removed**: `deploy/k8s` (Kustomize), `deploy/deb`, `tools/deb-check.sh`, `deploy/radio-server.service`, `deploy/stereotool`, and the
+  corresponding CI jobs. The code no longer knows the `.deb` tree; configuration goes through the `RADIO_*` variables alone
   (`docs/configuration.md`).
-- **Les valeurs des stations vivent hors du dépôt** (dépôt ou dossier d'infrastructure de l'exploitant) ; les deux overlays existants ont été
-  convertis en fichiers de valeurs Helm hors dépôt, avec leur correspondance et la procédure de bascule.
+- **Station values live outside the repository** (the operator's repository or infrastructure folder); the two existing overlays were
+  converted into Helm values files outside the repository, with their mapping and the switch procedure.
 
-### Choix du chart
+### Chart choices
 
-- **Deployment à une réplique, stratégie `Recreate`** (et non StatefulSet) : Kubernetes arrête l'ancien pod (arrêt propre : position notée,
-  verrou rendu) avant de créer le nouveau ; un StatefulSet n'offre pas `Recreate` et n'apporte rien à une seule réplique dont le volume de
-  données est une PVC du chart. Aucune valeur ne permet plus d'une réplique.
-- **Migrations dans un conteneur d'initialisation** (`radio-server migrate`, puis `station add --if-missing`), plutôt qu'un hook
-  `pre-upgrade` :
-  - elles passent **après l'arrêt de l'ancienne version et avant le démarrage de la nouvelle**, avec la même image : jamais un ancien serveur
-    à l'antenne sur un schéma déjà migré (ce qu'un hook `pre-upgrade` provoquerait, l'ancien pod tournant encore pendant le hook) ;
-  - elles fonctionnent **à la première installation** : un hook `pre-install` passerait avant que la base intégrée n'existe ;
-  - elles fonctionnent avec un **rendu côté client** (Argo CD, Flux), qui traduit mal les hooks Helm, et sans Job ni nettoyage à gérer ;
-  - `migrate` est idempotent et rapide sur un schéma à jour : le relancer à chaque démarrage du pod ne coûte rien ; il attend la base
-    (`RADIO_DB_WAIT`) au lieu de boucler en CrashLoopBackOff.
-  Contrepartie : une migration en échec laisse la station hors antenne jusqu'au retour arrière (restauration de la sauvegarde prise avant la
-  montée de version) ; le guide l'impose avant chaque `helm upgrade`.
-- **Sécurité par défaut** : non root (UID / GID 999 de l'image), `fsGroup`, racine en lecture seule, aucune capacité (`SYS_NICE` n'a pas
-  d'effet pour un processus non root sous Kubernetes, faute de capacités ambiantes), seccomp `RuntimeDefault`, jeton de compte de service
-  non monté, `enableServiceLinks: false`. Compatible avec le profil Pod Security « restricted », sauf médiathèque ou Stereo Tool en `hostPath`.
-- **NetworkPolicy activée par défaut** : l'API et l'interface web de `stereo_tool_cmd` (sans mot de passe) ne sont ouvertes qu'au contrôleur
-  d'ingress ; la base intégrée qu'au serveur. Quand c'est le cas, `RADIO_TRUSTED_PROXIES` prend par défaut les réseaux privés (seul l'ingress
-  peut alors parler au pod) ; sinon il faut le renseigner.
-- **Secrets** : mots de passe de la base intégrée et mot de passe initial d'`admin` (`RADIO_ADMIN_PASSWORD`) fournis par un secret existant
-  ou générés une fois et conservés (`lookup`, `helm.sh/resource-policy: keep`) ; la chaîne `RADIO_DB` est composée dans le pod par
-  l'expansion `$(DB_PASSWORD)`, jamais écrite en clair dans un objet.
-- **Pas de limite CPU** par défaut (quota CFS : trous dans le flux), requête d'un cœur, limite mémoire ; le guide explique comment dimensionner
-  avec Stereo Tool.
-- **Médiathèque** : PVC existante, NFS, SMB (pilote CSI, PV + PVC créés par le chart, uid / gid de l'image dans les options de montage) ou
-  dossier du nœud, toujours montée au chemin des racines de scan en base.
-- **Identité dans le verrou d'antenne** : nom de la release par défaut (reprise immédiate après un arrêt brutal, décision d'ADR-0042) ;
-  `instanceId: pod` pour le nom du pod quand le risque d'un pod fantôme sur un nœud isolé prime.
-- **Préparé, désactivé** : hôte d'administration (`/admin`) et interface Stereo Tool sous `/stereotool/` derrière l'authentification externe
-  d'ingress-nginx, pour l'interface d'administration web à venir. *Complément du 2026-10-31* (ADR-0044) : l'administration web est
-  livrée et passe déjà par l'ingress des postes (`https://<hôte>/admin`) ; `adminIngress` (qui route aussi le mandataire Stereo Tool) et
-  `stereoToolIngress` (auth-url `/api/admin/auth-check`, auth-signin `/admin/login`) fonctionnent et restent facultatifs.
+- **Single-replica Deployment, `Recreate` strategy** (not StatefulSet): Kubernetes stops the old pod (clean stop: position noted,
+  lock released) before creating the new one; a StatefulSet does not offer `Recreate` and brings nothing to a single replica whose data
+  volume is a PVC of the chart. No value allows more than one replica.
+- **Migrations in an init container** (`radio-server migrate`, then `station add --if-missing`), rather than a `pre-upgrade`
+  hook:
+  - they run **after the old version has stopped and before the new one starts**, with the same image: never an old server
+    on the air on an already migrated schema (which a `pre-upgrade` hook would cause, the old pod still running during the hook);
+  - they work **on first installation**: a `pre-install` hook would run before the built-in database exists;
+  - they work with **client-side rendering** (Argo CD, Flux), which translates Helm hooks poorly, and without a Job or cleanup to manage;
+  - `migrate` is idempotent and fast on an up-to-date schema: rerunning it at each pod start costs nothing; it waits for the database
+    (`RADIO_DB_WAIT`) instead of looping in CrashLoopBackOff.
+  Trade-off: a failed migration leaves the station off the air until rollback (restoring the backup taken before the
+  version upgrade); the guide requires it before each `helm upgrade`.
+- **Secure by default**: non-root (UID / GID 999 of the image), `fsGroup`, read-only root, no capabilities (`SYS_NICE` has no
+  effect for a non-root process under Kubernetes, for lack of ambient capabilities), seccomp `RuntimeDefault`, service account token
+  not mounted, `enableServiceLinks: false`. Compatible with the "restricted" Pod Security profile, except library or Stereo Tool as `hostPath`.
+- **NetworkPolicy enabled by default**: the API and the `stereo_tool_cmd` web interface (no password) are only open to the ingress
+  controller; the built-in database only to the server. When this is the case, `RADIO_TRUSTED_PROXIES` defaults to the private networks (only the ingress
+  can then talk to the pod); otherwise it must be filled in.
+- **Secrets**: passwords of the built-in database and initial `admin` password (`RADIO_ADMIN_PASSWORD`) supplied by an existing secret
+  or generated once and kept (`lookup`, `helm.sh/resource-policy: keep`); the `RADIO_DB` string is composed in the pod by
+  the `$(DB_PASSWORD)` expansion, never written in clear in an object.
+- **No CPU limit** by default (CFS quota: gaps in the stream), request of one core, memory limit; the guide explains how to size
+  with Stereo Tool.
+- **Library**: existing PVC, NFS, SMB (CSI driver, PV + PVC created by the chart, uid / gid of the image in the mount options) or
+  node folder, always mounted at the path of the scan roots in the database.
+- **Identity in the on-air lock**: release name by default (immediate takeover after a hard stop, decision of ADR-0042);
+  `instanceId: pod` for the pod name when the risk of a ghost pod on an isolated node prevails.
+- **Prepared, disabled**: administration host (`/admin`) and Stereo Tool interface under `/stereotool/` behind ingress-nginx's external
+  authentication, for the upcoming web administration interface. *Addendum of 2026-10-31* (ADR-0044): web administration is
+  delivered and already goes through the studio apps' ingress (`https://<host>/admin`); `adminIngress` (which also routes the Stereo Tool proxy) and
+  `stereoToolIngress` (auth-url `/api/admin/auth-check`, auth-signin `/admin/login`) work and remain optional.
 
 ### CI
 
-Un seul job sur le runner de la forge : build, trois suites de tests, `helm lint` / `helm template` de chaque jeu `ci/`,
-`docker-compose config`, image amd64 (BuildKit) chargée dans le cluster et poussée dans le registre sur `main` et les tags, chart publié sur
-les tags.
+A single job on the forge's runner: build, three test suites, `helm lint` / `helm template` of each `ci/` set,
+`docker-compose config`, amd64 image (BuildKit) loaded into the cluster and pushed to the registry on `main` and the tags, chart published on
+the tags.
 
-## Conséquences
+## Consequences
 
-- Une station s'installe par `helm install … -f valeurs.yaml` ; ses particularités tiennent dans son fichier de valeurs, hors du produit.
-- La bascule des stations déjà déployées par Kustomize demande une intervention (objets Kustomize retirés un par un, PVC reprises par
-  `existingClaim`, base transférée ou gardée en externe), décrite avec leurs valeurs hors dépôt.
-- Il n'y a plus de paquet `.deb` : une installation sans conteneur reste possible (publication .NET, variables `RADIO_*`, unité de service
-  écrite par l'exploitant ; `run` sait parler à systemd par `NOTIFY_SOCKET`), mais n'est plus livrée ni documentée pas à pas.
-- L'image Icecast (`libretime/icecast`) et le comportement de l'image officielle MariaDB en lecture seule restent à valider sur un cluster
-  réel ; le chart laisse la racine de MariaDB en écriture.
-- Guide : `docs/kubernetes.md` ; démarrage Compose : `README.md`.
+- A station is installed with `helm install … -f values.yaml`; its particularities fit in its values file, outside the product.
+- Switching stations already deployed with Kustomize requires an intervention (Kustomize objects removed one by one, PVCs taken over by
+  `existingClaim`, database transferred or kept external), described with their values outside the repository.
+- There is no longer a `.deb` package: an installation without containers remains possible (.NET publish, `RADIO_*` variables, service unit
+  written by the operator; `run` can talk to systemd through `NOTIFY_SOCKET`), but is no longer shipped nor documented step by step.
+- The Icecast image (`libretime/icecast`) and the behaviour of the official MariaDB image in read-only mode remain to be validated on a real
+  cluster; the chart leaves MariaDB's root writable.
+- Guide: `docs/kubernetes.md`; Compose start: `README.md`.

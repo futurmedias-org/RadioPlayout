@@ -1,250 +1,250 @@
-# ADR-0044 — Administration web servie par le serveur sous /admin
+# ADR-0044 — Web administration served by the server under /admin
 
-**Statut** : accepté (2026-10-31). **Complète** ADR-0016 (comptes, rôles, audit, contrat), ADR-0041 (Stereo Tool intégré, sorties de
-diffusion) et ADR-0043 (chart Helm : `adminIngress` et `stereoToolIngress`, préparés « à venir », fonctionnent désormais).
+**English** · [Français](0044-administration-web.fr.md)
 
-**Contexte** : Radio Playout est un produit générique, loué à plusieurs radios et opéré par l'éditeur en service managé. Le nouveau poste
-(Avalonia) n'a plus de fenêtres Stereo Tool ni Diffusion, et les réglages du serveur (comptes, stations, sorties, Stereo Tool) en sortent :
-son menu « Administration du serveur… » ouvre `{API}/admin/` dans le navigateur, qui répondait 404. Tout ce qui se configure côté serveur
-devait donc pouvoir se faire depuis un navigateur, sans ligne de commande, avec les mêmes comptes que le poste. Contraintes : pas de
-service à part (le chart déploie un pod par station), pas de Node ni de npm (le runner de CI n'en a pas), peu ou pas de JavaScript, aucun
-CDN, aucun secret renvoyé au navigateur, et la logique métier ne doit pas être dupliquée entre la ligne de commande, l'API des postes et
-le web.
+**Status**: Accepted (2026-10-31). **Complements** ADR-0016 (accounts, roles, audit, contract), ADR-0041 (built-in Stereo Tool, broadcast
+outputs) and ADR-0043 (Helm chart: `adminIngress` and `stereoToolIngress`, prepared as "upcoming", now work).
 
-## Décision
+**Context**: Radio Playout is a generic product, rented to several radios and operated by the publisher as a managed service. The new studio app
+(Avalonia) no longer has Stereo Tool or Diffusion windows, and the server settings (accounts, stations, outputs, Stereo Tool) leave it:
+its "Administration du serveur…" menu opens `{API}/admin/` in the browser, which answered 404. Everything configured on the server side
+therefore had to be doable from a browser, without a command line, with the same accounts as the studio app. Constraints: no
+separate service (the chart deploys one pod per station), no Node or npm (the CI runner has none), little or no JavaScript, no
+CDN, no secret returned to the browser, and the business logic must not be duplicated between the command line, the studio apps' API and
+the web.
 
-### Servie par radio-server, sur les écouteurs de l'API
+## Decision
 
-L'administration est une partie de `Radio.Server.Api` (SDK `Microsoft.NET.Sdk.Razor`), montée par `ApiServer` sur le même `WebApplication`
-que l'API : mêmes ports (HTTP en clair et HTTPS d'ADR-0039), même ingress des postes (`https://<hôte>/admin`), mêmes mandataires de
-confiance. Rien à déployer en plus, et le lien du poste (`{API}/admin/`) marche partout où l'API répond.
+### Served by radio-server, on the API listeners
 
-### Razor Pages en rendu serveur, plutôt que Blazor
+The administration is a part of `Radio.Server.Api` (SDK `Microsoft.NET.Sdk.Razor`), mounted by `ApiServer` on the same `WebApplication`
+as the API: same ports (plain HTTP and HTTPS of ADR-0039), same studio apps' ingress (`https://<host>/admin`), same trusted
+proxies. Nothing more to deploy, and the studio app's link (`{API}/admin/`) works wherever the API answers.
 
-- **Razor Pages** : un formulaire HTML, un gestionnaire `OnPost…` par action, redirection après chaque envoi (un rafraîchissement ne rejoue
-  jamais une action), message flash en `TempData` (cookie). **Antiforgery appliqué d'office** à tout POST des pages, jeton inséré par la
-  balise `<form>` : aucun formulaire ne peut l'oublier.
-- **Blazor en rendu statique** a été écarté : ses formulaires SSR demandent `FormName` / `[SupplyParameterFromForm]` sur chaque composant, et
-  tout ce qu'il apporte au-delà (navigation améliorée, interactivité, circuits) passe par `blazor.web.js` et un WebSocket qu'une
-  administration ne demande pas. Razor Pages fait la même chose avec moins de pièces, et sans JavaScript du tout.
-- **Pages compilées dans l'assemblage** (pas de compilation à l'exécution), **feuille de style et polices incorporées** comme ressources et
-  servies sous `/admin/assets/` (pas de `wwwroot` ni de fichiers statiques à copier à côté du binaire, rien à changer à l'image Docker).
-  L'`ApplicationPartManager` ne connaît que cet assemblage : la découverte par défaut chercherait l'assemblage nommé `radio-server`.
-- **Aucun JavaScript** : rafraîchissement du tableau de bord et du suivi du scan par `<meta http-equiv="refresh">`, confirmations par une case à
-  cocher, ouverture de l'interface Stereo Tool par un formulaire `target="_blank"`. Polices Inter et JetBrains Mono (SIL OFL 1.1, reprises du
-  poste) servies par le serveur avec leurs licences ; icônes Lucide (ISC) en SVG intégré. Style du poste « Studio sombre pro » : couches
-  quasi noires, filets d'un pixel, couleurs d'état toujours accompagnées de texte, grille de 4 px (repris depuis : voir
-  [Complément : présentation](#complément-du-2026-11-05--présentation)).
+### Server-rendered Razor Pages, rather than Blazor
 
-### Mêmes comptes, session par cookie
+- **Razor Pages**: one HTML form, one `OnPost…` handler per action, redirect after each submission (a refresh never replays
+  an action), flash message in `TempData` (cookie). **Antiforgery applied by default** to every POST of the pages, token inserted by the
+  `<form>` tag: no form can forget it.
+- **Blazor in static rendering** was rejected: its SSR forms require `FormName` / `[SupplyParameterFromForm]` on each component, and
+  everything it brings beyond that (enhanced navigation, interactivity, circuits) goes through `blazor.web.js` and a WebSocket that an
+  administration does not need. Razor Pages does the same thing with fewer parts, and without any JavaScript.
+- **Pages compiled into the assembly** (no run-time compilation), **style sheet and fonts embedded** as resources and
+  served under `/admin/assets/` (no `wwwroot` or static files to copy next to the binary, nothing to change in the Docker image).
+  The `ApplicationPartManager` only knows this assembly: default discovery would look for the assembly named `radio-server`.
+- **No JavaScript**: refresh of the dashboard and scan tracking through `<meta http-equiv="refresh">`, confirmations through a
+  checkbox, opening of the Stereo Tool interface through a `target="_blank"` form. Inter and JetBrains Mono fonts (SIL OFL 1.1, taken from the
+  studio app) served by the server with their licences; Lucide icons (ISC) as inline SVG. Studio app style "Studio sombre pro": near-black
+  layers, one-pixel rules, state colours always accompanied by text, 4 px grid (taken up later: see
+  [Addendum: presentation](#addendum-of-2026-11-05-presentation)).
 
-- **Comptes** : `UserService` (table des utilisateurs, PBKDF2). Connexion sur `/admin/login`, audit `login` avec le détail
-  « administration web », déconnexion auditée `logout`.
-- **Cookie** `radio_admin` (authentification par cookie d'ASP.NET Core, schéma `RadioAdmin`) : chiffré, `HttpOnly`, `SameSite=Strict`,
-  `Secure` dès que la requête est chiffrée, chemin `/` (l'authentification externe de l'ingress Stereo Tool doit le recevoir), **expiration
-  glissante de 2 h**, **12 h au plus** même active. À chaque requête le compte est relu : désactivé, supprimé ou mot de passe changé
-  (empreinte du hachage dans le cookie) → session fermée ; rôle ou stations changés → repris tout de suite.
-- **Clés de la protection des données** (cookie, antiforgery, messages flash) **en base**, table `ServerSettings` (`dataprotection.key:…`),
-  comme le secret des jetons des postes : elles survivent au redémarrage et au remplacement du pod (racine en lecture seule) et valent pour
-  toute instance sur la même base. Non chiffrées au repos, comme ce secret : la base est déjà le coffre du serveur.
-- **Séparation stricte** : le schéma par défaut reste `Bearer`. Le cookie n'authentifie jamais `/api` (les pages exigent explicitement
-  le schéma `RadioAdmin`), sauf `/api/admin/auth-check` qui le lit lui-même ; un jeton porteur n'ouvre pas les pages.
-- **Transport** : tout `/admin` exige une requête chiffrée (HTTPS direct, ou ingress déclaré dans `RADIO_TRUSTED_PROXIES`) ou venue de la
-  boucle locale ; sinon page « Connexion chiffrée requise » (403) avec le lien https quand le serveur écoute en TLS. Un mot de passe ne
-  traverse jamais le réseau en clair.
-- **En-têtes** sur tout `/admin` : CSP `default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; form-action 'self';
-  frame-ancestors 'none'; base-uri 'none'` (aucun script, aucun style en ligne, aucun cadre), `X-Content-Type-Options: nosniff`,
-  `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `Cross-Origin-Opener-Policy`, `Cache-Control: no-store` sur les pages.
-  L'interface de Stereo Tool, qui a besoin de ses scripts, n'est pas sous `/admin` : elle garde son mandataire (ADR-0041).
+### Same accounts, cookie session
 
-### Limitation des tentatives, pour les deux connexions
+- **Accounts**: `UserService` (users table, PBKDF2). Login on `/admin/login`, `login` audit with the detail
+  "administration web", audited `logout`.
+- **Cookie** `radio_admin` (ASP.NET Core cookie authentication, scheme `RadioAdmin`): encrypted, `HttpOnly`, `SameSite=Strict`,
+  `Secure` as soon as the request is encrypted, path `/` (the Stereo Tool ingress's external authentication must receive it), **sliding
+  expiry of 2 h**, **12 h at most** even if active. On each request the account is reread: disabled, deleted or password changed
+  (fingerprint of the hash in the cookie) → session closed; role or stations changed → taken into account immediately.
+- **Data protection keys** (cookie, antiforgery, flash messages) **in the database**, `ServerSettings` table (`dataprotection.key:…`),
+  like the secret of the studio apps' tokens: they survive restart and pod replacement (read-only root) and apply to
+  any instance on the same database. Not encrypted at rest, like this secret: the database is already the server's vault.
+- **Strict separation**: the default scheme stays `Bearer`. The cookie never authenticates `/api` (the pages explicitly require
+  the `RadioAdmin` scheme), except `/api/admin/auth-check`, which reads it itself; a bearer token does not open the pages.
+- **Transport**: all of `/admin` requires an encrypted request (direct HTTPS, or ingress declared in `RADIO_TRUSTED_PROXIES`) or one coming from
+  loopback; otherwise an "Connexion chiffrée requise" page (403) with the https link when the server listens on TLS. A password never
+  crosses the network in clear.
+- **Headers** on all of `/admin`: CSP `default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; form-action 'self';
+  frame-ancestors 'none'; base-uri 'none'` (no script, no inline style, no frame), `X-Content-Type-Options: nosniff`,
+  `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `Cross-Origin-Opener-Policy`, `Cache-Control: no-store` on the pages.
+  Stereo Tool's interface, which needs its scripts, is not under `/admin`: it keeps its proxy (ADR-0041).
 
-`/api/auth/login` n'avait qu'un délai de 400 ms par échec. `LoginThrottle`, partagé par l'API et la page de connexion : au-delà de
-**5 échecs pour un même couple adresse + compte**, ou de **20 depuis une même adresse**, en 15 minutes, les essais suivants sont refusés
-pendant 15 minutes **sans vérifier le mot de passe** (429 `trop de tentatives` + `Retry-After` pour l'API, message pour le web, refus
-audité). Pas de blocage d'un compte pour toutes les adresses : un tiers pourrait sinon fermer la porte à l'administrateur. En mémoire (un
-redémarrage remet à zéro ; le coût PBKDF2 et le délai restent). Derrière un ingress, l'adresse est celle du client grâce à
+### Login attempt limiting, for both logins
+
+`/api/auth/login` only had a 400 ms delay per failure. `LoginThrottle`, shared by the API and the login page: beyond
+**5 failures for the same address + account pair**, or **20 from the same address**, in 15 minutes, the following attempts are refused
+for 15 minutes **without checking the password** (429 `trop de tentatives` + `Retry-After` for the API, message for the web, audited
+refusal). No locking of an account for all addresses: a third party could otherwise shut the door on the administrator. In memory (a
+restart resets it; the PBKDF2 cost and the delay remain). Behind an ingress, the address is the client's thanks to
 `RADIO_TRUSTED_PROXIES`.
 
-### Rôles et périmètre de stations
+### Roles and station scope
 
-La plupart des écrans règlent le serveur : ils sont **réservés à l'administrateur**, comme leurs équivalents de l'API (`/api/users`,
-`S/outputs`, `S/stereotool/*`). Deux écrans suivent le rôle que le poste exige déjà pour la même action :
+Most screens set the server: they are **reserved to the administrator**, like their API equivalents (`/api/users`,
+`S/outputs`, `S/stereotool/*`). Two screens follow the role the studio app already requires for the same action:
 
-| Écran | Rôle minimal | Stations |
+| Screen | Minimum role | Stations |
 |---|---|---|
-| Tableau de bord, Mon compte (changer son mot de passe) | tout compte actif | stations autorisées seulement |
-| Médiathèque (catégories, racines, scan), Piges (réglages du logger) | programmateur (`PUT S/airchecks/settings` l'est déjà) | autorisées |
-| Stations, Comptes, Journal d'audit | administrateur | création de station : administrateur sans restriction de stations |
-| Diffusion, Stereo Tool | administrateur | autorisées |
+| Dashboard, My account (change one's password) | any active account | authorised stations only |
+| Library (categories, roots, scan), Air-check recordings (logger settings) | music scheduler (`PUT S/airchecks/settings` already is) | authorised |
+| Stations, Accounts, Audit log | administrator | station creation: administrator without station restriction |
+| Diffusion, Stereo Tool | administrator | authorised |
 
-Une station non autorisée donne 403 (page « Accès refusé »), même par un formulaire forgé. Comme pour l'API, un administrateur limité à
-certaines stations gère tous les comptes et lit tout le journal.
+An unauthorised station gives 403 ("Accès refusé" page), even through a forged form. As with the API, an administrator limited to
+certain stations manages all the accounts and reads the whole log.
 
-### Écrans
+### Screens
 
-- **Tableau de bord** : version, contrat, station tenue ; pour la station tenue par ce processus, état d'antenne (ON AIR serveur, studio,
-  arrêtée, mode, titre, reste), santé (horloge audio, base, sorties, logger, Stereo Tool, silence), sorties, logger, Stereo Tool ; pour
-  toutes les stations visibles, alertes des 48 dernières heures (incidents en base).
-- **Stations** : créer (code fixe, nom, fuseau IANA), renommer, changer de fuseau (relu au redémarrage du serveur qui la tient),
-  activer / désactiver (une station désactivée n'est plus proposée aux postes).
-- **Comptes** : liste, création (mot de passe initial saisi, jamais généré puis affiché), rôle, stations autorisées, activation,
-  réinitialisation du mot de passe (ferme les sessions web du compte), suppression avec confirmation. Règles de `UserService` : jamais son
-  propre compte rétrogradé, désactivé ou supprimé, jamais le dernier administrateur actif.
-- **Diffusion** : sorties Icecast / SHOUTcast par station (hôte, port, point de montage, identifiant, mot de passe, codec, débit,
-  échantillonnage, canaux, signal traité ou brut, titres et délai, mount des titres, annuaire), activation, **test de connexion** (8 s,
-  sans enregistrer), suppression.
-- **Stereo Tool** : état, activation (sauf si `RADIO_STEREOTOOL_CMD` l'impose), bypass, licence, envoi d'un `.sts` qui devient actif,
-  historique et réactivation, téléchargement du preset actif, **ouverture de l'interface web relayée avec la même session** (le formulaire
-  demande un ticket à usage unique au mandataire d'ADR-0041, qui l'échange contre son cookie) ; lien vers l'interface publiée par
+- **Dashboard**: version, contract, station held; for the station held by this process, air state (server ON AIR, studio,
+  stopped, mode, title, remaining), health (audio clock, database, outputs, logger, Stereo Tool, silence), outputs, logger, Stereo Tool; for
+  all visible stations, alerts of the last 48 hours (incidents in the database).
+- **Stations**: create (fixed code, name, IANA time zone), rename, change time zone (reread at restart of the server holding it),
+  enable / disable (a disabled station is no longer offered to the studio apps).
+- **Accounts**: list, creation (initial password typed in, never generated then displayed), role, authorised stations, activation,
+  password reset (closes the account's web sessions), deletion with confirmation. `UserService` rules: never one's
+  own account demoted, disabled or deleted, never the last active administrator.
+- **Diffusion**: Icecast / SHOUTcast outputs per station (host, port, mount point, user, password, codec, bitrate,
+  sample rate, channels, processed or raw signal, titles and delay, titles mount, directory), activation, **connection test** (8 s,
+  without saving), deletion.
+- **Stereo Tool**: state, activation (unless `RADIO_STEREOTOOL_CMD` imposes it), bypass, licence, upload of an `.sts` that becomes active,
+  history and reactivation, download of the active preset, **opening of the relayed web interface with the same session** (the form
+  asks the ADR-0041 proxy for a single-use ticket, which exchanges it for its cookie); link to the interface published by
   `stereoToolIngress` (`RADIO_STEREOTOOL_UI_URL`).
-- **Médiathèque** : catégories (code, nom, nature, couleur), racines de scan **sous la médiathèque montée** (`RADIO_MEDIA_ROOT` ; un
-  chemin relatif s'y rattache, `..` qui en sort est refusé, le dossier doit exister), activation, retrait ; **scan** des racines actives en
-  tâche de fond (un à la fois par station, même `MediaScanner` que `radio-server scan`), état en direct et historique des passages.
-- **Piges** : format (MP3, un fichier par heure), qualité, rétention, occupation du disque, état de l'enregistrement.
-- **Journal d'audit** : lecture, filtres période / compte / action (préfixe) / station / issue.
+- **Library**: categories (code, name, kind, colour), scan roots **under the mounted library** (`RADIO_MEDIA_ROOT`; a
+  relative path attaches to it, a `..` leaving it is refused, the folder must exist), activation, removal; **scan** of the active roots as a
+  background task (one at a time per station, same `MediaScanner` as `radio-server scan`), live state and history of the runs.
+- **Air-check recordings**: format (MP3, one file per hour), quality, retention, disk usage, recording state.
+- **Audit log**: reading, filters by period / account / action (prefix) / station / outcome.
 
-### Une seule logique
+### A single logic
 
-- `StationAdminService` et `MediaAdminService` (`Radio.Server.Core.Administration`) : stations, catégories, racines ; `radio-server station
-  add`, `category add`, `root add` et `scan` les appellent aussi.
-- `StereoToolSettings` : clés et bornes de `stereotool enable / disable / bypass`, reprises par `StereoToolService.SetEnabledAsync`.
-- `AdminOperations` (`Radio.Server.Api`) : réglages des piges, test de connexion d'une sortie, textes d'audit (sortie, compte, licence,
-  preset, bypass), extraits des points d'entrée de l'API qui les appellent désormais.
-- Le reste était déjà partagé : `UserService`, `EncoderProfileService` (sorties, mot de passe `null` = inchangé), `StereoToolService`,
+- `StationAdminService` and `MediaAdminService` (`Radio.Server.Core.Administration`): stations, categories, roots; `radio-server station
+  add`, `category add`, `root add` and `scan` call them too.
+- `StereoToolSettings`: keys and bounds of `stereotool enable / disable / bypass`, taken up by `StereoToolService.SetEnabledAsync`.
+- `AdminOperations` (`Radio.Server.Api`): air-check recording settings, output connection test, audit texts (output, account, licence,
+  preset, bypass), extracted from the API entry points that now call them.
+- The rest was already shared: `UserService`, `EncoderProfileService` (outputs, `null` password = unchanged), `StereoToolService`,
   `AuditService`, `StereoToolUiProxy`.
 
-### Secrets en écriture seule
+### Write-only secrets
 
-Mot de passe des sorties, licence Stereo Tool, mots de passe des comptes : champs `password` jamais préremplis (« inchangé » / « inchangée »
-quand un secret existe, champ vide = inchangé), jamais réaffichés même après une erreur de saisie ou un test, jamais dans l'audit (la
-licence n'y laisse que ses quatre derniers caractères, un mot de passe seulement le fait qu'il change).
+Output password, Stereo Tool licence, account passwords: `password` fields never prefilled ("inchangé" / "inchangée"
+when a secret exists, empty field = unchanged), never redisplayed even after an input error or a test, never in the audit (the
+licence leaves only its last four characters there, a password only the fact that it changes).
 
-### Authentification externe d'un ingress
+### External authentication of an ingress
 
-`GET /api/admin/auth-check` (contrat 1.9) : 200 pour une session d'administrateur valide qui a accès à la station tenue, 401 sinon ; sans
-en-tête de contrat, sans corps, `no-store`. Le chart s'en sert pour `stereoToolIngress` (`auth-url` d'ingress-nginx), avec `auth-signin`
-vers `/admin/login?rd=…` du même hôte ; `rd` n'est accepté que vers un chemin local (ou une adresse du même hôte, réduite à son chemin).
+`GET /api/admin/auth-check` (contract 1.9): 200 for a valid administrator session that has access to the held station, 401 otherwise; without a
+contract header, without a body, `no-store`. The chart uses it for `stereoToolIngress` (ingress-nginx `auth-url`), with `auth-signin`
+to `/admin/login?rd=…` on the same host; `rd` is accepted only towards a local path (or an address of the same host, reduced to its path).
 
-## Conséquences
+## Consequences
 
-- `https://<hôte>/admin` marche dès cette version, par l'ingress des postes, Docker Compose (`https://<machine>:8443/admin`) ou un
-  serveur nu. `adminIngress` (deuxième hôte, avec le mandataire Stereo Tool routé) et `stereoToolIngress` restent facultatifs ; le chart
-  refuse un `stereoToolIngress` sur un hôte où `/admin` n'est pas routé (la session ne passe pas d'un hôte à l'autre).
-- **Contrat 1.9** : ajout de `/api/admin/auth-check` et du 429 de `/api/auth/login`. Aucun point d'entrée des postes ne change ; un poste
-  ancien affiche le 429 comme tout refus de connexion.
-- Nouvelles variables : `RADIO_MEDIA_ROOT` (chart : `media.mountPath` ; Compose : `/srv/audio`) et `RADIO_STEREOTOOL_UI_URL` (posée par le
-  chart avec `stereoToolIngress`). Sans `RADIO_MEDIA_ROOT`, les racines ne s'ajoutent qu'en ligne de commande.
-- `radio-server station add` valide désormais le code (lettres, chiffres, `-`, `_`, 32 caractères au plus) à la création ;
-  `category add` refuse un code déjà pris (au lieu d'une erreur de base) et une couleur qui n'est pas `#RRGGBB`.
-- Les scans lancés depuis le web vivent dans le processus : un redémarrage les interrompt (la ligne `ScanRuns` reste, le scan suivant
-  reprend où il faut, les fichiers inchangés étant reconnus).
-- La journalisation d'ASP.NET Core avertit une fois, à la création d'une clé de protection des données (tous les 90 jours), qu'elle est
-  gardée sans chiffrement : c'est voulu (voir plus haut).
-- Limites : pas de suppression de catégorie (règles, horloges et grille y font référence), pas de réglage du port, du retard ni de `-l` de
-  Stereo Tool (ligne de commande : le port doit rester celui du chart), pas d'écran pour la programmation, les événements ou la
-  médiathèque élément par élément (c'est le poste), état d'antenne détaillé seulement pour la station tenue par le processus consulté.
+- `https://<host>/admin` works from this version, through the studio apps' ingress, Docker Compose (`https://<machine>:8443/admin`) or a
+  bare server. `adminIngress` (second host, with the Stereo Tool proxy routed) and `stereoToolIngress` remain optional; the chart
+  refuses a `stereoToolIngress` on a host where `/admin` is not routed (the session does not pass from one host to another).
+- **Contract 1.9**: addition of `/api/admin/auth-check` and the 429 of `/api/auth/login`. No studio app entry point changes; an old
+  studio app shows the 429 like any login refusal.
+- New variables: `RADIO_MEDIA_ROOT` (chart: `media.mountPath`; Compose: `/srv/audio`) and `RADIO_STEREOTOOL_UI_URL` (set by the
+  chart with `stereoToolIngress`). Without `RADIO_MEDIA_ROOT`, roots can only be added on the command line.
+- `radio-server station add` now validates the code (letters, digits, `-`, `_`, 32 characters at most) at creation;
+  `category add` refuses a code already taken (instead of a database error) and a colour that is not `#RRGGBB`.
+- Scans launched from the web live in the process: a restart interrupts them (the `ScanRuns` row stays, the next scan
+  resumes where needed, unchanged files being recognised).
+- ASP.NET Core's logging warns once, when a data protection key is created (every 90 days), that it is kept without encryption:
+  this is intended (see above).
+- Limits: no category deletion (rules, clocks and weekly grid reference them), no setting of Stereo Tool's port, delay or `-l` (command line: the port must stay the chart's),
+  no screen for scheduling, events or the library item by item (that is the studio app), detailed air state only for the station held by the process consulted.
 
-## Complément du 2026-11-05 : présentation
+## Addendum of 2026-11-05: presentation
 
-Refonte de la présentation de toutes les pages. Mêmes adresses, mêmes champs, mêmes gestionnaires, mêmes rôles, même audit, même CSP ; la
-seule adresse nouvelle est `POST /admin/theme`. Le mandataire de Stereo Tool n'est pas touché.
+Rework of the presentation of all the pages. Same addresses, same fields, same handlers, same roles, same audit, same CSP; the
+only new address is `POST /admin/theme`. The Stereo Tool proxy is not touched.
 
 ### Direction
 
-Un **pont de présélections** : une bande sombre permanente, en haut de chaque page, porte une touche par station, comme les mémoires d'un
-tuner : lampe, code, état écrit, triangle s'il y a quelque chose à regarder. La touche choisie est la seule allumée. Sous le pont, une façade qui
-suit le thème : aluminium en clair (`#E6E9ED`, panneaux `#F8F9FB`), graphite en sombre (`#1A1D22`, panneaux `#22262C`), volontairement moins noir
-que le poste (`#0A0C0F`, retour d'utilisateur : « trop dark »). Même famille que le poste, pas sa copie : Inter, JetBrains Mono pour les heures,
-les durées et les codes, grille de 4 px, même sens des couleurs d'état, états écrits en capitales (T12) ; le reste passe en casse normale, en-têtes
-de colonnes compris. Pas d'ombre, rayons de 4 et 6 px : des panneaux à bandeau de titre, comme des modules de rack.
+A **preset bridge**: a permanent dark band, at the top of each page, carries one key per station, like the memories of a
+tuner: lamp, code, written state, triangle if there is something to look at. The chosen key is the only one lit. Under the bridge, a front panel that
+follows the theme: aluminium in light (`#E6E9ED`, panels `#F8F9FB`), graphite in dark (`#1A1D22`, panels `#22262C`), deliberately less black
+than the studio app (`#0A0C0F`, user feedback: "too dark"). Same family as the studio app, not its copy: Inter, JetBrains Mono for times,
+durations and codes, 4 px grid, same meaning of state colours, states written in capitals (T12); the rest in normal case, column headers
+included. No shadow, radii of 4 and 6 px: panels with a title strip, like rack modules.
 
-### Tableau de bord
+### Dashboard
 
-La page répond d'abord à « tout va bien ? » : une phrase en titre, reprise dans le titre de l'onglet (« 2 à regarder »). Ensuite une ligne par station,
-colonnes alignées comme un conducteur, plutôt qu'une grille de cartes : ça se compare d'un coup d'œil et ça tient avec dix stations. Ce qui va bien
-reste discret, ce qui ne va pas se lit sur la ligne. La fiche détaillée n'est montrée que pour une station, choisie par `?station=CODE`
-(`IndexModel` devient une `StationPageModel`). Le choix tient dans l'adresse parce que la page se recharge toutes les 30 s : un `<details>` se
-refermerait à chaque fois.
+The page first answers "is everything fine?": a sentence as the title, repeated in the tab title ("2 à regarder"). Then one row per station,
+columns aligned like a running order, rather than a grid of cards: it compares at a glance and it holds with ten stations. What is fine
+stays discreet, what is not can be read on the row. The detailed sheet is shown for one station only, chosen by `?station=CODE`
+(`IndexModel` becomes a `StationPageModel`). The choice is held in the address because the page reloads every 30 s: a `<details>` would
+close each time.
 
-Les états viennent de `StationSignal` : état d'antenne et santé pour une station tenue ici, état d'hébergement d'ADR-0049 sinon. Lecture en mémoire,
-plus une lecture de la liste des stations par page. Une station qui ne tourne pas montre maintenant son état et sa raison au tableau de bord.
+The states come from `StationSignal`: air state and health for a station held here, hosting state of ADR-0049 otherwise. Read from memory,
+instead of a read of the station list per page. A station that is not running now shows its state and its reason on the dashboard.
 
-### Thème sans script
+### Theme without script
 
-La préférence du système par défaut (`prefers-color-scheme`), ou clair / sombre forcé par ce navigateur. Le choix tient dans un **cookie lu par le
-serveur** (`radio_theme`, un an, `Path=/admin`, `HttpOnly`, `SameSite=Lax`, sans lien avec le compte), qui pose `data-theme` sur la balise `html`.
-Écarté : `localStorage` et un script. Il aurait fallu `script-src 'self'` dans la CSP, et un script bloquant en tête de page contre l'éclair du
-mauvais thème, pour trois boutons. Le cookie n'a aucun de ces défauts, marche sur la page de connexion, et ne coûte qu'un rechargement.
+The system preference by default (`prefers-color-scheme`), or light / dark forced by this browser. The choice is held in a **cookie read by the
+server** (`radio_theme`, one year, `Path=/admin`, `HttpOnly`, `SameSite=Lax`, unrelated to the account), which sets `data-theme` on the `html` tag.
+Rejected: `localStorage` and a script. It would have required `script-src 'self'` in the CSP, and a blocking script at the top of the page against the flash of the
+wrong theme, for three buttons. The cookie has none of these flaws, works on the login page, and only costs a reload.
 
-`POST /admin/theme` garde le jeton antiforgery, comme tout formulaire, et ne renvoie que vers un chemin sous `/admin`. La page reste ouverte sans
-session (la connexion le propose), mais lit la session quand il y en a une : le jeton d'une page ouverte en session est lié au compte.
+`POST /admin/theme` keeps the antiforgery token, like any form, and only redirects to a path under `/admin`. The page stays open without a
+session (the login offers it), but reads the session when there is one: the token of a page opened in a session is tied to the account.
 
-Les deux blocs du thème sombre (système, forcé) se recopient, faute de chaîne de build. `AdminThemeTests` vérifie qu'ils restent identiques, et que
-chaque couple texte / surface atteint **4,5:1** dans les deux thèmes, pastilles teintées, lignes sélectionnées et touches du pont comprises.
+The two blocks of the dark theme (system, forced) are copied, for lack of a build chain. `AdminThemeTests` checks that they stay identical, and that
+each text / surface pair reaches **4.5:1** in both themes, tinted badges, selected rows and bridge keys included.
 
-### Téléphone et clavier, sans script
+### Phone and keyboard, without script
 
-- Menu en **tiroir par l'attribut `popover`** sous 900 px : Échap et clic à côté le ferment, le navigateur gère le focus. Un navigateur qui ne connaît
-  pas `popover` le montre en haut de page. Touches du pont : un ruban qui défile seul, la touche choisie passée en tête par CSS.
-- Un tableau `.table-stack` devient une pile de fiches sous 680 px, chaque valeur précédée du libellé de sa colonne (`data-label`). Les tableaux qui
-  n'ont de sens qu'en colonnes (grille 7 × 24, créneaux d'une horloge) défilent dans leur panneau. La page elle-même ne défile jamais en largeur.
-- Lien d'évitement, anneau de focus au clavier, `aria-current` sur la touche et l'entrée de menu, `aria-pressed` sur les boutons de thème,
-  mouvement réduit respecté, contraste forcé de Windows pris en compte.
+- **Drawer** menu through the `popover` attribute under 900 px: Esc and a click outside close it, the browser handles focus. A browser that does not know
+  `popover` shows it at the top of the page. Bridge keys: a ribbon that scrolls by itself, the chosen key moved to the front by CSS.
+- A `.table-stack` table becomes a stack of cards under 680 px, each value preceded by its column's label (`data-label`). Tables that only
+  make sense in columns (7 × 24 grid, slots of a clock) scroll within their panel. The page itself never scrolls in width.
+- Skip link, keyboard focus ring, `aria-current` on the key and the menu entry, `aria-pressed` on the theme buttons,
+  reduced motion respected, Windows forced contrast taken into account.
 
-### Actions dangereuses
+### Dangerous actions
 
-Rouge réservé à ON AIR, rose à la panne et au danger, comme au poste. Une suppression est dans sa propre zone, jamais dans la barre d'enregistrement.
-La case de confirmation arme le bouton, qui passe en plein ; non cochée, le serveur refuse et dit quoi faire. Trois actions sans confirmation jusque-là
-en demandent une seconde, sans changer leur gestionnaire : retirer la licence Stereo Tool, retirer une racine de scan, abandonner un plan.
+Red reserved for ON AIR, pink for failure and danger, as in the studio app. A deletion is in its own zone, never in the save bar.
+The confirmation checkbox arms the button, which turns solid; unchecked, the server refuses and says what to do. Three actions without confirmation until now
+ask for one, without changing their handler: removing the Stereo Tool licence, removing a scan root, abandoning a plan.
 
-### Défaut corrigé
+### Fixed defect
 
-Une case décochée n'envoie aucun champ. `Input.IsEnabled` (sortie) et `RootRecursive` (racine de scan) valaient `true` par défaut : décocher ne faisait
-rien. Toutes les autres cases ont été relues, et les tests envoient désormais les formulaires tels que le balisage les décrit (`AdminBrowser.FormFields`).
+An unchecked checkbox sends no field. `Input.IsEnabled` (output) and `RootRecursive` (scan root) were `true` by default: unchecking did
+nothing. All the other checkboxes were reviewed, and the tests now submit the forms as the markup describes them (`AdminBrowser.FormFields`).
 
-### Limites
+### Limits
 
-- Changer de thème recharge la page : une saisie en cours est perdue.
-- Les pages à rafraîchissement automatique gardent `<meta http-equiv="refresh">` (décision ci-dessus) : Lighthouse le signale, à juste titre, pour qui
-  navigue au clavier sur le tableau de bord. Le remplacer demanderait un script.
-- Le reste affiché à l'antenne est celui de la dernière lecture, sans décompte entre deux rafraîchissements ; la page écrit l'heure de cette lecture.
-- `:has()` (bouton armé) et `popover` demandent un navigateur de 2024 ; plus ancien, le bouton reste en contour et le menu en haut de page.
+- Changing the theme reloads the page: an input in progress is lost.
+- The pages with automatic refresh keep `<meta http-equiv="refresh">` (decision above): Lighthouse flags it, rightly, for someone
+  navigating the dashboard by keyboard. Replacing it would require a script.
+- What is shown for the air is that of the last read, with no countdown between two refreshes; the page writes the time of this read.
+- `:has()` (armed button) and `popover` require a 2024 browser; older, the button stays outlined and the menu at the top of the page.
 
-## Complément du 2026-11-05 : un rechargement automatique n'efface plus une saisie
+## Addendum of 2026-11-05: an automatic reload no longer erases an input
 
-**Constat.** La médiathèque se rechargeait toutes les 5 s pendant un scan, la page Stations toutes les 3 s pendant qu'une station démarre ou s'arrête : ce qui était en train d'être saisi disparaissait.
+**Finding.** The library reloaded every 5 s during a scan, the Stations page every 3 s while a station starts or stops: whatever was being typed disappeared.
 
-**Décision : une page qui porte des champs ne se recharge jamais seule ; le suivi en direct est une vue à part, sans aucun champ.** `?suivi` sur `/admin/mediatheque` et `/admin/stations`. Lancer un scan, créer, activer ou désactiver une station ouvre cette vue : elle se recharge, ne montre que l'avancement et les boutons, et rend la page complète d'elle-même quand plus rien ne bouge. La page normale écrit qu'une opération est en cours et propose « Actualiser » et « Suivre ». Sur Stations, la vue attend 10 s avant de conclure que rien ne bouge : juste après l'action, le gestionnaire n'a pas encore vu le changement. Conversation : le champ de titre facultatif n'est pas montré pendant que l'agent travaille, seul le bouton reste. Le tableau de bord (30 s) n'a pas de champ.
+**Decision: a page that carries fields never reloads by itself; live tracking is a separate view, without any field.** `?suivi` on `/admin/mediatheque` and `/admin/stations`. Launching a scan, creating, enabling or disabling a station opens this view: it reloads, shows only the progress and the buttons, and renders the full page by itself when nothing moves any more. The normal page writes that an operation is in progress and offers "Actualiser" and "Suivre". On Stations, the view waits 10 s before concluding that nothing is moving: just after the action, the manager has not yet seen the change. Conversation: the optional title field is not shown while the agent works, only the button remains. The dashboard (30 s) has no field.
 
-**Écartés.**
-- **Un cadre (`<iframe>`) pour l'état** : il faudrait assouplir `frame-ancestors 'none'`, `X-Frame-Options: DENY` et ajouter `frame-src`, pour une seule ligne d'avancement. La CSP est plus précieuse que ce confort.
-- **Ne plus rien recharger du tout** : on perdrait le suivi en direct d'un scan de plusieurs heures, qu'on demande justement à voir.
-- **Un script** qui suspend le rechargement pendant la saisie : l'administration n'en a aucun (décision ci-dessus).
+**Rejected.**
+- **A frame (`<iframe>`) for the state**: it would require loosening `frame-ancestors 'none'`, `X-Frame-Options: DENY` and adding `frame-src`, for a single progress line. The CSP is more valuable than this convenience.
+- **No reloading at all**: we would lose the live tracking of a scan lasting several hours, which is precisely what people ask to see.
+- **A script** that suspends the reload during typing: the administration has none (decision above).
 
-## Complément du 2026-11-06 : plus de politiques par rôle
+## Addendum of 2026-11-06: no more role-based policies
 
-`PolicySignedIn`, `PolicyProgrammer`, `PolicyAdmin` et `PolicyServerAdmin` disparaissent ([ADR-0059](0059-droits-par-compte.md)). Chaque page et chaque formulaire déclarent leur droit (`[Need(Perm.X)]`, `[SignedInPage]`, `[PublicPage]`), un filtre unique l'applique, relit le compte en base à chaque page et un test échoue sur une page sans décision. La page **Comptes** remplace le choix du rôle par la grille de droits. `/admin/telecharger` reste ouverte à tout compte connecté.
+`PolicySignedIn`, `PolicyProgrammer`, `PolicyAdmin` and `PolicyServerAdmin` disappear ([ADR-0059](0059-droits-par-compte.md)). Each page and each form declare their permission (`[Need(Perm.X)]`, `[SignedInPage]`, `[PublicPage]`), a single filter applies it, rereads the account in the database at each page, and a test fails on a page without a decision. The **Comptes** page replaces the role choice with the permissions grid. `/admin/telecharger` stays open to any signed-in account.
 
-## Complément du 2026-11-22 : le titrage se règle sur la page Diffusion
+## Addendum of 2026-11-22: titling is set on the Diffusion page
 
-**Constat.** Le titrage d'une station (`NowPlayingSettings` : format, natures titrées, texte par défaut, comportement des autres natures) ne
-se réglait que par `PUT S/nowplaying` ou `radio-server nowplaying`. Par défaut, seule la musique est titrée : une émission posée dans une
-heure libre, de nature « Autre », laissait le titre précédent à l'antenne, sans qu'aucun écran ne montre pourquoi.
+**Finding.** A station's titling (`NowPlayingSettings`: format, kinds titled, default text, behaviour of the other kinds) could only
+be set through `PUT S/nowplaying` or `radio-server nowplaying`. By default, only music is titled: a show placed in a free
+hour, of kind "Autre", left the previous title on the air, without any screen showing why.
 
-**Décision.** Une carte « Titrage » sur `/admin/diffusion`, sous les sorties : format, une case par nature (sauf « Commande » : une commande
-s'exécute pendant l'élément à l'antenne sans le remplacer, et `NowPlayingFormatter.Display` ne la titre plus jamais, même quand les
-natures non cochées remettent le texte par défaut, sinon une commande à heure fixe effaçait le titre en pleine chanson), texte par défaut, garder ou remplacer le titre sur les natures non cochées, raccourcis « Tout titrer » et « Musique
-seule » (boutons d'envoi, l'administration n'a pas de script). Voir la carte suit le droit de la page (`diffusion.sorties`) ; enregistrer
-demande en plus `diffusion.encodeurs`, celui de l'API, contrôlé dans le gestionnaire pour qu'un compte qui ne voit pas la page ne puisse pas
-poster le formulaire. L'enregistrement ne touche que ces quatre champs : fichiers et webhook, réglables par l'API et la CLI, restent tels
-quels. Il va au journal (`nowplaying.save`) et recharge les encodeurs quand ce serveur tient la station ; sinon la relecture de 60 s suffit.
-Aucun changement de contrat. La carte reste sur la page des sorties, réservée à
-`diffusion.sorties` : un programmateur qui n'a que `diffusion.encodeurs` règle toujours le titrage par l'API ou la CLI. Ouvrir la page
-Diffusion à `diffusion.voir` ou `diffusion.encodeurs` exposerait la liste des sorties (hôtes, montages) : à décider à part si le besoin
-se présente. Une nature inconnue en base (écrite par un serveur plus récent) est ignorée à la lecture au lieu de faire échouer la page.
+**Decision.** A "Titrage" card on `/admin/diffusion`, under the outputs: format, one checkbox per kind (except "Commande": a command
+runs during the on-air item without replacing it, and `NowPlayingFormatter.Display` never titles it any more, even when the
+unchecked kinds put the default text back, otherwise a fixed-time command wiped the title in the middle of a song), default text, keep or replace the title on the unchecked kinds, shortcuts "Tout titrer" and "Musique
+seule" (submit buttons, the administration has no script). Seeing the card follows the page's permission (`diffusion.sorties`); saving
+additionally requires `diffusion.encodeurs`, that of the API, checked in the handler so that an account that does not see the page cannot
+post the form. Saving only touches these four fields: files and webhook, settable by the API and the CLI, stay as they are. It goes to the log (`nowplaying.save`) and reloads the encoders when this server holds the station; otherwise the 60 s reread is enough.
+No contract change. The card stays on the outputs page, reserved to
+`diffusion.sorties`: a music scheduler who only has `diffusion.encodeurs` still sets the titling through the API or the CLI. Opening the Diffusion
+page to `diffusion.voir` or `diffusion.encodeurs` would expose the list of outputs (hosts, mounts): to be decided separately if the need
+arises. A kind unknown in the database (written by a newer server) is ignored on reading instead of making the page fail.
 
-**Écartés.**
-- **Une page à part** (`/admin/diffusion/titrage`) : un réglage de quatre champs, qui vaut pour toutes les sorties de la station, se lit
-  mieux à côté d'elles.
-- **Titrer toutes les natures par défaut** : changerait l'antenne des stations existantes sans que personne ne l'ait décidé.
+**Rejected.**
+- **A separate page** (`/admin/diffusion/titrage`): a setting of four fields, which applies to all of the station's outputs, reads
+  better next to them.
+- **Titling all kinds by default**: would change the air of existing stations without anyone having decided it.

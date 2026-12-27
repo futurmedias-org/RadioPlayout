@@ -1,57 +1,59 @@
-# Proposer une version du poste
+# Publish a studio app version
 
-Chaque serveur d'antenne propose à ses postes la version qui va avec lui. Les postes la téléchargent depuis lui, en silence, et l'appliquent à leur sortie.
+**English** · [Français](publication-poste.fr.md)
 
-## Suivre les versions du projet
+Each on-air server offers its studio apps the version that goes with it. The studio apps download it from the server, silently, and apply it when they exit.
 
-Chaque version publiée sur GitHub porte ces paquets. Pour que le serveur les reprenne de lui-même :
+## Follow the project's releases
+
+Every release published on GitHub carries these packages. For the server to pick them up by itself:
 
 ```bash
 RADIO_UPDATES_SOURCE=https://github.com/futurmedias-org/RadioPlayout/releases/latest/download
 ```
 
-La suite de cette page sert à qui fabrique ses propres paquets, pour les signer ou les modifier.
+The rest of this page is for people who build their own packages, to sign or modify them.
 
-## Fabriquer les paquets
+## Build the packages
 
-Les scripts de `tools/` publient le poste puis l'empaquettent avec [Velopack](https://velopack.io) :
+The scripts in `tools/` publish the studio app and then package it with [Velopack](https://velopack.io):
 
 ```bash
-sh tools/ffmpeg/fetch-windows.sh   # FFmpeg LGPL pour Windows
-sh tools/package-windows.sh        # publication Windows x64, depuis Linux ou macOS
-sh tools/package-macos.sh          # application macOS Apple Silicon, sur un Mac
-sh tools/pack-installer.sh windows <dossier publié> <dossier de sortie>
+sh tools/ffmpeg/fetch-windows.sh   # LGPL FFmpeg for Windows
+sh tools/package-windows.sh        # Windows x64 publish, from Linux or macOS
+sh tools/package-macos.sh          # macOS Apple Silicon application, on a Mac
+sh tools/pack-installer.sh windows <published folder> <output folder>
 ```
 
-L'en-tête de chaque script donne ses arguments et ses variables. Le résultat : un installateur, un paquet complet, les manifestes du canal (`win` ou `osx`) et
-`poste.<canal>.json`, qui porte la version, le contrat d'API du poste et la somme SHA-256 de chaque fichier. La version ne doit jamais redescendre : c'est elle que
-compare la mise à jour automatique.
+The header of each script gives its arguments and variables. The result: an installer, a full package, the channel manifests (`win` or `osx`) and
+`poste.<channel>.json`, which carries the version, the studio app's API contract and the SHA-256 sum of each file. The version must never go down: it is what the
+automatic update compares.
 
-## Côté serveur
+## Server side
 
-- **Source** : `RADIO_UPDATES_SOURCE` (chart : `updates.source.url`) désigne le dossier web où ces fichiers sont publiés. Le serveur le lit peu après le démarrage,
-  puis à intervalle régulier.
-- **Une version ne passe que si elle va avec ce serveur** : même majeur du contrat d'API, mineur pas plus récent que le sien. Un poste n'arrive donc jamais avant son
-  serveur, et mettre à jour un serveur amène le poste qui l'attendait.
-- **Page Postes** de l'administration web : version servie par système, lien de l'installateur, état de la source, « Vérifier maintenant ». **Télécharger le poste** :
-  l'installateur, pour tout compte connecté.
-- **Sans source** : `RADIO_UPDATES_ROOT` (défaut `/var/lib/radio-server/updates`, sur le volume de données) se remplit à la main. Il est servi tel quel sous
-  `/updates/`, sans jeton.
-- **Contrôle** : `curl -kI https://<serveur>/updates/releases.win.json` répond 200.
+- **Source**: `RADIO_UPDATES_SOURCE` (chart: `updates.source.url`) names the web folder where these files are published. The server reads it shortly after start,
+  then at a regular interval.
+- **A version only passes if it goes with this server**: same major of the API contract, minor no newer than its own. A studio app therefore never arrives before its
+  server, and updating a server brings the studio app that was waiting for it.
+- **Postes** (Studio apps) page of the web administration: version served per system, installer link, source state, **Vérifier maintenant** ("Check now"). **Télécharger le poste**
+  ("Download the studio app"): the installer, for any signed-in account.
+- **Without a source**: `RADIO_UPDATES_ROOT` (default `/var/lib/radio-server/updates`, on the data volume) is filled by hand. It is served as is under
+  `/updates/`, without a token.
+- **Check**: `curl -kI https://<server>/updates/releases.win.json` answers 200.
 
-Tout échec s'arrête au journal et à la page Postes : le flux reste tel quel, l'antenne n'est jamais touchée.
+Any failure stops at the log and the Postes page: the feed stays as it is, the air is never touched.
 
-## Ce que voit le poste
+## What the studio app sees
 
-Vérification au lancement, à la connexion, puis toutes les 6 heures ; téléchargement silencieux ; « Redémarrer pour mettre à jour » sur l'écran de connexion, ou
-application à la fermeture ; **jamais de redémarrage pendant l'antenne**. Un serveur qui refuse un poste trop ancien rend la mise à jour obligatoire. Voir
-[Installer le poste](../antenne/installation-poste.md).
+A check at launch, at sign-in, then every 6 hours; silent download; **Redémarrer pour mettre à jour** ("Restart to update") on the sign-in screen, or
+applied on exit; **never a restart during the air**. A server that refuses a studio app that is too old makes the update mandatory. See
+[Install the studio app](../antenne/installation-poste.md).
 
-## Signature
+## Signing
 
-- **macOS** : `tools/pack-installer.sh` signe et fait notariser l'application quand les identités Developer ID sont fournies par variables. Sinon la signature est
-  ad hoc, et Gatekeeper bloque le premier lancement (Réglages Système › Confidentialité et sécurité › « Ouvrir quand même »).
-- **Windows** : sans certificat de signature de code, SmartScreen avertit une fois au premier `Setup.exe`. Les mises à jour suivantes ne redemandent rien.
+- **macOS**: `tools/pack-installer.sh` signs and notarises the application when the Developer ID identities are supplied through variables. Otherwise the signature is
+  ad hoc, and Gatekeeper blocks the first launch (Réglages Système › Confidentialité et sécurité › **Ouvrir quand même**: System Settings › Privacy & Security › "Open Anyway").
+- **Windows**: without a code-signing certificate, SmartScreen warns once at the first `Setup.exe`. Later updates ask nothing more.
 
-Décisions : [ADR-0037](../../adr/0037-installateur-windows-velopack.md), [ADR-0039](../../adr/0039-tls-api.md),
+Decisions: [ADR-0037](../../adr/0037-installateur-windows-velopack.md), [ADR-0039](../../adr/0039-tls-api.md),
 [ADR-0055](../../adr/0055-le-serveur-reprend-les-versions-du-poste.md).

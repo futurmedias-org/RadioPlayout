@@ -1,89 +1,91 @@
-# ADR-0039 — API chiffrée : HTTPS auto-signé côté serveur, confiance au premier contact côté poste
+# ADR-0039 — Encrypted API: self-signed HTTPS on the server, trust on first use on the studio app
 
-**Date** : 2026-09-25 · **Statut** : accepté (mise à jour du 2026-10-30 : paquet `.deb` retiré, ADR-0043 ; sous Kubernetes, TLS terminé
-à l'Ingress avec un certificat public, ADR-0042) · **Origine** : l'API du serveur d'antenne (REST, WebSocket, flux de mise à jour Velopack) circulait en
-HTTP clair sur 8080 ; mots de passe, jetons et paquets passaient en clair sur le LAN des studios et sur l'IP nue du serveur d'essai (adresse publique sans nom).
+**English** · [Français](0039-tls-api.fr.md)
 
-## Contexte
-- Les studios sont sur des LAN sans nom DNS ni autorité de certification interne ; le serveur d'essai est une IP publique nue. Un certificat « Let's Encrypt »
-  suppose un nom résolu depuis Internet (ou un défi DNS) : impossible pour `192.168.x.y`, lourd pour une radio locale.
-- L'ADR-0016 laissait le TLS à un reverse proxy « dès que le port sort du LAN » ; l'ADR-0037 (installateur du poste, désormais dans l'installateur du poste) notait que le flux de mise à jour n'authentifiait pas son
-  manifeste. Personne n'a mis de proxy, et il n'y en aura pas sur un mini-PC de studio.
-- Les postes existants (client ≤ 0.2.6) ont `http://serveur:8080` dans `client.json` ; une bascule ne doit ni casser un studio en antenne ni demander
-  de repasser sur chaque poste.
-- Le client est en .NET 8 : `HttpClientHandler.ServerCertificateCustomValidationCallback`, `ClientWebSocket.Options.RemoteCertificateValidationCallback`
-  et, pour Velopack 1.2.158, `SimpleWebSource(url, IFileDownloader)` permettent de brancher une seule politique de certificat partout.
+**Date**: 2026-09-25 · **Status**: Accepted (update of 2026-10-30: `.deb` package removed, ADR-0043; under Kubernetes, TLS terminated
+at the Ingress with a public certificate, ADR-0042) · **Origin**: the on-air server's API (REST, WebSocket, Velopack update feed) travelled in
+plain HTTP on 8080; passwords, tokens and packages went through in clear on the studios' LAN and on the bare IP of the test server (public address without a name).
 
-## Décision
-- **Serveur : deux écouteurs Kestrel** (`ApiServer.StartAsync`). HTTPS sur `RADIO_API_TLS_PORT` (8443, adresse `RADIO_API_BIND`) et HTTP clair sur
-  `RADIO_API_PORT` (8080) dont l'exposition est pilotée par **`RADIO_API_HTTP=public|local|off`**. Les mêmes routes (REST, `/ws/`, `/updates/`) sont
-  servies par les deux. **Défaut dans le code : `public`** (un serveur mis à jour continue de servir ses anciens postes) ; **défaut dans le conffile livré
-  `deploy/deb/radio-server.env` : `local`** (127.0.0.1 : santé, watchdog, `curl` local), avec le commentaire qui dit de passer en `public` le temps de
-  migrer d'anciens postes. Options CLI équivalentes `--api-tls`, `--api-tls-port`, `--api-http`. HTTP `off` + TLS `off` est refusé au démarrage (rien à écouter).
-- **Certificat auto-signé généré au premier démarrage** (`RADIO_API_TLS=auto`, défaut ; `ServerCertificates`) : ECDSA P-256, dix ans, CN = nom d'hôte,
-  SAN = nom d'hôte + toutes les adresses IP unicast de la machine au moment de la génération (IPv4 et IPv6 hors lien local) + `localhost` + `127.0.0.1` +
-  `::1` ; fichiers `server.crt` / `server.key` (PEM, PKCS#8, 0600, dossier 0700) dans `RADIO_TLS_DIR` (défaut `<racine de données>/tls`, soit
-  `/var/lib/radio-server/tls` sur le `.deb`, créé par le `postinst` ; l'unité systemd a déjà `ReadWritePaths=/var/lib/radio-server`, elle ne change pas).
-  Régénéré seulement s'il manque : l'empreinte est stable. Certificat fourni : `RADIO_API_TLS=/chemin/cert.pem` + `RADIO_API_TLS_KEY`, ou `.pfx` +
-  `RADIO_API_TLS_PFX_PASSWORD`. Tout certificat lu depuis un PEM est **réimporté en PKCS#12** (`new X509Certificate2(cert.Export(Pkcs12))`) : sous Windows
-  (tests, dev), SChannel refuse une clé éphémère. `ApiOptions.Tls` vaut `off` par défaut pour l'objet (tests, hôtes embarqués) ; `radio-server run` part sur `auto`.
-- **Empreinte SHA-256** (`AB:CD:…`) écrite dans le journal au démarrage, affichée par **`radio-server tls fingerprint`** (génère le certificat s'il manque) ;
-  **`radio-server tls renew`** remplace le certificat, affiche la nouvelle empreinte et prévient que les postes devront oublier l'ancienne.
-- **`GET /api/health`** (public, sans contrat) porte en plus `tls: { port, fingerprintSha256, selfSigned }` (`null` quand TLS est `off`) : c'est ce qui
-  permet à un poste en http de basculer tout seul. Réponse typée `ServerHealthDto` (même JSON qu'avant, un champ de plus).
-- **Poste : une politique de certificat** (`ServerCertificatePolicy`, `Radio.Client.Core`, sans interface) partagée par `ApiClient` (gestionnaire HTTP avec rappel de
-  validation), le WebSocket (`HttpStationLink.CreateSocket`, rappel sur `wss://` ; `ApiClient.WebSocketUri` donnait déjà `wss` en https) et Velopack
-  (`PinnedFileDownloader : IFileDownloader` derrière `SimpleWebSource`). Règle **TOFU** (confiance au premier contact, comme SSH) : chaîne valide (autorité
-  publique) → accepté sans épingler ; sinon empreinte égale à celle épinglée pour `hôte:port` → accepté ; sinon aucune empreinte connue → **accepté et enregistré**
-  (« Nouveau serveur : empreinte … enregistrée ») ; sinon **refus** : « Le certificat du serveur a changé (empreinte SHA-256 reçue …, attendue …). Si le serveur a été
-  réinstallé ou son certificat renouvelé, oubliez l'empreinte dans Paramètres › Serveur. » Le refus sort de `HttpClient` en `CertificateRejectedException`
-  (sous-classe de `HttpRequestException`) avec ce message, pas le texte générique de .NET. Les empreintes vivent dans `client.json`
-  (`ClientConfig.TrustedServers` : hôte, port, empreinte, date du premier contact ; validées, aller-retour JSON).
-- **Bascule automatique http → https** (`ConnectViewModel.OpenAsync`) : adresse enregistrée en `http://` → le poste lit `/api/health` ; si `tls.port` est là,
-  il retente en `https://hôte:port` en **exigeant que l'empreinte présentée soit celle annoncée** (`ServerCertificatePolicy.Expect`, sinon refus écrit),
-  enregistre la nouvelle adresse dans `ClientConfig.ServerUrl` (le flux de mise à jour dérivé la suit) et écrit « Connexion chiffrée activée (`https://<serveur>:8443`) » ;
-  port https injoignable → reste en http et affiche « Connexion NON chiffrée : le serveur annonce TLS sur le port 8443 mais il est injoignable (pare-feu ?) ».
-  Serveur ancien (pas de bloc `tls`) ou injoignable : rien ne change, la suite dit l'erreur réelle.
-- **Écrit à l'écran** (règle « jamais une couleur seule ») : écran de connexion, badge **« Chiffré » / « Non chiffré »** sous l'adresse avec le détail (date du
-  premier contact) ; bande d'état de l'antenne, puce **SERVEUR OK · CHIFFRÉ / NON CHIFFRÉ** ; Paramètres › SERVEUR, ligne « Certificat du serveur : empreinte
-  SHA-256 …, auto-signé, enregistré le … » et bouton **« Oublier l'empreinte »** (agit tout de suite, sans ENREGISTRER : c'est ce qui débloque un poste devant
-  un serveur réinstallé). Le texte « Flux utilisé : … » montre l'adresse https une fois basculée.
-- **Velopack** : `UpdateManager(new SimpleWebSource(feedUrl, new PinnedFileDownloader(handler)))` — la version 1.2.158 accepte bien un `IFileDownloader`
-  (`DownloadFile`, `DownloadBytes`, `DownloadString`) ; aucun changement de paquet. Manifeste et paquets suivent donc la même confiance que l'API.
+## Context
+- The studios are on LANs with no DNS name or internal certificate authority; the test server is a bare public IP. A "Let's Encrypt" certificate
+  assumes a name resolved from the Internet (or a DNS challenge): impossible for `192.168.x.y`, heavy for a local radio.
+- ADR-0016 left TLS to a reverse proxy "as soon as the port leaves the LAN"; ADR-0037 (studio app installer, now in the studio app installer) noted that the update feed did not authenticate its
+  manifest. Nobody put a proxy in place, and there will not be one on a studio mini-PC.
+- Existing studio apps (client ≤ 0.2.6) have `http://server:8080` in `client.json`; a switch must neither break a studio on the air nor require
+  going back to each workstation.
+- The client is on .NET 8: `HttpClientHandler.ServerCertificateCustomValidationCallback`, `ClientWebSocket.Options.RemoteCertificateValidationCallback`
+  and, for Velopack 1.2.158, `SimpleWebSource(url, IFileDownloader)` make it possible to plug in a single certificate policy everywhere.
 
-## Écarté
-- **Reverse proxy TLS (nginx / Caddy) devant 8080** : un second service à installer et à maintenir sur chaque serveur, et toujours pas de certificat pour une IP
-  de LAN ; ne résout rien côté poste (il faudrait de toute façon accepter un certificat non reconnu).
-- **Let's Encrypt / ACME** : exige un nom DNS public (ou un défi DNS avec un compte chez le registrar) ; hors de portée d'un studio sur `192.168.1.0/24`.
-- **Autorité interne (CA de la radio) à installer dans le magasin Windows de chaque poste** : une action administrateur par poste et une CA à protéger ; le
-  TOFU donne la même sécurité en pratique (le premier contact se fait sur le LAN, l'empreinte est vérifiable auprès du serveur) sans cette intendance.
-  La politique accepte quand même une chaîne valide : une CA interne ou publique reste possible plus tard sans changer le client.
-- **Accepter n'importe quel certificat** (`DangerousAcceptAnyServerCertificateValidator`) : chiffre mais n'authentifie pas ; un poste ne verrait jamais un
-  serveur usurpé. Écarté.
-- **Couper le HTTP clair d'un coup** : casserait les postes ≤ 0.2.6 au redémarrage du serveur ; d'où `public` par défaut dans le code et la période de transition.
+## Decision
+- **Server: two Kestrel listeners** (`ApiServer.StartAsync`). HTTPS on `RADIO_API_TLS_PORT` (8443, address `RADIO_API_BIND`) and plain HTTP on
+  `RADIO_API_PORT` (8080) whose exposure is driven by **`RADIO_API_HTTP=public|local|off`**. The same routes (REST, `/ws/`, `/updates/`) are
+  served by both. **Default in the code: `public`** (an updated server keeps serving its old studio apps); **default in the shipped conffile
+  `deploy/deb/radio-server.env`: `local`** (127.0.0.1: health, watchdog, local `curl`), with the comment telling to switch to `public` while
+  migrating old studio apps. Equivalent CLI options `--api-tls`, `--api-tls-port`, `--api-http`. HTTP `off` + TLS `off` is refused at startup (nothing to listen on).
+- **Self-signed certificate generated at first start** (`RADIO_API_TLS=auto`, default; `ServerCertificates`): ECDSA P-256, ten years, CN = host name,
+  SAN = host name + all unicast IP addresses of the machine at generation time (IPv4 and IPv6 excluding link-local) + `localhost` + `127.0.0.1` +
+  `::1`; files `server.crt` / `server.key` (PEM, PKCS#8, 0600, folder 0700) in `RADIO_TLS_DIR` (default `<data root>/tls`, i.e.
+  `/var/lib/radio-server/tls` on the `.deb`, created by the `postinst`; the systemd unit already has `ReadWritePaths=/var/lib/radio-server`, it does not change).
+  Regenerated only if missing: the fingerprint is stable. Supplied certificate: `RADIO_API_TLS=/path/cert.pem` + `RADIO_API_TLS_KEY`, or `.pfx` +
+  `RADIO_API_TLS_PFX_PASSWORD`. Any certificate read from a PEM is **reimported as PKCS#12** (`new X509Certificate2(cert.Export(Pkcs12))`): under Windows
+  (tests, dev), SChannel refuses an ephemeral key. `ApiOptions.Tls` is `off` by default for the object (tests, embedded hosts); `radio-server run` starts on `auto`.
+- **SHA-256 fingerprint** (`AB:CD:…`) written to the log at startup, displayed by **`radio-server tls fingerprint`** (generates the certificate if missing);
+  **`radio-server tls renew`** replaces the certificate, displays the new fingerprint and warns that studio apps will have to forget the old one.
+- **`GET /api/health`** (public, no contract) also carries `tls: { port, fingerprintSha256, selfSigned }` (`null` when TLS is `off`): this is what
+  lets a studio app on http switch by itself. Typed response `ServerHealthDto` (same JSON as before, one more field).
+- **Studio app: one certificate policy** (`ServerCertificatePolicy`, `Radio.Client.Core`, without an interface) shared by `ApiClient` (HTTP handler with a validation
+  callback), the WebSocket (`HttpStationLink.CreateSocket`, callback on `wss://`; `ApiClient.WebSocketUri` already gave `wss` for https) and Velopack
+  (`PinnedFileDownloader : IFileDownloader` behind `SimpleWebSource`). **TOFU** rule (trust on first use, like SSH): valid chain (public
+  authority) → accepted without pinning; otherwise fingerprint equal to the one pinned for `host:port` → accepted; otherwise no known fingerprint → **accepted and saved**
+  ("Nouveau serveur : empreinte … enregistrée"); otherwise **refusal**: "Le certificat du serveur a changé (empreinte SHA-256 reçue …, attendue …). Si le serveur a été
+  réinstallé ou son certificat renouvelé, oubliez l'empreinte dans Paramètres › Serveur." The refusal comes out of `HttpClient` as a `CertificateRejectedException`
+  (subclass of `HttpRequestException`) with this message, not the generic .NET text. Fingerprints live in `client.json`
+  (`ClientConfig.TrustedServers`: host, port, fingerprint, date of first contact; validated, JSON round trip).
+- **Automatic http → https switch** (`ConnectViewModel.OpenAsync`): address saved as `http://` → the studio app reads `/api/health`; if `tls.port` is there,
+  it retries on `https://host:port` while **requiring that the fingerprint presented be the one announced** (`ServerCertificatePolicy.Expect`, otherwise a written refusal),
+  saves the new address in `ClientConfig.ServerUrl` (the derived update feed follows it) and writes "Connexion chiffrée activée (`https://<server>:8443`)";
+  https port unreachable → stays on http and displays "Connexion NON chiffrée : le serveur annonce TLS sur le port 8443 mais il est injoignable (pare-feu ?)".
+  Old server (no `tls` block) or unreachable: nothing changes, what follows states the real error.
+- **Written on screen** (rule "never a colour alone"): connection screen, badge **"Chiffré" / "Non chiffré"** under the address with the detail (date of
+  first contact); air status band, chip **SERVEUR OK · CHIFFRÉ / NON CHIFFRÉ**; Paramètres › SERVEUR, line "Certificat du serveur : empreinte
+  SHA-256 …, auto-signé, enregistré le …" and button **"Oublier l'empreinte"** (acts immediately, without ENREGISTRER: this is what unblocks a studio app facing
+  a reinstalled server). The text "Flux utilisé : …" shows the https address once switched.
+- **Velopack**: `UpdateManager(new SimpleWebSource(feedUrl, new PinnedFileDownloader(handler)))` — version 1.2.158 does accept an `IFileDownloader`
+  (`DownloadFile`, `DownloadBytes`, `DownloadString`); no package change. Manifest and packages therefore follow the same trust as the API.
 
-## Conséquences
-- **Le premier contact reste un acte de confiance** : l'annonce de `/api/health` en http peut être falsifiée sur le chemin. L'empreinte est donc écrite dans le
-  journal serveur et affichée par `tls fingerprint` : le responsable la compare à celle de Paramètres › Serveur au moins une fois par poste. Un poste
-  configuré directement en `https://` n'a pas cette fenêtre.
-- **Renouvellement ou réinstallation du serveur** : tous les postes refusent jusqu'à « Oublier l'empreinte » (message explicite). `tls renew` le rappelle.
-- **Adresse IP ajoutée après la génération** : elle n'est pas dans le SAN ; sans incidence pour le TOFU (l'épinglage est par empreinte), incidence seulement pour
-  un client qui exigerait une chaîne valide. `tls renew` régénère avec les adresses du moment.
-- **Publication du client** (`tools/release-client.ps1`) : `vpk download http` ne lit pas un flux https auto-signé ni un HTTP fermé ; le script reprend alors les
-  paquets publiés par `scp` (même accès que le dépôt) pour construire le delta. Le lien d'installation `Setup.exe` en https provoque un avertissement de
-  certificat dans le navigateur : donner l'empreinte, ou servir le `Setup.exe` en http pendant la transition.
-- **Docker** : le port 8443 est publié en plus de 8080 ; le certificat vit dans le volume `radio-data`. Le healthcheck interne reste en http (`RADIO_API_HTTP=public`
-  par défaut dans Compose ; `local` suffit aussi puisqu'il tourne dans le conteneur).
-- **Pare-feu** : ouvrir 8443/tcp vers le LAN des studios ; 8080 ne sert plus qu'en local une fois les postes migrés.
-- Client 0.2.7 ; serveur inchangé de version (le déploiement `.deb` est en continu sur le serveur d'essai).
+## Rejected
+- **TLS reverse proxy (nginx / Caddy) in front of 8080**: a second service to install and maintain on each server, and still no certificate for a LAN
+  IP; solves nothing on the studio app side (it would have to accept an unrecognised certificate anyway).
+- **Let's Encrypt / ACME**: requires a public DNS name (or a DNS challenge with an account at the registrar); out of reach for a studio on `192.168.1.0/24`.
+- **Internal authority (the radio's CA) to be installed in the Windows store of each workstation**: one administrator action per workstation and a CA to protect; TOFU
+  gives the same security in practice (first contact happens on the LAN, the fingerprint can be checked against the server) without this housekeeping.
+  The policy still accepts a valid chain: an internal or public CA remains possible later without changing the client.
+- **Accepting any certificate** (`DangerousAcceptAnyServerCertificateValidator`): encrypts but does not authenticate; a studio app would never see a
+  spoofed server. Rejected.
+- **Cutting plain HTTP all at once**: would break studio apps ≤ 0.2.6 at server restart; hence `public` by default in the code and the transition period.
 
-## Complément du 2026-10-01 — Écran de connexion et Paramètres › Serveur (refonte 2026-10, lot E)
-- L'état de la liaison reste écrit sous l'adresse (« Chiffré » / « Non chiffré » et le détail) ; les **erreurs de connexion s'écrivent sous
-  le champ qu'elles concernent** : refus de certificat, serveur injoignable et version incompatible sous l'adresse du serveur, identifiants
-  refusés sous le mot de passe. Le refus d'un certificat garde mot pour mot la phrase de `ServerCertificatePolicy` (« … oubliez l'empreinte
-  dans Paramètres › Serveur ») : la section des Paramètres garde donc le nom « Serveur ». La version incompatible ne cite plus de numéro de
-  contrat : « Ce poste (version …) n'est pas compatible avec ce serveur. Mettez à jour le poste : Paramètres › Serveur › Vérifier
-  maintenant. »
-- Paramètres › Serveur : la ligne d'empreinte et « Oublier l'empreinte » (qui agit tout de suite, sans Enregistrer) sont inchangées ; le champ
-  d'adresse a son libellé en casse de phrase et l'exemple dessous. Un poste http qui bascule en https continue de l'écrire (« Connexion chiffrée
-  activée (…) ») sous l'action de l'écran de connexion.
+## Consequences
+- **First contact remains an act of trust**: the `/api/health` announcement over http can be forged on the path. The fingerprint is therefore written in the
+  server log and displayed by `tls fingerprint`: the person in charge compares it with that of Paramètres › Serveur at least once per studio app. A studio app
+  configured directly on `https://` does not have this window.
+- **Server renewal or reinstallation**: all studio apps refuse until "Oublier l'empreinte" (explicit message). `tls renew` reminds of it.
+- **IP address added after generation**: it is not in the SAN; no impact for TOFU (pinning is by fingerprint), impact only for
+  a client that would require a valid chain. `tls renew` regenerates with the current addresses.
+- **Client publication** (`tools/release-client.ps1`): `vpk download http` does not read a self-signed https feed or a closed HTTP; the script then takes the
+  packages published by `scp` (same access as the repository) to build the delta. The `Setup.exe` installation link over https causes a certificate
+  warning in the browser: give the fingerprint, or serve `Setup.exe` over http during the transition.
+- **Docker**: port 8443 is published in addition to 8080; the certificate lives in the `radio-data` volume. The internal healthcheck stays on http (`RADIO_API_HTTP=public`
+  by default in Compose; `local` is also enough since it runs inside the container).
+- **Firewall**: open 8443/tcp to the studios' LAN; 8080 is only used locally once the studio apps are migrated.
+- Client 0.2.7; server version unchanged (the `.deb` deployment is continuous on the test server).
+
+## Addendum of 2026-10-01 — Connection screen and Paramètres › Serveur (2026-10 rework, batch E)
+- The link state stays written under the address ("Chiffré" / "Non chiffré" and the detail); **connection errors are written under
+  the field they concern**: certificate refusal, unreachable server and incompatible version under the server address, rejected credentials
+  under the password. The certificate refusal keeps word for word the sentence of `ServerCertificatePolicy` ("… oubliez l'empreinte
+  dans Paramètres › Serveur"): the Paramètres section therefore keeps the name "Serveur". The incompatible version no longer cites a
+  contract number: "Ce poste (version …) n'est pas compatible avec ce serveur. Mettez à jour le poste : Paramètres › Serveur › Vérifier
+  maintenant."
+- Paramètres › Serveur: the fingerprint line and "Oublier l'empreinte" (which acts immediately, without Enregistrer) are unchanged; the address
+  field has its label in sentence case and the example below. A studio app on http that switches to https still writes it ("Connexion chiffrée
+  activée (…)") under the connection screen's action.

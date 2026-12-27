@@ -1,144 +1,129 @@
-# La médiathèque
+# The library
 
-La médiathèque est la base du serveur vue depuis le poste : un arbre de dossiers, une recherche
-instantanée, des filtres rapides, et l'insertion en playlist au clavier ou par glisser-déposer. Elle s'ouvre par Ctrl+M, ou dépliée sous le LOG de la Programmation.
+**English** · [Français](mediatheque.fr.md)
 
-## Trouver
+The library is the server's database as seen from the studio app: a folder tree, instant search, quick filters, and insertion into the playlist by keyboard or drag and drop. It opens with Ctrl+M,
+or expanded under the LOG in Programmation.
 
-- **Recherche instantanée** (200 ms après la frappe) : Ctrl+F depuis toute la fenêtre, ↓ ou Entrée pour passer aux résultats, ↑ sur la
-  première ligne pour revenir à la recherche, Échap efface la recherche puis ferme.
-- **Arbre des dossiers** : seuls les dossiers du premier niveau s'affichent (« 1 MUSIQUE », « 2 HABILLAGE »…, triés
-  comme dans mAirList) ; un chevron, ← / → ou un double-clic ouvre et ferme un dossier ; les dossiers ouverts sont retenus. Sélectionner un
-  dossier montre aussi le contenu de ses sous-dossiers.
-- **Catégories vides montrées, atténuées** (une station qui démarre a surtout des catégories vides, c'est là qu'on les remplit) ; décocher « Afficher les catégories vides » sous l'arbre les masque, le choix est retenu par le poste.
-- **Filtres rapides** avec compteurs : Nouveautés, Récemment ajoutés, Fichier manquant, Non analysé, Jamais diffusé, et Hors diffusion seulement s'il reste des fiches hors diffusion .
-- **Pastilles de nature** au-dessus des résultats : Tout, Musique, Jingles, Pubs, Infos, Voice tracks, Tapis, Flux, Commandes.
+## Finding
 
-La liste se charge entièrement (première page, puis pages de 1 000 jusqu'à 10 000 lignes) : compteur exact, durée cumulée et tri dans la
-barre d'état, tri instantané par clic sur n'importe quel en-tête.
+- **Instant search** (200 ms after typing): Ctrl+F from anywhere in the window, ↓ or Enter to move to the results, ↑ on the first row to go back to the search, Esc clears the search and then closes.
+- **Folder tree**: only the first-level folders are shown ("1 MUSIQUE", "2 HABILLAGE"…, sorted as in mAirList); a chevron, ← / → or a double-click opens and closes a folder; open folders are
+  remembered. Selecting a folder also shows the contents of its subfolders.
+- **Empty categories are shown, dimmed** (a station that is starting up mostly has empty categories, and this is where you fill them); unchecking "Afficher les catégories vides" ("Show empty
+  categories") under the tree hides them, and the studio app remembers the choice.
+- **Quick filters** with counters: Nouveautés (New), Récemment ajoutés (Recently added), Fichier manquant (Missing file), Non analysé (Not analysed), Jamais diffusé (Never aired), and Hors diffusion
+  (Excluded from airing) only if some items are still excluded from airing.
+- **Kind chips** above the results: Tout (All), Musique (Music), Jingles, Pubs (Ads), Infos (News), Voice tracks, Tapis (Beds), Flux (Streams), Commandes (Commands).
 
-## Lire une ligne
+The list loads in full (first page, then pages of 1,000 up to 10,000 rows): exact counter, cumulative duration and sort in the status bar, instant sort by clicking any header.
 
-| Colonne | |
+## Reading a row
+
+| Column | |
 |---|---|
-| Type, artiste, titre, album | album retiré en premier quand la place manque |
-| Durée, intro, année | |
-| Catégorie | la catégorie principale, écrite avec son chemin dans les listes de choix : « 8 BRUITAGES › arme » ; **AUSSI ICI** ou « +1 » pour un titre dans plusieurs catégories |
-| Dernier passage, passages | |
-| Ajouté | date d'ajout à la médiathèque ; un clic sur l'en-tête trie les plus récents ou les plus anciens d'abord |
+| Type, artist, title, album | album is dropped first when space runs out |
+| Duration, intro, year | |
+| Catégorie | the main category, written with its path in the pick lists: "8 BRUITAGES › arme"; **AUSSI ICI** or "+1" for a track in several categories |
+| Last airing, airings | |
+| Ajouté | date added to the library; clicking the header sorts newest or oldest first |
 
-États écrits sur la ligne : **MANQUANT** (le fichier est introuvable : la ligne ne s'insère pas), **SANS ANALYSE**, **PFL** (en
-pré-écoute). Les colonnes secondaires disparaissent selon la largeur réelle, dans cet ordre : album, passages, année, dernier passage,
-ajouté, catégorie, intro ; elles reviennent dans l'ordre inverse. « Ajouté » et la catégorie se voient dès 1 600 px de large. Le volet de détails
-(repliable) montre durée d'antenne, intro / outro, niveau, dernier passage, diffusions, date d'ajout et fichier.
+States written on the row: **MANQUANT** (the file cannot be found: the row cannot be inserted), **SANS ANALYSE** (not analysed), **PFL** (in headphone preview). The secondary columns disappear
+according to the actual width, in this order: album, airings, year, last airing, added, category, intro; they come back in the reverse order. "Ajouté" and the category show from 1,600 px wide. The
+details pane (collapsible) shows airtime, intro / outro, level, last airing, airings, date added and file.
 
-## Insérer et écouter
+## Inserting and listening
 
-| Geste | Effet |
+| Action | Effect |
 |---|---|
-| **Entrée** | Insère la sélection **en suivant** dans la playlist (dans l'ordre affiché ; les fichiers manquants sont ignorés et comptés). |
-| **Maj+Entrée** | Insère la sélection **en fin** de playlist. |
-| **Glisser vers la playlist** | Insère à la position voulue (toujours dans la zone en attente). |
-| **Ctrl+P** | Pré-écoute de la ligne au casque (démarre ou arrête ; aussi le bouton PFL). |
-| **Espace** | Rien : à l'antenne, Espace est PLAY NEXT. |
-| **Double-clic**, **F2** | [Fiche de l'élément](fiche-element.md) de la ligne, résultat de recherche ou élément d'une catégorie. Le double-clic n'insère rien, ne pré-écoute pas et ne lance pas de glisser. |
-| **Ctrl+E** | [Éditeur de cue](editeur-cue.md). |
-| **Ctrl+C** | Copie les chemins des fichiers. |
-| **Suppr** | Supprime la sélection, fiche et fichier, définitivement (confirmation en rouge). |
-| **Clic droit** | Insérer en suivant / en fin, pré-écouter, cue, fiche, copier le chemin, déplacer, ajouter aussi à une catégorie, supprimer. |
+| **Enter** | Inserts the selection **next** in the playlist (in displayed order; missing files are skipped and counted). |
+| **Shift+Enter** | Inserts the selection **at the end** of the playlist. |
+| **Drag to the playlist** | Inserts at the chosen position (always in the pending zone). |
+| **Ctrl+P** | Headphone preview of the row (starts or stops; also the PFL button). |
+| **Space** | Nothing: on the air, Space is PLAY NEXT. |
+| **Double-click**, **F2** | [Item details](fiche-element.md) of the row, search result or item in a category. Double-click inserts nothing, does not preview and does not start a drag. |
+| **Ctrl+E** | [Cue editor](editeur-cue.md). |
+| **Ctrl+C** | Copies the file paths. |
+| **Del** | Deletes the selection, item details and file, permanently (red confirmation). |
+| **Right-click** | Insert next / at the end, preview, cue, item details, copy path, move, also add to a category, delete. |
 
-Dans la Programmation, la cible d'insertion devient l'heure sélectionnée du LOG (après la ligne choisie, ou en fin d'heure) ; l'en-tête le
-dit (« Insertion vers : … »). Dans le volet Médiathèque du LOG, Entrée et Maj+Entrée insèrent dans l'heure ; un double-clic ou F2 sur un
-élément ouvre sa fiche dans l'écran Médiathèque.
+In Programmation, the insertion target becomes the selected hour of the LOG (after the chosen row, or at the end of the hour); the header says so ("Insertion vers : …", "Inserting into: …"). In the
+Médiathèque pane of the LOG, Enter and Shift+Enter insert into the hour; a double-click or F2 on an item opens its item details in the Médiathèque screen.
 
 > [!NOTE]
-> Un élément inséré hors de son [masque de diffusion](../programmation/masque-168h.md) ou hors de sa période de validité passe quand même :
-> le poste écrit « ATTENTION : hors masque de diffusion » après l'insertion. L'opérateur décide, la trace reste.
+> An item inserted outside its [airing mask](../programmation/masque-168h.md) or outside its validity period still goes through: the studio app writes "ATTENTION : hors masque de diffusion"
+> ("WARNING: outside the airing mask") after the insertion. The operator decides, and the trace stays.
 
-## Créer et supprimer une catégorie
+## Creating and deleting a category
 
-Avec le droit « Classer » sur la station, le clic droit sur l'arbre et le menu « … » de l'en-tête proposent :
+With the "Classer" ("Classify") permission on the station, right-clicking the tree and the "…" menu in the header offer:
 
-- **Nouvelle catégorie…** : code (court, unique), nom (le code s'il est vide), nature, couleur facultative. Entrée crée, Échap ferme. Si le serveur
-  refuse (code déjà pris, couleur mal écrite), sa phrase s'écrit dans la fenêtre. La catégorie se crée vide, à la racine de l'arbre, et devient la
-  catégorie choisie : on peut y déposer des fichiers tout de suite.
-- **Supprimer la catégorie…** : seulement une catégorie **vide et que rien n'utilise**. Sinon le geste est grisé et la raison est écrite dessous :
-  éléments encore rangés dedans (à déplacer ou supprimer d'abord), sous-catégories, horloge ou séquence qui y tire, racine de scan qui la donne par
-  défaut. La suppression se confirme en rouge et ne touche aucun fichier.
+- **Nouvelle catégorie…** ("New category…"): code (short, unique), name (the code if empty), kind, optional colour. Enter creates, Esc closes. If the server refuses (code already taken, badly
+  written colour), its sentence is written in the window. The category is created empty, at the root of the tree, and becomes the selected category: you can drop files into it straight away.
+- **Supprimer la catégorie…** ("Delete the category…"): only a category that is **empty and used by nothing**. Otherwise the action is greyed out and the reason is written below: items still filed
+  in it (move or delete them first), subcategories, a clock or sequence that draws from it, a scan root that gives it as default. Deletion is confirmed in red and touches no file.
 
 > [!NOTE]
-> Un serveur plus ancien que le contrat 1.25 ne sait pas supprimer une catégorie : le geste reste grisé et le dit (« ce serveur est trop ancien… »).
-> La création, elle, marche dès le contrat 1.14.
+> A server older than contract 1.25 cannot delete a category: the action stays greyed out and says so ("ce serveur est trop ancien…", "this server is too old…"). Creating works from contract 1.14.
 
-## Dossiers
+## Folders
 
-Un dossier (groupe « Dossiers » de l'arbre) est une sélection d'éléments : il ne change ni leur catégorie ni leurs fichiers, et un élément peut
-être dans plusieurs dossiers. Avec le droit « Classer » :
+A folder ("Dossiers" group of the tree) is a selection of items: it changes neither their category nor their files, and an item can be in several folders. With the "Classer" permission:
 
-- **Nouveau dossier…** (clic droit sur l'arbre, menu « … » de l'en-tête, ou bouton de la fenêtre « Déplacer vers… ») crée le dossier **dans le
-  dossier sélectionné de l'arbre**, ou à la racine des dossiers si aucun dossier n'est sélectionné. Le titre de la fenêtre dit où
-  (« Nouveau dossier dans « Été » »). Le nom est unique dans son dossier parent : deux sous-dossiers de dossiers différents peuvent porter le
-  même nom.
-- On y range des lignes en les glissant sur le dossier, ou par « Déplacer vers… ».
-- **Déplacer un dossier** : glissez-le sur un autre dossier (il y entre), ou sur « Dossiers » (il passe à la racine) ; ou clic droit,
-  **Déplacer le dossier vers…**, qui propose la racine et les autres dossiers. Le dossier part avec ses sous-dossiers et ses éléments ; les
-  fichiers et les catégories ne bougent pas, et les horloges ou séquences qui tirent dans ce dossier continuent d'y tirer. Celles qui
-  tirent dans un dossier **au-dessus** (l'ancien ou le nouveau : un dossier tiré compte ses sous-dossiers) perdent ou gagnent ses éléments : le
-  poste le dit et demande confirmation avant de déplacer. Pendant le glisser, la
-  phrase sous l'arbre dit ce que le dépôt fera, ou pourquoi il n'est pas possible : un dossier ne va ni dans lui-même ni dans un de ses
-  sous-dossiers, et son nom doit être libre dans le dossier d'arrivée.
-- **Supprimer le dossier…** retire le dossier, jamais ses éléments ; un dossier qui a des sous-dossiers ne se supprime pas (supprimez-les d'abord).
+- **Nouveau dossier…** ("New folder…", right-click on the tree, the "…" menu in the header, or the button in the "Déplacer vers…" window) creates the folder **inside the folder selected in the tree**,
+  or at the root of the folders if no folder is selected. The window title says where ("Nouveau dossier dans « Été »", "New folder in "Summer""). The name is unique within its parent folder: two
+  subfolders of different folders can have the same name.
+- You file rows into it by dragging them onto the folder, or with "Déplacer vers…" ("Move to…").
+- **Moving a folder**: drag it onto another folder (it goes inside), or onto "Dossiers" (it goes to the root); or right-click, **Déplacer le dossier vers…** ("Move the folder to…"), which offers the
+  root and the other folders. The folder goes with its subfolders and items; files and categories do not move, and clocks or sequences that draw from this folder keep drawing from it. Those that
+  draw from a folder **above** (the old one or the new one: a drawn folder includes its subfolders) lose or gain its items: the studio app says so and asks for confirmation before moving. During
+  the drag, the sentence under the tree says what the drop will do, or why it is not possible: a folder cannot go into itself or into one of its subfolders, and its name must be free in the
+  destination folder.
+- **Supprimer le dossier…** ("Delete the folder…") removes the folder, never its items; a folder that has subfolders cannot be deleted (delete them first).
 
 > [!NOTE]
-> Les dossiers demandent un serveur au contrat 1.19 ; face à un serveur plus ancien, le poste écrit que le serveur est à mettre à jour.
-> Déplacer un dossier demande le contrat 1.36 : face à un serveur plus ancien, « Déplacer le dossier vers… » est grisé, la raison écrite
-> dessous, et un dossier glissé ne se dépose nulle part.
+> Folders need a server at contract 1.19; with an older server, the studio app says the server needs updating. Moving a folder needs contract 1.36: with an older server, "Déplacer le dossier vers…"
+> is greyed out, the reason is written below, and a dragged folder cannot be dropped anywhere.
 
-## Un titre dans plusieurs catégories
+## A track in several categories
 
-Un titre a **une catégorie principale** (celle de la colonne Catégorie : elle le range et donne ses règles de catégorie) et peut être **aussi**
-dans d'autres catégories, sans copie du fichier. Chacune de ses catégories peut alors le tirer ; les séparations (même fichier, même titre, même
-artiste, même album) restent comptées sur le titre : il ne passe pas plus souvent parce qu'il est dans deux catégories.
+A track has **a main category** (the one in the Catégorie column: it files the track and gives it its category rules) and can be **also** in other categories, with no copy of the file. Each of its
+categories can then draw it; the separations (same file, same title, same artist, same album) are still counted on the track: it does not play more often because it is in two categories.
 
-| Geste | Effet |
+| Action | Effect |
 |---|---|
-| **Clic droit › Ajouter aussi à…** | Choisir une catégorie (filtre au clavier, Entrée) : le titre y entre, il reste rangé où il est. |
-| **Glisser sur une catégorie avec Ctrl** (Option sur Mac) | Même chose qu'« Ajouter aussi à… » ; sans la touche, la catégorie remplace la précédente (« Déplacer »). |
-| **Clic droit › Retirer de « … »** | Dans une catégorie, pour une ligne marquée **AUSSI ICI** : elle quitte cette catégorie et reste dans sa catégorie principale. Une ligne rangée ici ne se retire pas : on la déplace. |
-| **Ctrl+Z** | Défait le dernier ajout ou retrait fait depuis la liste, comme un déplacement. |
-| **Dans la fiche** (F2) | Une [étiquette](fiche-element.md#les-étiquettes---aussi-dans-) par catégorie secondaire : **✕** la retire, **+ Ajouter une catégorie** en ajoute une (proposée au fil de la frappe). |
+| **Right-click › Ajouter aussi à…** ("Also add to…") | Choose a category (keyboard filter, Enter): the track goes in, and stays filed where it is. |
+| **Drag onto a category with Ctrl** (Option on Mac) | Same as "Ajouter aussi à…"; without the key, the category replaces the previous one ("Déplacer", Move). |
+| **Right-click › Retirer de « … »** ("Remove from "…"") | Inside a category, for a row marked **AUSSI ICI**: it leaves that category and stays in its main category. A row filed here cannot be removed: you move it. |
+| **Ctrl+Z** | Undoes the last addition or removal made from the list, like a move. |
+| **In the item details** (F2) | One [tag](fiche-element.md#the-tags-aussi-dans) per secondary category: **✕** removes it, **+ Ajouter une catégorie** adds one (suggested as you type). |
 
-Dans une catégorie, un titre qui y est par une catégorie secondaire porte la marque **AUSSI ICI** à côté du nom de sa catégorie principale ;
-ailleurs, « +1 » (ou « +2 »…) suit le nom, et l'infobulle liste les autres catégories. Dans l'arbre, « 15 + 1 » se lit : 15 titres rangés dans la
-catégorie, 1 titre rangé ailleurs qui y est aussi. La [fiche](fiche-element.md) les montre en étiquettes sous la catégorie principale.
+Inside a category, a track that is there through a secondary category carries the **AUSSI ICI** mark next to the name of its main category; elsewhere, "+1" (or "+2"…) follows the name, and the tooltip
+lists the other categories. In the tree, "15 + 1" reads: 15 tracks filed in the category, 1 track filed elsewhere that is also in it. The [item details](fiche-element.md) show them as tags under the
+main category.
 
-Déplacer un titre vers une de ses catégories secondaires en fait sa catégorie principale ; l'ancienne ne devient pas secondaire. Une catégorie
-qui contient des titres en catégorie secondaire ne se supprime pas : il faut d'abord les en retirer. Un jingle n'entre pas dans une catégorie
-de musique (ni l'inverse) ; un flux, une commande ou un voice track n'entrent dans aucune autre catégorie.
+Moving a track to one of its secondary categories makes it its main category; the old one does not become secondary. A category that contains tracks as a secondary category cannot be deleted: remove
+them from it first. A jingle does not go into a music category (nor the reverse); a stream, a command or a voice track goes into no other category.
 
-**Règles de rotation et plafonds.** Un titre garde **les règles de sa catégorie principale**, quelle que soit la catégorie qui le tire :
-séparations, budget et **plafond par heure**. Conséquence à connaître : un titre rangé dans « Courant » et tiré par « Danse » **ne compte pas**
-dans le plafond par heure de « Danse » (il compte dans celui de « Courant »). Si « Danse » a un plafond de 3 par heure, une heure peut donc
-contenir 3 titres rangés dans « Danse » plus des titres d'autres catégories tirés par ses créneaux. Pour limiter le nombre de passages d'une
-couleur, réglez plutôt le nombre de créneaux de l'horloge.
+**Rotation rules and caps.** A track keeps **the rules of its main category**, whichever category draws it: separations, budget and **cap per hour**. A consequence worth knowing: a track filed in
+"Courant" and drawn by "Danse" **does not count** toward the hourly cap of "Danse" (it counts toward that of "Courant"). If "Danse" has a cap of 3 per hour, an hour can therefore contain 3 tracks filed
+in "Danse" plus tracks from other categories drawn by its slots. To limit the number of plays of a colour, set the number of slots in the clock instead.
 
-**Changer la nature d'un titre** (le déplacer dans les jingles, ou changer son type dans la fiche) retire ses catégories secondaires d'une autre
-nature : un jingle ne reste pas dans une catégorie de musique. La phrase du geste, ou la fiche, dit lesquelles sont parties ; Ctrl+Z sur un
-déplacement ne les remet pas.
+**Changing a track's kind** (moving it into the jingles, or changing its type in the item details) removes its secondary categories of another kind: a jingle does not stay in a music category. The
+sentence of the action, or the item details, says which ones went; Ctrl+Z on a move does not put them back.
 
 > [!WARNING]
-> Un poste plus ancien (avant le contrat 1.33) qui **annule** (Ctrl+Z) le déplacement d'un titre vers une de ses catégories secondaires remet bien
-> sa catégorie principale, mais la catégorie secondaire est **perdue, sans avertissement**. Mettez les postes à jour ; un poste à jour la remet.
+> An older studio app (before contract 1.33) that **undoes** (Ctrl+Z) the move of a track to one of its secondary categories does restore its main category, but the secondary category is **lost,
+> with no warning**. Update the studio apps; an up-to-date one puts it back.
 
 > [!NOTE]
-> Il faut un serveur au contrat 1.33 : face à un serveur plus ancien, aucun de ces gestes n'est proposé, la liste ne montre que la catégorie
-> principale, et un glisser avec Ctrl ne déplace rien (le poste dit que le serveur est trop ancien).
+> A server at contract 1.33 is required: with an older server, none of these actions is offered, the list shows only the main category, and a drag with Ctrl moves nothing (the studio app says the
+> server is too old).
 
-## Préférences
+## Preferences
 
-Tri, volet de détails, largeur du volet gauche, ordre et largeurs des colonnes sont gardés par poste dans
-`%LocalAppData%\RadioPlayout\media-browser.json`. Le fichier ne retient pas quelles colonnes se voient : cela se recalcule sur la largeur
-de la fenêtre. Un poste qui avait déjà rangé ses colonnes garde son ordre et ses largeurs, et voit lui aussi « Ajouté » quand la place le permet.
+Sort, details pane, width of the left pane, order and widths of the columns are kept per studio app in `%LocalAppData%\RadioPlayout\media-browser.json`. The file does not remember which columns are
+visible: this is recomputed from the window width. A studio app that had already arranged its columns keeps its order and widths, and also sees "Ajouté" when there is room.
 
-Voir aussi : [Ajouter et supprimer des fichiers](ajout-suppression.md). Décisions : [ADR-0006](../../adr/0006-schema-mediatheque-multi-stations.md),
+See also: [Adding and deleting files](ajout-suppression.md). Decisions: [ADR-0006](../../adr/0006-schema-mediatheque-multi-stations.md),
 [ADR-0034](../../adr/0034-passe-ux-cue-mediatheque.md), [ADR-0035](../../adr/0035-mediatheque-ajout-depuis-le-poste.md).

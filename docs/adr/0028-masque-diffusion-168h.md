@@ -1,57 +1,59 @@
-# ADR-0028 — Masque de diffusion hebdomadaire de 168 heures par élément
+# ADR-0028 — Weekly 168-hour airing mask per item
 
-**Date** : 2026-09-22 · **Statut** : accepté · **Origine** : analyse d'une base mAirList de production
+**English** · [Français](0028-masque-diffusion-168h.fr.md)
 
-## Contexte
-mAirList restreint un élément par `item_restrictions.hours`, un masque de **168 cases** (7 jours × 24 heures), plus une période de validité.
-Chez nous, le dayparting était le **produit** de deux masques, heures (24 bits) × jours (7 bits) : impossible d'exprimer « le samedi
-matin et le dimanche soir », ni de migrer directement les restrictions de la station pilote.
+**Date**: 2026-09-22 · **Status**: Accepted · **Origin**: analysis of a production mAirList database
 
-## Décision
-- **Un masque de 168 caractères `'0'`/`'1'`** par élément (`MediaItem.WeekMask`, index `jour × 24 + heure`, jour = `System.DayOfWeek`,
-  0 = dimanche, heure locale de la station). Null = aucune restriction. Tout à `'1'` est normalisé en null. Helpers partagés dans
-  `WeekMasks` (contrat) : `IsAllowed`, `Set`, `FromLegacy`, `Normalize`, `Count`.
-- **Le masque 168 h est prioritaire** sur les anciens masques heures × jours quand il existe ; les anciens champs restent lus (données
-  existantes, clients antérieurs) et sont **dérivés** à l'enregistrement depuis la fiche (heures et jours où au moins une case est
-  ouverte) pour rester cohérents en lecture. Aucune migration de données : un élément sans masque 168 h garde son comportement.
-- **Respecté par le générateur** (`Candidate.IsAvailableAt`, filtre dur jamais assoupli) et **signalé à l'insertion manuelle** : dans
-  l'éditeur de log, toute ligne hors masque ou hors période est un avertissement `ItemUnavailable` recalculé à chaque édition (jamais
-  cumulé) ; dans la médiathèque, l'insertion en playlist écrit « ATTENTION : hors masque de diffusion (mar 09h, n/168 heures autorisées) »
-  après la confirmation. Jamais refusé : l'opérateur décide, la trace reste.
-- **Fiche de l'élément** : grille 7 × 24 cliquable (lundi en premier, clic = case, en-têtes = colonne ou ligne entière, TOUT AUTORISER,
-  INVERSER), compteur « n/168 heures diffusables », en lecture seule sans le rôle Programmer.
-- **CLI** : `mask <station> <id> --allow "lun,mar 6-9" --deny "all 0-5" | --set <168 × 0/1> | --clear` (affiche la grille), et
-  `mask import <station> <fichier>` (lignes `id;masque168`) pour les `item_restrictions` de la station pilote au jalon 13.
+## Context
+mAirList restricts an item through `item_restrictions.hours`, a mask of **168 cells** (7 days × 24 hours), plus a validity period.
+On our side, dayparting was the **product** of two masks, hours (24 bits) × days (7 bits): it was impossible to express "Saturday
+morning and Sunday evening", or to migrate the pilot station's restrictions directly.
 
-## Écarté
-- **Trois entiers de 64 bits** : compact mais illisible dans la base et dans les exports ; 168 caractères se lisent, se diffèrent et
-  s'importent d'un `SELECT`.
-- **Remplacer les anciens masques par une migration de données** : inutile (le masque 168 h prime) et risqué sur une base en production ;
-  ils disparaîtront quand plus aucun lecteur ne les demandera.
-- **Refuser l'insertion manuelle hors masque** : l'opérateur en direct a toujours une raison ; l'avertissement écrit suffit et l'as-run
-  garde la trace.
+## Decision
+- **A 168-character mask of `'0'`/`'1'`** per item (`MediaItem.WeekMask`, index `day × 24 + hour`, day = `System.DayOfWeek`,
+  0 = Sunday, station local time). Null = no restriction. All `'1'` is normalised to null. Shared helpers in
+  `WeekMasks` (contract): `IsAllowed`, `Set`, `FromLegacy`, `Normalize`, `Count`.
+- **The 168 h mask takes priority** over the old hours × days masks when it exists; the old fields are still read (existing data,
+  earlier clients) and are **derived** on save from the item details (hours and days where at least one cell is
+  open) to stay consistent when read. No data migration: an item without a 168 h mask keeps its behaviour.
+- **Respected by the generator** (`Candidate.IsAvailableAt`, hard filter never relaxed) and **flagged on manual insertion**: in
+  the log editor, any line outside the mask or the period is an `ItemUnavailable` warning recomputed at each edit (never
+  accumulated); in the library, inserting into the playlist writes "ATTENTION : hors masque de diffusion (mar 09h, n/168 heures autorisées)"
+  after the confirmation. Never refused: the operator decides, the trace remains.
+- **Item details**: clickable 7 × 24 grid (Monday first, click = cell, headers = whole column or row, TOUT AUTORISER ("Allow all"),
+  INVERSER ("Invert")), "n/168 heures diffusables" counter, read-only without the Programmer role.
+- **CLI**: `mask <station> <id> --allow "lun,mar 6-9" --deny "all 0-5" | --set <168 × 0/1> | --clear` (displays the grid), and
+  `mask import <station> <file>` (lines `id;mask168`) for the pilot station's `item_restrictions` at milestone 13.
 
-## Conséquences
-- Migration EF `WeekMask` (colonne `MediaItems.WeekMask`, 168 caractères) ; contrat compatible (`MediaDetailDto.WeekMask`,
-  `MediaUpdateRequest.WeekMask` optionnels).
-- `IMediaInsertTarget.LastWarning` (défaut null) ; `PlaylistInsertTarget` vérifie période et masque à l'instant de l'insertion.
-- Client : `WeekCellViewModel` / `WeekRowViewModel` dans la fiche (remplacent les 24 + 7 boutons), commandes `ToggleWeekCell`,
+## Rejected
+- **Three 64-bit integers**: compact but unreadable in the database and in exports; 168 characters can be read, diffed and
+  imported from a `SELECT`.
+- **Replacing the old masks with a data migration**: pointless (the 168 h mask takes priority) and risky on a production database;
+  they will disappear when no reader asks for them any more.
+- **Refusing manual insertion outside the mask**: the live operator always has a reason; the written warning is enough and the as-run log
+  keeps the trace.
+
+## Consequences
+- EF migration `WeekMask` (column `MediaItems.WeekMask`, 168 characters); compatible contract (`MediaDetailDto.WeekMask`,
+  `MediaUpdateRequest.WeekMask` optional).
+- `IMediaInsertTarget.LastWarning` (default null); `PlaylistInsertTarget` checks period and mask at the moment of insertion.
+- Client: `WeekCellViewModel` / `WeekRowViewModel` in the item details (replace the 24 + 7 buttons), commands `ToggleWeekCell`,
   `ToggleWeekDay`, `ToggleWeekHour`, `AllWeek`, `InvertWeek`.
 
-## Complément du 2026-12-01 — basculer tout un jour depuis son en-tête — côté poste
+## Addendum of 2026-12-01 — toggle a whole day from its header — client side
 
-Retour d'exploitation : « cliquer sur une ligne ou une colonne pour tout passer en gris ou en vert ». La décision ci-dessus prévoyait des
-en-têtes de colonne cliquables, et la commande `ToggleWeekDay` existait dans la fiche, mais le poste Avalonia affichait les noms de jours en
-simple texte : seules les heures (lignes) basculaient.
+Field feedback: "click on a row or a column to turn it all grey or green". The decision above provided for clickable column
+headers, and the `ToggleWeekDay` command existed in the item details, but the Avalonia client displayed the day names as
+plain text: only the hours (rows) toggled.
 
-- Les en-têtes « Lun » … « Dim » sont des **boutons** reliés à `ToggleWeekDay` : colonne entièrement ouverte → fermée ; sinon → entièrement
-  ouverte (même règle que le bouton d'heure). Le changement s'enregistre avec la fiche, comme un clic sur une case (Enregistrer, Ctrl+S).
-- **Libellé, pas la couleur seule** : chaque en-tête (`WeekDayHeaderViewModel`) porte un nom accessible et une infobulle qui disent le jour
-  et l'effet du prochain clic (« Mercredi : fermer les 24 heures » / « … ouvrir … ») ; sans le droit de modifier, l'en-tête
-  redevient un simple libellé (ni bouton, ni Tab, ni survol) dont l'infobulle dit « Lundi : lecture seule, votre compte ne peut pas
-  modifier le masque de diffusion ».
-- **Clavier** : l'en-tête se joint par Tab et bascule avec Espace ou Entrée. Couleur du texte : `Brush.Text.Muted`, celle des légendes
-  (contraste déjà vérifié).
-- Écarté : un glisser pour peindre une plage de cases (hors demande ; le clic par jour et par heure couvre le retour).
+- The "Lun" … "Dim" headers are **buttons** wired to `ToggleWeekDay`: column fully open → closed; otherwise → fully
+  open (same rule as the hour button). The change is saved with the item details, like a click on a cell (Enregistrer, Ctrl+S).
+- **A label, not colour alone**: each header (`WeekDayHeaderViewModel`) carries an accessible name and a tooltip that state the day
+  and the effect of the next click ("Mercredi : fermer les 24 heures" / "… ouvrir …"); without the right to edit, the header
+  goes back to a plain label (no button, no Tab, no hover) whose tooltip says "Lundi : lecture seule, votre compte ne peut pas
+  modifier le masque de diffusion".
+- **Keyboard**: the header is reached with Tab and toggles with Space or Enter. Text colour: `Brush.Text.Muted`, that of the captions
+  (contrast already checked).
+- Rejected: a drag to paint a range of cells (outside the request; the click per day and per hour covers the feedback).
 
-Tests headless `SheetWeekDayHeaderTests` (clic, clavier, lecture seule : pas de bouton, clic sans effet).
+Headless tests `SheetWeekDayHeaderTests` (click, keyboard, read-only: no button, click has no effect).

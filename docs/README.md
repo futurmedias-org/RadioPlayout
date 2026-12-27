@@ -1,28 +1,30 @@
-# Documentation de Radio Playout
+# Radio Playout documentation
 
-## Utiliser
+**English** · [Français](README.fr.md)
 
-- [Guide](guide/README.md) : découvrir, animer, programmer
-- [Installer le poste et se connecter](guide/antenne/installation-poste.md)
-- [Raccourcis clavier](guide/antenne/raccourcis.md)
-- [Migration depuis mAirList](migration-mairlist.md)
+## Use
 
-## Administrer
+- [Guide](guide/README.md): discover, present, schedule
+- [Install the studio app and sign in](guide/antenne/installation-poste.md)
+- [Keyboard shortcuts](guide/antenne/raccourcis.md)
+- [Migrating from mAirList](migration-mairlist.md)
 
-- [Installer le serveur](guide/administration/installation-serveur.md)
-- [Mise en antenne : checklist](guide/administration/mise-en-antenne.md)
-- [Configuration](configuration.md) : variables et options du serveur
-- [Administration web](administration-web.md)
-- [Kubernetes](kubernetes.md) : chart Helm, ingress, supervision
-- [Comptes et droits](guide/administration/comptes-droits.md)
-- [Ligne de commande](guide/administration/cli.md)
-- [Journal de diffusion et relevés de droits](reporting.md)
+## Administer
 
-## Développer
+- [Install the server](guide/administration/installation-serveur.md)
+- [Going live: checklist](guide/administration/mise-en-antenne.md)
+- [Configuration](configuration.md): server variables and options
+- [Web administration](administration-web.md)
+- [Kubernetes](kubernetes.md): Helm chart, ingress, monitoring
+- [Accounts and permissions](guide/administration/comptes-droits.md)
+- [Command line](guide/administration/cli.md)
+- [Broadcast log and royalty reports](reporting.md)
 
-- [Développement](developpement.md) : construire, lancer, tester, conventions
+## Develop
+
+- [Development](developpement.md): build, run, test, conventions
 - [Architecture](architecture.md)
-- [Publier une version](publication.md)
-- [API](api.md) : REST et WebSocket
-- [Interface du poste](ux/PRINCIPES.md) : principes, [vocabulaire](ux/vocabulaire.md), [système de design](ux/design-system.md), [rangement du code](ux/poste-avalonia.md)
-- [Décisions d'architecture](adr/README.md)
+- [Publishing a release](publication.md)
+- [API](api.md): REST and WebSocket
+- [Studio app interface](ux/PRINCIPES.md): principles, [vocabulary](ux/vocabulaire.md), [design system](ux/design-system.md), [code layout](ux/poste-avalonia.md)
+- [Architecture decisions](adr/README.md)

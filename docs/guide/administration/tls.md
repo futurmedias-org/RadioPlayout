@@ -1,68 +1,70 @@
-# TLS de l'API
+# API TLS
 
-L'API (REST, WebSocket, flux de mise à jour) est chiffrée en HTTPS sur le port 8443, avec un certificat auto-signé généré au premier
-démarrage. Les postes enregistrent son empreinte au premier contact et refusent ensuite tout autre certificat.
+**English** · [Français](tls.fr.md)
 
-## Pourquoi un certificat auto-signé
+The API (REST, WebSocket, update feed) is encrypted with HTTPS on port 8443, with a self-signed certificate generated at the first
+start. The studio apps record its fingerprint on first contact and then refuse any other certificate.
 
-Les studios sont sur des LAN sans nom DNS ni autorité de certification ; Let's Encrypt suppose un nom public, un reverse proxy est un
-service de plus sur un mini-PC de studio. La confiance au premier contact (comme SSH) donne la même sécurité en pratique, à condition de
-**comparer l'empreinte une fois par poste**. Une chaîne de certificat valide (autorité interne ou publique) reste acceptée sans changer le
-poste.
+## Why a self-signed certificate
 
-## Côté serveur
+Studios sit on LANs with no DNS name and no certificate authority; Let's Encrypt assumes a public name, and a reverse proxy is one more
+service on a studio mini-PC. Trust on first contact (as with SSH) gives the same security in practice, provided you
+**compare the fingerprint once per studio app**. A valid certificate chain (internal or public authority) is still accepted without changing the
+studio app.
 
-| Réglage | Valeur livrée |
+## Server side
+
+| Setting | Default value |
 |---|---|
-| `RADIO_API_TLS` | `auto` : certificat ECDSA P-256 de dix ans, nom d'hôte et adresses de la machine dans le SAN, généré seulement s'il manque |
+| `RADIO_API_TLS` | `auto`: ten-year ECDSA P-256 certificate, the machine's host name and addresses in the SAN, generated only if missing |
 | `RADIO_API_TLS_PORT` | `8443` |
-| `RADIO_TLS_DIR` | `/var/lib/radio-server/tls` (`server.crt`, `server.key`, `0600`, dossier `0700`) |
-| `RADIO_API_HTTP` | `local` : le HTTP clair de 8080 n'écoute que sur la boucle locale du conteneur ; `public` sous Compose par défaut, à restreindre une fois les postes en https |
+| `RADIO_TLS_DIR` | `/var/lib/radio-server/tls` (`server.crt`, `server.key`, `0600`, folder `0700`) |
+| `RADIO_API_HTTP` | `local`: the plain HTTP on 8080 only listens on the container's loopback; `public` by default on Compose, to be restricted once the studio apps are on https |
 
-Certificat fourni : `RADIO_API_TLS=/chemin/cert.pem` + `RADIO_API_TLS_KEY=/chemin/key.pem`, ou un `.pfx` + `RADIO_API_TLS_PFX_PASSWORD`.
+Supplied certificate: `RADIO_API_TLS=/path/cert.pem` + `RADIO_API_TLS_KEY=/path/key.pem`, or a `.pfx` + `RADIO_API_TLS_PFX_PASSWORD`.
 
 ```bash
-radio-server tls fingerprint      # empreinte SHA-256 à communiquer aux studios (génère le certificat s'il manque)
-radio-server tls renew            # nouveau certificat : les postes devront oublier l'ancienne empreinte ; redémarrer ensuite le serveur
-curl -sk https://<serveur>:8443/api/health | jq .tls     # { port, fingerprintSha256, selfSigned }
+radio-server tls fingerprint      # SHA-256 fingerprint to give to the studios (generates the certificate if missing)
+radio-server tls renew            # new certificate: the studio apps will have to forget the old fingerprint; then restart the server
+curl -sk https://<server>:8443/api/health | jq .tls     # { port, fingerprintSha256, selfSigned }
 ```
 
-Ces commandes se lancent dans le conteneur (voir [Installer le serveur](installation-serveur.md)). L'empreinte est aussi écrite dans le journal au démarrage. Sous Kubernetes, le TLS est d'ordinaire terminé à l'Ingress avec un vrai certificat (`RADIO_API_TLS=off`) : rien à épingler.
+These commands are run inside the container (see [Install the server](installation-serveur.md)). The fingerprint is also written to the log at start. On Kubernetes, TLS is usually terminated at the Ingress with a real certificate (`RADIO_API_TLS=off`): nothing to pin.
 
-## Pare-feu
+## Firewall
 
-- **8443/tcp** ouvert vers le LAN des studios et le VPN.
-- **8080/tcp** fermé de l'extérieur une fois les postes migrés (`RADIO_API_HTTP=local`).
-- Le port de l'interface web de Stereo Tool (8091), sans mot de passe, n'est jamais exposé directement : elle passe par le mandataire authentifié de l'API.
+- **8443/tcp** open to the studio LAN and the VPN.
+- **8080/tcp** closed from the outside once the studio apps are migrated (`RADIO_API_HTTP=local`).
+- The port of the Stereo Tool web interface (8091), which has no password, is never exposed directly: it goes through the API's authenticated proxy.
 
-## Côté poste
+## Studio app side
 
-- Premier contact : empreinte enregistrée pour `hôte:port` et affichée dans Paramètres › Connexion au serveur (« … auto-signé, enregistré le … »).
-- Empreinte différente : **refus écrit**, avec la marche à suivre (oublier l'empreinte dans les Paramètres).
-- **Oublier l'empreinte** (Paramètres › Connexion au serveur) agit tout de suite ; reconnexion = nouvelle empreinte enregistrée.
-- La même politique vaut pour l'API, le WebSocket et le téléchargement des mises à jour.
-- L'écran de connexion dit si la liaison est chiffrée ou non.
+- First contact: the fingerprint is recorded for `host:port` and shown in Paramètres › Connexion au serveur (Settings › Server connection) ("… auto-signé, enregistré le …" (… self-signed, recorded on …)).
+- Different fingerprint: **a written refusal**, with the steps to follow (forget the fingerprint in the Settings).
+- **Oublier l'empreinte** ("Forget the fingerprint") (Paramètres › Connexion au serveur) acts immediately; reconnecting records a new fingerprint.
+- The same policy applies to the API, the WebSocket and the update download.
+- The sign-in screen says whether the link is encrypted or not.
 
-## Migrer des postes encore en HTTP
+## Migrating studio apps that are still on HTTP
 
-Pour des postes encore réglés sur `http://serveur:8080` :
+For studio apps still set to `http://server:8080`:
 
-1. Mettre `RADIO_API_HTTP=public` et redémarrer : les anciens postes se connectent et reçoivent la mise à jour par le flux en http.
-2. À leur connexion suivante, les postes à jour lisent `/api/health`, voient le bloc `tls` et **basculent seuls** en
-   `https://serveur:8443`, en exigeant l'empreinte annoncée (« Connexion chiffrée activée »).
-3. Quand tous les postes affichent « Chiffré », repasser `RADIO_API_HTTP=local` et redémarrer.
+1. Set `RADIO_API_HTTP=public` and restart: the old studio apps connect and receive the update through the feed over http.
+2. At their next sign-in, the updated studio apps read `/api/health`, see the `tls` block and **switch by themselves** to
+   `https://server:8443`, requiring the announced fingerprint ("Connexion chiffrée activée" (Encrypted connection enabled)).
+3. When all the studio apps show "Chiffré" (Encrypted), set `RADIO_API_HTTP=local` again and restart.
 
-Un poste qui écrit « Connexion NON chiffrée : le serveur annonce TLS sur le port 8443 mais il est injoignable (pare-feu ?) » n'atteint pas
-8443 : ouvrir le pare-feu.
+A studio app that writes "Connexion NON chiffrée : le serveur annonce TLS sur le port 8443 mais il est injoignable (pare-feu ?)" (Connection NOT encrypted: the server announces TLS on port 8443 but it is unreachable (firewall?)) cannot reach
+8443: open the firewall.
 
 > [!WARNING]
-> **Le premier contact reste un acte de confiance** : l'annonce de `/api/health` en http pourrait être falsifiée sur le chemin. D'où la
-> comparaison de l'empreinte avec `radio-server tls fingerprint`, au moins une fois par poste. Un poste configuré directement en `https://`
-> n'a pas cette fenêtre.
+> **First contact remains an act of trust**: the `/api/health` announcement over http could be forged on the way. Hence the
+> comparison of the fingerprint with `radio-server tls fingerprint`, at least once per studio app. A studio app configured directly with `https://`
+> does not have this window.
 
-## Renouveler ou réinstaller
+## Renewing or reinstalling
 
-`radio-server tls renew` (ou une réinstallation complète) change l'empreinte : **tous les postes refuseront** la connexion jusqu'à « Oublier
-l'empreinte ». Prévenir les studios avant.
+`radio-server tls renew` (or a full reinstall) changes the fingerprint: **all the studio apps will refuse** the connection until they **Oublier
+l'empreinte** ("Forget the fingerprint"). Warn the studios beforehand.
 
-Décision : [ADR-0039](../../adr/0039-tls-api.md).
+Decision: [ADR-0039](../../adr/0039-tls-api.md).

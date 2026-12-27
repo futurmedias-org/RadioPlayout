@@ -1,75 +1,76 @@
-# Le moteur audio
+# The audio engine
 
-`Radio.Audio` est le cœur de lecture partagé par le serveur et le poste : players, bus, rings, événements, décodage, analyse. Il ne dépend
-d'aucune interface, d'aucune base, d'aucun pilote, et respecte un contrat temps réel strict vérifié par les tests.
+**English** · [Français](moteur-audio.fr.md)
 
-## Trois contextes d'exécution
+`Radio.Audio` is the playback core shared by the server and the studio app: players, buses, rings, events, decoding, analysis. It depends on no interface, no
+database and no driver, and it follows a strict real-time contract checked by the tests.
+
+## Three execution contexts
 
 ```
- thread de contrôle            thread décodeur (1 par player)         thread audio (1 par sortie)
- (UI, automation, API)         peut allouer, faire des E/S            CONTRAT TEMPS RÉEL STRICT
+ control thread                decoder thread (1 per player)          audio thread (1 per output)
+ (UI, automation, API)         may allocate, do I/O                   STRICT REAL-TIME CONTRACT
  ─────────────────────         ─────────────────────────────          ────────────────────────────
- Player.Load(item) ──signal──► ouvre FFmpeg                           sortie ──► MixBus.Render
-                               se place au début, aligne la fréquence       │
-                               remplit le ring audio ─────────────────► Player.RenderAdd (ring,
- Player.Play/Stop/Fade ──────────────── ring de commandes ───────────►   gain, enveloppe, enchaînement)
+ Player.Load(item) ──signal──► opens FFmpeg                           output ──► MixBus.Render
+                               seeks to the start, aligns the rate          │
+                               fills the audio ring ──────────────────► Player.RenderAdd (ring,
+ Player.Play/Stop/Fade ──────────────── command ring ────────────────►   gain, envelope, segue)
                                                                             │
- AudioEngine.Events ◄── pump ◄─────────────── ring d'événements ◄───── Post(AudioEvent)
- (Channel<AudioEvent>)  (thread dédié)
+ AudioEngine.Events ◄── pump ◄─────────────── event ring ◄──────────── Post(AudioEvent)
+ (Channel<AudioEvent>)  (dedicated thread)
 ```
 
-Aucun verrou n'est jamais partagé avec le thread audio. Toutes les frontières vers ou depuis lui sont des **rings SPSC** sans verrou (un
-producteur, un consommateur) ; un thread « pump » republie les événements dans un `Channel<AudioEvent>` hors temps réel.
+No lock is ever shared with the audio thread. Every boundary to or from it is a lock-free **SPSC ring** (one producer, one consumer); a "pump" thread
+republishes the events into a `Channel<AudioEvent>` outside real time.
 
-## Le contrat temps réel
+## The real-time contract
 
-| Interdit dans le rendu | Ce qu'on fait à la place |
+| Forbidden in rendering | What we do instead |
 |---|---|
-| allocation, boxing, LINQ, chaînes | tampons pré-alloués, structs |
-| verrous, attentes | `Volatile`, `Interlocked`, rings SPSC |
-| disque, réseau, base | le décodeur pré-remplit 6 s d'audio par player |
-| exception qui remonte au pilote | le bus isole le player fautif (il passe en erreur), le reste continue |
-| journalisation | un événement (struct) dans un ring, republié par le pump |
+| allocation, boxing, LINQ, strings | pre-allocated buffers, structs |
+| locks, waits | `Volatile`, `Interlocked`, SPSC rings |
+| disk, network, database | the decoder pre-fills 6 s of audio per player |
+| an exception that reaches the driver | the bus isolates the faulty player (it goes to error), the rest carries on |
+| logging | an event (struct) in a ring, republished by the pump |
 
-Vérifié par `RtContractTests` : **zéro octet alloué** sur 100 blocs incluant un enchaînement, un fondu, une fin d'élément et une voix posée ;
-isolation des pannes ; fichier corrompu à l'ouverture ou en cours de lecture ; enchaînement à l'échantillon près quel que soit l'ordre des
-players dans le bus.
+Checked by `RtContractTests`: **zero bytes allocated** over 100 blocks including a segue, a fade, an end of item and a voice-over; fault isolation; a file
+corrupted at open or during playback; a segue accurate to the sample whatever the order of the players in the bus.
 
-## Les structures
+## The structures
 
-- **Player** : `Empty → Loading → Ready → Playing → Ended | Error`. Le passage `Ready → Playing` n'est fait que par le thread audio : la
-  latence de déclenchement est bornée par un bloc pilote.
-- **Enchaînement à l'échantillon** : le départ du suivant est déclenché dans le rendu du player courant, avec l'offset exact dans le bloc ;
-  le bus fait une seconde passe pour les players déjà rendus. C'est ce qui garantit un enchaînement sans trou.
-- **MixBus** : un bus = une sortie physique (antenne, pré-écoute, cartwall, player B). Somme des players, gain master, pics, statistiques,
-  jusqu'à quatre **prises** (encodeurs, piges, niveaux) qui copient chaque bloc dans un anneau sans jamais bloquer.
-- **Enveloppe de baisse** et **OverlayCue** (voix posée) : une voix part à l'échantillon près au milieu d'un élément et le baisse, par le même
-  mécanisme que l'enchaînement.
-- **Chaîne DSP** post-master (`IDspStage`) : gain, limiteur ; un étage en panne est contourné, jamais de coupure. Le traitement multibande
-  reste externe (Stereo Tool).
+- **Player**: `Empty → Loading → Ready → Playing → Ended | Error`. The `Ready → Playing` transition is only made by the audio thread: the start
+  latency is bounded by one driver block.
+- **Sample-accurate segue**: the start of the next item is triggered inside the rendering of the current player, with the exact offset in the block;
+  the bus makes a second pass for the players already rendered. This is what guarantees a segue with no gap.
+- **MixBus**: one bus = one physical output (air, headphone preview, cart wall, player B). Sum of the players, master gain, peaks, statistics,
+  and up to four **taps** (encoders, air-check recordings, levels) that copy each block into a ring without ever blocking.
+- **Ducking envelope** and **OverlayCue** (voice-over): a voice starts to the sample in the middle of an item and ducks it, through the same
+  mechanism as the segue.
+- **DSP chain** after the master (`IDspStage`): gain, limiter; a failing stage is bypassed, never a cut. Multiband processing
+  stays external (Stereo Tool).
 
-## Les sorties et horloges
+## Outputs and clocks
 
-| Sortie | Où | Horloge |
+| Output | Where | Clock |
 |---|---|---|
-| WASAPI et Core Audio (miniaudio, `native/radioaudio`), ASIO sous Windows (NAudio) | poste | celle du pilote ; format négocié une fois (float32, puis int32 / 24 / 16) ; repli exclusif → partagé si le périphérique est occupé |
-| `NullAudioBackend` | serveur sans carte son, tests | **horloge logicielle de production** (Stopwatch, attente hybride) ; elle cadence l'antenne et alimente les encodeurs par les prises |
+| WASAPI and Core Audio (miniaudio, `native/radioaudio`), ASIO on Windows (NAudio) | studio app | the driver's; format negotiated once (float32, then int32 / 24 / 16); fallback exclusive → shared if the device is busy |
+| `NullAudioBackend` | server without a sound card, tests | **software production clock** (Stopwatch, hybrid wait); it paces the air and feeds the encoders through the taps |
 
-Ces bibliothèques n'ouvrent que le périphérique et son thread de rappel ; elles ne décodent pas en production.
+These libraries only open the device and its callback thread; they do not decode in production.
 
-## Décodage, encodage, analyse
+## Decoding, encoding, analysis
 
-- **FFmpeg en sous-processus** pour décoder (un processus par élément, PCM sur la sortie standard), encoder les flux et les piges, monter
-  les extraits à venir. Un codec qui plante ne touche pas le processus d'antenne. Coût : 30 à 60 ms au démarrage d'un élément, absorbés
-  par le préchargement.
-- **Analyse** au scan : sonie EBU R128 (gating, LRA, true peak ×4, ReplayGain 2.0 à −18 LUFS), début / fin à −50 dBFS, outro et
-  enchaînement par chute de 9 dB, extrait (10 s les plus énergiques), forme d'onde (un octet par 20 ms en échelle racine carrée).
-- **Voix** : capture → coupe-bas 80 Hz → gate → compresseur léger → limiteur → WAV 24 bits, écriture sur un thread dédié.
+- **FFmpeg as a subprocess** to decode (one process per item, PCM on standard output), encode the streams and air-check recordings, and assemble
+  the upcoming hooks. A codec that crashes does not touch the air process. Cost: 30 to 60 ms at the start of an item, absorbed
+  by preloading.
+- **Analysis** at scan time: EBU R128 loudness (gating, LRA, true peak ×4, ReplayGain 2.0 at −18 LUFS), start / end at −50 dBFS, outro and
+  segue by a 9 dB drop, hook (the 10 most energetic seconds), waveform (one byte per 20 ms on a square-root scale).
+- **Voice**: capture → 80 Hz low cut → gate → light compressor → limiter → 24-bit WAV, written on a dedicated thread.
 
-## Mesures de référence
+## Reference measurements
 
-WASAPI exclusif 10 ms, 48 kHz, une heure : **0 overrun, 0 underrun**, rendu max 0,9 ms par bloc, cartwall 19,8 ms au p99 jusqu'au
-convertisseur. `tools/endurance.sh` rejoue l'essai d'endurance.
+WASAPI exclusive 10 ms, 48 kHz, one hour: **0 overrun, 0 underrun**, maximum render 0.9 ms per block, cart wall 19.8 ms at p99 down to the
+converter. `tools/endurance.sh` replays the endurance test.
 
-Décisions : [ADR-0001](../../adr/0001-client-serveur-moteur-partage.md) à [ADR-0005](../../adr/0005-sortie-logicielle-horloge-serveur.md),
+Decisions: [ADR-0001](../../adr/0001-client-serveur-moteur-partage.md) to [ADR-0005](../../adr/0005-sortie-logicielle-horloge-serveur.md),
 [ADR-0013](../../adr/0013-encodeurs-dsp-metadonnees.md), [ADR-0014](../../adr/0014-voice-tracking.md), [ADR-0045](../../adr/0045-audio-natif-miniaudio.md).

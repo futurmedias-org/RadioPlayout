@@ -1,252 +1,240 @@
-# ADR-0014 — Voice tracking : un élément normal, une session côté studio, un service côté serveur
+# ADR-0014 — Voice tracking: an ordinary item, a session on the studio side, a service on the server side
 
-**Statut** : accepté (2026-09-21)
+**English** · [Français](0014-voice-tracking.fr.md)
 
-**Décisions** :
-- **Un voice track est un élément de playlist ordinaire** (`Kind = Voicetrack`, fichier WAV, marqueurs posés) : cue-in / cue-out
-  = rognage des silences (marges 150 / 250 ms), **segue = l'instant où le suivant démarre** (talk-over sur l'intro), et les
-  marqueurs du précédent sont révisés (segue avancé à l'instant où la voix commence, fondu 2 s si elle coupe la fin, intro
-  ramenée si la voix commence pendant l'intro). L'automation rejoue ainsi exactement ce que l'animateur a entendu, sans code
-  spécial dans le moteur. `VoiceTrackPlanner` est pur et testé sur les cas limites (pas d'écoute préalable, suivant non lancé,
-  silences, titres avec emoji).
-- **La session tourne côté studio** (`VoiceTrackSession`, machine à états Idle → Previewing → Recording → RecordingWithNext →
-  Done) derrière `IVoiceTrackAudio` (fin du précédent et début du suivant joués sur le bus d'écoute, jamais l'antenne) et
-  `IVoiceRecorder` (micro → coupe-bas 80 Hz → gate → compresseur léger 3:1 → limiteur → WAV 24 bits, chaîne RT sans allocation,
-  écriture disque sur un thread dédié via anneau SPSC). Le serveur Linux n'a pas de micro : il ne fait que recevoir.
-- **Insertion dans la playlist en mémoire** : le précédent n'est remplacé par sa copie aux marqueurs révisés que s'il est encore
-  `Queued` ; s'il est déjà préchargé dans un lecteur (`Loaded`), son instance et ses marqueurs sont conservés (le slot en garde la
-  référence) et le VT s'insère après son segue d'origine, avec une note. Défaut trouvé et corrigé par la revue adversariale.
-- **Côté serveur** (`VoiceTrackService`) : le WAV devient un `MediaItem` de la station (dossier `voicetracks/<code>/<aaaa>/<mm>/`,
-  nom réservé atomiquement, auteur dans `Comment`, aucune migration) ; insertion dans une heure de log planifiée avec recalcul de
-  l'heure (heure chargée refusée) ; le titre précédent en médiathèque n'est **pas** modifié par défaut (le VT modifie l'instance
-  dans le log, pas le titre) ; purge des VT anciens et non référencés, limitée au dossier des VT (un dossier scanné en
-  `Voicetrack` n'est jamais purgé). Le transport client → serveur (upload multipart) arrive avec l'API du jalon 11 ;
-  en attendant, `LocalVoiceTrackStore` conserve la prise en local et `vt register` l'enregistre à la main.
-- **Fenêtre** : gros compteur unique (reste avant le segue du précédent, puis durée de la prise), boutons ≥ 72 px avec raccourci
-  (P écouter, R enregistrer, Espace suivant, S stop, Ctrl+R reprendre, Ctrl+S valider, Échap annuler), VU-mètre doublé du texte
-  dBFS, gate et compression en toutes lettres, timeline à trois pistes, avertissements du plan en ambre. Ouverture par Ctrl+T
-  depuis la playlist sur l'élément sélectionné et son suivant en attente.
+**Status**: accepted (2026-09-21)
 
-**Alternatives écartées** : un « objet VT » spécial dans l'automation (double logique de mix) ; traiter la voix en post-production
-(l'animateur doit entendre le rendu au moment de la prise) ; écrire le micro directement depuis le callback de capture (E/S sur
-thread audio) ; enregistrer le VT dans le titre précédent en médiathèque (un VT est propre à une diffusion).
+**Decisions**:
+- **A voice track is an ordinary playlist item** (`Kind = Voicetrack`, WAV file, markers set): cue-in / cue-out = trimming of the silences (margins
+  150 / 250 ms), **segue = the instant the next one starts** (talk-over on the intro), and the previous item's markers are revised (segue moved
+  forward to the instant the voice begins, 2 s fade if it cuts the end, intro brought back if the voice begins during the intro). The automation
+  thus replays exactly what the presenter heard, with no special code in the engine. `VoiceTrackPlanner` is pure and tested on the edge cases (no
+  prior listening, next not started, silences, titles with emoji).
+- **The session runs on the studio side** (`VoiceTrackSession`, state machine Idle → Previewing → Recording → RecordingWithNext → Done) behind
+  `IVoiceTrackAudio` (end of the previous and start of the next played on the monitoring bus, never the air) and `IVoiceRecorder` (microphone → 80 Hz
+  low cut → gate → light 3:1 compressor → limiter → 24-bit WAV, allocation-free RT chain, disk writes on a dedicated thread through an SPSC ring).
+  The Linux server has no microphone: it only receives.
+- **Insertion into the in-memory playlist**: the previous item is only replaced by its copy with revised markers if it is still `Queued`; if it is
+  already preloaded in a player (`Loaded`), its instance and markers are kept (the slot holds the reference) and the VT is inserted after its
+  original segue, with a note. Defect found and fixed by the adversarial review.
+- **Server side** (`VoiceTrackService`): the WAV becomes a `MediaItem` of the station (folder `voicetracks/<code>/<aaaa>/<mm>/`, name reserved
+  atomically, author in `Comment`, no migration); insertion into a scheduled log hour with recomputation of the time (loaded hour refused); the
+  previous track in the library is **not** modified by default (the VT modifies the instance in the log, not the track); purge of old, unreferenced
+  VTs, limited to the VT folder (a folder scanned as `Voicetrack` is never purged). The client → server transport (multipart upload) arrives with the
+  milestone 11 API; meanwhile, `LocalVoiceTrackStore` keeps the take locally and `vt register` registers it by hand.
+- **Window**: one big counter (time left before the previous item's segue, then the take duration), buttons ≥ 72 px with a shortcut (P preview, R
+  record, Space next, S stop, Ctrl+R retake, Ctrl+S validate, Esc cancel), VU meter doubled with dBFS text, gate and compression spelled out, a
+  three-track timeline, plan warnings in amber. Opened with Ctrl+T from the playlist on the selected item and its pending next one.
 
-**Réalisé en orchestration multi-agents** : quatre chantiers parallèles sur des fichiers disjoints à partir d'un contrat commun
-écrit d'abord (`VoiceTrackContracts.cs`), puis un relecteur adversarial par chantier ; les revues ont corrigé douze défauts
-(fuites de périphériques, réentrance à la fermeture d'une fenêtre, purge trop large, course sur la réservation de fichier, etc.) et
-ajouté les tests correspondants.
+**Alternatives rejected**: a special "VT object" in the automation (double mix logic); processing the voice in post-production (the presenter must
+hear the rendering at the time of the take); writing the microphone directly from the capture callback (I/O on the audio thread); recording the VT
+into the previous track in the library (a VT belongs to one airing).
 
-## Complément du 2026-09-23 — fenêtre refaite (« on comprend rien »), voix sur un ou deux éléments, onde en direct, réécoute
+**Carried out as a multi-agent orchestration**: four parallel workstreams on disjoint files from a common contract written first
+(`VoiceTrackContracts.cs`), then one adversarial reviewer per workstream; the reviews fixed twelve defects (device leaks, reentrancy when closing a
+window, too broad a purge, a race on file reservation, etc.) and added the matching tests.
 
-**Origine** : retour de l'exploitant sur le serveur d'essai : « Faut revoir complètement l'UI/UX de la page voice track, on comprend rien », puis « faudrait
-juste une forme d'onde en direct et pouvoir le caler entre deux éléments voire un élément ». La fenêtre de septembre alignait deux blocs de
-chiffres, sept boutons, un compteur dont le sens changeait et trois rectangles abstraits : rien ne disait quoi presser ni ce que les nombres
-voulaient dire.
+## Addendum of 2026-09-23 — window redone ("nobody understands anything"), voice on one or two items, live waveform, listen back
 
-**Décisions** :
-- **Déroulé guidé à la barre d'espace** (`VoiceTrackFlow`, règles pures) : bandeau « 1 DÉPART · 2 PARLER · 3 LANCER · 4 STOP · ÉCOUTER · VALIDER »
-  (étape courante pleine, faites cochées), une phrase qui dit ce que fera la prochaine touche, un seul bouton principal qui change avec l'étape,
-  puis quatre boutons de résultat (RÉÉCOUTER · REFAIRE · VALIDER · ANNULER). Espace = `Advance` (Idle → StartPreview → StartRecording → StartNext
-  → Stop → réécoute) ; les raccourcis directs restent. Un compteur unique dont le libellé dit ce qu'il compte (« fin de A dans », « voix »,
-  « intro restante », « prise »), ambre sous 3 s, rouge avec « vous parlez sur le chant ».
-- **Ligne de temps à trois pistes sur un axe commun** (`VoiceTrackTimelineControl` + `VoiceTrackTimelineModel` testé sans interface) : la fin de A
-  (moteur d'onde commun, marqueurs « enchaînement » / « fin », dessinée plus bas et éteinte là où elle baisse sous la voix), la voix, le début de
-  B (fin d'intro marquée, fantôme tant qu'il n'est pas lancé), une seule tête de lecture. Après le STOP la même image est le résultat : la voix
-  (par rapport à A) et le départ de B (dans la voix) se glissent à la souris ou par ±0,1 s ; `VoiceTrackPlanner.Revise` recale le plan sans
-  refaire le rognage, `NextStartRange` / `PreviousPositionRange` bornent, un refus est expliqué en une phrase.
-- **Vraie forme d'onde de la voix, en direct** : `VoiceRecorder.TakePeak()` fournit la crête réelle du signal traité depuis le dernier tic
-  (fusion sans verrou sur le thread de capture) ; `VoiceLevelHistory` la range dans des colonnes de 20 ms au format de la base (octet, échelle
-  racine carrée), gate noté par colonne ; le moteur d'onde commun la dessine comme un fichier analysé. Après le STOP, `WavPeakReader` recalcule
-  des pics propres depuis le WAV quand il est lisible et correspond à la prise (la session de démonstration garde l'onde en direct).
-- **Un ou deux éléments** : `IVoiceTrackSession.Previous` / `Next` nullables, `VoiceTrackPlanner.Build(previous?, next?)` (titre « VT : après A »
-  / « VT : avant B », `PreviousCues` null sans précédent : rien n'est retouché à l'insertion), `VoiceTrackSession` ignore StartPreview sans
-  précédent et StartNext sans suivant, `Playlist.InsertVoiceTrack` ne touche pas l'ancre sans PreviousCues, `InsertVoiceTrackBefore` pour
-  insérer avant B en mémoire. Côté client : Ctrl+T ouvre « entre A et B » ou « après A » sans suivant en attente ; le menu contextuel de la
-  playlist propose les trois ; « avant B » est ancré sur la ligne qui précède B (le serveur reçoit `PlaylistEntryIdBefore` = cette ligne et
-  `PreviousCues` null, qu'il gère déjà) ; sans ancre (B en tête) l'insertion locale se fait avant B, en télécommande le VT est seulement
-  enregistré en médiathèque (limite connue, API serveur inchangée).
-- **Réécoute du résultat** (`IVoiceTrackReplay`, `VoiceTrackAudio`) : trois players sur le bus PFL chaînés par le segue comme l'automation (A
-  depuis 3 s avant son enchaînement révisé avec son fondu, la voix armée sur ce segue, B armé sur le segue de la voix) ; `VoiceTrackSession.Audio`
-  expose le bus pour que le ViewModel retrouve ces capacités ; la session de démonstration les simule.
-- **Défaut latent corrigé** : au segue, le `Player` lance le suivant **et** entame le fondu de l'élément courant sur `FadeOutDuration`. Le VT
-  portait un fondu de 300 ms : à l'antenne la voix aurait été coupée 300 ms après le départ de B. `VoiceTrackFadeOutMs` vaut désormais 0 (la
-  voix continue jusqu'à son cue-out ; le rognage garde 250 ms de silence en queue, aucun clic) ; les tests du planificateur et de l'insertion
-  le fixent.
-- **Micro** : `VoiceMeterControl` mono à trois zones écrites (trop bas · bon · trop fort) plutôt que le vumètre stéréo des decks (deux barres,
-  échelle chiffrée) ; puces GATE et COMP (celle-ci seulement quand elle agit) ; plus de dBFS dans la vue.
-- **Vocabulaire** : enchaînement, début, fin d'intro, prise ; avertissements du planificateur réécrits en phrases avec quoi faire.
+**Origin**: feedback from the operator on the test server: "The UI/UX of the voice track page has to be completely redone, nobody understands anything",
+then "all we need is a live waveform and being able to fit it between two items, or even one item". The September window lined up two blocks of
+figures, seven buttons, a counter whose meaning changed and three abstract rectangles: nothing said what to press or what the numbers meant.
 
-**Écarté** : arrêt automatique de la prise à la fin de A dans le cas « après A » (couperait l'animateur au milieu d'une phrase : la prise
-s'arrête au STOP, le VT enchaîne à sa fin) ; normaliser l'onde de la voix au pic de la prise (elle rescalerait en direct et mentirait sur le
-niveau : échelle 1:1, le vumètre confirme) ; réutiliser `WaveformEditor` en trois exemplaires (un axe, une tête, le ducking et les poignées
-demandent un contrôle dédié sur le même moteur `WaveformSampler` / `WaveformGeometry`, comme l'éditeur de mix).
+**Decisions**:
+- **A guided flow on the space bar** (`VoiceTrackFlow`, pure rules): banner "1 DÉPART · 2 PARLER · 3 LANCER · 4 STOP · ÉCOUTER · VALIDER" ("1 START ·
+  2 SPEAK · 3 START NEXT · 4 STOP · LISTEN · VALIDATE") (current step filled, completed ones ticked), a sentence saying what the next key will do, a
+  single main button that changes with the step, then four result buttons (RÉÉCOUTER · REFAIRE · VALIDER · ANNULER, i.e. "Listen again · Redo ·
+  Validate · Cancel"). Space = `Advance` (Idle → StartPreview → StartRecording → StartNext → Stop → listen back); the direct shortcuts remain. A
+  single counter whose label says what it counts ("fin de A dans", "voix", "intro restante", "prise"), amber under 3 s, red with "vous parlez sur le
+  chant" ("you are speaking over the singing").
+- **Three-track timeline on a common axis** (`VoiceTrackTimelineControl` + `VoiceTrackTimelineModel`, tested without an interface): the end of A
+  (common waveform engine, "segue" / "end" markers, drawn lower and dimmed where it ducks under the voice), the voice, the start of B (end of intro
+  marked, ghost until it is started), a single playhead. After STOP the same picture is the result: the voice (relative to A) and the start of B
+  (inside the voice) are dragged with the mouse or by ±0.1 s; `VoiceTrackPlanner.Revise` readjusts the plan without redoing the trimming,
+  `NextStartRange` / `PreviousPositionRange` bound it, a refusal is explained in one sentence.
+- **Real waveform of the voice, live**: `VoiceRecorder.TakePeak()` provides the real peak of the processed signal since the last tick (lock-free merge
+  on the capture thread); `VoiceLevelHistory` stores it in 20 ms columns in the database format (byte, square-root scale), gate noted per column; the
+  common waveform engine draws it like an analysed file. After STOP, `WavPeakReader` recomputes clean peaks from the WAV when it is readable and
+  matches the take (the demo session keeps the live waveform).
+- **One or two items**: `IVoiceTrackSession.Previous` / `Next` nullable, `VoiceTrackPlanner.Build(previous?, next?)` (title "VT : après A" / "VT :
+  avant B", `PreviousCues` null with no previous: nothing is touched at insertion), `VoiceTrackSession` ignores StartPreview with no previous and
+  StartNext with no next, `Playlist.InsertVoiceTrack` does not touch the anchor without PreviousCues, `InsertVoiceTrackBefore` to insert before B in
+  memory. Client side: Ctrl+T opens "between A and B" or "after A" with no pending next; the playlist's context menu offers all three; "before B" is
+  anchored on the line that precedes B (the server receives `PlaylistEntryIdBefore` = that line and `PreviousCues` null, which it already handles);
+  with no anchor (B at the top) the local insertion is made before B, in remote control the VT is only recorded in the library (known limit, server
+  API unchanged).
+- **Listening back to the result** (`IVoiceTrackReplay`, `VoiceTrackAudio`): three players on the PFL bus chained by the segue like the automation (A
+  from 3 s before its revised segue with its fade, the voice armed on this segue, B armed on the voice's segue); `VoiceTrackSession.Audio` exposes the
+  bus so that the ViewModel finds these capabilities; the demo session simulates them.
+- **Latent defect fixed**: at the segue, the `Player` starts the next one **and** begins the current item's fade over `FadeOutDuration`. The VT
+  carried a 300 ms fade: on the air the voice would have been cut 300 ms after B started. `VoiceTrackFadeOutMs` is now 0 (the voice continues to its
+  cue-out; the trimming keeps 250 ms of silence at the tail, no click); the planner and insertion tests pin it.
+- **Microphone**: a mono `VoiceMeterControl` with three written zones (too low · good · too loud) rather than the decks' stereo VU meter (two bars,
+  numbered scale); GATE and COMP chips (the latter only when it acts); no more dBFS in the view.
+- **Vocabulary**: segue, start, end of intro, take; the planner's warnings rewritten as sentences saying what to do.
 
-**Conséquences** : `VoiceTrackViewModel` réécrit (mêmes commandes, plus `Advance`, `ReplayResult`, `NudgeVoice`, `NudgeNext`, `MoveHandle`,
-`SelectHandle` ; `AnchorEntryId` / `NextEntryId` remplacent `PreviousEntryId`), `MainViewModel.OpenVoiceTrack{,Between,Before,After}`,
-`VoiceTrackAnchorId`, `InsertVoiceTrack(anchor, next, plan)` ; `App.VoiceTrackFactory` et `MainWindow.OpenVoiceTrack` nullables ; trois clés de
-skin additives (`Brush.VT.Voice`, `.Voice.Envelope`, `.Ducked`). Tests : Radio.Tests VoiceTracking 54 (+9), Radio.Client.Tests VT 30 (dont le
-rendu hors écran de la fenêtre dans les cinq états × chaque skin × les trois placements), contrastes des nouvelles clés.
+**Rejected**: automatic stop of the take at the end of A in the "after A" case (would cut the presenter in the middle of a sentence: the take stops at
+STOP, the VT segues at its end); normalising the voice waveform to the take's peak (it would rescale live and lie about the level: 1:1 scale, the
+VU meter confirms); reusing `WaveformEditor` in three copies (one axis, one playhead, the ducking and the handles require a dedicated control on the
+same `WaveformSampler` / `WaveformGeometry` engine, like the mix editor).
 
-## Complément du 2026-10-01 — refonte 2026-10, lot D (détail dans l'ADR-0022, complément lot D)
-- **États lisibles** : badge PRÊT / ÉCOUTE / ENREGISTREMENT / TERMINÉ / ANNULÉ et sa phrase dans l'en-tête ; compteur en `TimeText`
-  (« 0:08 », « 7.9 ») ; textes secondaires en secondes françaises (« voix de 7,9 s après rognage ») ; puces du micro « Silence / Voix détectée »
-  et « Compression −1,8 dB ».
-- **Touches au sens commun** : M ouvre le micro, F12 = STOP, Retour arrière = nouvelle prise, Ctrl+S valide, 1 / 2 choisissent la poignée et
-  ← → la calent (0,1 s ; Maj 1 s ; Ctrl 0,01 s) ; R, S, Ctrl+R et Maj+← ne sont plus pris. `VoiceTrackKeyRouting` : Espace → déroulé, flèches
-  → poignée choisie (`NudgeSelectedCommand`), Alt ou combinaisons inconnues → laissées à la fenêtre.
-- Résultat « ◁ Réécouter · ↺ Nouvelle prise · ✓ Valider (seul vert) · Annuler » ; confirmations nommées (« Abandonner l'enregistrement en
-  cours ? », « Abandonner la prise sans la valider ? »).
+**Consequences**: `VoiceTrackViewModel` rewritten (same commands, plus `Advance`, `ReplayResult`, `NudgeVoice`, `NudgeNext`, `MoveHandle`,
+`SelectHandle`; `AnchorEntryId` / `NextEntryId` replace `PreviousEntryId`), `MainViewModel.OpenVoiceTrack{,Between,Before,After}`,
+`VoiceTrackAnchorId`, `InsertVoiceTrack(anchor, next, plan)`; `App.VoiceTrackFactory` and `MainWindow.OpenVoiceTrack` nullable; three additive skin
+keys (`Brush.VT.Voice`, `.Voice.Envelope`, `.Ducked`). Tests: Radio.Tests VoiceTracking 54 (+9), Radio.Client.Tests VT 30 (including the off-screen
+rendering of the window in the five states × each skin × the three placements), contrasts of the new keys.
 
-## Complément du 2026-10-01 (2) — voice track libre : avant, après ou pendant un élément, avec gestion du son
+## Addendum of 2026-10-01 — 2026-10 redesign, batch D (detail in ADR-0022, batch D addendum)
+- **Readable states**: badge PRÊT / ÉCOUTE / ENREGISTREMENT / TERMINÉ / ANNULÉ ("Ready / Listening / Recording / Done / Cancelled") and its sentence
+  in the header; counter in `TimeText` ("0:08", "7.9"); secondary texts in French seconds ("voix de 7,9 s après rognage"); microphone chips "Silence
+  / Voix détectée" and "Compression −1,8 dB".
+- **Keys with common sense**: M opens the microphone, F12 = STOP, Backspace = new take, Ctrl+S validates, 1 / 2 choose the handle and ← → nudge it
+  (0.1 s; Shift 1 s; Ctrl 0.01 s); R, S, Ctrl+R and Shift+← are no longer taken. `VoiceTrackKeyRouting`: Space → flow, arrows → chosen handle
+  (`NudgeSelectedCommand`), Alt or unknown combinations → left to the window.
+- Result "◁ Réécouter · ↺ Nouvelle prise · ✓ Valider (only green) · Annuler" ("Listen again · New take · Validate · Cancel"); named confirmations
+  ("Abandonner l'enregistrement en cours ?", "Abandonner la prise sans la valider ?").
 
-**Origine** : l'exploitant, qui migre depuis mAirList : « L'idée serait que les gens puissent faire du voicetrack libre dans la programmation, ils
-rajoutent ce qu'ils veulent avant, après ou pendant avec une gestion du son ». Jusqu'ici une voix se posait seulement entre deux éléments de la
-playlist d'antenne (Ctrl+T), jamais dans une heure planifiée à l'avance, jamais par-dessus un titre, et rien ne réglait le son.
+## Addendum of 2026-10-01 (2) — free voice track: before, after or during an item, with sound management
 
-**Décisions** :
-- **Avant / après : toujours un élément ordinaire.** La voix « avant B » ou « après A » reste une ligne `Voicetrack` posée par
-  `VoiceTrackPlanner` (rognage, segue = départ du suivant, marqueurs révisés du précédent), dans la playlist d'antenne comme dans une heure
-  planifiée. Elle porte deux réglages de son : le **gain de la voix** (marqueur `GainDb` du VT, −12 à +12 dB, `VoiceTrackPlanner.WithSound`)
-  et la **baisse de ce qui joue sous elle** (`VoiceDuckDto` sur la ligne du VT : profondeur 0 à −30 dB, défaut −12 ; descente 400 ms ;
-  remontée 800 ms ; 0 dB = comportement d'avant). Le point de talk-over reste celui du calage (poignées de la fenêtre). Les marqueurs
-  existants ne savaient pas l'exprimer (le fondu de segue mène au silence, le fondu d'entrée part du silence) : la baisse des voisins réutilise
-  l'enveloppe de la voix posée, calculée par le moteur à partir du VT, rien n'est écrit sur les voisins.
-- **Pendant : une voix posée, rattachée à sa ligne hôte.** C'est le seul cas qui revient sur « pas d'objet VT spécial dans l'automation » :
-  une voix par-dessus un titre ne peut pas être une ligne (elle n'a pas de place dans l'enchaînement, ne doit prendre aucun temps d'antenne,
-  doit partir à l'échantillon près au milieu de l'hôte et le baisser). Le refus de septembre visait une **seconde logique de mix** ; il n'y en
-  a pas : la voix posée réutilise le mécanisme du segue (un player armé, démarré par le thread audio de l'hôte au bon échantillon) et une
-  enveloppe de gain du player. `VoiceOverlayDto` sur la ligne (playlist et log) : le voice track (copie figée, `MediaItemId`), son début et sa
-  fin audibles, le **décalage depuis le cue-in de l'hôte**, la baisse (dB), la descente, la remontée, le gain de la voix. Une seule voix
-  posée par ligne (deux voix sur un même titre : l'une avant ou après). Une commande ou un voice track ne portent pas de voix.
-- **Moteur** (`Radio.Audio`) : enveloppe de baisse dans `Player` (multiplie le gain, indépendante des fondus et du fader, rampe en S,
-  remise à l'unité à chaque départ), commande `RampGain(cible, durée)`, et `OverlayCue` (immuable, publiée par référence comme `ArmNext`)
-  déclenchée par la position de l'hôte : descente à (voix − descente), départ de la voix à l'échantillon près (même bus, second passage du
-  bus comme pour un segue), remontée à la fin de la voix, ou extinction (`ReleaseToSilence`) qui termine le player comme un fondu et remplace
-  son fondu de segue. Deux cues par player : `ArmOverlay` (sa voix) et `ArmDuck` (baisse sous un VT voisin). Contrat temps réel tenu :
-  aucune allocation (test à 0 octet traversant descente, voix, remontée, extinction et `RampGain`), aucun verrou.
-- **Automation** : réserve de players de voix créée à la demande, par bus (au plus un par player d'antenne, plus un pour une voix qui finit
-  seule), **préchargée avec l'hôte** ; la cue est armée sur le player de l'hôte, ses positions comptent depuis le départ de la lecture
-  (reprise en cours d'élément comprise). Baisse des voisins d'un VT recalculée à chaque tour en AUTO, sans allocation : le précédent armé sur
-  un VT qui baisse descend avant la voix, ne fond plus à son segue, reste sous la voix et s'éteint au départ du suivant du VT (à la fin de la
-  voix sans suivant lancé dessous) ; le suivant lancé par le segue du VT part baissé et remonte à la fin de la voix.
-- **Cas limites, règles retenues** (chacune testée sur le vrai moteur en simulation déterministe) :
-  - hôte arrêté, sauté, coupé en fondu, PLAY NEXT, heure fixe : la cue est désarmée (une voix pas encore partie ne part plus, même pendant
-    le fondu de l'hôte) et une voix qui parle est coupée en **300 ms** ; un hôte qui fond garde sa baisse (pas de remontée pendant un fondu) ;
-  - **voix plus longue que ce qui reste de l'hôte** : elle continue seule après le départ du suivant, qui n'est **pas** baissé (il n'a rien
-    demandé) ; la fenêtre le dit (« La voix dépasse la fin de « X » de 2,3 s : elle continue seule sur le suivant, qui n'est pas baissé. ») ;
-  - suivant lancé à la main pendant un VT qui baisse : il part à son niveau (la voix qui justifiait la baisse est coupée) ;
-  - fichier de voix manquant ou illisible, aucun player de voix libre : incident, l'hôte passe sans baisse ;
-  - reprise après l'instant de la voix : incident « reprise », la voix ne passe pas ; avant : elle part à sa place ; pause : elle se fige
-    avec l'hôte ;
-  - modification à chaud (`AutomationEngine.UpdateOverlay`) : en attente ou préchargée, la voix est rechargée ; à l'antenne, acceptée tant
-    qu'elle n'est pas partie et que la descente n'a pas commencé ; une voix qui parle ne se déplace plus, elle se retire (coupée en 300 ms,
-    l'hôte remonte) ;
-  - **temps d'antenne** : une voix posée n'en ajoute aucun (`AirTime`, backtiming et durée de l'heure inchangés) ; un VT avant / après en
-    ajoute comme avant ;
-  - **as-run** : `OverlayEvent` (départ, fin, coupure), séparé de `EntryEvent` : la voix ne change ni le titre à l'antenne (now-playing,
-    encodeurs) ni les déclencheurs « début d'élément » ; serveur et poste l'écrivent comme une ligne `Voicetrack` rattachée à l'hôte ;
-  - recyclage d'un élément joué : la copie part sans sa voix posée (propre à cette diffusion), un VT garde son réglage de baisse.
-- **Défaut latent corrigé** : la copie d'un précédent aux marqueurs révisés (`InsertVoiceTrack`) perdait son origine, son heure de log et son
-  écran, et le plan perdait l'origine « insertion à la main » du VT ; tous les champs sont maintenant copiés.
+**Origin**: the operator, who is migrating from mAirList: "The idea would be that people can do free voice tracking in the scheduling, adding what
+they want before, after or during, with sound management". Until now a voice could only be placed between two items of the on-air playlist
+(Ctrl+T), never in an hour scheduled in advance, never over a track, and nothing adjusted the sound.
 
-- **Serveur (contrat 1.6, ajouts compatibles)** : colonnes de la voix posée et de la baisse sur `LogEntries` et `PlaylistEntries`
-  (migration MariaDB `VoiceOverlay` ; SQLite des tests par `EnsureCreated`, comme les autres), copiées du log vers la playlist au
-  chargement de l'heure et relues au redémarrage. `PUT` / `DELETE S/log/entries/{id}/overlay` : le voice track (`mediaItemId`, enregistré
-  seul par `POST S/voicetracks`) fait foi pour le chemin, le titre et la durée (jamais le chemin du poste) ; heure chargée refusée (409, la
-  voix se pose alors dans la playlist par `SetOverlay`), ligne d'un écran intégré, commande ou VT refusées ; pas de recalcul (aucun temps
-  d'antenne), l'heure passe « modifiée à la main » avec une note. `POST S/voicetracks` gagne `logEntryIdAfter` / `playlistEntryIdAfter`
-  (voix avant une ligne, même quand elle ouvre l'heure : le VT reprend son heure fixe ou souple, la ligne enchaîne sous la voix ; la limite
-  « avant B en tête » du complément du 2026-09-23 tombe) et `duck`. Rôle **animateur** pour tout cela, comme le voice tracking qui insérait
-  déjà dans une heure planifiée ; l'édition générale du log reste au programmateur. Une ligne déplacée garde sa voix, une ligne remplacée la
-  perd (note « voix posée retirée ») ; la purge garde les voice tracks posés. CLI : `vt register … --before-log <ligne>` et
-  `--over-log <ligne> --at <s>`. As-run : `OverlayEvent.ToAsRun`, commun au serveur et au poste.
-- **Défaut latent corrigé côté serveur** : l'insertion d'un VT dans une heure planifiée ne la marquait pas « modifiée à la main » (une
-  génération « conserver les heures modifiées » pouvait l'écraser) et ne tenait pas l'audit (version, auteur, poste) ; la copie de la ligne
-  précédente perdait son écran.
-- **Poste** : clic droit « Voice track avant… », « Voice track après… », « Voice track pendant… » dans la Programmation (heure planifiée non
-  chargée, hors ligne d'écran) et dans la playlist d'antenne (élément en attente). Avant / après rouvrent la fenêtre de voice track existante
-  sur la ligne seule (voix « avant B » / « après A »), qui gagne un bouton « Son » (gain de la voix, baisse sous la voix) à côté de « Valider » ; pendant
-  ouvre une fenêtre propre (`VoiceOverWindow`) qui reprend la grammaire de la ligne de temps du voice track : piste « Élément » (onde réelle,
-  dessinée plus bas et éteinte là où elle baisse, rampes tracées) et piste « Voix », glisser ou ± 0,1 s. La prise se fait sur la même
-  session audio : l'élément en PFL, baissé en direct quand le micro s'ouvre (`IVoiceMonitorDuck`), pour que l'animateur entende ce que
-  l'auditeur entendra ; la réécoute rejoue le résultat sur le PFL avec la même enveloppe (`IVoiceOverReplay`). « Importer un fichier »
-  (WAV) remplace la prise ; un fichier importé n'est jamais supprimé par Annuler. La voix est d'abord déposée comme voice track (une seule
-  fois, même si la pose est refusée puis revalidée), puis posée par `PUT …/overlay` ou la commande `SetOverlay`. Sous la ligne hôte, badge
-  « 🎙 voix 0:12 à 1:30 · −12 dB » (détail en infobulle), « Modifier… » et « Retirer… » (confirmation qui nomme l'élément) ; une ligne VT
-  avec baisse porte la puce « dessous −12 dB ». Démonstration : magasin de log local et session simulée sans micro.
+**Decisions**:
+- **Before / after: always an ordinary item.** The voice "before B" or "after A" stays a `Voicetrack` line placed by `VoiceTrackPlanner` (trimming,
+  segue = start of the next, revised markers of the previous), in the on-air playlist as in a scheduled hour. It carries two sound settings: the
+  **voice gain** (`GainDb` marker of the VT, −12 to +12 dB, `VoiceTrackPlanner.WithSound`) and the **ducking of what plays under it** (`VoiceDuckDto`
+  on the VT's line: depth 0 to −30 dB, default −12; descent 400 ms; rise 800 ms; 0 dB = earlier behaviour). The talk-over point remains that of the
+  fitting (window handles). The existing markers could not express it (the segue fade leads to silence, the fade-in starts from silence): the
+  ducking of the neighbours reuses the voice-over's envelope, computed by the engine from the VT, nothing is written on the neighbours.
+- **During: a voice-over, attached to its host line.** This is the only case that goes back on "no special VT object in the automation": a voice over
+  a track cannot be a line (it has no place in the segue, must take no air time, must start to the sample in the middle of the host and duck it). The
+  September refusal targeted a **second mix logic**; there is none: the voice-over reuses the segue mechanism (an armed player, started by the host's
+  audio thread at the right sample) and a player gain envelope. `VoiceOverlayDto` on the line (playlist and log): the voice track (frozen copy,
+  `MediaItemId`), its audible start and end, the **offset from the host's cue-in**, the ducking (dB), the descent, the rise, the voice gain. One
+  voice-over per line (two voices on the same track: one before or after). A command or a voice track carries no voice.
+- **Engine** (`Radio.Audio`): a ducking envelope in `Player` (multiplies the gain, independent of the fades and the fader, S-shaped ramp, reset to
+  unity at each start), the `RampGain(target, duration)` command, and `OverlayCue` (immutable, published by reference like `ArmNext`) triggered by the
+  host's position: descent at (voice − descent), start of the voice to the sample (same bus, second pass of the bus as for a segue), rise at the end
+  of the voice, or extinction (`ReleaseToSilence`) which ends the player like a fade and replaces its segue fade. Two cues per player:
+  `ArmOverlay` (its voice) and `ArmDuck` (ducking under a neighbouring VT). Real-time contract held: no allocation (a test at 0 bytes across descent,
+  voice, rise, extinction and `RampGain`), no lock.
+- **Automation**: a pool of voice players created on demand, per bus (at most one per on-air player, plus one for a voice that finishes alone),
+  **preloaded with the host**; the cue is armed on the host's player, its positions count from the start of playback (resumption in the middle of an
+  item included). Ducking of a VT's neighbours recomputed at every turn in AUTO, with no allocation: the previous one armed on a ducking VT descends
+  before the voice, no longer fades at its segue, stays under the voice and goes out when the VT's next starts (at the end of the voice with no next
+  started underneath); the next one started by the VT's segue starts ducked and rises at the end of the voice.
+- **Edge cases, rules adopted** (each tested on the real engine in deterministic simulation):
+  - host stopped, skipped, cut with a fade, PLAY NEXT, fixed time: the cue is disarmed (a voice not yet started no longer starts, even during the
+    host's fade) and a voice that is speaking is cut in **300 ms**; a fading host keeps its ducking (no rise during a fade);
+  - **voice longer than what remains of the host**: it continues alone after the next starts, and the next is **not** ducked (it asked for nothing);
+    the window says so ("La voix dépasse la fin de « X » de 2,3 s : elle continue seule sur le suivant, qui n'est pas baissé.");
+  - next started by hand during a ducking VT: it starts at its level (the voice that justified the ducking is cut);
+  - voice file missing or unreadable, no free voice player: incident, the host passes without ducking;
+  - resumption after the voice's instant: "reprise" incident, the voice does not play; before: it starts in its place; pause: it freezes with the
+    host;
+  - live modification (`AutomationEngine.UpdateOverlay`): pending or preloaded, the voice is reloaded; on the air, accepted as long as it has not
+    started and the descent has not begun; a voice that is speaking no longer moves, it is removed (cut in 300 ms, the host rises);
+  - **air time**: a voice-over adds none (`AirTime`, backtiming and hour duration unchanged); a before / after VT adds some as before;
+  - **as-run**: `OverlayEvent` (start, end, cut), separate from `EntryEvent`: the voice changes neither the title on the air (now-playing, encoders)
+    nor the "start of item" triggers; server and studio app write it as a `Voicetrack` line attached to the host;
+  - recycling a played item: the copy starts without its voice-over (specific to that airing), a VT keeps its ducking setting.
+- **Latent defect fixed**: the copy of a previous item with revised markers (`InsertVoiceTrack`) lost its origin, its log time and its break, and the
+  plan lost the VT's "manual insertion" origin; all fields are now copied.
 
-**Écarté** : une voix posée comme ligne de durée nulle (elle aurait déclenché le suivant, l'ordre aurait dû porter une position dans le
-temps) ; baisser le suivant quand une voix déborde de son hôte ; plusieurs voix par ligne (chevauchements et enveloppes composées pour un besoin
-rare) ; lancer la baisse depuis la boucle du moteur (20 ms de gigue : la descente doit finir pile à la voix) ; écrire la baisse des voisins
-sur leurs lignes (elle dépend du VT, qui peut être retiré ou déplacé).
+- **Server (contract 1.6, compatible additions)**: columns for the voice-over and the ducking on `LogEntries` and `PlaylistEntries` (MariaDB
+  migration `VoiceOverlay`; test SQLite through `EnsureCreated`, like the others), copied from the log to the playlist at hour loading and re-read at
+  restart. `PUT` / `DELETE S/log/entries/{id}/overlay`: the voice track (`mediaItemId`, recorded alone through `POST S/voicetracks`) is authoritative
+  for the path, the title and the duration (never the studio app's path); loaded hour refused (409, the voice is then placed in the playlist through
+  `SetOverlay`), line of an integrated break, command or VT refused; no recomputation (no air time), the hour becomes "modified by hand" with a note.
+  `POST S/voicetracks` gains `logEntryIdAfter` / `playlistEntryIdAfter` (voice before a line, even when it opens the hour: the VT takes over its fixed
+  or soft time, the line segues under the voice; the "before B at the top" limit of the 2026-09-23 addendum falls) and `duck`. **Presenter** role for
+  all of this, like voice tracking which already inserted into a scheduled hour; general log editing stays with the music scheduler. A moved line
+  keeps its voice, a replaced line loses it (note "voix posée retirée"); the purge keeps the placed voice tracks. CLI: `vt register … --before-log
+  <line>` and `--over-log <line> --at <s>`. As-run: `OverlayEvent.ToAsRun`, common to the server and the studio app.
+- **Latent defect fixed on the server side**: inserting a VT into a scheduled hour did not mark it "modified by hand" (a "keep the modified hours"
+  generation could overwrite it) and did not keep the audit (version, author, studio app); the copy of the previous line lost its break.
+- **Studio app**: right-click "Voice track avant…", "Voice track après…", "Voice track pendant…" ("Voice track before / after / during…") in the
+  Programmation screen (scheduled hour not loaded, outside a break line) and in the on-air playlist (pending item). Before / after reopen the existing
+  voice track window on the line alone (voice "before B" / "after A"), which gains a "Son" ("Sound") button (voice gain, ducking under the voice) next
+  to "Valider"; during opens its own window (`VoiceOverWindow`) which reuses the voice track timeline grammar: an "Élément" ("Item") track (real
+  waveform, drawn lower and dimmed where it ducks, ramps drawn) and a "Voix" ("Voice") track, drag or ± 0.1 s. The take is made on the same audio
+  session: the item on PFL, ducked live when the microphone opens (`IVoiceMonitorDuck`), so the presenter hears what the listener will hear; listening
+  back replays the result on the PFL with the same envelope (`IVoiceOverReplay`). "Importer un fichier" ("Import a file") (WAV) replaces the take; an
+  imported file is never deleted by Cancel. The voice is first deposited as a voice track (only once, even if the placement is refused then
+  revalidated), then placed by `PUT …/overlay` or the `SetOverlay` command. Under the host line, badge "🎙 voix 0:12 à 1:30 · −12 dB" (detail in the
+  tooltip), "Modifier…" and "Retirer…" ("Edit…" and "Remove…") (confirmation that names the item); a VT line with ducking carries the chip "dessous
+  −12 dB". Demo: local log store and simulated session with no microphone.
 
-## Complément du 2026-11-02 — voix préparées à l'avance : prévoir, lister, remplir (contrat 1.13, serveur)
+**Rejected**: a voice-over as a zero-duration line (it would have triggered the next, the order would have had to carry a position in time); ducking
+the next one when a voice overruns its host; several voices per line (overlaps and composed envelopes for a rare need); starting the ducking from the
+engine loop (20 ms of jitter: the descent must end exactly at the voice); writing the neighbours' ducking on their lines (it depends on the VT, which
+can be removed or moved).
 
-**Origine** : l'exploitant veut que l'animateur prépare ses voix dans la Programmation plutôt qu'en direct. Depuis le 2026-10-01, une voix
-libre se pose avant, après ou pendant une ligne d'une heure planifiée, mais rien ne permettait de **prévoir** où vont les voix, de **lister**
-ce qu'il reste à enregistrer, ni de **remplir** une place prévue en la gardant.
+## Addendum of 2026-11-02 — voices prepared in advance: plan, list, fill (contract 1.13, server)
 
-**Décisions** :
-- **Prévoir : un créneau d'horloge « Voice track »** (`ClockSlotKind.VoiceTrack` = 8, ajouté en fin d'enum), avec un libellé facultatif et
-  une durée prévue (`ClockSlot.DurationMs`, 1 s à 10 min, 20 s par défaut). Liste principale seulement (refusé dans une horloge d'écran).
-- **Représentation : une ligne de log « emplacement »**, `Kind = Voicetrack` sans média, marquée par une colonne `LogEntries.VoiceSlotMs` (la
-  durée prévue). L'absence de média et le kind ne suffisaient pas : une fois remplie, la ligne doit rester un emplacement (pour être
-  réenregistrée ou vidée, et listée comme telle, à côté des voix libres et d'un voice track tiré d'une catégorie « VT »), et vidée elle doit
-  retrouver sa durée prévue. Migration MariaDB `VoiceSlots` (SQLite des tests par `EnsureCreated`) : `ClockSlots.DurationMs`,
-  `LogEntries.VoiceSlotMs` et la révision du précédent (`VoiceSlotPrevEntryId`, `VoiceSlotPrevSegueMs`, `VoiceSlotPrevFadeOutMs`,
-  `VoiceSlotPrevIntroEndMs`). Le libellé est dans `SourceLabel` ; l'auteur et la date restent sur le voice track (« VT par … », date d'ajout),
-  comme pour toute voix (aucune entité dédiée).
-- **Génération** : l'emplacement vide (« Voice track à enregistrer » ou son libellé, chemin vide) prend sa durée prévue dans le minutage de
-  l'heure ; le remplissage qui le précède la réserve ; il reprend l'heure fixe du créneau comme un élément.
-- **Remplir à la même place** (`VoiceTrackService.FillSlotAsync`, `POST S/voicetracks` avec `logEntryIdSlot`, ou `PUT
-  S/log/entries/{id}/voicetrack` avec un voice track déjà déposé) : la ligne de l'emplacement devient la copie figée du voice track (même
-  identifiant, même position, même heure fixe). Le précédent est révisé exactement comme pour une voix libre « après A » (segue, fondu, fin
-  d'intro ramenée) ; il s'agit de la ligne qui **s'entend** juste avant dans la même heure (ni commande, ni emplacement vide). Ses
-  marqueurs d'avant sont gardés sur l'emplacement : **réenregistrer** les restaure avant d'appliquer la nouvelle révision (sinon les prises
-  successives avanceraient le segue de proche en proche), **vider** (`DELETE`) les restaure et rend la durée prévue. La prise remplacée ou
-  retirée n'est plus référencée : la purge existante la retire après sa rétention. Une prise qui vise un emplacement est vérifiée avant
-  d'écrire le fichier (aucun orphelin pour un refus prévisible). L'heure est recalculée (écrans compris) et auditée, mais pas marquée
-  « modifiée à la main » : sa structure reste celle de l'horloge, et c'est la voix enregistrée qui la protège (ci-dessous).
-- **Antenne : retrait au chargement de l'heure, pas de saut par l'automation.** Un emplacement encore vide quand l'heure entre dans la
-  playlist (`LogLoader`, 15 min avant) n'y entre pas : ligne de log en état 3 (« sautée »), heure fixe ou top implicite reportés sur la ligne
-  suivante, départs suivants avancés de la durée prévue jusqu'à la prochaine heure imposée, incident `voicetrack` « voice track non
-  enregistrée : 07:12, après « Titre » (libellé) », qui ne fait jamais échouer le chargement. C'est l'endroit le plus sûr : le moteur temps
-  réel ne voit que des lignes jouables (aucun cas particulier, aucune allocation ni logique de mix en plus, pas d'objet VT : la décision de
-  septembre tient), le backtiming et le poste ne montrent jamais une ligne sans fichier, et rien n'échoue au préchargement. L'heure est plus
-  courte de la durée prévue : le bouche-trou avant l'heure fixe suivante la couvre comme pour toute heure courte. Une fois l'heure chargée,
-  la voix se pose dans la playlist (voix libre), comme avant.
-- **Régénération** : constat, une voix libre n'était protégée que par l'option « conserver les heures modifiées à la main » (une génération
-  sans l'option, ou « Régénérer cette heure », l'effaçait). Désormais une heure qui porte **une voix enregistrée** (emplacement rempli, voix
-  libre, voix posée) n'est **jamais** écrasée, quelle que soit l'option ; le rapport dit pourquoi (`HourLocked`, info, « Cette heure contient
-  une voix enregistrée (1 emplacement rempli) : elle a été conservée telle quelle », conseil : vider ou retirer les voix pour la régénérer).
-  Une heure aux seuls emplacements vides se régénère normalement.
-- **Lire** (`VoiceTrackScheduleService`, `GET S/log/voicetracks`, 14 jours au plus) : heure par heure, emplacements vides et remplis, voix
-  libres, voix posées ; position, départ prévu, libellé, état, auteur et date, durée ; précédent et suivant qui s'entendent (à travers les
-  heures contiguës), avec leurs marqueurs — pour le précédent d'un emplacement rempli, ceux d'avant la prise ; totaux par heure, jour et
-  période ; heures chargées, commencées ou passées non modifiables (le remplissage et le vidage les refusent aussi, 409).
-- **Droits** : constat, l'animateur (Host) pouvait déjà déposer un voice track, l'insérer avant / après une ligne d'une heure planifiée et
-  poser ou retirer une voix pendant une ligne ; tout le reste de l'édition du log était au programmateur. On garde cette ligne : l'animateur
-  lit les voix (comme tout observateur), remplit et vide les emplacements, pose des voix libres, sur ses stations ; retirer une ligne (même
-  une voix libre ou un emplacement), remplacer, déplacer, insérer, générer, régénérer, importer et les horloges restent au programmateur.
-- **Administration web** : page « Voice tracks » (groupe « Programmation »), lecture seule pour tout compte connecté : 7 prochains jours,
-  voix à enregistrer par jour et par heure, emplacements vides avec le précédent et le suivant. L'enregistrement se fait au poste.
-- **CLI** : `program vt <station> [--date] [--days]`, `vt register … --slot <ligne>`, `vt clear <station> <ligne>`.
+**Origin**: the operator wants the presenter to prepare their voices in the Programmation screen rather than live. Since 2026-10-01, a free voice can
+be placed before, after or during a line of a scheduled hour, but nothing allowed **planning** where the voices go, **listing** what remains to be
+recorded, or **filling** a planned place while keeping it.
 
-**Écarté** : un drapeau sans colonne (absence de média + kind : un emplacement rempli redevenait une voix libre, et sa durée prévue se
-perdait) ; détourner des colonnes existantes (`MaxItems`, colonnes de voix posée) pour la durée ou la révision du précédent ; sauter
-l'emplacement dans l'automation (cas particulier temps réel, ligne sans fichier en playlist, préchargement en échec, backtiming faux) ;
-relire les marqueurs du précédent en médiathèque pour les restaurer (faux si l'élément a changé depuis la génération, impossible pour une
-ligne hors médiathèque) ; protéger une heure remplie par « modifiée à la main » (un emplacement vidé l'aurait laissée protégée, et l'option
-pouvait être décochée).
+**Decisions**:
+- **Plan: a "Voice track" clock slot** (`ClockSlotKind.VoiceTrack` = 8, added at the end of the enum), with an optional label and a planned duration
+  (`ClockSlot.DurationMs`, 1 s to 10 min, 20 s by default). Main list only (refused in a break clock).
+- **Representation: a "placeholder" log line**, `Kind = Voicetrack` with no media, marked by a column `LogEntries.VoiceSlotMs` (the planned duration).
+  The absence of media and the kind were not enough: once filled, the line must remain a placeholder (to be re-recorded or emptied, and listed as
+  such, next to free voices and a voice track drawn from a "VT" category), and emptied it must get its planned duration back. MariaDB migration
+  `VoiceSlots` (test SQLite through `EnsureCreated`): `ClockSlots.DurationMs`, `LogEntries.VoiceSlotMs` and the revision of the previous item
+  (`VoiceSlotPrevEntryId`, `VoiceSlotPrevSegueMs`, `VoiceSlotPrevFadeOutMs`, `VoiceSlotPrevIntroEndMs`). The label is in `SourceLabel`; the author and
+  the date stay on the voice track ("VT par …", date added), as for any voice (no dedicated entity).
+- **Generation**: the empty placeholder ("Voice track à enregistrer" or its label, empty path) takes its planned duration in the hour's timing; the
+  filler that precedes it reserves it; it takes over the slot's fixed time like an item.
+- **Fill in the same place** (`VoiceTrackService.FillSlotAsync`, `POST S/voicetracks` with `logEntryIdSlot`, or `PUT S/log/entries/{id}/voicetrack`
+  with a voice track already deposited): the placeholder's line becomes the frozen copy of the voice track (same identifier, same position, same
+  fixed time). The previous item is revised exactly as for a free voice "after A" (segue, fade, intro brought back); it is the line that is
+  **heard** just before in the same hour (neither a command nor an empty placeholder). Its earlier markers are kept on the placeholder:
+  **re-recording** restores them before applying the new revision (otherwise successive takes would advance the segue step by step), **emptying**
+  (`DELETE`) restores them and gives the planned duration back. The replaced or removed take is no longer referenced: the existing purge removes it
+  after its retention. A take that targets a placeholder is checked before writing the file (no orphan for a foreseeable refusal). The hour is
+  recomputed (breaks included) and audited, but not marked "modified by hand": its structure stays that of the clock, and it is the recorded voice
+  that protects it (below).
+- **Air: removal at hour loading, no skipping by the automation.** A placeholder still empty when the hour enters the playlist (`LogLoader`, 15 min
+  before) does not enter it: log line in state 3 ("skipped"), fixed time or implicit top carried over to the next line, following starts advanced by
+  the planned duration up to the next imposed time, `voicetrack` incident "voice track non enregistrée : 07:12, après « Titre » (libellé)", which
+  never makes loading fail. It is the safest place: the real-time engine only sees playable lines (no special case, no extra allocation or mix logic,
+  no VT object: the September decision holds), backtiming and the studio app never show a line with no file, and nothing fails at preloading. The
+  hour is shorter by the planned duration: the filler before the next fixed time covers it as for any short hour. Once the hour is loaded, the voice
+  is placed in the playlist (free voice), as before.
+- **Regeneration**: finding, a free voice was only protected by the "keep hours modified by hand" option (a generation without the option, or
+  "Régénérer cette heure" ("Regenerate this hour"), erased it). Now an hour that carries **a recorded voice** (filled placeholder, free voice,
+  voice-over) is **never** overwritten, whatever the option; the report says why (`HourLocked`, info, "Cette heure contient une voix enregistrée (1
+  emplacement rempli) : elle a été conservée telle quelle", advice: empty or remove the voices to regenerate it). An hour with only empty
+  placeholders regenerates normally.
+- **Read** (`VoiceTrackScheduleService`, `GET S/log/voicetracks`, 14 days at most): hour by hour, empty and filled placeholders, free voices,
+  voice-overs; position, planned start, label, state, author and date, duration; previous and next items that are heard (across contiguous hours),
+  with their markers — for the previous item of a filled placeholder, those from before the take; totals per hour, day and period; loaded, started
+  or past hours cannot be modified (filling and emptying refuse them too, 409).
+- **Permissions**: finding, the presenter (Host) could already deposit a voice track, insert it before / after a line of a scheduled hour and place
+  or remove a voice during a line; everything else in log editing belonged to the music scheduler. We keep that line: the presenter reads the voices
+  (like any observer), fills and empties placeholders, places free voices, on their stations; removing a line (even a free voice or a placeholder),
+  replacing, moving, inserting, generating, regenerating, importing and the clocks stay with the music scheduler.
+- **Web administration**: "Voice tracks" page (group "Programmation"), read-only for any logged-in account: next 7 days, voices to record per day
+  and per hour, empty placeholders with the previous and next items. Recording is done on the studio app.
+- **CLI**: `program vt <station> [--date] [--days]`, `vt register … --slot <line>`, `vt clear <station> <line>`.
 
-**Limites connues** : une voix en tête d'heure ne révise pas la fin de l'heure précédente (le contexte la montre, la révision ne traverse
-pas les heures) ; deux emplacements qui se suivent se remplissent dans l'ordre (le second se cale sur le premier rempli) ; vider ou
-réenregistrer restaure le précédent révisé par cet emplacement, même s'il a été retouché depuis par un autre ; un poste 1.12 affiche un
-emplacement comme une ligne voice track sans fichier et ne le remplit pas.
+**Rejected**: a flag with no column (absence of media + kind: a filled placeholder became a free voice again, and its planned duration was lost);
+hijacking existing columns (`MaxItems`, voice-over columns) for the duration or the previous item's revision; skipping the placeholder in the
+automation (a real-time special case, a line with no file in the playlist, preloading failure, wrong backtiming); re-reading the previous item's
+markers in the library to restore them (wrong if the item has changed since generation, impossible for a line outside the library); protecting a
+filled hour with "modified by hand" (an emptied placeholder would have left it protected, and the option could be unticked).
 
-**Conséquences** : contrat 1.13 (ajouts facultatifs : `ClockSlotDto.durationMs`, `LogEntryDto.voiceSlotMs`, `RegisterVoiceTrackRequest.logEntryIdSlot`,
-`VoiceSlotFillRequest`, `VoiceTrackSchedule*Dto`, points d'entrée `GET S/log/voicetracks`, `PUT` / `DELETE S/log/entries/{id}/voicetrack`) ;
-`LogLoader` reçoit l'émetteur d'incidents du service d'antenne ; `Radio.Client.Core` gagne `ILogStore.GetVoiceTrackScheduleAsync` /
-`FillVoiceSlotAsync` / `ClearVoiceSlotAsync` et `IVoiceTrackStore.CommitToSlotAsync` (implémentations par défaut, API implémentée).
-Tests : `VoiceSlotServiceTests`, `VoiceSlotApiTests`, `VoiceTracksAdminPageTests`, migration MariaDB vérifiée.
-Le poste (Programmation : prévoir, liste des voix, enregistrer sur un emplacement) est l'étape suivante, côté poste.
+**Known limits**: a voice at the top of an hour does not revise the end of the previous hour (the context shows it, the revision does not cross
+hours); two consecutive placeholders are filled in order (the second is fitted to the first once filled); emptying or re-recording restores the
+previous item as revised by that placeholder, even if another one has touched it up since; a 1.12 studio app displays a placeholder as a voice track
+line with no file and does not fill it.
+
+**Consequences**: contract 1.13 (optional additions: `ClockSlotDto.durationMs`, `LogEntryDto.voiceSlotMs`, `RegisterVoiceTrackRequest.logEntryIdSlot`,
+`VoiceSlotFillRequest`, `VoiceTrackSchedule*Dto`, entry points `GET S/log/voicetracks`, `PUT` / `DELETE S/log/entries/{id}/voicetrack`); `LogLoader`
+receives the on-air service's incident emitter; `Radio.Client.Core` gains `ILogStore.GetVoiceTrackScheduleAsync` / `FillVoiceSlotAsync` /
+`ClearVoiceSlotAsync` and `IVoiceTrackStore.CommitToSlotAsync` (default implementations, API implemented). Tests: `VoiceSlotServiceTests`,
+`VoiceSlotApiTests`, `VoiceTracksAdminPageTests`, MariaDB migration verified. The studio app (Programmation: plan, list of voices, record onto a
+placeholder) is the next step, on the studio app side.

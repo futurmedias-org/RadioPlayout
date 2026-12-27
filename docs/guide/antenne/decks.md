@@ -1,52 +1,49 @@
-# Les decks A et B
+# Decks A and B
 
-Deux decks, comme une régie à deux players : deux cartes identiques, de même hauteur dans tous les états, dont l'état se lit à une barre de
-couleur, une tuile de lettre et un badge écrit. L'automation enchaîne toujours d'un player à l'autre.
+**English** · [Français](decks.fr.md)
 
-## Une carte, six états
+Two decks, like a studio with two players: two identical cards, the same height in every state, whose state is read from a coloured bar, a letter tile and a written badge. The automation
+always segues from one player to the other.
 
-| État | Barre et badge | Temps affiché |
+## One card, six states
+
+| State | Bar and badge | Time shown |
 |---|---|---|
-| À l'antenne | rouge, **ON AIR** | le reste « −3:26 », dixièmes sous 10 s (« −7.9 »), ambre sous 10 s, rouge sous 3 s ; dessous « fin 13:47:12 » |
-| Prêt | vert, **PRÊT** | la durée « 3:31 » en petit ; dessous « attend la fin du deck A » si l'autre joue |
-| Pause | ambre, **PAUSE** | compteurs figés |
-| Fondu | ambre, **FONDU** | le reste continue jusqu'à la fin du fondu |
-| Erreur | rouge sombre, **ERREUR** | « FICHIER MANQUANT » ; le bouton LIRE QUAND MÊME est inactif |
-| Vide | gris, **VIDE** | — |
+| On air | red, **ON AIR** | the time remaining "−3:26", tenths under 10 s ("−7.9"), amber under 10 s, red under 3 s; below it "fin 13:47:12" ("ends 13:47:12") |
+| Ready | green, **PRÊT** | the duration "3:31" in small type; below it "attend la fin du deck A" ("waiting for deck A to end") if the other one is playing |
+| Paused | amber, **PAUSE** | frozen counters |
+| Fading | amber, **FONDU** | the remaining time keeps running until the end of the fade |
+| Error | dark red, **ERREUR** | "FICHIER MANQUANT" ("MISSING FILE"); the LIRE QUAND MÊME ("Play anyway") button is inactive |
+| Empty | grey, **VIDE** | — |
 
-Le reste à l'antenne est le seul grand chiffre de la fenêtre (38 px, police à chasse fixe, jamais de clignotement). La surface de la carte
-reste neutre : l'état n'est jamais un lavis de couleur.
+The time remaining on air is the only large figure in the window (38 px, fixed-width font, never blinking). The surface of the card stays neutral: the state is never a colour wash.
 
-## Ce que montre la carte
+## What the card shows
 
-- **Titre** (20 px), artiste, nom complet en infobulle.
-- **Puces vivantes** sous le titre : la nature, la durée, **INTRO 0:07** (décompte à la seconde supérieure, seulement pendant l'intro, vers
-  le prochain point d'intro 1, 2 ou 3), OUTRO, ENCHAÎNEMENT, FICHIER MANQUANT.
-- **Forme d'onde** pleine largeur : la partie jouée dans une teinte éteinte, la partie restante vive, les lettres S · O · OUT aux marqueurs.
-  Sans forme d'onde connue, une simple barre de progression.
-- **Vumètre** à largeur constante : deux barres, vert / ambre / rouge, crête tenue 1,5 s puis qui retombe, point de saturation, graduations
-  0 / −12 / −40 écrites. En télécommande, les niveaux viennent du serveur par le WebSocket (10 fois par seconde).
+- **Title** (20 px), artist, full name in the tooltip.
+- **Live chips** under the title: the kind, the duration, **INTRO 0:07** (counts down to the next second, only during the intro, towards the next intro point 1, 2 or 3), OUTRO,
+  ENCHAÎNEMENT ("segue"), FICHIER MANQUANT ("missing file").
+- **Waveform** at full width: the played part in a muted tint, the remaining part bright, the letters S · O · OUT at the markers. With no known waveform, a plain progress bar.
+- **VU meter** at constant width: two bars, green / amber / red, peak held for 1.5 s and then falling, saturation dot, graduations 0 / −12 / −40 written out. In remote control mode, the
+  levels come from the server over the WebSocket (10 times a second).
 
-## Les boutons
+## The buttons
 
-| Deck | Boutons |
+| Deck | Buttons |
 |---|---|
-| À l'antenne | **PAUSE** · **FADE** (F10) · **STOP** (F12, rouge désaturé) |
-| En pause | **REPRENDRE** · FADE · STOP |
-| Prêt ou vide | **PLAY** · **PFL** (violet pendant l'écoute) |
+| On air | **PAUSE** · **FADE** (F10) · **STOP** (F12, desaturated red) |
+| Paused | **REPRENDRE** ("Resume") · FADE · STOP |
+| Ready or empty | **PLAY** · **PFL** (purple while previewing) |
 
-- STOP et FADE d'un deck n'agissent que sur **sa** ligne (commandes `StopEntry` / `FadeEntry`), refusées si elle n'est pas à l'antenne. En
-  ASSIST et LIVE, rien ne repart tout seul après un STOP.
-- **Exclusivité A / B** : PLAY sur un deck est refusé tant que l'autre tient l'antenne (« attend la fin du deck A »). L'automation, elle,
-  enchaîne toujours.
-- **En AUTO**, PLAY, PAUSE / REPRENDRE, FADE et STOP des decks sont désactivés ([verrou de transport](verrou-auto.md)).
-- **Fader** (−∞ à +6 dB) : en studio local seulement, remis à 0 dB au titre suivant, masqué en télécommande.
+- STOP and FADE of a deck only act on **its** row (commands `StopEntry` / `FadeEntry`), and are refused if it is not on air. In ASSIST and LIVE, nothing restarts by itself after a STOP.
+- **A / B exclusivity**: PLAY on a deck is refused while the other one holds the air ("attend la fin du deck A"). The automation, on the other hand, always segues.
+- **In AUTO**, PLAY, PAUSE / REPRENDRE, FADE and STOP of the decks are disabled ([transport lock](verrou-auto.md)).
+- **Fader** (−∞ to +6 dB): local studio mode only, reset to 0 dB at the next track, hidden in remote control mode.
 
-## Une carte son par player
+## One sound card per player
 
-En studio local, Paramètres › Audio › **Player B** permet de sortir le deck B sur une autre carte son (« Comme le player A » = un seul bus
-antenne). Le moteur local crée alors deux slots sur deux bus et le deck suit son slot. Le changement est pris en compte **au prochain
-lancement** du poste.
+In local studio mode, Paramètres › Audio › **Player B** ("Settings › Audio › Player B") lets you send deck B to another sound card ("Comme le player A" = a single air bus). The local engine
+then creates two slots on two buses and the deck follows its slot. The change takes effect **at the next launch** of the studio app.
 
-Décisions : [ADR-0022](../../adr/0022-refonte-ui.md) (complément « decks à hauteur fixe »), [ADR-0023](../../adr/0023-carte-son-par-player.md)
-(deux players exclusifs, carte son par player).
+Decisions: [ADR-0022](../../adr/0022-refonte-ui.md) (addendum "fixed-height decks"), [ADR-0023](../../adr/0023-carte-son-par-player.md)
+(two exclusive players, one sound card per player).

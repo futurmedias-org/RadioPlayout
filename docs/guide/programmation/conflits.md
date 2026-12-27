@@ -1,54 +1,56 @@
-# Comprendre les conflits
+# Understanding conflicts
 
-Partout où un conflit de programmation s'affiche (onglet LOG, rapport de Régénérer, ligne de commande), il dit trois choses : un libellé
-qui nomme le problème, une phrase en heure du studio, et un conseil. Les chiffres techniques restent dans l'infobulle.
+**English** · [Français](conflits.fr.md)
+
+Wherever a scheduling conflict is shown (LOG tab, Régénérer report, command line), it says three things: a label that names the problem, a
+sentence in studio time, and a piece of advice. The technical figures stay in the tooltip.
 
 > [!NOTE]
-> Origine : retour du directeur d'antenne, « dans la programmation, le fait de comprendre les erreurs / alertes, car on comprend rien ». Un
-> conflit disait « RuleRelaxed #29 … piste à 60 min (fenêtre 180 min, pénalité 20) » ou « Trou de 2:07 avant l'heure souple 21:46:40 UTC ».
+> Origin: feedback from the program director, "in scheduling, being able to understand the errors / alerts, because we understand nothing". A
+> conflict used to say "RuleRelaxed #29 … piste à 60 min (fenêtre 180 min, pénalité 20)" or "Trou de 2:07 avant l'heure souple 21:46:40 UTC".
 
-## Les trois morceaux
+## The three parts
 
-1. **Un libellé** court, avec sa gravité : **À CORRIGER** (l'antenne aura un problème), **À VÉRIFIER** (ça passera, moins bien que
-   demandé), **INFO** (pour mémoire). Jamais de rouge : à corriger en ambre plein, à vérifier en contour ambre, info en neutre.
-2. **Une phrase** écrite par le serveur : ce qui s'est passé, en **heure locale de la station** (jamais d'UTC), durées en m:ss, titres et
-   sources nommés (« la catégorie GOLD »).
-3. **Un conseil** (« → … ») : quoi faire et dans quel onglet.
+1. A short **label**, with its severity: **À CORRIGER** ("to fix": the air will have a problem), **À VÉRIFIER** ("to check": it will air, but
+   not as well as requested), **INFO** (for the record). Never red: to fix in solid amber, to check in amber outline, info in neutral.
+2. A **sentence** written by the server: what happened, in the **station's local time** (never UTC), durations in m:ss, titles and sources
+   named ("la catégorie GOLD").
+3. A **piece of advice** ("→ …"): what to do and in which tab.
 
-Le **détail technique** (fenêtres, pénalités, paliers, écarts, tolérance, nature brute) est en infobulle, pour le support.
+The **technical detail** (windows, penalties, steps, offsets, tolerance, raw nature) is in the tooltip, for support.
 
-## Le catalogue
+## The catalogue
 
-| Libellé | Ce que cela veut dire | Quoi faire |
+| Label | What it means | What to do |
 |---|---|---|
-| Aucune horloge | La grille n'a pas d'horloge pour cette heure : rien ne peut être programmé. | Affecter une horloge à cette case (GRILLE) ou poser une exception de date. |
-| Aucune séquence musicale | Le créneau joue un bloc de séquence mais l'heure n'a pas de séquence. | Affecter une séquence à la case (GRILLE). |
-| Catégorie vide | Le créneau tire dans une catégorie ou un dossier sans titre actif. | Ajouter des titres, ou changer la source du créneau (HORLOGES). |
-| Aucun titre possible | Tous les titres de la source sont exclus à cette heure (masque, dates, durée, fichier manquant). | Élargir le masque ou les dates, ou ajouter des titres. |
-| Rotation assouplie (À VÉRIFIER) | Une séparation a été réduite pour trouver un titre : « même artiste il y a 34 min (minimum 1 h) ». | Ajouter des titres ou réduire les séparations (RÈGLES) ; sinon acceptable. |
-| Règles ignorées (À CORRIGER) | Aucun titre ne respectait les règles : le titre choisi repasse trop tôt. | Catégorie trop petite pour cette rotation : ajouter des titres ou alléger les règles. |
-| Écart accepté (INFO) | Règle légèrement enfreinte, dans le budget de pénalité. | Rien à faire. |
-| Heure trop longue | L'heure dépasse 60:00 de m:ss : le dernier titre sera coupé ou décalera l'heure suivante. | Retirer un titre ou raccourcir un remplissage. |
-| Heure trop courte / Écran incomplet | Il manque m:ss pour arriver à 60:00 (ou à la durée cible de l'écran). | Ajouter un titre ou un remplissage en fin d'horloge (écran : réserver plus de spots). |
-| Débordement sur un repère | Le titre avant le repère de HH:mm:ss déborde de m:ss : coupé en fondu (souple : repère décalé). | Réduire le remplissage avant ce repère, ou déplacer le repère. |
-| Trou avant un repère | Rien n'est prévu pendant m:ss avant le repère de HH:mm:ss. | Ajouter un titre ou un remplissage avant le repère, ou retirer son heure. |
-| Fichier manquant | L'élément est programmé mais son fichier est introuvable : l'antenne le sautera. | Rescanner la médiathèque ou remplacer l'élément. |
-| Élément indisponible / Hors masque | L'élément fixe est désactivé, hors dates, hors masque ou supprimé ; à la main : passera quand même. | Choisir un autre élément, ou le réactiver. |
-| Heure déjà à l'antenne / Heure conservée | Chargée dans la playlist (non régénérée) / modifiée à la main et conservée. | La modifier dans la playlist / rien à faire. |
-| Modifiée à la main (INFO) | Note d'audit : ligne remplacée, ajoutée, déplacée, voice track. | Rien à faire. |
-| Écran plein | Le plafond de spots de l'écran est atteint : des réservations n'ont pas été placées. | Augmenter le plafond (HORLOGES) ou déplacer la réservation (CAMPAGNES). |
-| Écran non inséré (À VÉRIFIER) | Une liste d'écran est planifiée mais aucun événement ni créneau ne l'insère dans l'heure. | Ajouter un créneau « Écran (liste séparée) » à l'horloge, ou l'événement de l'écran. |
-| Écran non généré / Écran vide | L'écran recopié par l'horloge n'a pas d'heure générée, ou elle est vide. | Générer toutes les listes (Régénérer…). |
+| Aucune horloge | The weekly grid has no clock for this hour: nothing can be scheduled. | Assign a clock to this cell (GRILLE) or set a date exception. |
+| Aucune séquence musicale | The slot plays a sequence block but the hour has no sequence. | Assign a sequence to the cell (GRILLE). |
+| Catégorie vide | The slot draws from a category or folder with no active track. | Add tracks, or change the slot's source (HORLOGES). |
+| Aucun titre possible | All the tracks of the source are excluded at this hour (mask, dates, length, missing file). | Widen the mask or the dates, or add tracks. |
+| Rotation assouplie (À VÉRIFIER) | A separation was reduced to find a track: "same artist 34 min ago (minimum 1 h)". | Add tracks or reduce the separations (RÈGLES); otherwise acceptable. |
+| Règles ignorées (À CORRIGER) | No track respected the rules: the chosen track comes back too soon. | The category is too small for this rotation: add tracks or relax the rules. |
+| Écart accepté (INFO) | Rule slightly broken, within the penalty budget. | Nothing to do. |
+| Heure trop longue | The hour goes over 60:00 by m:ss: the last track will be cut or will push back the next hour. | Remove a track or shorten a fill. |
+| Heure trop courte / Écran incomplet | m:ss is missing to reach 60:00 (or the ad break's target length). | Add a track or a fill at the end of the clock (ad break: book more spots). |
+| Débordement sur un repère | The track before the marker at HH:mm:ss overruns by m:ss: cut with a fade (soft: marker moved). | Reduce the fill before this marker, or move the marker. |
+| Trou avant un repère | Nothing is planned for m:ss before the marker at HH:mm:ss. | Add a track or a fill before the marker, or remove its time. |
+| Fichier manquant | The item is scheduled but its file cannot be found: the air will skip it. | Rescan the library or replace the item. |
+| Élément indisponible / Hors masque | The fixed item is disabled, out of dates, out of mask or deleted; if added by hand: it will air anyway. | Choose another item, or enable it again. |
+| Heure déjà à l'antenne / Heure conservée | Loaded into the playlist (not regenerated) / edited by hand and kept. | Edit it in the playlist / nothing to do. |
+| Modifiée à la main (INFO) | Audit note: line replaced, added, moved, voice track. | Nothing to do. |
+| Écran plein | The ad break's spot cap is reached: some bookings were not placed. | Raise the cap (HORLOGES) or move the booking (CAMPAGNES). |
+| Écran non inséré (À VÉRIFIER) | An ad break list is scheduled but no event or slot inserts it into the hour. | Add an "Écran (liste séparée)" slot to the clock, or the ad break's event. |
+| Écran non généré / Écran vide | The ad break copied by the clock has no generated hour, or it is empty. | Generate all the lists (Régénérer…). |
 
-## Les résumés
+## The summaries
 
-- Rapport de génération : « 24 heures générées, 933 éléments · 2 problèmes à corriger · 5 points à vérifier · 1,2 s », regroupé par
-  libellé (« Rotation assouplie ×14 ») avec les à corriger d'abord.
-- Rail des heures : « 1 à corriger », « 2 à vérifier », rien quand l'heure est propre.
-- Heure de la liste principale qui **intègre un écran** (ses lignes sous « Écran pub H15 ») : elle compte aussi les conflits à corriger et à
-  vérifier de l'heure de cet écran, écrits « Écran « Écran pub H15 » : … » (une condition posée dans l'horloge d'un écran, par exemple).
-- Note d'une ligne : « séparation artiste réduite de moitié : même artiste il y a 34 min (minimum 1 h) » ; dans le LOG, la colonne
-  devient « assoupli » sur le titre, détail en infobulle.
-- Le bouton **?** ouvre l'aide des conflits sur la nature affichée.
+- Generation report: "24 heures générées, 933 éléments · 2 problèmes à corriger · 5 points à vérifier · 1,2 s" (24 hours generated, 933 items,
+  2 problems to fix, 5 points to check), grouped by label ("Rotation assouplie ×14") with the to-fix ones first.
+- Hour rail: "1 à corriger", "2 à vérifier", nothing when the hour is clean.
+- An hour of the main list that **includes an ad break** (its lines under "Écran pub H15") also counts the to-fix and to-check conflicts of that
+  ad break's hour, written "Écran « Écran pub H15 » : …" (a condition set in an ad break's clock, for example).
+- One-line note: "séparation artiste réduite de moitié : même artiste il y a 34 min (minimum 1 h)" (artist separation halved); in the LOG, the
+  column becomes "assoupli" ("relaxed") on the track, detail in the tooltip.
+- The **?** button opens the conflict help for the nature shown.
 
-Décision : [ADR-0011](../../adr/0011-programmation-musicale.md), complément « conflits lisibles ».
+Decision: [ADR-0011](../../adr/0011-programmation-musicale.md), addendum "readable conflicts".

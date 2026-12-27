@@ -1,389 +1,390 @@
-# ADR-0022 — Refonte UI : système de design, fenêtre d'antenne en trois bandes, squelette commun
+# ADR-0022 — UI redesign: design system, three-band air window, shared skeleton
+
+**English** · [Français](0022-refonte-ui.fr.md)
 
 > [!NOTE]
-> Décision écrite pour le premier poste studio, remplacé depuis par le poste Avalonia (`src/Client/Radio.Client.Desktop`). Les choix d'ergonomie valent toujours ;
-> les fichiers, contrôles et classes cités ici peuvent avoir changé de nom ou disparu.
+> Decision written for the first studio app, since replaced by the Avalonia client (`src/Client/Radio.Client.Desktop`). The ergonomic choices still hold;
+> the files, controls and classes cited here may have been renamed or removed.
 
-**Date** : 2026-09-21 · **Statut** : accepté
+**Date**: 2026-09-21 · **Status**: Accepted
 
-## Décision
-- **Un système de design en cinq dictionnaires** chargés dans cet ordre : skin (`Colors.xaml` ou `Skins/*.xaml`, index 0 remplacé à chaud par `SkinManager`), `Tokens.xaml` (grille 8 px, tailles, rayons, durées, opacités), `Typography.xaml` (quatre niveaux : affichage ≥ 96 px, titre, courant 22 px, secondaire 16 px), `Icons.xaml` (un jeu vectoriel 24 × 24), `Controls.xaml` (un style implicite pour **chaque** contrôle utilisé). Direction visuelle écrite dans `docs/ux/PRINCIPES.md` ; `UI-GUIDELINES.md` reste la référence courte par écran.
-- **Trois thèmes complets** : Studio Dark (régie), Bureau clair (programmation), Contraste maximal. Chaque skin redéfinit toutes les clés `Brush.*` ; les vues n'utilisent que `DynamicResource`. Contrastes et couverture des styles vérifiés par test statique (`DesignSystemTests` : texte primaire ≥ 7:1, secondaire ≥ 4,5:1, texte sur accent ≥ 4,5:1 ou ≥ 3:1 pour le texte clair gras sur rouge/violet ; pas de couleur en dur ; pas de `MessageBox`).
-- **Casse de phrase par défaut**, majuscules réservées aux états, aux modes et aux boutons d'antenne. Deux couleurs de texte sur accent (`Text.OnAccent` sombre pour vert/ambre/bleu, `Text.OnDark` clair pour rouge/violet).
-- **Dialogue maison** (`DialogWindow`) pour toute confirmation : bouton rouge et focus initial sur Annuler quand l'action détruit, raccourcis écrits ; `IDialogService` inchangé pour les ViewModels.
-- **Galerie** `--gallery` (avec `--skin <nom>`) pour voir et capturer tous les composants ; `tools/ui-shots.ps1` produit les captures des fenêtres dans les trois thèmes.
-- **Fenêtre d'antenne en trois bandes** : état en haut (mode, station, alertes pleine largeur seulement quand elles existent, horloge), playlist à gauche et zone contextuelle à droite (deck à l'antenne en grand avec le temps restant en affichage, deck suivant en moyen, deck vide replié sur une ligne, cartwall redimensionnable ; deux decks A et B, comme une régie à deux players), une seule barre d'actions ordonnée en bas (antenne · modes · outils) avec la dernière information du journal.
-- **Squelette commun des fenêtres secondaires** : titre + contexte à gauche, action primaire à droite, corps, barre de statut d'une ligne (badge seulement en erreur).
+## Decision
+- **A design system in five dictionaries** loaded in this order: skin (`Colors.xaml` or `Skins/*.xaml`, index 0 replaced live by `SkinManager`), `Tokens.xaml` (8 px grid, sizes, radii, durations, opacities), `Typography.xaml` (four levels: display ≥ 96 px, title, body 22 px, secondary 16 px), `Icons.xaml` (one 24 × 24 vector set), `Controls.xaml` (an implicit style for **each** control used). Visual direction written in `docs/ux/PRINCIPES.md`; `UI-GUIDELINES.md` remains the short per-screen reference.
+- **Three complete themes**: Studio Dark (studio), Bureau clair ("Light office", scheduling), Maximum contrast. Each skin redefines all the `Brush.*` keys; views only use `DynamicResource`. Contrasts and style coverage are checked by a static test (`DesignSystemTests`: primary text ≥ 7:1, secondary ≥ 4.5:1, text on accent ≥ 4.5:1 or ≥ 3:1 for bold light text on red/purple; no hard-coded colour; no `MessageBox`).
+- **Sentence case by default**, capitals reserved for states, modes and air buttons. Two text colours on accent (`Text.OnAccent` dark for green/amber/blue, `Text.OnDark` light for red/purple).
+- **Custom dialog** (`DialogWindow`) for every confirmation: red button and initial focus on Cancel when the action destroys, shortcuts written out; `IDialogService` unchanged for the ViewModels.
+- **Gallery** `--gallery` (with `--skin <name>`) to see and capture all the components; `tools/ui-shots.ps1` produces the window screenshots in the three themes.
+- **Three-band air window**: status at the top (mode, station, full-width alerts only when there are any, clock), playlist on the left and contextual area on the right (deck on air large with the remaining time as display, next deck medium, empty deck collapsed to one line, resizable cart wall; two decks A and B, like a two-player studio), a single ordered action bar at the bottom (air · modes · tools) with the last log information.
+- **Shared skeleton for secondary windows**: title + context on the left, primary action on the right, body, one-line status bar (badge only on error).
 
-## Écarté
-- Une bibliothèque de contrôles tierce (MahApps, ModernWpf) : dépendance lourde, styles à surcharger de toute façon, thème à chaud moins maîtrisé.
-- Icônes par police (Segoe Fluent) : dépend de la version de Windows ; les géométries embarquées se rendent partout et se recolorent avec le thème.
-- Refaire les ViewModels : ils ne bougent pas (tests inchangés) ; seules les vues et les services de dialogue changent.
+## Rejected
+- A third-party control library (MahApps, ModernWpf): heavy dependency, styles to override anyway, live theming less under control.
+- Font icons (Segoe Fluent): depends on the Windows version; the embedded geometries render everywhere and recolour with the theme.
+- Redoing the ViewModels: they do not move (tests unchanged); only the views and the dialog services change.
 
-## Complément du 2026-09-23 — decks à hauteur fixe (retour : « Faudrait améliorer ce visuel »)
-- **Constat sur capture** : la carte à l'antenne était lavée de rouge (onde sans contraste, cinq rouges en concurrence : lettre, badge, fond, contour,
-  STOP), la lettre A géante face à un B petit, la carte à l'antenne bien plus haute que la carte prête (la disposition sautait à chaque transition),
-  le vumètre illisible (« CRÊTE » minuscule, échelle tassée, barres fines), deux typographies de temps (« 7.9 » ambre géant contre « −03:26 » petit),
-  « intro 00:09 » affiché alors que l'intro était passée, la note d'exclusivité en ambre comme une alarme, un en-tête écrasé par le compteur.
-- **Décision** : la carte à trois tailles (grand / moyen / replié) de la décision d'origine est abandonnée. **Une seule carte**, même hauteur et même
-  structure dans les six états (vide, prêt, à l'antenne, pause, fondu, erreur) : en-tête 90 px (tuile de lettre 40 × 40 dans la couleur d'état, titre
-  20 px, artiste, puces ; badge d'état écrit, temps 38 px mono, sous-ligne), onde 60 px pleine largeur, vumètre 40 px, boutons 44 px. L'état se dit par
-  **une barre de 6 px** sur le bord gauche, un **badge écrit** et la tuile ; la surface reste neutre (teinte de l'état à 7 %, contour 1 px à 50 %).
-  Rouge = à l'antenne, vert = prêt, ambre = pause / fondu, rouge sombre = erreur, gris = vide. Comme les players mAirList ou Zetta : calme, l'état
-  porté par une barre et un mot, jamais par un lavis.
-- **Temps** : un format, une taille (`FontSize.Deck.Time` 38 px, troisième taille du niveau Affichage) sur les deux decks : « −03:26 » à l'antenne,
-  dixièmes seulement sous 10 s (« −7.9 »), ambre sous 10 s, rouge sous 3 s, **fixe** (plus de pulsation) ; durée « 3:31 » en texte secondaire sur le
-  deck prêt. Dessous : « fin HH:mm:ss » (heure projetée = heure de l'horloge UI + reste) ou « attend la fin du deck A » en texte atténué.
-- **Puces vivantes** sous le titre : INTRO 0:07 (décompte au supérieur, seulement pendant l'intro), OUTRO, SEGUE, FICHIER MANQUANT : une barre de
-  couleur + un libellé sur un fond neutre, jamais un fond plein de plus.
-- **Vumètre** refait (`LevelMeterControl`) : deux barres de 8 px, segments vert / ambre / rouge (`Brush.Meter.*`), crête tenue 1,5 s puis chute à
-  24 dB/s, point de saturation (≥ −0,5 dBFS, 2 s), graduations 0 / −6 / −12 / −24 / −40 dont 0, −12 et −40 écrits ; sans fond, présent (vide) sur
-  le deck prêt pour que la colonne garde sa largeur.
-- **Onde compacte** : lettres S · O · OUT en haut des traits (cédant la place quand elles se chevaucheraient) ; jamais dessinée sur du rouge.
-- **Boutons** : 44 px, largeurs égales, icône + libellé + raccourci écrit (Espace / F10 / F12 : gestes par défaut du catalogue, comme la barre du
-  bas) ; STOP en rouge désaturé (`Brush.Deck.StopButton`), PLAY / REPRENDRE en vert seulement quand ils peuvent agir (neutres sinon), PFL violet
-  pendant l'écoute (`DeckViewModel.IsPflPlaying`, posé par le ViewModel principal). Commandes et CanExecute inchangés.
-- **Mouvement** : seules animations, la chute de la crête du vumètre et un fondu d'opacité de 150 ms à chaque changement d'état ; plus aucun
-  clignotement (badge PAUSE, compte à rebours).
-- **Skins** : seize clés additives par thème (`Brush.Deck.{OnAir,Ready,Paused,Error,Empty}` et `.Text`, `Brush.Deck.StopButton` et `.Text`,
-  `Brush.Meter.{Low,Mid,High,Peak}`), aucune clé existante modifiée ; texte / remplissage ≥ 4,5:1, remplissage / Surface.1 ≥ 3:1, segments /
-  Surface.2 ≥ 3:1, vérifiés dans les trois skins (`DesignSystemTests`). Le texte sur un remplissage suit la convention du thème (sombre sur vert /
-  ambre / gris, clair sur rouge) plutôt qu'un blanc systématique : le blanc ne tient pas 4,5:1 sur l'ambre ni sur le vert. En Bureau clair le vert et
-  l'ambre des decks sont assombris (`#1F8F45`, `#C27400`) pour tenir 3:1 en barre sur le blanc.
-- **ViewModel** : tout ce que la carte affiche est calculé dans `DeckViewModel` sans interface (`StateKind`, `StateTone`, `StateBadgeText`, `TimeText`,
+## Addendum of 2026-09-23 — fixed-height decks (feedback: "This look needs improving")
+- **Finding from a screenshot**: the on-air card was washed in red (waveform without contrast, five reds competing: letter, badge, background, outline,
+  STOP), the giant letter A facing a small B, the on-air card much taller than the ready card (the layout jumped at each transition),
+  the level meter unreadable (tiny "CRÊTE" ("PEAK"), cramped scale, thin bars), two time typographies (giant amber "7.9" against small "−03:26"),
+  "intro 00:09" displayed when the intro was over, the exclusivity note in amber like an alarm, a header crushed by the counter.
+- **Decision**: the three-size card (large / medium / collapsed) of the original decision is abandoned. **A single card**, same height and same
+  structure in the six states (empty, ready, on air, pause, fade, error): 90 px header (40 × 40 letter tile in the state colour, 20 px
+  title, artist, chips; written state badge, 38 px mono time, sub-line), 60 px full-width waveform, 40 px level meter, 44 px buttons. The state is conveyed by
+  **a 6 px bar** on the left edge, a **written badge** and the tile; the surface stays neutral (state tint at 7%, 1 px outline at 50%).
+  Red = on air, green = ready, amber = pause / fade, dark red = error, grey = empty. Like the mAirList or Zetta players: calm, the state
+  carried by a bar and a word, never by a wash.
+- **Time**: one format, one size (`FontSize.Deck.Time` 38 px, third size of the Display level) on both decks: "−03:26" on air,
+  tenths only under 10 s ("−7.9"), amber under 10 s, red under 3 s, **steady** (no more pulsing); duration "3:31" in secondary text on the
+  ready deck. Below: "fin HH:mm:ss" ("end HH:mm:ss", projected time = UI clock time + remainder) or "attend la fin du deck A" ("waiting for deck A to end") in muted text.
+- **Live chips** under the title: INTRO 0:07 (countdown to the next second, only during the intro), OUTRO, SEGUE, FICHIER MANQUANT ("MISSING FILE"): a
+  colour bar + a label on a neutral background, never one more solid background.
+- **Level meter** redone (`LevelMeterControl`): two 8 px bars, green / amber / red segments (`Brush.Meter.*`), peak held 1.5 s then falling at
+  24 dB/s, saturation dot (≥ −0.5 dBFS, 2 s), graduations 0 / −6 / −12 / −24 / −40 with 0, −12 and −40 written; no background, present (empty) on
+  the ready deck so that the column keeps its width.
+- **Compact waveform**: letters S · O · OUT at the top of the lines (giving way when they would overlap); never drawn on red.
+- **Buttons**: 44 px, equal widths, icon + label + written shortcut (Space / F10 / F12: default gestures of the catalogue, like the bottom
+  bar); STOP in desaturated red (`Brush.Deck.StopButton`), PLAY / RESUME in green only when they can act (neutral otherwise), purple PFL
+  during listening (`DeckViewModel.IsPflPlaying`, set by the main ViewModel). Commands and CanExecute unchanged.
+- **Motion**: the only animations are the fall of the level meter peak and a 150 ms opacity fade at each state change; no more
+  blinking (PAUSE badge, countdown).
+- **Skins**: sixteen additive keys per theme (`Brush.Deck.{OnAir,Ready,Paused,Error,Empty}` and `.Text`, `Brush.Deck.StopButton` and `.Text`,
+  `Brush.Meter.{Low,Mid,High,Peak}`), no existing key modified; text / fill ≥ 4.5:1, fill / Surface.1 ≥ 3:1, segments /
+  Surface.2 ≥ 3:1, checked in the three skins (`DesignSystemTests`). Text on a fill follows the theme convention (dark on green /
+  amber / grey, light on red) rather than systematic white: white does not hold 4.5:1 on amber or green. In Bureau clair the green and
+  amber of the decks are darkened (`#1F8F45`, `#C27400`) to hold 3:1 as a bar on white.
+- **ViewModel**: everything the card displays is computed in `DeckViewModel` without a UI (`StateKind`, `StateTone`, `StateBadgeText`, `TimeText`,
   `RemainingText`, `RemainingTone`, `EndTimeText`, `InfoText`, `ShowIntroChip` / `IntroCountdownText`, `ShowOutroChip`, `ShowSegueChip`,
-  `PlayHintText`, `IsPflPlaying`, `Now` posé à chaque tic) ; `SizeState`, `CountdownText` et `IsEndingSoon` disparaissent. Tests : `DeckVisualTests`
-  (calculs), `PlayerDeckSmokeTests` (six états × trois skins hors écran : aucune exception, même hauteur, même structure, boutons attendus).
-- **Écarté** : des hachures pour l'erreur (un pinceau à motif par skin pour un état rare : rouge sombre + FICHIER MANQUANT suffit) ; le gros chiffre
-  rouge d'intro (remplacé par la puce INTRO, qui compte à rebours sans faire sauter l'en-tête) ; les raccourcis remappés sur les boutons (la fenêtre
-  garde les gestes par défaut, comme la barre du bas ; `MainViewModel.SetDeckHints` est prêt pour la racine de composition) ; un blanc systématique sur
-  les remplissages (contraste).
+  `PlayHintText`, `IsPflPlaying`, `Now` set at each tick); `SizeState`, `CountdownText` and `IsEndingSoon` disappear. Tests: `DeckVisualTests`
+  (computations), `PlayerDeckSmokeTests` (six states × three skins off screen: no exception, same height, same structure, expected buttons).
+- **Rejected**: hatching for the error (a patterned brush per skin for a rare state: dark red + FICHIER MANQUANT is enough); the big
+  red intro number (replaced by the INTRO chip, which counts down without making the header jump); remapped shortcuts on the buttons (the window
+  keeps the default gestures, like the bottom bar; `MainViewModel.SetDeckHints` is ready for the composition root); systematic white on
+  fills (contrast).
 
-## Complément du 2026-09-24 — fenêtres réactives (retour : « chaque fenêtre doit être responsive »)
-- **Constat** : la fenêtre d'antenne était dessinée pour 1920 × 1080 (1900 × 1040 à l'ouverture, minimum 913 × 518), avec des largeurs en pixels
-  dans les barres et les colonnes, des `StackPanel` qui débordaient et aucun point de rupture : sur un portable 1366 × 768 ou à 125 – 150 %
-  d'échelle, le cartwall passait sous la barre du bas, la barre de navigation passait à la ligne, la playlist coupait ses colonnes ; les
-  fenêtres secondaires s'ouvraient plus grandes que l'écran.
-- **Décision** : trois classes de largeur partagées par toutes les fenêtres (`Services/Responsive.cs`, propriété attachée héritée
-  `Responsive.SizeClass` : Compact < 1280, Regular 1280 – 1799, Wide ≥ 1800, recalculée au `SizeChanged` de la fenêtre par
-  `Responsive.Track`), complétées par une classe de hauteur (`HeightClass` : Short < 800, Medium < 1000, Tall) et un booléen `IsDense`
-  (Compact ou moins de 1000 px de haut) ; aides `MinSizeClass` / `MaxSizeClass` pour masquer un élément hors de sa plage ; `FitToScreen`
-  borne la fenêtre à la zone de travail de son écran au `SourceInitialized` (le framework applique la taille demandée et le centrage **avant** cet
-  événement : ce qui est changé là est poussé tel quel à la fenêtre système) puis la recentre. Contrat commun : minimums déclarés (antenne
-  1024 × 640, secondaires 800 × 520 sauf besoin moindre), `CanResize`, `Grid` étoile / auto, texte tronqué ou plié, listes verticales,
-  `SizeToContent` réservé aux dialogues et à la connexion.
-- **Fenêtre d'antenne** : un seul `Grid` pour le corps ; la playlist prend toute la hauteur à gauche, les decks à droite ; le cartwall est
-  empilé sous les decks (fenêtre d'au moins 1280 × 800) ou devient un tiroir par-dessus la partie droite de la playlist (bascule CARTWALL et
-  STOP CARTS dans la barre du bas, Échap referme, F1–F12 actifs tiroir fermé) : les decks ne sont jamais couverts. Barre de navigation en
-  `OverflowPanel` : les outils qui ne tiennent plus passent dans un menu « ⋯ » avec leur raccourci, dans l'ordre. Playlist : colonnes de
-  chiffres fixes, « Titre · artiste » calculé sur la place restante (jamais de défilement horizontal), INTRO / CATÉGORIE retirées en Compact,
-  artiste sur sa propre colonne en Wide. Bande d'état : puces techniques qui passent à la ligne, puces saines et date masquées en Compact.
-  Barre du bas : PLAY NEXT / FADE / STOP gardent 48 px, sous-libellés de raccourci masqués en Compact, modes resserrés, la dernière information
-  prend toute la place restante. Decks : carte dense (82 / 36 / 40) dès que la fenêtre est étroite ou basse, structure et commandes inchangées.
-- **Fenêtres secondaires** : Paramètres (ouverture à 1280 px, navigation 200 → 150 px, formulaire des comptes sur une colonne en Compact,
-  colonne des comptes qui défile sur une fenêtre basse avec une liste de 160 à 320 px, colonnes IDENTIFIANT / NOM AFFICHÉ calculées, STATIONS
-  et DERNIÈRE CONNEXION retirées en Compact), connexion (560 px minimum, hauteur au contenu bornée à l'écran, erreur qui plie), aide et aide des
-  conflits (listes qui défilent), galerie (`WrapPanel`), dialogue (boutons en `WrapPanel`).
-- **Tests** : `ResponsiveAssertMain` (mise en page hors écran, aucun élément visible hors de la zone cliente, aucun contenu rogné par un
-  `ScrollViewer` sans défilement horizontal, contrôles clés visibles) et `ResponsiveMainSmokeTests` : cinq tailles × trois skins pour chaque
-  fenêtre du groupe, tiroir ouvert et fermé, colonnes par classe, classes de taille et `OverflowPanel` en unitaire.
-- **Écarté** : une troisième colonne « cartwall à côté de la playlist » en Wide (à 1920 × 1080 un cartwall pleine hauteur donne des cases de
-  120 × 280 px ; utile seulement au-delà de 2300 px) ; des decks côte à côte en Wide (à 1920 le titre à l'antenne perdrait la moitié de sa
-  largeur) ; un panneau de mesure pour toutes les barres (les classes suffisent partout, seule la barre de navigation reçoit un
-  `OverflowPanel`) ; masquer le sous-titre des en-têtes en Compact (les fenêtres d'aide font naturellement moins de 1280 px : elles y
-  perdraient leur contexte) ; une fenêtre d'antenne qui se contente de défiler (l'antenne ne défile jamais).
+## Addendum of 2026-09-24 — responsive windows (feedback: "every window must be responsive")
+- **Finding**: the air window was designed for 1920 × 1080 (1900 × 1040 at opening, minimum 913 × 518), with pixel widths
+  in the bars and columns, `StackPanel`s that overflowed and no breakpoint: on a 1366 × 768 laptop or at 125 – 150%
+  scaling, the cart wall went under the bottom bar, the navigation bar wrapped to a second line, the playlist cut its columns; the
+  secondary windows opened larger than the screen.
+- **Decision**: three width classes shared by all windows (`Services/Responsive.cs`, inherited attached property
+  `Responsive.SizeClass`: Compact < 1280, Regular 1280 – 1799, Wide ≥ 1800, recomputed on the window's `SizeChanged` by
+  `Responsive.Track`), completed by a height class (`HeightClass`: Short < 800, Medium < 1000, Tall) and a boolean `IsDense`
+  (Compact or less than 1000 px high); helpers `MinSizeClass` / `MaxSizeClass` to hide an element outside its range; `FitToScreen`
+  bounds the window to the work area of its screen at `SourceInitialized` (the framework applies the requested size and centring **before** this
+  event: what is changed there is pushed as is to the system window) then recentres it. Common contract: declared minimums (air
+  1024 × 640, secondary 800 × 520 unless less is needed), `CanResize`, star / auto `Grid`, truncated or wrapped text, vertical lists,
+  `SizeToContent` reserved for dialogs and login.
+- **Air window**: a single `Grid` for the body; the playlist takes the full height on the left, the decks on the right; the cart wall is
+  stacked under the decks (window of at least 1280 × 800) or becomes a drawer over the right part of the playlist (CARTWALL and
+  STOP CARTS toggle in the bottom bar, Esc closes it, F1–F12 active with the drawer closed): the decks are never covered. Navigation bar as an
+  `OverflowPanel`: the tools that no longer fit move into a "⋯" menu with their shortcut, in order. Playlist: fixed-width number
+  columns, "Title · artist" computed on the remaining space (never horizontal scrolling), INTRO / CATÉGORIE removed in Compact,
+  artist in its own column in Wide. Status band: technical chips that wrap, healthy chips and date hidden in Compact.
+  Bottom bar: PLAY NEXT / FADE / STOP keep 48 px, shortcut sub-labels hidden in Compact, modes tightened, the last information
+  takes all the remaining space. Decks: dense card (82 / 36 / 40) as soon as the window is narrow or short, structure and commands unchanged.
+- **Secondary windows**: Paramètres (opens at 1280 px, navigation 200 → 150 px, accounts form on one column in Compact,
+  accounts column that scrolls on a short window with a 160 to 320 px list, computed IDENTIFIANT / NOM AFFICHÉ columns, STATIONS
+  and DERNIÈRE CONNEXION removed in Compact), login (560 px minimum, content-fitted height bounded to the screen, error that wraps), help and conflict
+  help (lists that scroll), gallery (`WrapPanel`), dialog (buttons in a `WrapPanel`).
+- **Tests**: `ResponsiveAssertMain` (off-screen layout, no visible element outside the client area, no content clipped by a
+  `ScrollViewer` without horizontal scrolling, key controls visible) and `ResponsiveMainSmokeTests`: five sizes × three skins for each
+  window of the group, drawer open and closed, columns per class, size classes and `OverflowPanel` as unit tests.
+- **Rejected**: a third "cart wall next to the playlist" column in Wide (at 1920 × 1080 a full-height cart wall gives cells of
+  120 × 280 px; useful only beyond 2300 px); decks side by side in Wide (at 1920 the on-air title would lose half its
+  width); a measuring panel for all the bars (the classes are enough everywhere, only the navigation bar gets an
+  `OverflowPanel`); hiding the header subtitle in Compact (the help windows are naturally under 1280 px: they
+  would lose their context there); an air window that simply scrolls (the air never scrolls).
 
-## Complément du 2026-10-01 — Refonte 2026-10 : socle
-- **Constat** (audit du poste 0.2.12, 62 rendus) : la fenêtre Programmation empile les barres de cinq éditeurs ; le vert ne veut plus rien dire
-  (trois primaires par fenêtre, primaire désactivé « vert éteint ») ; le code fuit à l'écran (« Music », « WasapiShared », « Ctrl+D1 »,
-  « ADR-0027 ») ; cinq formats de temps pour la même chose ; les mêmes touches changent de sens d'une fenêtre à l'autre ; les 30 confirmations
-  ont le même dialogue rouge « Confirmer » ; les tests responsives ne voient pas un titre réduit à « . ». La refonte part en **un socle**
-  (fichiers partagés, seul, d'abord) puis **cinq lots** parallèles (A antenne, B programmation, C horloges et grille, D médias et outils,
-  E poste et exploitation), chacun propriétaire de ses fenêtres. Ce complément décrit le socle ; les règles **T1–T12** sont écrites dans
-  `docs/ux/PRINCIPES.md`, désormais **seule source** des règles communes (`UI-GUIDELINES.md` décrit les écrans et y renvoie ; PRINCIPES
-  est remis d'accord avec l'ADR-0024 : courant 15 px, boutons 32 px, temps des decks 38 px, et non plus 22 / 48 / 96 px).
-- **Boutons** (`Themes/Controls.xaml`) : styles nommés par rôle — `Button.Primary` (un seul vert par fenêtre), `Button.Secondary` (style par
-  défaut), `Button.Ghost`, `Button.Destructive` (verbe d'une confirmation destructive ; `Button.Danger` reste comme ancien nom), `Button.Link`
-  (nouvelle clé de skin `Brush.Link`, ≥ 4,5:1), `Button.Air` / `.Go` / `.Stop`, `Button.Icon`. **Un bouton plein désactivé devient neutre**
-  (fond `Surface.3`, texte primaire, atténué), jamais vert ou rouge éteint. **Le contenu d'un bouton prend la couleur du bouton** : style
-  implicite `Text.Inherit` des TextBlock dans `Button.Base` (contenu déclaré) et dans le `ContentPresenter` du gabarit (libellé texte) ; les
-  `Foreground="Brush.Text.OnAccent"` posés à la main dans les boutons pleins des fenêtres sont retirés (ou liés à la couleur du bouton pour
-  les raccourcis à style local), faute de quoi le neutre désactivé aurait porté un texte sombre sur fond sombre. `Text.Hint` pour un raccourci
-  écrit sur un bouton. Casse de phrase par défaut : aucun style ne transforme la casse, les capitales restent réservées aux états, aux modes et
-  aux boutons d'antenne.
-- **Pastille de type et filet** (`Controls/TypeChip`, `TypeRule`, styles `Chip.Type`, `Rule.Type`) : code de nature écrit sur sa couleur
-  (texte clair ou sombre choisi au contraste dans chaque skin), nom en infobulle, filet de 3 px ; **état vide** (`Controls/EmptyState`,
-  `Text.Empty`) : ce qui manque, le détail, l'action qui le remplit.
-- **Squelette** : `WindowHeader` (titre, contexte, badge d'état, actions de page ; 8 px dessous) et **`WindowFooter`** (statut d'une ligne
-  ou badge ambre en erreur ; secondaires · Annuler / Fermer · primaire à droite ; boutons qui passent à la ligne ; « Fermer » à la place
-  d'« Annuler » dans les fenêtres non modales ; Échap optionnel pour ne pas voler la touche aux fenêtres qui la traitent déjà).
-- **Dialogues** : `IDialogService.Confirm(question, détail, verbe, ConfirmSeverity, choixSûr = "Annuler")` en **membre par défaut** (une
-  implémentation qui ne le connaît pas retombe sur l'ancien `Confirm(titre, message)`, gardé pour la migration des 30 appels par les lots) ;
-  `DialogWindow(ConfirmRequest)` / `DialogWindow.Ask` : titre = la question, bouton = le verbe, rouge et focus sur le choix sûr seulement si
-  destructif (« Entrée » n'est plus écrit sur le bouton rouge puisqu'Entrée va au choix sûr), vert et focus sur le verbe sinon. Aucune API à
-  plusieurs choix n'existait : aucune n'est ajoutée.
-- **Temps et noms** (`ViewModels/TimeText.cs`, règle T2) : heure du jour « 13:21:00 », durée « 3:14 » / « 1:02:50 », écart « +0:12 » /
-  « −1:30 » (vrai signe moins), reste « −3:03 » puis « −7.9 » sous 10 s, compte à rebours d'intro « 0:07 » à la seconde supérieure,
-  précision « 3:01.0 » (cue et mix), unités « 2,8 s » / « 120 ms » / « 34 min » / « 1 h 05 min », jour « jeu. 01/10 », et le nom d'un élément
-  `ItemLabel` « Artiste — Titre » (le titre seul sans artiste, jamais « – Titre »). `Labels.Clock`, `ShortClock`, `Countdown` et `Type`
-  gardent leur API et délèguent : **le format change donc dès le socle** partout où ils servent (« 03:05 » → « 3:05 », « -01:30 » → « −1:30 »,
-  « −03:26 » → « −3:26 » sur le deck, pastilles « BED » → « TAPIS », « HOOK » → « EXTR ») ; les tests qui figeaient l'ancien format sont mis à
-  jour. Les formats propres à une fenêtre (`ClockPlanner.Clock`, `CueTime`, `MediaBrowserFormat`, formats en ligne) migrent avec leur lot.
-- **Vocabulaire** (`docs/ux/vocabulaire.md`, `Services/Wording.cs`) : enchaînement (pas segue), début / fin (pas cue-in / cue-out), extrait
-  (pas hook), sonie, tapis, « Spots (bloc pub) » / « Écran (liste séparée) » / « Extraits à venir », numéro de tirage (pas graine), liste (pas
-  liste de log), thème (pas skin), WASAPI partagé ; table des termes du code à bannir avec leur remplaçant, cherchés en mot entier.
-- **Touches** (`Services/ShortcutCatalog.cs`, règle T6) : affichage en français (« Ctrl+1 », « Espace », « Entrée », « Suppr », « Ctrl+↑ »,
-  « Ctrl+Maj+G »), table unique `Meanings` (le sens d'une touche dans tout le poste, lue par l'aide F1 et les Paramètres), inventaire `Uses`
-  des touches de chaque fenêtre (tenu à jour : un test le compare aux `KeyBinding` des XAML) et `Contradictions()` (touches qui contredisent
-  leur sens : Espace et Ctrl+Entrée en médiathèque, Ctrl+T / Ctrl+G / Ctrl+E / R dans le LOG, Alt+↑/↓ dans les horloges, Ctrl+I / Ctrl+O /
-  Ctrl+E / Ctrl+← / S dans le cue, Ctrl+R / R / S dans le voice track, Ctrl+D dans les piges, Ctrl+X à l'antenne), chacune avec le lot qui la
-  corrige. **Aucune affectation de touche n'est changée par le socle.** Capture à l'appui : `GestureCapture` (pur, testable) et
-  `Controls/GestureBox` (champ que le lot E branche dans Paramètres › Raccourcis ; refuse une lettre seule, les touches du cartwall, Alt+F4).
-- **Tests responsives** : `ResponsiveAssertText` (« texte clé non tronqué » : place demandée par le texte comparée à la place visible —
-  ellipse, rognage par un parent, champ dont le texte défile — sans compter le sens où une liste défile), avec `TextNotTruncated` /
-  `AssertTextNotTruncated` dans les aides des trois groupes ; essayé sur l'antenne à 1280 × 720, il retrouve les « Catégor… » et « Recur… » de
-  l'audit et les badges H / S rognés de 2 px.
-- **Écarté** : appliquer les nouveaux styles dans les fenêtres des lots (chaque lot le fait dans ses fichiers ; le socle n'a corrigé que les
-  couleurs de texte posées à la main que le neutre désactivé rendait illisibles) ; une transformation automatique en capitales des boutons
-  d'antenne (un `ContentTemplate` casserait les contenus composés) ; garder l'ancien rendu derrière `Labels` (le format unique ne servirait
-  qu'après cinq migrations) ; un dialogue à plusieurs choix (aucun appel n'en a besoin aujourd'hui).
+## Addendum of 2026-10-01 — 2026-10 redesign: foundation
+- **Finding** (audit of client 0.2.12, 62 renders): the Programmation window stacks the bars of five editors; green no longer means anything
+  (three primaries per window, disabled primary "dimmed green"); code leaks onto the screen ("Music", "WasapiShared", "Ctrl+D1",
+  "ADR-0027"); five time formats for the same thing; the same keys change meaning from one window to another; the 30 confirmations
+  have the same red "Confirmer" dialog; responsive tests do not see a title reduced to ".". The redesign starts with **a foundation**
+  (shared files, alone, first) then **five** parallel **batches** (A air, B scheduling, C clocks and grid, D media and tools,
+  E client and operations), each owning its windows. This addendum describes the foundation; the rules **T1–T12** are written in
+  `docs/ux/PRINCIPES.md`, now the **only source** of the common rules (`UI-GUIDELINES.md` describes the screens and refers to it; PRINCIPES
+  is brought back in line with ADR-0024: body 15 px, buttons 32 px, deck time 38 px, no longer 22 / 48 / 96 px).
+- **Buttons** (`Themes/Controls.xaml`): styles named by role — `Button.Primary` (a single green per window), `Button.Secondary` (default
+  style), `Button.Ghost`, `Button.Destructive` (verb of a destructive confirmation; `Button.Danger` remains as the old name), `Button.Link`
+  (new skin key `Brush.Link`, ≥ 4.5:1), `Button.Air` / `.Go` / `.Stop`, `Button.Icon`. **A disabled solid button becomes neutral**
+  (`Surface.3` background, primary text, muted), never dimmed green or red. **A button's content takes the button's colour**: implicit
+  style `Text.Inherit` of the TextBlocks in `Button.Base` (declared content) and in the template's `ContentPresenter` (text label); the
+  `Foreground="Brush.Text.OnAccent"` set by hand in the windows' solid buttons are removed (or bound to the button's colour for
+  shortcuts with a local style), otherwise the disabled neutral would have carried dark text on a dark background. `Text.Hint` for a written
+  shortcut on a button. Sentence case by default: no style transforms case, capitals remain reserved for states, modes and
+  air buttons.
+- **Type chip and rule** (`Controls/TypeChip`, `TypeRule`, styles `Chip.Type`, `Rule.Type`): kind code written on its colour
+  (light or dark text chosen by contrast in each skin), name in a tooltip, 3 px rule; **empty state** (`Controls/EmptyState`,
+  `Text.Empty`): what is missing, the detail, the action that fills it.
+- **Skeleton**: `WindowHeader` (title, context, state badge, page actions; 8 px below) and **`WindowFooter`** (one-line status
+  or amber badge on error; secondaries · Cancel / Close · primary on the right; buttons that wrap; "Fermer" instead
+  of "Annuler" in non-modal windows; optional Esc so as not to steal the key from windows that already handle it).
+- **Dialogs**: `IDialogService.Confirm(question, detail, verb, ConfirmSeverity, safeChoice = "Annuler")` as a **default member** (an
+  implementation that does not know it falls back to the old `Confirm(title, message)`, kept for the migration of the 30 calls by the batches);
+  `DialogWindow(ConfirmRequest)` / `DialogWindow.Ask`: title = the question, button = the verb, red and focus on the safe choice only if
+  destructive ("Entrée" is no longer written on the red button since Enter goes to the safe choice), green and focus on the verb otherwise. No multi-choice
+  API existed: none is added.
+- **Times and names** (`ViewModels/TimeText.cs`, rule T2): time of day "13:21:00", duration "3:14" / "1:02:50", offset "+0:12" /
+  "−1:30" (true minus sign), remainder "−3:03" then "−7.9" under 10 s, intro countdown "0:07" to the next second,
+  precision "3:01.0" (cue and mix), units "2,8 s" / "120 ms" / "34 min" / "1 h 05 min", day "jeu. 01/10", and the name of an item
+  `ItemLabel` "Artiste — Titre" (the title alone without an artist, never "– Titre"). `Labels.Clock`, `ShortClock`, `Countdown` and `Type`
+  keep their API and delegate: **the format therefore changes from the foundation** everywhere they are used ("03:05" → "3:05", "-01:30" → "−1:30",
+  "−03:26" → "−3:26" on the deck, chips "BED" → "TAPIS", "HOOK" → "EXTR"); the tests that froze the old format are updated.
+  The formats specific to a window (`ClockPlanner.Clock`, `CueTime`, `MediaBrowserFormat`, inline formats) migrate with their batch.
+- **Vocabulary** (`docs/ux/vocabulaire.md`, `Services/Wording.cs`): enchaînement (not segue), début / fin (not cue-in / cue-out), extrait
+  (not hook), sonie, tapis, "Spots (bloc pub)" / "Écran (liste séparée)" / "Extraits à venir", numéro de tirage (not seed), liste (not
+  log list), thème (not skin), WASAPI partagé; table of code terms to ban with their replacement, searched as whole words.
+- **Keys** (`Services/ShortcutCatalog.cs`, rule T6): display in French ("Ctrl+1", "Espace", "Entrée", "Suppr", "Ctrl+↑",
+  "Ctrl+Maj+G"), single `Meanings` table (the meaning of a key across the whole client, read by the F1 help and the Settings), `Uses` inventory
+  of each window's keys (kept up to date: a test compares it to the XAML `KeyBinding`s) and `Contradictions()` (keys that contradict
+  their meaning: Space and Ctrl+Enter in the library, Ctrl+T / Ctrl+G / Ctrl+E / R in the LOG, Alt+↑/↓ in the clocks, Ctrl+I / Ctrl+O /
+  Ctrl+E / Ctrl+← / S in the cue, Ctrl+R / R / S in the voice track, Ctrl+D in the air-check recordings, Ctrl+X on air), each with the batch that
+  fixes it. **No key assignment is changed by the foundation.** Capture to back it up: `GestureCapture` (pure, testable) and
+  `Controls/GestureBox` (field that batch E plugs into Paramètres › Raccourcis; refuses a lone letter, the cart wall keys, Alt+F4).
+- **Responsive tests**: `ResponsiveAssertText` ("key text not truncated": space requested by the text compared to the visible space —
+  ellipsis, clipping by a parent, field whose text scrolls — without counting the direction in which a list scrolls), with `TextNotTruncated` /
+  `AssertTextNotTruncated` in the helpers of the three groups; tried on the air window at 1280 × 720, it finds the "Catégor…" and "Recur…" of
+  the audit and the H / S badges clipped by 2 px.
+- **Rejected**: applying the new styles in the batches' windows (each batch does it in its own files; the foundation only fixed the
+  hand-set text colours that the disabled neutral made unreadable); an automatic capitalisation of the air
+  buttons (a `ContentTemplate` would break composite contents); keeping the old rendering behind `Labels` (the single format would only
+  serve after five migrations); a multi-choice dialog (no call needs one today).
 
-## Complément du 2026-10-01 — Refonte 2026-10 : lot E, poste et exploitation
-- **Constat** (rendus `01-connexion*`, `15-piges-*`, `16-parametres-*`, `17-aide-*`) : deux verts pour un seul parcours à la connexion (« Se
-  connecter » puis « OUVRIR L'ANTENNE » vert éteint avant même la connexion), mode studio local en case de bas de page, erreur loin du champ,
-  « contrat 1.5 » ; Paramètres « du poste » qui mêlent réglages de ce poste et comptes du serveur (deux « ENREGISTRER » verts, « Appliquer »),
-  « WasapiShared », raccourcis saisis en texte (« Ctrl+D1 », « Space »), « client.json », console technique d'abord (moniteur avant les règles,
-  trois verts) ; piges : rétention et qualité (réglage serveur) en permanence, 12 heures visibles sur 24 à 1280 × 720, heures à venir écrites
-  « absente », Ctrl+D qui veut dire « dupliquer » ailleurs ; aide limitée à l'antenne, capsules mal alignées.
-- **Connexion** : une colonne, **un seul bouton vert à la fois** — « Se connecter » (Entrée) puis « Ouvrir l'antenne RADIO » (Entrée), l'autre
-  n'existe pas ; « Chiffré » / « Non chiffré » écrit sous le serveur (ADR-0039 inchangé) ; une fois connecté, compte et mot de passe se
-  replient en « ✓ Connecté : Julie Martin · animateur · Changer de compte » ; l'antenne puis le **mode** en deux cartes écrites
-  (« Télécommande : le serveur joue l'antenne ; ce poste la pilote » / « Studio local : ce poste joue l'antenne sur sa carte son ») ;
-  **l'erreur s'écrit sous le champ qu'elle concerne** (`ConnectErrorPlace` : serveur — injoignable, certificat refusé, version incompatible ;
-  mot de passe — identifiants refusés, mauvais compte en reconnexion ; antenne — aucune station, studio local refusé ; sinon au-dessus de
-  l'action) et dit quoi faire (« Serveur injoignable : studio:8080 ne répond pas (…). Vérifiez l'adresse, le réseau ou le pare-feu. », « Ce
-  poste (version 0.2.12) n'est pas compatible avec ce serveur. Mettez à jour le poste : Paramètres › Serveur › Vérifier maintenant. ») ; le
-  refus d'un certificat garde la phrase de la politique, telle quelle. Pied : « Ce poste : version 0.2.12 · serveur 0.1.0-28 », jamais de
-  contrat. « Redémarrer pour mettre à jour » (ADR-0037) passe en secondaire : le vert reste l'antenne. Noms gardés pour les autres lots
-  (`HeadingText`, `ConnectActions`, champs nommés « Adresse du serveur » et « Nom du compte »).
-- **Paramètres : deux espaces, un modèle chacun.** Navigation groupée « **Ce poste** » (Serveur, Audio, Fichiers, Voice tracking, Raccourcis,
-  Console, Diagnostic = journal + version) et « **La station** » (Comptes, réglés sur le serveur). Chaque section a son en-tête commun
-  (`WindowHeader` : titre ; contexte « Ce poste « Studio A » · … » ou « La station · réglée sur le serveur, pour tous les postes : chaque
-  action s'applique tout de suite » ; badge court ANTENNE TENUE / LECTURE SEULE / ADMINISTRATEUR ; actions de la section : Compter les
-  périphériques, Vider le cache…, Importer / Exporter / Tout remettre par défaut, Ouvrir le dossier, Actualiser F5). **Un seul pied** :
-  « statut · Annuler · Enregistrer (Ctrl+S) » sur « Ce poste », « Fermer » seul sur « La station » (jamais deux Enregistrer) ; « Appliquer »
-  quitte l'écran. Annuler (et Échap) **ne demande confirmation que si quelque chose serait perdu** (`IsDirty` : brouillon du poste comparé à
-  l'ouverture ou au dernier enregistrement, console comprise ; « Abandonner les modifications de ce poste ? », destructif, choix sûr
-  « Continuer l'édition ») ; Échap abandonne d'abord la saisie en cours (formulaire de compte, apprentissage de la console). Comptes est listé
-  pour tous : sans administrateur, la section dit pourquoi elle est fermée (plus de phrase perdue dans SERVEUR). « Serveur » garde son nom : la
-  phrase de refus d'un certificat (Radio.Client.Core) renvoie à « Paramètres › Serveur ». `SettingsSection.About` reste dans l'énumération et
-  mène à Diagnostic.
-- **Vocabulaire et casse (T1, T12)** : pilote « WASAPI partagé / WASAPI exclusif / ASIO » (`Wording.AudioApiName` ; le fichier garde la valeur
-  du code) ; niveaux du journal en phrases (« Normal », « Discret », « Détaillé ») ; libellés en casse de phrase au-dessus du champ, la
-  précision dessous (« https://serveur:8443 ; une adresse en http bascule… ») ou l'unité à côté (« ms », « Hz · 0 = aucun », « dBFS »,
-  « Mo ») au lieu des étiquettes-notices entre parenthèses ; « Gate » ; plus de « client.json » (« le dossier des réglages de ce poste »).
-- **Raccourcis (T6)** : une ligne par commande de l'antenne, **capture à l'appui** (`GestureBox` ; F1–F12 et Maj+F1–F12 refusés), affichage
-  en français, groupes de l'aide (Antenne, Modes, Ligne de la playlist, Fenêtres et outils), « par défaut : Ctrl+R · Rétablir » quand le geste
-  a changé, **conflit écrit sur la ligne** : doublon (« Même touche que « ON (jouer maintenant) » », bloquant à l'enregistrement comme avant)
-  ou sens différent dans le reste du poste d'après `ShortcutCatalog.Meanings` (« Ailleurs dans le poste, Ctrl+S veut dire : Enregistrer… »,
-  avertissement). Le geste capturé « Ctrl+1 » vaut le défaut « Ctrl+D1 » : aucune surcharge n'est écrite.
-- **Console (T8, ADR-0038)** : **les règles d'abord**. La liaison tient en une ligne (« Liaison · Connectée depuis 15:21:45 · … »,
-  Connecter, Déconnecter) et « Réglages et diagnostic ▸ » déplie pilote, adresse, port, découpage, recherche, capture et moniteur en clair
-  (déplié d'office tant qu'il n'y a ni pilote ni adresse) ; puis le bandeau d'apprentissage, la barre des règles (secondaires), la **liste en
-  lecture** (cellules repliées sur deux lignes plutôt que coupées) et la **fiche de la règle choisie en volet à droite** (sous la liste en
-  Compact). Le seul vert est Enregistrer.
-- **Comptes (T8)** : liste en lecture, formulaire en ligne dépliée dessous ; « Ajouter » vert tant qu'aucun formulaire n'est ouvert
-  (désactivé, donc neutre, pendant la saisie), « Enregistrer le compte » (Entrée) dans le formulaire ; « Supprimer… » secondaire ;
-  « Réactiver / Désactiver » en casse de phrase ; suppression par `Confirm(question, détail, verbe, Destructive)`.
-- **Piges** : les **24 heures tiennent à 1280 × 720** (case de 56 px en hauteur basse ; un test vérifie chaque case sans défilement) ;
-  **rétention et qualité (réglage du serveur) repliées par défaut à toutes les tailles** derrière « Rétention et qualité ▸ », la ligne de
-  rétention restant lisible ; **actions près de leur objet** : « Télécharger la journée » sur la journée affichée, « Tout cocher · Décocher ·
-  Télécharger (3) » (le seul vert) dans la barre des heures cochées, juste sous les cases, avec « 3 heures cochées · 165,0 Mo » ; « Ouvrir le
-  dossier » sur la bande des téléchargements ; **états justes** : « à venir » pour les heures futures de la journée (après l'heure en cours
-  d'enregistrement quand le serveur enregistre, sinon après l'heure du poste), « absente » pour une heure passée sans fichier, résumé « 4
-  heures enregistrées · 41,6 Mo · 7 absentes · 13 à venir » ; antisèche retirée du sous-titre (contexte « RADIO · l'antenne enregistrée heure
-  par heure sur le serveur ») ; pied commun (dernière information ou erreur en badge, Fermer · Échap). **Touches** : Ctrl+D est rendu à
-  « dupliquer » ; télécharger les heures cochées = **Ctrl+Maj+S** (« enregistrer sous » : une copie sur ce poste, sens ajouté à `Meanings`),
-  la journée = Ctrl+A puis Ctrl+Maj+S (Ctrl+Maj+D supprimé), F1 = aide. Fermer pendant des transferts est une question normale (rien n'est
-  perdu : les `.part` reprennent), choix sûr « Continuer les téléchargements ».
-- **Aide (F1)** : toutes les touches du poste lues dans `ShortcutCatalog` — l'inventaire de chaque fenêtre (`Uses`), les gestes effectifs de
-  l'antenne (remappés : « par défaut : Ctrl+R » en précision) et le sens commun (`Meanings`, groupe « Partout ») — groupées par fenêtre, **la
-  fenêtre qui l'ouvre en premier** (`HelpWindow(gestes, ShortcutScope)` : l'antenne par Ctrl+F1, les piges et les Paramètres par F1 ; les
-  autres lots peuvent l'ouvrir de même) ; recherche (casse et accents ignorés) et filtre par fenêtre ; capsule de touche à gauche, centrée sur
-  la ligne, colonne partagée ; état vide écrit.
-- **Galerie** : sous-titre aux espacements de l'ADR-0024 (plus de « grille 8 px »), nuancier sans pastilles de type faites main (les
-  `TypeChip` les montrent ; plus de « VOIX »), lien (`Brush.Link`), `Text.Empty`, `TypeChip` à la place d'un badge « MUS » écrit à la main.
-- **Écarté** : déplacer rétention et qualité dans Paramètres › La station (le ViewModel des Paramètres est construit par `App.xaml.cs`, hors du
-  lot : à faire à la fusion en lui passant le magasin des piges) ; une écoute (PFL) d'une case de pige (il faut un lecteur de pré-écoute dans
-  la fenêtre : travail à part) ; un volet latéral pour le formulaire des comptes (la liste à six colonnes ne tiendrait plus à 1280 px) ; des
-  `RadioButton` / `Expander` (pas de style implicite dans `Controls.xaml` : cartes `ListBox` et bascules `ToggleButton` à la place).
+## Addendum of 2026-10-01 — 2026-10 redesign: batch E, client and operations
+- **Finding** (renders `01-connexion*`, `15-piges-*`, `16-parametres-*`, `17-aide-*`): two greens for a single path at login ("Se
+  connecter" then "OUVRIR L'ANTENNE" dimmed green even before connecting), local studio mode as a checkbox at the bottom of the page, error far from the field,
+  "contrat 1.5"; the client's Paramètres mix this client's settings and the server's accounts (two green "ENREGISTRER", "Appliquer"),
+  "WasapiShared", shortcuts typed as text ("Ctrl+D1", "Space"), "client.json", technical console first (monitor before the rules,
+  three greens); air-check recordings: retention and quality (server setting) always visible, 12 hours visible out of 24 at 1280 × 720, upcoming hours written
+  "absente", Ctrl+D meaning "duplicate" elsewhere; help limited to the air window, badly aligned capsules.
+- **Login**: one column, **a single green button at a time** — "Se connecter" (Enter) then "Ouvrir l'antenne RADIO" (Enter), the other
+  does not exist; "Chiffré" / "Non chiffré" ("Encrypted" / "Not encrypted") written under the server (ADR-0039 unchanged); once connected, account and password
+  fold into "✓ Connecté : Julie Martin · animateur · Changer de compte"; then the air window and the **mode** in two written cards
+  ("Télécommande : le serveur joue l'antenne ; ce poste la pilote" / "Studio local : ce poste joue l'antenne sur sa carte son");
+  **the error is written under the field it concerns** (`ConnectErrorPlace`: server — unreachable, certificate refused, incompatible version;
+  password — credentials refused, wrong account on reconnection; air window — no station, local studio refused; otherwise above the
+  action) and says what to do ("Serveur injoignable : studio:8080 ne répond pas (…). Vérifiez l'adresse, le réseau ou le pare-feu.", "Ce
+  poste (version 0.2.12) n'est pas compatible avec ce serveur. Mettez à jour le poste : Paramètres › Serveur › Vérifier maintenant."); a
+  refused certificate keeps the policy sentence as is. Footer: "Ce poste : version 0.2.12 · serveur 0.1.0-28", never a
+  contract. "Redémarrer pour mettre à jour" (ADR-0037) becomes secondary: green stays for the air window. Names kept for the other batches
+  (`HeadingText`, `ConnectActions`, fields named "Adresse du serveur" and "Nom du compte").
+- **Paramètres: two spaces, one model each.** Grouped navigation "**Ce poste**" (Serveur, Audio, Fichiers, Voice tracking, Raccourcis,
+  Console, Diagnostic = log file + version) and "**La station**" (Comptes, set on the server). Each section has the common header
+  (`WindowHeader`: title; context "Ce poste « Studio A » · …" or "La station · réglée sur le serveur, pour tous les postes : chaque
+  action s'applique tout de suite"; short badge ANTENNE TENUE / LECTURE SEULE / ADMINISTRATEUR; section actions: Compter les
+  périphériques, Vider le cache…, Importer / Exporter / Tout remettre par défaut, Ouvrir le dossier, Actualiser F5). **A single footer**:
+  "status · Annuler · Enregistrer (Ctrl+S)" on "Ce poste", "Fermer" alone on "La station" (never two Enregistrer); "Appliquer"
+  leaves the screen. Cancel (and Esc) **asks for confirmation only if something would be lost** (`IsDirty`: this client's draft compared to
+  opening or to the last save, console included; "Abandonner les modifications de ce poste ?", destructive, safe choice
+  "Continuer l'édition"); Esc first abandons the input in progress (account form, console learning). Comptes is listed
+  for everyone: without an administrator, the section says why it is closed (no more lost sentence in SERVEUR). "Serveur" keeps its name: the
+  certificate refusal sentence (Radio.Client.Core) refers to "Paramètres › Serveur". `SettingsSection.About` remains in the enumeration and
+  leads to Diagnostic.
+- **Vocabulary and case (T1, T12)**: driver "WASAPI partagé / WASAPI exclusif / ASIO" (`Wording.AudioApiName`; the file keeps the code
+  value); log file levels in sentences ("Normal", "Discret", "Détaillé"); labels in sentence case above the field, the
+  detail below ("https://serveur:8443 ; une adresse en http bascule…") or the unit beside it ("ms", "Hz · 0 = aucun", "dBFS",
+  "Mo") instead of notice labels in parentheses; "Gate"; no more "client.json" ("le dossier des réglages de ce poste").
+- **Shortcuts (T6)**: one row per air command, **capture to back it up** (`GestureBox`; F1–F12 and Shift+F1–F12 refused), display
+  in French, help groups (Antenne, Modes, Ligne de la playlist, Fenêtres et outils), "par défaut : Ctrl+R · Rétablir" when the gesture
+  has changed, **conflict written on the row**: duplicate ("Même touche que « ON (jouer maintenant) »", blocking at save as before)
+  or different meaning in the rest of the client according to `ShortcutCatalog.Meanings` ("Ailleurs dans le poste, Ctrl+S veut dire : Enregistrer…",
+  warning). The captured gesture "Ctrl+1" equals the default "Ctrl+D1": no override is written.
+- **Console (T8, ADR-0038)**: **rules first**. The link fits on one line ("Liaison · Connectée depuis 15:21:45 · …",
+  Connecter, Déconnecter) and "Réglages et diagnostic ▸" expands driver, address, port, chunking, search, capture and plain monitor
+  (expanded by default as long as there is neither driver nor address); then the learning banner, the rules bar (secondary), the **list in
+  read mode** (cells wrapped on two lines rather than cut) and the **details of the chosen rule in a pane on the right** (under the list in
+  Compact). The only green is Enregistrer.
+- **Accounts (T8)**: list in read mode, form in an expanded row below; "Ajouter" green as long as no form is open
+  (disabled, hence neutral, during input), "Enregistrer le compte" (Enter) in the form; "Supprimer…" secondary;
+  "Réactiver / Désactiver" in sentence case; deletion through `Confirm(question, detail, verb, Destructive)`.
+- **Air-check recordings**: the **24 hours fit at 1280 × 720** (56 px cell on short height; a test checks each cell without scrolling);
+  **retention and quality (server setting) collapsed by default at all sizes** behind "Rétention et qualité ▸", the retention line
+  remaining readable; **actions near their object**: "Télécharger la journée" on the displayed day, "Tout cocher · Décocher ·
+  Télécharger (3)" (the only green) in the bar of checked hours, right under the cells, with "3 heures cochées · 165,0 Mo"; "Ouvrir le
+  dossier" on the downloads strip; **accurate states**: "à venir" for the future hours of the day (after the hour currently being
+  recorded when the server records, otherwise after the client's hour), "absente" for a past hour without a file, summary "4
+  heures enregistrées · 41,6 Mo · 7 absentes · 13 à venir"; cheat sheet removed from the subtitle (context "RADIO · l'antenne enregistrée heure
+  par heure sur le serveur"); common footer (last information or error as a badge, Fermer · Esc). **Keys**: Ctrl+D is given back to
+  "duplicate"; download the checked hours = **Ctrl+Shift+S** ("save as": a copy on this client, meaning added to `Meanings`),
+  the day = Ctrl+A then Ctrl+Shift+S (Ctrl+Shift+D removed), F1 = help. Closing during transfers is a normal question (nothing is
+  lost: the `.part` files resume), safe choice "Continuer les téléchargements".
+- **Help (F1)**: all the client's keys read from `ShortcutCatalog` — each window's inventory (`Uses`), the effective gestures of the
+  air window (remapped: "par défaut : Ctrl+R" as a detail) and the common meaning (`Meanings`, group "Partout") — grouped by window, **the
+  window that opens it first** (`HelpWindow(gestures, ShortcutScope)`: the air window by Ctrl+F1, the air-check recordings and Paramètres by F1; the
+  other batches can open it the same way); search (case and accents ignored) and filter by window; key capsule on the left, centred on
+  the row, shared column; empty state written.
+- **Gallery**: subtitle with the spacing of ADR-0024 (no more "8 px grid"), swatch without hand-made type chips (the
+  `TypeChip`s show them; no more "VOIX"), link (`Brush.Link`), `Text.Empty`, `TypeChip` instead of a hand-written "MUS" badge.
+- **Rejected**: moving retention and quality into Paramètres › La station (the Paramètres ViewModel is built by `App.xaml.cs`, outside the
+  batch: to be done at merge by passing it the air-check store); listening (PFL) to an air-check cell (a headphone preview player is needed in
+  the window: separate work); a side pane for the accounts form (the six-column list would no longer fit at 1280 px);
+  `RadioButton` / `Expander` (no implicit style in `Controls.xaml`: `ListBox` cards and `ToggleButton` toggles instead).
 
-## Complément du 2026-10-01 — Refonte 2026-10 : lot A, fenêtre d'antenne
-- **Constat** (rendus `02-antenne-*`, poste 0.2.12) : la barre du haut mêlait les fenêtres et des actions de ligne grisées faute de sélection
-  (« Cue Ctrl+E », « Voice track Ctrl+T », « Mix Ctrl+X ») ; deux rangées de huit boutons au-dessus de la playlist, trois à 1280 × 720 ;
-  le titre de la ligne à l'antenne réduit à « . » par les badges ON AIR et INTRO 5 ; « INTRO 5 » dans la liste et « INTRO 0:06 » sur le deck
-  au même instant ; deux grands chiffres de 38 px (le reste à l'antenne et la durée du suivant) ; ON, PLAY NEXT et PLAY en vert ; quatre
-  puces saines dans la bande d'état et l'alerte « SILENCE 4 s » réduite à une puce ; lignes entièrement teintées par nature (patchwork,
-  lignes jouées et sélection mal lisibles) ; cases de cartwall de 280 × 230 px en 2560 × 1440 ; « Cartwall 7,5 ms » à l'animateur ; SOLO en
-  violet plein ; colonnes « Catégor… », « Recur… » coupées ; Ctrl+X (« couper » partout sous Windows) pour l'éditeur de mix.
-- **Barre du haut = des fenêtres** (T5) : Programmation, Médiathèque, Piges ; Paramètres, thème, aide. Elle ne contient plus rien qui soit
-  grisé faute de sélection. Cue, voice track et mix agissent sur une ligne : ils passent dans la rangée d'actions de la playlist et au clic
-  droit (le geste de mAirList).
-- **Playlist** : en-tête « Playlist » + résumé de l'heure (à venir, fin, HEURE FIXE, ÉCART) + **« Toute la playlist ▾ »** (charger l'heure
-  suivante, retirer les joués, vider : les actions sur la liste entière) ; **une seule rangée** d'actions sur la ligne choisie (`LineTools`,
-  `OverflowPanel`) : ON · PFL · Jouer ensuite · Retirer, puis Cue · Voice track · Mix · Recycler, ce qui ne tient pas dans « ⋯ » avec son
-  raccourci ; tous neutres. Colonnes calculées sur **la largeur réelle de la liste** (et non la classe de taille) : Heure · Type (pastille
-  `TypeChip`) · « Titre · artiste » · **État** (colonne fixe : ON AIR, « INTRO 0:07 », MANQUANT) · Durée · Fin, puis Intro et Catégorie
-  seulement si le titre garde 220 / 300 px, l'artiste sur sa colonne au-delà de 560 px ; la colonne « Reste » disparaît (le reste est le
-  grand chiffre du deck). Lignes neutres (T11) : filet de type de 3 px au bord + pastille, ligne à l'antenne teintée de rouge avec liseret,
-  sélection en fond plein avec liseret, lignes passées grisées. La bande de fin d'heure passe à la ligne au lieu d'être coupée. Playlist
-  vide : `EmptyState` avec Charger l'heure suivante · Médiathèque · Programmation.
-- **Decks** : seul le reste à l'antenne est en 38 px ; la durée du deck prêt ou vide passe en 20 px atténués (le complément du 2026-09-23
-  « une seule taille de temps » est révisé) ; PLAY et REPRENDRE neutres (**un seul vert : PLAY NEXT**, T3 ; l'état PRÊT se lit à la barre,
-  à la tuile et au badge) ; pastille de type du socle ; « ENCHAÎNEMENT » à la place de « SEGUE » (vocabulaire) ; le nom complet en infobulle.
-  Le décompte d'intro de la ligne reprend celui du deck à chaque tic et dès que ses marqueurs arrivent : le même texte au même instant.
-- **Bande d'état** : une seule puce **« TECHNIQUE OK »** quand serveur, base, encodeurs et console vont bien (détail d'une ligne par état
-  en infobulle, « TECHNIQUE OK · NON CHIFFRÉ » quand la liaison passe en clair : la sécurité reste écrite, ADR-0039) ; sinon **chaque
-  panne écrite en ambre** (SERVEUR PERDU, SESSION EXPIRÉE, BASE PERDUE, « Contribution COUPÉ », CONSOLE PERDUE) ; la mise à jour prête
-  devient neutre. **Alertes d'antenne en bande pleine largeur** sous la bande d'état (`AlertBand`, ambre, 20 px), rien quand il n'y en a pas.
-- **Cartwall** : cases plafonnées à 96 px de haut en Wide et playlist à 2/3 de la largeur (3/5 sinon) : l'espace gagné revient à la
-  playlist ; contenu étiré aux coins (raccourci en haut à gauche, durée en bas à droite), textes clairs sur le rouge ON AIR, « MANQUANT »
-  comme dans la playlist ; **SOLO | MIX** en deux choix écrits (fond de sélection, plus de violet) ; latence dans l'infobulle, écrite en
-  ambre seulement au-delà de 40 ms ; panneau d'édition sans vert (« Appliquer », « Vider la case », « Ajouter une page », « Fondu … ms »).
-- **Formats et noms (T2, T7)** : heures, durées, restes, écarts et décomptes de l'antenne passent par `TimeText` (plus aucun format de temps écrit à la main ni par `Labels.Clock` / `Countdown`) ;
-  confirmations nommées : « Retirer « Stromae — Alors on danse » de la playlist ? » (titre seul pour un jingle), bouton rouge « Retirer » ;
-  « Vider la playlist ? », bouton « Vider la playlist » ; messages au pluriel juste (« 3 éléments joués retirés de la playlist »), élément
-  nommé par `TimeText.ItemQuoted` (le message d'insertion d'un voice track garde le titre seul, comme la fenêtre de voice track).
-- **Touches (T6)** : l'éditeur de mix passe de Ctrl+X à **Ctrl+Maj+X** (même lettre, « X-fade » ; Ctrl+X reste « couper » dans le sens
-  commun), devient **remappable** comme le cue et le voice track (`ShortcutCatalog.All` « MixEditor », Paramètres › Raccourcis) ; plus
-  aucune contradiction à l'antenne dans `ShortcutCatalog.Contradictions()`. Touches d'antenne fixes inchangées (Espace, F10, F12, Ctrl+1/2/3,
-  F1–F12 et Maj+F1–F12). L'aide s'ouvre sur l'antenne (`HelpWindow(gestes, ShortcutScope.Antenna)`).
-- **Tests** : `ResponsiveMainSmokeTests` (colonnes à la largeur de la liste avec le titre gardé, barre du haut = fenêtres, une rangée
-  d'actions, douze lignes entières à 1280 × 720, puce technique et bande d'alertes, **textes clés entiers** — titre, temps et sous-ligne
-  des decks, puce d'intro, horloge, résumé de l'heure, heures, fins, durées et états de toutes les lignes visibles, bandes d'écran et de fin
-  d'heure — à 1280 × 720, 1600 × 900, 1920 × 1080, 2560 × 1440 puis de nouveau 1280 × 720, dans les trois thèmes), `PlayerDeckSmokeTests`,
-  `HourEndTests`, `ScreenGroupsTests`, `SessionExpiredBannerSmokeTests` et un nouveau `AntennaRefonteTests` (confirmations, formats,
-  décompte d'intro identique, puce technique, SOLO / MIX, Ctrl+Maj+X).
-- **Écarté** : garder le cartwall empilé à 1280 × 720 (il resterait 140 px sous les decks pour douze cases : il reste en tiroir sous 800 px de
-  haut) ; fusionner l'état et le reste dans une seule colonne (ON AIR et le décompte d'intro se lisent mieux seuls, le reste est sur le deck) ;
-  une colonne d'état qui écrirait aussi « joué » (les lignes passées sont grisées) ; REPRENDRE en vert pendant une pause (deux verts à
-  l'écran ; le badge PAUSE ambre dit l'urgence) ; supprimer le décalage de la bande d'état (c'est une information d'antenne, pas technique) ;
-  une touche sans X pour le mix (Ctrl+J, Ctrl+Maj+M) : Ctrl+Maj+X garde la lettre que les animateurs connaissent ; changer `OverflowPanel` pour
-  un « ⋯ » toujours visible (socle) : les actions sur toute la playlist ont leur propre bouton dans l'en-tête.
-- **Limite connue** : hors écran, les tests responsives déduisent la classe de taille de la zone cliente (1280 × 720 donne 1264 px, donc
-  Compact) ; une fenêtre maximisée de 1280 px est Regular (rendus `UxAuditShots`). Les colonnes ne dépendant que de la largeur de la liste,
-  la mise en page vérifiée est la même ; seuls les raccourcis écrits et la puce saine diffèrent.
+## Addendum of 2026-10-01 — 2026-10 redesign: batch A, air window
+- **Finding** (renders `02-antenne-*`, client 0.2.12): the top bar mixed windows and line actions greyed out for lack of a selection
+  ("Cue Ctrl+E", "Voice track Ctrl+T", "Mix Ctrl+X"); two rows of eight buttons above the playlist, three at 1280 × 720;
+  the title of the on-air line reduced to "." by the ON AIR and INTRO 5 badges; "INTRO 5" in the list and "INTRO 0:06" on the deck
+  at the same instant; two big 38 px numbers (the remainder on air and the duration of the next one); ON, PLAY NEXT and PLAY in green; four
+  healthy chips in the status band and the "SILENCE 4 s" alert reduced to a chip; lines fully tinted by kind (patchwork,
+  played lines and selection hard to read); cart wall cells of 280 × 230 px at 2560 × 1440; "Cartwall 7,5 ms" shown to the presenter; SOLO in
+  solid purple; "Catégor…", "Recur…" columns cut; Ctrl+X ("cut" everywhere on Windows) for the mix editor.
+- **Top bar = windows** (T5): Programmation, Médiathèque, Piges; Paramètres, theme, help. It no longer contains anything
+  greyed out for lack of a selection. Cue, voice track and mix act on a line: they move to the playlist's action row and to the
+  right-click menu (mAirList's gesture).
+- **Playlist**: "Playlist" header + hour summary (upcoming, end, FIXED TIME, OFFSET) + **"Toute la playlist ▾"** (load the next
+  hour, remove played ones, clear: the actions on the whole list); **a single row** of actions on the chosen line (`LineTools`,
+  `OverflowPanel`): ON · PFL · Jouer ensuite · Retirer, then Cue · Voice track · Mix · Recycler, what does not fit goes into "⋯" with its
+  shortcut; all neutral. Columns computed on **the actual width of the list** (not the size class): Time · Type (`TypeChip` chip)
+  · "Title · artist" · **State** (fixed column: ON AIR, "INTRO 0:07", MANQUANT) · Duration · End, then Intro and Category
+  only if the title keeps 220 / 300 px, the artist in its own column beyond 560 px; the "Reste" ("Remaining") column disappears (the remainder is the
+  big number of the deck). Neutral lines (T11): 3 px kind rule at the edge + chip, on-air line tinted red with a thin border,
+  selection in solid background with a thin border, past lines greyed out. The end-of-hour band wraps instead of being cut. Empty
+  playlist: `EmptyState` with Charger l'heure suivante · Médiathèque · Programmation.
+- **Decks**: only the remainder on air is 38 px; the duration of the ready or empty deck goes to 20 px muted (the addendum of 2026-09-23
+  "a single time size" is revised); PLAY and RESUME neutral (**a single green: PLAY NEXT**, T3; the READY state is read from the bar,
+  the tile and the badge); type chip from the foundation; "ENCHAÎNEMENT" instead of "SEGUE" (vocabulary); the full name in a tooltip.
+  The line's intro countdown takes the deck's at each tick and as soon as its markers arrive: the same text at the same instant.
+- **Status band**: a single **"TECHNIQUE OK"** chip when server, database, encoders and console are fine (one-line detail per state
+  in a tooltip, "TECHNIQUE OK · NON CHIFFRÉ" when the link goes in clear: security stays written, ADR-0039); otherwise **each
+  failure written in amber** (SERVEUR PERDU, SESSION EXPIRÉE, BASE PERDUE, "Contribution COUPÉ", CONSOLE PERDUE); the ready update
+  becomes neutral. **Air alerts in a full-width band** under the status band (`AlertBand`, amber, 20 px), nothing when there are none.
+- **Cart wall**: cells capped at 96 px high in Wide and playlist at 2/3 of the width (3/5 otherwise): the space gained goes back to the
+  playlist; content stretched to the corners (shortcut top left, duration bottom right), light text on the ON AIR red, "MANQUANT"
+  as in the playlist; **SOLO | MIX** as two written choices (selection background, no more purple); latency in a tooltip, written in
+  amber only beyond 40 ms; edit panel without green ("Appliquer", "Vider la case", "Ajouter une page", "Fondu … ms").
+- **Formats and names (T2, T7)**: times, durations, remainders, offsets and countdowns of the air window go through `TimeText` (no more hand-written time format or through `Labels.Clock` / `Countdown`);
+  named confirmations: "Retirer « Stromae — Alors on danse » de la playlist ?" (title alone for a jingle), red button "Retirer";
+  "Vider la playlist ?", button "Vider la playlist"; correctly pluralised messages ("3 éléments joués retirés de la playlist"), item
+  named by `TimeText.ItemQuoted` (the voice track insertion message keeps the title alone, like the voice track window).
+- **Keys (T6)**: the mix editor moves from Ctrl+X to **Ctrl+Shift+X** (same letter, "X-fade"; Ctrl+X remains "cut" in the common
+  meaning), becomes **remappable** like the cue and the voice track (`ShortcutCatalog.All` "MixEditor", Paramètres › Raccourcis); no
+  more contradiction on the air window in `ShortcutCatalog.Contradictions()`. Fixed air keys unchanged (Space, F10, F12, Ctrl+1/2/3,
+  F1–F12 and Shift+F1–F12). Help opens on the air window (`HelpWindow(gestures, ShortcutScope.Antenna)`).
+- **Tests**: `ResponsiveMainSmokeTests` (columns at the list's width with the title kept, top bar = windows, a single row
+  of actions, twelve whole lines at 1280 × 720, technical chip and alert band, **whole key texts** — title, time and sub-line
+  of the decks, intro chip, clock, hour summary, times, ends, durations and states of all the visible lines, break and end-of-hour
+  bands — at 1280 × 720, 1600 × 900, 1920 × 1080, 2560 × 1440 then 1280 × 720 again, in the three themes), `PlayerDeckSmokeTests`,
+  `HourEndTests`, `ScreenGroupsTests`, `SessionExpiredBannerSmokeTests` and a new `AntennaRefonteTests` (confirmations, formats,
+  identical intro countdown, technical chip, SOLO / MIX, Ctrl+Shift+X).
+- **Rejected**: keeping the cart wall stacked at 1280 × 720 (140 px would remain under the decks for twelve cells: it stays a drawer under 800 px
+  high); merging the state and the remainder into a single column (ON AIR and the intro countdown read better alone, the remainder is on the deck);
+  a state column that would also write "joué" ("played", past lines are greyed out); RESUME in green during a pause (two greens on
+  screen; the amber PAUSE badge conveys the urgency); removing the offset from the status band (it is air information, not technical);
+  a key without X for the mix (Ctrl+J, Ctrl+Shift+M): Ctrl+Shift+X keeps the letter that presenters know; changing `OverflowPanel` for
+  an always-visible "⋯" (foundation): the actions on the whole playlist have their own button in the header.
+- **Known limit**: off screen, the responsive tests deduce the size class from the client area (1280 × 720 gives 1264 px, hence
+  Compact); a maximised 1280 px window is Regular (`UxAuditShots` renders). Since the columns depend only on the list's width,
+  the layout checked is the same; only the written shortcuts and the healthy chip differ.
 
-## Complément du 2026-10-01 — Refonte 2026-10 : lot D, médias et outils
-- **Constat** (rendus `10-mediatheque-*`, `11-fiche-*`, `12-cue-*`, `13-mix-*`, `14-voice-track-*`) : médiathèque en anglais (« Music »,
-  « IDs », « Beds »), arbre qui répète les pastilles et les filtres, lignes teintées par type, actions loin de leur ligne (Espace et Ctrl+Entrée
-  au sens contraire du reste du poste) ; fiche à cinq onglets en capitales, champs étirés sur 1 000 px, « METTRE À LA CORBEILLE » ;
-  cue et mix en « 03:05.000 », « −02:22 », CUE-IN / SEGUE / HOOK, Ctrl+I / Ctrl+O / Ctrl+E pris par l'éditeur et des flèches au pas inverse
-  du mix ; voice track à compteur « 00:08.0 », états non écrits, R / S / Ctrl+R qui veulent dire autre chose ailleurs, puces « GATE » / « COMP ».
-- **Médiathèque** (`MediaBrowserPanel`, `MediaBrowserViewModel`) : en-tête commun « Médiathèque » qui écrit la cible (« Insertion vers :
-  playlist ») ; pastilles de type en français dans l'ordre du métier (`Wording.KindPlural` : Tout, Musique, Jingles, Pubs, Infos, Voice tracks,
-  Tapis, Flux, Commandes) ; arbre « Filtres rapides / Parcourir » sans doublons (`VisibleNodes`, `IsDuplicateNode`) ni code devant les noms ;
-  lignes neutres avec `TypeChip` et filet de 3 px (comme la playlist) ; durées, dates et sonie en `TimeText` / français ; **colonnes
-  secondaires retirées selon la place réelle** (`DropOrder`, `ColumnsToDrop`, pile LIFO : elles reviennent dans l'ordre inverse) au lieu de la
-  classe de taille ; barre du bas dans l'ordre du pied commun avec « ⋯ » à toutes les tailles et « En suivant · playlist » seul vert ;
-  « Fermer » quand la médiathèque est une fenêtre (`CloseHost`). Corbeille par `Confirm(question, détail, « Mettre à la corbeille », Normal)` :
-  réversible, donc pas rouge.
-- **Fiche** (`MediaDetailWindow`, `MediaDetailViewModel`) : 1 280 px ; ligne de lecture et états écrits dans l'en-tête ; cinq sections dans
-  l'ordre du métier (Identité, Antenne, Diffusion, Fichier, Historique ; `MediaDetailSectionItem`) ; champs à la largeur de leur contenu dans
-  un `WrapPanel` ; type en liste française (`MediaKindOption`) ; marqueurs **en lecture** (`MediaMarkerLine`) avec « Éditeur de cue… » pour les
-  changer (lire avant d'éditer) ; dates au calendrier ; historique daté en entier ; « Mettre à la corbeille… » / « Restaurer » dans « ⋯ » ;
-  **confirmation à la fermeture seulement si quelque chose serait perdu** (`IsDirty` par signature des champs, prise au chargement et à
-  l'enregistrement).
-- **Éditeur de cue** : un seul format `CueTime.Format` = `TimeText.Precise(ms, 2)` (« 2:35.12 », saisie des millièmes acceptée ; un champ
-  réécrit au centième ne déplace pas un marqueur posé à la milliseconde) ; reste comme sur un deck ; libellés et messages du glossaire
-  (`MarkerRowViewModel.Label` / `Noun`, `CueEditorViewModel.Say` traduit les règles de `CueRules` sans toucher au cœur) ; pied commun
-  « Enregistrer et fermer » (Entrée) ; aide F1 (bulle « ? » retirée) ; confirmation nommée de fermeture. Drapeaux de l'onde en minuscules du
-  glossaire (`WaveformEditor.Markers`, rendu non compact seulement : les decks gardent leurs étiquettes) et règle en `m:ss`
+## Addendum of 2026-10-01 — 2026-10 redesign: batch D, media and tools
+- **Finding** (renders `10-mediatheque-*`, `11-fiche-*`, `12-cue-*`, `13-mix-*`, `14-voice-track-*`): library in English ("Music",
+  "IDs", "Beds"), tree that repeats the chips and filters, lines tinted by type, actions far from their line (Space and Ctrl+Enter
+  with the opposite meaning to the rest of the client); item details with five tabs in capitals, fields stretched over 1,000 px, "METTRE À LA CORBEILLE";
+  cue and mix in "03:05.000", "−02:22", CUE-IN / SEGUE / HOOK, Ctrl+I / Ctrl+O / Ctrl+E taken by the editor and arrows with the opposite step
+  to the mix; voice track with a "00:08.0" counter, unwritten states, R / S / Ctrl+R meaning something else elsewhere, "GATE" / "COMP" chips.
+- **Library** (`MediaBrowserPanel`, `MediaBrowserViewModel`): common "Médiathèque" header that writes the target ("Insertion vers :
+  playlist"); type chips in French in trade order (`Wording.KindPlural`: Tout, Musique, Jingles, Pubs, Infos, Voice tracks,
+  Tapis, Flux, Commandes); "Filtres rapides / Parcourir" tree without duplicates (`VisibleNodes`, `IsDuplicateNode`) or codes in front of names;
+  neutral lines with `TypeChip` and 3 px rule (like the playlist); durations, dates and loudness in `TimeText` / French; **secondary
+  columns removed according to the actual space** (`DropOrder`, `ColumnsToDrop`, LIFO stack: they come back in reverse order) instead of the
+  size class; bottom bar in the order of the common footer with "⋯" at all sizes and "En suivant · playlist" the only green;
+  "Fermer" when the library is a window (`CloseHost`). Trash through `Confirm(question, detail, "Mettre à la corbeille", Normal)`:
+  reversible, hence not red.
+- **Item details** (`MediaDetailWindow`, `MediaDetailViewModel`): 1,280 px; reading line and written states in the header; five sections in
+  trade order (Identité, Antenne, Diffusion, Fichier, Historique; `MediaDetailSectionItem`); fields at the width of their content in
+  a `WrapPanel`; type in a French list (`MediaKindOption`); markers **in read mode** (`MediaMarkerLine`) with "Éditeur de cue…" to
+  change them (read before editing); dates in a calendar; history fully dated; "Mettre à la corbeille…" / "Restaurer" in "⋯";
+  **confirmation on closing only if something would be lost** (`IsDirty` by field signature, taken at load and at
+  save).
+- **Cue editor**: a single format `CueTime.Format` = `TimeText.Precise(ms, 2)` ("2:35.12", entry of thousandths accepted; a field
+  rewritten to the hundredth does not move a marker set to the millisecond); remainder as on a deck; labels and messages from the glossary
+  (`MarkerRowViewModel.Label` / `Noun`, `CueEditorViewModel.Say` translates the `CueRules` rules without touching the core); common footer
+  "Enregistrer et fermer" (Enter); F1 help ("?" bubble removed); named closing confirmation. Waveform flags in the glossary's
+  lower case (`WaveformEditor.Markers`, non-compact rendering only: the decks keep their labels) and ruler in `m:ss`
   (`WaveformSampler.FormatTick`).
-- **Éditeur de mix** : poignées, résumé et erreurs dans le glossaire (« Enchaînement », « Fin du précédent », « Fondu de sortie », « Début du
-  suivant », « Fondu d'entrée » ; `MixEditorViewModel.Say`), valeurs en `TimeText.Precise` ; « Écouter la transition » neutre et **un seul vert,
-  « Appliquer à cette transition »** ; « Enregistrer dans les deux titres… » confirmé ; piste du suivant en neutre (`MixEditorControl` :
-  `Brush.Text.Secondary` / `Brush.Border.Strong`, la clé de skin `Brush.Wave.Body.Next` reste pour le voice track).
-- **Voice track** : état écrit en badge + phrase (`StateLabel`, `StateHint`) ; pastilles `TypeChip` de A et B ; compteur en `TimeText`
-  (« 0:08 », « 7.9 ») et textes secondaires en secondes françaises ; bandeau d'étapes en `Brush.Selection` (le vert reste au bouton
-  principal) ; résultat « ◁ Réécouter · ↺ Nouvelle prise · ✓ Valider · Annuler » ; poignée choisie encadrée (`CalageHandle`) et calée par
-  `NudgeSelectedCommand` ; puces du micro « Silence / Voix détectée », « Compression −1,8 dB » à la largeur du panneau ; confirmations
-  nommées (« Abandonner l'enregistrement en cours ? », choix sûr « Continuer la prise »). Les quatre étapes en direct (DÉPART, PARLER, LANCER,
-  STOP) gardent leurs capitales : ce sont des boutons d'antenne (T12).
-- **Touches (T6)**, inventaire `ShortcutCatalog.Uses` réécrit pour les cinq fenêtres, plus aucune contradiction dans le lot (test
-  `Media_and_tool_windows_follow_the_common_meaning_of_every_key`) :
-  médiathèque — Espace ne fait plus rien (PLAY NEXT à l'antenne), pré-écoute **Ctrl+P**, « en fin » **Maj+Entrée** (au lieu de Ctrl+Entrée),
-  F1 ; cue — flèches **← 100 ms, Maj 1 s, Ctrl 10 ms** (au lieu de 10 / 100 / 1 000), écoutes **Maj+N / Maj+S / Maj+O** (au lieu de Ctrl+I /
-  Ctrl+O / Ctrl+E), F1 ; mix — mêmes flèches (Ctrl+← = 10 ms), **S** pose l'enchaînement à la tête de
-  lecture, **Entrée** applique et ferme, F1 ; voice track — **M** ouvre le micro (au lieu de R), **F12** = STOP (au lieu de S), **Retour
-  arrière** = nouvelle prise (au lieu de Ctrl+R), **1 / 2** choisissent la poignée et ← → / Maj / Ctrl la calent (au lieu de Maj+← pour la
-  voix), F1. Sens communs ajoutés à `Meanings` : S (poser l'enchaînement), Retour arrière (défaire ce qu'on a posé) ; F12 et 1–5
-  précisés.
-- **Tests** : `ResponsiveToolsSmokeTests` réécrit (colonnes lisibles de 2560 à 800 px puis retour, `ColumnsToDrop`, champs de la fiche à leur
-  largeur, dates de l'historique entières, textes du cue et du mix, colonne du micro) ; tests des ViewModels mis au glossaire et aux nouveaux
-  formats ; `ShortcutCatalogTests` : les touches de l'audit encore ouvertes ne sont plus que celles du LOG (lot B).
-- **Écarté** : une mini-forme d'onde dans la fiche (le `MediaDetailDto` ne porte pas de pics : à faire avec un appel dédié) ; le contexte de la
-  journée dans le voice track (« 16:12 · heure 16:00 · VT 2 sur 5 ») et « Transition suivante ▶ » dans le mix (il faut `MainViewModel`, hors
-  lot) ; repeindre la clé `Brush.Wave.Body.Next` des skins (le voice track s'en sert encore, le mix passe aux clés neutres) ; des capitales
-  sur les boutons du résultat (« Réécouter », « Nouvelle prise », « Valider » sont des actions de fenêtre, pas d'antenne ; le bandeau
-  d'étapes garde ses noms courts en capitales, lus d'un coup d'œil).
+- **Mix editor**: handles, summary and errors in the glossary ("Enchaînement", "Fin du précédent", "Fondu de sortie", "Début du
+  suivant", "Fondu d'entrée"; `MixEditorViewModel.Say`), values in `TimeText.Precise`; "Écouter la transition" neutral and **a single green,
+  "Appliquer à cette transition"**; "Enregistrer dans les deux titres…" confirmed; next track in neutral (`MixEditorControl`:
+  `Brush.Text.Secondary` / `Brush.Border.Strong`, the skin key `Brush.Wave.Body.Next` remains for the voice track).
+- **Voice track**: state written as a badge + sentence (`StateLabel`, `StateHint`); `TypeChip` chips for A and B; counter in `TimeText`
+  ("0:08", "7.9") and secondary texts in French seconds; step banner in `Brush.Selection` (green stays on the main
+  button); result "◁ Réécouter · ↺ Nouvelle prise · ✓ Valider · Annuler"; chosen handle framed (`CalageHandle`) and nudged by
+  `NudgeSelectedCommand`; microphone chips "Silence / Voix détectée", "Compression −1,8 dB" at the panel's width; named
+  confirmations ("Abandonner l'enregistrement en cours ?", safe choice "Continuer la prise"). The four live steps (DÉPART, PARLER, LANCER,
+  STOP) keep their capitals: they are air buttons (T12).
+- **Keys (T6)**, `ShortcutCatalog.Uses` inventory rewritten for the five windows, no more contradiction in the batch (test
+  `Media_and_tool_windows_follow_the_common_meaning_of_every_key`):
+  library — Space no longer does anything (PLAY NEXT on the air window), headphone preview **Ctrl+P**, "at the end" **Shift+Enter** (instead of Ctrl+Enter),
+  F1; cue — arrows **← 100 ms, Shift 1 s, Ctrl 10 ms** (instead of 10 / 100 / 1,000), listening **Shift+N / Shift+S / Shift+O** (instead of Ctrl+I /
+  Ctrl+O / Ctrl+E), F1; mix — same arrows (Ctrl+← = 10 ms), **S** sets the segue at the playhead, **Enter** applies and closes, F1; voice track — **M** opens the microphone (instead of R), **F12** = STOP (instead of S), **Backspace**
+  = new take (instead of Ctrl+R), **1 / 2** choose the handle and ← → / Shift / Ctrl nudge it (instead of Shift+← for the
+  voice), F1. Common meanings added to `Meanings`: S (set the segue), Backspace (undo what was set); F12 and 1–5
+  clarified.
+- **Tests**: `ResponsiveToolsSmokeTests` rewritten (readable columns from 2560 to 800 px then back, `ColumnsToDrop`, item details fields at their
+  width, history dates whole, cue and mix texts, microphone column); ViewModel tests brought to the glossary and the new
+  formats; `ShortcutCatalogTests`: the audit keys still open are now only those of the LOG (batch B).
+- **Rejected**: a mini waveform in the item details (the `MediaDetailDto` carries no peaks: to be done with a dedicated call); the context of the
+  day in the voice track ("16:12 · heure 16:00 · VT 2 sur 5") and "Transition suivante ▶" in the mix (needs `MainViewModel`, outside the
+  batch); repainting the skins' `Brush.Wave.Body.Next` key (the voice track still uses it, the mix moves to the neutral keys); capitals
+  on the result buttons ("Réécouter", "Nouvelle prise", "Valider" are window actions, not air actions; the step
+  banner keeps its short names in capitals, read at a glance).
 
-## Complément du 2026-11-07 — barre de titre du poste et ordre des stations (retour : « un affichage plus sympa, et une préférence station, la mienne en premier »)
+## Addendum of 2026-11-07 — client title bar and station order (feedback: "a nicer display, and a station preference, mine first")
 
-Constat sur le poste Avalonia relié : le nom de la station et le compte, trois boutons de station sans lien entre eux (la station ouverte
-seulement soulignée de bleu), le choix Télécommande / Studio local, « Se déconnecter » et le mode AUTO se suivaient sans groupes ; à 1280 px
-avec plus de trois stations, la liaison et l'heure sortaient de la barre (captures avant / après des tests `TitleBarShots`).
+Finding on the connected Avalonia client: the station name and the account, three station buttons with no link between them (the open station
+only underlined in blue), the Télécommande / Studio local choice, "Se déconnecter" and the AUTO mode followed one another without groups; at 1280 px
+with more than three stations, the link and the clock went off the bar (before / after screenshots from the `TitleBarShots` tests).
 
-**Décision — la barre de titre en groupes**, lus de gauche à droite, chaque contrôle haut de 30 px :
-- **où et qui** : la station ouverte, et le compte avec son rôle (le rôle se replie sous 1500 px, il reste dans l'infobulle) ; un filet sépare ce
-  bloc du reste ;
-- **les stations du compte**, en **une seule piste** creusée (`Border.titletrack`, fond `Brush.Bg`) : la station ouverte ressort en relief
-  (`Brush.Layer4`, filet `Brush.Info.Line`, texte primaire), les autres en texte secondaire ;
-- **l'antenne** : le mode (AUTO / ASSIST / LIVE, aplat plein), puis Télécommande · Studio local dans la même piste que les stations, puis EN
-  PAUSE et MICRO OUVERT quand ils valent ;
-- au milieu, hors de l'écran Antenne, **ce qui est à l'antenne** (ON AIR, titre raccourci d'abord, reste) ;
-- **outils** (Détacher, palette), **liaison**, **heure**, et **Se déconnecter** au bout : c'est la fin de la session, à sa place habituelle.
-- Classes propres à la barre (`titletrack`, `stationchip`, `titleseg`, `titletool`, `Pill.title`) : jamais `segment`, la classe des contrôles
-  segmentés de l'application qu'un style de la barre écrasait (`AirModeSegmentTests`). Rien qu'avec les jetons : les thèmes sur mesure
-  (ADR-0050 du serveur) suivent, contrastes vérifiés sur quatre thèmes.
+**Decision — the title bar in groups**, read from left to right, each control 30 px high:
+- **where and who**: the open station, and the account with its role (the role collapses under 1500 px, it stays in the tooltip); a rule separates this
+  block from the rest;
+- **the account's stations**, in **a single** recessed **track** (`Border.titletrack`, background `Brush.Bg`): the open station stands out in relief
+  (`Brush.Layer4`, rule `Brush.Info.Line`, primary text), the others in secondary text;
+- **the air**: the mode (AUTO / ASSIST / LIVE, solid fill), then Télécommande · Studio local in the same track as the stations, then EN
+  PAUSE and MICRO OUVERT when they apply;
+- in the middle, outside the Antenne screen, **what is on air** (ON AIR, title shortened first, remainder);
+- **tools** (Détacher, palette), **link**, **time**, and **Se déconnecter** at the end: it is the end of the session, in its usual place.
+- Classes specific to the bar (`titletrack`, `stationchip`, `titleseg`, `titletool`, `Pill.title`): never `segment`, the class of the application's
+  segmented controls that a bar style was overriding (`AirModeSegmentTests`). Tokens only: custom themes
+  (server ADR-0050) follow, contrasts checked on four themes.
 
-**Décision — un point d'état par station, jamais seul** (`StationIndicator`). Vert plein : à l'antenne ; bleu en anneau : démarrage ou arrêt ;
-ambre : arrêtée ou en attente (anneau), en pause, rien à l'antenne, liaison perdue, session expirée ; rose plein : en erreur, silence ; gris en
-anneau : inconnu (serveur 1.14). L'anneau dit « l'antenne ne tourne pas » sans la couleur ; l'état s'écrit toujours dans l'infobulle, le nom
-accessible (« ROCK, À L'ANTENNE ») et la liste « +N ». La station ouverte suit ce que le poste sait vraiment (`MainViewModel` : session,
-liaison, hébergement, alerte SILENCE, pause, élément à l'antenne, mode) ; les autres, l'hébergement de leur antenne que donne la liste des
-stations (contrat 1.15), relue toutes les 30 s (`AntennaSwitchOptions.ReadStations`, en place : une station reste le même objet).
+**Decision — one status dot per station, never alone** (`StationIndicator`). Solid green: on air; blue ring: starting or stopping;
+amber: stopped or waiting (ring), paused, nothing on air, link lost, session expired; solid pink: error, silence; grey
+ring: unknown (server 1.14). The ring says "the air is not running" without colour; the state is always written in the tooltip, the accessible
+name ("ROCK, À L'ANTENNE") and the "+N" list. The open station follows what the client truly knows (`MainViewModel`: session,
+link, hosting, SILENCE alert, pause, item on air, mode); the others, the hosting of their air given by the station list
+(contract 1.15), reread every 30 s (`AntennaSwitchOptions.ReadStations`, in place: a station remains the same object).
 
-**Décision — les stations passent avant les libellés.** La vue calcule combien de stations tiennent dans la place qui reste
-(`ShellView.FitStations`, `StationStripFit` : largeurs mesurées, celles jamais affichées estimées d'après leur code), la station ouverte toujours
-visible, les autres derrière **« +N »** (liste avec nom et état ; un choix la ferme après la commande). Les libellés se replient avant :
-Détacher et « Rechercher une action » sous 2400 px, Se déconnecter et la liaison qui va bien (la bande d'état écrit TECHNIQUE OK) sous 1900 px,
-le rôle du compte, les touches de la palette et le titre à l'antenne sous 1500 px. La place du rappel de l'antenne n'est réservée que quand il
-est affiché : à l'écran Antenne, elle revient aux stations. Vérifié sans débordement ni chevauchement à 1280, 1600 et 1920 px, avec 1, 3, 3
-longs et 9 stations, à l'écran Antenne et ailleurs.
+**Decision — stations come before labels.** The view computes how many stations fit in the remaining space
+(`ShellView.FitStations`, `StationStripFit`: measured widths, those never displayed estimated from their code), the open station always
+visible, the others behind **"+N"** (list with name and state; a choice closes it after the command). Labels collapse first:
+Détacher and "Rechercher une action" under 2400 px, Se déconnecter and the link when all is well (the status band writes TECHNIQUE OK) under 1900 px,
+the account role, the palette keys and the on-air title under 1500 px. The space for the air reminder is reserved only when it is
+displayed: on the Antenne screen, it goes back to the stations. Checked with no overflow or overlap at 1280, 1600 and 1920 px, with 1, 3, 3
+long and 9 stations, on the Antenne screen and elsewhere.
 
-**Décision — l'ordre des stations est celui du poste**, `ClientConfig.StationOrder` (codes de station, sans regard à la casse ; règles dans
-`StationOrdering`) : les stations rangées d'abord, une station inconnue ensuite dans l'ordre du serveur ; le code d'une station absente du compte
-reste, à sa place, pour le jour où elle revient (autre compte sur ce poste, station réactivée). Pourquoi par poste et pas par compte : un poste
-est le plus souvent celui d'un studio, donc d'une station (chaque studio veut sa station en premier, quel que soit l'animateur) ; c'est le
-modèle des autres préférences du poste (raccourcis, thème, place des fenêtres) ; il vaut avant la connexion, pour l'écran de connexion ;
-aucun changement d'API (un ordre par compte demanderait une route et un contrat de plus côté serveur et côté poste). La liste partagée par l'écran
-de connexion et la barre est remise dans cet ordre (`ConnectViewModel.FillStations`).
+**Decision — the station order is the client's**, `ClientConfig.StationOrder` (station codes, case-insensitive; rules in
+`StationOrdering`): stations arranged first, an unknown station next in the server's order; the code of a station absent from the account
+stays, in its place, for the day it comes back (another account on this client, reactivated station). Why per client and not per account: a client
+is most often a studio's, hence a station's (each studio wants its station first, whoever the presenter is); it is the
+model of the client's other preferences (shortcuts, theme, window placement); it applies before login, for the login screen;
+no API change (an order per account would require one more route and contract on the server and client side). The list shared by the login
+screen and the bar is put back in that order (`ConnectViewModel.FillStations`).
 
-**Décision — ranger à la souris, au menu ou dans Paramètres, enregistré tout de suite** : glisser une station de côté (`StationStripDrag`,
-pendant horizontal de `ListRowDrag` : même seuil de 6 px, un trait d'insertion `Brush.Cue` dans l'intervalle, un glisser ne clique jamais,
-Échap annule) ; clic droit : Mettre en premier, Décaler à gauche, Décaler à droite, Ordre des stations… ; Paramètres › Connexion au serveur ›
-Ordre des stations (glisser avec `ListRowDrag`, flèches, Mettre en premier ; la palette y mène aussi). Hors du brouillon des Paramètres, comme
-un thème gardé : `client.json` est réécrit au geste, et rien n'allume « non enregistré ».
+**Decision — arrange with the mouse, the menu or Paramètres, saved immediately**: drag a station aside (`StationStripDrag`,
+horizontal counterpart of `ListRowDrag`: same 6 px threshold, an insertion line `Brush.Cue` in the gap, a drag never clicks,
+Esc cancels); right click: Mettre en premier, Décaler à gauche, Décaler à droite, Ordre des stations…; Paramètres › Connexion au serveur ›
+Ordre des stations (drag with `ListRowDrag`, arrows, Mettre en premier; the palette leads there too). Outside the Paramètres draft, like
+a kept theme: `client.json` is rewritten at the gesture, and nothing lights up "non enregistré".
 
-**Décision — au démarrage** : l'écran de connexion propose la **dernière station ouverte** sur ce poste (continuité : on revient où l'on était),
-sinon **la première de l'ordre** (premier lancement, autre compte, dernière station retirée du compte) ; avant, c'était la première du serveur.
+**Decision — at startup**: the login screen offers the **last station opened** on this client (continuity: you go back where you were),
+otherwise **the first in the order** (first launch, another account, last station removed from the account); before, it was the server's first.
 
-**Écarté** : un ordre par compte (API et contrat en plus, pour un besoin de studio) ; l'état AUTO / ASSIST / LIVE des autres stations (il
-faudrait lire l'état d'antenne de chacune en continu) ; la liste déroulante « Toutes » au-delà de quatre stations (remplacée par « +N », qui
-n'apparaît que faute de place) ; un nombre fixe de stations visibles par largeur (des codes longs débordaient).
+**Rejected**: an order per account (API and contract added, for a studio need); the AUTO / ASSIST / LIVE state of the other stations (it
+would require reading each one's air state continuously); the "Toutes" drop-down list beyond four stations (replaced by "+N", which
+appears only for lack of space); a fixed number of visible stations per width (long codes overflowed).
 
-Tests : `TitleBarTests` (règles de l'ordre, rangement par le view model et `client.json`, redémarrage et station proposée, état écrit de chaque
-station, relecture de la liste, glisser à la souris dans la fenêtre headless, clic qui change toujours de station, menu, liste « +N »,
-Paramètres, aucun débordement aux trois tailles), `TitleBarShots` (captures avant / après dans `RADIO_SHOTS_DIR_TITLEBAR`, quatre thèmes),
-`AntennaSwitcherTests` mis à jour.
+Tests: `TitleBarTests` (order rules, arrangement by the view model and `client.json`, restart and proposed station, written state of each
+station, list reread, mouse drag in the headless window, click that always changes station, menu, "+N" list,
+Paramètres, no overflow at the three sizes), `TitleBarShots` (before / after screenshots in `RADIO_SHOTS_DIR_TITLEBAR`, four themes),
+`AntennaSwitcherTests` updated.

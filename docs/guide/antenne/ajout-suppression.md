@@ -1,73 +1,70 @@
-# Ajouter et supprimer des fichiers
+# Adding and deleting files
 
-On ajoute des fichiers au serveur depuis son poste : la fiche est complète tout de suite (analyse, marqueurs, forme
-d'onde), les doublons sont détectés. Supprimer retire la fiche et son fichier du serveur, en une fois et pour de bon : il n'y a pas de
-corbeille.
+**English** · [Français](ajout-suppression.fr.md)
 
-## Ajouter
+You add files to the server from your studio app. The item details are complete straight away (analysis, markers, waveform), and duplicates are detected. Deleting removes the
+item details and the file from the server, in one step and for good: there is no recycle bin.
 
-Depuis la médiathèque (droit `mediatheque.ajouter`) :
+## Adding
 
-- **Ajouter des fichiers…** (Ctrl+Maj+A) ;
-- **Ajouter un dossier…** (récursif, fichiers audio seulement) ;
-- **glisser-déposer depuis l'Explorateur** sur la liste (dans la catégorie sélectionnée) ou sur une catégorie de l'arbre.
+From the library (permission `mediatheque.ajouter`):
 
-La **bande IMPORTS** sous les résultats suit chaque fichier, deux transferts à la fois :
+- **Ajouter des fichiers…** ("Add files…", Ctrl+Shift+A);
+- **Ajouter un dossier…** ("Add a folder…", recursive, audio files only);
+- **drag and drop from File Explorer** onto the list (into the selected category) or onto a category in the tree.
 
-| État | Sens |
+The **IMPORTS strip** under the results tracks each file, two transfers at a time:
+
+| State | Meaning |
 |---|---|
-| EN ATTENTE | dans la file |
-| ENVOI 43 % | transfert en cours |
-| ANALYSE | sonie, marqueurs automatiques, forme d'onde sur le serveur |
-| AJOUTÉ | la fiche existe ; la ligne entre dans la liste à sa place et devient courante |
-| DOUBLON | contenu déjà présent dans la station : la fiche existante revient |
-| ANNULÉ / ERREUR | avec le message du serveur |
+| EN ATTENTE | in the queue |
+| ENVOI 43 % | transfer in progress |
+| ANALYSE | loudness, automatic markers and waveform computed on the server |
+| AJOUTÉ | the item details exist; the row takes its place in the list and becomes the current row |
+| DOUBLON | the content is already in the station: the existing item details come back |
+| ANNULÉ / ERREUR | with the server's message |
 
-Boutons : Annuler (par ligne), Tout annuler, Effacer les terminés. La case **« Garder les tags du fichier »** reprend titre et artiste des
-tags ; décochée, ce sont le titre et l'artiste saisis sur le poste. Le commentaire de la fiche garde « Ajouté depuis le poste par *compte*
-le *date* ».
+Buttons: Annuler ("Cancel", per row), Tout annuler ("Cancel all"), Effacer les terminés ("Clear finished"). The **"Garder les tags du fichier"** ("Keep the file's tags") checkbox takes
+the title and artist from the tags; when unchecked, the title and artist typed in the studio app are used. The comment of the item details keeps "Ajouté depuis le poste par *account*
+le *date*" ("Added from the studio app by *account* on *date*").
 
-### Ce que fait le serveur
+### What the server does
 
-- **Rangement** : le fichier va dans le dossier où sa catégorie (ou sa catégorie parente) a déjà ses fichiers ; à défaut, la racine de
-  scan de la catégorie, puis une racine de la même famille (musique, habillage…), puis la première racine active. Nom assaini, collisions
-  suffixées « (2) », « (3) ».
-- **Formats** : ceux du scan (`.mp3 .flac .wav .ogg .oga .opus .m4a .aac .mp4 .wma .aiff .aif`), jusqu'à 4 Gio.
-- **Rien ne reste sur disque** si l'envoi est interrompu ou si la taille reçue diffère.
-- **Doublon de contenu** (même empreinte que le scan) : la copie est supprimée, la fiche existante revient avec « fichier identique déjà
-  présent : *titre* ». Un contenu dont la fiche était « fichier manquant » est **relié** à cette fiche (historique, marqueurs manuels et
-  passages conservés).
+- **Filing**: the file goes to the folder where its category (or its parent category) already has its files. Failing that, to the scan root of the category, then to a root of the same
+  family (music, imaging…), then to the first active root. The name is sanitised, and collisions get a suffix "(2)", "(3)".
+- **Formats**: those of the scan (`.mp3 .flac .wav .ogg .oga .opus .m4a .aac .mp4 .wma .aiff .aif`), up to 4 GiB.
+- **Nothing stays on disk** if the upload is interrupted or if the size received differs.
+- **Content duplicate** (same fingerprint as the scan): the copy is deleted, and the existing item details come back with "fichier identique déjà présent : *title*" ("identical file
+  already present: *title*"). Content whose item details were marked "fichier manquant" (missing file) is **linked** to those item details (history, manual markers and
+  airings are kept).
 
 > [!WARNING]
-> **Côté serveur**, le service doit pouvoir écrire dans les racines de scan (UID et GID 999 dans l'image). Par exemple :
-> `chown -R 999:999 /srv/audio/radio && find /srv/audio/radio -type d -exec chmod 2775 {} +`. Un refus de droits répond par un message
-> clair (409). En Docker Compose, monter la médiathèque en écriture pour les stations qui reçoivent des fichiers.
+> **On the server side**, the service must be able to write to the scan roots (UID and GID 999 in the image). For example:
+> `chown -R 999:999 /srv/audio/radio && find /srv/audio/radio -type d -exec chmod 2775 {} +`. A permission refusal returns a clear message (409). With Docker Compose, mount the library
+> read-write for the stations that receive files.
 
-## Supprimer
+## Deleting
 
-- **Supprimer…** : Suppr, clic droit ou le bouton de la colonne de droite dans la médiathèque, ou « Supprimer… » (bouton rouge) dans la
-  fiche ; une sélection de plusieurs lignes se supprime en un seul geste.
-- Le serveur dit d'abord ce qui va se passer, sans rien écrire ; le poste pose sa question en rouge : « Supprimer « Artiste — Titre » ? »,
-  la fiche et son fichier audio disparaissent, rien ne pourra être annulé, l'historique de diffusion et les relevés gardent le titre et
-  l'artiste, combien de lignes des heures à venir changeront. « Supprimer définitivement » ou « Annuler ». Ctrl+Z ne défait rien.
-- **Refusé, avec la raison** (rien n'est supprimé pour cet élément) : à l'antenne, chargé dans un deck ou à venir dans la playlist,
-  élément fixe d'une horloge, spot d'une campagne (supprimez d'abord la campagne), sur le cartwall, inséré par un événement, ou fichier
-  que le serveur n'a pas le droit d'effacer.
-- **Heures à venir** : une ligne tirée par l'horloge est remplacée par un nouveau tirage, une ligne ajoutée à la main est retirée ; les
-  heures déjà chargées et passées ne changent pas.
-- Le fichier reste quand une autre station le lit, ou quand il est hors des dossiers de la médiathèque ; un fichier déjà absent n'empêche
-  rien (c'est ainsi qu'on fait le ménage dans « Fichier manquant »).
-- En ligne de commande : `radio-server media delete RADIO 512` (aperçu), puis `radio-server media delete RADIO 512 --confirm`.
+- **Supprimer…** ("Delete…"): Del, right-click, or the button in the right-hand column of the library, or "Supprimer…" (red button) in the item details. A selection of several rows is
+  deleted in a single action.
+- The server first says what will happen, without writing anything; the studio app asks its question in red: "Supprimer « Artiste — Titre » ?" ("Delete "Artist — Title"?"). The item
+  details and the audio file disappear, nothing can be undone, the airing history and the royalty reports keep the title and artist, and the dialog says how many rows of the
+  coming hours will change. "Supprimer définitivement" ("Delete permanently") or "Annuler" ("Cancel"). Ctrl+Z undoes nothing.
+- **Refused, with the reason** (nothing is deleted for that item): on air, loaded in a deck or coming up in the playlist, fixed item of a clock, spot of a campaign (delete the
+  campaign first), on the cart wall, inserted by an event, or a file the server is not allowed to erase.
+- **Coming hours**: a row drawn by the clock is replaced by a new draw, a row added by hand is removed; hours already loaded and past hours do not change.
+- The file stays when another station plays it, or when it is outside the library folders. A file that is already gone blocks nothing (this is how you clean up "Fichier manquant"
+  items).
+- On the command line: `radio-server media delete RADIO 512` (preview), then `radio-server media delete RADIO 512 --confirm`.
 
-## Les fiches hors diffusion
+## Items taken off the air
 
-Une fiche peut être **hors diffusion** : jamais tirée ni diffusée, mais gardée. C'est le cas d'éléments repris de mAirList qui ne se convertissent pas, et de ceux
-qu'un poste plus ancien a mis de côté. Le filtre rapide **Hors diffusion** les montre, seulement s'il en
-reste : lignes grisées, **Remettre en diffusion**, ou **Supprimer…** pour de bon. En ligne de commande : `radio-server media restore RADIO 512`.
+An item can be **taken off the air** ("hors diffusion"): never drawn or played, but kept. This is the case for items imported from mAirList that cannot be converted, and for those that an
+older studio app set aside. The quick filter **Hors diffusion** shows them, only if there are any: greyed-out rows, **Remettre en diffusion** ("Allow airing again"), or **Supprimer…**
+for good. On the command line: `radio-server media restore RADIO 512`.
 
-Face à un serveur plus ancien, qui ne sait pas supprimer, le poste propose « Mettre hors diffusion… » : la fiche sort de l'antenne, son
-fichier est gardé, et la question le dit.
+With an older server that cannot delete, the studio app offers "Mettre hors diffusion…" ("Take off the air…"): the item leaves the air, its file is kept, and the question says so.
 
-Tout est grisé, avec la raison en infobulle, sans le droit « Supprimer des sons » ou en démonstration.
+Everything is greyed out, with the reason in a tooltip, without the "Supprimer des sons" ("Delete sounds") permission or in demo mode.
 
-Décision : [ADR-0035](../../adr/0035-mediatheque-ajout-depuis-le-poste.md).
+Decision: [ADR-0035](../../adr/0035-mediatheque-ajout-depuis-le-poste.md).

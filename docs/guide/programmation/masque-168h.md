@@ -1,41 +1,43 @@
-# Le masque de diffusion 168 h
+# The 168-hour airing mask
 
-Chaque élément peut porter un masque de 168 cases (7 jours × 24 heures, heure locale de la station) qui dit quand il est diffusable. Le
-générateur le respecte toujours ; une insertion à la main hors masque est signalée, jamais refusée.
+**English** · [Français](masque-168h.fr.md)
 
-## Ce que le masque permet
+Each item can carry a mask of 168 cells (7 days × 24 hours, station local time) that says when it may air. The generator always respects it; a
+manual insertion outside the mask is flagged, never refused.
 
-Exprimer n'importe quelle combinaison : « le samedi matin et le dimanche soir », « jamais la nuit sauf le week-end ». L'ancien dayparting
-(un produit heures × jours) ne le pouvait pas. Le masque reprend directement les restrictions de mAirList (`item_restrictions`), plus une
-**période de validité** (dates de début et de fin).
+## What the mask allows
 
-## Où il agit
+Expressing any combination: "Saturday morning and Sunday evening", "never at night except at the weekend". The old dayparting (a product of
+hours × days) could not. The mask directly takes over mAirList's restrictions (`item_restrictions`), plus a **validity period** (start and end
+dates).
 
-| Où | Comportement |
+## Where it applies
+
+| Where | Behaviour |
 |---|---|
-| Générateur | **Filtre dur**, jamais assoupli : un titre hors masque n'est pas tiré. |
-| Bouche-trou et secours | Respectent aussi le masque : ils tirent avec le même sélecteur que le générateur. |
-| Insertion depuis la médiathèque | Passe, puis « ATTENTION : hors masque de diffusion (mar 09h, n/168 heures autorisées) ». |
-| Édition du LOG | Avertissement « Élément indisponible / Hors masque » sur la ligne, recalculé à chaque édition. |
+| Generator | **Hard filter**, never relaxed: a track outside the mask is not drawn. |
+| Filler and fallback | Also respect the mask: they draw with the same selector as the generator. |
+| Insertion from the library | Goes through, then "ATTENTION : hors masque de diffusion (mar 09h, n/168 heures autorisées)". |
+| LOG editing | Warning "Élément indisponible / Hors masque" on the line, recomputed at each edit. |
 
-L'opérateur en direct a toujours une raison : l'avertissement suffit et l'historique garde la trace.
+The live operator always has a reason: the warning is enough and the history keeps the trace.
 
-## L'éditer
+## Editing it
 
-Dans la [fiche élément](../antenne/fiche-element.md), section Diffusion : grille 7 × 24 cliquable (lundi en premier), clic = une case,
-en-têtes = colonne (jour) ou ligne (heure) entière, au clic ou au clavier, **Tout ouvrir**, **Inverser**, compteur « n/168 heures diffusables ». Lecture seule sans le droit
-`mediatheque.modifier`.
+In the [item details](../antenne/fiche-element.md), Diffusion section: a clickable 7 × 24 grid (Monday first), click = one cell, headers = a
+whole column (day) or row (hour), by click or keyboard, **Tout ouvrir** ("Open all"), **Inverser** ("Invert"), counter "n/168 heures diffusables". Read-only without the
+`mediatheque.modifier` permission.
 
-## En ligne de commande
+## On the command line
 
 ```bash
-radio-server mask RADIO 512 --deny "all 0-5" --allow "sam,dim 22-23"   # affiche la grille
+radio-server mask RADIO 512 --deny "all 0-5" --allow "sam,dim 22-23"   # shows the grid
 radio-server mask RADIO 512 --clear
-radio-server mask RADIO 512 --set <168 caractères 0/1>
-radio-server mask import RADIO restrictions.csv                        # lignes « id;masque168 »
+radio-server mask RADIO 512 --set <168 characters 0/1>
+radio-server mask import RADIO restrictions.csv                        # lines "id;masque168"
 ```
 
-Format : 168 caractères `0` / `1`, index `jour × 24 + heure`, jour 0 = dimanche. Un masque tout à 1 vaut « aucune restriction ». mAirList
-compte la semaine depuis le lundi : la migration convertit.
+Format: 168 characters `0` / `1`, index `day × 24 + hour`, day 0 = Sunday. A mask of all 1s means "no restriction". mAirList counts the week
+from Monday: the migration converts.
 
-Décision : [ADR-0028](../../adr/0028-masque-diffusion-168h.md).
+Decision: [ADR-0028](../../adr/0028-masque-diffusion-168h.md).

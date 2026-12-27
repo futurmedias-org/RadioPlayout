@@ -1,19 +1,21 @@
-# Publier une version
+# Publishing a release
 
-Pour les mainteneurs. Le serveur, le poste, l'image et le chart portent le même numéro, `X.Y.Z`.
+**English** · [Français](publication.fr.md)
 
-## Choisir le numéro
+For maintainers. The server, the studio app, the image and the chart share the same number, `X.Y.Z`.
 
-- **Correctif** (`Z`) : corrections seulement.
-- **Mineure** (`Y`) : nouveautés. Tant que le projet est en 0.x, un changement incompatible y passe aussi, annoncé en tête des notes.
-- Le numéro ne redescend jamais : c'est lui que compare la mise à jour automatique des postes.
+## Choosing the number
 
-## Publier
+- **Patch** (`Z`): fixes only.
+- **Minor** (`Y`): new features. While the project is at 0.x, a breaking change goes here too, announced at the top of the notes.
+- The number never goes down: it is what the studio apps' automatic update compares.
 
-1. Dans une pull request, mettre `X.Y.Z` dans `Directory.Build.props` et dans `deploy/helm/radio-server/Chart.yaml`, et dater la section du
-   [journal des versions](../CHANGELOG.md).
-2. Facultatif : lancer le workflow **Release** à la main sur la branche. Il construit tout sans rien publier.
-3. Une fois la pull request fusionnée, la CI et le workflow **macOS** de `main` verts, poser le tag :
+## Publishing
+
+1. In a pull request, set `X.Y.Z` in `Directory.Build.props` and in `deploy/helm/radio-server/Chart.yaml`, and date the section of the
+   [changelog](../CHANGELOG.md).
+2. Optional: run the **Release** workflow by hand on the branch. It builds everything without publishing anything.
+3. Once the pull request is merged and the CI and the **macOS** workflow of `main` are green, push the tag:
 
    ```bash
    git switch main && git pull
@@ -21,35 +23,34 @@ Pour les mainteneurs. Le serveur, le poste, l'image et le chart portent le même
    git push origin vX.Y.Z
    ```
 
-Le workflow refuse un tag qui n'est pas sur `main`. S'il échoue faute de machine macOS (« job not acquired »), relancer les jobs en échec. Il produit :
+The workflow refuses a tag that is not on `main`. If it fails for lack of a macOS machine ("job not acquired"), rerun the failed jobs. It produces:
 
-| Quoi | Où |
+| What | Where |
 |---|---|
-| Image du serveur (amd64, arm64) | `ghcr.io/futurmedias-org/radio-server:X.Y.Z`, `X.Y` et `latest` |
-| Chart Helm | `oci://ghcr.io/futurmedias-org/charts/radio-server`, version `X.Y.Z` |
-| Poste Windows et macOS, flux de mise à jour, `SHA256SUMS` | la [version GitHub](https://github.com/futurmedias-org/RadioPlayout/releases) |
+| Server image (amd64, arm64) | `ghcr.io/futurmedias-org/radio-server:X.Y.Z`, `X.Y` and `latest` |
+| Helm chart | `oci://ghcr.io/futurmedias-org/charts/radio-server`, version `X.Y.Z` |
+| Windows and macOS studio app, update feed, `SHA256SUMS` | the [GitHub release](https://github.com/futurmedias-org/RadioPlayout/releases) |
 
-À la toute première publication, rendre publics les deux paquets `radio-server` et `charts/radio-server` dans les réglages de l'organisation GitHub : ils naissent
-privés.
+At the very first release, make the two packages `radio-server` and `charts/radio-server` public in the GitHub organization settings: they are created private.
 
-Les serveurs qui suivent les versions du projet ([réglage](guide/administration/publication-poste.md#suivre-les-versions-du-projet)) reprennent le poste d'eux-mêmes ;
-aucun serveur n'est mis à jour tout seul.
+Servers that follow the project's releases ([setting](guide/administration/publication-poste.md#follow-the-projects-releases)) pick up the studio app by themselves;
+no server is updated on its own.
 
-## Version Rust
+## Rust version
 
-Le workflow **Rust packages** construit et essaie l'image du serveur (amd64, arm64) et les postes Windows et macOS de la version Rust. Il ne publie rien : lancé à la main,
-il garde les paquets 90 jours dans les artefacts du passage. Le numéro est celui de `rust/Cargo.toml` (`tools/rust-version.sh`) ; un suffixe `-rc.N` annonce une version
-d'essai.
+The **Rust packages** workflow builds and tries out the server image (amd64, arm64) and the Windows and macOS studio apps of the Rust version. It publishes nothing: run by hand,
+it keeps the packages for 90 days in the run's artifacts. The number is the one in `rust/Cargo.toml` (`tools/rust-version.sh`); a `-rc.N` suffix announces a trial
+version.
 
 ```bash
 gh workflow run rust-packages.yml
-gunzip -c radio-server-rust-X.Y.Z-amd64.tar.gz | docker load     # l'image téléchargée
+gunzip -c radio-server-rust-X.Y.Z-amd64.tar.gz | docker load     # the downloaded image
 ```
 
-## Signature
+## Signing
 
-Les paquets publiés ne sont pas signés par un éditeur reconnu : Windows et macOS avertissent au premier lancement. Pour les signer, `tools/package-macos.sh` et
-`tools/pack-installer.sh` lisent les variables `RADIO_MAC_*` et `RADIO_WIN_SIGN_TEMPLATE` décrites dans leur en-tête ; il reste à les fournir au workflow par des secrets
-du dépôt.
+The published packages are not signed by a recognized publisher: Windows and macOS warn at first launch. To sign them, `tools/package-macos.sh` and
+`tools/pack-installer.sh` read the `RADIO_MAC_*` variables and `RADIO_WIN_SIGN_TEMPLATE` described in their header; they still need to be supplied to the workflow through
+repository secrets.
 
-L'origine de chaque fichier se vérifie quand même : `gh attestation verify <fichier> --repo futurmedias-org/RadioPlayout`.
+The origin of each file can still be verified: `gh attestation verify <file> --repo futurmedias-org/RadioPlayout`.

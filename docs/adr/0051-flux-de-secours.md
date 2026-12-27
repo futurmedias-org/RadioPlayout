@@ -1,209 +1,211 @@
-# ADR-0051 — Flux de secours : repli Icecast, processus qui n'écrit jamais, relais des sorties externes
+# ADR-0051 — Fallback stream: Icecast fallback, a process that never writes, relay of external outputs
 
-**Date** : 2026-11-05 · **Statut** : accepté · **Complète** ADR-0008 (reprise à l'heure courante), ADR-0013 (encodeurs), ADR-0041 (Stereo Tool),
-ADR-0043 (chart Helm), ADR-0049 (plusieurs stations). **Contrat** : inchangé (1.19).
+**English** · [Français](0051-flux-de-secours.fr.md)
 
-## Contexte
+**Date**: 2026-11-05 · **Status**: Accepted · **Complements** ADR-0008 (resumption at the current time), ADR-0013 (encoders), ADR-0041 (Stereo Tool),
+ADR-0043 (Helm chart), ADR-0049 (several stations). **Contract**: unchanged (1.19).
 
-- Le serveur d'antenne est une seule instance (`Recreate`, verrou d'antenne, ADR-0008). Un `helm upgrade` coupe 11 à 13 s, puis 5 s de son brut, le temps que Stereo Tool
-  se calibre. Un plantage coupe aussi longtemps que le redémarrage.
-- La reprise à la position du titre existe déjà (complément ADR-0008 du 2026-10-03) : elle évite de sauter le titre, pas la coupure.
-- Le flux public peut partir vers un Icecast externe, avec **une seule connexion source** : un repli sur l'Icecast local ne le protège pas.
-- Tout changement de tag recréait aussi Icecast et MariaDB : `app.kubernetes.io/version` était dans leurs gabarits de pods, et `helm.sh/chart` aussi, dont la version suit celle du serveur.
+## Context
 
-## Décision
+- The on-air server is a single instance (`Recreate`, on-air lock, ADR-0008). A `helm upgrade` cuts 11 to 13 s, then 5 s of raw sound, the time for Stereo Tool
+  to calibrate. A crash also cuts for as long as the restart takes.
+- Resumption at the position of the title already exists (ADR-0008 addendum of 2026-10-03): it avoids skipping the title, not the cut.
+- The public stream may go to an external Icecast, with **a single source connection**: a fallback on the local Icecast does not protect it.
+- Every tag change also recreated Icecast and MariaDB: `app.kubernetes.io/version` was in their pod templates, and so was `helm.sh/chart`, whose version follows that of the server.
+
+## Decision
 
 ```
-radio-server ─(MP3)─► Icecast local /<station>
+radio-server ─(MP3)─► local Icecast /<station>
                           │ fallback-mount /<station>-secours + fallback-override
-radio-server secours ─(MP3, silence puis musique)─► /<station>-secours
-Icecast local /<station> ─► relais ffmpeg -c copy ─► Icecast externe
+radio-server secours ─(MP3, silence then music)─► /<station>-secours
+local Icecast /<station> ─► ffmpeg relay -c copy ─► external Icecast
 ```
 
-### Icecast et MariaDB ne suivent plus le tag
-Gabarits de pods sans `app.kubernetes.io/version` **ni `helm.sh/chart`** (helper `radio-server.stablePodLabels`) : avec le seul retrait de la version, le premier changement de version du chart
-aurait encore relancé Icecast. Les étiquettes des objets et les sélecteurs ne bougent pas. Le retrait lui-même recrée ces deux pods **une fois**.
+### Icecast and MariaDB no longer follow the tag
+Pod templates without `app.kubernetes.io/version` **nor `helm.sh/chart`** (helper `radio-server.stablePodLabels`): with the removal of the version alone, the first chart version change
+would still have restarted Icecast. The labels of the objects and the selectors do not move. The removal itself recreates these two pods **once**.
 
-### Repli Icecast
-`secours.enabled` et la liste des stations (`secours.stations`, sinon `stations.codes` en mode `all`, `station.code` en mode `single`) : chaque point de montage reçoit dans `icecast.xml`
-`<fallback-mount>/<station>-secours</fallback-mount>` et `<fallback-override>1</fallback-override>` ; le montage de secours est `<hidden>1</hidden>`. Icecast n'a pas de repli par motif : une
-station créée à chaud n'est couverte qu'après l'avoir ajoutée à la liste. `<sources>` compte deux sources par station + 1 (sinon Icecast refuse la seconde source). Avec `icecast.existingSecret`,
-ces blocs s'ajoutent à la main (`docs/kubernetes.md`).
+### Icecast fallback
+`secours.enabled` and the list of stations (`secours.stations`, otherwise `stations.codes` in `all` mode, `station.code` in `single` mode): each mount point receives in `icecast.xml`
+`<fallback-mount>/<station>-secours</fallback-mount>` and `<fallback-override>1</fallback-override>`; the fallback mount is `<hidden>1</hidden>`. Icecast has no pattern fallback: a
+station created hot is covered only after being added to the list. `<sources>` counts two sources per station + 1 (otherwise Icecast refuses the second source). With `icecast.existingSecret`,
+these blocks are added by hand (`docs/kubernetes.md`).
 
-### Commande `radio-server secours`
-Processus à part, stations de `--stations`, `RADIO_SECOURS_STATIONS`, sinon celles de `run` (`RADIO_STATIONS`, `RADIO_STATION`).
+### Command `radio-server secours`
+A separate process, stations from `--stations`, `RADIO_SECOURS_STATIONS`, otherwise those of `run` (`RADIO_STATIONS`, `RADIO_STATION`).
 
-- **Il n'écrit jamais en base.** Tous ses contextes passent par `RadioDbReadOnly` : `ReadOnlyCommandGuard` refuse toute commande qui n'est pas une lecture (MariaDB comme SQLite, `SaveChanges`,
-  `ExecuteUpdate`, `ExecuteDelete`, SQL brut, `SELECT … FOR UPDATE`) avant qu'elle n'atteigne la base, `ReadOnlySaveGuard` refuse `SaveChanges`. Il n'utilise ni `AirLockService`, ni `PlaylistStore`,
-  ni `DurableWriter`, ni `LogLoader` : pas de verrou d'antenne, pas d'as-run, pas d'incident, pas de version de synchronisation, pas de scan. Il ne migre pas (pas de conteneur d'initialisation).
-- **Encodeur permanent** vers `/<station>-secours` : le `StreamEncoder` des sorties (chiens de garde, reconnexion), sur une source commutable (`SwitchablePcmSource`). Rien de branché, `PcmPump` donne du
-  silence au rythme réel : FFmpeg et la connexion ne voient qu'un flux continu. Codec, débit, arguments ffmpeg, identifiants et nom du flux sont ceux de la sortie locale. Sortie locale = sortie active
-  vers l'Icecast maison (`RADIO_ICECAST_HOST`, port), de préférence sur `/<code en minuscules>`. Fréquence : celle du moteur (`--rate`, 48 kHz par défaut), comme le serveur, qui n'utilise pas non plus
-  la fréquence du profil pour encoder.
-- **Instantané** : playlist non terminée, verrou, sorties toutes les secondes ; stations toutes les 3 s ; gabarit des titres et heures du log pas encore chargées (état 0, 3 h d'avance) toutes les 30 s. En
-  mémoire : si la base disparaît, il continue avec ce qu'il a, et une lecture courte (400 ms) est tentée à la perte de la source pour avoir la position notée par un arrêt propre. Lectures et décisions sont dans
-  deux boucles : une base figée ne retarde pas la détection.
-- **Détection** : `/status-json.xsl` toutes les 500 ms, une boucle par Icecast quel que soit le nombre de stations. **Une source existe seulement si son montage a `stream_start`** : une seconde après la perte, Icecast 2.4
-  republie le montage sans source, servi par son repli (`{"listeners":0,"listenurl":"…/radio"}`, `source_recheck_mounts`, vu sur un vrai Icecast 2.4.4). S'en tenir à la présence du montage aurait fait croire au retour de la
-  source. Icecast muet n'est pas une perte.
-- **À la perte** : un moteur complet le temps de la coupure (`AudioEngine` à horloge logicielle, `AutomationEngine`) sur une playlist en mémoire copiée de l'instantané, et `ResumeAfterRestart`, la reprise du
-  serveur : même calcul (cue-in + maintenant − ancre), mêmes refus (fin à moins de 3 s — 1 s depuis le complément du 2026-11-08 —, heure fixe passée, fichier absent), mêmes repères, gain, segues, voix posées, heures fixes. Aucun abonné n'écrit. Pas d'exécuteur de
-  commandes (une action de la grille ne part pas du secours), pas de bouche-trou, pas de rendu d'extraits.
-- **Au retour** : `fallback-override` ramène les auditeurs dès que la source se connecte ; le serveur ne se connecte donc qu'avec du son à envoyer (complément du 2026-11-05), et les auditeurs restent sur le secours jusque-là. Le moteur continue 3 s (une source qui retombe retrouve le titre en cours), fondu d'1 s, silence.
-- **Titre** : suit la base en veille (l'auditeur qui passe au secours a déjà le bon titre), le moteur pendant la coupure ; même règle que les encodeurs (`NowPlayingFormatter.Display`), jamais d'export ni de webhook.
-- **Studio à l'antenne** (bail client en cours) : pas de reprise, le flux du serveur était déjà du silence ; le bail passe par le serveur, il expire vite s'il est mort, le secours reprend alors.
-- **Sonde** : `/healthz/live` (la boucle tourne ; une base absente ne relance jamais le pod) et `/healthz/ready` (la base a répondu une fois : un pod neuf sans instantané ne remplace pas l'ancien).
+- **It never writes to the database.** All its contexts go through `RadioDbReadOnly`: `ReadOnlyCommandGuard` refuses any command that is not a read (MariaDB as well as SQLite, `SaveChanges`,
+  `ExecuteUpdate`, `ExecuteDelete`, raw SQL, `SELECT … FOR UPDATE`) before it reaches the database, `ReadOnlySaveGuard` refuses `SaveChanges`. It uses neither `AirLockService`, nor `PlaylistStore`,
+  nor `DurableWriter`, nor `LogLoader`: no on-air lock, no as-run, no incident, no sync version, no scan. It does not migrate (no init container).
+- **Permanent encoder** to `/<station>-secours`: the `StreamEncoder` of the outputs (watchdogs, reconnection), on a switchable source (`SwitchablePcmSource`). With nothing plugged in, `PcmPump` gives
+  silence at real pace: FFmpeg and the connection see only a continuous stream. Codec, bit rate, ffmpeg arguments, credentials and stream name are those of the local output. Local output = active output
+  to the house Icecast (`RADIO_ICECAST_HOST`, port), preferably on `/<code in lower case>`. Sample rate: that of the engine (`--rate`, 48 kHz by default), like the server, which does not use
+  the profile's rate to encode either.
+- **Snapshot**: unfinished playlist, lock, outputs every second; stations every 3 s; template of titles and log hours not yet loaded (state 0, 3 h ahead) every 30 s. In
+  memory: if the database disappears, it continues with what it has, and a short read (400 ms) is tried when the source is lost to get the position noted by a clean stop. Reads and decisions are in
+  two loops: a frozen database does not delay detection.
+- **Detection**: `/status-json.xsl` every 500 ms, one loop per Icecast whatever the number of stations. **A source exists only if its mount has `stream_start`**: one second after the loss, Icecast 2.4
+  republishes the mount without a source, served by its fallback (`{"listeners":0,"listenurl":"…/radio"}`, `source_recheck_mounts`, seen on a real Icecast 2.4.4). Sticking to the presence of the mount would have made it
+  look as if the source had come back. A mute Icecast is not a loss.
+- **On loss**: a full engine for the time of the cut (`AudioEngine` with software clock, `AutomationEngine`) on an in-memory playlist copied from the snapshot, and `ResumeAfterRestart`, the server's
+  resumption: same computation (cue-in + now − anchor), same refusals (end less than 3 s away — 1 s since the addendum of 2026-11-08 —, fixed time passed, file missing), same markers, gain, segues, voice-overs, fixed times. No subscriber writes. No
+  command executor (a weekly grid action does not start from the fallback), no filler, no hook rendering.
+- **On return**: `fallback-override` brings the listeners back as soon as the source connects; the server therefore connects only with sound to send (addendum of 2026-11-05), and the listeners stay on the fallback until then. The engine continues for 3 s (a source that drops again finds the current title), 1 s fade, silence.
+- **Title**: follows the database on standby (the listener who moves to the fallback already has the right title), the engine during the cut; same rule as the encoders (`NowPlayingFormatter.Display`), never an export or a webhook.
+- **Studio on the air** (client lease in progress): no resumption, the server's stream was already silence; the lease goes through the server, it expires quickly if it is dead, the fallback then takes over.
+- **Probe**: `/healthz/live` (the loop runs; a missing database never restarts the pod) and `/healthz/ready` (the database answered once: a new pod without a snapshot does not replace the old one).
 
-### Arrêt du serveur
-`StationHost.DisposeAsync` ferme les sorties juste après l'arrêt du moteur, avant le logger et Stereo Tool, et ensemble (`StationEncoderRunner.CloseOutputsAsync`) : tant qu'une source reste connectée sur un bus muet, Icecast
-garde les auditeurs dessus, en silence, au lieu de les passer au secours.
+### Server shutdown
+`StationHost.DisposeAsync` closes the outputs right after the engine stops, before the logger and Stereo Tool, and together (`StationEncoderRunner.CloseOutputsAsync`): as long as a source stays connected on a mute bus, Icecast
+keeps the listeners on it, in silence, instead of moving them to the fallback.
 
-### Relais
-- Colonne `EncoderProfiles.RelayFromMount` (migration `RelayFromMount` ; SQLite : colonne ajoutée par `migrate`). Hors du contrat : `EncoderProfileRow.Apply` n'y touche pas, une modification de la sortie depuis le poste
-  garde le relais. Administration (fiche d'une sortie, champ « Relayée depuis le montage local »), ligne de commande (`encoder relay <station> <nom> <montage|off>`).
-- Le serveur ne lance plus cette sortie (`GetServerEncodersAsync`). Le secours lance `ffmpeg -i http://<icecast>/<montage> -c copy … pipe:1`, et les octets partent par les **mêmes connexions source** que les encodeurs
-  (`IStreamSink`). **Écart assumé avec « ffmpeg vers la cible »** : pas de `icecast://` dans ffmpeg, parce que toutes les constructions n'ont pas libshout (celle du poste de développement l'a, rien ne le garantit), qu'un mot de passe
-  n'a rien à faire sur une ligne de commande, et que SHOUTcast marche ainsi tout seul. ffmpeg qui s'arrête est relancé sans fermer la connexion vers la cible ; elle ne s'ouvre qu'aux premiers octets (une source muette ne prend pas le montage).
-- **Refus clair si le format diffère** (`RelayRules`) : codec, débit, fréquence, canaux, signal traité ou brut, arguments ffmpeg ou processeur, MP3 et AAC seulement (un flux Ogg ne se recopie pas d'une source à l'autre). À
-  l'enregistrement du relais, à tout enregistrement d'une sortie relayée ou de sa source, et par le secours avant de lancer le relais.
-- **Titres** : le secours les connaît par la base. Lire ceux d'Icecast ne convenait pas : sans `charset`, Icecast 2.4 prend le titre pour du Latin-1 (« BeyoncÃ© » dans `status-json.xsl`) et un montage caché n'y figure pas.
-- Le relais est un auditeur du montage local : `ListenerPoller` le retire du compte d'auditeurs.
+### Relay
+- Column `EncoderProfiles.RelayFromMount` (migration `RelayFromMount`; SQLite: column added by `migrate`). Outside the contract: `EncoderProfileRow.Apply` does not touch it, a modification of the output from the studio app
+  keeps the relay. Administration (output sheet, field "Relayée depuis le montage local", i.e. "Relayed from the local mount"), command line (`encoder relay <station> <name> <mount|off>`).
+- The server no longer launches this output (`GetServerEncodersAsync`). The fallback launches `ffmpeg -i http://<icecast>/<mount> -c copy … pipe:1`, and the bytes go out through the **same source connections** as the encoders
+  (`IStreamSink`). **Accepted departure from "ffmpeg to the target"**: no `icecast://` in ffmpeg, because not all builds have libshout (the development workstation's has it, nothing guarantees it), because a password
+  has no business on a command line, and because SHOUTcast works this way all by itself. A ffmpeg that stops is relaunched without closing the connection to the target; it opens only at the first bytes (a mute source does not take the mount).
+- **Clear refusal if the format differs** (`RelayRules`): codec, bit rate, sample rate, channels, processed or raw signal, ffmpeg or processor arguments, MP3 and AAC only (an Ogg stream cannot be copied from one source to another). At
+  the saving of the relay, at any saving of a relayed output or of its source, and by the fallback before launching the relay.
+- **Titles**: the fallback knows them from the database. Reading those of Icecast was not suitable: without `charset`, Icecast 2.4 takes the title for Latin-1 ("BeyoncÃ©" in `status-json.xsl`) and a hidden mount does not appear there.
+- The relay is a listener of the local mount: `ListenerPoller` removes it from the listener count.
 
 ### Chart
-Déploiement `<release>-secours`, **désactivé par défaut** : son propre `secours.image.tag`, **jamais repris de `image.tag`** (rendu en échec si vide), étiquettes stables, variables en clair (pas de ConfigMap du serveur). Rendu identique
-quel que soit `image.tag`. `RollingUpdate`. Profil « restricted », médiathèque et données en lecture seule, pas de Stereo Tool, pas de secret d'administrateur. NetworkPolicy : aucune entrée, sortie vers la base et Icecast quand
-`networkPolicy.egress` est restreinte ; la NetworkPolicy de la base s'ouvre à lui. Affinité obligatoire avec le nœud du serveur (`secours.sameNodeAsServer`, volume RWO). L'ingress du flux en mode `all` exclut `-secours` de son expression.
+Deployment `<release>-secours`, **disabled by default**: its own `secours.image.tag`, **never taken from `image.tag`** (rendering fails if empty), stable labels, plain variables (no ConfigMap of the server). Rendering identical
+whatever `image.tag`. `RollingUpdate`. "restricted" profile, library and data read-only, no Stereo Tool, no administrator secret. NetworkPolicy: no ingress, egress to the database and Icecast when
+`networkPolicy.egress` is restricted; the database's NetworkPolicy opens to it. Mandatory affinity with the server's node (`secours.sameNodeAsServer`, RWO volume). The stream ingress in `all` mode excludes `-secours` from its expression.
 
-### Son
-Pas de Stereo Tool : le son est moins traité pendant une coupure. `secours.gainDb` cale le niveau, limiteur à −1 dBFS compris. Le changement s'entend au passage, dans les deux sens.
+### Sound
+No Stereo Tool: the sound is less processed during a cut. `secours.gainDb` sets the level, −1 dBFS limiter included. The change is heard at the switch, in both directions.
 
-## Ce que le secours ne couvre pas
-- **Le nœud** : serveur et secours sont sur le même (volume RWO), Icecast aussi le plus souvent. **Icecast local** : s'il tombe, ses auditeurs tombent ; les relais reprennent à son retour.
-- **Automation** : ni bouche-trous (un trou reste un silence), ni événements, liaisons ou lignes Commande, ni extraits à venir, ni sécurité d'antenne. ASSIST, LIVE et une pause du serveur repartent en AUTO.
-- **Traces** : ni as-run, ni compteurs, ni piges, ni incident, ni webhook pendant la coupure. Une ligne reprise par le serveur compte sans le trou (règle de 2026-10-03) ; une ligne jouée entièrement par le secours n'existe pas au relevé.
-  Le passage en secours ne se lit que dans le journal du pod de secours.
-- **Le retour sur une autre ligne** : si le titre finit pendant la coupure, le secours enchaîne, et le serveur, de retour, relance la ligne suivante à son début (règle de la reprise) : cette partie est réentendue. Sur le même titre, aucun saut.
-  **Corrigé** par le complément du 2026-11-08 : le serveur reprend la suite là où le secours l'a menée.
-- **Le poste** : une sortie relayée n'a pas d'état côté serveur (contrat inchangé), le poste la montre sans état.
-- **Le début** : silence de 0,3 à 0,9 s, le temps de voir la perte et de démarrer le décodage (mesures ci-dessous).
-- **Codecs** : pas de secours pour une sortie locale Opus ou FLAC. **`--rate`** : un serveur à une autre fréquence demande le même `--rate` ici (`secours.extraArgs`).
-- **Docker Compose** : non prévu.
+## What the fallback does not cover
+- **The node**: server and fallback are on the same one (RWO volume), Icecast too most of the time. **The local Icecast**: if it goes down, its listeners go down; the relays resume when it comes back.
+- **Automation**: no filler (a gap stays a silence), no events, bindings or Command lines, no upcoming hooks, no air safety. ASSIST, LIVE and a server pause restart in AUTO.
+- **Traces**: no as-run, no counters, no air-check recordings, no incident, no webhook during the cut. A row resumed by the server counts without the gap (rule of 2026-10-03); a row played entirely by the fallback does not exist in the report.
+  The switch to fallback can be read only in the log of the fallback pod.
+- **The return on another row**: if the title ends during the cut, the fallback chains on, and the server, when back, restarts the next row from its start (rule of the resumption): this part is heard again. On the same title, no skip.
+  **Fixed** by the addendum of 2026-11-08: the server resumes the continuation where the fallback took it.
+- **The studio app**: a relayed output has no state on the server side (contract unchanged), the studio app shows it without state.
+- **The start**: silence of 0.3 to 0.9 s, the time to see the loss and to start decoding (measurements below).
+- **Codecs**: no fallback for a local Opus or FLAC output. **`--rate`**: a server at another sample rate requires the same `--rate` here (`secours.extraArgs`).
+- **Docker Compose**: not planned.
 
-## Écartés
-- **Deux serveurs en parallèle, un maître et un second prêt** : le verrou d'antenne, les piges et l'as-run supposent une seule instance ; le secours reste un consommateur en lecture seule, sans rien à arbitrer.
-- **Décoder en permanence pour réduire le silence** à la seule détection : quelques % de cœur par station en continu pour gagner 0,2 s.
-- **Sondage plus court que 500 ms** : autant d'appels dans le journal d'accès d'Icecast pour moins de 250 ms en moyenne.
+## Ruled out
+- **Two servers in parallel, a master and a second one ready**: the on-air lock, the air-check recordings and the as-run assume a single instance; the fallback stays a read-only consumer, with nothing to arbitrate.
+- **Decoding permanently to reduce the silence** to the detection alone: a few % of a core per station continuously to gain 0.2 s.
+- **Polling shorter than 500 ms**: as many calls in Icecast's access log for under 250 ms on average.
 
-## Vérifications
-Tests unitaires (`tests/Radio.Server.Tests/Secours`) ; `RADIO_TEST_ICECAST=hôte:port` et `RADIO_TEST_ICECAST_PASSWORD` activent un test avec un vrai Icecast.
+## Verifications
+Unit tests (`tests/Radio.Server.Tests/Secours`); `RADIO_TEST_ICECAST=host:port` and `RADIO_TEST_ICECAST_PASSWORD` enable a test with a real Icecast.
 
-Joué en vrai le 2026-11-05 sur un poste Windows : vrai `radio-server run` et vrai `radio-server secours`, vrai Icecast 2.4.4 (conteneur), le xml rendu par le chart pour le dernier passage et les mêmes blocs écrits à la main avant, MariaDB 10.11 et SQLite, un auditeur `curl` sur `/radio`, un sur le montage
-relayé, fichiers à fréquence glissante pour lire la position dans le son :
+Played for real on 2026-11-05 on a Windows workstation: real `radio-server run` and real `radio-server secours`, real Icecast 2.4.4 (container), the xml rendered by the chart for the last pass and the same blocks written by hand before, MariaDB 10.11 and SQLite, a `curl` listener on `/radio`, one on the relayed
+mount, files at a sliding frequency to read the position in the sound:
 
-| Scénario | Base | Silence entendu | Position après la coupure | Auditeur relayé |
+| Scenario | Database | Silence heard | Position after the cut | Relayed listener |
 |---|---|---|---|---|
-| Serveur tué (`Stop-Process -Force`) | SQLite | 0,56 à 0,60 s | l'heure d'horloge, ±0,6 s | même silence, connexion gardée |
-| Serveur tué | MariaDB | 0,34 à 0,64 s | idem | même silence, connexion gardée |
-| Arrêt propre (`--minutes`) | SQLite | 0,72 s | idem | — |
-| Base arrêtée, puis serveur tué | MariaDB | 0,88 s (les 400 ms de lecture comprises) | idem | même silence, connexion gardée |
+| Server killed (`Stop-Process -Force`) | SQLite | 0.56 to 0.60 s | the clock time, ±0.6 s | same silence, connection kept |
+| Server killed | MariaDB | 0.34 to 0.64 s | same | same silence, connection kept |
+| Clean stop (`--minutes`) | SQLite | 0.72 s | same | — |
+| Database stopped, then server killed | MariaDB | 0.88 s (the 400 ms read included) | same | same silence, connection kept |
 
-Au retour du serveur : aucun silence, pas de saut sur le même titre (sans Stereo Tool : voir le complément du 2026-11-05). Icecast relancé : auditeurs perdus (attendu), tout le monde se reconnecte. Relais posé sur une sortie qui diffuse, en ligne de commande : 4 s entre le départ de la
-source du serveur et l'arrivée du relais avec le recul de l'époque, 3 s au plus désormais ; les auditeurs de cette sortie sont déconnectés (une connexion source, pas de repli chez elle).
+When the server comes back: no silence, no skip on the same title (without Stereo Tool: see the addendum of 2026-11-05). Icecast restarted: listeners lost (expected), everybody reconnects. Relay placed on an output that is broadcasting, from the command line: 4 s between the departure of the
+server's source and the arrival of the relay with the lag of the time, 3 s at most now; the listeners of this output are disconnected (one source connection, no fallback on their side).
 
-**Non joué** : Kubernetes (`helm template` et `helm lint` seulement, aucun déploiement), `libretime/icecast` (la même version 2.4.4, une autre image), Stereo Tool, l'ingress du flux avec l'expression modifiée sur un vrai contrôleur, un Icecast externe réel, SHOUTcast réel pour le relais (mini-serveur des tests pour Icecast seulement), un NFS ou un SMB en lecture seule.
+**Not exercised**: Kubernetes (`helm template` and `helm lint` only, no deployment), `libretime/icecast` (the same 2.4.4 version, another image), Stereo Tool, the stream ingress with the modified expression on a real controller, a real external Icecast, a real SHOUTcast for the relay (the tests' mini-server for Icecast only), a read-only NFS or SMB.
 
-## Complément du 2026-11-05 — retour sans silence
+## Addendum of 2026-11-05 — return without silence
 
-Essai réel sur une station avec un vrai Stereo Tool, serveur arrêté puis relancé, auditeur enregistré sur le montage local : 1,99 s à −91 dB juste après le retour. L'essai ci-dessus, sans Stereo Tool, ne pouvait pas le voir, et l'option « retenir la connexion du serveur jusqu'à son premier son », écartée sur cette mesure, est reprise ici.
+Real test on a station with a real Stereo Tool, server stopped then restarted, listener recorded on the local mount: 1.99 s at −91 dB just after the return. The test above, without Stereo Tool, could not see it, and the option "hold the server's connection until its first sound", ruled out on that measurement, is taken up here.
 
-**Cause.** Le routeur sert le son avec un retard commun (2 s, ADR-0041). `StationEncoderRunner.StartAsync` lançait le routeur et les encodeurs, puis `StereoToolService.StartAsync` posait ce retard : le son déjà servi repartait 2 s en arrière, sur un historique vide, donc des zéros. La source était connectée depuis le début : `fallback-override` ramenait les auditeurs d'une musique qui jouait vers ces 2 s de silence.
+**Cause.** The router serves the sound with a common delay (2 s, ADR-0041). `StationEncoderRunner.StartAsync` launched the router and the encoders, then `StereoToolService.StartAsync` set this delay: the sound already served went 2 s back, over an empty history, hence zeros. The source had been connected from the start: `fallback-override` brought the listeners back from music that was playing to these 2 s of silence.
 
-**Décision : une sortie prend son point de montage quand elle a du son à envoyer.**
-- **Routeur** (`SignalRouter`) : aucune prise ne reçoit rien tant que le retard n'est pas écoulé et que le bus reste sous −60 dBFS (`FirstSoundLevel`). Le silence du bus compte aussi : le moteur qui démarre son décodage ou attend le bail n'a pas de son à donner. La première trame servie est du son.
-- **Encodeur** (`StreamEncoder`) : `Start` ne bloque jamais. Sur une prise sans son, FFmpeg, la pompe et la connexion attendent en tâche de fond, état « connexion », sans incident. La connexion attend ensuite les premiers octets de FFmpeg, 2 s au plus (`FirstBytesTimeout`) : sans cela, les auditeurs passaient sur une source qui n'envoyait encore rien.
-- **Ordre** : `StationHost` lance `StereoToolService` avant `StationEncoderRunner`, et `StereoToolEngine.Configure` pose le retard tout de suite. Retard et niveau sont donc en place avant le premier bloc du routeur. Le moteur tourne depuis `service.StartAsync` : rien de tout cela ne le retient.
-- **Borne** : retard + 12 s (`FirstSoundGraceMs`), comptés depuis le démarrage de l'encodeur. Elle ne dépend pas de Stereo Tool : absent, en panne ou en retard, son brut est là au bout du retard. Passé la borne (station muette, bail client), les prises s'ouvrent pour de bon et le flux part en silence, comme avant. 12 s couvrent l'attente du bail (10 s) : `instanceId: pod` ne laisse plus de silence au retour, les auditeurs restent sur le secours pendant ce temps.
-- **Toutes les sorties, avec ou sans secours** : sans repli, le montage reste sans source pendant ces secondes au lieu de servir du silence. Une sortie ajoutée ou modifiée une fois les prises ouvertes n'attend pas. Un encodeur arrêté pendant l'attente n'a rien démarré : il s'arrête tout de suite.
+**Decision: an output takes its mount point when it has sound to send.**
+- **Router** (`SignalRouter`): no tap receives anything as long as the delay has not elapsed and the bus stays under −60 dBFS (`FirstSoundLevel`). The bus's silence counts too: an engine that is starting its decoding or waiting for the lease has no sound to give. The first frame served is sound.
+- **Encoder** (`StreamEncoder`): `Start` never blocks. On a tap without sound, FFmpeg, the pump and the connection wait in the background, state "connexion" ("connecting"), without an incident. The connection then waits for the first bytes of FFmpeg, 2 s at most (`FirstBytesTimeout`): without this, the listeners moved to a source that was not sending anything yet.
+- **Order**: `StationHost` launches `StereoToolService` before `StationEncoderRunner`, and `StereoToolEngine.Configure` sets the delay right away. Delay and level are therefore in place before the router's first block. The engine runs since `service.StartAsync`: none of this holds it back.
+- **Bound**: delay + 12 s (`FirstSoundGraceMs`), counted from the start of the encoder. It does not depend on Stereo Tool: absent, down or late, raw sound is there at the end of the delay. Past the bound (mute station, client lease), the taps open for good and the stream goes out in silence, as before. 12 s cover the wait for the lease (10 s): `instanceId: pod` no longer leaves silence on return, the listeners stay on the fallback in the meantime.
+- **All outputs, with or without fallback**: without a fallback, the mount stays without a source during these seconds instead of serving silence. An output added or modified once the taps are open does not wait. An encoder stopped during the wait has started nothing: it stops right away.
 
-**Ce qui ne change pas** : le serveur revient avec son retard de 2 s, pas le secours. Déduit du code, non mesuré : le passage fait réentendre environ 2 s du titre.
+**What does not change**: the server comes back with its 2 s delay, not the fallback. Deduced from the code, not measured: the switch makes about 2 s of the title heard again.
 
-**Mesures.** Vrai Icecast 2.4.4 (conteneur), vrais `radio-server run` et `radio-server secours`, SQLite, faux Stereo Tool (vrai processus, calibration comprise), serveur tué (`Stop-Process -Force`) puis relancé, auditeur `curl` décodé ensuite (silences de 20 ms et plus sous −50 dB) :
+**Measurements.** Real Icecast 2.4.4 (container), real `radio-server run` and `radio-server secours`, SQLite, fake Stereo Tool (real process, calibration included), server killed (`Stop-Process -Force`) then restarted, `curl` listener decoded afterwards (silences of 20 ms and more under −50 dB):
 
-| Scénario | Silence au retour | Source de retour après la relance |
+| Scenario | Silence on return | Return source after the restart |
 |---|---|---|
-| Avant le correctif, faux Stereo Tool | **1,96 s** | 1,7 s |
-| Après, faux Stereo Tool | **aucun** | 3,7 s |
-| Après, binaire absent (brut) | aucun | 4,0 s |
-| Après, sans traitement intégré | aucun | 1,7 s |
-| Après, autre identité et coupure d'1 s (bail encore 9 s) | aucun | 11,7 s |
+| Before the fix, fake Stereo Tool | **1.96 s** | 1.7 s |
+| After, fake Stereo Tool | **none** | 3.7 s |
+| After, binary absent (raw) | none | 4.0 s |
+| After, without integrated processing | none | 1.7 s |
+| After, other identity and a 1 s cut (lease still 9 s) | none | 11.7 s |
 
-Tests : `tests/Radio.Tests/Encoders/OutputFirstSoundTests.cs` (routeur en temps simulé, vrai FFmpeg et flux décodé, borne, arrêt pendant l'attente) et `tests/Radio.Server.Tests/Hosting/OutputStartOrderTests.cs` (ordre de démarrage d'une vraie station).
+Tests: `tests/Radio.Tests/Encoders/OutputFirstSoundTests.cs` (router in simulated time, real FFmpeg and decoded stream, bound, stop during the wait) and `tests/Radio.Server.Tests/Hosting/OutputStartOrderTests.cs` (start order of a real station).
 
-**Non joué** : le vrai Stereo Tool, Kubernetes, un arrêt propre par SIGTERM, un Icecast externe réel.
+**Not exercised**: the real Stereo Tool, Kubernetes, a clean stop by SIGTERM, a real external Icecast.
 
-## Complément du 2026-11-05 — un secours sans source le dit
+## Addendum of 2026-11-05 — a fallback without a source says so
 
-**Incident réel.** La sortie locale d'une station a été désactivée depuis l'administration. Le montage `/<code>` a disparu ; le processus de secours est resté deux heures en `Waiting`, sans encodeur, avec une seule ligne d'information par minute. La protection avait disparu et rien ne le disait à personne.
+**Real incident.** The local output of a station was deactivated from the administration. The `/<code>` mount disappeared; the fallback process stayed two hours in `Waiting`, without an encoder, with a single information line per minute. The protection had disappeared and nothing told anybody.
 
-**Le serveur sait quelles stations sont couvertes par le chart.** `secours.enabled` ajoute `RADIO_SECOURS_STATIONS` à la ConfigMap du serveur, la liste que le pod du secours reçoit déjà en clair. Le serveur ne parle jamais au secours (`secours.image.tag` à part, il peut être plus ancien) : il croise cette liste avec les sorties en base (`SecoursWatch`, `SecoursReadiness.Evaluate`). Sans `secours.enabled`, rendu identique et aucune requête de plus. Activer le secours relance désormais le serveur une fois (sa ConfigMap change) ; le pod du secours et Icecast ne bougent pas pour autant : vérifié par `helm template` avant et après sur tous les jeux de `ci/`.
+**The server knows which stations are covered by the chart.** `secours.enabled` adds `RADIO_SECOURS_STATIONS` to the server's ConfigMap, the list that the fallback pod already receives in clear. The server never talks to the fallback (`secours.image.tag` aside, it may be older): it crosses this list with the outputs in the database (`SecoursWatch`, `SecoursReadiness.Evaluate`). Without `secours.enabled`, identical rendering and no extra query. Enabling the fallback now restarts the server once (its ConfigMap changes); the fallback pod and Icecast do not move for all that: checked by `helm template` before and after on all the sets of `ci/`.
 
-**Peut-il prendre le relais ?** Il faut une sortie active vers `/<code en minuscules>`, sur l'Icecast local (`RADIO_ICECAST_HOST`, si le serveur le connaît), encodée par le serveur (pas un relais), en MP3 ou AAC. C'est plus strict que le processus (`SelectPrimary` se rabat sur une autre sortie locale) : le chart ne donne un repli qu'à `/<code>`, une autre sortie locale ne protégerait pas ses auditeurs. Une station désactivée ne demande rien : arrêtée, son secours aussi.
+**Can it take over?** It needs an active output to `/<code in lower case>`, on the local Icecast (`RADIO_ICECAST_HOST`, if the server knows it), encoded by the server (not a relay), in MP3 or AAC. This is stricter than the process (`SelectPrimary` falls back to another local output): the chart gives a fallback only to `/<code>`, another local output would not protect its listeners. A deactivated station asks for nothing: stopped, its fallback too.
 
-**Où cela se lit.**
-- **Diffusion et fiche d'une sortie** : celle qui alimente le secours est marquée (« ALIMENTE LE SECOURS »). La désactiver, la supprimer ou l'enregistrer autrement (montage, codec, relais, case décochée) quand elle est la seule demande un second geste, une case qui dit la conséquence. Le serveur refuse aussi un formulaire qui n'a pas ce geste. Une sortie relayée depuis ce montage tombe avec lui : la case la nomme. Une action depuis le poste (`PUT`, `DELETE S/outputs`, contrat inchangé) ou la ligne de commande n'a pas de second geste : l'alerte et le tableau de bord suivent.
-- **Tableau de bord** : la station demande attention, sa fiche dit « Secours inactif » et pourquoi, la santé montre PRÊT ou INACTIF. La phrase du haut et la touche de la station suivent. Le contrôle reste hors de `HealthReportDto` : c'est une lecture en base, et `/healthz` ne doit jamais en dépendre.
-- **Alerte** (ADR-0053) : événement `secours`, gravité Attention, confirmation de 30 s.
-- **Métrique** (ADR-0052) : `radio_station_secours_ready{station}`, par station couverte.
-- **Journal du processus** : après une minute en `Waiting`, une ligne `Warning` qui dit la cause, une seule fois par épisode, puis une ligne d'information quand la source revient. Le processus n'écrit toujours jamais en base ; un serveur arrêté ne pouvant plus rien dire, c'est le seul qui parle à ce moment-là.
+**Where to read it.**
+- **Broadcast and output sheet**: the one that feeds the fallback is marked ("ALIMENTE LE SECOURS", i.e. "FEEDS THE FALLBACK"). Deactivating it, deleting it or saving it otherwise (mount, codec, relay, box unticked) when it is the only one asks for a second gesture, a box that says the consequence. The server also refuses a form that lacks this gesture. An output relayed from this mount falls with it: the box names it. An action from the studio app (`PUT`, `DELETE S/outputs`, contract unchanged) or the command line has no second gesture: the alert and the dashboard follow.
+- **Dashboard**: the station asks for attention, its sheet says "Secours inactif" ("Fallback inactive") and why, the health shows PRÊT ("ready") or INACTIF ("inactive"). The top sentence and the key of the station follow. The check stays outside `HealthReportDto`: it is a database read, and `/healthz` must never depend on it.
+- **Alert** (ADR-0053): event `secours`, severity Warning, confirmation of 30 s.
+- **Metric** (ADR-0052): `radio_station_secours_ready{station}`, per covered station.
+- **Process log**: after one minute in `Waiting`, a `Warning` line that says the cause, once per episode, then an information line when the source comes back. The process still never writes to the database; a stopped server being unable to say anything any more, it is the only one that speaks at that moment.
 
-**Non couvert.** Le serveur ne sait pas si le processus de secours tourne : pod arrêté ou en échec, la métrique reste à 1 (voir `kube_deployment_status_replicas_available`). Un `icecast.existingSecret` sans le bloc de repli n'est pas détecté non plus. Une sortie « web » automatique supprimée revient au prochain démarrage de la station (ADR-0049) : pour s'en passer, la désactiver.
+**Not covered.** The server does not know whether the fallback process is running: pod stopped or failing, the metric stays at 1 (see `kube_deployment_status_replicas_available`). An `icecast.existingSecret` without the fallback block is not detected either. An automatic "web" output that is deleted comes back at the station's next start (ADR-0049): to do without it, deactivate it.
 
-## Complément du 2026-11-08 — au retour, le serveur reprend la suite là où le secours l'a menée
+## Addendum of 2026-11-08 — on return, the server resumes the continuation where the fallback took it
 
-**Incident réel** (production, déploiement du 08/11 à 21:30, journaux des deux pods). Arrêt propre à 21:30:47 dans les deux dernières secondes de « Your Loving » (3:18 diffusés). Le secours prend le relais : « non repris (fin trop proche, reste 0:01) », il lance tout de suite le sweeper (21:30:47,9), puis le titre suivant (21:30:50,6). Le serveur revient à 21:30:52 : « non repris (fini pendant l'arrêt) », « Reprise d'antenne sur « Sweeper court J » à +00:00 », le titre suivant repart de son début à 21:30:54,8. Sa source se connecte à 21:30:54,2 avec le retard de 2 s du routeur : les auditeurs ont réentendu le sweeper et le début du titre, environ 6 s d'après les journaux (le recul mesuré à l'écoute, ~27 s, n'apparaît pas dans les journaux : tampons en aval, non expliqués ici). Un arrêt plus long aurait fait réentendre tout ce que le secours avait joué.
+**Real incident** (production, deployment of 08/11 at 21:30, logs of both pods). Clean stop at 21:30:47 in the last two seconds of "Your Loving" (3:18 broadcast). The fallback takes over: "not resumed (end too close, 0:01 left)", it immediately launches the sweeper (21:30:47.9), then the next title (21:30:50.6). The server comes back at 21:30:52: "not resumed (finished during the stop)", "Air resumption on "Sweeper court J" at +00:00", the next title restarts from its start at 21:30:54.8. Its source connects at 21:30:54.2 with the router's 2 s delay: the listeners heard the sweeper and the start of the title again, about 6 s according to the logs (the lag measured by ear, ~27 s, does not appear in the logs: downstream buffers, not explained here). A longer stop would have made everything the fallback had played heard again.
 
-**Cause.** `AutomationEngine.Resume` projetait la suite depuis maintenant : la ligne interrompue terminée, plus rien n'est à l'antenne et `Backtiming.Compute(list, now, …)` fait partir le premier élément en attente maintenant, à son début. C'est la règle du complément ADR-0008 du 2026-10-03 (« la suite part à son début »), juste quand personne n'entend rien pendant l'arrêt, fausse depuis que le secours continue la playlist. Côté secours, la même règle (3 s, `RestartResumeMinimum`) le faisait en plus passer au suivant **avant** la fin du titre : une avance que le serveur de retour ne pouvait pas connaître. Le même titre n'avait pas ce défaut (position = cue-in + maintenant − ancre, l'horloge), ni une heure fixe tombée pendant l'arrêt (la suite est projetée depuis elle).
+**Cause.** `AutomationEngine.Resume` projected the continuation from now: the interrupted row finished, nothing more is on the air and `Backtiming.Compute(list, now, …)` starts the first pending item now, at its start. This is the rule of the ADR-0008 addendum of 2026-10-03 ("the continuation starts at its start"), right when nobody hears anything during the stop, wrong since the fallback continues the playlist. On the fallback side, the same rule (3 s, `RestartResumeMinimum`) also made it move to the next one **before** the end of the title: an advance that the server, when back, could not know. The same title did not have this defect (position = cue-in + now − anchor, the clock), nor did a fixed time that fell during the stop (the continuation is projected from it).
 
-**Décision : une seule chronologie, déduite de ce que la base contenait à l'arrêt, des deux côtés.** Le serveur ne parle pas au secours et le secours n'écrit rien : ce qu'il a diffusé se **calcule**, il suit la playlist de l'instantané avec le même moteur. La chronologie : la ligne à l'antenne jusqu'à son segue (ancre + temps d'antenne), puis la suite enchaînée selon `AirTime`, heures fixes comprises.
-- **Serveur** (`ResumeAfterRestart(…, scheduleContinued: true)`) : si la ligne interrompue ne reprend pas, la suite est projetée **depuis son segue**, pas depuis maintenant. Ce qui y est passé avant maintenant est noté « passé pendant l'arrêt (flux de secours) », sans départ ni as-run ; la ligne en cours reprend à sa position, avec le fondu court de la reprise (300 ms). Une ligne à laquelle il resterait moins de 3 s passe aussi (même règle que la ligne interrompue) : la suivante part en avance d'autant, jamais en retard. Avant une heure fixe tombée pendant l'arrêt, ce qui est **parti** avant elle (coupé par elle au besoin) est passé et non « sauté » par elle : une insertion à la main jouée par le secours n'est pas rejouée après le top (la règle des restes la gardait pour après) ; ce qui partait après elle suit la règle des restes, comme sur le secours au top. Comme sur le secours, des extraits à venir (il n'a pas de rendu) et un fichier absent ne prennent aucun temps dans la projection (« pas diffusé »). Une ligne Commande n'est jamais la ligne reprise : son heure, ou son tour (le départ de la ligne qui la suit), est passé pendant l'arrêt → passée, non exécutée (le secours n'exécute rien, pas de rejeu tardif) ; à venir → en attente, à son heure si elle en porte une (pas au départ de la ligne reprise), sinon au départ de la ligne qui la suit.
-- **Quand** : au démarrage de la station (`StationHost` → `SecoursWatch.HeldTheAirAsync` → `StationPlayoutOptions.SecoursCovers`), la station est dans `RADIO_SECOURS_STATIONS`, a la sortie locale qui alimente le secours (règle de `SecoursReadiness`), **et le secours tourne** : une source tient `/<code>-secours` sur l'Icecast local (son encodeur permanent, du silence en veille). Le montage est caché, absent de `status-json.xsl` : une requête d'auditeur (`SecoursProbe`, 200 = une source, 1,5 s au plus, le flux n'est pas lu). Et aucun studio ne tenait le verrou à l'arrêt (le secours se tait alors) ; un verrou encore au nom d'un autre serveur compte comme l'antenne du serveur : c'est le cas d'`instanceId: pod` après un arrêt brutal. Dans le doute (base illisible, Icecast muet ou éteint, pas de source sur le montage de secours : pod arrêté ou en échec, station réactivée qu'il n'a pas encore reprise), la règle d'avant reste : personne n'a rien entendu, la suite part à son début.
-- **Secours** : même projection (`scheduleContinued: true`), et il ne prend plus d'avance sur la fin de la ligne : sous **1 s** seulement (`SecoursOptions.RestartResumeMinimum`, 3 s avant) il passe au suivant ; entre 1 et 3 s, il joue la fin du titre et la suite part à son segue, là où le serveur de retour la cherchera. Le serveur garde 3 s : sans secours, relancer une fin de titre après un silence n'apporte rien.
-- **Ce qui reste réentendu** : le retard commun du routeur (2 s, ADR-0041). Les auditeurs passent sur le serveur à son premier son, qui a 2 s de retard sur son moteur : ~2 s, comme sur le même titre (complément du 2026-11-05). Face à un secours d'avant ce complément, s'y ajoute l'avance qu'il a prise quand il restait moins de 3 s au titre (1,4 s le 08/11, 3 s au plus).
+**Decision: a single timeline, deduced from what the database contained at the stop, on both sides.** The server does not talk to the fallback and the fallback writes nothing: what it broadcast is **computed**, it follows the snapshot's playlist with the same engine. The timeline: the row on the air up to its segue (anchor + airtime), then the continuation chained according to `AirTime`, fixed times included.
+- **Server** (`ResumeAfterRestart(…, scheduleContinued: true)`): if the interrupted row is not resumed, the continuation is projected **from its segue**, not from now. What went by there before now is noted "passé pendant l'arrêt (flux de secours)" ("went by during the stop (fallback stream)"), with no start nor as-run; the current row resumes at its position, with the short resumption fade (300 ms). A row with less than 3 s left also goes by (same rule as the interrupted row): the next one starts that much early, never late. Before a fixed time that fell during the stop, what **started** before it (cut by it if needed) is past and not "skipped" by it: a hand insertion played by the fallback is not replayed after the top (the leftovers rule kept it for after); what was starting after it follows the leftovers rule, as on the fallback at the top. As on the fallback, upcoming hooks (it has no rendering) and a missing file take no time in the projection ("not broadcast"). A Command row is never the resumed row: its time, or its turn (the start of the row that follows it), went by during the stop → past, not executed (the fallback executes nothing, no late replay); upcoming → pending, at its time if it has one (not at the start of the resumed row), otherwise at the start of the row that follows it.
+- **When**: at the start of the station (`StationHost` → `SecoursWatch.HeldTheAirAsync` → `StationPlayoutOptions.SecoursCovers`), the station is in `RADIO_SECOURS_STATIONS`, has the local output that feeds the fallback (rule of `SecoursReadiness`), **and the fallback is running**: a source holds `/<code>-secours` on the local Icecast (its permanent encoder, silence on standby). The mount is hidden, absent from `status-json.xsl`: a listener request (`SecoursProbe`, 200 = a source, 1.5 s at most, the stream is not read). And no studio held the lock at the stop (the fallback is then silent); a lock still in the name of another server counts as the server's air: this is the case of `instanceId: pod` after an abrupt stop. In case of doubt (database unreadable, Icecast mute or off, no source on the fallback mount: pod stopped or failing, reactivated station that it has not yet picked up), the earlier rule remains: nobody heard anything, the continuation starts at its start.
+- **Fallback**: same projection (`scheduleContinued: true`), and it no longer takes an advance on the end of the row: under **1 s** only (`SecoursOptions.RestartResumeMinimum`, 3 s before) it moves to the next one; between 1 and 3 s, it plays the end of the title and the continuation starts at its segue, where the returning server will look for it. The server keeps 3 s: without a fallback, relaunching an end of title after a silence brings nothing.
+- **What is still heard again**: the router's common delay (2 s, ADR-0041). The listeners move to the server at its first sound, which is 2 s behind its engine: ~2 s, like on the same title (addendum of 2026-11-05). Facing a fallback from before this addendum, there is also the advance it took when less than 3 s were left in the title (1.4 s on 08/11, 3 s at most).
 
-**Traces.** Le secours n'écrit toujours rien. Une ligne passée pendant l'arrêt n'a pas d'as-run : le serveur ne sait pas qu'elle a été diffusée (pod du secours arrêté, sortie locale tombée, base figée), et déclarer des droits sur une supposition serait pire qu'un oubli connu. Elle se lit dans sa note (purgée avec la playlist) et, durablement, dans **un incident par ligne**, écrit en base par le serveur, avec son type et son heure prévue : « Passé pendant l'arrêt (flux de secours) : publicité « Annonceur – Spot 30 s », prévu à 21:30:49 » (une pub passée sur le secours n'a pas d'as-run, donc pas de preuve de passage : l'exploitant la retrouve là) ; l'incident de reprise résume : « Reprise d'antenne sur « au commencement » à +00:02 (passé pendant l'arrêt : « Sweeper court J ») ». La ligne rejointe en cours de route a **une** ligne d'as-run, la part diffusée par le serveur, note « repris à 0:02 après redémarrage (début pendant l'arrêt) » (même règle que le trou d'une ligne reprise) ; la ligne interrompue garde la sienne (« interrompu (redémarrage) : fini pendant l'arrêt »). Un second redémarrage pendant une ligne rejointe ne compte pas non plus son début joué par le secours : la durée d'as-run d'une ligne reprise ou interrompue part du départ réel de ce serveur, pas de l'ancre. Aucun titre ne compte deux fois pour les relevés ni pour la rotation (`PlayCount`, `LastPlayedAt` suivent l'as-run) ; avant non plus, mais le titre rejoué passait deux fois à l'antenne. Ce que le secours a joué entièrement ne compte pas (inchangé).
+**Traces.** The fallback still writes nothing. A row that went by during the stop has no as-run: the server does not know it was broadcast (fallback pod stopped, local output down, database frozen), and declaring royalties on a supposition would be worse than a known omission. It can be read in its note (purged with the playlist) and, durably, in **one incident per row**, written to the database by the server, with its type and its planned time: "Passé pendant l'arrêt (flux de secours) : publicité « Annonceur – Spot 30 s », prévu à 21:30:49" ("Went by during the stop (fallback stream): ad "Advertiser – Spot 30 s", planned at 21:30:49"; an ad that went out on the fallback has no as-run, hence no proof of airing: the operator finds it there); the resumption incident summarises: "Reprise d'antenne sur « au commencement » à +00:02 (passé pendant l'arrêt : « Sweeper court J »)" ("Air resumption on "au commencement" at +00:02 (went by during the stop: "Sweeper court J")"). The row joined midway has **one** as-run row, the part broadcast by the server, note "repris à 0:02 après redémarrage (début pendant l'arrêt)" ("resumed at 0:02 after restart (start during the stop)") (same rule as the gap of a resumed row); the interrupted row keeps its own ("interrompu (redémarrage) : fini pendant l'arrêt", i.e. "interrupted (restart): finished during the stop"). A second restart during a joined row does not count its start played by the fallback either: the as-run duration of a resumed or interrupted row starts from the real start of this server, not from the anchor. No title counts twice for the reports nor for rotation (`PlayCount`, `LastPlayedAt` follow the as-run); not before either, but the replayed title went on the air twice. What the fallback played entirely does not count (unchanged).
 
-**Écartés.**
-- **Demander au secours ce qu'il joue** (API, ligne en base, métadonnées d'Icecast) : il n'a aucune entrée réseau et n'écrit jamais, son image peut être plus ancienne ; Icecast ne publie ni le montage caché ni une position. La base suffit à le calculer.
-- **Un secours qui tient autre chose pendant un arrêt court** (boucle, habillage) : un tapis à la place de la musique, et au-delà de quelques secondes il faut bien reprendre la playlist ; c'est la reprise qui doit suivre.
-- **Rendre la main à une frontière sûre** (fin de titre du secours) : `fallback-override` ramène les auditeurs dès que la source se connecte ; retenir la connexion du serveur jusque-là suppose de savoir ce que joue le secours.
-- **Estimer l'instant de la prise de relais** (arrêt + détection) pour reproduire l'avance d'un ancien secours : dépend de ses réglages, ±0,3 s au mieux, faux pour un arrêt brutal. Lui retirer cette avance est plus simple et exact.
-- **Projeter depuis le segue aussi sans secours** : on perdrait le début d'un titre que personne n'a entendu.
-- **Écrire l'as-run des lignes passées** : voir Traces.
+**Ruled out.**
+- **Asking the fallback what it is playing** (API, row in the database, Icecast metadata): it has no network input and never writes, its image may be older; Icecast publishes neither the hidden mount nor a position. The database is enough to compute it.
+- **A fallback that holds something else during a short stop** (loop, imaging): a bed instead of music, and beyond a few seconds the playlist must be resumed anyway; it is the resumption that must follow.
+- **Handing back at a safe boundary** (end of the fallback's title): `fallback-override` brings the listeners back as soon as the source connects; holding the server's connection until then assumes knowing what the fallback is playing.
+- **Estimating the instant of the takeover** (stop + detection) to reproduce the advance of an old fallback: depends on its settings, ±0.3 s at best, wrong for an abrupt stop. Removing this advance from it is simpler and exact.
+- **Projecting from the segue also without a fallback**: we would lose the start of a title that nobody heard.
+- **Writing the as-run of the rows that went by**: see Traces.
 
-**Compatibilité et mise en service.** Contrat inchangé (1.26), aucune migration, chart inchangé (`RADIO_SECOURS_STATIONS` est déjà dans la ConfigMap du serveur quand `secours.enabled`). Le correctif touche **le serveur et le secours** (moteur partagé, `SecoursPlayout`).
+**Compatibility and going live.** Contract unchanged (1.26), no migration, chart unchanged (`RADIO_SECOURS_STATIONS` is already in the server's ConfigMap when `secours.enabled`). The fix touches **the server and the fallback** (shared engine, `SecoursPlayout`).
 
-| Serveur | Secours | Titre fini pendant l'arrêt, au retour du serveur |
+| Server | Fallback | Title finished during the stop, when the server comes back |
 |---|---|---|
-| avant | avant | la suite repart de son début : réentendue (l'incident) |
-| corrigé | avant (`f0e3f83`) | le serveur rejoint la suite ; + l'avance de l'ancien secours si le titre avait moins de 3 s à la perte |
-| avant | corrigé | la suite repart de son début (l'incident) ; le secours joue la fin du titre au lieu de passer au suivant |
-| corrigé | corrigé | le serveur rejoint la suite ; ~2 s réentendues (retard du routeur) |
+| before | before | the continuation restarts from its start: heard again (the incident) |
+| fixed | before (`f0e3f83`) | the server joins the continuation; + the advance of the old fallback if the title had less than 3 s at the loss |
+| before | fixed | the continuation restarts from its start (the incident); the fallback plays the end of the title instead of moving to the next one |
+| fixed | fixed | the server joins the continuation; ~2 s heard again (router delay) |
 
-Ordre : `image.tag` d'abord (l'essentiel du correctif, sans risque face à l'ancien secours), puis `secours.image.tag` seul, à un moment calme (sa relance coupe un instant les relais). Jamais les deux dans le même `helm upgrade`. L'ordre inverse ne casse rien non plus.
+Order: `image.tag` first (the bulk of the fix, without risk facing the old fallback), then `secours.image.tag` alone, at a quiet moment (its restart briefly cuts the relays). Never both in the same `helm upgrade`. The reverse order breaks nothing either.
 
-**Limites.** Un fichier **présent mais illisible** : le secours le saute à l'ouverture, en un instant, la projection lui donne sa durée ; le serveur revient en retard d'autant (jusqu'à la durée de la ligne), ou sur elle (ouverture en échec, la suivante à son début). Imprévisible sans l'ouvrir. Un trou avant une heure fixe reste un silence sur le secours (pas de bouche-trou), sans effet sur la projection. Un arrêt plus long que les heures chargées dans la playlist : le serveur reprend sur ce qu'il a, comme avant (le secours a pu ajouter des heures du log). Une ligne terminée à l'arrêt sans que la suivante soit partie (segue manqué) n'est pas une ligne interrompue : la suite repart de maintenant. Le montage de secours tenu **au redémarrage** ne prouve pas qu'il l'était **pendant** l'arrêt (pod relancé entre-temps, nœud tombé avec le serveur puis revenu) : rare, et alors le début de la ligne en cours est perdu, comme le trou d'un même titre. Une ligne reprise deux fois (deux redémarrages) compte dans l'as-run le premier arrêt, que rien ne garde (inchangé, même titre compris). Avec `instanceId: pod` après un arrêt brutal, le serveur attend la fin du bail de l'ancien pod (10 s, les auditeurs restent sur le secours) et la ligne interrompue n'a pas d'as-run serveur (règle de la veille chaude, inchangée).
+**Limits.** A file that is **present but unreadable**: the fallback skips it at opening, in an instant, the projection gives it its duration; the server comes back late by as much (up to the duration of the row), or onto it (opening fails, the next one at its start). Unpredictable without opening it. A gap before a fixed time stays a silence on the fallback (no filler), with no effect on the projection. A stop longer than the hours loaded in the playlist: the server resumes on what it has, as before (the fallback may have added log hours). A row finished at the stop without the next one having started (missed segue) is not an interrupted row: the continuation restarts from now. The fallback mount held **at restart** does not prove that it was held **during** the stop (pod restarted in the meantime, node down with the server then back): rare, and then the start of the current row is lost, like the gap of the same title. A row resumed twice (two restarts) counts in the as-run the first stop, which nothing keeps (unchanged, same title included). With `instanceId: pod` after an abrupt stop, the server waits for the old pod's lease to end (10 s, the listeners stay on the fallback) and the interrupted row has no server as-run (hot standby rule, unchanged).
 
-**Tests.** `tests/Radio.Tests/Automation/RestartResumeTests.cs` : titre fini pendant l'arrêt avec secours (la suite rejointe, sweeper « passé », as-run de la ligne rejointe), sans secours (inchangé : la suite à son début), arrêt long (trois lignes passées), fin de moins de 3 s passée, cas habituel (même titre, inchangé), heure fixe pendant l'arrêt avec et sans secours, insertion à la main jouée avant une heure fixe, **ancien secours** (moteur d'avant, 3 s, sans suite continuée) face au serveur corrigé : jamais le sweeper, au plus l'avance prise. `tests/Radio.Server.Tests/Secours/SecoursPlayoutTests.cs` : l'incident rejoué, vrai `SecoursPlayout` puis vrai `StationPlayoutService` sur la même base (même ligne, même position à 0,75 s près) ; fin de 1 à 3 s jouée par le secours puis la suite à son segue ; moins d'1 s, la suite. `tests/Radio.Server.Tests/RestartResumeServerTests.cs` : service, journal différé, SQLite (note, incident, as-run de la ligne rejointe, aucun as-run du sweeper), veille chaude d'un studio (pas de suite continuée). `SecoursCoverageTests` : couverte et alimentée, hors liste, sortie désactivée. Avant le correctif, les tests de la suite rejointe et l'incident rejoué échouaient sur « Sweeper court J » au lieu du titre suivant.
+**Tests.** `tests/Radio.Tests/Automation/RestartResumeTests.cs`: title finished during the stop with a fallback (the continuation joined, sweeper "passed", as-run of the joined row), without a fallback (unchanged: the continuation at its start), long stop (three rows passed), end under 3 s passed, usual case (same title, unchanged), fixed time during the stop with and without a fallback, hand insertion played before a fixed time, **old fallback** (earlier engine, 3 s, without continued continuation) facing the fixed server: never the sweeper, at most the advance taken. `tests/Radio.Server.Tests/Secours/SecoursPlayoutTests.cs`: the incident replayed, real `SecoursPlayout` then real `StationPlayoutService` on the same database (same row, same position to within 0.75 s); end of 1 to 3 s played by the fallback then the continuation at its segue; under 1 s, the continuation. `tests/Radio.Server.Tests/RestartResumeServerTests.cs`: service, deferred log, SQLite (note, incident, as-run of the joined row, no as-run for the sweeper), hot standby of a studio (no continued continuation). `SecoursCoverageTests`: covered and fed, off the list, output deactivated. Before the fix, the tests of the joined continuation and the replayed incident failed on "Sweeper court J" instead of the next title.
 
-**Relecture du 2026-11-08.** Une relecture indépendante, avec un vrai moteur de secours en temps réel face au serveur, n'a pas vu d'écart sur les cas courants (lignes courtes en série, heure souple, top pendant l'arrêt), et a trouvé ce qui est corrigé plus haut : une commande pouvait devenir la ligne reprise (commande à heure fixe exécutée tout de suite puis titre suivant repris à son début ; commande après une fin passée chargée comme un fichier, « Fichier illisible », jamais exécutée) ; extraits à venir et fichiers absents comptés à leur durée au-delà des lignes préchargées (3,84 s de retard mesurés pour une ligne de 4 s) ; insertion à la main partie avant un top et rejouée après lui ; activation sur la seule configuration (pod de secours arrêté, base illisible « tenue pour couverte ») ; `instanceId: pod` ; pub sans trace durable ; second redémarrage. Tests ajoutés (`RestartResumeTests`, `RestartResumeServerTests`, `SecoursCoverageTests` avec un faux Icecast), chacun en échec avant sa correction. Le fichier présent mais illisible reste en limite.
+**Review of 2026-11-08.** An independent review, with a real fallback engine in real time facing the server, saw no difference on the usual cases (short rows in series, soft time, top during the stop), and found what is fixed above: a command could become the resumed row (fixed-time command executed right away then next title resumed at its start; command after a passed end loaded like a file, "Fichier illisible" ("Unreadable file"), never executed); upcoming hooks and missing files counted at their duration beyond the preloaded rows (3.84 s of delay measured for a 4 s row); hand insertion gone before a top and replayed after it; activation on configuration alone (fallback pod stopped, database unreadable "held as covered"); `instanceId: pod`; ad without a durable trace; second restart. Tests added (`RestartResumeTests`, `RestartResumeServerTests`, `SecoursCoverageTests` with a fake Icecast), each failing before its fix. The present but unreadable file remains a limit.
 
-**Non joué** : Kubernetes, vrai Icecast, vrai Stereo Tool, l'écoute de la sortie relayée. À observer au prochain déploiement qui tombe en fin de titre.
+**Not exercised**: Kubernetes, real Icecast, real Stereo Tool, listening to the relayed output. To be observed at the next deployment that falls at the end of a title.
 
-## Complément du 2026-11-17 — heure libre
+## Addendum of 2026-11-17 — free hour
 
-Le secours suit la règle de l'heure libre (complément ADR-0011 du 2026-11-17, décision 2) : il lit les heures libres récentes ou à venir avec les heures du
-log (`SecoursPlan.FreeHours`, une requête de plus toutes les 30 s), et sa playlist (`SecoursPlaylist`) cale l'heure qui suit une heure libre débordante sur
-la fin projetée de celle-ci, comme le chargeur du serveur, à la prise d'antenne puis pour chaque heure ajoutée pendant la coupure. Rien ne coupe une heure
-libre au top ; une heure déjà calée par le serveur reste comme elle est. Toujours rien d'écrit en base, aucune action exécutée. Sans heure libre, la playlist
-du secours est exactement celle d'avant. Déploiement : serveur d'abord, puis l'image du secours (`secours.image.tag`) ; un secours plus ancien garde
-l'ancienne règle (l'heure suivante pas encore chargée part à son top).
+The fallback follows the free hour rule (ADR-0011 addendum of 2026-11-17, decision 2): it reads the recent or upcoming free hours along with the log
+hours (`SecoursPlan.FreeHours`, one more query every 30 s), and its playlist (`SecoursPlaylist`) sets the hour that follows an overrunning free hour on
+the projected end of it, like the server's loader, at the take of the air then for each hour added during the cut. Nothing cuts a free
+hour at the top; an hour already set by the server stays as it is. Still nothing written to the database, no action executed. Without a free hour, the fallback's
+playlist is exactly what it was before. Deployment: server first, then the fallback image (`secours.image.tag`); an older fallback keeps
+the old rule (the next hour not yet loaded starts at its top).

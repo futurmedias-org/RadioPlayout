@@ -1,24 +1,26 @@
-# ADR-0023 — Deux players exclusifs, une carte son par player, barre de navigation
+# ADR-0023 — Two exclusive players, one sound card per player, navigation bar
 
-**Date** : 2026-09-22 · **Statut** : accepté · **Demande** : l'exploitant, en regardant le logiciel relié au serveur d'essai
+**English** · [Français](0023-carte-son-par-player.fr.md)
 
-## Décision
-- **Deux players, A et B**, comme une régie à deux voies : le deck C disparaît. Un poste en studio local crée exactement deux slots
-  dans l'`AutomationEngine` quand une carte son est dédiée au player B (sinon trois, comportement historique), et le **slot i est le
-  player i** : `AutomationSnapshot.SlotEntries` donne la ligne tenue par chaque slot, `LiveStationBinder` place les decks d'après ce
-  tableau (repli par rôle courant / suivant en télécommande).
-- **Une carte son par player** : `ClientConfig.AirB` (nullable) ; null = le player B sort sur le bus antenne comme le player A. Quand
-  elle est définie, `App` ouvre un bus « AIR B » sur ce périphérique et passe `PlayerBuses = [AIR, AIR B]` au moteur local via
-  `ClientSession`. Le changement se prend au prochain lancement (le nombre de slots se fixe au démarrage du moteur) ; Paramètres le dit.
-  Rangée « PLAYER B » dans Paramètres › Audio avec l'option « Comme le player A ».
-- **Exclusivité manuelle A/B** : PLAY sur un deck est refusé (bouton inactif, texte « Attend la fin du deck A » en ambre, message dans
-  la barre d'antenne) tant que l'autre deck tient l'antenne. L'automation (PLAY NEXT, segue au point de mix, heures fixes) n'est pas
-  concernée : elle enchaîne toujours d'un player à l'autre.
-- **Barre de navigation en haut** : Programmation, Médiathèque, Cue, Voice track, Mix à gauche ; Paramètres, thème, aide à droite.
-  La barre du bas ne garde que l'antenne (PLAY NEXT / FADE / STOP), la dernière information et les modes ; la barre de la playlist
-  ne garde que les actions sur la ligne (ON, PFL, jouer ensuite, recycler, retirer).
+**Date**: 2026-09-22 · **Status**: Accepted · **Request**: the operator, looking at the software connected to the test server
 
-## Écarté
-- Un routage par player côté serveur : le serveur n'a qu'une sortie (encodeurs, logger) ; la carte par player n'a de sens qu'au studio.
-- Interdire aussi l'enchaînement automatique : ce serait casser le segue ; la demande porte sur le lancement manuel.
-- Bascule à chaud du bus du player B : demanderait de recréer les players du moteur pendant l'antenne ; refusé, redémarrage explicite.
+## Decision
+- **Two players, A and B**, like a two-channel studio: deck C disappears. A client in local studio mode creates exactly two slots
+  in the `AutomationEngine` when a sound card is dedicated to player B (otherwise three, historical behaviour), and **slot i is
+  player i**: `AutomationSnapshot.SlotEntries` gives the line held by each slot, `LiveStationBinder` places the decks from this
+  array (fallback by current / next role in remote control mode).
+- **One sound card per player**: `ClientConfig.AirB` (nullable); null = player B outputs on the air bus like player A. When
+  it is set, `App` opens an "AIR B" bus on that device and passes `PlayerBuses = [AIR, AIR B]` to the local engine via
+  `ClientSession`. The change takes effect at the next launch (the number of slots is fixed when the engine starts); Paramètres ("Settings") says so.
+  "PLAYER B" row in Paramètres › Audio with the "Comme le player A" ("Same as player A") option.
+- **Manual A/B exclusivity**: PLAY on a deck is refused (button inactive, text "Attend la fin du deck A" ("Waiting for deck A to end") in amber, message in
+  the air bar) as long as the other deck holds the air. Automation (PLAY NEXT, segue at the mix point, fixed times) is
+  not affected: it always chains from one player to the other.
+- **Navigation bar at the top**: Programmation, Médiathèque, Cue, Voice track, Mix on the left; Paramètres, theme, help on the right.
+  The bottom bar keeps only the air (PLAY NEXT / FADE / STOP), the latest information and the modes; the playlist bar
+  keeps only the actions on the line (ON, PFL, play next, recycle, remove).
+
+## Rejected
+- Per-player routing on the server side: the server has only one output (encoders, logger); a card per player only makes sense in the studio.
+- Also forbidding the automatic segue: that would break the segue; the request concerns manual launching.
+- Live switching of player B's bus: it would require recreating the engine's players during the air; refused, explicit restart.

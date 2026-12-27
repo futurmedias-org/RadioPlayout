@@ -1,93 +1,95 @@
-# Concepts et vocabulaire
+# Concepts and vocabulary
 
-Un mot par notion, le même dans toutes les fenêtres, en français : c'est la règle du poste. Cette page
-donne les mots de l'interface et ce qu'ils recouvrent.
+**English** · [Français](vocabulaire.fr.md)
 
-## Les règles d'écriture
+One word per notion, the same in every window, in French: that is the rule of the studio app. The interface is in French, so this page gives each French word
+as it appears on screen, followed by its English meaning and what it covers.
 
-- **Français partout**, accents compris sur les capitales (« PRÊT », « ÉCRAN »). Les termes que les animateurs disent tels quels restent :
+## Writing rules
+
+- **French everywhere**, with accents on capitals too ("PRÊT" (ready), "ÉCRAN" (break)). The terms that presenters say as they are stay in English or as they are:
   *playlist*, *cartwall*, *cart*, *jingle*, *voice track*, *LOG*.
-- **Capitales réservées** aux états, aux modes et aux boutons d'antenne : ON AIR, PLAY NEXT, PLAY, FADE, STOP, ON, PFL, AUTO, ASSIST,
-  LIVE. Tout le reste est en casse de phrase (« Enregistrer », « Supprimer définitivement »).
-- **Un élément se nomme « Artiste — Titre »** (tiret cadratin), ou le titre seul s'il n'a pas d'artiste.
-- **Les temps** : heure du jour « 13:21:00 », durée « 3:14 » (« 1:02:50 » au-delà d'une heure), écart « +0:12 » / « −1:30 », reste
-  « −3:03 » puis « −7.9 » sous 10 s, précision au centième « 2:35.12 » réservée au cue et au mix.
+- **Capitals are reserved** for states, modes and on-air buttons: ON AIR, PLAY NEXT, PLAY, FADE, STOP, ON, PFL, AUTO, ASSIST,
+  LIVE. Everything else is in sentence case ("Enregistrer" (Save), "Supprimer définitivement" (Delete permanently)).
+- **An item is named "Artiste — Titre"** (artist — title, with an em dash), or the title alone if it has no artist.
+- **Times**: time of day "13:21:00", duration "3:14" ("1:02:50" beyond one hour), offset "+0:12" / "−1:30", remaining time
+  "−3:03" then "−7.9" under 10 s, hundredth-of-a-second precision "2:35.12" reserved for the cue and mix editors.
 
-## Marqueurs d'un fichier
+## Markers of a file
 
-| Notion | À l'écran | Terme technique | Lettre dans le cue |
+| Notion | On screen (French) | Technical term | Letter in the cue editor |
 |---|---|---|---|
-| Premier instant audible | **début** | cue-in | I |
-| Dernier instant utile | **fin** | cue-out | O |
-| Point où le suivant démarre | **enchaînement** | segue | S |
-| Fin de l'intro (on peut parler jusque-là) | **fin d'intro** ; décompte « INTRO 0:07 » sur le deck | ramp | N |
-| Début de la partie finale | **outro** | outro | R |
-| Passage teaser d'un titre | **extrait** (début, fin d'extrait) | hook | H / J |
-| Boucle d'un tapis, point d'ancrage | **boucle**, **ancre** | loop, anchor | L / A |
-| Baisse progressive | **fondu** (de sortie, d'entrée) ; le bouton d'antenne reste **FADE** | fade | F |
-| Niveau perçu (EBU R128) | **sonie** (« −14 LUFS ») | loudness | — |
+| First audible moment | **début** (start) | cue-in | I |
+| Last useful moment | **fin** (end) | cue-out | O |
+| Point where the next item starts | **enchaînement** (segue) | segue | S |
+| End of the intro (you can talk until then) | **fin d'intro** (end of intro); countdown "INTRO 0:07" on the deck | ramp | N |
+| Start of the final part | **outro** | outro | R |
+| Teaser passage of a track | **extrait** (hook) (début, fin d'extrait: start, end of hook) | hook | H / J |
+| Loop of a bed, anchor point | **boucle** (loop), **ancre** (anchor) | loop, anchor | L / A |
+| Gradual lowering | **fondu** (fade) (de sortie, d'entrée: fade-out, fade-in); the on-air button stays **FADE** | fade | F |
+| Perceived level (EBU R128) | **sonie** (loudness) ("−14 LUFS") | loudness | — |
 
-## Natures d'éléments
+## Item kinds
 
-| Pastille | Nom | Remarque |
+| Badge | Name | Note |
 |---|---|---|
-| MUS | Musique | les seuls éléments tirés par le bouche-trou et le secours |
-| JIN | Jingle | habillage |
-| PUB | Pub | spots, placés par les campagnes |
-| INFO | Info | flashs, journaux |
-| VT | Voice track | prise de voix de l'animateur, un élément comme les autres |
-| TAPIS | Tapis | bed, peut boucler |
-| EXTR | Extraits à venir | élément monté à la volée avec les extraits des prochains titres |
-| FLUX | Flux | une URL relayée (direct extérieur) |
-| CMD | Commande | une liste d'actions exécutée quand son tour vient |
+| MUS | Musique (music) | the only items drawn by the filler and the fallback |
+| JIN | Jingle | imaging |
+| PUB | Pub (ad) | spots, placed by the campaigns |
+| INFO | Info (news) | news flashes, bulletins |
+| VT | Voice track | the presenter's voice recording, an item like any other |
+| TAPIS | Tapis (bed) | bed, can loop |
+| EXTR | Extraits à venir (upcoming hooks) | item assembled on the fly with the hooks of the next tracks |
+| FLUX | Flux (stream) | a relayed URL (external live feed) |
+| CMD | Commande (command) | a list of actions run when its turn comes |
 
-Dans la médiathèque s'y ajoutent **Identifiant** et **Virgule sonore**. La couleur d'une nature est toujours portée par une pastille
-libellée et un filet de 3 px, jamais seule.
+In the library, **Identifiant** (station ID) and **Virgule sonore** (sweeper) are added. The colour of a kind is always carried by a labelled badge
+and a 3 px line, never by colour alone.
 
-## Programmation
+## Scheduling
 
-| Mot | Ce que c'est |
+| Word | What it is |
 |---|---|
-| **LOG** | Le programme d'une journée, heure par heure, généré à l'avance. |
-| **Liste** | Une liste de diffusion : la liste principale, ou une liste séparée (écran pub PUB15, PUB45). |
-| **Écran** | Une liste séparée recopiée dans l'heure (« Écran pub H15 ») ; nature d'horloge « Écran (liste séparée) ». |
-| **Spots** | Les pubs réservées par les campagnes, posées par le créneau « Spots (bloc pub) ». |
-| **Horloge** | Le modèle d'une heure : une suite de créneaux. |
-| **Créneau** | Une ligne d'horloge : titre tiré, élément fixe, bloc de séquence, repère horaire, remplissage, spots, extraits à venir, écran. |
-| **Séquence musicale** | Par bloc, l'ordre des catégories à tirer en boucle (la « couleur » de l'heure). |
-| **Grille** | L'affectation horloge + séquence aux 168 heures de la semaine, avec rotations et exceptions. |
-| **Règles** | Les séparations (artiste, titre, fichier, album) et l'assouplissement du tirage. |
-| **Générer / régénérer** | Produire les heures du LOG ; refaire une période déjà générée. |
-| **Numéro de tirage** | La valeur qui rend une génération reproductible (sous « Avancé »). |
-| **Heure fixe / souple** | H : part à l'heure et coupe ce qui précède ; S : attend la fin de ce qui joue, jamais avant son heure. |
-| **Top** | Le début d'une heure (« top 16:00:00 »). |
-| **Trou / débordement / écart** | Fin trop tôt, fin trop tard, valeur signée de la différence. |
-| **À corriger · à vérifier · info** | Les trois gravités d'un conflit de programmation. |
-| **Chargée** | Une heure déjà passée dans la playlist d'antenne : elle ne se régénère plus. |
+| **LOG** | The programme of a day, hour by hour, generated in advance. |
+| **Liste** (list) | An airing list: the main list, or a separate list (ad break PUB15, PUB45). |
+| **Écran** (break) | A separate list copied into the hour ("Écran pub H15" (H15 ad break)); clock kind "Écran (liste séparée)" (break (separate list)). |
+| **Spots** | The ads reserved by the campaigns, placed by the slot "Spots (bloc pub)" (spots (ad block)). |
+| **Horloge** (clock) | The template of an hour: a series of slots. |
+| **Créneau** (slot) | A clock line: drawn track, fixed item, sequence block, time marker, filling, spots, upcoming hooks, break. |
+| **Séquence musicale** (music sequence) | Per block, the order of categories to draw in a loop (the "colour" of the hour). |
+| **Grille** (weekly grid) | The assignment of a clock + sequence to the 168 hours of the week, with rotations and exceptions. |
+| **Règles** (rules) | The separations (artist, title, file, album) and the relaxing of the draw. |
+| **Générer / régénérer** (generate / regenerate) | Produce the hours of the LOG; redo a period that was already generated. |
+| **Numéro de tirage** (draw number) | The value that makes a generation reproducible (under "Avancé" (Advanced)). |
+| **Heure fixe / souple** (fixed / soft time) | H: starts on time and cuts what precedes; S: waits for the end of what is playing, never before its time. |
+| **Top** | The start of an hour ("top 16:00:00"). |
+| **Trou / débordement / écart** (gap / overrun / offset) | Ends too early, ends too late, signed value of the difference. |
+| **À corriger · à vérifier · info** (to fix · to check · info) | The three severities of a scheduling conflict. |
+| **Chargée** (loaded) | An hour already moved into the on-air playlist: it is no longer regenerated. |
 
-## Antenne et exploitation
+## On air and operations
 
-| Mot | Ce que c'est |
+| Word | What it is |
 |---|---|
-| **Pré-écoute** (bouton **PFL**) | L'écoute au casque, sur une sortie qui n'est jamais l'antenne. |
-| **Piges** | L'enregistrement de l'antenne, un fichier MP3 par heure, sur le serveur. |
-| **Historique de diffusion** | Ce qui est réellement passé (l'as-run), source des relevés de droits. |
-| **Télécommande / studio local** | Le serveur joue et le poste pilote / le poste joue sur sa carte son. |
-| **Verrou d'antenne** | La règle « une seule source tient l'antenne à la fois ». |
-| **Bouche-trou** | La musique ajoutée par l'automation pour combler un trou avant une heure fixe. |
-| **Secours** | La musique relancée par le serveur après un silence d'antenne. |
-| **Prise** | Un enregistrement de voice track. |
-| **Voix posée** | Une voix par-dessus un élément (« Voice track pendant… »). |
-| **Baisse** | Ce qui joue sous une voix descend de quelques dB (descente, remontée). |
-| **Thème** | L'apparence du poste : le thème d'origine, ou un thème sur mesure (Paramètres › Apparence et accessibilité). |
-| **Console, fader, voie ON** | La console DHD RM2200D ; un fader « à l'antenne » est ouvert avec sa voie ON. |
+| **Pré-écoute** (headphone preview; button **PFL**) | Listening on headphones, on an output that is never the air. |
+| **Piges** (air-check recordings) | The recording of the air, one MP3 file per hour, on the server. |
+| **Historique de diffusion** (airing history) | What actually aired (the as-run), the source of the royalty reports. |
+| **Télécommande / studio local** (remote control mode / local studio mode) | The server plays and the studio app drives it / the studio app plays on its sound card. |
+| **Verrou d'antenne** (on-air lock) | The rule "only one source holds the air at a time". |
+| **Bouche-trou** (filler) | The music added by the automation to fill a gap before a fixed time. |
+| **Secours** (fallback) | The music restarted by the server after a silence on the air. |
+| **Prise** (take) | A recording of a voice track. |
+| **Voix posée** (voice-over) | A voice over an item ("Voice track pendant…" (Voice track during…)). |
+| **Baisse** (ducking) | What plays under a voice goes down by a few dB (down, back up). |
+| **Thème** (theme) | The look of the studio app: the original theme, or a custom theme (Paramètres › Apparence et accessibilité: Settings › Appearance and accessibility). |
+| **Console, fader, voie ON** (console, fader, channel ON) | The DHD RM2200D console; a fader "on air" is open with its channel ON. |
 
-## Comptes
+## Accounts
 
-| Mot | Ce que c'est |
+| Word | What it is |
 |---|---|
-| **Compte** | Une personne ; elle se connecte au poste et à l'administration web avec. |
-| **Droit** | Un geste permis ou refusé, par catégorie de fonctions, pour toutes les stations ou une seule. Il n'y a pas de rôle tout fait. |
-| **Super administrateur** | Un compte qui a tous les droits, partout. |
+| **Compte** (account) | A person; they sign in to the studio app and to the web administration with it. |
+| **Droit** (permission) | An action allowed or denied, per category of functions, for all stations or for one. There is no ready-made role. |
+| **Super administrateur** (super administrator) | An account that has all permissions, everywhere. |
 
-Voir [Comptes et droits](../administration/comptes-droits.md).
+See [Accounts and permissions](../administration/comptes-droits.md).

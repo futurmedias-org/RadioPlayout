@@ -1,157 +1,159 @@
-# ADR-0036 — Éditeur de cue « opérateur d'abord » : une colonne, un transport, cinq boutons, le reste sous « Avancé »
+# ADR-0036 — "Operator first" cue editor: one column, one transport, five buttons, the rest under "Avancé"
+
+**English** · [Français](0036-editeur-de-cue-operateur-d-abord.fr.md)
 
 > [!NOTE]
-> Décision écrite pour le premier poste studio, remplacé depuis par le poste Avalonia (`src/Client/Radio.Client.Desktop`). Les choix d'ergonomie valent toujours ;
-> les fichiers, contrôles et classes cités ici peuvent avoir changé de nom ou disparu.
+> Decision written for the first studio app, since replaced by the Avalonia client (`src/Client/Radio.Client.Desktop`). The ergonomic choices still hold;
+> the files, controls and classes named here may have been renamed or removed.
 
-**Date** : 2026-09-23 · **Statut** : accepté · **Origine** : retour de l'exploitant en télécommande sur le serveur d'essai (« Espace = play/pause ; je ne vois
-pas la barre qui se déplace pour voir où on en est ; il faudrait refaire un gros rework UX sur le cue car c'est très mal agencé et trop
-d'info »). Complète l'ADR-0034 (dont rien n'est supprimé : tout est réagencé).
+**Date**: 2026-09-23 · **Status**: Accepted · **Origin**: feedback from the operator, in remote control mode on the test server ("Space = play/pause; I can't
+see the bar moving to know where we are; the cue needs a big UX rework because it's very badly laid out and has too much
+information"). Complements ADR-0034 (nothing of which is removed: everything is rearranged).
 
-## Contexte
-La passe ADR-0034 a ajouté les gestes mAirList (curseur puis touche, temps éditables, annulation, écoute par marqueur) mais la fenêtre
-empilait tout au même niveau : en-tête à cinq badges (LUFS, ReplayGain, durées), volet droit de 700 px avec douze lignes de six boutons,
-panneau RACCOURCIS, légende des zones, deux rangées de transport, ligne de statut à rallonge. La tête de lecture (1,5 px, temps dans la
-règle) se perdait dans les étiquettes. Un opérateur qui vient de mAirList cherche trois choses : entendre, voir où il en est, poser.
+## Context
+The ADR-0034 pass added the mAirList gestures (cursor then key, editable times, undo, listening per marker) but the window stacked everything
+at the same level: a header with five badges (LUFS, ReplayGain, durations), a 700 px right pane with twelve rows of six buttons, a RACCOURCIS
+panel, a zone legend, two transport rows, a long status line. The playhead (1.5 px, time in the ruler) got lost among the labels. An operator
+coming from mAirList looks for three things: hear, see where they are, set.
 
-## Décision
-- **Une colonne, sept bandes** : titre (« Artiste — Titre », durée effective, ● si non enregistré) · forme d'onde pleine largeur qui prend
-  toute la hauteur (≥ 45 % de la fenêtre, vérifié par le test de fumée) · transport centré · cinq boutons de marqueurs · une ligne
-  d'options · « Avancé » replié · pied. Aucun volet latéral, aucune légende (une infobulle sur l'onde suffit).
-- **Tête de lecture** : trait de 2 px dans `Brush.Text.Primary` (≥ 7:1 sur les surfaces dans chaque skin), triangle, bulle de temps sous
-  le triangle ; elle suit `ICueStore.PositionMs` à chaque tic et l'onde défile à 90 % (inchangé). Drapeaux de marqueurs à 1 px au repos,
-  teintes des zones et grille adoucies pour que la tête et l'onde priment.
-- **Transport** : ⏹ DÉPART (arrêt, retour là où la dernière lecture a démarré) · ▶/⏸ avec la position en gros mono « 00:12.3 » et le reste
-  « −02:41 » jusqu'au cue-out (Espace) · ▶ INTRO (Ctrl+I) · ▶ FIN (Ctrl+O : 3 s avant le segue jusqu'au cue-out, comme le passage à
-  l'antenne ; Ctrl+E garde les 5 dernières secondes). Zoom − / + / Ajuster à droite de la même ligne.
-- **Espace = lecture / pause quel que soit le focus** : la fenêtre décide en `PreviewKeyDown` (règle pure `CueKeyRouting`, testée sans interface) ;
-  un bouton focalisé ne l'avale jamais, seuls les champs de temps du volet Avancé gardent leurs touches pendant la saisie. La pause laisse le
-  curseur en place, Espace reprend là ; un clic sur l'onde en lecture y fait sauter la pré-écoute.
-- **État du transport écrit** (`CueTransportState` : Downloading / Ready / Playing / Unavailable) : pendant que `LocalizingCueStore` rapatrie
-  un FLAC, le transport est grisé et dit « Téléchargement du fichier… » ; fichier absent ou pas de bus PFL : « Pré-écoute indisponible :
-  raison ». Rien n'est écrit quand tout va bien.
-- **Cinq boutons IN · INTRO · OUTRO · SEGUE · OUT** (72 px, pastille de couleur + libellé + lettre, temps en mono, « manuel » si surchargé,
-  cadre quand sélectionné, ⚠ avec le message en infobulle si incohérent) : clic = poser au curseur, clic droit = Poser au curseur / Aller au
-  marqueur / Écouter / Automatique ou Effacer, ◀ ▶ ±100 ms apparaissent au survol. Les lettres I O R S N… et 1–5 restent.
-- **Une ligne d'options** : FONDU DE SORTIE en segments 0 · 1 · 2 · 3 · 5 s (valeur écrite à côté, utile après F), GAIN −1 · −0,1 · valeur ·
-  +0,1 · +1 · AUTO, « Avancé ▸ », « ? » (bulle des raccourcis, Échap la ferme).
-- **« Avancé »** (replié par défaut, mémorisé par poste dans `%LocalAppData%\RadioPlayout\cue-editor.json`) : la table complète des douze
-  marqueurs avec champs mm:ss.mmm, origine, ◉ → ◀ ▶ écouter AUTO / EFFACER et erreur en ligne ; hook (écoute, fondu), boucle, FICHIER /
-  ANTENNE / SONIE / ReplayGain, Zoom sur le marqueur, Tout annuler.
-- **Pied** : Annuler (Ctrl+Z, actif seulement s'il y a quelque chose à annuler), Fermer (Échap), Enregistrer (Ctrl+S), Enregistrer et fermer
-  (Entrée, primaire). Statut et erreurs seulement quand il y a quelque chose à dire.
+## Decision
+- **One column, seven bands**: title ("Artist — Title", effective duration, ● if unsaved) · full-width waveform taking all the height (≥ 45% of the
+  window, verified by the smoke test) · centred transport · five marker buttons · one options row · "Avancé" folded · footer. No side pane, no
+  legend (a tooltip on the waveform is enough).
+- **Playhead**: 2 px line in `Brush.Text.Primary` (≥ 7:1 on the surfaces in each skin), triangle, time bubble under the triangle; it follows
+  `ICueStore.PositionMs` at each tick and the waveform scrolls at 90% (unchanged). Marker flags at 1 px at rest, zone tints and grid softened so
+  that the playhead and the waveform take precedence.
+- **Transport**: ⏹ DÉPART (stop, back to where the last playback started) · ▶/⏸ with the position in large mono "00:12.3" and the remainder
+  "−02:41" up to the cue-out (Space) · ▶ INTRO (Ctrl+I) · ▶ FIN (Ctrl+O: 3 s before the segue up to the cue-out, like the changeover on the
+  air; Ctrl+E keeps the last 5 seconds). Zoom − / + / Ajuster on the right of the same row.
+- **Space = play / pause whatever the focus**: the window decides in `PreviewKeyDown` (pure rule `CueKeyRouting`, tested without a UI); a focused
+  button never swallows it, only the time fields of the Avancé pane keep their keys while typing. Pause leaves the cursor in place, Space
+  resumes there; a click on the waveform during playback makes the headphone preview jump there.
+- **Written transport state** (`CueTransportState`: Downloading / Ready / Playing / Unavailable): while `LocalizingCueStore` brings back a
+  FLAC, the transport is greyed out and says "Téléchargement du fichier…"; file absent or no PFL bus: "Pré-écoute indisponible :
+  reason". Nothing is written when all is well.
+- **Five buttons IN · INTRO · OUTRO · SEGUE · OUT** (72 px, colour badge + label + letter, time in mono, "manuel" if overridden,
+  frame when selected, ⚠ with the message in a tooltip if inconsistent): click = set at cursor, right-click = Poser au curseur / Aller au
+  marqueur / Écouter / Automatique or Effacer, ◀ ▶ ±100 ms appear on hover. The letters I O R S N… and 1–5 remain.
+- **One options row**: FONDU DE SORTIE in segments 0 · 1 · 2 · 3 · 5 s (value written beside it, useful after F), GAIN −1 · −0.1 · value ·
+  +0.1 · +1 · AUTO, "Avancé ▸", "?" (shortcuts bubble, Esc closes it).
+- **"Avancé"** (folded by default, remembered per studio app in `%LocalAppData%\RadioPlayout\cue-editor.json`): the complete table of the twelve
+  markers with mm:ss.mmm fields, origin, ◉ → ◀ ▶ listen AUTO / EFFACER and inline error; hook (listening, fade), loop, FICHIER /
+  ANTENNE / SONIE / ReplayGain, Zoom on marker, Tout annuler.
+- **Footer**: Annuler (Ctrl+Z, active only if there is something to undo), Fermer (Esc), Enregistrer (Ctrl+S), Enregistrer et fermer
+  (Enter, primary). Status and errors only when there is something to say.
 
-## Écarté
-- Retour automatique au départ en fin d'extrait (mAirList) : la tête reste où l'écoute s'est arrêtée, ⏹ ramène au départ ; cohérent avec la
-  pause et sans surprise quand on pose un marqueur juste après l'écoute.
-- Cacher les drapeaux HOOK / BOUCLE / ANCRE hors « Avancé » : ils ne sont dessinés que s'ils existent, et un hook posé doit rester visible.
-- `WindowHeader` commun : la ligne de titre de cet éditeur n'a ni actions ni sous-titre ; un `TextBlock` suffit.
+## Rejected
+- Automatic return to the start at the end of a hook (mAirList): the head stays where listening stopped, ⏹ goes back to the start; consistent with
+  pause and without surprise when a marker is set right after listening.
+- Hiding the HOOK / BOUCLE / ANCRE flags outside "Avancé": they are drawn only if they exist, and a hook that has been set must stay visible.
+- A common `WindowHeader`: the title row of this editor has no actions or subtitle; a `TextBlock` is enough.
 
-## Conséquences
-- `CueEditorViewModel` : `TransportState`, `IsTransportEnabled`, `TransportText`, `UnavailableReason`, `HeaderText`, `TransportPositionText`,
-  `RemainingText`, `FadeOutShortText`, `MainMarkers`, `ShowAdvanced`, `ReturnToStartCommand` ; `MarkerRowViewModel.ShortLabel` / `ResetMenuLabel`.
-  `CueEditorSettings` (poste), `Converters/CueConverters.cs` (`IntEqualsConverter`, `BoolToHiddenConverter`), `CueKeyRouting` / `CueKeyRoute`.
-- Changement de sens : Ctrl+O écoute 3 s avant le segue (5 s auparavant). Tests client : 245 → 283 ; la fenêtre entière est rendue hors écran
-  dans chaque skin du catalogue (découverts sur le disque), volet Avancé replié et déplié.
+## Consequences
+- `CueEditorViewModel`: `TransportState`, `IsTransportEnabled`, `TransportText`, `UnavailableReason`, `HeaderText`, `TransportPositionText`,
+  `RemainingText`, `FadeOutShortText`, `MainMarkers`, `ShowAdvanced`, `ReturnToStartCommand`; `MarkerRowViewModel.ShortLabel` / `ResetMenuLabel`.
+  `CueEditorSettings` (studio app), `Converters/CueConverters.cs` (`IntEqualsConverter`, `BoolToHiddenConverter`), `CueKeyRouting` / `CueKeyRoute`.
+- Change of meaning: Ctrl+O listens 3 s before the segue (5 s before). Client tests: 245 → 283; the whole window is rendered off-screen
+  in each skin of the catalogue (discovered on disk), Avancé pane folded and unfolded.
 
-## Complément du 2026-09-23 — rendu de la forme d'onde (retour : « il faudrait peaufiner la forme d'onde de manière générale »)
-- **Un seul moteur** pour l'éditeur de cue, les decks et l'éditeur de mix : `WaveformSampler` (mathématiques pures, testées sans interface) et
-  `WaveformGeometry` (figures). La base ne change pas : un pic par colonne de 20 ms, un octet, pas de RMS (ADR-0009).
-- **Échantillonnage par pixel physique** (DPI pris en compte) : dézoomé, chaque pixel prend le **max** des colonnes couvertes (aucune crête
-  perdue) ; zoomé au-delà de la résolution des données, une **courbe de Catmull-Rom** passe par les centres des colonnes, évaluée par pixel
-  et bornée à [0, 1] — jamais de marches. L'enveloppe est **une figure fermée symétrique** (haut puis bas), figée, anti-crénelée.
-- **Deux couches de dessin** : enveloppe des pics légère (`Brush.Wave.Envelope`, translucide) et **corps** dense (`Brush.Wave.Body`) =
-  moyenne glissante de l'enveloppe sur 5 colonnes à 0,65, jamais au-dessus de l'enveloppe : il suggère le poids RMS du signal sans le stocker.
-  Dégradé vertical discret sur le corps (même couleur, alpha 0,8 → 1 → 0,8 : lecture du signal, pas décoration ; seule exception à
-  l'interdit des dégradés). Axe de 1 px (`Brush.Wave.Center`), grille, règle et drapeaux alignés au pixel par `GuidelineSet`
-  (`UseLayoutRounding`, `SnapsToDevicePixels`) ; l'onde elle-même reste anti-crénelée.
-- **Vue normalisée** par défaut : le pic du fichier occupe toute la hauteur (un titre doux reste lisible), calculée sur tout le fichier
-  donc identique à tous les zooms ; « Vue normalisée » se décoche dans « Avancé » (échelle 1:1), mémorisé par poste
-  (`CueEditorSettings.WaveNormalized`) ; l'infobulle de l'onde dit l'échelle en vigueur.
-- **Zones** : hors cue-in / cue-out nettement éteint (`Brush.Wave.Dim`, voile clair dans le skin Bureau clair), intro / outro / hook / boucle /
-  segue en teintes plus discrètes qu'avant. **Decks** : la partie jouée est redessinée dans une teinte éteinte (`Brush.Wave.Played`, ≥ 3:1 sur
-  le fond) et la partie restante reste vive — progression dans l'onde comme les players mAirList ; segue et fin en 2 px ; pas de règle.
-- **Règle adaptative** : pas choisi parmi 0,1 s · 0,5 s · 1 s · 5 s · 10 s · 30 s · 1 min · 2 min · 5 min · 10 min · 30 min · 1 h, le plus fin
-  qui laisse la largeur d'une étiquette + 18 px entre deux étiquettes (jamais de chevauchement, testé pour 300 → 3 840 px et 1 s → 1 h) ;
-  étiquettes `mm:ss`, dixièmes quand le pas est < 1 s. Drapeaux et étiquettes gardent leurs deux rangées, au-dessus de l'onde ; la tête
-  de lecture toujours au-dessus.
-- **Performance** : deux `DrawingVisual` enfants. La couche statique (grille, onde, zones, rampe, règle, vue d'ensemble) n'est rendue que sur
-  changement de données, fenêtre, taille, marqueur, normalisation ou skin (sonde `SetResourceReference` sur `Brush.Wave.Body`) ; la couche
-  dynamique (partie jouée, drapeaux, tête, survol, focus) est la seule touchée par un tic à 25 Hz. Cache de géométrie par (pics, fenêtre,
-  pixels, hauteur, normalisation, DPI), textes mis en forme en cache. Testé : 25 tics = 0 rendu statique.
-- **Éditeur de mix** : mêmes figures sur les deux lanes (précédent `Brush.Wave.Body`, suivant `Brush.Wave.Body.Next`), et dans la zone de
-  chevauchement l'autre piste apparaît en transparence sur chaque lane ; blanc en dur des rampes remplacé par le texte primaire du skin.
-- **Skin** : sept clés additives dans `Colors.xaml` et chaque skin (`Brush.Wave.Body`, `.Envelope`, `.Body.Next`, `.Envelope.Next`, `.Played`,
-  `.Center`, `.Dim`), aucune clé existante modifiée ; contraste corps et joué ≥ 3:1 sur `Surface.1`, tête de lecture ≥ 7:1, vérifié par
-  `DesignSystemTests` dans les trois skins.
-- Tests : `WaveformSamplerTests` (max, courbe lisse, corps, normalisation, pas de règle, joué / restant), `WaveformRenderingSmokeTests`
-  (éditeur de cue à 3 tailles × 4 zooms, deck compact, éditeur de mix, dans chaque skin trouvé sur le disque, géométrie non vide, couche
-  statique intacte au tic, redessinée au changement de skin).
+## Addendum of 2026-09-23 — waveform rendering (feedback: "the waveform needs polishing in general")
+- **A single engine** for the cue editor, the decks and the mix editor: `WaveformSampler` (pure mathematics, tested without a UI) and
+  `WaveformGeometry` (figures). The database does not change: one peak per 20 ms column, one byte, no RMS (ADR-0009).
+- **Sampling per physical pixel** (DPI taken into account): zoomed out, each pixel takes the **max** of the columns it covers (no peak
+  lost); zoomed in beyond the resolution of the data, a **Catmull-Rom curve** passes through the column centres, evaluated per pixel
+  and bounded to [0, 1] — never steps. The envelope is **a closed symmetric figure** (top then bottom), frozen, anti-aliased.
+- **Two drawing layers**: a light peak envelope (`Brush.Wave.Envelope`, translucent) and a dense **body** (`Brush.Wave.Body`) =
+  sliding average of the envelope over 5 columns at 0.65, never above the envelope: it suggests the RMS weight of the signal without storing it.
+  Discreet vertical gradient on the body (same colour, alpha 0.8 → 1 → 0.8: reading of the signal, not decoration; the only exception to the
+  ban on gradients). 1 px axis (`Brush.Wave.Center`), grid, ruler and flags pixel-aligned by `GuidelineSet`
+  (`UseLayoutRounding`, `SnapsToDevicePixels`); the waveform itself stays anti-aliased.
+- **Normalised view** by default: the file's peak takes the whole height (a soft track stays readable), computed over the whole file
+  so identical at all zooms; "Vue normalisée" is unchecked in "Avancé" (1:1 scale), remembered per studio app
+  (`CueEditorSettings.WaveNormalized`); the waveform tooltip says the scale in force.
+- **Zones**: outside cue-in / cue-out clearly dimmed (`Brush.Wave.Dim`, light veil in the light Desktop skin), intro / outro / hook / loop /
+  segue in tints more discreet than before. **Decks**: the played part is redrawn in a dimmed tint (`Brush.Wave.Played`, ≥ 3:1 on
+  the background) and the remaining part stays vivid — progress within the waveform like the mAirList players; segue and end at 2 px; no ruler.
+- **Adaptive ruler**: step chosen among 0.1 s · 0.5 s · 1 s · 5 s · 10 s · 30 s · 1 min · 2 min · 5 min · 10 min · 30 min · 1 h, the finest
+  that leaves the width of a label + 18 px between two labels (never any overlap, tested for 300 → 3,840 px and 1 s → 1 h);
+  `mm:ss` labels, tenths when the step is < 1 s. Flags and labels keep their two rows, above the waveform; the playhead
+  always on top.
+- **Performance**: two child `DrawingVisual`s. The static layer (grid, waveform, zones, ramp, ruler, overview) is rendered only on
+  change of data, window, size, marker, normalisation or skin (`SetResourceReference` probe on `Brush.Wave.Body`); the dynamic layer
+  (played part, flags, playhead, hover, focus) is the only one touched by a 25 Hz tick. Geometry cache by (peaks, window,
+  pixels, height, normalisation, DPI), cached formatted texts. Tested: 25 ticks = 0 static renders.
+- **Mix editor**: same figures on the two lanes (previous `Brush.Wave.Body`, next `Brush.Wave.Body.Next`), and in the overlap zone the other
+  track appears in transparency on each lane; hard-coded white of the ramps replaced by the skin's primary text.
+- **Skin**: seven additive keys in `Colors.xaml` and each skin (`Brush.Wave.Body`, `.Envelope`, `.Body.Next`, `.Envelope.Next`, `.Played`,
+  `.Center`, `.Dim`), no existing key modified; body and played contrast ≥ 3:1 on `Surface.1`, playhead ≥ 7:1, verified by
+  `DesignSystemTests` in the three skins.
+- Tests: `WaveformSamplerTests` (max, smooth curve, body, normalisation, ruler step, played / remaining), `WaveformRenderingSmokeTests`
+  (cue editor at 3 sizes × 4 zooms, compact deck, mix editor, in each skin found on disk, non-empty geometry, static layer
+  intact on tick, redrawn on skin change).
 
-## Complément du 2026-10-01 — refonte 2026-10, lot D (audit § 13 ; détail dans l'ADR-0022, complément lot D)
-- **Un format** : `CueTime.Format` délègue à `TimeText.Precise(ms, 2)` (« 2:35.12 » au lieu de « 02:35.120 ») ; la saisie garde les
-  millièmes ; le reste suit le deck (« −2:22 ») ; la règle de l'onde passe en `m:ss`. Le centième suffit à l'oreille, la milliseconde reste en
-  base : un champ réécrit au centième ne déplace pas le marqueur.
-- **Le glossaire à l'écran** : Début, Intro, Outro, Enchaînement, Fin, Extrait, Boucle, Ancre (boutons, lignes d'« Avancé », drapeaux) ; les
-  messages de `CueRules` sont traduits à l'affichage (`CueEditorViewModel.Say`), le cœur partagé avec le serveur n'est pas touché.
-- **Touches au sens commun** : flèches 100 ms / Maj 1 s / Ctrl 10 ms (les pas du mix), écoutes Maj+N / Maj+S / Maj+O,
-  F1 ouvre l'aide (la bulle « ? » disparaît) ; Ctrl+I, Ctrl+O, Ctrl+E ne sont plus pris.
-- **Pied commun** : statut ou erreur ambre · Fermer · « Enregistrer et fermer » (Entrée), seul vert ; « ↶ Annuler » rejoint la ligne
-  d'options ; fondu de sortie « Aucun » au lieu de « 0 » + « coupe ».
+## Addendum of 2026-10-01 — 2026-10 rework, batch D (audit § 13; details in ADR-0022, batch D addendum)
+- **One format**: `CueTime.Format` delegates to `TimeText.Precise(ms, 2)` ("2:35.12" instead of "02:35.120"); typing keeps the
+  milliseconds; the rest follows the deck ("−2:22"); the waveform ruler switches to `m:ss`. The hundredth is enough for the ear, the millisecond stays in
+  the database: a field rewritten to the hundredth does not move the marker.
+- **The glossary on screen**: Début, Intro, Outro, Enchaînement, Fin, Extrait, Boucle, Ancre (buttons, "Avancé" rows, flags); the
+  `CueRules` messages are translated at display time (`CueEditorViewModel.Say`), the core shared with the server is not touched.
+- **Common-sense keys**: arrows 100 ms / Shift 1 s / Ctrl 10 ms (the mix steps), listening Shift+N / Shift+S / Shift+O,
+  F1 opens help (the "?" bubble disappears); Ctrl+I, Ctrl+O, Ctrl+E are no longer taken.
+- **Common footer**: status or amber error · Fermer · "Enregistrer et fermer" (Enter), the only green one; "↶ Annuler" joins the options row;
+  fade-out "Aucun" instead of "0" + "coupe".
 
-## Complément du 2026-12-01 — supprimer un marqueur (contrat 1.37)
+## Addendum of 2026-12-01 — deleting a marker (contract 1.37)
 
-**Retour utilisateur** : « pouvoir supprimer un point comme l'outro ». Jusqu'ici Suppr rendait à la fin d'intro, à l'outro et à
-l'enchaînement leur valeur automatique, et ne les effaçait que si l'analyse n'en avait pas trouvé : un titre analysé ne pouvait pas être
-« sans outro ».
+**User feedback**: "be able to delete a point like the outro". Until now Del gave the intro end, the outro and the
+segue back their automatic value, and cleared them only if the analysis had found none: an analysed track could not be
+"without an outro".
 
-**Décision** (contrat et règle d'effectivité : complément ADR-0009 du 2026-12-01) :
-- **Deux gestes séparés** pour la fin d'intro, l'outro et l'enchaînement : **« Revenir à l'automatique »** (bouton « Auto », Maj+Suppr ou
-  Maj+Retour arrière : la valeur de l'analyse, ou rien) et **« Supprimer »** (corbeille sur les trois boutons principaux et dans le tableau
-  « Avancé », Suppr ou Retour arrière : le marqueur est absent, même si l'analyse en propose un ; origine « supprimé »). Le début et la fin
-  n'ont jamais « Supprimer » ; pour eux et pour les marqueurs étendus, Suppr garde son effet d'avant (retour à l'automatique ou effacement).
-  Poser le marqueur (touche, glisser, saisie) annule la suppression ; Ctrl+Z aussi.
-- **Suppr devient « Supprimer »** : c'est le geste que l'opérateur essayait. Le retour à l'automatique passe sur Maj+Suppr (et reste sur le
-  bouton « Auto »). Le changement est visible (« supprimé », marqueur absent de la forme d'onde) et ne s'écrit qu'à l'enregistrement.
-- **Serveur trop ancien** (`ServerContractMinor` < `CueNoneRules.FirstContractMinor`, 37) : il ignorerait le drapeau et remettrait
-  l'automatique. La corbeille est grisée, son infobulle dit pourquoi (`CueNoneRules.TooOld`) ; Suppr fait l'ancien retour à l'automatique
-  et le statut le dit. Le poste n'envoie alors pas les drapeaux (`null`). Magasin : `ICueStore.NoneUnavailableReason`.
-- **Éditeur ouvert depuis l'Antenne** (repères d'une ligne, `PlaylistLineCueStore`) : la ligne reçoit les valeurs effectives (enchaînement
-  absent compris) ; « Supprimer » suit la médiathèque d'une ligne qui en vient, pour ne jamais écrire dans la fiche un « aucun » qu'un
-  serveur ancien ignorerait.
+**Decision** (contract and effectiveness rule: ADR-0009 addendum of 2026-12-01):
+- **Two separate gestures** for the intro end, the outro and the segue: **"Revenir à l'automatique"** ("Auto" button, Shift+Del or
+  Shift+Backspace: the analysis value, or nothing) and **"Supprimer"** (trash can on the three main buttons and in the "Avancé" table,
+  Del or Backspace: the marker is absent, even if the analysis proposes one; origin "supprimé"). The start and the end
+  never have "Supprimer"; for them and for the extended markers, Del keeps its previous effect (return to automatic or clearing).
+  Setting the marker (key, drag, typing) cancels the deletion; so does Ctrl+Z.
+- **Del becomes "Supprimer"**: it is the gesture the operator was trying. Returning to automatic moves to Shift+Del (and stays on the
+  "Auto" button). The change is visible ("supprimé", marker absent from the waveform) and is written only on save.
+- **Server too old** (`ServerContractMinor` < `CueNoneRules.FirstContractMinor`, 37): it would ignore the flag and put the
+  automatic value back. The trash can is greyed out, its tooltip says why (`CueNoneRules.TooOld`); Del does the old return to automatic
+  and the status says so. The studio app then does not send the flags (`null`). Store: `ICueStore.NoneUnavailableReason`.
+- **Editor opened from the Antenne screen** (cue points of a row, `PlaylistLineCueStore`): the row receives the effective values (absent
+  segue included); "Supprimer" follows the library for a row that comes from it, so as never to write into the item details a "none" that an old
+  server would ignore.
 
-### Complément du 2026-12-01 (relecture indépendante)
+### Addendum of 2026-12-01 (independent review)
 
-- **« Aucun » ne part que si l'opérateur l'a demandé.** Le poste envoie, pour la fin d'intro, l'outro et l'enchaînement : vrai pour un marqueur
-  supprimé, faux pour un marqueur ramené à l'automatique dans la session, **null pour un marqueur non touché** (inchangé, côté serveur comme côté
-  ligne). Avant correction, une ligne générée avant l'analyse (sans outro ni enchaînement) s'affichait « supprimé » et, « Enregistrer aussi dans la
-  médiathèque » coché, écrivait « aucun » dans la fiche : toutes les heures suivantes passaient le titre sans fondu enchaîné.
-- **Ligne de playlist** (`PlaylistLineCueStore`) : « aucun » ne vient que de la fiche. Une ligne à qui il manque un marqueur s'affiche « non posé »
-  (« Auto » le remet) ; un marqueur non touché garde la valeur de la ligne à l'enregistrement, au lieu de recevoir celle de l'analyse (y compris face
-  à un serveur de moins de 1.37, où l'écran ne promet jamais « supprimé »).
-- **Rien à supprimer** : Suppr sur un marqueur absent ne modifie rien et le dit.
-- **Portée écrite honnêtement** : depuis la médiathèque, la fiche vaut pour les prochaines générations, les heures déjà planifiées gardent leurs
-  repères ; depuis l'Antenne, la ligne change tout de suite. Sans enchaînement, le fondu de sortie ne joue pas, et l'éditeur le dit.
-- **Deck d'antenne** : il affiche les repères que la ligne joue (`PlaylistItemViewModel.Cues`, ceux du moteur) au lieu de ceux de la fiche, et les
-  relit quand ses repères changent : retouche depuis l'éditeur, autre poste, voix posée (`LiveStationBinder` → `MainViewModel.OnLineCuesChanged`).
-  Les lignes du serveur ne transportent pas les marqueurs étendus : intro 2 et 3 (si la ligne a une fin d'intro), extrait, boucle et ancre viennent
-  de la fiche (`MainViewModel.DeckCues`), pour que le décompte « INTRO 2 / INTRO 3 » reste. Sans repères de ligne (démonstration), ceux de la fiche.
-- Accessibilité : chaque corbeille porte son nom (« Supprimer l'enchaînement »…).
+- **"None" is sent only if the operator asked for it.** For the intro end, the outro and the segue, the studio app sends: true for a deleted marker,
+  false for a marker returned to automatic during the session, **null for an untouched marker** (unchanged, on the server side as on the row
+  side). Before the fix, a row generated before the analysis (with no outro or segue) was shown as "supprimé" and, with "Enregistrer aussi dans la
+  médiathèque" checked, wrote "none" into the item details: all following hours played the track with no crossfade.
+- **Playlist row** (`PlaylistLineCueStore`): "none" comes only from the item details. A row missing a marker is shown "non posé"
+  ("Auto" puts it back); an untouched marker keeps the row's value on save, instead of receiving that of the analysis (including facing
+  a server older than 1.37, where the screen never promises "supprimé").
+- **Nothing to delete**: Del on an absent marker modifies nothing and says so.
+- **Scope written honestly**: from the library, the item details apply to the next generations, the hours already scheduled keep their
+  cue points; from the Antenne screen, the row changes immediately. Without a segue, the fade-out does not play, and the editor says so.
+- **On-air deck**: it displays the cue points the row plays (`PlaylistItemViewModel.Cues`, those of the engine) instead of those of the item details, and
+  rereads them when its cue points change: touch-up from the editor, other studio app, voice-over (`LiveStationBinder` → `MainViewModel.OnLineCuesChanged`).
+  The server's rows do not carry the extended markers: intro 2 and 3 (if the row has an intro end), hook, loop and anchor come
+  from the item details (`MainViewModel.DeckCues`), so that the "INTRO 2 / INTRO 3" countdown stays. Without row cue points (demo), those of the item details.
+- Accessibility: each trash can carries its name ("Supprimer l'enchaînement"…).
 
-## Complément du 2026-12-01 — saisir un marqueur à la souris
-- Retour d'exploitation : ajuster le point de mix à la souris demandait de viser le trait à 8 px près. La **prise** d'un drapeau (éditeur
-  de cue, `WaveformEditor`) et d'une poignée (éditeur de mix, `MixTimeline`, 10 px jusqu'ici) passe à **12 px de chaque côté**, soit une cible
-  de 24 px, le minimum du WCAG 2.5.8 (`WaveRender.GrabHalfWidth`, une seule valeur pour les deux éditeurs).
-- **La prise se voit** : au survol et pendant le glisser, une bande de 24 px dans la couleur du marqueur montre où il se saisit (le curseur
-  devient ↔, comme avant) ; la languette au pied du drapeau s'élargit (14 × 16 px) et porte deux stries de prise.
-- **Marqueurs voisins** : le plus proche du pointeur est pris ; à égalité (marqueurs confondus, pointeur à mi-chemin), le marqueur déjà
-  choisi reste sous la main au lieu du dernier dessiné. Contrepartie : un clic à moins de 12 px d'un drapeau le choisit au lieu de déplacer
-  le curseur (clic un peu plus loin, ou flèches). Tests : `MarkerGrabTests` (headless).
+## Addendum of 2026-12-01 — entering a marker with the mouse
+- Operating feedback: adjusting the mix point with the mouse required aiming at the line to within 8 px. The **grab** area of a flag (cue
+  editor, `WaveformEditor`) and of a handle (mix editor, `MixTimeline`, 10 px until now) goes to **12 px on each side**, a 24 px target,
+  the minimum of WCAG 2.5.8 (`WaveRender.GrabHalfWidth`, a single value for both editors).
+- **The grab is visible**: on hover and during the drag, a 24 px band in the marker's colour shows where it is grabbed (the cursor
+  becomes ↔, as before); the tab at the foot of the flag widens (14 × 16 px) and carries two grip ridges.
+- **Neighbouring markers**: the one nearest to the pointer is taken; on a tie (merged markers, pointer halfway), the marker already
+  chosen stays under the hand instead of the last drawn. Trade-off: a click within 12 px of a flag chooses it instead of moving
+  the cursor (click a little further away, or arrows). Tests: `MarkerGrabTests` (headless).
 
-## Complément du 2026-12-01 — écouter exactement depuis le point
-- Retour d'exploitation : l'écoute d'un marqueur part toujours un peu avant (P : 3 s avant, 5 s avant la fin ; Maj+S : 3 s avant
-  l'enchaînement), on n'entend pas le point lui-même. **Maj+P** et le bouton **▶ Depuis le marqueur** écoutent exactement à partir du
-  marqueur choisi (`PlayFromSelected`, qui existait sans bouton ni touche) ; la lecture continue comme depuis le curseur, Espace l'arrête.
-  P garde l'extrait d'antenne avec son avance. Un marqueur non posé le dit (« Marqueur non posé ») au lieu de partir du début.
-- Maj+P suit la règle « Maj + la lettre écoute » ; il est ajouté à l'inventaire (`ShortcutCatalog.Uses`), sans contradiction avec la table
-  des sens (P ou Maj+P ne sont fixés nulle part ailleurs dans l'éditeur). Tests : `ListenFromPointTests`.
+## Addendum of 2026-12-01 — listening exactly from the point
+- Operating feedback: listening to a marker always starts a little before (P: 3 s before, 5 s before the end; Shift+S: 3 s before
+  the segue), so you do not hear the point itself. **Shift+P** and the **▶ Depuis le marqueur** button listen exactly from the chosen
+  marker (`PlayFromSelected`, which existed without a button or key); playback continues as from the cursor, Space stops it.
+  P keeps the on-air hook with its lead. An unset marker says so ("Marqueur non posé") instead of starting from the beginning.
+- Shift+P follows the rule "Shift + the letter listens"; it is added to the inventory (`ShortcutCatalog.Uses`), without contradicting the table
+  of meanings (P or Shift+P are fixed nowhere else in the editor). Tests: `ListenFromPointTests`.

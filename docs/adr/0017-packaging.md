@@ -1,38 +1,39 @@
-# ADR-0017 — Packaging : .deb auto-contenu, image Docker, installateur Windows
+# ADR-0017 — Packaging: self-contained .deb, Docker image, Windows installer
 
-**Statut** : accepté (2026-09-21) ; **remplacé en partie le 2026-10-30** (ADR-0043). Le paquet `.deb` (`deploy/deb`,
-`tools/deb-check.sh`) et l'unité systemd (`deploy/radio-server.service`) sont retirés du dépôt : le serveur s'installe avec l'image
-Docker, par Docker Compose (une machine, petites stations) ou par le chart Helm (Kubernetes, méthode de production). L'installateur Windows
-du poste relève de l'ADR-0037. Restent valables ici : configuration par variables `RADIO_*` (référence :
-`docs/configuration.md`), image construite depuis les sources, utilisateur non root, Compose avec MariaDB 10.11, version unique dans
-`Directory.Build.props`. Le serveur sert toujours le flux de mise à jour du poste sous `/updates/` (`RADIO_UPDATES_ROOT`, voir `docs/api.md`).
+**English** · [Français](0017-packaging.fr.md)
 
-**Décisions** :
-- **Serveur : paquet `.deb` construit à partir d'une publication .NET auto-contenue** (`dotnet publish -r linux-x64 --self-contained`,
-  ~106 Mo, `deploy/deb/build-deb.sh`). Debian 12 ne fournit pas .NET 8 dans ses dépôts : embarquer le runtime évite d'ajouter le
-  dépôt Microsoft sur une machine d'antenne et fige la version testée. Seules dépendances distribution : `ffmpeg`, ICU, OpenSSL,
-  `tzdata`. Arborescence FHS : binaires `/opt/radio-server`, enveloppe `/usr/bin/radio-server` (charge `/etc/radio-server/radio-server.env`
-  et bascule sur l'utilisateur `radio` quand elle est lancée en root, pour ne jamais laisser de fichiers root dans les journaux),
-  données `/var/lib/radio-server` (voice tracks, logger, conservées au `purge` pour l'obligation légale), journaux `/var/log/radio-server`.
-- **Configuration par variables d'environnement** (`RADIO_*`, déjà lues par le serveur) dans un seul fichier conffile plutôt qu'un
-  `appsettings.json` livré : même mécanisme pour systemd, Docker et la CLI, pas de fusion JSON à expliquer. La station tenue à l'antenne
-  est `RADIO_STATION` ; l'unité systemd n'a plus rien de spécifique à une radio.
-- **Unité systemd durcie** (`Type=notify`, `WatchdogSec=60`, `Restart=always`, `ProtectSystem=full`, `ReadWritePaths` limités,
-  `LimitRTPRIO` / `MEMLOCK` pour le thread audio) : le paquet l'active mais **ne la démarre pas** au premier `dpkg -i` (la base et la
-  station n'existent pas encore) ; il affiche les cinq commandes suivantes.
-- **Docker : image construite depuis les sources** (multi-étages, publication dépendante du framework sur `aspnet:8.0-bookworm-slim`
-  + `ffmpeg` Debian, utilisateur non root, `HEALTHCHECK` sur `/api/health` via `/dev/tcp` car l'image n'a ni curl ni wget) et
-  **Compose avec MariaDB 10.11** (`healthcheck` MariaDB, `depends_on: service_healthy`, médiathèque montée en lecture seule,
-  `stop_signal: SIGINT` pour le fondu de sortie). Pas de watchdog systemd en conteneur : `restart: always` + healthcheck jouent ce rôle.
-- **Client Windows : Inno Setup 6**, publication auto-contenue win-x64 (aucun runtime à installer sur les postes), FFmpeg LGPL copié
-  à côté du client avec sa licence quand il est présent, raccourcis « Radio Playout » et « démonstration », tâche optionnelle de démarrage
-  de session (kiosque). L'installateur ne touche jamais à `%LocalAppData%\RadioPlayout`. Un zip portable est
-  toujours produit, même sans Inno Setup.
-- **Version unique** : `Directory.Build.props` (`<Version>`) est lu par les deux scripts de construction ; révision Debian `-1` par défaut
-  (`DEB_REVISION`).
-- **Checklist de mise en antenne** (`docs/guide/administration/mise-en-antenne.md`) livrée dans le paquet et dans l'installateur : chaque ligne a sa commande de vérification.
+**Status**: accepted (2026-09-21); **partly superseded on 2026-10-30** (ADR-0043). The `.deb` package (`deploy/deb`, `tools/deb-check.sh`) and the
+systemd unit (`deploy/radio-server.service`) are removed from the repository: the server is installed with the Docker image, through Docker Compose
+(one machine, small stations) or the Helm chart (Kubernetes, the production method). The studio app's Windows installer falls under ADR-0037. Still
+valid here: configuration through `RADIO_*` variables (reference: `docs/configuration.md`), image built from the sources, non-root user, Compose with
+MariaDB 10.11, a single version in `Directory.Build.props`. The server still serves the studio app's update feed under `/updates/`
+(`RADIO_UPDATES_ROOT`, see `docs/api.md`).
 
-**Alternatives écartées** : publication dépendante du framework pour le `.deb` (dépôt Microsoft obligatoire, dérive de version au
-`apt upgrade`) ; `PublishSingleFile` / trimming (démarrage plus lent par extraction, risque sur la réflexion EF Core et Serilog) ;
-MSIX pour le client (signature et Store inutiles pour des postes de studio gérés à la main) ; image Docker « tout-en-un » avec MariaDB
-(sauvegarde et mise à jour de la base indissociables de l'application).
+**Decisions**:
+- **Server: a `.deb` package built from a self-contained .NET publication** (`dotnet publish -r linux-x64 --self-contained`, ~106 MB,
+  `deploy/deb/build-deb.sh`). Debian 12 does not ship .NET 8 in its repositories: bundling the runtime avoids adding the Microsoft repository on an
+  on-air machine and freezes the tested version. The only distribution dependencies: `ffmpeg`, ICU, OpenSSL, `tzdata`. FHS layout: binaries in
+  `/opt/radio-server`, wrapper `/usr/bin/radio-server` (loads `/etc/radio-server/radio-server.env` and switches to the `radio` user when started as
+  root, so as never to leave root-owned files in the logs), data in `/var/lib/radio-server` (voice tracks, logger, kept on `purge` for the legal
+  obligation), logs in `/var/log/radio-server`.
+- **Configuration through environment variables** (`RADIO_*`, already read by the server) in a single conffile rather than a shipped `appsettings.json`:
+  same mechanism for systemd, Docker and the CLI, no JSON merge to explain. The station held on the air is `RADIO_STATION`; the systemd unit has
+  nothing specific to one radio any more.
+- **Hardened systemd unit** (`Type=notify`, `WatchdogSec=60`, `Restart=always`, `ProtectSystem=full`, limited `ReadWritePaths`, `LimitRTPRIO` /
+  `MEMLOCK` for the audio thread): the package enables it but **does not start it** on the first `dpkg -i` (the database and the station do not exist
+  yet); it prints the next five commands.
+- **Docker: image built from the sources** (multi-stage, framework-dependent publication on `aspnet:8.0-bookworm-slim` + Debian `ffmpeg`, non-root
+  user, `HEALTHCHECK` on `/api/health` through `/dev/tcp` because the image has neither curl nor wget) and **Compose with MariaDB 10.11** (MariaDB
+  `healthcheck`, `depends_on: service_healthy`, library mounted read-only, `stop_signal: SIGINT` for the exit fade). No systemd watchdog in a
+  container: `restart: always` + healthcheck play that role.
+- **Windows client: Inno Setup 6**, self-contained win-x64 publication (no runtime to install on the workstations), LGPL FFmpeg copied next to the
+  client with its licence when present, "Radio Playout" and "démonstration" ("demo") shortcuts, an optional session-startup task (kiosk). The
+  installer never touches `%LocalAppData%\RadioPlayout`. A portable zip is always produced, even without Inno Setup.
+- **Single version**: `Directory.Build.props` (`<Version>`) is read by both build scripts; Debian revision `-1` by default (`DEB_REVISION`).
+- **Go-live checklist** (`docs/guide/administration/mise-en-antenne.md`) shipped in the package and in the installer: each line has its verification
+  command.
+
+**Alternatives rejected**: a framework-dependent publication for the `.deb` (Microsoft repository mandatory, version drift on `apt upgrade`);
+`PublishSingleFile` / trimming (slower startup because of extraction, risk on EF Core and Serilog reflection); MSIX for the client (signing and the
+Store are useless for hand-managed studio workstations); an "all-in-one" Docker image with MariaDB (the database backup and update would be inseparable
+from the application).

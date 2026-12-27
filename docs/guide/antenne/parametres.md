@@ -1,42 +1,43 @@
-# Paramètres du poste
+# Studio app settings
 
-Les Paramètres (Ctrl+,) règlent **ce poste** : tout est enregistré sur l'ordinateur, rien ne change pour les autres. Un seul **Enregistrer** (Ctrl+S) vaut pour toutes les
-pages ; un point signale ce qui attend. Les réglages de la station (sorties de diffusion, Stereo Tool, comptes) sont dans l'administration web du serveur, qui s'ouvre
-depuis **Administration du serveur…**.
+**English** · [Français](parametres.fr.md)
 
-## Les pages
+Paramètres ("Settings", Ctrl+,) set up **this studio app**: everything is saved on the computer, and nothing changes for the others. A single **Enregistrer** ("Save", Ctrl+S) covers all the
+pages; a dot flags what is waiting. The station's settings (broadcast outputs, Stereo Tool, accounts) are in the server's web administration, which opens from **Administration du serveur…**
+("Server administration…").
 
-| Page | Réglages |
+## The pages
+
+| Page | Settings |
 |---|---|
-| **Connexion au serveur** | Adresse, nom de ce poste (sous lequel il s'annonce au journal et à l'antenne), mode proposé à la connexion, empreinte du certificat et **Oublier l'empreinte**. **Ordre des stations** du compte sur ce poste : voir [Changer de station](ecran-antenne.md#changer-de-station). |
-| **Mises à jour** | Version du poste, adresse des mises à jour (vide = celle du serveur), « Vérifier maintenant ». |
-| **Sorties audio** | Un périphérique, un pilote et une latence par sortie : antenne, pré-écoute (PFL), cartoucheur. **Tester** envoie un bip sur la sortie choisie. |
-| **Micro et voice tracking** | Entrée et canal du micro, niveau à l'antenne, traitement de la voix (coupe-bas, gate, compresseur, limiteur), dossier des prises. |
-| **Raccourcis** | Une ligne par commande de l'antenne, touche capturée à l'appui, conflits signalés, « Tout remettre par défaut » ; import et export pour équiper un autre poste. Voir [Raccourcis clavier](raccourcis.md). |
-| **Console de studio** | La console DHD RM2200D et ses règles. Voir [La console DHD](console-dhd.md). |
-| **Apparence et accessibilité** | Thème sur mesure, animations réduites, lisibilité. |
-| **Fichiers et diagnostic** | Cache local, correspondance de chemins si la médiathèque est aussi montée sur ce poste, journal, dossier du poste. |
+| **Connexion au serveur** (Server connection) | Address, name of this studio app (under which it announces itself to the log file and on the air), mode offered at sign-in, certificate fingerprint and **Oublier l'empreinte** ("Forget the fingerprint"). **Ordre des stations** (station order) of the account on this studio app: see [Switching station](ecran-antenne.md#switching-station). |
+| **Mises à jour** (Updates) | Studio app version, update address (empty = the server's), "Vérifier maintenant" ("Check now"). |
+| **Sorties audio** (Audio outputs) | One device, one driver and one latency per output: air, headphone preview (PFL), cart wall. **Tester** ("Test") sends a beep to the chosen output. |
+| **Micro et voice tracking** (Microphone and voice tracking) | Microphone input and channel, level on the air, voice processing (low-cut, gate, compressor, limiter), folder for voice recordings. |
+| **Raccourcis** (Shortcuts) | One row per air command, key captured on press, conflicts flagged, "Tout remettre par défaut" ("Reset all to default"); import and export to equip another studio app. See [Keyboard shortcuts](raccourcis.md). |
+| **Console de studio** (Studio console) | The DHD RM2200D console and its rules. See [The DHD console](console-dhd.md). |
+| **Apparence et accessibilité** (Appearance and accessibility) | Custom theme, reduced animations, legibility. |
+| **Fichiers et diagnostic** (Files and diagnostics) | Local cache, path mapping if the library is also mounted on this studio app, logs, studio app folder. |
 
-## Un thème sur mesure
+## A custom theme
 
-Dans **Apparence et accessibilité**, décrire les couleurs voulues, par exemple « bleu nuit avec des accents orange ». Le poste compose la palette lui-même, sans serveur, et
-l'applique en aperçu à tout l'écran ; **Garder** l'enregistre sous un nom, **Annuler** revient à l'état d'avant.
+In **Apparence et accessibilité**, describe the colours you want, for example "bleu nuit avec des accents orange" ("midnight blue with orange accents"). The studio app builds the palette itself,
+with no server, and applies it as a preview to the whole screen; **Garder** ("Keep") saves it under a name, **Annuler** ("Cancel") goes back to the previous state.
 
-- Il comprend les couleurs nommées : bleu, nuit, marine, cyan, turquoise, émeraude, sapin, vert, jaune, doré, orange, rouge, bordeaux, rose, mauve, violet, gris, noir. La
-  première donne les fonds, celle qui suit « accent » donne l'accent.
-- Le poste reste sombre et lisible : une palette qui manque de contraste est corrigée, et le rouge reste réservé à ON AIR et aux erreurs.
-- Le thème d'origine revient d'un bouton, par la palette de commandes (Ctrl+K), ou en lançant le poste avec `--theme-origine`.
+- It understands named colours: bleu (blue), nuit (night), marine (navy), cyan, turquoise, émeraude (emerald), sapin (fir), vert (green), jaune (yellow), doré (gold), orange, rouge (red),
+  bordeaux (burgundy), rose (pink), mauve, violet (purple), gris (grey), noir (black). The first gives the backgrounds, the one after "accent" gives the accent.
+- The studio app stays dark and legible: a palette that lacks contrast is corrected, and red stays reserved for ON AIR and errors.
+- The original theme comes back from a button, through the command palette (Ctrl+K), or by launching the studio app with `--theme-origine`.
 
-## Appliquer un réglage audio
+## Applying an audio setting
 
-- Les sorties de pré-écoute et de cartoucheur changent **à chaud** (la sortie est fermée puis rouverte).
-- **La sortie antenne ne change jamais pendant que le poste tient l'antenne.**
-- Ce qui ne peut pas s'appliquer à chaud est annoncé « au prochain lancement ».
+- The headphone preview and cart wall outputs change **live** (the output is closed and reopened).
+- **The air output never changes while the studio app holds the air.**
+- What cannot be applied live is announced as "au prochain lancement" ("at next launch").
 
-## Où sont les réglages
+## Where the settings are
 
-Dans `%LocalAppData%\RadioPlayout\` sous Windows, `~/.local/share/RadioPlayout` sous macOS, ou le dossier donné par `--settings-dir` ou `RADIO_SETTINGS_DIR`. L'installateur et
-les mises à jour n'y touchent jamais.
+In `%LocalAppData%\RadioPlayout\` on Windows, `~/.local/share/RadioPlayout` on macOS, or the folder given by `--settings-dir` or `RADIO_SETTINGS_DIR`. The installer and updates never touch it.
 
-Décisions : [ADR-0018](../../adr/0018-configuration-poste-v2.md), [ADR-0045](../../adr/0045-audio-natif-miniaudio.md),
+Decisions: [ADR-0018](../../adr/0018-configuration-poste-v2.md), [ADR-0045](../../adr/0045-audio-natif-miniaudio.md),
 [ADR-0050](../../adr/0050-theme-sur-mesure.md).

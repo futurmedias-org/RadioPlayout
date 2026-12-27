@@ -1,86 +1,90 @@
-# Générer et régénérer, génération nocturne
+# Generating and regenerating, nightly generation
 
-Le serveur génère tout seul, chaque nuit à 03:30, toutes les listes jusqu'à J+14, sans toucher aux heures existantes. Le programmateur
-régénère une période quand il a changé une horloge, une séquence ou une règle, avec un aperçu obligatoire.
+**English** · [Français](generation.fr.md)
 
-## Générer = toutes les listes
+The server generates everything by itself, every night at 03:30, all the lists up to D+14, without touching existing hours. The music
+scheduler regenerates a period when they have changed a clock, a sequence or a rule, with a mandatory preview.
 
-« Générer une période » produit **toutes les listes, les écrans d'abord**, puis la liste principale :
+## Generate = all the lists
 
-- la principale recopie les écrans intégrés par un créneau « Écran (liste séparée) », ou réserve la place des écrans que leur événement
-  insérera ;
-- l'heure fait 60:00 au total, écrans compris, à −5 s / +10 s ([Durée d'antenne et heure complète](heure-complete.md)) ;
-- un écran généré seul (`--list PUB15`) recalcule la durée des heures principales de la période ;
-- une seule génération à la fois par station (manuelle ou automatique) : une seconde attend puis répond « génération en cours ».
+"Générer une période" ("Generate a period") produces **all the lists, ad breaks first**, then the main list:
 
-Les heures **déjà chargées** dans la playlist ne sont jamais régénérées (« Heure déjà à l'antenne »).
+- the main list copies the ad breaks included by an "Écran (liste séparée)" slot, or reserves the place of the ad breaks that their event will
+  insert;
+- the hour is 60:00 in total, ad breaks included, at −5 s / +10 s ([Air time and the full hour](heure-complete.md));
+- an ad break generated alone (`--list PUB15`) recomputes the length of the main hours of the period;
+- only one generation at a time per station (manual or automatic): a second one waits, then answers "génération en cours" (generation in
+  progress).
 
-## Régénérer… (au poste)
+Hours **already loaded** in the playlist are never regenerated ("Heure déjà à l'antenne").
 
-Bouton **Régénérer…** de l'onglet LOG (Ctrl+Maj+G) :
+## Régénérer… (in the studio app)
 
-1. **Période** et **plage horaire** (listes d'heures « 06:00 ») ; la liste (« Toutes les listes (écrans puis principale) » par défaut).
-2. **Écraser les heures planifiées** : décoché par défaut ; **Conserver les heures modifiées à la main** ; numéro de tirage sous « Avancé ».
-3. **Aperçu** calculé à l'ouverture, groupé par effet : à générer, à régénérer, conservées, déjà dans la playlist (intouchables, en gris).
-4. Le bouton vert dit son effet : « Régénérer 13 heures » (ou « Rien à générer », neutre).
-5. Le **rapport** s'affiche à droite après l'écriture : résumé en une phrase, conflits regroupés par libellé, détail par liste
-   (« 72 heures générées (Liste principale 24 · Écran pub H15 24 · Écran pub H45 24) »).
+The **Régénérer…** ("Regenerate…") button of the LOG tab (Ctrl+Shift+G):
 
-Une journée vide du LOG propose « Générer la journée ».
+1. **Period** and **time range** ("06:00" hour lists); the list ("Toutes les listes (écrans puis principale)" by default).
+2. **Écraser les heures planifiées** ("Overwrite scheduled hours"): unchecked by default; **Conserver les heures modifiées à la main** ("Keep
+   hand-edited hours"); draw number under "Avancé" ("Advanced").
+3. **Preview** computed on opening, grouped by effect: to generate, to regenerate, kept, already in the playlist (untouchable, greyed).
+4. The green button states its effect: "Régénérer 13 heures" (or "Rien à générer", neutral).
+5. The **report** appears on the right after writing: a one-sentence summary, conflicts grouped by label, detail by list
+   ("72 heures générées (Liste principale 24 · Écran pub H15 24 · Écran pub H45 24)").
 
-### Longues générations (serveur 1.27)
+A day with no hours in the LOG offers "Générer la journée" ("Generate the day").
 
-Trois semaines de toutes les listes, c'est plusieurs minutes sur une grande médiathèque. Le serveur génère **en tâche de fond** et le poste suit :
+### Long generations (server 1.27)
 
-- la barre avance **heure par heure** : « Liste principale (3/3) : 412 heures sur 1545 · jeu. 19/11 14:00 » ;
-- la fenêtre peut se **fermer** : la génération continue, le LOG le dit et se relit à la fin ; **rouvrir Régénérer…** la retrouve (même
-  après avoir fermé le poste ou perdu le réseau), sinon rappelle la dernière génération ;
-- une plage d'heures sur plusieurs jours (« de 06:00 à 10:00 pendant 7 jours ») est **une seule génération** ; **62 jours au plus** par
-  génération (au-delà, l'aperçu et le bouton restent grisés) ;
-- une **seconde génération** est refusée tout de suite, avec qui l'a lancée et où elle en est ; si c'est celle d'un autre poste, le
-  poste la suit jusqu'au bout puis dit que **votre génération n'a pas été lancée** et recalcule l'aperçu : relancez-la si besoin ;
-- le poste n'écrit **« Génération refusée »** que si le serveur a refusé (rien n'a été lancé). S'il ne sait pas ce qui s'est passé (pas
-  de réponse, liaison perdue, serveur redémarré), il l'écrit en orange (« il continue peut-être la génération… ») et relit les heures :
-  **vérifiez avant de relancer**.
+Three weeks of all the lists takes several minutes on a large library. The server generates **in the background** and the studio app follows:
 
-Avec un serveur plus ancien (1.26), la génération reste d'un seul tenant, sans avancement mesuré, mais le poste attend jusqu'à 30 minutes
-au lieu de 15 secondes et ne dit jamais « refusée » quand la réponse ne vient pas.
+- the bar moves forward **hour by hour**: "Liste principale (3/3) : 412 heures sur 1545 · jeu. 19/11 14:00";
+- the window can be **closed**: the generation goes on, the LOG says so and reloads at the end; **reopening Régénérer…** finds it again (even
+  after closing the studio app or losing the network), otherwise it recalls the last generation;
+- a time range over several days ("from 06:00 to 10:00 for 7 days") is **a single generation**; **62 days at most** per generation (beyond
+  that, the preview and the button stay greyed);
+- a **second generation** is refused at once, with who started it and how far it has got. If it is another studio app's, this one follows it to
+  the end, then says that **your generation was not started** and recomputes the preview: start it again if needed;
+- the studio app writes **"Génération refusée"** only if the server refused (nothing was started). If it does not know what happened (no
+  answer, link lost, server restarted), it writes it in orange ("il continue peut-être la génération…", "it may still be generating…") and
+  reloads the hours: **check before starting again**.
 
-## La génération automatique
+With an older server (1.26), generation stays in one piece, with no measured progress, but the studio app waits up to 30 minutes instead of 15
+seconds and never says "refusée" when the answer does not come.
 
-| Réglage | Défaut | Commande |
+## Automatic generation
+
+| Setting | Default | Command |
 |---|---|---|
-| Activée | oui | `station set RADIO --auto-generate on` (ou `off`) |
-| Heure | 03:30 (heure de la station) | `--auto-generate-at 03:30` |
-| Horizon | 14 jours | `--auto-generate-days 14` |
-| Alerte | sous 7 jours planifiés | `--auto-generate-alert 7` |
+| Enabled | yes | `station set RADIO --auto-generate on` (or `off`) |
+| Time | 03:30 (station time) | `--auto-generate-at 03:30` |
+| Horizon | 14 days | `--auto-generate-days 14` |
+| Alert | under 7 scheduled days | `--auto-generate-alert 7` |
 
-- Chaque nuit : toutes les listes, de l'heure suivante à la fin de J+14, **sans toucher aux heures existantes**.
-- Au démarrage du serveur : rattrapage immédiat si l'horizon est sous 14 jours.
-- **Incident au poste** si l'horizon passe sous 7 jours (une fois par jour) ou si une génération échoue (nouvel essai toutes les 15 min,
-  8 au plus par jour). L'horizon compte jusqu'au premier trou : un trou au milieu compte.
-- Réglages lus à chaque tour (pas de redémarrage) ; `default` rend la valeur par défaut ; `run --no-autogenerate` pour un lancement.
+- Every night: all the lists, from the next hour to the end of D+14, **without touching existing hours**.
+- At server start: immediate catch-up if the horizon is under 14 days.
+- **Incident in the studio app** if the horizon falls under 7 days (once a day) or if a generation fails (new attempt every 15 min, 8 at most
+  per day). The horizon counts up to the first gap: a gap in the middle counts.
+- Settings are read at every round (no restart); `default` restores the default value; `run --no-autogenerate` for one launch.
 
-## En ligne de commande
+## On the command line
 
 ```bash
-radio-server program preview RADIO 2026-10-05 24                      # aperçu
-radio-server program generate RADIO 2026-10-05 24 --keep-manual        # toutes les listes, garde les heures retouchées
-radio-server program generate RADIO 2026-10-05 24 --keep               # garde toutes les heures existantes
-radio-server program generate RADIO 2026-10-05 24 --list PUB15         # un seul écran
-radio-server program generate RADIO 2026-10-05 24 --list MAIN          # la principale seule
-radio-server program log RADIO 2026-10-05 18                           # lire une heure
+radio-server program preview RADIO 2026-10-05 24                      # preview
+radio-server program generate RADIO 2026-10-05 24 --keep-manual        # all the lists, keeps the edited hours
+radio-server program generate RADIO 2026-10-05 24 --keep               # keeps all the existing hours
+radio-server program generate RADIO 2026-10-05 24 --list PUB15         # a single ad break
+radio-server program generate RADIO 2026-10-05 24 --list MAIN          # the main list alone
+radio-server program log RADIO 2026-10-05 18                           # read an hour
 radio-server program log RADIO 2026-10-05 18 --list PUB15
-radio-server station show RADIO                                        # relire les réglages
+radio-server station show RADIO                                        # read the settings again
 docker compose logs radio-server | grep -E "Génération automatique|À CORRIGER|Incident programmation"
 ```
 
-Nombre d'heures : jours × 24, plus 1 la nuit du passage à l'heure d'hiver. La sélection musicale des heures régénérées change (nouveau
-tirage) : les heures préparées à la main sont à retoucher, puis seront gardées par `--keep-manual`.
+Number of hours: days × 24, plus 1 on the night of the switch to winter time. The music selection of regenerated hours changes (new draw):
+hours prepared by hand need touching up again, and will then be kept by `--keep-manual`.
 
-## Mesure
+## Measurement
 
-20 300 titres, 24 heures générées et persistées en **1,2 s** sur SQLite (objectif : moins de 10 s), avant le calcul du temps d'antenne
-effectif ; environ 10 s ensuite avec la recherche de la fenêtre −5 / +10 s.
+20,300 tracks, 24 hours generated and persisted in **1.2 s** on SQLite (target: under 10 s), before computing the effective air time; about
+10 s afterwards, with the search for the −5 / +10 s window.
 
-Décisions : [ADR-0011](../../adr/0011-programmation-musicale.md) (compléments « heure complète »), [ADR-0020](../../adr/0020-grille-rotations-listes.md).
+Decisions: [ADR-0011](../../adr/0011-programmation-musicale.md) ("full hour" addenda), [ADR-0020](../../adr/0020-grille-rotations-listes.md).

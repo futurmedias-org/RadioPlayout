@@ -1,115 +1,115 @@
-# Les écrans pub dans l'heure
+# Ad breaks in the hour
 
-Les écrans pub H15 et H45 sont des listes séparées (PUB15, PUB45), générées et éditées à part, puis recopiées à leur place dans l'heure
-principale par un créneau d'horloge « Écran (liste séparée) ». On les voit donc d'avance dans le LOG et dans la playlist, comme les
-sous-playlists de mAirList.
+**English** · [Français](ecrans-pub.fr.md)
 
-## Listes séparées
+The H15 and H45 ad breaks are separate lists (PUB15, PUB45), generated and edited on their own, then copied into their place in the main hour
+by a clock slot "Écran (liste séparée)" ("Ad break (separate list)"). So you see them ahead of time in the LOG and in the playlist, like
+mAirList's sub-playlists.
 
-- La **liste principale** (identifiant 0) porte la musique de l'heure.
-- Une **liste séparée** porte un écran : `PUB15` (« Écran pub H15 », cible 1:35) et `PUB45` (cible 1:20). Elle a ses propres
-  horloges, sa grille, ses heures générées et sa **durée cible**.
-- Une horloge d'écran type : jingle d'ouverture → **Spots (bloc pub)** → remplissage par des comblages jusqu'à la cible → jingle de
-  fermeture.
+## Separate lists
+
+- The **main list** (id 0) carries the music of the hour.
+- A **separate list** carries an ad break: `PUB15` ("Écran pub H15", target 1:35) and `PUB45` (target 1:20). It has its own clocks, its weekly
+  grid, its generated hours and its **target length**.
+- A typical ad break clock: opening jingle → **Spots (bloc pub)** → filling with fillers up to the target → closing jingle.
 
 ```bash
 radio-server program lists RADIO
 radio-server program list add RADIO PUB15 --name "Écran pub H15" --minute 15 --target 95
 ```
 
-## Deux façons d'insérer un écran
+## Two ways to insert an ad break
 
-| | Créneau « Écran (liste séparée) » | Événement `InsertList` |
+| | "Écran (liste séparée)" slot | `InsertList` event |
 |---|---|---|
-| Où | dans l'horloge principale, à la place voulue | un événement horaire à :15 / :45 |
-| Quand l'écran apparaît | dès la génération : dans le LOG et dans la playlist à l'avance | au moment de passer |
-| Temps de l'heure | ses lignes sont des lignes de l'heure (60:00 au total) | la principale réserve sa place |
-| Recommandé | oui | pour une horloge qui n'a pas encore son créneau |
+| Where | in the main clock, at the place you want | an hourly event at :15 / :45 |
+| When the ad break appears | at generation: in the LOG and in the playlist in advance | when its time comes |
+| Time of the hour | its lines are lines of the hour (60:00 in total) | the main list reserves its place |
+| Recommended | yes | for a clock that does not have its slot yet |
 
-Avec le créneau, l'heure de l'écran passe à l'état **INTÉGRÉE** : l'événement `InsertList` ne l'insère pas une seconde fois (« écran
-intégré à l'heure principale : pas de seconde insertion »). Les deux mécanismes cohabitent sans jamais doubler un écran.
+With the slot, the ad break's hour moves to the **INTÉGRÉE** ("included") state: the `InsertList` event does not insert it a second time
+("écran intégré à l'heure principale : pas de seconde insertion"). The two mechanisms coexist without ever doubling an ad break.
 
-## Le créneau « Écran (liste séparée) »
+## The "Écran (liste séparée)" slot
 
-- **Enchaîné** : l'écran suit le bloc musical, comme le conteneur `AllFromSubPlaylist` de mAirList.
-- **Heure fixe** (15:00, 45:00) : l'écran part à l'heure pile et le bloc d'avant vise cette heure.
-- Seulement dans une horloge de la liste principale, une fois par liste.
-- Les copies **suivent leur écran** : un écran régénéré ou édité met à jour sa copie dans l'heure principale planifiée. Une ligne d'écran
-  se remplace dans la liste de l'écran (sélecteur de liste) ; depuis l'heure principale, on la retire de l'écran et on déplace l'écran entier
-  (ci-dessous).
-- À l'écran : bande « ÉCRAN PUB H15 · 1:35 » au-dessus des lignes de l'écran (LOG et playlist), résumé « 2 écrans intégrés 02:55 ».
+- **Chained**: the ad break follows the music block, like mAirList's `AllFromSubPlaylist` container.
+- **Fixed time** (15:00, 45:00): the ad break starts exactly on time and the block before aims for that time.
+- Only in a clock of the main list, once per list.
+- The copies **follow their ad break**: a regenerated or edited ad break updates its copy in the scheduled main hour. An ad break line is
+  replaced in the ad break's list (list selector). From the main hour, you remove it from the ad break and move the whole ad break
+  (below).
+- On screen: an "ÉCRAN PUB H15 · 1:35" band above the ad break lines (LOG and playlist), summary "2 écrans intégrés 02:55" (2 included ad breaks).
 
-## Retoucher un écran depuis l'heure
+## Adjusting an ad break from the hour
 
-Dans l'heure principale du LOG, un écran intégré est **un bloc** : son en-tête (« ÉCRAN PUB H15 · 1:35 ») et ses lignes, habillage
-d'entrée et de sortie compris. On le choisit par son en-tête ou par une de ses lignes. Il faut un serveur à jour (contrat 1.34) ; face à un
-serveur plus ancien, les gestes sont grisés et leur infobulle le dit.
+In the main hour of the LOG, an included ad break is **one block**: its header ("ÉCRAN PUB H15 · 1:35") and its lines, including the
+opening and closing imaging. You select it by its header or by one of its lines. You need an up-to-date server (contract 1.34). With an older
+server, the gestures are greyed out and their tooltip says so.
 
-| Geste | Sur l'en-tête de l'écran | Sur une ligne de l'écran |
+| Gesture | On the ad break header | On an ad break line |
 |---|---|---|
-| **Suppr** (ou « Retirer… ») | retire l'écran de cette heure (voir [Heure libre](heure-libre.md#retirer-un-écran-pub-dune-heure)) | retire la ligne **de l'écran, pour cette heure seulement** |
-| **Ctrl+↑ / Ctrl+↓** (ou « Monter l'écran », « Descendre l'écran ») | déplace l'écran entier d'un cran | déplace l'écran entier d'un cran |
-| **Glisser** | l'écran entier part | l'écran entier part |
+| **Suppr** (or "Retirer…") | removes the ad break from this hour (see [Free hour](heure-libre.md#removing-an-ad-break-from-an-hour)) | removes the line **from the ad break, for this hour only** |
+| **Ctrl+↑ / Ctrl+↓** (or "Monter l'écran", "Descendre l'écran") | moves the whole ad break one step | moves the whole ad break one step |
+| **Drag** | the whole ad break goes | the whole ad break goes |
 
-- **Retirer un spot** : la confirmation nomme le spot, l'écran, l'heure et la campagne. Seule cette heure change : les autres heures de
-  l'écran, l'ordre de ses autres lignes et la campagne restent. La réservation reste : le relevé de la campagne comptera un passage de moins.
-  Une note le dit dans l'heure de l'écran.
-- **Le dernier spot** (la dernière ligne qui n'est pas de l'habillage : jingle, virgule, tapis…) : le poste propose d'abord de retirer
-  l'écran entier (sinon il ne passerait plus que son habillage), puis le spot seul.
-- **Déplacer l'écran** : un cran, c'est une ligne ordinaire, ou un autre écran entier. L'heure fixe de l'écran (15:00 pile) **reste au même
-  instant** : la ligne qui prend sa place en hérite, et le statut le dit (« l'heure fixe de 13:15:00 reste au même instant : elle passe à
-  … »). Si cette heure fixe couperait le titre qui la précède, le poste le dit (titre et durée coupée) et demande : **garder l'heure
-  fixe** (avec la coupure) ou **la rendre souple** (choix par défaut : elle attend la fin du titre, rien n'est coupé). Si aucune ligne ordinaire
-  ne peut la reprendre, l'écran la perd, le statut le dit aussi. Une retouche de l'écran dans sa liste le
-  garde à sa nouvelle place.
-- **Les autres lignes** sautent un écran en entier : « Monter » la ligne qui suit un écran la place avant lui. Déposée sur un écran, une ligne
-  tombe avant lui (moitié haute du bloc, en-tête compris) ou après lui (moitié basse) ; le trait se pose au bord de l'écran.
-- **Ce qui reste impossible** : remplacer une ligne d'écran ou réordonner les spots d'un écran depuis l'heure (dans la liste de l'écran),
-  déplacer une ligne ou un écran vers une autre heure (retirez-le ici, puis insérez-le dans l'autre heure depuis le volet Médiathèque), modifier
-  une heure déjà chargée (dans la playlist d'antenne). Un dépôt refusé le dit, sur la ligne visée puis dans la barre d'état.
+- **Removing a spot**: the confirmation names the spot, the ad break, the hour and the campaign. Only this hour changes: the other hours of
+  the ad break, the order of its other lines and the campaign stay. The booking stays: the campaign's report will count one airing fewer.
+  A note says so in the ad break's hour.
+- **The last spot** (the last line that is not imaging: jingle, sweeper, bed…): the studio app first offers to remove the whole ad break
+  (otherwise only its imaging would air), then the spot alone.
+- **Moving the ad break**: one step is an ordinary line, or another whole ad break. The ad break's fixed time (15:00 exactly) **stays at the same
+  instant**: the line that takes its place inherits it, and the status says so ("l'heure fixe de 13:15:00 reste au même instant : elle passe à
+  …"). If this fixed time would cut the track before it, the studio app says so (track and length cut) and asks: **keep the fixed time**
+  (with the cut) or **make it soft** (default choice: it waits for the end of the track, nothing is cut). If no ordinary line can take it over,
+  the ad break loses it, and the status says that too. Editing the ad break in its own list keeps it in its new place.
+- **The other lines** jump over a whole ad break: "Monter" ("Move up") on the line after an ad break puts it before the ad break. Dropped on an
+  ad break, a line falls before it (upper half of the block, header included) or after it (lower half); the line is drawn at the edge of the
+  ad break.
+- **What stays impossible**: replacing an ad break line or reordering an ad break's spots from the hour (do it in the ad break's list), moving a
+  line or an ad break to another hour (remove it here, then insert it in the other hour from the Médiathèque pane), editing an hour that is
+  already loaded (do it in the on-air playlist). A refused drop says so, on the targeted line and then in the status bar.
 
-## Générer
+## Generating
 
-« Générer » produit **toutes les listes, les écrans d'abord**, puis la principale qui recopie les écrans fraîchement générés ou réserve
-leur place. Un écran généré seul (`--list PUB15`) recalcule la durée des heures principales de la période. Voir
-[Générer et régénérer](generation.md).
+"Générer" generates **all the lists, ad breaks first**, then the main one, which copies the freshly generated ad breaks or reserves their
+place. An ad break generated alone (`--list PUB15`) recomputes the length of the main hours of the period. See
+[Generating and regenerating](generation.md).
 
-## Équiper les horloges existantes
+## Equipping existing clocks
 
-`clock screens` convertit les horloges déjà en base :
+`clock screens` converts the clocks already in the database:
 
 ```bash
-radio-server clock screens RADIO --from-mairlist --source "<connexion MySQL mAirList>" --dry-run
-radio-server clock screens RADIO --from-mairlist --source "<connexion MySQL mAirList>"
+radio-server clock screens RADIO --from-mairlist --source "<mAirList MySQL connection>" --dry-run
+radio-server clock screens RADIO --from-mairlist --source "<mAirList MySQL connection>"
 radio-server program clocks RADIO
 ```
 
-- Un créneau **Spots** de liste principale sans campagne, posé à 15:00 ou 45:00, devient un créneau Écran vers PUB15 / PUB45 en gardant son
-  heure.
-- Avec `--from-mairlist`, les horloges importées sans créneau Écran en reçoivent un, enchaîné juste après le bloc qui précédait chaque
-  `AllFromSubPlaylist` d'origine.
-- Une horloge déjà dotée d'un créneau Écran n'est pas touchée ; relancer ne double rien.
+- A **Spots** slot of a main list with no campaign, set at 15:00 or 45:00, becomes an Ad break slot to PUB15 / PUB45, keeping its time.
+- With `--from-mairlist`, imported clocks with no Ad break slot get one, chained right after the block that preceded each original
+  `AllFromSubPlaylist`.
+- A clock that already has an Ad break slot is not touched; running again doubles nothing.
 
-## Les événements d'écran
+## Ad break events
 
-Garder les événements « Écran PUB15 » / « Écran PUB45 » **tant qu'une horloge de la grille n'a pas ses créneaux Écran** : ils ne doublent
-jamais un écran intégré et insèrent ceux qui ne le sont pas. Quand toutes les horloges principales ont leurs créneaux, on peut les couper :
+Keep the "Écran PUB15" / "Écran PUB45" events **as long as a clock of the weekly grid does not have its Ad break slots**: they never double an
+included ad break and they insert those that are not. When all the main clocks have their slots, you can switch them off:
 
 ```bash
 radio-server event add RADIO "Écran PUB15" --hourly 15 --disabled --actions "InsertList list=PUB15"
 radio-server event add RADIO "Écran PUB45" --hourly 45 --disabled --actions "InsertList list=PUB45"
 ```
 
-Contrôle à l'antenne : `docker compose logs radio-server | grep InsertList` doit écrire à chaque :15 et :45 « écran intégré à l'heure principale
-… : pas de seconde insertion », jamais « inconnue ou sans heure planifiée ».
+Check on the air: `docker compose logs radio-server | grep InsertList` must write, at every :15 and :45, "écran intégré à l'heure principale
+… : pas de seconde insertion", never "inconnue ou sans heure planifiée".
 
-## Retirer un écran d'une heure
+## Removing an ad break from an hour
 
-Sur l'en-tête de l'écran dans le LOG (« ÉCRAN PUB H15 · 1:35 »), **Retirer de l'heure…** (heure planifiée, serveur à jour) : l'écran est vidé
-pour cette heure dans sa liste, ses lignes quittent l'heure principale et son événement n'insère plus rien ; les autres heures et les
-campagnes ne changent pas (un passage de moins au relevé). Un écran inséré par son événement se retire depuis sa liste (sélecteur
-**Liste**, puis « … » › **Retirer cet écran de l'heure…**). Retirer seulement ses lignes dans l'heure principale ne suffirait pas : l'écran
-reviendrait par son événement. Voir [L'heure libre](heure-libre.md).
+On the ad break header in the LOG ("ÉCRAN PUB H15 · 1:35"), **Retirer de l'heure…** ("Remove from the hour…"; scheduled hour, up-to-date server):
+the ad break is emptied for this hour in its list, its lines leave the main hour and its event no longer inserts anything. The other hours and
+the campaigns do not change (one airing fewer in the report). An ad break inserted by its event is removed from its list (**Liste** selector,
+then "…" › **Retirer cet écran de l'heure…**). Removing only its lines in the main hour would not be enough: the ad break would come back
+through its event. See [The free hour](heure-libre.md).
 
-Décisions : [ADR-0020](../../adr/0020-grille-rotations-listes.md), [ADR-0026](../../adr/0026-campagnes-publicitaires.md),
-[ADR-0011](../../adr/0011-programmation-musicale.md) (complément « écrans dans l'heure »), [ADR-0032](../../adr/0032-migration-mairlist.md).
+Decisions: [ADR-0020](../../adr/0020-grille-rotations-listes.md), [ADR-0026](../../adr/0026-campagnes-publicitaires.md),
+[ADR-0011](../../adr/0011-programmation-musicale.md) (addendum "ad breaks in the hour"), [ADR-0032](../../adr/0032-migration-mairlist.md).

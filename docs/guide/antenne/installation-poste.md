@@ -1,78 +1,80 @@
-# Installer le poste et se connecter
+# Installing the studio app and signing in
 
-Le poste s'installe depuis le serveur d'antenne, sans droits administrateur, puis se met à jour tout seul. Au premier contact, il
-enregistre l'empreinte du certificat du serveur et refuse ensuite tout autre certificat.
+**English** · [Français](installation-poste.fr.md)
 
-## Prérequis
+The studio app installs from the air server, without administrator rights, then updates itself. On first contact, it records the fingerprint of the server's certificate and then refuses any
+other certificate.
 
-- Windows 10 ou 11, 64 bits, ou macOS sur Apple Silicon.
-- Accès réseau au serveur : port **8443/tcp** sur un réseau local, ou l'adresse HTTPS de l'Ingress.
-- Un compte sur le serveur, et l'application d'authentification de son téléphone (double authentification, active par défaut).
-- Une carte son pour l'antenne et, de préférence, une seconde pour la pré-écoute au casque, réglées en 48 kHz.
+## Requirements
 
-## Installer
+- Windows 10 or 11, 64-bit, or macOS on Apple Silicon.
+- Network access to the server: port **8443/tcp** on a local network, or the HTTPS address of the Ingress.
+- An account on the server, and the authenticator app on your phone (two-factor authentication, on by default).
+- A sound card for the air and, preferably, a second one for headphone preview, set to 48 kHz.
 
-1. Dans un navigateur, ouvrir `https://<serveur>/admin/telecharger` et se connecter avec son compte. La page donne l'installateur de chaque système et ses étapes.
-   Avec un certificat auto-signé, le navigateur avertit : c'est attendu.
-2. Lancer l'installateur : ni droits administrateur ni .NET à installer. S'il n'est pas signé, Windows (SmartScreen) ou macOS (Gatekeeper) avertit au premier
-   lancement ; la page de téléchargement dit quoi répondre.
-3. Le poste démarre sur l'écran de connexion.
+## Installing
 
-| Où ça vit sous Windows | Chemin |
+1. In a browser, open `https://<server>/admin/telecharger` and sign in with your account. The page gives the installer for each system and its steps. With a self-signed certificate, the browser
+   warns you: this is expected.
+2. Run the installer: no administrator rights and no .NET to install. If it is not signed, Windows (SmartScreen) or macOS (Gatekeeper) warns you on first launch; the download page says what to
+   answer.
+3. The studio app starts on the sign-in screen.
+
+| Where things live on Windows | Path |
 |---|---|
-| Programme (version active, paquets, `Update.exe`) | `%LocalAppData%\RadioPlayoutPoste\` |
-| Réglages, cache, journaux, prises | `%LocalAppData%\RadioPlayout\` (jamais touché par l'installation ni la désinstallation) |
-| Journal d'erreurs du poste | `%LocalAppData%\RadioPlayout\ui-errors.log` |
+| Program (active version, packages, `Update.exe`) | `%LocalAppData%\RadioPlayoutPoste\` |
+| Settings, cache, logs, voice recordings | `%LocalAppData%\RadioPlayout\` (never touched by installing or uninstalling) |
+| Studio app error log | `%LocalAppData%\RadioPlayout\ui-errors.log` |
 
-Sous macOS, les réglages sont dans `~/.local/share/RadioPlayout`. L'option `--settings-dir <dossier>` ou la variable `RADIO_SETTINGS_DIR` désigne un autre dossier,
-par exemple pour un essai.
+On macOS, the settings are in `~/.local/share/RadioPlayout`. The `--settings-dir <folder>` option or the `RADIO_SETTINGS_DIR` variable points to another folder, for example for a trial.
 
-## Se connecter
+## Signing in
 
-1. **Serveur** : son adresse, `https://<serveur>:8443`. L'état de la liaison (chiffrée ou non) est écrit au-dessus du champ.
-2. **Compte** : identifiant et mot de passe, puis **Se connecter** (Entrée). Le mot de passe n'est jamais conservé. **Rester connecté** garde la session sur ce
-   poste : à laisser décoché sur un ordinateur partagé.
-3. **Code du téléphone** : à la première connexion, l'écran guide pas à pas pour relier l'application ; ensuite, il demande seulement les six chiffres.
-4. **L'antenne**, puis **le mode** : *Télécommande* (le serveur joue, ce poste le pilote) ou *Studio local* (ce poste joue sur sa carte son).
-5. **Ouvrir l'antenne RADIO** (Entrée).
+1. **Serveur** ("Server"): its address, `https://<server>:8443`. The state of the link (encrypted or not) is written above the field.
+2. **Compte** ("Account"): username and password, then **Se connecter** ("Sign in", Enter). The password is never kept. **Rester connecté** ("Stay signed in") keeps the session on this studio
+   app: leave it unchecked on a shared computer.
+3. **Phone code**: at the first sign-in, the screen guides you step by step to link the app; after that, it only asks for the six digits.
+4. **The air**, then **the mode**: *Télécommande* (remote control: the server plays, this studio app drives it) or *Studio local* (local studio: this studio app plays on its sound card).
+5. **Ouvrir l'antenne RADIO** ("Open the RADIO air", Enter).
 
-Une erreur s'écrit sous le champ qu'elle concerne et dit quoi faire : serveur injoignable, certificat refusé ou version incompatible sous
-l'adresse ; identifiants refusés sous le mot de passe ; aucune station ou studio local refusé sous l'antenne.
+An error is written under the field it concerns and says what to do: server unreachable, certificate refused or incompatible version under the address; credentials refused under the password; no
+station or local studio refused under the air.
 
-## Le certificat du serveur (premier contact)
+## The server certificate (first contact)
 
-Le serveur présente un certificat auto-signé. Le poste applique la règle « confiance au premier contact », comme SSH :
+The server presents a self-signed certificate. The studio app applies the "trust on first use" rule, as SSH does:
 
-1. Au premier contact, l'empreinte SHA-256 est **enregistrée** pour cette adresse (« Nouveau serveur : empreinte … enregistrée »).
-2. Elle s'affiche dans **Paramètres › Connexion au serveur** : « Certificat du serveur : empreinte SHA-256 …, auto-signé, enregistré le … ».
-   **La comparer une fois** à celle que donne l'administrateur (`radio-server tls fingerprint`).
-3. Si elle change un jour, le poste **refuse** la connexion et l'écrit : « Le certificat du serveur a changé (…). Si le serveur a été
-   réinstallé ou son certificat renouvelé, oubliez l'empreinte dans Paramètres › Connexion au serveur. »
-4. Après un renouvellement voulu : Paramètres › Connexion au serveur › **Oublier l'empreinte** (agit tout de suite), puis reconnexion.
+1. On first contact, the SHA-256 fingerprint is **recorded** for this address ("Nouveau serveur : empreinte … enregistrée", i.e. "New server: fingerprint … recorded").
+2. It is shown in **Paramètres › Connexion au serveur**: "Certificat du serveur : empreinte SHA-256 …, auto-signé, enregistré le …" ("Server certificate: SHA-256 fingerprint …, self-signed,
+   recorded on …"). **Compare it once** with the one the administrator gives you (`radio-server tls fingerprint`).
+3. If it ever changes, the studio app **refuses** the connection and says so: "Le certificat du serveur a changé (…). Si le serveur a été réinstallé ou son certificat renouvelé, oubliez
+   l'empreinte dans Paramètres › Connexion au serveur." ("The server certificate has changed (…). If the server was reinstalled or its certificate renewed, forget the fingerprint in
+   Settings › Server connection.")
+4. After an intended renewal: Paramètres › Connexion au serveur › **Oublier l'empreinte** ("Forget the fingerprint", takes effect at once), then sign in again.
 
 > [!NOTE]
-> Un poste encore réglé sur `http://<serveur>:8080` lit `/api/health`, voit que le serveur propose TLS et **bascule tout seul** en
-> `https://<serveur>:8443` en exigeant l'empreinte annoncée (« Connexion chiffrée activée »). Si le port 8443 est bloqué, il reste en http
-> et l'écrit : « Connexion NON chiffrée : le serveur annonce TLS sur le port 8443 mais il est injoignable (pare-feu ?) ».
+> A studio app still set to `http://<server>:8080` reads `/api/health`, sees that the server offers TLS and **switches by itself** to `https://<server>:8443`, requiring the announced fingerprint
+> ("Connexion chiffrée activée", i.e. "Encrypted connection enabled"). If port 8443 is blocked, it stays on http and says so: "Connexion NON chiffrée : le serveur annonce TLS sur le port 8443
+> mais il est injoignable (pare-feu ?)" ("Connection NOT encrypted: the server announces TLS on port 8443 but it is unreachable (firewall?)").
 
-## Les mises à jour
+## Updates
 
-- Le poste vérifie le flux `…/updates/` à chaque lancement, puis **toutes les 6 heures**, et à la demande (Paramètres › Mises à jour › « Vérifier maintenant »).
-- Une version plus récente est téléchargée en silence. Sur l'écran de connexion : **Redémarrer pour mettre à jour** ou **Plus tard**.
-- **Antenne ouverte : jamais de redémarrage.** La version s'applique à la fermeture du poste.
-- Pas de réseau, flux absent : rien ne bloque, et Paramètres › Mises à jour dit ce qui a échoué.
-- Lancé hors installateur (archive portable, sources) : pas de mise à jour automatique, Paramètres l'indique.
+- The studio app checks the `…/updates/` feed at every launch, then **every 6 hours**, and on demand (Paramètres › Mises à jour › "Vérifier maintenant", i.e. "Check now").
+- A newer version is downloaded silently. On the sign-in screen: **Redémarrer pour mettre à jour** ("Restart to update") or **Plus tard** ("Later").
+- **Air open: never a restart.** The version applies when the studio app is closed.
+- No network, feed missing: nothing blocks, and Paramètres › Mises à jour says what failed.
+- Launched outside the installer (portable archive, sources): no automatic update, and Paramètres says so.
 
-## La session
+## The session
 
-La session se renouvelle toute seule tant que le poste tourne. Le code du téléphone est redemandé à intervalle régulier, dans un volet qui ne coupe rien. Si la session
-expire quand même, un bandeau propose **Se reconnecter** : l'antenne reste ouverte, et en studio local le poste continue de jouer. **Se déconnecter**, dans la barre de
-titre, termine la session et rend d'abord l'antenne au serveur. Voir [Comptes et droits](../administration/comptes-droits.md#la-session-du-poste).
+The session renews itself as long as the studio app is running. The phone code is asked again at regular intervals, in a pane that cuts nothing. If the session expires anyway, a banner offers
+**Se reconnecter** ("Sign in again"): the air stays open, and in local studio mode the studio app keeps playing. **Se déconnecter** ("Sign out"), in the title bar, ends the session and first hands
+the air back to the server. See [Accounts and permissions](../administration/comptes-droits.md#the-studio-app-session).
 
-## Mode démonstration
+## Demo mode
 
-**Mode démonstration**, sur l'écran de connexion, ou l'option `--demo` au lancement, ouvre le poste sans serveur : l'antenne est simulée, la pré-écoute et le cartoucheur
-jouent des sons de démonstration. La variable `RADIO_DEMO_MEDIA` désigne un dossier de fichiers audio à utiliser à la place.
+**Mode démonstration** ("Demo mode"), on the sign-in screen, or the `--demo` option at launch, opens the studio app without a server: the air is simulated, and the headphone preview and the cart wall
+play demo sounds. The `RADIO_DEMO_MEDIA` variable points to a folder of audio files to use instead.
 
-Voir aussi : [Paramètres du poste](parametres.md), [TLS de l'API](../administration/tls.md),
+See also: [Studio app settings](parametres.md), [API TLS](../administration/tls.md),
 [ADR-0037](../../adr/0037-installateur-windows-velopack.md), [ADR-0039](../../adr/0039-tls-api.md).

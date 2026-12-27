@@ -1,102 +1,104 @@
-# ADR-0045 — Audio natif du poste par miniaudio : WASAPI et Core Audio par une bibliothèque C maison, ASIO reste à NAudio
+# ADR-0045 — Native audio on the studio app through miniaudio: WASAPI and Core Audio through an in-house C library, ASIO stays with NAudio
 
-**Statut** : accepté (2026-10-31). Remplace ADR-0002 pour le poste Avalonia en ce qui concerne WASAPI ; l'ancien poste garde NAudio tel quel.
+**English** · [Français](0045-audio-natif-miniaudio.fr.md)
 
-**Contexte** : le poste Avalonia vise Native AOT (aucun IL à décompiler) et macOS Apple Silicon. Deux blocages restaient dans l'audio :
+**Status**: Accepted (2026-10-31). Supersedes ADR-0002 for the Avalonia studio app as far as WASAPI is concerned; the old studio app keeps NAudio as is.
 
-- **Windows en AOT** : NAudio ouvre WASAPI par l'interop COM intégrée (`[ComImport]` : `MMDeviceEnumeratorComObject`), absente en Native AOT.
-  L'ILC prévient « will always throw » et, à l'exécution, le poste publié retombait sur l'horloge logicielle : aucun son.
-- **macOS** : aucun backend ; le poste tournait sur l'horloge logicielle, sans énumération des périphériques ni micro.
+**Context**: the Avalonia studio app targets Native AOT (no IL to decompile) and macOS Apple Silicon. Two blockers remained in the audio:
 
-Il fallait un moteur de sortie et d'entrée natif, multiplateforme, compatible AOT, sans licence commerciale, qui garde le contrat temps réel
-du moteur partagé (`src/Shared/Radio.Audio/ARCHITECTURE.md` : dans le rendu, zéro allocation, aucun verrou, aucune E/S, aucune exception
-sortante) et le comportement du backend NAudio (identifiants, repli de l'exclusif, période, diagnostics).
+- **Windows under AOT**: NAudio opens WASAPI through the built-in COM interop (`[ComImport]`: `MMDeviceEnumeratorComObject`), absent in Native AOT.
+  ILC warns "will always throw" and, at run time, the published studio app fell back to the software clock: no sound.
+- **macOS**: no backend; the studio app ran on the software clock, with no device enumeration or microphone.
 
-## Décision
+We needed a native, cross-platform, AOT-compatible output and input engine, without a commercial licence, that keeps the real-time contract
+of the shared engine (`src/Shared/Radio.Audio/ARCHITECTURE.md`: in the render, zero allocation, no lock, no I/O, no exception
+escaping) and the behaviour of the NAudio backend (identifiers, exclusive fallback, period, diagnostics).
 
-### miniaudio, derrière une bibliothèque C maison mince
+## Decision
 
-- **miniaudio 0.11.26** (domaine public ou MIT-0, au choix), un seul en-tête vendu dans `native/radioaudio/miniaudio.h` sans modification ;
-  version, commit, empreinte et commande de reconstruction dans [native/radioaudio/README.md](../../native/radioaudio/README.md).
-- **`radioaudio`** (`native/radioaudio/radioaudio.c` + `.h`) : une API C étroite et stable plutôt que les structures de miniaudio en
-  P/Invoke (énormes, pleines d'unions, propres à chaque plate-forme et à chaque version). Contexte (pilote du système, ou backend null de
-  miniaudio pour les tests sans carte son), énumération des sorties et des entrées (identifiant UTF-8, nom, défaut, canaux et fréquence
-  du mixage partagé), ouverture d'une sortie (périphérique ou défaut, partagé ou exclusif, fréquence, canaux, période en ms) ou d'une entrée,
-  start / stop / close, lecture du format réellement négocié et de la taille des blocs. Les callbacks remontent au C# par un pointeur de
-  fonction et un `void* user`. Version d'interface (`RA_ABI_VERSION`) vérifiée au chargement.
-- Backends compilés : **WASAPI** (Windows), **Core Audio** (macOS, liaison directe aux frameworks : rien n'est chargé à l'exécution,
-  compatible avec la signature et la notarisation), PulseAudio puis ALSA (Linux, tests), et partout le backend **null**. Un contexte du
-  système ne retombe jamais en silence sur le backend null.
-- **Binaires précompilés commités** dans `src/Client/Radio.Client.NativeAudio/runtimes/{rid}/native/` : `radioaudio.dll` (win-x64, MSVC, CRT
-  statique, construction reproductible), `libradioaudio.dylib` (osx-arm64, macOS 12+, `@rpath`), `libradioaudio.so` (linux-x64, pour la CI).
-  Copiés à plat à côté des assemblies, à la construction comme à la publication, Native AOT compris ; publié pour un RID, le poste n'emporte
-  que la sienne. Scripts : `build-windows.cmd`, `build-macos.sh`, `build-linux.sh`.
+### miniaudio, behind a thin in-house C library
 
-### Projet `Radio.Client.NativeAudio` (net8.0, `IsAotCompatible`)
+- **miniaudio 0.11.26** (public domain or MIT-0, your choice), a single header vendored in `native/radioaudio/miniaudio.h` without modification;
+  version, commit, fingerprint and rebuild command in [native/radioaudio/README.md](../../native/radioaudio/README.md).
+- **`radioaudio`** (`native/radioaudio/radioaudio.c` + `.h`): a narrow, stable C API rather than miniaudio's structures through
+  P/Invoke (huge, full of unions, specific to each platform and each version). Context (system driver, or miniaudio's null backend
+  for tests without a sound card), enumeration of outputs and inputs (UTF-8 identifier, name, default, channels and sample rate
+  of the shared mix), opening of an output (device or default, shared or exclusive, sample rate, channels, period in ms) or an input,
+  start / stop / close, reading of the format actually negotiated and of the block size. Callbacks go up to C# through a function
+  pointer and a `void* user`. Interface version (`RA_ABI_VERSION`) checked at load.
+- Backends compiled: **WASAPI** (Windows), **Core Audio** (macOS, direct linking to the frameworks: nothing is loaded at run time,
+  compatible with signing and notarisation), PulseAudio then ALSA (Linux, tests), and everywhere the **null** backend. A system context
+  never silently falls back to the null backend.
+- **Precompiled binaries committed** in `src/Client/Radio.Client.NativeAudio/runtimes/{rid}/native/`: `radioaudio.dll` (win-x64, MSVC, static
+  CRT, reproducible build), `libradioaudio.dylib` (osx-arm64, macOS 12+, `@rpath`), `libradioaudio.so` (linux-x64, for the CI).
+  Copied flat next to the assemblies, at build as at publish, Native AOT included; published for a RID, the studio app only carries
+  its own. Scripts: `build-windows.cmd`, `build-macos.sh`, `build-linux.sh`.
 
-- `MiniaudioBackend : IAudioBackend` et sa sortie `MiniaudioOutput : IAudioOutput, IAudioOutputDiagnostics` ; `MiniaudioInputBackend :
-  IAudioInputBackend` et `MiniaudioInput` ; `MiniaudioContext` (un contexte partagé par les sorties et le micro) ; `ApiRoutingBackend`
-  (composite qui route chaque ouverture par `AudioOutputSettings.Api`).
-- Interop sans réflexion : `[LibraryImport]` générés à la compilation, callbacks `delegate* unmanaged[Cdecl]` vers des méthodes
-  `[UnmanagedCallersOnly]` ; l'objet C# est retrouvé par une poignée GC passée en `user` (libérée seulement après la fermeture du flux, qui
-  garantit qu'aucun callback ne tourne plus).
-- **Comportement repris de NAudio** :
-  - identifiants : sous WASAPI, l'identifiant est celui du point de terminaison MMDevice (`IMMDevice::GetId`), le même que NAudio — vérifié
-    sur un poste réel (16 sorties et 16 entrées, ensembles identiques, même défaut) : les `DeviceId` déjà enregistrés restent valides ; sous
-    Core Audio, l'UID du périphérique. Résolution identique : identifiant exact, sinon première partie de nom, sinon `ArgumentException` ;
-  - mode exclusif refusé (périphérique occupé, format, mode interdit) : repli en partagé sur le même périphérique, `EffectiveApi` le dit et
-    `FallbackReason` donne la raison (le poste l'écrit au journal) ;
-  - période = `LatencyMs` borné entre 3 et 200 ms ; miniaudio rappelle par blocs de taille fixe, `BufferFrames` est cette taille réelle ;
-  - `ObservedCallbackFrames` : taille des derniers blocs demandés par le pilote ;
-  - le callback de rendu remplit toujours tout le tampon : blocs de 4096 frames au plus vers le rendu C#, silence si le rendu lève (compté)
-    ou si la sortie est arrêtée ;
-  - fréquence du moteur = fréquence du mixage partagé du périphérique (`GetSharedMixFormat` : `GetMixFormat` sous WASAPI, fréquence
-    nominale sous Core Audio) : aucun rééchantillonnage sur le chemin de rendu ; miniaudio ne fait que convertir vers le format du
-    périphérique (float vers entier en exclusif, stéréo vers une carte multivoie dont les voies en plus restent muettes) ;
-  - thread du pilote en MMCSS « Pro Audio » sous Windows (comme NAudio), thread temps réel de Core Audio sous macOS ;
-  - l'entrée livre du float32 entrelacé au format demandé (miniaudio convertit canaux et fréquence), toujours en partage ; ASIO refusé.
+### Project `Radio.Client.NativeAudio` (net8.0, `IsAotCompatible`)
+
+- `MiniaudioBackend : IAudioBackend` and its output `MiniaudioOutput : IAudioOutput, IAudioOutputDiagnostics`; `MiniaudioInputBackend :
+  IAudioInputBackend` and `MiniaudioInput`; `MiniaudioContext` (one context shared by the outputs and the microphone); `ApiRoutingBackend`
+  (composite that routes each opening through `AudioOutputSettings.Api`).
+- Reflection-free interop: `[LibraryImport]` generated at compile time, `delegate* unmanaged[Cdecl]` callbacks to
+  `[UnmanagedCallersOnly]` methods; the C# object is found again through a GC handle passed as `user` (freed only after the stream is closed, which
+  guarantees that no callback runs any more).
+- **Behaviour taken from NAudio**:
+  - identifiers: under WASAPI, the identifier is that of the MMDevice endpoint (`IMMDevice::GetId`), the same as NAudio — verified
+    on a real workstation (16 outputs and 16 inputs, identical sets, same default): `DeviceId`s already saved stay valid; under
+    Core Audio, the device UID. Identical resolution: exact identifier, otherwise first part of a name, otherwise `ArgumentException`;
+  - exclusive mode refused (device busy, format, mode forbidden): fallback to shared on the same device, `EffectiveApi` says so and
+    `FallbackReason` gives the reason (the studio app writes it in the log);
+  - period = `LatencyMs` bounded between 3 and 200 ms; miniaudio calls back in fixed-size blocks, `BufferFrames` is this real size;
+  - `ObservedCallbackFrames`: size of the last blocks requested by the driver;
+  - the render callback always fills the whole buffer: blocks of 4096 frames at most towards the C# render, silence if the render throws (counted)
+    or if the output is stopped;
+  - engine sample rate = sample rate of the device's shared mix (`GetSharedMixFormat`: `GetMixFormat` under WASAPI, nominal
+    rate under Core Audio): no resampling on the render path; miniaudio only converts to the device's format (float to integer in exclusive,
+    stereo to a multichannel card whose extra channels stay silent);
+  - driver thread in MMCSS "Pro Audio" under Windows (like NAudio), Core Audio real-time thread under macOS;
+  - the input delivers interleaved float32 in the requested format (miniaudio converts channels and sample rate), always in shared mode; ASIO refused.
 
 ### `AudioApi.CoreAudio = 4`
 
-Seul changement dans `src/Shared`. Les réglages restent partagés entre systèmes (`client.json`, défaut
-« WasapiShared ») : `Radio.Client.Core.AudioApiPolicy` les lit pour le système courant. Sous macOS, toute valeur (l'ancien défaut compris)
-ouvre Core Audio et les Paramètres ne proposent que « Core Audio » ; sous Windows, WASAPI partagé, WASAPI exclusif et ASIO, et « CoreAudio »
-(réglages venus d'un Mac) ouvre WASAPI partagé. La validation de `ClientConfig` accepte CoreAudio ; libellé « Core Audio » dans `Wording`.
+The only change in `src/Shared`. Settings stay shared between systems (`client.json`, default
+"WasapiShared"): `Radio.Client.Core.AudioApiPolicy` reads them for the current system. Under macOS, any value (the old default included)
+opens Core Audio and Paramètres only offers "Core Audio"; under Windows, shared WASAPI, exclusive WASAPI and ASIO, and "CoreAudio"
+(settings coming from a Mac) opens shared WASAPI. `ClientConfig` validation accepts CoreAudio; label "Core Audio" in `Wording`.
 
-### Poste Avalonia
+### Avalonia studio app
 
-- `Platform/PlatformAudio.cs` remplace `Platform/Windows/WindowsAudio.cs` : moteur sur `MiniaudioBackend` sous Windows et macOS ; sous
-  Windows, `ApiRoutingBackend` confie `Api == Asio` (et l'énumération des pilotes ASIO, lue dans le registre) à `NAudioBackend`, tout le
-  reste à miniaudio. Micro du voice tracking par `MiniaudioInputBackend` partout. Décodeur NAudio de secours sous Windows quand FFmpeg manque.
-- Bibliothèque native absente, d'une autre architecture ou d'une autre version : retour sur l'horloge logicielle avec une ligne au journal,
-  comme avant. Au démarrage, une ligne dit le moteur ouvert (« Audio : miniaudio 0.11.26 (WASAPI), ASIO par NAudio, moteur 48000 Hz ; PFL… »).
-- `AudioHost.IsHardwareAudio` (au lieu de `IsWindowsAudio`) ; `PlatformChrome.HasAudioDrivers` vaut vrai sous Windows et macOS.
-- Licence de miniaudio dans « Aide › À propos › Licences tierces » et `LICENSE-miniaudio.txt` à côté de l'exécutable.
+- `Platform/PlatformAudio.cs` replaces `Platform/Windows/WindowsAudio.cs`: engine on `MiniaudioBackend` under Windows and macOS; under
+  Windows, `ApiRoutingBackend` hands `Api == Asio` (and the enumeration of ASIO drivers, read from the registry) to `NAudioBackend`, everything
+  else to miniaudio. Voice tracking microphone through `MiniaudioInputBackend` everywhere. Fallback NAudio decoder under Windows when FFmpeg is missing.
+- Native library absent, of another architecture or another version: fall back to the software clock with one line in the log,
+  as before. At startup, one line says the engine opened ("Audio : miniaudio 0.11.26 (WASAPI), ASIO par NAudio, moteur 48000 Hz ; PFL… ").
+- `AudioHost.IsHardwareAudio` (instead of `IsWindowsAudio`); `PlatformChrome.HasAudioDrivers` is true under Windows and macOS.
+- miniaudio's licence in "Aide › À propos › Licences tierces" and `LICENSE-miniaudio.txt` next to the executable.
 
-## Alternatives écartées
+## Alternatives rejected
 
-- **WASAPI en COM généré** (`ComWrappers`, `[GeneratedComInterface]`) : règle l'AOT sous Windows seulement, beaucoup de code COM à maintenir,
-  rien pour macOS.
-- **miniaudio appelé directement depuis C#** : structures de plusieurs dizaines de kilo-octets, unions et champs propres à chaque plate-forme,
-  qui changent d'une version à l'autre ; une erreur de disposition corrompt la mémoire en silence. La couche C tient en quelques fonctions.
-- **PortAudio** : construction plus lourde (CMake, une bibliothèque par backend), et son ASIO demande le SDK Steinberg ; aucun gain sur
-  miniaudio pour WASAPI et Core Audio.
-- **BASS** : licence commerciale par produit (ADR-0002), inadaptée à un produit loué à plusieurs radios.
-- **ASIO par miniaudio** : miniaudio ne gère pas ASIO ; il reste à NAudio, sous Windows seulement.
+- **WASAPI through generated COM** (`ComWrappers`, `[GeneratedComInterface]`): fixes AOT under Windows only, a lot of COM code to maintain,
+  nothing for macOS.
+- **miniaudio called directly from C#**: structures of several tens of kilobytes, unions and fields specific to each platform,
+  which change from one version to the next; a layout error silently corrupts memory. The C layer fits in a few functions.
+- **PortAudio**: heavier build (CMake, one library per backend), and its ASIO requires the Steinberg SDK; no gain over
+  miniaudio for WASAPI and Core Audio.
+- **BASS**: commercial licence per product (ADR-0002), unsuited to a product rented to several radios.
+- **ASIO through miniaudio**: miniaudio does not handle ASIO; it stays with NAudio, under Windows only.
 
-## Conséquences
+## Consequences
 
-- Le poste publié en Native AOT sous Windows a du son (WASAPI par miniaudio) ; le smoke `tools/aot-smoke.ps1` l'a vérifié au journal. ASIO
-  passe encore par NAudio (avertissements de découpage de NAudio.Asio à la publication ; non éprouvé en AOT faute de pilote ASIO).
-- macOS a ses sorties et son micro par Core Audio. Sur le Mac de construction, l'énumération Core Audio et l'ouverture de la sortie par
-  défaut fonctionnent ; les callbacks n'y ont pas pu être comptés par SSH (le système n'y fait tourner aucune E/S audio, `afplay` d'un
-  fichier silencieux reste bloqué aussi) : à éprouver depuis la session graphique d'un Mac.
-- Tests : `tests/Radio.Client.NativeAudio.Tests` sur le backend null (ouverture, start / stop / close répétés, format et période, tampon
-  toujours rempli, repli de l'exclusif simulé, aucune allocation sur le thread du pilote ni sur le thread de capture, bus du moteur rendu par
-  miniaudio, entrée qui livre des blocs) ; ils s'ignorent si la bibliothèque manque pour le RID courant. Les essais sur le vrai pilote
-  (énumération, identifiants comparés à NAudio, sortie par défaut en partage qui ne rend que du silence) demandent `RADIO_NATIVE_AUDIO_HARDWARE=1`.
-- Mettre à jour miniaudio ou l'API C : procédure dans [native/radioaudio/README.md](../../native/radioaudio/README.md) (trois binaires à
-  reconstruire, version d'interface à incrémenter avec le code C#).
-- Limites connues : pas de mode exclusif (« hog mode ») sous macOS ; un périphérique débranché arrête le flux (`MiniaudioInput.IsRunning`
-  passe à faux) sans notification remontée au poste ; une sortie ouverte sur le périphérique par défaut suit le changement de défaut du système
+- The studio app published in Native AOT under Windows has sound (WASAPI through miniaudio); the smoke test `tools/aot-smoke.ps1` verified it in the log. ASIO
+  still goes through NAudio (trimming warnings from NAudio.Asio at publish; not proven under AOT for lack of an ASIO driver).
+- macOS has its outputs and microphone through Core Audio. On the build Mac, Core Audio enumeration and opening of the default
+  output work; the callbacks could not be counted there over SSH (the system runs no audio I/O there, `afplay` of a silent
+  file stays blocked too): to be proven from a Mac's graphical session.
+- Tests: `tests/Radio.Client.NativeAudio.Tests` on the null backend (opening, repeated start / stop / close, format and period, buffer
+  always filled, simulated exclusive fallback, no allocation on the driver thread or on the capture thread, engine bus rendered by
+  miniaudio, input that delivers blocks); they skip themselves if the library is missing for the current RID. Tests on the real driver
+  (enumeration, identifiers compared with NAudio, default output in shared mode that only renders silence) require `RADIO_NATIVE_AUDIO_HARDWARE=1`.
+- Updating miniaudio or the C API: procedure in [native/radioaudio/README.md](../../native/radioaudio/README.md) (three binaries to
+  rebuild, interface version to increment along with the C# code).
+- Known limits: no exclusive mode ("hog mode") under macOS; an unplugged device stops the stream (`MiniaudioInput.IsRunning`
+  becomes false) without a notification going up to the studio app; an output opened on the default device follows the system's default change
   (miniaudio).

@@ -1,27 +1,29 @@
-# Code de conduite
+# Code of Conduct
 
-Ce projet accueille toute personne de bonne volonté, quels que soient son expérience, son origine, son identité, son âge, sa santé ou ses convictions.
+**English** · [Français](CODE_OF_CONDUCT.fr.md)
 
-## Ce qui est attendu
+This project welcomes anyone of good will, whatever their experience, background, identity, age, health or beliefs.
 
-- Parler avec respect, supposer la bonne foi, critiquer le travail et non la personne.
-- Accepter un désaccord et une décision des mainteneurs, demander qu'elle soit expliquée.
-- Aider les nouveaux à trouver leur place.
+## What is expected
 
-## Ce qui n'est pas accepté
+- Speak with respect, assume good faith, criticize the work and not the person.
+- Accept disagreement and a decision by the maintainers, and ask for it to be explained.
+- Help newcomers find their place.
 
-- Les insultes, les moqueries, les propos discriminatoires, les attaques personnelles.
-- Le harcèlement, public ou privé, et toute avance non désirée.
-- La publication d'informations privées sur quelqu'un sans son accord.
+## What is not accepted
 
-## Où il s'applique
+- Insults, mockery, discriminatory remarks, personal attacks.
+- Harassment, public or private, and any unwanted advances.
+- Publishing someone's private information without their consent.
 
-Dans tous les espaces du projet (issues, pull requests, discussions) et partout où quelqu'un parle au nom du projet.
+## Where it applies
 
-## Signaler un problème
+In all project spaces (issues, pull requests, discussions) and wherever someone speaks on behalf of the project.
 
-Prévenir les mainteneurs en privé, par le [formulaire de signalement privé](https://github.com/futurmedias-org/RadioPlayout/security/advisories/new), en commençant le titre
-par « Conduite ». Le signalement reste confidentiel. Selon la gravité, les mainteneurs demandent une correction, suspendent la participation ou l'interdisent. Un
-comportement grave peut aussi être [signalé à GitHub](https://docs.github.com/fr/communities/maintaining-your-safety-on-github/reporting-abuse-or-spam).
+## Reporting a problem
 
-Ce texte s'inspire du [Contributor Covenant](https://www.contributor-covenant.org/fr/version/2/1/code_of_conduct/).
+Contact the maintainers in private, through the [private reporting form](https://github.com/futurmedias-org/RadioPlayout/security/advisories/new), starting the title
+with "Conduct". The report stays confidential. Depending on its seriousness, the maintainers ask for a correction, suspend participation or ban it. Serious
+behavior can also be [reported to GitHub](https://docs.github.com/en/communities/maintaining-your-safety-on-github/reporting-abuse-or-spam).
+
+This text is inspired by the [Contributor Covenant](https://www.contributor-covenant.org/version/2/1/code_of_conduct/).

@@ -1,148 +1,150 @@
-# ADR-0058 — Connexion d'applications déclarées par la session de l'administration web (OpenID Connect)
+# ADR-0058 — Login of declared applications through the web administration session (OpenID Connect)
 
-**Date** : 2026-11-06 · **Statut** : accepté · **Contrat** : inchangé (routes hors de `/api`, aucune API côté poste)
+**English** · [Français](0058-connexion-des-applications-par-la-session-d-administration.fr.md)
 
-## Contexte
+**Date**: 2026-11-06 · **Status**: Accepted · **Contract**: unchanged (routes outside `/api`, no API on the studio app side)
 
-Une radio installe à côté du serveur des applications web qui ont leurs propres comptes (un wiki comme Outline, par exemple). L'exploitant veut qu'on n'y entre qu'en étant connecté à l'administration du serveur, avec les mêmes comptes, et sans mot de passe de plus.
+## Context
 
-La plupart de ces applications savent déléguer leur connexion à un fournisseur OpenID Connect (OIDC). Le serveur a déjà ce qu'il faut pour en être un : des comptes, une session de navigateur vérifiée à chaque requête (`AdminAuth.ValidateAsync`, ADR-0044), une limitation des tentatives, un journal d'audit. Trois contraintes :
+A radio installs, next to the server, web applications that have their own accounts (a wiki such as Outline, for example). The operator wants people to get in only when logged in to the server's administration, with the same accounts, and without one more password.
 
-- **Le cookie de session est `SameSite=Strict`.** Sur une navigation venue d'un autre site, il n'arrive pas : le serveur croirait à tort qu'il n'y a pas de session.
-- **La page de connexion porte `form-action 'self'`.** Chromium applique cette directive à toute la chaîne de redirections d'un formulaire : après le mot de passe, une redirection vers l'application serait bloquée.
-- **Rien de tout cela ne doit toucher l'antenne**, ni son démarrage.
+Most of these applications can delegate their login to an OpenID Connect (OIDC) provider. The server already has what it takes to be one: accounts, a browser session verified at every request (`AdminAuth.ValidateAsync`, ADR-0044), attempt limiting, an audit log. Three constraints:
 
-Une bibliothèque de fournisseur complète (IdentityServer, Duende, OpenIddict) apporterait des tables, des migrations et bien plus de surface qu'un flux par code pour quelques applications déclarées par l'exploitant. Le flux tient en quelques centaines de lignes, écrites ici et testées.
+- **The session cookie is `SameSite=Strict`.** On a navigation coming from another site, it does not arrive: the server would wrongly believe there is no session.
+- **The login page carries `form-action 'self'`.** Chromium applies this directive to the whole chain of redirects of a form: after the password, a redirect to the application would be blocked.
+- **None of this must touch the air**, nor its startup.
 
-## Décisions
+A full provider library (IdentityServer, Duende, OpenIddict) would bring tables, migrations and far more surface than a code flow for a few applications declared by the operator. The flow takes a few hundred lines, written here and tested.
 
-### Un fournisseur minimal, seulement s'il y a une déclaration
+## Decisions
 
-Sans déclaration, aucune route n'existe, aucune clé n'est créée, rien n'est lu en base. Avec une déclaration :
+### A minimal provider, only if there is a declaration
 
-| Route | Rôle |
+Without a declaration, no route exists, no key is created, nothing is read from the database. With a declaration:
+
+| Route | Role |
 |---|---|
-| `GET /oidc/authorize` | Le navigateur. Exige la session de l'administration, en connexion chiffrée. |
-| `POST /oidc/token` | L'application : le code contre les jetons. |
-| `GET` ou `POST /oidc/userinfo` | L'application : l'identité, avec le jeton d'accès. |
-| `GET /oidc/jwks` | La clé publique de signature. |
-| `GET /.well-known/openid-configuration` | La découverte. |
+| `GET /oidc/authorize` | The browser. Requires the administration session, over an encrypted connection. |
+| `POST /oidc/token` | The application: the code in exchange for tokens. |
+| `GET` or `POST /oidc/userinfo` | The application: the identity, with the access token. |
+| `GET /oidc/jwks` | The public signing key. |
+| `GET /.well-known/openid-configuration` | Discovery. |
 
-Hors de `/api` : ni en-tête de contrat, ni jeton des postes. Pas de compression sur `/oidc` (un jeton ne voyage jamais dans une réponse compressée, comme `/api/auth`).
+Outside `/api`: no contract header, no studio app token. No compression on `/oidc` (a token never travels in a compressed response, like `/api/auth`).
 
-Code d'autorisation seulement : ni implicite, ni mot de passe, ni jeton de renouvellement, ni client public. Secret de l'application obligatoire (`client_secret_basic` ou `client_secret_post`). PKCE accepté s'il est présent, méthode `S256` seulement ; une preuve sans défi est refusée, pour qu'on ne puisse pas retirer PKCE en chemin.
+Authorization code only: no implicit flow, no password, no renewal token, no public client. The application secret is mandatory (`client_secret_basic` or `client_secret_post`). PKCE accepted if present, method `S256` only; a proof without a challenge is refused, so that PKCE cannot be removed on the way.
 
-### L'ordre des contrôles sur `authorize`
+### The order of checks on `authorize`
 
-1. **L'application et son adresse de retour.** Adresse comparée à l'identique à celle déclarée (ni casse, ni barre finale, ni paramètre de plus). Sinon : page d'erreur 400 sur le serveur, **aucune redirection**, audit.
-2. **La demande.** Une demande mal formée revient à l'application avec `error` et `state` (`unsupported_response_type`, `invalid_scope`, `request_not_supported`…). `scope` doit contenir `openid`.
-3. **La session.** Mêmes contrôles que `ValidateAsync`, puisque c'est elle qui s'exécute : compte actif, mot de passe inchangé, session de moins de 12 h et active depuis moins de 2 h.
-4. **Le rôle.** En dessous du rôle minimal déclaré : `access_denied` vers l'application, audit.
+1. **The application and its return address.** Address compared identically to the declared one (no case, no trailing slash, no extra parameter). Otherwise: a 400 error page on the server, **no redirect**, audit.
+2. **The request.** A malformed request goes back to the application with `error` and `state` (`unsupported_response_type`, `invalid_scope`, `request_not_supported`…). `scope` must contain `openid`.
+3. **The session.** The same checks as `ValidateAsync`, since it is what runs: active account, password unchanged, session under 12 h old and active within the last 2 h.
+4. **The role.** Below the declared minimum role: `access_denied` to the application, audit.
 
-`prompt=none` sans session : `login_required`, sans formulaire. `prompt=login` et un `max_age` dépassé : `login_required`, car ce fournisseur ne sait pas refaire une connexion sans fermer celle de l'administration, et ne fait pas semblant de l'avoir refaite. `state` et `nonce` sont rendus tels quels.
+`prompt=none` without a session: `login_required`, without a form. `prompt=login` and an exceeded `max_age`: `login_required`, because this provider cannot redo a login without closing the administration's one, and does not pretend to have redone it. `state` and `nonce` are returned as they are.
 
-### `SameSite=Strict` : une page de relais, pas un cookie de plus
+### `SameSite=Strict`: a relay page, not one more cookie
 
-Une navigation venue d'un autre site arrive sans cookie, même pour un compte connecté. Affaiblir le cookie de session (`Lax`) ouvrirait toutes les pages de l'administration aux navigations d'autres sites pour ne servir qu'une route. Un second cookie plus laxiste rouvrirait la même porte.
+A navigation coming from another site arrives without a cookie, even for a logged-in account. Weakening the session cookie (`Lax`) would open all the administration pages to navigations from other sites to serve just one route. A second, laxer cookie would reopen the same door.
 
-`authorize` sans cookie rend donc une **page de relais** : `<meta http-equiv="refresh">` vers la même adresse, avec `relais=1`, et un lien de secours. Cette navigation part d'une page du serveur : le navigateur envoie le cookie Strict s'il existe. Sans script, CSP inchangée.
+`authorize` without a cookie therefore returns a **relay page**: `<meta http-equiv="refresh">` to the same address, with `relais=1`, and a fallback link. This navigation starts from a page of the server: the browser sends the Strict cookie if it exists. No script, CSP unchanged.
 
 ```text
-Application ──navigation──► authorize                     (pas de cookie, ou pas de session)
-                               │ 200, page de relais
+Application ──navigation──► authorize                     (no cookie, or no session)
+                               │ 200, relay page
                                ▼
-                            authorize?relais=1             (le cookie arrive s'il existe)
-                               ├─ session valide ─────────► 302 vers l'application, avec le code
-                               └─ pas de session ─────────► /admin/login?rd=authorize?relais=2
-                                                               │ formulaire (et étape TOTP)
+                            authorize?relais=1             (the cookie arrives if it exists)
+                               ├─ valid session ──────────► 302 to the application, with the code
+                               └─ no session ─────────────► /admin/login?rd=authorize?relais=2
+                                                               │ form (and TOTP step)
                                                                ▼
                                                             authorize?relais=2
-                                                               │ 200, page de relais
+                                                               │ 200, relay page
                                                                ▼
-                                                            authorize?relais=1 ──► 302 vers l'application
+                                                            authorize?relais=1 ──► 302 to the application
 ```
 
-`relais=2` existe pour la seconde contrainte : le formulaire de connexion ne doit jamais s'enchaîner en redirections jusqu'à l'application. La page de relais casse la chaîne, le rafraîchissement n'est plus l'envoi d'un formulaire.
+`relais=2` exists for the second constraint: the login form must never chain redirects all the way to the application. The relay page breaks the chain, the refresh is no longer the sending of a form.
 
-**Rien ne boucle tout seul** : la seule façon de repasser par la connexion est un formulaire à remplir. `relais` est un simple marqueur, sans valeur de sécurité : un tiers qui l'ajoute à la main n'obtient que le formulaire de connexion.
+**Nothing loops by itself**: the only way to go through the login again is a form to fill in. `relais` is a simple marker, with no security value: a third party who adds it by hand gets only the login form.
 
-Cette page laisse un autre site déclencher `authorize` avec la session de la victime, ce que `SameSite=Strict` empêchait. C'est le fonctionnement normal d'un fournisseur OIDC : le code ne part que vers l'adresse déclarée, et l'application rejette un `state` qu'elle n'a pas émis. Aucune donnée ne revient au site qui a lancé la navigation. La protection reste entière pour tout le reste de l'administration.
+This page lets another site trigger `authorize` with the victim's session, which `SameSite=Strict` prevented. This is the normal operation of an OIDC provider: the code goes only to the declared address, and the application rejects a `state` that it did not issue. No data comes back to the site that started the navigation. The protection stays whole for everything else in the administration.
 
-Vérifié dans un vrai navigateur Chromium, le 2026-11-06, sur un banc local avec un faux client sur un autre site (`localhost` contre `127.0.0.1`) : un clic depuis l'autre site arrive sans cookie, la page de relais le fait repartir avec, le code revient sans mot de passe. Sans session, on arrive au formulaire de connexion. Un formulaire `form-action 'self'` qui redirige directement vers un autre site est bien bloqué (`violates the following Content Security Policy directive: "form-action 'self'"`) ; le même avec une page intermédiaire passe. Firefox et Safari n'ont pas été essayés : le lien « Continuer » de la page de relais reste un secours dans tout navigateur, car un clic sur un lien de même origine porte toujours le cookie.
+Checked in a real Chromium browser, on 2026-11-06, on a local bench with a fake client on another site (`localhost` against `127.0.0.1`): a click from the other site arrives without a cookie, the relay page sends it off again with it, the code comes back without a password. Without a session, you land on the login form. A `form-action 'self'` form that redirects directly to another site is indeed blocked (`violates the following Content Security Policy directive: "form-action 'self'"`); the same with an intermediate page goes through. Firefox and Safari were not tried: the "Continuer" ("Continue") link of the relay page remains a fallback in any browser, because a click on a same-origin link always carries the cookie.
 
-### Code et jeton d'accès : en mémoire, à usage court
+### Code and access token: in memory, short-lived
 
-- **Code** : aléatoire, 60 s, usage unique, lié à l'application, à l'adresse de retour et à l'empreinte du mot de passe. Un second usage échoue et retire le jeton déjà délivré (RFC 6749, 4.1.2). Une application, une adresse ou une preuve PKCE fausses brûlent le code : il a fuité.
-- **Jeton d'accès** : opaque (32 octets aléatoires, aucun contenu), 5 minutes par défaut (`RADIO_OIDC_ACCESS_TOKEN_MINUTES`, de 1 à 720, soit la durée maximale d'une session). Pas de jeton de renouvellement.
-- En mémoire, gardés par leur empreinte SHA-256, 20 000 au plus. Un redémarrage les perd : l'application refait la connexion. Pas de table, pas de migration.
-- `token` et `userinfo` **relisent le compte à chaque appel** : désactivé, supprimé, mot de passe changé ou rôle retiré, et c'est fini.
+- **Code**: random, 60 s, single use, tied to the application, to the return address and to the fingerprint of the password. A second use fails and removes the token already issued (RFC 6749, 4.1.2). A wrong application, address or PKCE proof burns the code: it has leaked.
+- **Access token**: opaque (32 random bytes, no content), 5 minutes by default (`RADIO_OIDC_ACCESS_TOKEN_MINUTES`, from 1 to 720, the maximum duration of a session). No renewal token.
+- In memory, kept by their SHA-256 fingerprint, 20,000 at most. A restart loses them: the application redoes the login. No table, no migration.
+- `token` and `userinfo` **re-read the account at every call**: disabled, deleted, password changed or role removed, and it is over.
 
-Conséquence voulue : une application qui revérifie son jeton sur `userinfo` après son expiration perd sa session et doit repasser par `authorize`, donc par la session de l'administration. Voir « Une session déjà ouverte ».
+Intended consequence: an application that re-checks its token on `userinfo` after its expiry loses its session and must go through `authorize` again, therefore through the administration session. See "An already open session".
 
 ### `id_token`
 
-JWT RS256 (l'algorithme que tout client OIDC doit connaître), `iss`, `sub`, `aud`, `azp`, `iat`, `exp`, `auth_time`, `nonce` s'il a été donné, et les revendications des scopes accordés. Clé RSA 2048 créée à la première demande, gardée en base (`ServerSettings`, `oidc.signing.rsa`), publiée sur `/oidc/jwks`. Elle n'est pas chiffrée, comme le secret des jetons des postes et les clés de protection des données : la clé de chiffrement serait dans la même base (mêmes raisons qu'ADR-0041 et ADR-0053). Une base coupée au démarrage n'empêche rien : elle n'est lue qu'au premier besoin. Pas de rotation automatique : supprimer la ligne et relancer le serveur en crée une autre.
+RS256 JWT (the algorithm that every OIDC client must know), `iss`, `sub`, `aud`, `azp`, `iat`, `exp`, `auth_time`, `nonce` if given, and the claims of the granted scopes. RSA 2048 key created at the first request, kept in the database (`ServerSettings`, `oidc.signing.rsa`), published on `/oidc/jwks`. It is not encrypted, like the studio app token secret and the data protection keys: the encryption key would be in the same database (same reasons as ADR-0041 and ADR-0053). A database that is down at startup prevents nothing: it is read only at first need. No automatic rotation: deleting the row and restarting the server creates another.
 
-`iss` vient de la configuration, jamais de l'en-tête `Host` de la requête.
+`iss` comes from the configuration, never from the request's `Host` header.
 
-### L'identité
+### The identity
 
-| Revendication | Scope | Valeur |
+| Claim | Scope | Value |
 |---|---|---|
-| `sub` | `openid` | Le numéro du compte, jamais réattribué. |
-| `name` | `profile` | Le nom affiché, sinon l'identifiant. |
-| `preferred_username` | `profile` | L'identifiant. |
-| `email` | `email` | `<identifiant>@<domaine réglé>`. |
+| `sub` | `openid` | The account number, never reassigned. |
+| `name` | `profile` | The display name, otherwise the login. |
+| `preferred_username` | `profile` | The login. |
+| `email` | `email` | `<login>@<configured domain>`. |
 
-**Les comptes de ce produit n'ont pas d'adresse de courriel** (`UserRow`), or beaucoup d'applications en exigent une. L'adresse est donc **synthétique** : aucun courrier n'y arrive, elle ne sert que d'identifiant stable. L'identifiant en minuscules si c'est déjà une partie locale correcte (`julie`). Sinon lettres sans accent, le reste en tirets, suivi de `+<numéro du compte>` : `Éric` donne `eric+12`, et le signe `+` ne vient jamais du premier cas, donc deux comptes ne se confondent pas.
+**The accounts of this product have no email address** (`UserRow`), yet many applications require one. The address is therefore **synthetic**: no mail arrives there, it serves only as a stable identifier. The login in lower case if it is already a correct local part (`julie`). Otherwise letters without accents, the rest as dashes, followed by `+<account number>`: `Éric` gives `eric+12`, and the `+` sign never comes from the first case, so two accounts are not confused.
 
-`email_verified` n'est **jamais** affirmé : personne n'a vérifié cette adresse. C'est aussi une sûreté : une application qui rattache les comptes par adresse vérifiée ne donnera pas à un compte recréé sous le même identifiant les données de l'ancien (`sub` différent, adresse non vérifiée : refus).
+`email_verified` is **never** asserted: nobody has verified this address. This is also a safety: an application that links accounts by verified address will not give an account recreated under the same login the data of the old one (different `sub`, unverified address: refusal).
 
-### Déclaration et secrets
+### Declaration and secrets
 
-Par la configuration, jamais dans le code : `RADIO_OIDC_CLIENTS` (JSON : identifiant, adresse de retour, fichier du secret, rôle minimal, libellé, adresse du menu), `RADIO_OIDC_ISSUER`, `RADIO_OIDC_EMAIL_DOMAIN`. Chart : `oidc.*`, secret par `existingSecret`.
+Through configuration, never in the code: `RADIO_OIDC_CLIENTS` (JSON: identifier, return address, secret file, minimum role, label, menu address), `RADIO_OIDC_ISSUER`, `RADIO_OIDC_EMAIL_DOMAIN`. Chart: `oidc.*`, secret through `existingSecret`.
 
-**Le secret est un fichier relu à chaque échange** : avec un Secret monté, le changer ne demande pas de relancer le serveur, donc pas de coupure d'antenne. Comparaison à temps constant sur les empreintes, avec le même travail pour une application inconnue. Un fichier illisible, vide ou de moins de 16 caractères ne laisse entrer personne, et le journal le dit (le chemin, jamais le contenu).
+**The secret is a file re-read at every exchange**: with a mounted Secret, changing it does not require restarting the server, hence no air cut. Constant-time comparison on fingerprints, with the same work for an unknown application. A file that is unreadable, empty or shorter than 16 characters lets nobody in, and the log says so (the path, never the content).
 
-**Une déclaration fausse ne bloque jamais le démarrage** : une ligne au journal, l'application fautive (ou le module entier si l'émetteur ou le domaine sont faux) reste éteinte. Un rôle illisible écarte l'application : il ne devient jamais « tout le monde ».
+**A wrong declaration never blocks startup**: one log line, the faulty application (or the whole module if the issuer or the domain are wrong) stays off. An unreadable role rules the application out: it never becomes "everybody".
 
-Déclarer ou modifier une application change la ConfigMap, donc relance le pod (quelques secondes hors antenne, comme tout changement de configuration du chart). Le secret, non.
+Declaring or modifying an application changes the ConfigMap, therefore restarts the pod (a few seconds off air, like any change of the chart's configuration). The secret does not.
 
 ### Transport
 
-`authorize` n'est jamais servi en clair depuis le réseau (mêmes en-têtes et même page que `/admin`) : il porte le cookie de session. `token` et `userinfo` exigent une connexion chiffrée ou locale, **sauf si l'exploitant accepte le clair** (`RADIO_OIDC_PLAIN_BACKCHANNEL=true`) : une application voisine dans le même cluster appelle le port http du Service, sur le réseau des pods, et n'a pas à faire confiance au certificat auto-signé du serveur (ADR-0039). Sans cette valeur, elle aurait à embarquer ce certificat, et à le suivre s'il change. C'est un choix explicite, éteint par défaut. Le navigateur, lui, ne passe jamais en clair vers le serveur.
+`authorize` is never served in clear from the network (same headers and same page as `/admin`): it carries the session cookie. `token` and `userinfo` require an encrypted or local connection, **unless the operator accepts clear text** (`RADIO_OIDC_PLAIN_BACKCHANNEL=true`): a neighbouring application in the same cluster calls the http port of the Service, on the pod network, and does not have to trust the server's self-signed certificate (ADR-0039). Without this value, it would have to embed this certificate, and follow it if it changes. It is an explicit choice, off by default. The browser, for its part, never goes to the server in clear.
 
-### Limitation, audit, journal
+### Limiting, audit, log
 
-- **`token`** : `LoginThrottle` à part, 10 échecs par application et par adresse, 30 par adresse, en 15 minutes, puis 15 minutes de 429 sans regarder le secret. Pas de blocage pour toutes les adresses : un tiers ne peut pas fermer la porte à l'application.
-- **Audit** : `oidc.connexion` (accordée ou refusée, compte, application, raison), `oidc.jeton` (échecs d'échange). Ni jeton, ni code, ni secret, ni adresse fournie par le demandeur.
-- **Journal** : les redirections sont posées à la main (`Results.Redirect` écrit son adresse au journal, et celle-ci porte le code). Un test vérifie sur le journal complet, niveau Trace, qu'aucun code, jeton ni secret n'y figure.
+- **`token`**: a separate `LoginThrottle`, 10 failures per application and per address, 30 per address, in 15 minutes, then 15 minutes of 429 without looking at the secret. No blocking for all addresses: a third party cannot close the door on the application.
+- **Audit**: `oidc.connexion` (granted or refused, account, application, reason), `oidc.jeton` (exchange failures). No token, no code, no secret, no address supplied by the requester.
+- **Log**: redirects are set by hand (`Results.Redirect` writes its address to the log, and this one carries the code). A test checks on the full log, Trace level, that no code, token or secret appears in it.
 
-### Rien ne touche l'antenne
+### Nothing touches the air
 
-Aucune tâche de fond, aucune ressource partagée avec l'antenne : le module ne s'exécute que dans une requête HTTP, comme une page de l'administration. Toute exception devient une réponse d'erreur et une ligne de journal. Rien n'est lu en base au démarrage.
+No background task, no resource shared with the air: the module runs only inside an HTTP request, like an administration page. Any exception becomes an error response and a log line. Nothing is read from the database at startup.
 
-### Une session déjà ouverte
+### An already open session
 
-**Le fournisseur ne ferme pas une session déjà ouverte par une application** : il n'a aucun moyen de la joindre. Ce qui se passe ensuite dépend de l'application. Il ne peut que refuser ce qu'elle lui demande : `authorize` et `userinfo`. Chaque application doit donc être regardée à sa déclaration, et cette durée dite à l'exploitant.
+**The provider does not close a session already opened by an application**: it has no way to reach it. What happens next depends on the application. It can only refuse what the application asks it: `authorize` and `userinfo`. Each application must therefore be looked at when it is declared, and this duration told to the operator.
 
-Exemple : Outline 1.12.0. Sa session dure 3 mois, en dur, sans réglage. Une tâche relit `userinfo` au chargement d'une page, à partir d'une heure après la connexion, avec le jeton obtenu à la connexion. Avec un jeton court, ce jeton a expiré : il perd sa session à la première vérification, et repasse par `authorize`. En pratique, sa session suit donc celle de l'administration, à une heure près, tant que l'onglet est rechargé.
+Example: Outline 1.12.0. Its session lasts 3 months, hard-coded, with no setting. A task re-reads `userinfo` when a page loads, from one hour after login, with the token obtained at login. With a short token, this token has expired: it loses its session at the first check, and goes through `authorize` again. In practice, its session therefore follows that of the administration, to within an hour, as long as the tab is reloaded.
 
-## Conséquences
+## Consequences
 
-- Route `/oidc/*` et `/.well-known/openid-configuration` à publier si l'administration passe par un ingress dédié (`adminIngress` ne route que `/admin`) ; l'ingress des postes les publie déjà.
-- Groupe « Applications » dans le menu de l'administration, pour les comptes qui ont le rôle requis et les applications qui déclarent une adresse (`url`).
-- Une application voisine qui appelle le port http doit être ouverte par `networkPolicy.extraIngress`.
-- Un redémarrage du serveur invalide les codes et jetons en cours : une connexion en cours de route échoue, et se refait.
-- Avec un pod par station (ADR-0042), codes et jetons sont propres au pod : `authorize` et `token` doivent aller au même.
+- The routes `/oidc/*` and `/.well-known/openid-configuration` must be published if the administration goes through a dedicated ingress (`adminIngress` routes only `/admin`); the studio apps' ingress already publishes them.
+- An "Applications" group in the administration menu, for the accounts that have the required role and the applications that declare an address (`url`).
+- A neighbouring application that calls the http port must be opened by `networkPolicy.extraIngress`.
+- A server restart invalidates the codes and tokens in progress: a login in mid-course fails, and is redone.
+- With one pod per station (ADR-0042), codes and tokens are specific to the pod: `authorize` and `token` must go to the same one.
 
-## Hors périmètre
+## Out of scope
 
-- **Jeton de renouvellement**, flux implicite et client public (pas de secret). La connexion repasse par la session de l'administration, c'est le but.
-- **Déconnexion pilotée par le fournisseur** (back-channel logout, `end_session_endpoint`). Pas utile tant que les applications visées ne la prennent pas en charge.
-- **Écran de consentement** : les applications sont déclarées par l'exploitant, et pas par des tiers.
-- **`POST` sur `authorize`**, paramètres `request`, `request_uri` et `claims` : refusés ou ignorés, annoncés comme tels par la découverte quand elle le prévoit.
+- **Renewal token**, implicit flow and public client (no secret). The login goes back through the administration session, that is the point.
+- **Provider-driven logout** (back-channel logout, `end_session_endpoint`). Not useful as long as the targeted applications do not support it.
+- **Consent screen**: the applications are declared by the operator, not by third parties.
+- **`POST` on `authorize`**, parameters `request`, `request_uri` and `claims`: refused or ignored, announced as such by discovery when it provides for it.
 
-## Complément du 2026-11-06 : un droit par application
+## Addendum of 2026-11-06: one permission per application
 
-Le rôle minimal est remplacé par le droit `applications.<id>`, joker `applications.*` possible ([ADR-0059](0059-droits-par-compte.md)). `minRole` reste lu pour qu'une mise à jour n'ouvre rien de plus : sa valeur s'ajoute au droit, par l'ancien rôle déduit, avec un avertissement au journal. Aucune valeur n'a à changer ; les comptes d'avant la mise à jour ont reçu `applications.*`, un compte créé depuis reçoit le droit sur sa page.
+The minimum role is replaced by the permission `applications.<id>`, wildcard `applications.*` possible ([ADR-0059](0059-droits-par-compte.md)). `minRole` is still read so that an update opens nothing more: its value is added to the permission, through the deduced old role, with a warning in the log. No value has to change; the accounts from before the update received `applications.*`, an account created since receives the permission on its page.

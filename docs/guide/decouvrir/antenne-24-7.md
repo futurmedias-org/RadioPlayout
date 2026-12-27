@@ -1,53 +1,55 @@
-# L'antenne 24/7 : le serveur tient, le poste pilote
+# 24/7 on air: the server holds the air, the studio app drives it
 
-Le serveur est toujours là : il joue l'antenne par défaut, reprend la main si un studio disparaît, et continue même sans sa base de
-données. Le poste choisit à la connexion s'il télécommande le serveur ou s'il joue lui-même.
+**English** · [Français](antenne-24-7.fr.md)
 
-## Deux façons de travailler au poste
+The server is always there: it plays the air by default, takes over if a studio disappears, and keeps going even without its database. The studio app chooses at
+sign-in whether it remote-controls the server or plays by itself.
 
-| | Télécommande | Studio local |
+## Two ways to work at the studio app
+
+| | Remote control | Local studio |
 |---|---|---|
-| Qui joue | le serveur | le poste, sur sa carte son |
-| Qui diffuse (encodeurs) | le serveur | le serveur reste en veille chaude ; les encodeurs envoient du silence au rythme réel, le montage Icecast reste ouvert |
-| Ce que fait le poste | il envoie des commandes et affiche l'état poussé par le serveur | il fait tourner l'automation partagée sur son moteur local |
-| Si le poste disparaît | rien ne change, l'antenne continue | le serveur reprend l'antenne à l'heure courante après le bail (5 s) |
-| Usage | régie standard, poste de programmation | studio qui veut sa propre carte son (fader, latence courte) |
+| Who plays | the server | the studio app, on its sound card |
+| Who broadcasts (encoders) | the server | the server stays in hot standby; the encoders send silence at real-time pace, the Icecast mount stays open |
+| What the studio app does | it sends commands and shows the state pushed by the server | it runs the shared automation on its local engine |
+| If the studio app disappears | nothing changes, the air goes on | the server takes the air back at the current time after the lease (5 s) |
+| Use | standard studio, scheduling workstation | a studio that wants its own sound card (fader, short latency) |
 
-Le choix se fait sur l'écran de connexion (« Télécommande : le serveur joue l'antenne ; ce poste la pilote » / « Studio local : ce poste
-joue l'antenne sur sa carte son »).
+The choice is made on the sign-in screen ("Télécommande : le serveur joue l'antenne ; ce poste la pilote" (Remote control: the server plays the air; this studio
+app drives it) / "Studio local : ce poste joue l'antenne sur sa carte son" (Local studio: this studio app plays the air on its sound card)).
 
-## Le verrou d'antenne
+## The on-air lock
 
-Une seule source tient l'antenne à la fois. Le verrou est une ligne par station en base, avec un **bail** renouvelé par battement de cœur.
+Only one source holds the air at a time. The lock is one row per station in the database, with a **lease** renewed by a heartbeat.
 
-- **Le serveur est le détenteur par défaut** : un studio lui prend l'antenne sans formalité, le serveur passe en veille chaude avec un fondu.
-- **Prendre l'antenne à un autre studio** exige la prise forcée (droit `antenne.forcer`, tracée en incident).
-- **Sans battement pendant 5 s**, le serveur reprend l'antenne à l'heure courante avec un fondu d'entrée (mesuré : 1,2 s après la
-  disparition du client dans le test de résilience, bail réduit à 1 s).
-- Les autres postes voient qui tient l'antenne (« STUDIO … (lecture seule) ») ; leurs commandes d'antenne sont désactivées, mais ils peuvent
-  encore éditer la playlist (insérer, retirer, déplacer, recycler).
+- **The server is the default holder**: a studio takes the air from it without formality, and the server goes into hot standby with a fade.
+- **Taking the air from another studio** requires a forced takeover (permission `antenne.forcer`, recorded as an incident).
+- **With no heartbeat for 5 s**, the server takes the air back at the current time with a fade-in (measured: 1.2 s after the client disappeared in the resilience
+  test, lease reduced to 1 s).
+- The other studio apps see who holds the air ("STUDIO … (lecture seule)" (STUDIO … (read-only))); their on-air commands are disabled, but they can
+  still edit the playlist (insert, remove, move, recycle).
 
-## Ce qui tient l'antenne debout
+## What keeps the air up
 
-| Panne | Comportement |
+| Failure | Behaviour |
 |---|---|
-| **Base de données perdue** | L'antenne continue : la playlist est en mémoire, les écritures (playlist, historique, incidents) sont mises en file et rejouées au retour de la base. Le verrou n'est jamais relâché. |
-| **Serveur redémarré** (watchdog, mise à jour, crash) | Docker ou Kubernetes le relance en quelques secondes ; il reprend **à l'heure courante** : ce qui aurait dû passer est sauté, l'élément théoriquement à l'antenne repart à sa position.  |
-| **Studio disparu** | Reprise par le serveur après le bail. Si le studio revient, il apprend au battement suivant qu'il a perdu la main et coupe son son local. |
-| **Fichier manquant ou corrompu** | Sauté avec un incident ; l'autre player n'est pas touché (FFmpeg tourne dans un processus à part). |
-| **Silence d'antenne** (AUTO, serveur) | Après 10 s sous −50 dBFS : déclencheur « Silence » des actions, puis élément suivant, puis remplissage de secours, palier toutes les 15 s. |
-| **Programmation qui s'arrête** | Génération automatique chaque nuit jusqu'à J+14 ; incident au poste si l'horizon passe sous 7 jours. |
-| **Lien réseau du studio local coupé** | Le poste continue sur son cache, met son historique de diffusion en file et le pousse au retour du lien. |
+| **Database lost** | The air goes on: the playlist is in memory, writes (playlist, history, incidents) are queued and replayed when the database comes back. The lock is never released. |
+| **Server restarted** (watchdog, update, crash) | Docker or Kubernetes restarts it within seconds; it resumes **at the current time**: what should have played is skipped, and the item that should theoretically be on air restarts at its position. |
+| **Studio gone** | The server takes over after the lease. If the studio comes back, it learns at the next heartbeat that it lost control and cuts its local sound. |
+| **Missing or corrupt file** | Skipped with an incident; the other player is not affected (FFmpeg runs in a separate process). |
+| **Dead air** (AUTO, server) | After 10 s below −50 dBFS: the "Silence" trigger of the actions, then the next item, then fallback filling, one step every 15 s. |
+| **Scheduling stops** | Automatic generation every night up to D+14; an incident in the studio app if the horizon drops under 7 days. |
+| **Local studio's network link cut** | The studio app keeps going on its cache, queues its airing history and pushes it when the link comes back. |
 
-Ces scénarios sont rejoués par les tests d'intégration (vrai moteur audio, vrais fichiers, panne de base injectée) : voir
-[Développement](../../developpement.md).
+These scenarios are replayed by the integration tests (real audio engine, real files, injected database failure): see
+[Development](../../developpement.md).
 
-## Une heure qui tient à la seconde
+## An hour that holds to the second
 
-Le serveur garde aussi la forme de l'heure :
+The server also keeps the shape of the hour:
 
-- **le top part à 00:00** (±20 ms mesurés), préchargé 30 s avant, le titre en cours en fondu ([Heures fixes](../programmation/heures-fixes.md)) ;
-- **un trou avant le top est comblé par un bouche-trou** musical ([Bouche-trou et secours](../programmation/bouche-trou-secours.md)) ;
-- **l'heure générée fait 60:00 écrans compris**, à −5 s / +10 s ([Durée d'antenne et heure complète](../programmation/heure-complete.md)).
+- **the top starts at 00:00** (±20 ms measured), preloaded 30 s before, the current track fading out ([Fixed times](../programmation/heures-fixes.md));
+- **a gap before the top is filled by a music filler** ([Filler and fallback](../programmation/bouche-trou-secours.md));
+- **the generated hour is 60:00 long, ad breaks included**, at −5 s / +10 s ([Air time and the full hour](../programmation/heure-complete.md)).
 
-Décisions : [ADR-0008](../../adr/0008-automation-partagee-et-verrou-antenne.md), [ADR-0015](../../adr/0015-securite-antenne-logger-reporting.md).
+Decisions: [ADR-0008](../../adr/0008-automation-partagee-et-verrou-antenne.md), [ADR-0015](../../adr/0015-securite-antenne-logger-reporting.md).

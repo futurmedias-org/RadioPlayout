@@ -1,97 +1,93 @@
-# ADR-0013 — Encodeurs de flux, chaîne DSP, métadonnées
+# ADR-0013 — Stream encoders, DSP chain, metadata
 
-**Statut** : accepté (2026-09-21)
+**English** · [Français](0013-encodeurs-dsp-metadonnees.fr.md)
 
-**Décisions** :
-- **Prise de son sur le bus** (`MixBus.AddTap`) : le thread audio écrit chaque bloc rendu dans un anneau SPSC pré-alloué,
-  l'encodeur le lit à son rythme ; en retard, le bloc est perdu et compté, le rendu n'attend jamais. Un bus porte jusqu'à
-  quatre prises (encodeurs, logger d'antenne au jalon 10, PFL).
-- **Chaîne DSP post-master** (`IDspStage`, `DspChain`) sur le thread audio, contrat RT strict : gain et limiteur de crête
-  fournis ; un étage qui lève met la chaîne en contournement, le son passe brut, événement `DspFault`. Le traitement
-  multibande n'est pas dans le moteur : il reste externe (Stereo Tool en ligne de commande via `ProcessorCommand`, PCM
-  stdin → stdout, devant FFmpeg), ce qui correspond à la chaîne existante de la station pilote. L'hébergement VST est un
-  `IDspStage` du client Windows, non livré en V1 (le serveur est Linux).
-- **Encodage par sous-processus FFmpeg** (LGPL déjà embarqué) : MP3 (libmp3lame), AAC (ADTS), Opus (Ogg), à partir de
-  PCM f32le au rythme réel. Bus muet (veille chaude, sortie fermée) → silence au rythme réel : le montage reste ouvert,
-  les auditeurs restent connectés.
-- **Serveurs** : Icecast 2 par `SOURCE` HTTP/1.0 + Basic (compatible 2.3 → 2.5, comme libshout), SHOUTcast v1 (port + 1,
-  mot de passe, `OK2`, en-têtes `icy-*`) et v2 en mode compatible (`mot de passe:#id`). Reconnexion à recul exponentiel
-  1, 2, 4 … 60 s ; la pompe PCM et FFmpeg ne s'arrêtent jamais pendant une coupure, la file d'octets est bornée
-  (6 s, les plus anciens sont jetés) et purgée à la reconnexion pour repartir du direct.
-- **Métadonnées** par connexion HTTP séparée (`/admin/metadata`, `/admin.cgi`), jamais dans le flux ; mode `Off`,
-  `Immediate` ou `Delayed` (compensation du tampon encodeur + lecteur, 8 s par défaut) ; un titre en attente est remplacé
-  par le suivant ; renvoi après reconnexion. Le titre ne change que pour les types autorisés (musique par défaut) :
-  un jingle ne remplace pas le titre.
-- **Now-playing** : fichiers texte / JSON / XML écrits atomiquement et webhook JSON, mêmes règles de titre.
-- **Où tournent les encodeurs** : là où joue l'automation. Le serveur les tient quand il a l'antenne et en veille chaude
-  (silence). Un studio local qui voudrait diffuser lui-même utilisera le même code sur son bus ON AIR, mais pas sur le
-  même montage en même temps : V1 recommande le mode télécommande (le serveur joue et diffuse) ou un encodeur externe
-  sur la console du studio.
+**Status**: accepted (2026-09-21)
 
-**Alternatives écartées** : encodeur in-process (LAME/Opus natifs : dépendances par plateforme, risque pour l'antenne) ;
-`PUT` + `Expect: 100-continue` seul (Icecast < 2.4.1 le refuse) ; métadonnées in-band ICY (impossible avec Ogg, cassent
-les lecteurs sur reconnexion) ; couper le flux en veille chaude (les auditeurs décrochent à chaque prise d'antenne studio).
+**Decisions**:
+- **Tapping the bus** (`MixBus.AddTap`): the audio thread writes each rendered block into a pre-allocated SPSC ring, and the encoder reads it at its own
+  pace; if it falls behind, the block is lost and counted, and the rendering never waits. A bus carries up to four taps (encoders, on-air logger at
+  milestone 10, PFL).
+- **Post-master DSP chain** (`IDspStage`, `DspChain`) on the audio thread, with a strict RT contract: gain and peak limiter provided; a stage that
+  throws puts the chain in bypass, the sound goes through raw, `DspFault` event. Multiband processing is not in the engine: it stays external (Stereo
+  Tool on the command line through `ProcessorCommand`, PCM stdin → stdout, in front of FFmpeg), which matches the pilot station's existing chain. VST
+  hosting is an `IDspStage` of the Windows client, not delivered in V1 (the server is Linux).
+- **Encoding through an FFmpeg subprocess** (LGPL, already bundled): MP3 (libmp3lame), AAC (ADTS), Opus (Ogg), from f32le PCM at real-time pace. Muted
+  bus (hot standby, output closed) → silence at real-time pace: the mount stays open, the listeners stay connected.
+- **Servers**: Icecast 2 through HTTP/1.0 `SOURCE` + Basic (compatible 2.3 → 2.5, like libshout), SHOUTcast v1 (port + 1, password, `OK2`, `icy-*`
+  headers) and v2 in compatible mode (`password:#id`). Reconnection with exponential backoff 1, 2, 4 … 60 s; the PCM pump and FFmpeg never stop during
+  an outage, the byte queue is bounded (6 s, the oldest are dropped) and purged on reconnection to restart from the live signal.
+- **Metadata** through a separate HTTP connection (`/admin/metadata`, `/admin.cgi`), never in the stream; mode `Off`, `Immediate` or `Delayed`
+  (compensation for the encoder + player buffer, 8 s by default); a pending title is replaced by the next one; resent after reconnection. The title
+  only changes for the allowed types (music by default): a jingle does not replace the title.
+- **Now-playing**: text / JSON / XML files written atomically and a JSON webhook, same title rules.
+- **Where the encoders run**: where the automation plays. The server holds them when it has the air and in hot standby (silence). A local studio that
+  wanted to broadcast by itself would use the same code on its ON AIR bus, but not on the same mount at the same time: V1 recommends the remote
+  control mode (the server plays and broadcasts) or an external encoder on the studio console.
 
-**Mesure** : voir `tools/endurance.sh` (soak headless avec mini Icecast, débit, reconnexions, mémoire).
+**Alternatives rejected**: an in-process encoder (native LAME/Opus: per-platform dependencies, a risk for the air); `PUT` + `Expect: 100-continue` alone
+(Icecast < 2.4.1 refuses it); in-band ICY metadata (impossible with Ogg, breaks players on reconnection); cutting the stream in hot standby (listeners
+drop at every studio air takeover).
 
-## Complément du 2026-10-08 — sorties mortes sans alerte après 53 h 22 min (station pilote) et chiens de garde
+**Measurement**: see `tools/endurance.sh` (headless soak with a mini Icecast, throughput, reconnections, memory).
 
-**Incident** (serveur 0.1.0-36, Stereo Tool intégré ADR-0041 actif) : service démarré le 03/10 à 23:07:15 ; le 06/10 vers 04:29:50, le flux
-« icecast » (MP3 128 vers `/live` sur l'Icecast local, signal traité) **et** le logger d'antenne cessent de recevoir du son au même instant.
-À 04:30:00 Icecast déconnecte la source (« socket timeout », `source-timeout` 10 s). radio-server ne voit rien pendant plus de deux jours :
-statut « Streaming » avec un compteur figé à 3 002 265 ko, socket vers 127.0.0.1:8000 en CLOSE-WAIT, pas de reconnexion, pas d'incident ;
-seul symptôme au journal, « métadonnées refusées (HTTP 400) » à chaque titre (Icecast : « metadata on non-existent source /live ») ; piges
-horaires de 0 octet du 06/10 05:00 au 08/10 12:00 (04.mp3 : 27 Mo, 30 min). Le routeur, Stereo Tool (TRAITÉ, marge 1724 ms) et l'antenne
-tournaient ; les deux FFmpeg étaient affamés (stdin vide). `systemctl restart` a tout remis en marche.
+## Addendum of 2026-10-08 — dead outputs with no alert after 53 h 22 min (pilot station) and watchdogs
 
-**Cause (certaine, reproduite)** : les pompes PCM au rythme réel du flux et du logger calculaient les trames dues par
-`(maintenant − départ) × 48 000 / Stopwatch.Frequency`. Sous Linux `Stopwatch.Frequency` vaut 10⁹ (nanosecondes) : le produit dépasse
-2⁶³ au bout de 2⁶³ / 48 000 ns = **192 153,6 s = 53 h 22 min 33 s**, devient négatif, et la pompe croit pour toujours avoir de l'avance :
-elle ne lit plus sa prise et n'écrit plus rien dans FFmpeg. Les deux pompes partaient au démarrage du service (celle du logger ne repart pas
-à chaque fichier, seul FFmpeg change) : arrêt simultané, ~1,4 s après 03/10 23:07:15 + 53 h 22 min 33 s. Le FFmpeg gelé avait lu
-73 783 898 791 octets = 192 146 s de f32 stéréo 48 kHz, juste sous le seuil. Sous Windows (10⁷ ticks/s) il aurait fallu 222 jours : aucun
-test ne pouvait le voir. Rien ne l'a signalé parce que la boucle réseau ne détecte une coupure qu'en écrivant, et sans octets elle n'écrit
-jamais ; le compteur, la prise du routeur (anneau plein, pertes comptées en silence) et le logger n'avaient pas de surveillance.
+**Incident** (server 0.1.0-36, integrated Stereo Tool ADR-0041 active): service started on 03/10 at 23:07:15; on 06/10 around 04:29:50, the "icecast"
+stream (MP3 128 to `/live` on the local Icecast, processed signal) **and** the on-air logger stop receiving sound at the same instant. At 04:30:00
+Icecast disconnects the source ("socket timeout", `source-timeout` 10 s). radio-server sees nothing for more than two days: status "Streaming" with a
+counter frozen at 3,002,265 KB, socket to 127.0.0.1:8000 in CLOSE-WAIT, no reconnection, no incident; the only symptom in the log, "métadonnées
+refusées (HTTP 400)" at every title (Icecast: "metadata on non-existent source /live"); hourly air checks of 0 bytes from 06/10 05:00 to 08/10 12:00
+(04.mp3: 27 MB, 30 min). The router, Stereo Tool (PROCESSED, margin 1724 ms) and the air were running; both FFmpeg processes were starved (empty
+stdin). `systemctl restart` got everything going again.
 
-**Correction** : `MonotonicClock` (Radio.Audio) convertit tout écart de ticks en trames ou en millisecondes en divisant avant de
-multiplier (exact, sans débordement avant des millions d'années, horloge injectable pour les tests) ; une pompe commune `PcmPump` (flux et
-logger) s'en sert, comme le silence fabriqué du routeur et les `IsLive` des prises (celui d'une prise du routeur jamais écrite aurait débordé
-à 106 jours d'uptime de l'hôte). Aucun autre compteur en cause : index du routeur, `FrameHistory`, anneaux SPSC et compteurs d'octets sont
-en `long` monotones.
+**Cause (certain, reproduced)**: the real-time-paced PCM pumps of the stream and the logger computed the frames due as
+`(now − start) × 48,000 / Stopwatch.Frequency`. On Linux `Stopwatch.Frequency` is 10⁹ (nanoseconds): the product exceeds 2⁶³ after
+2⁶³ / 48,000 ns = **192,153.6 s = 53 h 22 min 33 s**, turns negative, and the pump believes forever that it is ahead: it no longer reads its tap and
+writes nothing more into FFmpeg. Both pumps started with the service (the logger's does not restart at each file, only FFmpeg changes): simultaneous
+stop, ~1.4 s after 03/10 23:07:15 + 53 h 22 min 33 s. The frozen FFmpeg had read 73,783,898,791 bytes = 192,146 s of stereo 48 kHz f32, just under the
+threshold. On Windows (10⁷ ticks/s) it would have taken 222 days: no test could see it. Nothing flagged it because the network loop only detects an
+outage by writing, and with no bytes it never writes; the counter, the router tap (ring full, losses counted silently) and the logger had no
+monitoring.
 
-**Chiens de garde** (plus jamais une sortie morte en silence) :
+**Fix**: `MonotonicClock` (Radio.Audio) converts any tick difference into frames or milliseconds by dividing before multiplying (exact, no overflow for
+millions of years, clock injectable for tests); a common `PcmPump` (stream and logger) uses it, as do the router's fabricated silence and the taps'
+`IsLive` (that of a router tap never written would have overflowed at 106 days of host uptime). No other counter involved: router index,
+`FrameHistory`, SPSC rings and byte counters are monotonic `long`.
 
-- **Flux** (`StreamEncoder`, chaque seconde) : octets envoyés quand le flux est connecté, et octets PCM donnés à FFmpeg en permanence (la
-  pompe donne du silence quand le bus se tait : rien ne justifie un arrêt). Plus de **5 s** sans progression : avertissement, passage en
-  reconnexion avec « BLOQUÉ : aucun octet envoyé depuis 6 s ; relance n° 1 (nouvel FFmpeg, nouvelle connexion) » — l'hôte lève l'incident
-  existant « Flux « icecast » coupé … », puis « rétabli » —, connexion refaite tout de suite, nouvel FFmpeg, cadence de la pompe remise à
-  zéro et arriéré de la prise jeté (thread de pompe neuf s'il ne tourne plus). Un blocage hors connexion (FFmpeg plus alimenté pendant une
-  reconnexion) lève son propre incident. Relances espacées (10, 20, 40, 60 s) tant que le blocage dure, un seul incident par blocage ;
-  l'état porte `restarts` et `stalledSeconds` (contrat 1.8). Les octets qui arrivent pendant la grâce qui suit une relance (fin de l'ancien
-  FFmpeg) ne valent pas guérison.
-- **Fermeture par le serveur** : une lecture reste en attente sur la connexion source (Icecast et SHOUTcast n'y envoient rien) ; 0 octet
-  (FIN, CLOSE-WAIT) ou reset → reconnexion, immédiate après une session d'au moins 5 s (sinon le recul habituel, pour ne pas boucler sur un
-  serveur qui ferme tout de suite).
-- **Titres refusés** : un refus HTTP 400 / 404 sur le mount alimenté déclenche une vérification — le serveur dit « Source does not exist »,
-  ou plus aucun octet ne part en 1,5 s, ou deux refus de suite en MP3 / AAC → reconnexion. Un titre envoyé à un autre mount (ADR-0040) ou un
-  refus isolé sur un flux Ogg qui avance ne coupe rien ; 401 / 403 (identifiants d'administration) non plus.
-- **Logger d'antenne** : fichier de l'heure qui n'avance plus pendant **10 s** (hors arrêt pour disque plein, déjà signalé) → incident
-  « logger » « Logger d'antenne BLOQUÉ : 05.mp3 n'avance plus depuis 10 s ; relance n° 1 de l'enregistrement », nouvel FFmpeg sur le même
-  fichier (ouvert en ajout : les trames se suivent), pompe remise à zéro ; « Logger d'antenne rétabli … » quand le fichier grossit de nouveau.
-- **Prises du routeur** : un anneau de sortie plein (lecteur muet) est écrit au journal au début et à la fin de l'épisode (« Routeur : la
-  sortie « icecast » ne lit plus … ») et dans la santé (« prise « icecast » saturée … »).
-- **Santé, ligne OnAir, poste** : contrôle `encodeurs` dégradé quand un flux est bloqué, en reconnexion ou en panne, ou une prise saturée ;
-  `logger` dégradé quand il est bloqué ou arrêté. Ligne OnAir : « | flux : icecast BLOQUÉ (aucun octet depuis 12 s) », « | logger : BLOQUÉ
-  (05.mp3 immobile depuis 12 s, relance n° 1) ». Poste : la puce « icecast BLOQUÉ » ou « LOGGER COUPÉ » remplace TECHNIQUE OK.
-- **Mini Icecast** : `radio-server encoder listen --strict [--source-timeout 10]` déconnecte une source muette et refuse les titres d'un mount
-  sans source, comme Icecast, pour voir ces chiens de garde à l'œuvre.
+**Watchdogs** (never again a dead output in silence):
 
-**Tests** (`OutputWatchdogTests`, `OutputHealthTests`, `AntennaRefonteTests`) : conversions à 53 h et à dix ans ; pompe, flux réel (FFmpeg +
-mini Icecast) et logger réel avec une horloge Linux avancée au-delà du débordement, chien de garde coupé — les trois échouent avec l'ancien
-calcul (plus aucun octet), passent avec le nouveau ; flux connecté qui n'envoie plus rien relancé avec une nouvelle connexion et compté ;
-FFmpeg affamé hors connexion (un incident, pas un par relance) ; source muette fermée par le serveur reconnectée sans aucune écriture ; titre
-refusé « Source does not exist » suivi d'une reconnexion et du renvoi du titre ; logger figé puis rétabli (incidents, santé) ; thread de pompe
-coincé remplacé sans double lecture de la prise ; anneau du routeur plein signalé puis guéri ; textes de santé et de la bande d'état.
+- **Stream** (`StreamEncoder`, every second): bytes sent while the stream is connected, and PCM bytes given to FFmpeg at all times (the pump gives
+  silence when the bus goes quiet: nothing justifies a stop). More than **5 s** with no progress: warning, switch to reconnection with "BLOQUÉ : aucun
+  octet envoyé depuis 6 s ; relance n° 1 (nouvel FFmpeg, nouvelle connexion)" ("BLOCKED: no byte sent for 6 s; restart no. 1 (new FFmpeg, new
+  connection)") — the host raises the existing incident "Flux « icecast » coupé …", then "rétabli" —, connection remade immediately, new FFmpeg,
+  pump pacing reset to zero and the tap backlog dropped (new pump thread if it is no longer running). A blockage outside a connection (FFmpeg no
+  longer fed during a reconnection) raises its own incident. Restarts are spaced out (10, 20, 40, 60 s) as long as the blockage lasts, a single
+  incident per blockage; the state carries `restarts` and `stalledSeconds` (contract 1.8). Bytes arriving during the grace period that follows a
+  restart (end of the old FFmpeg) do not count as recovery.
+- **Closing by the server**: a read stays pending on the source connection (Icecast and SHOUTcast send nothing on it); 0 bytes (FIN, CLOSE-WAIT) or
+  reset → reconnection, immediate after a session of at least 5 s (otherwise the usual backoff, so as not to loop on a server that closes at once).
+- **Refused titles**: an HTTP 400 / 404 refusal on the fed mount triggers a check — the server says "Source does not exist", or no more bytes leave
+  within 1.5 s, or two refusals in a row in MP3 / AAC → reconnection. A title sent to another mount (ADR-0040) or an isolated refusal on an Ogg stream
+  that is advancing cuts nothing; neither does 401 / 403 (administration credentials).
+- **On-air logger**: the hour's file no longer advances for **10 s** (apart from the full-disk stop, already reported) → "logger" incident "Logger
+  d'antenne BLOQUÉ : 05.mp3 n'avance plus depuis 10 s ; relance n° 1 de l'enregistrement", new FFmpeg on the same file (opened in append mode: the
+  frames follow each other), pump reset; "Logger d'antenne rétabli …" when the file grows again.
+- **Router taps**: a full output ring (muted reader) is written to the log at the start and end of the episode ("Routeur : la sortie « icecast » ne
+  lit plus …") and in the health ("prise « icecast » saturée …").
+- **Health, OnAir line, studio app**: the `encodeurs` check is degraded when a stream is blocked, reconnecting or down, or a tap is saturated;
+  `logger` is degraded when it is blocked or stopped. OnAir line: "| flux : icecast BLOQUÉ (aucun octet depuis 12 s)", "| logger : BLOQUÉ (05.mp3
+  immobile depuis 12 s, relance n° 1)". Studio app: the "icecast BLOQUÉ" or "LOGGER COUPÉ" chip replaces TECHNIQUE OK.
+- **Mini Icecast**: `radio-server encoder listen --strict [--source-timeout 10]` disconnects a mute source and refuses the titles of a mount with no
+  source, like Icecast, to see these watchdogs at work.
 
-**Limites** : la santé reste « dégradée », jamais « en panne » : le chien de garde global (watchdog systemd à l'époque, sonde de vivacité depuis l'ADR-0042) ne relance pas tout le service pour une sortie (le
-chien de garde de la sortie s'en charge) ; un FFmpeg qui produirait des octets sans son (pompe vivante, contenu faux) n'est pas détecté.
+**Tests** (`OutputWatchdogTests`, `OutputHealthTests`, `AntennaRefonteTests`): conversions at 53 h and at ten years; pump, real stream (FFmpeg + mini
+Icecast) and real logger with a Linux clock advanced past the overflow, watchdog off — all three fail with the old computation (no more bytes), pass
+with the new one; a connected stream that no longer sends anything restarted with a new connection and counted; starved FFmpeg outside a connection
+(one incident, not one per restart); a mute source closed by the server reconnected without any write; a title refused with "Source does not exist"
+followed by a reconnection and the title being resent; logger frozen then restored (incidents, health); a stuck pump thread replaced without a double
+read of the tap; router ring full reported then healed; health and status-band texts.
+
+**Limits**: the health stays "degraded", never "down": the global watchdog (systemd watchdog at the time, liveness probe since ADR-0042) does not
+restart the whole service for one output (the output's watchdog takes care of it); an FFmpeg that produced bytes without sound (live pump, wrong
+content) is not detected.

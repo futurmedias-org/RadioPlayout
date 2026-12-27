@@ -1,43 +1,45 @@
-# Développement
+# Development
 
-Construire Radio Playout, le lancer sur sa machine, tester et suivre les conventions du dépôt. Pour savoir où se trouve quoi, lire d'abord
-l'[architecture](architecture.md).
+**English** · [Français](developpement.fr.md)
 
-## Prérequis
+Build Radio Playout, run it on your machine, test it and follow the repository conventions. To find out where things are, read the
+[architecture](architecture.md) first.
 
-- **SDK .NET 8**. Installé hors des dossiers habituels (`~/.dotnet`, par exemple), exporter aussi `DOTNET_ROOT` : les tests de Stereo Tool lancent un exécutable .NET.
-- **FFmpeg** dans le `PATH`, ou son chemin dans `RADIO_FFMPEG`.
-- **Docker**, seulement pour les tests MariaDB et l'image du serveur.
-- Aucun compilateur C : les binaires de la bibliothèque audio native sont dans le dépôt ([les reconstruire](../native/radioaudio/README.md)).
+## Prerequisites
 
-Le serveur se développe sous Linux, Windows ou macOS. Le poste se construit et se teste aussi sous Linux, mais il est destiné à Windows et macOS.
+- **.NET 8 SDK**. If it is installed outside the usual folders (`~/.dotnet`, for example), also export `DOTNET_ROOT`: the Stereo Tool tests launch a .NET executable.
+- **FFmpeg** in the `PATH`, or its path in `RADIO_FFMPEG`.
+- **Docker**, only for the MariaDB tests and the server image.
+- No C compiler: the binaries of the native audio library are in the repository ([rebuilding them](../native/radioaudio/README.md)).
 
-## Construire
+The server can be developed on Linux, Windows or macOS. The client also builds and tests on Linux, but it is meant for Windows and macOS.
+
+## Build
 
 ```bash
 dotnet build RadioPlayout.sln
 ```
 
-Un avertissement est une erreur (`Directory.Build.props`).
+A warning is an error (`Directory.Build.props`).
 
-## Lancer le poste
+## Run the client
 
 ```bash
-dotnet run --project src/Client/Radio.Client.Desktop -- --demo     # démonstration, sans serveur
-dotnet run --project src/Client/Radio.Client.Desktop               # écran de connexion
+dotnet run --project src/Client/Radio.Client.Desktop -- --demo     # demo, no server
+dotnet run --project src/Client/Radio.Client.Desktop               # sign-in screen
 ```
 
-| Option ou variable | Effet |
+| Option or variable | Effect |
 |---|---|
-| `--settings-dir <dossier>` ou `RADIO_SETTINGS_DIR` | range les réglages ailleurs que dans le profil |
-| `RADIO_DEMO_MEDIA` | dossier de sons pour la démonstration ; sinon, des sons synthétisés |
-| `RADIO_REDUCED_MOTION=1` | sans animation |
+| `--settings-dir <folder>` or `RADIO_SETTINGS_DIR` | stores the settings somewhere other than the profile |
+| `RADIO_DEMO_MEDIA` | folder of sounds for the demo; otherwise, synthesized sounds |
+| `RADIO_REDUCED_MOTION=1` | no animation |
 
-En démonstration, l'antenne est simulée ; la pré-écoute et le cartoucheur jouent du vrai son.
+In the demo, the air is simulated; the headphone preview and the cart wall play real sound.
 
-## Lancer le serveur avec SQLite
+## Run the server with SQLite
 
-Le plus rapide, sans base à installer. SQLite sert au développement et aux tests ; en production, c'est MariaDB.
+The quickest way, with no database to install. SQLite is for development and tests; in production, it is MariaDB.
 
 ```bash
 export RADIO_DB_PROVIDER=sqlite RADIO_DB="Data Source=radio-dev.db" RADIO_Logging__Directory=off
@@ -45,113 +47,114 @@ alias rs='dotnet run --project src/Server/Radio.Server.Host --'
 
 rs migrate
 rs station add RADIO "Ma radio"
-rs user add admin --password "un mot de passe long" --super
+rs user add admin --password "a long password" --super
 rs run RADIO
 ```
 
-L'administration est sur `https://localhost:8443/admin` (certificat auto-signé) et l'API sur la même adresse. Pour y ajouter de la musique, voir
-[Médiathèque côté serveur](guide/administration/mediatheque-serveur.md). `rs` sans argument affiche toutes les commandes.
+The administration is at `https://localhost:8443/admin` (self-signed certificate) and the API at the same address. To add music to it, see
+[Server-side library](guide/administration/mediatheque-serveur.md). `rs` with no argument lists all the commands.
 
-Une base SQLite est créée d'après le modèle, sans migration : après un changement de schéma, supprimer le fichier et recommencer.
+A SQLite database is created from the model, without migrations: after a schema change, delete the file and start again.
 
-## Lancer le serveur avec MariaDB
+## Run the server with MariaDB
 
-Avec Docker Compose, base et serveur ensemble :
+With Docker Compose, database and server together:
 
 ```bash
 cd deploy/docker
-cp .env.example .env        # puis renseigner les mots de passe et MEDIA_DIR
+cp .env.example .env        # then fill in the passwords and MEDIA_DIR
 docker compose up -d --build
 ```
 
-Ou le serveur depuis les sources, sur une MariaDB 10.11 à soi (à partir de la 11.6.2, avec `innodb_snapshot_isolation=OFF`) :
+Or the server from the sources, on your own MariaDB 10.11 (from 11.6.2 on, with `innodb_snapshot_isolation=OFF`):
 
 ```bash
 export RADIO_DB="Server=localhost;Port=3306;Database=radio;User=radio;Password=radio"
 ```
 
-## Tester
+## Test
 
 ```bash
 dotnet test RadioPlayout.sln
 dotnet test tests/Radio.Server.Tests --filter "FullyQualifiedName~AirLock"
 ```
 
-| Projet | Ce qu'il couvre |
+| Project | What it covers |
 |---|---|
-| `Radio.Tests` | moteur audio, automation, encodeurs |
-| `Radio.Server.Tests` | base, programmation, API, administration |
-| `Radio.Integration.Tests` | serveur et poste ensemble : prise d'antenne, coupures |
-| `Radio.Client.Tests` | ViewModels du poste |
-| `Radio.Client.Desktop.Tests` | écrans du poste, rendus sans affichage |
-| `Radio.Client.NativeAudio.Tests` | audio natif, sans carte son |
+| `Radio.Tests` | audio engine, automation, encoders |
+| `Radio.Server.Tests` | database, scheduling, API, administration |
+| `Radio.Integration.Tests` | server and client together: taking the air, outages |
+| `Radio.Client.Tests` | the client's ViewModels |
+| `Radio.Client.Desktop.Tests` | the client's screens, rendered without a display |
+| `Radio.Client.NativeAudio.Tests` | native audio, without a sound card |
 
-`Radio.FakeStereoTool` n'est pas une suite : c'est un faux Stereo Tool que les tests lancent.
+`Radio.FakeStereoTool` is not a suite: it is a fake Stereo Tool that the tests launch.
 
-| Variable | Effet |
+| Variable | Effect |
 |---|---|
-| `RADIO_FFMPEG` | chemin de FFmpeg |
-| `RADIO_TEST_MARIADB` | chaîne de connexion d'une MariaDB **jetable** pour les tests qui en ont besoin |
-| `RADIO_NATIVE_AUDIO_HARDWARE=1` | essaie aussi la vraie carte son |
-| `RADIO_LIVE_SERVER` | tests du poste contre un serveur lancé à part ([mode d'emploi](ux/poste-avalonia.md#vérification-contre-un-vrai-serveur)) |
+| `RADIO_FFMPEG` | path of FFmpeg |
+| `RADIO_TEST_MARIADB` | connection string of a **disposable** MariaDB for the tests that need one |
+| `RADIO_NATIVE_AUDIO_HARDWARE=1` | also tries the real sound card |
+| `RADIO_LIVE_SERVER` | client tests against a separately launched server ([how to](ux/poste-avalonia.md#checking-against-a-real-server)) |
 
-Sans `RADIO_TEST_MARIADB`, les tests MariaDB démarrent un conteneur `mariadb:10.11`. Sans Docker, ils sont ignorés
+Without `RADIO_TEST_MARIADB`, the MariaDB tests start a `mariadb:10.11` container. Without Docker, they are skipped
 ([ADR-0007](adr/0007-mariadb-tests-portable-ou-conteneur.md)).
 
-Quelques tests mesurent des durées et peuvent échouer sur une machine très chargée. Les relancer seuls avant de chercher un défaut.
+A few tests measure durations and can fail on a very busy machine. Rerun them on their own before looking for a defect.
 
-## Avant d'ouvrir une pull request
+## Before opening a pull request
 
 ```bash
 dotnet format whitespace RadioPlayout.sln
 dotnet build RadioPlayout.sln -c Release
-dotnet test tests/<le projet touché> -c Release
-helm lint --strict deploy/helm/radio-server     # si le chart a changé
+dotnet test tests/<the affected project> -c Release
+helm lint --strict deploy/helm/radio-server     # if the chart changed
 ```
 
-La CI (`.github/workflows/ci.yml`) refait tout cela avec une vraie MariaDB, et ne lance que ce que le changement concerne (`tools/ci-scope.sh`) :
+The CI (`.github/workflows/ci.yml`) redoes all of this with a real MariaDB, and runs only what the change affects (`tools/ci-scope.sh`):
 
-| Changement | Ce qui tourne |
+| Change | What runs |
 |---|---|
-| Documentation | liens, secrets, scripts, chart |
-| Poste | en plus : construction Linux et Windows, tests du poste |
-| Serveur, déploiement | en plus : construction Linux, tests du moteur et du serveur, image Docker démarrée avec Compose |
-| Code partagé, solution, CI | tout |
+| Documentation | links, secrets, scripts, chart |
+| Client | in addition: Linux and Windows build, client tests |
+| Server, deployment | in addition: Linux build, engine and server tests, Docker image started with Compose |
+| Shared code, solution, CI | everything |
 
-Une seule vérification est exigée pour fusionner, « CI », qui attend toutes les autres. macOS est vérifié après la fusion (`macos.yml`), car GitHub manque souvent de
-machines macOS ; pour un changement de l'audio natif ou des paquets macOS, un mainteneur le lance à la main sur la branche.
+Only one check is required to merge, "CI", which waits for all the others. macOS is checked after the merge (`macos.yml`), because GitHub often runs short of macOS machines;
+for a change to the native audio or the macOS packages, a maintainer runs it by hand on the branch.
 
-Les tests du poste sont répartis en quatre parts, deux par job. Quand l'une devient nettement plus longue que les autres, refaire les durées à partir des fichiers `.trx` du passage (artefacts `tests-client-*`) :
+The client tests are split into four parts, two per job. When one becomes noticeably longer than the others, redo the durations from the `.trx` files of the run (`tests-client-*` artifacts):
 
 ```bash
 sh tools/ci-test-parts.sh durations *.trx > tests/Radio.Client.Desktop.Tests/ci-durees.txt
 ```
 
-## Ajouter une migration
+## Add a migration
 
-1. Modifier les entités et `RadioDbContext` dans `src/Server/Radio.Server.Data`.
-2. Créer la migration, avec un nom qui dit le changement :
+1. Change the entities and `RadioDbContext` in `src/Server/Radio.Server.Data`.
+2. Create the migration, with a name that says the change:
 
    ```bash
    dotnet tool restore
    dotnet ef migrations add AddExample --project src/Server/Radio.Server.Data --output-dir Migrations/MariaDb
    ```
 
-3. Relire le fichier produit, puis lancer les tests MariaDB. `Schema_matches_the_model_after_migration` échoue si le modèle et les migrations diffèrent.
+3. Review the generated file, then run the MariaDB tests. `Schema_matches_the_model_after_migration` fails if the model and the migrations differ.
 
-Une migration publiée ne se modifie plus : on en ajoute une autre.
+A published migration is never edited: add another one.
 
-## Changer l'API
+## Change the API
 
-Un ajout que les anciens postes peuvent ignorer augmente la version mineure du contrat (`ContractVersion`, dans `Radio.Contracts`). Les types échangés sont dans
-`Radio.Contracts` et s'ajoutent à `ClientApiJson` côté poste. Décrire le changement dans [api.md](api.md).
+An addition that older clients can ignore raises the minor version of the contract (`ContractVersion`, in `Radio.Contracts`). The exchanged types are in
+`Radio.Contracts` and are added to `ClientApiJson` on the client side. Describe the change in [api.md](api.md).
 
 ## Conventions
 
-- **Commentaires du code** : en français, sans accents. Ils disent pourquoi, pas ce que la ligne fait.
-- **Textes affichés** (interface, erreurs, journal) : en français, avec tous les accents, dans les mots du [vocabulaire](ux/vocabulaire.md).
-- **Noms** de classes, de méthodes et de tests : en anglais.
-- **Thread audio** : ni allocation, ni verrou, ni entrée-sortie ([règles](../src/Shared/Radio.Audio/ARCHITECTURE.md)).
-- **Version** : une seule, dans `Directory.Build.props`, pour le serveur, le poste, l'image et le chart. Un tag `vX.Y.Z` la remplace.
-- **Décision qui engage la suite** : écrire un [ADR](adr/README.md).
-- **Écran du poste** : suivre les [principes d'interface](ux/PRINCIPES.md) et [le rangement du code](ux/poste-avalonia.md).
+- **Code comments**: in French, without accents. They say why, not what the line does.
+- **Documentation, pull request titles, commits, CI**: in English; every documentation page has a French version, `page.fr.md`.
+- **Displayed texts** (interface, errors, log): in French, with all accents, using the words of the [vocabulary](ux/vocabulaire.md).
+- **Names** of classes, methods and tests: in English.
+- **Audio thread**: no allocation, no lock, no I/O ([rules](../src/Shared/Radio.Audio/ARCHITECTURE.md)).
+- **Version**: a single one, in `Directory.Build.props`, for the server, the client, the image and the chart. A `vX.Y.Z` tag overrides it.
+- **A decision that commits the future**: write an [ADR](adr/README.md).
+- **Client screen**: follow the [interface principles](ux/PRINCIPES.md) and the [code layout](ux/poste-avalonia.md).

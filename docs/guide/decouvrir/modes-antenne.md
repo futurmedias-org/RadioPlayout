@@ -1,45 +1,46 @@
-# Les modes AUTO, ASSIST et LIVE
+# The AUTO, ASSIST and LIVE modes
 
-Le mode dit qui décide du prochain départ : l'automation (AUTO), l'animateur sur une playlist préparée (ASSIST) ou l'animateur seul
-(LIVE). On change de mode à chaud, sans coupure, avec Ctrl+1, Ctrl+2 et Ctrl+3.
+**English** · [Français](modes-antenne.fr.md)
 
-## Les trois modes
+The mode says who decides the next start: the automation (AUTO), the presenter on a prepared playlist (ASSIST), or the presenter alone
+(LIVE). You change mode on the fly, without a gap, with Ctrl+1, Ctrl+2 and Ctrl+3.
 
-| Mode | Touche | Ce qui se passe |
+## The three modes
+
+| Mode | Key | What happens |
 |---|---|---|
-| **AUTO** | Ctrl+1 | L'automation enchaîne seule au point d'enchaînement, à l'échantillon près. Heures fixes, bouche-trou et reprise de secours sont actifs. **Le transport est verrouillé** : PLAY NEXT, FADE, STOP et ON ne font rien. |
-| **ASSIST** | Ctrl+2 | L'automation charge le suivant ; l'animateur le lance (PLAY NEXT, Espace). Rien ne repart tout seul après un STOP. |
-| **LIVE** | Ctrl+3 | Rien ne part tout seul. L'animateur lance chaque élément. |
+| **AUTO** | Ctrl+1 | The automation segues by itself at the segue point, to the sample. Fixed times, filler and fallback recovery are active. **The transport is locked**: PLAY NEXT, FADE, STOP and ON do nothing. |
+| **ASSIST** | Ctrl+2 | The automation loads the next item; the presenter starts it (PLAY NEXT, Space). Nothing restarts by itself after a STOP. |
+| **LIVE** | Ctrl+3 | Nothing starts by itself. The presenter starts each item. |
 
 > [!WARNING]
-> **En AUTO, on ne peut pas couper l'antenne par erreur.** PLAY NEXT, FADE, STOP, ON et le transport des decks A / B sont désactivés,
-> leurs touches ne font rien, la console les ignore et le serveur les refuse. Pour agir, passer d'abord en ASSIST (Ctrl+2) ou LIVE
-> (Ctrl+3). Détail : [Le verrou de transport en AUTO](../antenne/verrou-auto.md).
+> **In AUTO, you cannot cut the air by mistake.** PLAY NEXT, FADE, STOP, ON and the transport of decks A / B are disabled,
+> their keys do nothing, the console ignores them and the server refuses them. To act, first switch to ASSIST (Ctrl+2) or LIVE
+> (Ctrl+3). Details: [The transport lock in AUTO](../antenne/verrou-auto.md).
 
-## Ce qui reste automatique dans chaque mode
+## What stays automatic in each mode
 
-| Mécanisme | AUTO | ASSIST | LIVE |
+| Mechanism | AUTO | ASSIST | LIVE |
 |---|---|---|---|
-| Enchaînement au point de mix | oui | non (le suivant attend) | non |
-| Barrière d'heure fixe (rien de l'heure suivante avant le top) | oui | non : PLAY NEXT reste libre et prime | non : PLAY NEXT reste libre et prime |
-| Bouche-trou avant une heure fixe | oui (serveur) | non | non |
-| Reprise de secours après 10 s de silence | oui (serveur) | incident seulement | incident seulement |
-| Actions programmées (événements) | oui | oui | oui |
-| Chargement de l'heure suivante vers H:45 | oui | oui | oui |
+| Segue at the mix point | yes | no (the next item waits) | no |
+| Fixed-time barrier (nothing from the next hour before the top) | yes | no: PLAY NEXT stays free and takes priority | no: PLAY NEXT stays free and takes priority |
+| Filler before a fixed time | yes (server) | no | no |
+| Fallback recovery after 10 s of silence | yes (server) | incident only | incident only |
+| Scheduled actions (events) | yes | yes | yes |
+| Loading the next hour around H:45 | yes | yes | yes |
 
-La sécurité d'antenne n'agit **jamais** en ASSIST ni en LIVE : l'animateur peut vouloir un silence. Elle écrit un incident et l'alerte
-SILENCE s'affiche.
+On-air safety **never** acts in ASSIST or LIVE: the presenter may want a silence. It writes an incident and the SILENCE alert is shown.
 
-## Quel mode pour quoi
+## Which mode for what
 
-- **AUTO** : la nuit, le week-end, toute tranche sans animateur. C'est le mode par défaut du serveur.
-- **ASSIST** : une émission animée sur une playlist préparée ; l'animateur garde la main sur chaque départ.
-- **LIVE** : une émission libre, un direct, une interview ; l'animateur joue ce qu'il veut, quand il veut.
+- **AUTO**: nights, weekends, any slot without a presenter. This is the server's default mode.
+- **ASSIST**: a presented show on a prepared playlist; the presenter keeps control of every start.
+- **LIVE**: a free-form show, a live broadcast, an interview; the presenter plays what they want, when they want.
 
 ## Pause
 
-La pause (bouton PAUSE / REPRENDRE sur le deck à l'antenne) gèle la lecture à l'échantillon. Elle n'est possible qu'en ASSIST ou LIVE.
-Une antenne mise en pause en ASSIST puis passée en AUTO reste en pause : repasser en ASSIST pour la reprendre.
+Pause (the PAUSE / REPRENDRE (Resume) button on the deck on air) freezes playback to the sample. It is only possible in ASSIST or LIVE.
+An air paused in ASSIST and then switched to AUTO stays paused: switch back to ASSIST to resume it.
 
-Décisions : [ADR-0008](../../adr/0008-automation-partagee-et-verrou-antenne.md) (automation partagée et verrou),
-[ADR-0015](../../adr/0015-securite-antenne-logger-reporting.md) (sécurité d'antenne).
+Decisions: [ADR-0008](../../adr/0008-automation-partagee-et-verrou-antenne.md) (shared automation and lock),
+[ADR-0015](../../adr/0015-securite-antenne-logger-reporting.md) (on-air safety).

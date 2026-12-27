@@ -94,6 +94,6 @@ fn warn_about_confinement() {
     tracing::warn!(
         "Profil AppArmor empile ({label}), typique de kubectl exec : les signaux entre threads sont refuses et le ramasse-miettes peut arreter la commande sans \
          message (code 139). Lancer migrate-mairlist, scan ou analyze dans un pod ponctuel, ou poser podSecurityContext.appArmorProfile.type: Unconfined \
-         (docs/kubernetes.md, « Precautions et limites »)"
+         (docs/kubernetes.fr.md, « Precautions et limites »)"
     );
 }

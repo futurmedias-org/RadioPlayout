@@ -1,99 +1,101 @@
-# ADR-0057 — Stockage S3 des piges : envoi à côté de l'antenne, copie vérifiée avant toute suppression, écoute relayée par le serveur
+# ADR-0057 — S3 storage of air-check recordings: upload beside the air, copy verified before any deletion, listening relayed by the server
 
-**Date** : 2026-11-06 · **Statut** : accepté · **Contrat** : inchangé (le poste ne voit rien de différent)
+**English** · [Français](0057-stockage-s3-des-piges.fr.md)
 
-## Contexte
+**Date**: 2026-11-06 · **Status**: Accepted · **Contract**: unchanged (the studio app sees nothing different)
 
-Les piges (un MP3 par heure et par station, 30 jours par défaut, minimum légal en France) remplissent le volume du serveur : 41 Go par station à 128 kb/s pour un volume déclaré de 50 Go. `AudioLogger` s'arrête sous 2 Go libres : un disque plein arrête donc la pige, ce qui serait une faute légale. La demande : pouvoir configurer un stockage S3 depuis l'administration, sans fournisseur imposé.
+## Context
 
-Trois risques commandent tout le reste :
+Air-check recordings (one MP3 per hour and per station, 30 days by default, the legal minimum in France) fill the server's volume: 41 GB per station at 128 kb/s for a declared volume of 50 GB. `AudioLogger` stops under 2 GB free: a full disk therefore stops the air check, which would be a legal fault. The request: be able to configure S3 storage from the administration, with no imposed provider.
 
-- **L'antenne ne doit jamais dépendre d'un service distant.** Ni le fil audio, ni la pompe du logger, ni sa rotation.
-- **Un fichier effacé trop tôt ne se rattrape pas.** Une copie douteuse doit laisser le fichier local en place, et une purge distante ne doit jamais effacer plus jeune que la rétention, ni sortir de ce qui lui appartient.
-- **Une panne silencieuse est une perte différée** : S3 coupé plusieurs jours, personne ne le voit, le disque se remplit, la pige s'arrête.
+Three risks drive everything else:
 
-## Décisions
+- **The air must never depend on a remote service.** Neither the audio thread, nor the logger's pump, nor its rotation.
+- **A file deleted too early cannot be recovered.** A doubtful copy must leave the local file in place, and a remote purge must never delete anything younger than the retention, nor go outside what belongs to it.
+- **A silent outage is a deferred loss**: S3 cut for several days, nobody sees it, the disk fills, the air check stops.
 
-### À côté de l'antenne : `AudioLogger` n'a pas changé d'une ligne
+## Decisions
 
-`AircheckArchiveService` (`Radio.Server.Core/Airchecks`) est une tâche de fond par processus, créée seulement par `radio-server run` et reliée aux stations par un `IStationRuntimeObserver`, comme l'export Prometheus et les alertes. Elle **regarde les dossiers** du logger, elle ne lui parle pas : pas d'événement à la rotation, pas de file, aucun appel depuis la pompe. Un S3 lent, muet ou coupé ne peut donc rien faire au logger ; un test le vérifie avec un vrai logger, FFmpeg et rotation chaque seconde, devant un S3 qui ne répond plus.
+### Beside the air: `AudioLogger` has not changed by one line
 
-Le balayage est calé sur les multiples de 5 minutes plus 30 s : l'un d'eux tombe juste après chaque heure ronde, dans tous les fuseaux (tous les décalages sont des multiples de 15 minutes). Le fichier de l'heure part donc moins d'une minute après sa fermeture, sans lien avec le logger. Hors de ces passages, le service ne fait qu'une lecture de réglages toutes les 30 s.
+`AircheckArchiveService` (`Radio.Server.Core/Airchecks`) is a background task per process, created only by `radio-server run` and linked to the stations by an `IStationRuntimeObserver`, like the Prometheus export and the alerts. It **watches the folders** of the logger, it does not talk to it: no event at rotation, no queue, no call from the pump. A slow, mute or cut S3 can therefore do nothing to the logger; a test checks this with a real logger, FFmpeg and rotation every second, in front of an S3 that no longer answers.
 
-Un fichier n'est pris que s'il est fermé : ni `CurrentFile` du logger, ni le fichier de l'heure locale en cours (même sans état du logger), ni un fichier qui a bougé depuis moins de 20 s. Lecture avec `FileShare.ReadWrite | Delete` : la purge du logger n'est jamais gênée.
+The sweep is set on multiples of 5 minutes plus 30 s: one of them falls just after each round hour, in all time zones (all offsets are multiples of 15 minutes). The file of the hour therefore leaves less than a minute after it is closed, with no link to the logger. Outside these passes, the service only reads the settings every 30 s.
 
-**Un envoi à la fois dans tout le processus, le plus ancien d'abord, chaque station son tour**, à débit plafonné (16 Mb/s par défaut, réglable : les flux d'antenne passent par le même lien montant). Le rattrapage de 41 Go à ce débit prend environ 6 h. Sobriété (ADR-0054) : rien ne tourne si rien n'est configuré, et le SDK n'est même pas chargé.
+A file is taken only if it is closed: neither the logger's `CurrentFile`, nor the file of the current local hour (even without logger state), nor a file that has moved in the last 20 s. Read with `FileShare.ReadWrite | Delete`: the logger's purge is never hindered.
 
-### La copie est vérifiée, le doute garde le fichier
+**One upload at a time in the whole process, the oldest first, each station in turn**, at a capped rate (16 Mb/s by default, adjustable: the air streams use the same uplink). Catching up 41 GB at this rate takes about 6 h. Frugality (ADR-0054): nothing runs if nothing is configured, and the SDK is not even loaded.
 
-Après l'envoi, HEAD : même taille, et empreinte. Pour l'empreinte :
+### The copy is verified, doubt keeps the file
 
-1. L'**ETag** est le MD5 du fichier (envoi entier), ou le MD5 des MD5 de parties suivi de `-N` (envoi en parties) : prouvé sans rien télécharger, cas courant.
-2. Sinon l'ETag ne prouve rien, ni dans un sens ni dans l'autre (chiffrement côté service, autre convention) : **on relit l'objet** et on compare son SHA-256 à celui du fichier local. Le coût est un téléchargement, mais cette preuve ne dépend d'aucune convention du fournisseur. Écarté : se fier au seul ETag (bloquerait à jamais sur certains services) ou tout relire toujours (double la bande passante et, chez certains fournisseurs, la facture).
+After the upload, HEAD: same size, and fingerprint. For the fingerprint:
 
-Chaque partie part aussi avec son `Content-MD5` : le service refuse un corps abîmé en route.
+1. The **ETag** is the MD5 of the file (whole upload), or the MD5 of the part MD5s followed by `-N` (multipart upload): proven without downloading anything, the usual case.
+2. Otherwise the ETag proves nothing, either way (service-side encryption, another convention): **we read the object back** and compare its SHA-256 with that of the local file. The cost is one download, but this proof depends on no provider convention. Ruled out: trusting the ETag alone (would block forever on some services) or always reading everything back (doubles the bandwidth and, with some providers, the bill).
 
-La suppression locale exige en plus : conservation passée (comptée **depuis la vérification**, 48 h par défaut), fichier local inchangé depuis la vérification (taille, date), et un **dernier HEAD juste avant** qui retrouve l'objet tel qu'il a été vérifié. Objet disparu ou remplacé : le fichier repart au lieu de s'effacer. Service injoignable : on garde. Une copie plus longue que le fichier local n'est jamais écrasée (fichier tronqué, clé réutilisée). Aucun effacement anticipé sous pression de disque : le comportement existant sous 2 Go reste le dernier recours, un disque qui baisse avec des fichiers en attente se signale.
+Each part also goes with its `Content-MD5`: the service refuses a body damaged on the way.
 
-### Ce qu'on retient : une table, et le bucket fait foi
+Local deletion also requires: retention elapsed (counted **from the verification**, 48 h by default), local file unchanged since the verification (size, date), and a **last HEAD just before** that finds the object as it was verified. Object vanished or replaced: the file is sent again instead of being deleted. Service unreachable: we keep it. A copy longer than the local file is never overwritten (truncated file, reused key). No early deletion under disk pressure: the existing behaviour under 2 GB remains the last resort, a disk that drops with files waiting is reported.
 
-Table `AircheckArchive` (migration sur MariaDB, `CREATE TABLE IF NOT EXISTS` sur une base SQLite existante, ADR-0007) : station, journée, heure, taille, ETag, SHA-256, date du fichier local, vérifiée le, effacée localement le, absente depuis. Sans elle, chaque redémarrage reliserait et réhacherait 41 Go. Elle garde aussi ce qu'il faut pour dire « N heures restent là-bas » quand la configuration a été retirée.
+### What we keep: a table, and the bucket is authoritative
 
-Le bucket fait foi pour ce qui existe : un inventaire (toutes les 6 h, 1 min après le démarrage ou un changement d'emplacement) ajoute ce que la base ignore (sans le considérer vérifié), et marque ce qui n'est plus là (`MissingSinceUtc`) : l'heure n'est plus proposée, la ligne reste, l'heure revient si l'objet revient. Changer de bucket se passe donc sans rien perdre : ce qui est encore sur le disque repart vers le nouvel emplacement, le reste redevient visible si on revient en arrière. Une base coupée n'efface rien : ce qui ne peut pas être noté n'est pas réputé vérifié.
+Table `AircheckArchive` (migration on MariaDB, `CREATE TABLE IF NOT EXISTS` on an existing SQLite database, ADR-0007): station, day, hour, size, ETag, SHA-256, date of the local file, verified on, deleted locally on, absent since. Without it, every restart would re-read and re-hash 41 GB. It also keeps what is needed to say "N hours remain over there" once the configuration has been removed.
 
-### Purge distante : la même règle, plus étroite
+The bucket is authoritative for what exists: an inventory (every 6 h, 1 min after startup or a change of location) adds what the database does not know (without considering it verified), and marks what is no longer there (`MissingSinceUtc`): the hour is no longer offered, the row stays, the hour comes back if the object comes back. Changing bucket therefore goes without losing anything: what is still on the disk goes to the new location, the rest becomes visible again if we go back. A database that is down deletes nothing: what cannot be noted is not deemed verified.
 
-Même calcul que `AudioLogger.Purge` : `jour < aujourd'hui(fuseau de la station) - RetentionDays`, valeur lue à chaud sur le logger. Seules les clés de la forme **exacte** `<préfixe>/<STATION>/<aaaa-MM-jj>/<HH>.<ext>` sont reconnues (`AircheckS3Settings.TryParseKey`, testée sur les voisines : `.bak`, sous-dossier, heure 24, date impossible, station au nom proche, autre préfixe). Le reste n'existe pas pour elle. Un échec ne change rien, se dit une fois, et se réessaie sous 30 minutes. Les envois en parties abandonnés depuis plus de 24 h sont rendus au service. On ne s'appuie pas sur une règle d'expiration du fournisseur : elle n'est pas portable, et elle ignorerait une rétention changée dans l'administration.
+### Remote purge: the same rule, narrower
 
-**Désactiver n'efface rien** : ni envoi, ni suppression locale, ni purge distante ; les heures restent listées et lisibles tant que le bucket est configuré. Si la configuration est retirée, elles ne sont plus accessibles et la page le dit, avec leur nombre.
+Same computation as `AudioLogger.Purge`: `day < today(station time zone) - RetentionDays`, value read live from the logger. Only keys of the **exact** form `<prefix>/<STATION>/<yyyy-MM-dd>/<HH>.<ext>` are recognised (`AircheckS3Settings.TryParseKey`, tested on the neighbours: `.bak`, subfolder, hour 24, impossible date, station with a similar name, other prefix). The rest does not exist for it. A failure changes nothing, is said once, and is retried within 30 minutes. Multipart uploads abandoned for more than 24 h are given back to the service. We do not rely on a provider's expiry rule: it is not portable, and it would ignore a retention changed in the administration.
 
-### Écoute : le serveur relaie, le poste ne voit rien
+**Deactivating deletes nothing**: no upload, no local deletion, no remote purge; the hours stay listed and playable as long as the bucket is configured. If the configuration is removed, they are no longer accessible and the page says so, with their number.
 
-`AircheckCatalog.RemoteHours` donne au catalogue, en mémoire (aucun appel réseau pour lister), les heures connues du bucket et leur **taille exacte**. Le local l'emporte. Le seuil `PlausibleHourBytes` s'applique à cette taille, et la durée n'a pas à être recalculée : le poste la lit dans le fichier qu'il reçoit ; son cache compare la taille, juste elle aussi.
+### Listening: the server relays, the studio app sees nothing
 
-`GET S/airchecks/{date}/{heure}` : sans fichier local, un HEAD (503 clair si le service ne répond pas, 404 si l'objet a disparu), puis `Results.Stream` sur `S3RangeReadStream`, un flux à longueur connue et déplaçable qui ouvre son GET à la demande à la position courante. Les plages HTTP passent ainsi par **le même code qu'un fichier local** (206, 416, plages ouvertes et suffixes, `Content-Disposition`). Rien n'est gardé en mémoire, aucune adresse signée ne sort : le poste, souvent sur VPN, ne parle jamais au bucket. Écarté : les adresses présignées (fuite de l'adresse du bucket, le poste devrait le joindre) et le retour d'un 302.
+`AircheckCatalog.RemoteHours` gives the catalogue, in memory (no network call to list), the hours known from the bucket and their **exact size**. Local wins. The `PlausibleHourBytes` threshold applies to this size, and the duration does not have to be recomputed: the studio app reads it in the file it receives; its cache compares the size, also exact.
 
-Le SDK lit toujours par plage, même depuis le début : sans plage, il compare l'ETag au MD5 du corps en fin de lecture et lève une erreur sur un ETag qui n'est pas une empreinte.
+`GET S/airchecks/{date}/{hour}`: without a local file, a HEAD (clear 503 if the service does not answer, 404 if the object has vanished), then `Results.Stream` on `S3RangeReadStream`, a stream of known length and seekable that opens its GET on demand at the current position. HTTP ranges thus go through **the same code as a local file** (206, 416, open ranges and suffixes, `Content-Disposition`). Nothing is kept in memory, no signed address goes out: the studio app, often on a VPN, never talks to the bucket. Ruled out: presigned addresses (leak of the bucket address, the studio app would have to reach it) and returning a 302.
 
-### Une panne se voit
+The SDK always reads by range, even from the start: without a range, it compares the ETag with the MD5 of the body at the end of the read and raises an error on an ETag that is not a fingerprint.
 
-- **Retard significatif** : des fichiers attendent depuis plus de 2 h sans qu'aucun envoi n'ait abouti entre-temps (un rattrapage qui avance n'est pas une panne), ou un même fichier échoue depuis 2 h pendant que les autres passent.
-- **Incident** du logger (genre `logger`) au début et à la fin de l'épisode, pas plus. **Événement d'alerte** `piges-envoi` (Attention, reçu par les webhooks existants qui ne l'ont pas refusé), avec trois sujets : retard, disque bas (moins de 5 Go libres avec des fichiers en attente), heures disparues du bucket. **Export Prometheus** : `radio_aircheck_s3_*` et `radio_aircheck_local_free_bytes`, étiquette `station` seule, séries présentes seulement quand l'envoi est actif ; règle `RadioAircheckS3Late`.
-- **Journal** : une ligne par cause, une ligne au retour. Les essais s'espacent (1, 2, 5, 10, 15 min). Une cause bloquante (service coupé, clé refusée, bucket absent) arrête le tour ; une cause propre à un fichier ne bloque pas les autres.
-- Ce n'est **pas** un contrôle de santé : `Degraded` remonterait aux sondes, au poste et au watchdog pour une panne qui ne touche pas l'antenne.
+### An outage is visible
 
-### Réglages et clé secrète
+- **Significant delay**: files waiting for more than 2 h without any upload having succeeded in the meantime (a catch-up that is progressing is not an outage), or the same file failing for 2 h while the others go through.
+- **Incident** of the logger (kind `logger`) at the start and at the end of the episode, no more. **Alert event** `piges-envoi` (Warning, received by the existing webhooks that have not refused it), with three subjects: delay, low disk (under 5 GB free with files waiting), hours vanished from the bucket. **Prometheus export**: `radio_aircheck_s3_*` and `radio_aircheck_local_free_bytes`, `station` label alone, series present only when the upload is active; rule `RadioAircheckS3Late`.
+- **Log**: one line per cause, one line on return. The tries space out (1, 2, 5, 10, 15 min). A blocking cause (service cut, key refused, bucket missing) stops the round; a cause specific to one file does not block the others.
+- It is **not** a health check: `Degraded` would go up to the probes, the studio app and the watchdog for an outage that does not touch the air.
 
-Une seule ligne `airchecks.s3` dans `ServerSettings`, en JSON : un autre processus ne lit jamais une moitié de réglage. Pris à chaud : relus tout de suite dans ce processus (un envoi en cours s'interrompt et reprendra), sous 30 s dans les autres. Page réservée à l'administrateur de tout le serveur (`PolicyServerAdmin`) : le bucket couvre toutes les stations. Modèle des webhooks d'alerte (ADR-0053) pour tout ce qui entoure le secret : écriture seule, champ vide = inchangée, jamais réaffichée, jamais recopiée dans un message, un journal ou l'audit, ni valeur du chart. Le message d'une erreur du service n'est jamais repris : il est écrit ici à partir du code d'erreur, seul ce qui a la forme d'un code passe.
+### Settings and secret key
 
-**Chiffrée au repos, ce qui s'écarte d'ADR-0041, 0044 et 0053.** Le dépôt ne chiffrait aucun secret en base, et l'a écrit : « la clé serait dans la même base ». C'est juste, et c'est pourquoi `ServerSecretBox` (AES-256-GCM, `Radio.Server.Core/Security`) prend sa clé **hors de la base** : `RADIO_SECRETS_KEY`, sinon un fichier `secrets.key` tiré au sort au premier besoin dans `RADIO_TLS_DIR`, à côté de la clé privée TLS, droits 600. Un vidage de la base seule ne donne donc pas la clé secrète. Sans clé disponible, rien n'est écrit en clair : l'enregistrement est refusé et la page l'explique. Une clé qui ne déchiffre plus (volume perdu, autre `RADIO_SECRETS_KEY`) se dit et se règle en saisissant à nouveau ; rien ne part et rien n'est effacé en attendant. Plusieurs processus sur une même base (un pod par station) doivent partager `RADIO_SECRETS_KEY`.
+A single `airchecks.s3` row in `ServerSettings`, in JSON: another process never reads half a setting. Taken live: re-read right away in this process (an upload in progress is interrupted and will resume), within 30 s in the others. Page reserved for the administrator of the whole server (`PolicyServerAdmin`): the bucket covers all the stations. Model of the alert webhooks (ADR-0053) for everything around the secret: write-only, empty field = unchanged, never shown again, never copied into a message, a log or the audit, nor a chart value. The message of a service error is never taken over: it is written here from the error code, only what has the form of a code passes.
 
-`--no-aircheck-s3` ou `RADIO_AIRCHECK_S3=off` coupent le service pour un lancement : indispensable sur une copie de la base, qui sinon enverrait dans le bucket de production, et y purgerait.
+**Encrypted at rest, which departs from ADR-0041, 0044 and 0053.** The repository encrypted no secret in the database, and wrote it: "the key would be in the same database". That is right, and that is why `ServerSecretBox` (AES-256-GCM, `Radio.Server.Core/Security`) takes its key **outside the database**: `RADIO_SECRETS_KEY`, otherwise a `secrets.key` file drawn at random at first need in `RADIO_TLS_DIR`, next to the TLS private key, permissions 600. A dump of the database alone therefore does not give the secret key. With no key available, nothing is written in clear: saving is refused and the page explains it. A key that no longer decrypts (volume lost, another `RADIO_SECRETS_KEY`) is said and fixed by entering again; nothing goes out and nothing is deleted meanwhile. Several processes on one database (one pod per station) must share `RADIO_SECRETS_KEY`.
 
-Validation de l'adresse : http ou https, sans identifiants, chemin ni paramètre ; aucune redirection suivie. L'adresse étant libre par nature (aucun fournisseur en dur), un administrateur du serveur peut faire émettre des requêtes vers une adresse interne : c'est assumé, le droit est celui de tout le serveur et rien de la réponse n'est recopié.
+`--no-aircheck-s3` or `RADIO_AIRCHECK_S3=off` turn the service off for a launch: indispensable on a copy of the database, which would otherwise send to the production bucket, and purge there.
 
-### AWSSDK.S3 plutôt qu'un petit client SigV4
+Address validation: http or https, without credentials, path or parameter; no redirect followed. The address being free by nature (no provider hard-coded), an administrator of the server can make requests go out to an internal address: this is accepted, the permission is that of the whole server and nothing of the response is copied.
 
-Un client maison ferait moins de code d'appel qu'on pourrait le croire, mais il aurait fallu écrire signature, XML, pagination et reprises, **sans pouvoir l'essayer sur un vrai service dans ce projet**. Le SDK est éprouvé contre AWS et, de fait, contre les services compatibles ; nos tests attaquent un faux service avec le vrai SDK, donc le vrai format réseau. Il pèse 2,3 Mo (Apache-2.0), n'est chargé que si le stockage est configuré, et le serveur n'est pas en Native AOT.
+### AWSSDK.S3 rather than a small SigV4 client
 
-Réglages imposés par la compatibilité : `RequestChecksumCalculation` et `ResponseChecksumValidation` à `WHEN_REQUIRED` (sinon CRC32 et `aws-chunked` que plusieurs services refusent), `UseChunkEncoding = false`, `DisablePayloadSigning` sur https (pas de seconde lecture du fichier pour le signer, l'intégrité passe par `Content-MD5` et TLS), `AllowAutoRedirect = false`. Adresse, région et style de chemin viennent des réglages. Envoi en parties à partir de 64 Mo, parties de 16 Mo : une heure à 128 kb/s (57 Mo) part d'un coup, à 320 kb/s (144 Mo) par morceaux.
+A home-made client would have less calling code than one might think, but it would have required writing signature, XML, pagination and retries, **without being able to try it on a real service in this project**. The SDK is proven against AWS and, in fact, against compatible services; our tests attack a fake service with the real SDK, hence the real network format. It weighs 2.3 MB (Apache-2.0), is loaded only if the storage is configured, and the server is not Native AOT.
 
-## Conséquences
+Settings imposed by compatibility: `RequestChecksumCalculation` and `ResponseChecksumValidation` at `WHEN_REQUIRED` (otherwise CRC32 and `aws-chunked` that several services refuse), `UseChunkEncoding = false`, `DisablePayloadSigning` on https (no second read of the file to sign it, integrity goes through `Content-MD5` and TLS), `AllowAutoRedirect = false`. Address, region and path style come from the settings. Multipart upload from 64 MB, parts of 16 MB: an hour at 128 kb/s (57 MB) goes in one go, at 320 kb/s (144 MB) in chunks.
 
-- Disque : pour une station à 128 kb/s, 48 h de conservation font environ 2,8 Go au lieu de 41 Go, plus ce que la panne éventuelle du service accumule. Garder de quoi tenir plusieurs jours de panne.
-- Bande passante : environ 16 ko/s en moyenne par station, plus la lecture des piges déjà parties, qui passe deux fois par le serveur (bucket, puis poste). Le service facture généralement stockage et sortie.
-- Une écoute d'une heure seulement distante dépend du service : 503 clair s'il est coupé.
-- L'état affiché vient du processus qui sert la page, comme les alertes (ADR-0053) : avec un pod par station, chacun ne connaît que la sienne.
-- Pas de nouveau contrat : mêmes points d'entrée, mêmes champs. `SizeBytes`, `UsedBytes` et `FreeBytes` gardent leur sens ; `UsedBytes` et `FilesKept` comptent le disque.
+## Consequences
 
-## Limites connues
+- Disk: for a station at 128 kb/s, 48 h of retention make about 2.8 GB instead of 41 GB, plus what a possible service outage accumulates. Keep enough to last several days of outage.
+- Bandwidth: about 16 kB/s on average per station, plus the reading of the air-check recordings already gone, which goes twice through the server (bucket, then studio app). The service generally bills storage and egress.
+- Listening to an hour that is only remote depends on the service: clear 503 if it is cut.
+- The state shown comes from the process serving the page, like the alerts (ADR-0053): with one pod per station, each knows only its own.
+- No new contract: same entry points, same fields. `SizeBytes`, `UsedBytes` and `FreeBytes` keep their meaning; `UsedBytes` and `FilesKept` count the disk.
 
-- **Jamais essayé sur un vrai service S3** : tout passe par un faux service en mémoire (Kestrel local), http et https. Le bouton « Tester » est le premier essai réel, à faire sur chaque fournisseur.
-- Le fichier de l'heure où le logger est suspendu pour disque plein reste « en cours » pour lui (`CurrentFile`) et ne part qu'à sa reprise : perte de place d'une heure au plus, et le bon côté de l'erreur.
-- Deux serveurs sur le même bucket, le même préfixe et le même code de station s'écraseraient et se purgeraient l'un l'autre : un préfixe par serveur (écrit sur la page).
+## Known limits
 
-## Hors périmètre
+- **Never tried on a real S3 service**: everything goes through a fake in-memory service (local Kestrel), http and https. The **Tester** ("Test") button is the first real try, to be done on each provider.
+- The file of the hour in which the logger is suspended for a full disk stays "current" for it (`CurrentFile`) and goes out only when it resumes: a loss of space of one hour at most, and the right side of the error.
+- Two servers on the same bucket, the same prefix and the same station code would overwrite and purge each other: one prefix per server (written on the page).
 
-- Écran de restauration des piges depuis le bucket : inutile tant qu'elles se lisent à travers le serveur.
-- Autres destinations que S3 (SFTP, disque réseau) : `S3ObjectStore` est le seul à connaître le protocole.
-- Panneau dans le tableau de bord Grafana : les métriques et la règle existent, le tableau suivra le besoin.
+## Out of scope
+
+- A screen to restore air-check recordings from the bucket: useless as long as they can be read through the server.
+- Destinations other than S3 (SFTP, network disk): `S3ObjectStore` is the only one that knows the protocol.
+- Panel in the Grafana dashboard: the metrics and the rule exist, the dashboard will follow the need.

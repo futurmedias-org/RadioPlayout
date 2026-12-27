@@ -1,27 +1,29 @@
-# Migration depuis mAirList
+# Migrating from mAirList
 
-`radio-server migrate-mairlist` reprend une base mAirList (schéma v24, MariaDB ou MySQL) dans la base du serveur : catégories,
-médiathèque, marqueurs, attributs, masques de diffusion, règles de rotation, séquences musicales, horloges, grille, écrans
-publicitaires, campagnes et historique de diffusion. La commande est **idempotente** (relancer met à jour, rien ne double) et
-**n'écrit jamais dans la base source**. Tout ce qui ne se traduit pas est écrit dans le rapport, jamais perdu en silence.
-Décision et détail des conversions : [ADR-0032](adr/0032-migration-mairlist.md).
+**English** · [Français](migration-mairlist.fr.md)
 
-Rien n'est propre à une station dans l'importateur : la famille de chaque dossier (musique, habillage, pub…), les dossiers de
-rotation prioritaires et les codes des listes d'écran sont **déduits des noms** par défaut, et se corrigent par un **fichier de
-correspondance** (`--mapping`), généré puis relu avec `--print-mapping`.
+`radio-server migrate-mairlist` imports a mAirList database (schema v24, MariaDB or MySQL) into the server database: categories,
+library, markers, attributes, airing masks, rotation rules, music sequences, clocks, weekly grid, ad breaks, campaigns and airing
+history. The command is **idempotent** (running it again updates, nothing is duplicated) and **never writes to the source database**.
+Anything that cannot be translated is written in the report, never silently lost.
+Decision and details of the conversions: [ADR-0032](adr/0032-migration-mairlist.md).
 
-## Procédure
+Nothing in the importer is specific to one station: the family of each folder (music, imaging, ads…), the priority rotation folders and
+the codes of the ad-break lists are **deduced from the names** by default, and you correct them with a **mapping file**
+(`--mapping`), generated then reviewed with `--print-mapping`.
 
-Les exemples supposent une station `RADIO` déjà créée (`radio-server station add RADIO "Ma radio"`) et une médiathèque montée sous
-`/srv/audio`. Dans un conteneur, la commande est `/app/radio-server` (`docker compose exec radio-server /app/radio-server …`,
-`kubectl exec deploy/<release> -c radio-server -- /app/radio-server …`). Sur un hôte Ubuntu 26.04 (noyau 7.0), une commande lancée par
-`kubectl exec` peut s'arrêter sans message au bout de quelques secondes (code 139) : la lancer dans un pod ponctuel (docs/kubernetes.md,
-« Précautions et limites »). L'historique de diffusion n'étant importé qu'une fois, un import interrompu pendant l'as-run laisse des
-lignes `Source = mairlist` à supprimer avant de recommencer.
+## Procedure
 
-1. **Médias** : copier les stockages mAirList sous la racine de la médiathèque (`rsync`, `rclone`), en gardant l'arborescence de
-   chaque stockage (`D:\mairlist\Musique\…` → `/srv/audio/Musique/…`).
-2. **Base source** : exporter les tables utiles de la base mAirList, sans la table `playlist` (heures déjà jouées, volumineuse) :
+The examples assume a station `RADIO` that already exists (`radio-server station add RADIO "Ma radio"`) and a library mounted under
+`/srv/audio`. In a container, the command is `/app/radio-server` (`docker compose exec radio-server /app/radio-server …`,
+`kubectl exec deploy/<release> -c radio-server -- /app/radio-server …`). On an Ubuntu 26.04 host (kernel 7.0), a command started with
+`kubectl exec` can stop without a message after a few seconds (code 139): run it in a one-off pod instead (docs/kubernetes.md,
+"Precautions and limits"). Since the airing history is imported only once, an import interrupted during the as-run leaves
+`Source = mairlist` rows to delete before starting again.
+
+1. **Media**: copy the mAirList storages under the library root (`rsync`, `rclone`), keeping the tree of
+   each storage (`D:\mairlist\Musique\…` → `/srv/audio/Musique/…`).
+2. **Source database**: export the useful tables of the mAirList database, without the `playlist` table (hours already played, large):
 
    ```bash
    mariadb-dump --single-transaction --quick <base_mairlist> items item_folders folders item_cuemarkers item_attributes \
@@ -29,81 +31,81 @@ lignes `Source = mairlist` à supprimer avant de recommencer.
      templates template_assignment subplaylists item_campaigns item_campaign_entries item_campaign_stations storages > mairlist.sql
    ```
 
-   puis la charger dans une base `mairlist_src` lisible par le compte du serveur :
+   then load it into a `mairlist_src` database that the server account can read:
 
    ```bash
    mariadb -e "CREATE DATABASE mairlist_src CHARACTER SET utf8mb4; GRANT SELECT ON mairlist_src.* TO 'radio'@'%';"
    mariadb mairlist_src < mairlist.sql
    ```
 
-3. **Correspondance** : écrire celle que l'importateur déduit, la relire et la corriger.
+3. **Mapping**: write the one the importer deduces, review it and correct it.
 
    ```bash
    SRC="Server=mariadb;Database=mairlist_src;User=radio;Password=…;CharSet=utf8mb4"
    radio-server migrate-mairlist RADIO --source "$SRC" --print-mapping > correspondance.json
    ```
 
-   Le fichier est commenté (chemin de chaque dossier, règle appliquée). Un dossier racine sans famille reconnue apparaît en `Other`
-   avec la mention « à préciser » : lui donner sa famille. La [section suivante](#fichier-de-correspondance) décrit le format.
-4. **Simulation** : compter sans rien écrire.
+   The file is commented (path of each folder, rule applied). A root folder with no recognised family appears as `Other`
+   with the note "à préciser" (to be specified): give it its family. The [next section](#mapping-file) describes the format.
+4. **Dry run**: count without writing anything.
 
    ```bash
    radio-server migrate-mairlist RADIO --source "$SRC" --root /srv/audio --mapping correspondance.json --dry-run
    ```
 
-   Le rapport donne les compteurs, la **correspondance appliquée** et les avertissements ; il est écrit en entier dans
-   `/tmp/migrate-mairlist-<date>.txt` (voir [Rapport](#rapport)). À lire : éléments ignorés, fichiers absents, dossiers « Other »,
-   commandes et flux désactivés, affectations « Special ».
-5. **Import** : la même commande sans `--dry-run`. Relancer après une correction met à jour.
-6. **Scan** : `radio-server scan RADIO --keep-metadata` complète format, sonie, forme d'onde et fichiers manquants **sans écraser** les
-   titres, artistes, albums et années curés dans mAirList.
-7. **Vérification** : `program clocks RADIO`, `program sequences RADIO`, `program lists RADIO`, `program campaigns RADIO --all`,
-   `program rules RADIO`, `program category-rules RADIO`, puis `program generate RADIO <yyyy-MM-dd> 24` et comparer une journée
-   à la même journée dans mAirList (mêmes dossiers aux mêmes positions, durées d'écran, séparations respectées).
+   The report gives the counters, the **mapping applied** and the warnings; it is written in full to
+   `/tmp/migrate-mairlist-<date>.txt` (see [Report](#report)). Things to read: ignored items, missing files, "Other" folders,
+   disabled commands and streams, "Special" assignments.
+5. **Import**: the same command without `--dry-run`. Running it again after a correction updates.
+6. **Scan**: `radio-server scan RADIO --keep-metadata` completes format, loudness, waveform and missing files **without overwriting** the
+   titles, artists, albums and years curated in mAirList.
+7. **Check**: `program clocks RADIO`, `program sequences RADIO`, `program lists RADIO`, `program campaigns RADIO --all`,
+   `program rules RADIO`, `program category-rules RADIO`, then `program generate RADIO <yyyy-MM-dd> 24` and compare one day
+   with the same day in mAirList (same folders at the same positions, ad-break durations, separations respected).
 
 ## Options
 
-| Option | Rôle |
+| Option | Role |
 |---|---|
-| `--source "<connexion>"` | Chaîne de connexion MySqlConnector de la base mAirList (lecture seule). Obligatoire. |
-| `--root <dossier>` | Racine locale des médias : remplace le préfixe des stockages mAirList. Obligatoire pour importer. |
-| `--prefix "<chemin>"` | Préfixe commun des stockages mAirList (`defaultLocation`), par exemple `D:\mairlist`. Par défaut : le dossier commun à tous les stockages de la base (un seul stockage : son dossier parent). |
-| `--mapping <fichier>` | Fichier de correspondance (JSON, commentaires admis). Sans lui : règles par nom intégrées. |
-| `--screen-prefix <X>` | Préfixe des codes de listes d'écran (défaut `ECRAN` : `ECRAN15`, `ECRAN45`) ; l'emporte sur celui du fichier. |
-| `--print-mapping` | Écrit la correspondance déduite (JSON commenté) sur la sortie standard et s'arrête ; `--root` inutile. |
-| `--dry-run` | Simulation : compteurs et correspondance, rien n'est écrit ; règles, horloges, grille, campagnes et as-run ne sont pas évalués (ils dépendent des identifiants créés). |
-| `--no-asrun` | Ne reprend pas l'historique de diffusion (`playlistlog`). |
-| `--asrun-from yyyy-MM-dd` | Historique à partir de cette date locale seulement. |
-| `--no-check-files` | Ne vérifie pas la présence des fichiers sous `--root` (copie des médias pas finie) ; le scan corrigera. |
+| `--source "<connexion>"` | MySqlConnector connection string of the mAirList database (read-only). Required. |
+| `--root <dossier>` | Local media root: replaces the prefix of the mAirList storages. Required to import. |
+| `--prefix "<chemin>"` | Common prefix of the mAirList storages (`defaultLocation`), for example `D:\mairlist`. Default: the folder common to all the storages of the database (a single storage: its parent folder). |
+| `--mapping <fichier>` | Mapping file (JSON, comments allowed). Without it: built-in rules by name. |
+| `--screen-prefix <X>` | Prefix of the ad-break list codes (default `ECRAN`: `ECRAN15`, `ECRAN45`); overrides the one in the file. |
+| `--print-mapping` | Writes the deduced mapping (commented JSON) to standard output and stops; `--root` not needed. |
+| `--dry-run` | Dry run: counters and mapping, nothing is written; rules, clocks, grid, campaigns and as-run are not evaluated (they depend on the identifiers created). |
+| `--no-asrun` | Does not import the airing history (`playlistlog`). |
+| `--asrun-from yyyy-MM-dd` | History from this local date only. |
+| `--no-check-files` | Does not check that the files exist under `--root` (media copy not finished); the scan will correct it. |
 
-`clock screens <station> [--from-mairlist --source "…"] [--mapping …] [--screen-prefix …] [--dry-run]` utilise la même
-correspondance pour placer les créneaux « Écran » dans des horloges déjà importées (complément de l'ADR-0032 du 2026-09-30).
+`clock screens <station> [--from-mairlist --source "…"] [--mapping …] [--screen-prefix …] [--dry-run]` uses the same
+mapping to place the "Écran" ("Ad break") slots in clocks that were already imported (addendum to ADR-0032 of 2026-09-30).
 
-## Fichier de correspondance
+## Mapping file
 
-JSON, commentaires `//` et virgules finales admis, propriétés inconnues refusées (une faute de frappe arrête la commande avec un
-message clair). Toutes les propriétés sont facultatives. Les clés de dossier, de stockage et de sous-playlist sont **l'identifiant
-mAirList** (`idx`) ou **le nom**, sans tenir compte de la casse.
+JSON; `//` comments and trailing commas are allowed, unknown properties are refused (a typo stops the command with a clear
+message). All properties are optional. The keys of folders, storages and sub-playlists are **the mAirList identifier**
+(`idx`) or **the name**, case-insensitive.
 
 ```jsonc
 {
-  // Familles imposées : le dossier et tous ses sous-dossiers (sauf règle de sous-dossier ou dossier imposé plus bas).
+  // Imposed families: the folder and all its subfolders (except a subfolder rule or an imposed folder further down).
   "folders": {
     "1": "Music",              // 1 MUSIQUE
     "2": "Jingle",             // 2 HABILLAGE
     "Émissions": "Other",
     "Chroniques": "News"
   },
-  // Famille par défaut des racines de scan créées pour chaque stockage.
+  // Default family of the scan roots created for each storage.
   "storages": { "Bruitages": "Jingle" },
-  // Règles par nom supplémentaires, essayées avant les règles intégrées (motifs séparés par « | », sans accents ni casse).
+  // Extra rules by name, tried before the built-in rules (patterns separated by "|", without accents or case).
   "rootRules": [ { "match": "podcast|replay", "kind": "Other" } ],
   "subfolderRules": [ { "match": "liner", "kind": "Sweeper" } ],
-  // false : seules les familles et règles de ce fichier s'appliquent.
+  // false: only the families and rules of this file apply.
   "builtInRules": true,
-  // Dossiers de rotation, du plus prioritaire au moins prioritaire : catégorie principale d'un titre rangé dans plusieurs dossiers.
+  // Rotation folders, from highest to lowest priority: main category of a track filed in several folders.
   "rotationFolders": [ "7", "6", "5", "Classiques" ],
-  // Listes d'écran : préfixe des codes et listes imposées par sous-playlist (code et/ou minute d'insertion).
+  // Ad-break lists: prefix of the codes and lists imposed per sub-playlist (code and/or insertion minute).
   "screenCodePrefix": "ECRAN",
   "screens": {
     "1": { "code": "ECRAN15", "minute": 15 },
@@ -112,39 +114,38 @@ mAirList** (`idx`) ou **le nom**, sans tenir compte de la casse.
 }
 ```
 
-Familles possibles (`kind`) : `Music`, `Jingle`, `Id` (indicatif, top horaire), `Sweeper`, `Ad`, `News`, `Voicetrack`, `Bed`,
+Possible families (`kind`): `Music`, `Jingle`, `Id` (station ID, time signal), `Sweeper`, `Ad`, `News`, `Voicetrack`, `Bed`,
 `Stream`, `Command`, `Other`.
 
-Ordre de décision pour un dossier, du plus fort au plus faible :
+Order of decision for a folder, from strongest to weakest:
 
-1. le dossier lui-même est dans `folders` ;
-2. c'est un sous-dossier et son nom correspond à une règle de sous-dossier (`subfolderRules`, puis règles intégrées) ;
-3. on remonte vers la racine : le premier parent qui est dans `folders` ou dont le nom correspond à une règle de sous-dossier donne
-   sa famille ;
-4. le nom de la racine correspond à une règle de racine (`rootRules`, puis règles intégrées) ;
-5. sinon `Other`, signalé dans le rapport.
+1. the folder itself is in `folders`;
+2. it is a subfolder and its name matches a subfolder rule (`subfolderRules`, then built-in rules);
+3. go up towards the root: the first parent that is in `folders` or whose name matches a subfolder rule gives its family;
+4. the name of the root matches a root rule (`rootRules`, then built-in rules);
+5. otherwise `Other`, flagged in the report.
 
-`--print-mapping` écrit les racines et les seuls sous-dossiers dont la famille diffère de celle de leur parent : relu tel quel, il
-redonne exactement les mêmes décisions, et un dossier créé plus tard dans mAirList reste couvert par les règles par nom.
+`--print-mapping` writes the roots and only those subfolders whose family differs from their parent's: read back as is, it
+gives exactly the same decisions, and a folder created later in mAirList stays covered by the rules by name.
 
-## Règles par défaut
+## Default rules
 
-Sans fichier de correspondance (ou pour ce qu'il ne précise pas) :
+Without a mapping file (or for what it does not specify):
 
-| Élément | Règle intégrée |
+| Item | Built-in rule |
 |---|---|
-| Dossier racine | `musique`, `music`, `titres`, `chansons`, `songs` → Music · `habillage`, `jingle`, `jing`, `imaging`, `identite` → Jingle · `pub`, `publicite`, `advert`, `spots`, `annonceurs`, `commercial` → Ad · `voice`, `voix` → Voicetrack · `info`, `news`, `journal`, `flash` → News · `tapis`, `bed` → Bed · `flux`, `stream`, `relais` → Stream · `script`, `commande`, `command` → Command · sinon Other (la première règle qui correspond l'emporte) |
-| Sous-dossier | hérite de son parent ; `sweeper` → Sweeper ; `top horaire`, `station id`, `stationid`, `identifiant` → Id |
-| Stockage (racine de scan) | mêmes règles que les dossiers racines, sur le nom du stockage |
-| Catégorie principale d'un titre dans plusieurs dossiers | le dossier de rotation le plus prioritaire : ceux que tirent les modèles musicaux puis les modèles d'heure, dans leur ordre d'apparition ; sinon le dossier le plus précis (le plus profond), les corbeilles (`corbeille`, `trash`, `poubelle`) en dernier |
-| Préfixe des stockages | dossier commun à tous les `defaultLocation` |
-| Liste d'écran d'une sous-playlist | minute lue dans le nom (`Écran pub H15`, `PUB - H45`, `Écran de 14h30` → 30, `Écran :45`) → code `ECRAN` + minute et événement d'insertion à cette minute ; sans minute : code tiré du nom (12 caractères), sans insertion automatique |
-| Code d'une catégorie | nom sans accents ni préfixe numérique, en majuscules (`1 Nouveauté` → `NOUVEAUTE`), dédoublonné par suffixe `_2` |
+| Root folder | `musique`, `music`, `titres`, `chansons`, `songs` → Music · `habillage`, `jingle`, `jing`, `imaging`, `identite` → Jingle · `pub`, `publicite`, `advert`, `spots`, `annonceurs`, `commercial` → Ad · `voice`, `voix` → Voicetrack · `info`, `news`, `journal`, `flash` → News · `tapis`, `bed` → Bed · `flux`, `stream`, `relais` → Stream · `script`, `commande`, `command` → Command · otherwise Other (the first matching rule wins) |
+| Subfolder | inherits from its parent; `sweeper` → Sweeper; `top horaire`, `station id`, `stationid`, `identifiant` → Id |
+| Storage (scan root) | same rules as root folders, on the name of the storage |
+| Main category of a track in several folders | the highest-priority rotation folder: those drawn by the music templates then the hour templates, in their order of appearance; otherwise the most specific (deepest) folder, with trash folders (`corbeille`, `trash`, `poubelle`) last |
+| Storage prefix | folder common to all the `defaultLocation` values |
+| Ad-break list of a sub-playlist | minute read from the name (`Écran pub H15`, `PUB - H45`, `Écran de 14h30` → 30, `Écran :45`) → code `ECRAN` + minute and insertion event at that minute; without a minute: code drawn from the name (12 characters), no automatic insertion |
+| Code of a category | name without accents or numeric prefix, in capitals (`1 Nouveauté` → `NOUVEAUTE`), made unique with a `_2` suffix |
 
-Le préfixe `ECRAN` remplace l'ancien code `PUB15` / `PUB45` : pour garder les codes d'une base déjà importée avec eux, relancer
-avec `--screen-prefix PUB` (ou `"screenCodePrefix": "PUB"` dans le fichier), sinon de nouvelles listes seraient créées à côté.
+The `ECRAN` prefix replaces the old `PUB15` / `PUB45` code: to keep the codes of a database already imported with them, run again
+with `--screen-prefix PUB` (or `"screenCodePrefix": "PUB"` in the file), otherwise new lists would be created alongside.
 
-## Rapport
+## Report
 
 ```
 SIMULATION mAirList en 4,2 s
@@ -168,31 +169,31 @@ Correspondance appliquee :
 37 avertissement(s), rapport complet dans /tmp/migrate-mairlist-20261030-101500.txt
 ```
 
-Le fichier complet reprend les compteurs, toute la correspondance et chaque avertissement (5 000 au plus). Un import réel écrit
-le fichier dès qu'il y a un avertissement.
+The full file contains the counters, the whole mapping and every warning (5,000 at most). A real import writes
+the file as soon as there is one warning.
 
-## Ce qui est repris, et comment
+## What is imported, and how
 
-mAirList fabrique une heure en croisant un **modèle d'heure** (`templates` : structure, début et fin d'heure, blocs musicaux,
-écrans, remplissage), un **modèle musical** (`musictemplates` : pour chaque bloc, la suite des dossiers à boucler) et un **tirage
-par pénalités** dans chaque dossier (séparations artiste, titre et piste, budget `MaxPenalty`, surcharges par dossier). Les écrans
-publicitaires sont des sous-playlists remplies depuis les campagnes. Radio Playout a les mêmes notions : horloges, séquences
-musicales, règles de rotation par pénalités, listes d'écran et campagnes.
+mAirList builds an hour by combining an **hour template** (`templates`: structure, start and end of hour, music blocks,
+ad breaks, filling), a **music template** (`musictemplates`: for each block, the sequence of folders to loop through) and a **penalty-based
+draw** in each folder (artist, title and track separations, `MaxPenalty` budget, per-folder overrides). Ad
+breaks are sub-playlists filled from the campaigns. Radio Playout has the same notions: clocks, music
+sequences, penalty-based rotation rules, ad-break lists and campaigns.
 
 | mAirList | Radio Playout |
 |---|---|
-| `items` + `storages` | éléments de la médiathèque ; une racine de scan par stockage, chemins re-basés sur `--root` ; `totalduration` → durée, `amplification` → gain forcé |
-| `item_cuemarkers` | marqueurs (secondes → ms) : CueIn/Out, `StartNext` → segue, `Ramp1-3` → intro 1-3, HookIn/Fade/Out, Outro, `FadeOut` → durée de fondu depuis la fin, `FadeIn` → durée depuis le cue-in, boucle ; une paire incohérente est abandonnée, jamais corrigée |
-| `item_attributes` | Année, Genre, BPM, Mood, Langue, ISRC, Album, Album Artist, Éditeur, Copyright / Label, Compositeur, Lyricist → champs de la fiche ; le reste dans le commentaire |
-| `folders` / `item_folders` | un dossier = une catégorie, arbre conservé, famille selon la correspondance ; un élément dans plusieurs dossiers prend le dossier de rotation le plus prioritaire, les autres appartenances sont comptées et signalées |
-| `item_restrictions` (168 h) | masque de diffusion de 168 heures et période de validité ; mAirList commence au lundi 0 h, Radio Playout au dimanche |
-| `config` / `folder_config` | règles de rotation (heures → minutes, pénalités × 10, `MaxPenalty`) ; une surcharge de dossier vaut pour sa catégorie et ses descendants sans surcharge propre |
-| `musictemplates` + affectations | séquences musicales (blocs → catégories) ; un élément fixe dans une séquence est signalé |
-| `templates` + affectations | horloges (Random → tirage, MusicBlock → remplissage jusqu'au temps cumulé, sous-playlist → créneau « Écran » enchaîné, Advertising → écran pub, AutoHookContainer → extraits à venir, Specific → élément fixe, début et fin d'heure → repères souples) ; grille jour × heure ; affectations « Special » signalées |
-| `subplaylists` | listes d'écran (durée cible) et événement horaire d'insertion à la minute de l'écran |
-| `item_campaigns` / `item_campaign_entries` | campagnes (période, priorité, activation), passages jour × heure × écran |
-| `playlistlog` | as-run (heure locale → UTC, source `mairlist`, auditeurs) et compteurs de diffusion : la mémoire de séparation existe dès le premier jour ; repris une seule fois |
-| `Command` (scripts `.mls`), `Stream` sans URL | importés **désactivés**, raison en commentaire : à recréer en actions ou à compléter |
+| `items` + `storages` | library items; one scan root per storage, paths re-based on `--root`; `totalduration` → duration, `amplification` → forced gain |
+| `item_cuemarkers` | markers (seconds → ms): CueIn/Out, `StartNext` → segue, `Ramp1-3` → intro 1-3, HookIn/Fade/Out, Outro, `FadeOut` → fade duration from the end, `FadeIn` → duration from the cue-in, loop; an inconsistent pair is dropped, never corrected |
+| `item_attributes` | Year, Genre, BPM, Mood, Language, ISRC, Album, Album Artist, Publisher, Copyright / Label, Composer, Lyricist → item details fields; the rest in the comment |
+| `folders` / `item_folders` | a folder = a category, tree kept, family according to the mapping; an item in several folders takes the highest-priority rotation folder, the other memberships are counted and flagged |
+| `item_restrictions` (168 h) | 168-hour airing mask and validity period; mAirList starts on Monday 0:00, Radio Playout on Sunday |
+| `config` / `folder_config` | rotation rules (hours → minutes, penalties × 10, `MaxPenalty`); a folder override applies to its category and to descendants with no override of their own |
+| `musictemplates` + assignments | music sequences (blocks → categories); a fixed item in a sequence is flagged |
+| `templates` + assignments | clocks (Random → draw, MusicBlock → filling up to the cumulative time, sub-playlist → chained "Écran" slot, Advertising → ad break, AutoHookContainer → upcoming hooks, Specific → fixed item, start and end of hour → soft markers); day × hour grid; "Special" assignments flagged |
+| `subplaylists` | ad-break lists (target duration) and hourly insertion event at the minute of the ad break |
+| `item_campaigns` / `item_campaign_entries` | campaigns (period, priority, activation), day × hour × ad-break slots |
+| `playlistlog` | as-run (local time → UTC, source `mairlist`, listeners) and airing counters: separation memory exists from the first day; imported only once |
+| `Command` (`.mls` scripts), `Stream` without URL | imported **disabled**, reason in the comment: to recreate as actions or to complete |
 
-Non repris : la table `playlist` (heures déjà jouées : l'as-run suffit, la génération se rejoue), les comptes et verrous
-d'édition (les comptes du serveur existent déjà), les enveloppes de volume, les éléments composites (`Package`, `Container`).
+Not imported: the `playlist` table (hours already played: the as-run is enough, generation can be replayed), accounts and edit
+locks (the server accounts already exist), volume envelopes, composite items (`Package`, `Container`).

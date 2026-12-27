@@ -1,245 +1,246 @@
-# Raccourcis clavier
+# Keyboard shortcuts
 
-Une touche a le même sens dans toutes les fenêtres du poste. Ces tables sont relevées dans le catalogue des touches du poste
-(`ShortcutCatalog`) ; l'aide **F1** (Ctrl+F1 à l'antenne) affiche les mêmes, groupées par fenêtre, avec une recherche.
+**English** · [Français](raccourcis.fr.md)
+
+A key has the same meaning in every window of the studio app. These tables are taken from the studio app's key catalogue (`ShortcutCatalog`); the **F1** help (Ctrl+F1 on the air) shows the same
+ones, grouped by window, with a search.
 
 > [!NOTE]
-> Les touches de l'antenne marquées « remappable » se changent dans **Paramètres › Raccourcis** : on appuie sur la combinaison voulue
-> (capture à l'appui) ; un doublon est refusé, une touche qui a un autre sens ailleurs dans le poste est signalée. Les touches du cartwall
-> (F1 à F9, F11, Maj+F1 à Maj+F12), Ctrl+K et Ctrl+F1 sont fixes.
+> The air keys marked "remappable" can be changed in **Paramètres › Raccourcis**: you press the combination you want (captured on press); a duplicate is refused, and a key that has another
+> meaning elsewhere in the studio app is flagged. The cart wall keys (F1 to F9, F11, Shift+F1 to Shift+F12), Ctrl+K and Ctrl+F1 are fixed.
 
-## Antenne
+## Air
 
-| Touche | Action | Remappable |
+| Key | Action | Remappable |
 |---|---|---|
-| Espace | PLAY NEXT (sans effet en AUTO) | oui |
-| F10 | FADE (sans effet en AUTO) | oui |
-| F12 | STOP (sans effet en AUTO) | oui |
-| Ctrl+1 · Ctrl+2 · Ctrl+3 | Mode AUTO · ASSIST · LIVE | oui |
-| Ctrl+N | Jouer ensuite | oui |
-| Ctrl+Entrée | ON : jouer la sélection maintenant (sans effet en AUTO) | oui |
-| Ctrl+P | PFL (pré-écoute) | oui |
-| Ctrl+R | Recycler | oui |
-| Suppr | Retirer la ligne (confirmation) | oui |
-| Inser | Ajouter un élément : chercher dans la médiathèque, insérer après la ligne choisie (en fin sans ligne choisie) | oui |
-| Ctrl+↑ · Ctrl+↓ | Monter · descendre la ligne | oui |
-| Ctrl+E | Éditeur de cue de la ligne : ses repères dans la playlist (la médiathèque seulement si la case est cochée) | oui |
-| Ctrl+T | Voice track | oui |
-| Ctrl+Maj+X | Éditeur de mix (transition entre la sélection et le suivant) | oui |
-| Ctrl+L | Programmation | oui |
-| Ctrl+M | Médiathèque | oui |
-| Ctrl+U | Cartoucheur | oui |
-| Ctrl+Maj+M | Micro à l'antenne (studio local ; sans effet en AUTO) | oui |
-| Ctrl+G | Piges | oui |
-| Ctrl+, | Paramètres | oui |
-| Ctrl+K | Palette de commandes : toutes les actions et leurs raccourcis | non |
-| Ctrl+F1 | Aide des raccourcis | non |
-| F1 à F9, F11 | Cartoucheur, volet de gauche : cases 1 à 9 et 11 | non |
-| Maj+F1 à Maj+F12 | Cartoucheur, volet de droite : cases 1 à 12 (station d'une seule page : cases 13 à 24) | non |
+| Space | PLAY NEXT (no effect in AUTO) | yes |
+| F10 | FADE (no effect in AUTO) | yes |
+| F12 | STOP (no effect in AUTO) | yes |
+| Ctrl+1 · Ctrl+2 · Ctrl+3 | Mode AUTO · ASSIST · LIVE | yes |
+| Ctrl+N | Play next | yes |
+| Ctrl+Enter | ON: play the selection now (no effect in AUTO) | yes |
+| Ctrl+P | PFL (headphone preview) | yes |
+| Ctrl+R | Recycle | yes |
+| Del | Remove the row (confirmation) | yes |
+| Ins | Add an item: search the library, insert after the chosen row (at the end if no row is chosen) | yes |
+| Ctrl+↑ · Ctrl+↓ | Move the row up · down | yes |
+| Ctrl+E | Cue editor for the row: its markers in the playlist (the library only if the box is checked) | yes |
+| Ctrl+T | Voice track | yes |
+| Ctrl+Shift+X | Mix editor (transition between the selection and the next one) | yes |
+| Ctrl+L | Programmation | yes |
+| Ctrl+M | Médiathèque (library) | yes |
+| Ctrl+U | Cart wall | yes |
+| Ctrl+Shift+M | Microphone on the air (local studio; no effect in AUTO) | yes |
+| Ctrl+G | Piges (air-check recordings) | yes |
+| Ctrl+, | Paramètres (settings) | yes |
+| Ctrl+K | Command palette: all the actions and their shortcuts | no |
+| Ctrl+F1 | Shortcut help | no |
+| F1 to F9, F11 | Cart wall, left pane: slots 1 to 9 and 11 | no |
+| Shift+F1 to Shift+F12 | Cart wall, right pane: slots 1 to 12 (single-page station: slots 13 to 24) | no |
 
 
 ## Programmation · LOG
 
-| Touche | Action |
+| Key | Action |
 |---|---|
-| Alt+← · Alt+→ | Jour précédent · suivant |
-| Alt+Origine | Aujourd'hui |
-| Alt+↑ · Alt+↓ | Heure précédente · suivante |
-| Ctrl+Maj+N | Aller à l'heure en cours |
-| F5 | Actualiser |
-| Ctrl+Maj+G | Régénérer… (aperçu obligatoire) |
-| Ctrl+Maj+E | Exporter l'heure (XML) |
-| Ctrl+I | Importer une heure |
-| Ctrl+↑ · Ctrl+↓ | Monter · descendre la ligne (un écran pub se saute en entier) ; sur un écran pub (en-tête ou ligne) : monter · descendre l'écran entier |
-| R | Remplacer la ligne par un nouveau tirage (liste des lignes seulement) |
-| Suppr | Retirer la ligne, ou les lignes choisies (confirmation qui dit lesquelles restent et pourquoi) ; ligne d'un écran pub : la retirer de l'écran pour cette heure ; en-tête d'écran : retirer l'écran de cette heure |
-| Ctrl+clic · Maj+clic | Ajouter ou enlever une ligne de la sélection · étendre la sélection jusqu'à la ligne cliquée |
-| Maj+↑ · Maj+↓ | Étendre la sélection à la ligne précédente · suivante |
-| Ctrl+A | Choisir toutes les lignes de l'heure |
-| Ctrl+M | Déplier ou replier la médiathèque |
-| Inser | Ajouter des éléments : chercher dans la médiathèque ; Entrée insère après la ligne choisie, Maj+Entrée en fin d'heure ; la fenêtre reste ouverte |
-| Entrée · Maj+Entrée | Volet Médiathèque : insérer l'élément choisi après la ligne choisie · en fin d'heure |
-| F2 | Volet Médiathèque : ouvrir la fiche de l'élément, dans la Médiathèque (double-clic sur l'élément aussi) |
-| Échap | Revenir à une seule ligne quand plusieurs sont choisies, sinon fermer la fenêtre Programmation (confirmation s'il reste des modifications) |
+| Alt+← · Alt+→ | Previous · next day |
+| Alt+Home | Today |
+| Alt+↑ · Alt+↓ | Previous · next hour |
+| Ctrl+Shift+N | Go to the current hour |
+| F5 | Refresh |
+| Ctrl+Shift+G | Regenerate… (preview required) |
+| Ctrl+Shift+E | Export the hour (XML) |
+| Ctrl+I | Import an hour |
+| Ctrl+↑ · Ctrl+↓ | Move the row up · down (an ad break is skipped as a whole); on an ad break (header or row): move the whole break up · down |
+| R | Replace the row with a new draw (row list only) |
+| Del | Remove the row, or the chosen rows (confirmation that says which ones stay and why); row of an ad break: remove it from the break for this hour; break header: remove the break from this hour |
+| Ctrl+click · Shift+click | Add or remove a row from the selection · extend the selection to the clicked row |
+| Shift+↑ · Shift+↓ | Extend the selection to the previous · next row |
+| Ctrl+A | Choose all the rows of the hour |
+| Ctrl+M | Expand or collapse the library |
+| Ins | Add items: search the library; Enter inserts after the chosen row, Shift+Enter at the end of the hour; the window stays open |
+| Enter · Shift+Enter | Médiathèque pane: insert the chosen item after the chosen row · at the end of the hour |
+| F2 | Médiathèque pane: open the item details, in the Médiathèque (double-clicking the item too) |
+| Esc | Go back to a single row when several are chosen, otherwise close the Programmation window (confirmation if changes remain) |
 
-## Programmation · GRILLE
+## Programmation · GRILLE (weekly grid)
 
-| Touche | Action |
+| Key | Action |
 |---|---|
-| Flèches · Maj+flèches | Déplacer la case courante · étendre la sélection |
-| Entrée | Affecter l'horloge et la séquence aux cases sélectionnées |
-| Suppr | Effacer les cases sélectionnées |
-| Ctrl+B | Pinceau (marche / arrêt) |
-| Ctrl+A | Tout sélectionner |
-| Ctrl+C · Ctrl+V | Copier la journée de la case courante · la coller sur le jour de la case courante |
-| Échap | Arrêter le pinceau, sinon désélectionner |
-| Ctrl+S | Enregistrer la grille |
+| Arrows · Shift+arrows | Move the current cell · extend the selection |
+| Enter | Assign the clock and the sequence to the selected cells |
+| Del | Clear the selected cells |
+| Ctrl+B | Brush (on / off) |
+| Ctrl+A | Select all |
+| Ctrl+C · Ctrl+V | Copy the day of the current cell · paste it onto the day of the current cell |
+| Esc | Stop the brush, otherwise deselect |
+| Ctrl+S | Save the grid |
 
-## Programmation · HORLOGES
+## Programmation · HORLOGES (clocks)
 
-| Touche | Action |
+| Key | Action |
 |---|---|
-| Inser | Ajouter un titre tiré après le créneau choisi |
-| Ctrl+D | Dupliquer le créneau |
-| Suppr | Retirer le créneau |
-| Ctrl+↑ · Ctrl+↓ | Monter · descendre le créneau |
-| Entrée | Modifier le créneau choisi (le volet prend le focus) ; dans la recherche d'élément : prendre le résultat actif, à défaut le premier |
-| ↓ | Recherche d'élément : descendre du champ dans les résultats, puis les parcourir |
-| Échap | Revenir du volet à la liste ; fermer la recherche d'élément |
-| F2 | Renommer l'horloge |
-| Ctrl+S | Enregistrer l'horloge |
+| Ins | Add a drawn track after the chosen slot |
+| Ctrl+D | Duplicate the slot |
+| Del | Remove the slot |
+| Ctrl+↑ · Ctrl+↓ | Move the slot up · down |
+| Enter | Edit the chosen slot (the pane takes focus); in the item search: take the active result, otherwise the first |
+| ↓ | Item search: go down from the field into the results, then move through them |
+| Esc | Go back from the pane to the list; close the item search |
+| F2 | Rename the clock |
+| Ctrl+S | Save the clock |
 
-## Programmation · SÉQUENCES, RÈGLES, CAMPAGNES
+## Programmation · SÉQUENCES, RÈGLES, CAMPAGNES (sequences, rules, campaigns)
 
-| Onglet | Touche | Action |
+| Tab | Key | Action |
 |---|---|---|
-| Séquences | Ctrl+↑ · Ctrl+↓ | Monter · descendre la catégorie dans son bloc |
-| Séquences | Suppr | Retirer la catégorie du bloc |
-| Séquences | Inser | Ajouter une catégorie après celle choisie (fenêtre d'ajout : recherche, ↓ puis Entrée) |
-| Séquences, Horloges | ↓ · → · ← · Entrée · Échap | Arbre des catégories : descendre de la recherche, déplier, replier, prendre, fermer |
-| Séquences · Règles · Campagnes | Ctrl+S | Enregistrer |
+| Séquences | Ctrl+↑ · Ctrl+↓ | Move the category up · down within its block |
+| Séquences | Del | Remove the category from the block |
+| Séquences | Ins | Add a category after the chosen one (add window: search, ↓ then Enter) |
+| Séquences, Horloges | ↓ · → · ← · Enter · Esc | Category tree: go down from the search, expand, collapse, take, close |
+| Séquences · Règles · Campagnes | Ctrl+S | Save |
 
-## Régénérer
+## Regenerate
 
-| Touche | Action |
+| Key | Action |
 |---|---|
-| F5 | Recalculer l'aperçu |
-| Ctrl+Entrée | Écrire les heures de l'aperçu (le bouton dit combien) |
-| Échap | Fermer le dialogue |
+| F5 | Recompute the preview |
+| Ctrl+Enter | Write the hours of the preview (the button says how many) |
+| Esc | Close the dialog |
 
-## Médiathèque
+## Library
 
-| Touche | Action |
+| Key | Action |
 |---|---|
-| Ctrl+F | Rechercher |
-| ↓ | De la recherche aux résultats (↑ sur la première ligne revient à la recherche) |
-| Entrée · Maj+Entrée | Insérer la sélection en suivant · en fin |
-| Ctrl+P | Pré-écoute de la ligne, ou l'arrêter |
-| F2 | Ouvrir la fiche (double-clic sur la ligne aussi) |
-| Ctrl+E | Éditeur de cue |
-| Ctrl+C | Copier le chemin du fichier |
-| Suppr | Supprimer la sélection, fiche et fichier (confirmation, définitif) |
-| Ctrl+Z | Annuler le dernier déplacement |
-| Ctrl+Maj+A | Ajouter des fichiers |
-| F5 | Actualiser |
-| Échap | Refermer le tiroir des filtres, effacer la recherche, puis fermer |
-| F1 | Aide |
+| Ctrl+F | Search |
+| ↓ | From the search to the results (↑ on the first row goes back to the search) |
+| Enter · Shift+Enter | Insert the selection next · at the end |
+| Ctrl+P | Headphone preview of the row, or stop it |
+| F2 | Open the item details (double-clicking the row too) |
+| Ctrl+E | Cue editor |
+| Ctrl+C | Copy the file path |
+| Del | Delete the selection, item details and file (confirmation, permanent) |
+| Ctrl+Z | Undo the last move |
+| Ctrl+Shift+A | Add files |
+| F5 | Refresh |
+| Esc | Close the filter drawer, clear the search, then close |
+| F1 | Help |
 
-## Fiche élément
+## Item details
 
-| Touche | Action |
+| Key | Action |
 |---|---|
-| Ctrl+S | Enregistrer la fiche |
-| Échap | Fermer (confirmation si des modifications seraient perdues) |
-| F1 | Aide |
+| Ctrl+S | Save the item details |
+| Esc | Close (confirmation if changes would be lost) |
+| F1 | Help |
 
-## Éditeur de cue
+## Cue editor
 
-| Touche | Action |
+| Key | Action |
 |---|---|
-| Espace | Écouter / pause depuis le curseur |
-| ← · → | Curseur −100 ms · +100 ms (Maj : 1 s ; Ctrl : 10 ms) |
-| Origine · Fin | Curseur sur le début · la fin (Ctrl : début · fin du fichier) |
-| ↑ · ↓ | Marqueur précédent · suivant |
-| 1 à 5 | Choisir Début, Intro, Outro, Enchaînement ou Fin |
-| I · N · R · S · O | Poser au curseur : début · fin d'intro (puis intro 2, intro 3) · outro · enchaînement · fin |
-| H · J | Poser le début · la fin d'extrait |
-| L | Poser le début, puis la fin de boucle |
-| A · F | Poser l'ancre · la fin du fondu de sortie |
-| Suppr · Retour arrière | Rendre au marqueur choisi sa valeur automatique (ou l'effacer) |
-| P | Écouter autour du marqueur choisi |
-| Maj+P | Écouter exactement depuis le marqueur choisi |
-| Maj+N · Maj+S · Maj+O | Écouter l'intro · l'enchaînement (3 s avant, jusqu'à la fin) · la fin (5 dernières secondes) |
-| + · − · 0 · Z | Zoom avant · arrière · tout le fichier · sur le marqueur choisi (20 s) |
-| Ctrl+Z | Annuler la dernière modification |
-| Ctrl+S · Entrée | Enregistrer · enregistrer et fermer |
-| Échap | Fermer (confirmation si des marqueurs ne sont pas enregistrés) |
-| F1 | Aide |
+| Space | Listen / pause from the cursor |
+| ← · → | Cursor −100 ms · +100 ms (Shift: 1 s; Ctrl: 10 ms) |
+| Home · End | Cursor to the start · the end (Ctrl: start · end of the file) |
+| ↑ · ↓ | Previous · next marker |
+| 1 to 5 | Choose Start, Intro, Outro, Segue or End |
+| I · N · R · S · O | Set at the cursor: start · end of intro (then intro 2, intro 3) · outro · segue · end |
+| H · J | Set the start · the end of the hook |
+| L | Set the loop start, then the loop end |
+| A · F | Set the anchor · the end of the fade-out |
+| Del · Backspace | Give the chosen marker its automatic value back (or clear it) |
+| P | Listen around the chosen marker |
+| Shift+P | Listen exactly from the chosen marker |
+| Shift+N · Shift+S · Shift+O | Listen to the intro · the segue (3 s before, to the end) · the end (last 5 seconds) |
+| + · − · 0 · Z | Zoom in · out · whole file · on the chosen marker (20 s) |
+| Ctrl+Z | Undo the last change |
+| Ctrl+S · Enter | Save · save and close |
+| Esc | Close (confirmation if markers are not saved) |
+| F1 | Help |
 
-## Éditeur de mix
+## Mix editor
 
-| Touche | Action |
+| Key | Action |
 |---|---|
-| Espace · P | Écouter la transition / arrêter |
-| Maj+P | Écouter depuis l'enchaînement (le suivant démarre aussitôt) |
-| 1 à 5 | Choisir la poignée |
-| ← · → | Poignée −100 ms · +100 ms (Maj : 1 s ; Ctrl : 10 ms) |
-| S | Poser l'enchaînement à la tête de lecture (le suivant part ici) |
-| Ctrl+S · Entrée | Appliquer à cette transition · appliquer et fermer |
-| Ctrl+Z | Revenir à la transition d'origine |
-| + · − · 0 | Zoom avant · arrière · recadrer sur la transition (30 s de chaque côté) |
-| Échap | Fermer (confirmation si la transition n'est pas appliquée) |
-| F1 | Aide |
+| Space · P | Listen to the transition / stop |
+| Shift+P | Listen from the segue (the next track starts at once) |
+| 1 to 5 | Choose the handle |
+| ← · → | Handle −100 ms · +100 ms (Shift: 1 s; Ctrl: 10 ms) |
+| S | Set the segue at the playhead (the next track starts here) |
+| Ctrl+S · Enter | Apply to this transition · apply and close |
+| Ctrl+Z | Go back to the original transition |
+| + · − · 0 | Zoom in · out · reframe on the transition (30 s on each side) |
+| Esc | Close (confirmation if the transition is not applied) |
+| F1 | Help |
 
 ## Voice track
 
-| Touche | Action |
+| Key | Action |
 |---|---|
-| Espace | Étape suivante du déroulé (puis réécouter le résultat) |
-| P | Écouter la fin de A |
-| M | Micro : la prise démarre tout de suite, sans écouter A |
-| F12 | STOP : fin de la prise (ou de l'écoute) |
-| Retour arrière | Effacer la prise et en refaire une |
-| 1 · 2 | Choisir la poignée à caler : la voix · le départ de B |
-| ← · → | Caler la poignée 0,1 s plus tôt · plus tard (Maj : 1 s ; Ctrl : 0,01 s) |
-| Ctrl+S | Valider la prise et l'insérer dans la playlist |
-| Échap | Abandonner (confirmation si une prise serait perdue) |
-| F1 | Aide |
+| Space | Next step of the sequence (then listen to the result again) |
+| P | Listen to the end of A |
+| M | Microphone: the take starts right away, without listening to A |
+| F12 | STOP: end of the take (or of the listening) |
+| Backspace | Erase the take and make a new one |
+| 1 · 2 | Choose the handle to adjust: the voice · the start of B |
+| ← · → | Nudge the handle 0.1 s earlier · later (Shift: 1 s; Ctrl: 0.01 s) |
+| Ctrl+S | Validate the take and insert it into the playlist |
+| Esc | Abandon (confirmation if a take would be lost) |
+| F1 | Help |
 
-## Voice track pendant un élément
+## Voice track during an item
 
-| Touche | Action |
+| Key | Action |
 |---|---|
-| Espace | Étape suivante : écouter l'élément, parler, stop, puis réécouter le résultat |
-| P | Écouter l'élément depuis 5 s avant le début de la voix |
-| M | Micro : la prise démarre tout de suite, la voix part à l'endroit choisi |
-| F12 | STOP : fin de la prise (ou de l'écoute) |
-| Retour arrière | Effacer la prise et en refaire une |
-| Ctrl+I | Importer un fichier WAV au lieu d'enregistrer |
-| ← · → | Caler la voix 0,1 s plus tôt · plus tard (Maj : 1 s ; Ctrl : 0,01 s) |
-| Ctrl+S | Valider : poser la voix sur l'élément |
-| Échap | Abandonner (confirmation si une prise serait perdue) |
-| F1 | Aide |
+| Space | Next step: listen to the item, speak, stop, then listen to the result again |
+| P | Listen to the item from 5 s before the start of the voice |
+| M | Microphone: the take starts right away, the voice starts at the chosen spot |
+| F12 | STOP: end of the take (or of the listening) |
+| Backspace | Erase the take and make a new one |
+| Ctrl+I | Import a WAV file instead of recording |
+| ← · → | Nudge the voice 0.1 s earlier · later (Shift: 1 s; Ctrl: 0.01 s) |
+| Ctrl+S | Validate: put the voice on the item |
+| Esc | Abandon (confirmation if a take would be lost) |
+| F1 | Help |
 
 ## Piges
 
-| Touche | Action |
+| Key | Action |
 |---|---|
-| Ctrl+Maj+S | Télécharger les heures cochées (une copie sur ce poste) |
-| Ctrl+A | Cocher toutes les heures de la journée |
-| Ctrl+O | Ouvrir le dossier des téléchargements |
-| F5 | Actualiser |
-| Échap | Fermer la fenêtre |
-| F1 | Aide |
+| Ctrl+Shift+S | Download the checked hours (a copy on this studio app) |
+| Ctrl+A | Check all the hours of the day |
+| Ctrl+O | Open the downloads folder |
+| F5 | Refresh |
+| Esc | Close the window |
+| F1 | Help |
 
 ## Paramètres
 
-| Touche | Action |
+| Key | Action |
 |---|---|
-| Ctrl+S | Enregistrer les réglages du poste |
-| Échap | Abandonner la saisie en cours, sinon Annuler |
-| Alt+1 à Alt+8 · Ctrl+Page préc. / suiv. | Page des Paramètres : directe · précédente, suivante |
-| Entrée | Dans Raccourcis : changer la touche choisie |
-| F1 | Aide |
+| Ctrl+S | Save the studio app settings |
+| Esc | Abandon the current entry, otherwise Cancel |
+| Alt+1 to Alt+8 · Ctrl+Page Up / Page Down | Settings page: direct · previous, next |
+| Enter | In Raccourcis: change the chosen key |
+| F1 | Help |
 
-## Dialogues
+## Dialogs
 
-| Touche | Action |
+| Key | Action |
 |---|---|
-| Entrée | Le choix sélectionné (le choix sûr d'une confirmation destructive) |
-| Échap | Le choix sûr (Annuler) |
+| Enter | The selected choice (the safe choice of a destructive confirmation) |
+| Esc | The safe choice (Cancel) |
 
-## Le sens commun des touches
+## The common meaning of keys
 
-Quelques règles valent partout :
+A few rules hold everywhere:
 
-- **Espace** joue (PLAY NEXT à l'antenne, écouter / pause dans une fenêtre d'écoute), jamais dans une liste.
-- **Entrée** valide l'action principale ; **Ctrl+Entrée** veut dire « maintenant » ; **Maj+Entrée** « en fin ».
-- **Échap** sort : ferme la bulle, le volet ou le tiroir, abandonne la saisie, sinon ferme la fenêtre secondaire.
-- **Suppr** retire (confirmé si c'est destructif) ; **Inser** ajoute ; **Ctrl+D** duplique ; **Ctrl+Z** annule ; **Ctrl+S** enregistre.
-- **Ctrl+↑ / Ctrl+↓** déplacent une ligne ; **Alt+↑ / Alt+↓** changent d'heure dans le LOG.
-- **← / →** avancent d'un pas, **Maj** d'un grand pas (×10), **Ctrl** d'un pas fin (÷10).
-- **Ctrl+X** reste « couper » comme partout sous Windows (l'éditeur de mix est passé à Ctrl+Maj+X).
+- **Space** plays (PLAY NEXT on the air, listen / pause in a listening window), never in a list.
+- **Enter** confirms the main action; **Ctrl+Enter** means "now"; **Shift+Enter** means "at the end".
+- **Esc** gets out: closes the bubble, the pane or the drawer, abandons the entry, otherwise closes the secondary window.
+- **Del** removes (confirmed if destructive); **Ins** adds; **Ctrl+D** duplicates; **Ctrl+Z** undoes; **Ctrl+S** saves.
+- **Ctrl+↑ / Ctrl+↓** move a row; **Alt+↑ / Alt+↓** change hour in the LOG.
+- **← / →** move one step, **Shift** a big step (×10), **Ctrl** a fine step (÷10).
+- **Ctrl+X** stays "cut" as everywhere on Windows (the mix editor moved to Ctrl+Shift+X).
 
-Décisions : [ADR-0018](../../adr/0018-configuration-poste-v2.md) (raccourcis remappables), [ADR-0022](../../adr/0022-refonte-ui.md) (socle et lots de
-la refonte 2026-10).
+Decisions: [ADR-0018](../../adr/0018-configuration-poste-v2.md) (remappable shortcuts), [ADR-0022](../../adr/0022-refonte-ui.md) (foundation and batches of the
+2026-10 redesign).

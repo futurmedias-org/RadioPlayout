@@ -1,383 +1,363 @@
-# ADR-0008 — Automation partagée, verrou d'antenne à bail, reprise par le serveur
+# ADR-0008 — Shared automation, leased on-air lock, takeover by the server
 
-**Statut** : accepté (2026-09-21)
+**English** · [Français](0008-automation-partagee-et-verrou-antenne.fr.md)
 
-**Décisions** :
-- L'automation (playlist, backtiming, AUTO / ASSIST / LIVE, heures fixes, reprise) vit dans un projet
-  partagé `Radio.Automation`, utilisé tel quel par le serveur (`StationPlayoutService`) et par le client
-  en studio local (`ClientSession`). Même logique des deux côtés : la bascule serveur ↔ studio ne change
-  pas le comportement d'antenne (même raisonnement que l'ADR-0001 pour le moteur audio).
-- Le verrou d'antenne est une ligne par station en base (`AirLocks`), avec bail renouvelé par heartbeat
-  et jeton de concurrence. **Le serveur est le détenteur par défaut** : un studio lui prend l'antenne sans
-  formalité (le serveur passe en veille chaude avec fondu). Prendre l'antenne à un *autre* studio exige
-  la prise forcée (rôle admin, tracée en incident).
-- Bail client 5 s par défaut : sans heartbeat pendant 5 s, le serveur reprend l'antenne à l'heure courante
-  avec fondu d'entrée (mesuré 1,2 s après la disparition du client en test, bail réduit à 1 s). Une seule
-  antenne à la fois : si le studio revient, il apprend au heartbeat suivant qu'il a perdu la main et coupe
-  son son local.
-- La perte de la base ne relâche jamais le verrou et n'arrête jamais l'automation : la playlist est en
-  mémoire, les écritures (playlist, as-run, incidents) passent par `DurableWriter` (file rejouée au retour).
-- `ResumeAtCurrentTime` : les éléments dont l'heure projetée est passée sont sautés, l'élément théoriquement
-  à l'antenne démarre à sa position écoulée. Une heure fixe dépassée de plus que sa propre durée n'est pas
-  jouée en retard : elle est sautée et signalée. Avant la première commande (PlayNext / Resume), le moteur
-  est passif : c'est la reprise qui décide quoi sauter, pas un tick de l'horloge.
-- Auto float (backtiming), dans les deux sens : un élément flottant qui déborderait sur une heure fixe de
-  plus de 50 % de sa durée est déplacé après elle ; en dessous, il sera coupé et le conflit est annoncé à
-  l'avance. Un trou avant une heure fixe est comblé par les éléments flottants qui la suivent et qui
-  tiennent entièrement dedans (jamais une heure fixe jouée en avance). Un élément déjà lancé n'est jamais
-  déplacé. Le trou résiduel reste un conflit affiché.
+**Status**: accepted (2026-09-21)
 
-**Alternatives écartées** : verrou en mémoire du serveur (perdu au redémarrage, invisible des autres
-postes) ; heartbeat WebSocket seul (le bail en base survit à un redémarrage du serveur et se lit depuis
-n'importe quel poste) ; démarrage anticipé d'une heure fixe pour combler un trou (un flash à 59:40 est
-pire qu'un silence de 20 s couvert par l'anti-silence du jalon 10).
+**Decisions**:
+- The automation (playlist, backtiming, AUTO / ASSIST / LIVE, fixed times, resumption) lives in a shared `Radio.Automation` project, used as is by the
+  server (`StationPlayoutService`) and by the client in local studio mode (`ClientSession`). Same logic on both sides: switching between server and
+  studio does not change the on-air behaviour (same reasoning as ADR-0001 for the audio engine).
+- The on-air lock is one row per station in the database (`AirLocks`), with a lease renewed by heartbeat and a concurrency token. **The server is the
+  default holder**: a studio takes the air from it with no formality (the server goes into hot standby with a fade). Taking the air from *another*
+  studio requires a forced takeover (admin role, traced as an incident).
+- Client lease 5 s by default: with no heartbeat for 5 s, the server takes the air back at the current time with a fade-in (measured 1.2 s after the
+  client disappeared in a test, lease reduced to 1 s). Only one air at a time: if the studio comes back, it learns at the next heartbeat that it has
+  lost control and cuts its local sound.
+- Losing the database never releases the lock and never stops the automation: the playlist is in memory, and writes (playlist, as-run, incidents) go
+  through `DurableWriter` (a queue replayed on return).
+- `ResumeAtCurrentTime`: items whose projected time has passed are skipped, and the item that should theoretically be on the air starts at its elapsed
+  position. A fixed time overrun by more than its own duration is not played late: it is skipped and reported. Before the first command (PlayNext /
+  Resume), the engine is passive: it is the resumption that decides what to skip, not a clock tick.
+- Auto float (backtiming), in both directions: a floating item that would overrun a fixed time by more than 50% of its duration is moved after it;
+  below that, it will be cut and the conflict is announced in advance. A gap before a fixed time is filled by the floating items that follow it and
+  fit entirely inside (never a fixed time played early). An item already started is never moved. The residual gap stays a displayed conflict.
 
-## Complément du 2026-09-22 (station pilote)
-- **STOP / FADE d'un deck** ne faisaient qu'effacer le deck côté client : relié à une antenne, l'état revenait du serveur et le bouton
-  semblait refusé (retour de l'exploitant en ASSIST). Ajout de `AutomationEngine.StopEntry(id)` / `FadeEntry(id, fondu)` (cette ligne seulement,
-  sans effet si elle n'est pas à l'antenne), des commandes API `StopEntry` / `FadeEntry` (auditées, refusées si la ligne n'est pas à
-  l'antenne) et de `IAirController.StopEntryAsync` / `FadeEntryAsync` (télécommande → API, studio local → moteur local). En ASSIST / LIVE
-  rien ne repart après un STOP ; en AUTO la règle habituelle après une coupure s'applique. STOP / FADE généraux inchangés.
-- **Slot fantôme** (relecture croisée du 2026-09-22) : un STOP ou FADE reçu avant que le thread audio ait confirmé le départ (lecteur en
-  chargement, fichier lent) n'aurait jamais produit d'événement `PlayerStopped` : la ligne restait « à l'antenne » à 0:00, le lecteur perdu,
-  la reprise après trou impossible en AUTO. `CutSlot` termine immédiatement un slot dont le lecteur ne joue pas encore (événement `Cut`,
-  slot libéré) ; utilisé par STOP / FADE général et par ligne. Test avec un décodeur dont l'ouverture bloque 700 ms.
+**Alternatives rejected**: a lock in the server's memory (lost at restart, invisible to the other studio apps); WebSocket heartbeat alone (the lease in
+the database survives a server restart and can be read from any studio app); starting a fixed time early to fill a gap (a news flash at 59:40 is worse
+than a 20 s silence covered by the milestone 10 anti-silence).
 
-## Complément du 2026-09-23 (station pilote : « j'ai la playlist depuis minuit »)
-- **Rétention des lignes jouées** : la playlist vivante ne garde que l'heure locale en cours (fuseau de la station ; `PlaylistRetention.HourStartUtc`
-  soustrait le temps écoulé depuis le début de l'heure locale, donc insensible aux heures ambiguës du changement d'heure et juste pour les
-  décalages non entiers). Règle partagée `Radio.Automation.PlaylistRetention.Apply` : retire les lignes terminées (jouées, sautées, en erreur)
-  dont la fin — sinon le départ, sinon l'heure planifiée ; sans aucun horodatage : ancienne — précède le début de l'heure, puis borne les
-  lignes terminées restantes à 40 (constante `DefaultMaxPlayed`, option `PlayedRetention` du service ; pas d'option CLI : le besoin exprimé
-  est « l'heure », pas une durée). Jamais une ligne à l'antenne, préchargée ou en attente (`Playlist.RemovePlayed` filtre sur `IsDone`).
-  Le serveur l'applique dans la boucle de l'arbitre (une fois par minute, `StationPlayoutService.PrunePlayed`), le studio local dans la
-  boucle de heartbeat de `ClientSession` (même période, fuseau du poste) : même comportement des deux côtés, comme le reste de l'automation.
-- **Persistance** : `PlaylistStore` supprime désormais de `PlaylistEntries` toute ligne disparue de la mémoire, terminée ou non (avant : les
-  terminées étaient gardées, et `LoadAsync` en rechargeait les 50 dernières — la purge aurait ressuscité l'heure précédente au redémarrage).
-  Rien d'autre ne lit les lignes terminées de `PlaylistEntries` : le reporting et les compteurs passent par l'as-run et `MediaItem`
-  (`SchedulingService` ne lit que les lignes en attente ; la purge des voice tracks regarde aussi `LogEntries`). Au redémarrage, les 50
-  dernières lignes terminées encore en base sont rechargées puis réduites à l'heure courante dans la minute. Pour que cette première
-  purge les supprime bien de la base, `LoadAsync` amorce le diff de persistance avec l'état lu (position et empreinte de chaque ligne
-  rechargée) : une ligne rechargée puis disparue est détectée comme les autres, et une ligne rechargée telle quelle n'est pas réécrite.
-  Les lignes terminées au-delà de cette fenêtre de 50 ne seraient jamais rechargées, donc jamais vues par le diff : `LoadAsync` les
-  supprime au passage (nettoyage unique des fuites antérieures sur le serveur d'essai).
-- **Commandes explicites** : `ClearPlayed` (rôle animateur, sans confirmation, l'as-run garde tout) et `ClearPending` (`Playlist.ClearPending`,
-  rôle programmateur car vider la suite engage la grille ; acceptée en AUTO avec le message « playlist vide : la catégorie de secours prendra
-  le relais » plutôt que refusée : l'anti-silence de l'ADR-0015 est justement là pour ça). Auditées ; acceptées quand un studio tient
-  l'antenne (édition de playlist, comme Remove / Recycle). Client : `IAirController.ClearPlayedAsync / ClearPendingAsync` (membres par défaut
-  « indisponible » pour les anciens contrôleurs et doubles de test), boutons « Retirer les joués » / « Vider la playlist… » et menu clic droit
-  de la playlist ; en démonstration, appliquées localement.
-- **Écarté** : une rétention en durée (« les 60 dernières minutes ») — l'opérateur raisonne par heure de grille, comme mAirList ; garder les
-  lignes terminées en base « au cas où » — elles ne servent à rien et reviendraient à l'écran.
+## Addendum of 2026-09-22 (pilot station)
+- **STOP / FADE of a deck** only cleared the deck on the client side: connected to a station, the state came back from the server and the button
+  seemed refused (feedback from the operator in ASSIST). Added `AutomationEngine.StopEntry(id)` / `FadeEntry(id, fade)` (this line only, no effect if
+  it is not on the air), the `StopEntry` / `FadeEntry` API commands (audited, refused if the line is not on the air) and
+  `IAirController.StopEntryAsync` / `FadeEntryAsync` (remote control → API, local studio → local engine). In ASSIST / LIVE nothing restarts after a
+  STOP; in AUTO the usual rule after a cut applies. General STOP / FADE unchanged.
+- **Phantom slot** (cross review of 2026-09-22): a STOP or FADE received before the audio thread had confirmed the start (player loading, slow file)
+  would never have produced a `PlayerStopped` event: the line stayed "on the air" at 0:00, the player lost, and resumption after a gap was
+  impossible in AUTO. `CutSlot` immediately ends a slot whose player is not playing yet (`Cut` event, slot freed); used by general STOP / FADE and per
+  line. Test with a decoder whose opening blocks for 700 ms.
 
-## Complément du 2026-09-27 (station pilote : tops horaires sautés, en retard ou en avance) — renvoi
+## Addendum of 2026-09-23 (pilot station: "I have had the playlist since midnight")
+- **Retention of played lines**: the live playlist only keeps the current local hour (station time zone; `PlaylistRetention.HourStartUtc` subtracts
+  the time elapsed since the start of the local hour, so it is insensitive to the ambiguous hours of the clock change and correct for non-integer
+  offsets). Shared rule `Radio.Automation.PlaylistRetention.Apply`: removes the finished lines (played, skipped, in error) whose end — otherwise their
+  start, otherwise the scheduled time; with no timestamp at all: old — precedes the start of the hour, then caps the remaining finished lines at 40
+  (constant `DefaultMaxPlayed`, `PlayedRetention` option of the service; no CLI option: the need expressed is "the hour", not a duration). Never a line
+  on the air, preloaded or pending (`Playlist.RemovePlayed` filters on `IsDone`). The server applies it in the arbiter loop (once a minute,
+  `StationPlayoutService.PrunePlayed`), the local studio in the heartbeat loop of `ClientSession` (same period, studio app time zone): same behaviour
+  on both sides, like the rest of the automation.
+- **Persistence**: `PlaylistStore` now deletes from `PlaylistEntries` any line that has disappeared from memory, finished or not (before: the finished
+  ones were kept, and `LoadAsync` reloaded the last 50 — the purge would have resurrected the previous hour at restart). Nothing else reads the
+  finished lines of `PlaylistEntries`: reporting and counters go through the as-run and `MediaItem` (`SchedulingService` only reads the pending
+  lines; the voice track purge also looks at `LogEntries`). At restart, the last 50 finished lines still in the database are reloaded, then reduced to
+  the current hour within the minute. For this first purge to really delete them from the database, `LoadAsync` seeds the persistence diff with the
+  state read (position and fingerprint of each reloaded line): a line reloaded and then gone is detected like the others, and a line reloaded as is
+  is not rewritten. Finished lines beyond this window of 50 would never be reloaded, hence never seen by the diff: `LoadAsync` deletes them in
+  passing (a one-time cleanup of earlier leaks on the test server).
+- **Explicit commands**: `ClearPlayed` (presenter role, no confirmation, the as-run keeps everything) and `ClearPending` (`Playlist.ClearPending`,
+  music scheduler role because emptying what follows commits the grid; accepted in AUTO with the message "playlist vide : la catégorie de secours
+  prendra le relais" ("playlist empty: the fallback category will take over") rather than refused: the ADR-0015 anti-silence is there precisely for
+  this). Audited; accepted when a studio holds the air (playlist editing, like Remove / Recycle). Client: `IAirController.ClearPlayedAsync /
+  ClearPendingAsync` (default members "unavailable" for old controllers and test doubles), "Retirer les joués" ("Remove played") / "Vider la
+  playlist…" ("Clear the playlist…") buttons and the playlist's right-click menu; in demo mode, applied locally.
+- **Rejected**: a retention by duration ("the last 60 minutes") — the operator thinks in grid hours, like mAirList; keeping the finished lines in the
+  database "just in case" — they are of no use and would come back on screen.
 
-Détail et tests dans le **complément de l'ADR-0011 du 2026-09-27** (« Heures fixes et insertion de l'heure »). Ce qui change ici :
-- **Auto float retiré** (dans les deux sens) : le backtiming ne déplace plus rien autour d'une heure fixe ; il annonce ce qui ne démarrera
-  pas avant elle. Un trou avant l'heure fixe est comblé par un bouche-trou (comblages courts, musique de l'heure, secours : complément
-  ADR-0011 du 2026-09-29), coupé en fondu à l'heure ; les
-  restes encore devant elle à l'heure sont sautés (les insertions à la main passent après). L'alternative écartée plus haut (jamais une
-  heure fixe jouée en avance) tient toujours.
-- **Reprise à l'heure courante** (`ResumeAtCurrentTime`, donc aussi la reprise de secours de la sécurité d'antenne et la reprise du serveur
-  après perte du client) : une heure fixe déjà due fait foi (ce qui la précède est traité comme à son départ, l'antenne reprend dans elle ou
-  après elle) ; une heure fixe ou souple encore à venir n'est **jamais** démarrée : le moteur attend son heure (préchargement, bouche-trou,
-  départ à l'heure exacte). La reprise de secours du 25/09 lançait le top de 20:00 à 19:59:53.
+## Addendum of 2026-09-27 (pilot station: hourly tops skipped, late or early) — cross-reference
 
-## Complément du 2026-10-01 — AUTO verrouille le transport, 2026-10 (demande de l'exploitant, poste 0.3.1)
+Detail and tests in the **ADR-0011 addendum of 2026-09-27** ("Fixed times and hour insertion"). What changes here:
+- **Auto float removed** (in both directions): backtiming no longer moves anything around a fixed time; it announces what will not start before it. A
+  gap before the fixed time is filled by a filler (short fills, music of the hour, fallback: ADR-0011 addendum of 2026-09-29), cut with a fade at the
+  time; the leftovers still in front of it at the time are skipped (manual insertions go after). The alternative rejected above (never a fixed time
+  played early) still holds.
+- **Resumption at the current time** (`ResumeAtCurrentTime`, hence also the fallback resumption of the on-air safety and the server resumption after
+  losing the client): a fixed time already due is authoritative (what precedes it is treated as at its start, the air resumes inside it or after it);
+  a fixed or soft time still to come is **never** started: the engine waits for its time (preloading, filler, start at the exact time). The fallback
+  resumption of 25/09 started the 20:00 top at 19:59:53.
 
-- **Constat** (l'exploitant) : « AUTO = on désactive PLAY NEXT, FADE et STOP (même sur player A / B), mesure de sécurité. » En AUTO, l'automation
-  tient l'antenne seule ; un Espace, un F12 ou un fader fermé par mégarde coupait le titre en cours. Pour agir, l'animateur passe d'abord
-  en ASSIST ou LIVE (Ctrl+2 / Ctrl+3, inchangés).
-- **Règle partagée** `Radio.Automation.AutoTransportLock` : en AUTO, les commandes publiques de transport `PlayNext`, `Fade`, `Stop`,
-  `StopEntry`, `FadeEntry`, `Pause`, `Unpause`, `Resume` (reprise à l'heure courante : elle coupe le lecteur en cours pour repartir
-  ailleurs) et `PlayNow` sont refusées avec « Refusé en AUTO (sécurité) : passez en ASSIST ou LIVE ». Tout le reste passe en AUTO : mode,
+## Addendum of 2026-10-01 — AUTO locks the transport, 2026-10 (operator request, studio app 0.3.1)
+
+- **Finding** (the operator): "AUTO = we disable PLAY NEXT, FADE and STOP (even on player A / B), a safety measure." In AUTO, the automation holds the
+  air on its own; a Space, an F12 or a fader closed by mistake cut the current track. To act, the presenter first switches to ASSIST or LIVE (Ctrl+2 /
+  Ctrl+3, unchanged).
+- **Shared rule** `Radio.Automation.AutoTransportLock`: in AUTO, the public transport commands `PlayNext`, `Fade`, `Stop`, `StopEntry`, `FadeEntry`,
+  `Pause`, `Unpause`, `Resume` (resumption at the current time: it cuts the current player to restart elsewhere) and `PlayNow` are refused with "Refusé
+  en AUTO (sécurité) : passez en ASSIST ou LIVE" ("Refused in AUTO (safety): switch to ASSIST or LIVE"). Everything else goes through in AUTO: mode,
   `MakeNext`, `Remove`, `Move`, `Insert`, `Recycle`, `SetCues`, `SkipNext`, `ClearPlayed`, `ClearPending`, `LoadNextHour`.
-- **Serveur** (`AirCommands.ApplyAsync`, après le refus « studio qui tient l'antenne ») : la règle s'applique à toute commande d'antenne de
-  l'API, donc aussi à un poste d'une ancienne version ou à un appel direct. Chaque refus de transport est audité (`air.<commande>`, échec),
-  PLAY NEXT et FADE compris ; acceptés, ces deux-là ne le sont toujours pas (trop fréquents en ASSIST).
-- **Studio local** (`LocalAirController`) : même règle sur le moteur local, même phrase.
-- **Poste** : en AUTO, PLAY NEXT, FADE, STOP, ON (bouton de la ligne, clic droit) et, sur chaque deck, PLAY, PAUSE / REPRENDRE, FADE et STOP
-  sont désactivés (style désactivé du socle, STOP neutre et non rouge éteint), avec l'infobulle et une ligne d'aide sous les decks
-  « Désactivé en AUTO (sécurité) : passez en ASSIST (Ctrl+2) ou LIVE (Ctrl+3) ». Les touches Espace, F10, F12 et Ctrl+Entrée (et leurs
-  gestes remappés) passent par des commandes de touche toujours branchées quand le poste tient l'antenne : en AUTO, rien ne part et la
-  phrase s'écrit dans la dernière information (pas de boîte de dialogue). ON est verrouillé comme PLAY NEXT : il coupe le titre en cours de
-  la même façon. Restent actifs : PFL, cartwall et STOP CARTS, modes, Jouer ensuite, Retirer, Recycler, Monter / Descendre, Charger l'heure
-  suivante, Retirer les joués, Vider la playlist (avec sa confirmation), cue, mix, voice track. Le passage en ASSIST / LIVE réactive tout
-  dès que le mode arrive (aussitôt en démonstration et en studio local, au retour de l'état du serveur en télécommande).
-- **Console DHD** (`ConsoleService`) : en AUTO, les règles de transport (PLAY d'un deck et son STOP / FADE de relâchement, PLAY NEXT, FADE,
-  STOP ; `ConsoleRule.IsTransport`) sont ignorées et journalisées (« Console : « Fader 1 ouvert » ignoré en AUTO — activé → Deck A :
-  PLAY … ») ; PFL, cartwall, modes et déclencheur serveur restent actifs.
-- **Ce qui n'est pas verrouillé** : le moteur lui-même. L'enchaînement au point de mix, les heures fixes, le bouche-trou, la reprise de
-  secours de la sécurité d'antenne (`ServerAirSafetyActions.PlayNext / Resume`), la reprise du serveur après perte du client
-  (`StationPlayoutService`), les listes d'actions programmées (`ServerActionHost` : PlayNext, Fade, Stop d'un événement ou d'un déclencheur,
-  y compris le déclencheur serveur de la console) appellent `AutomationEngine` directement, jamais `AirCommands`. L'AUTO simulé de la
-  démonstration enchaîne aussi par un chemin interne.
-- **Limite connue** : une antenne mise en pause en ASSIST puis passée en AUTO reste en pause (REPRENDRE est verrouillé comme PAUSE) ; repasser
-  en ASSIST pour reprendre.
-- **Écarté** : verrouiller dans le moteur (bloquerait la sécurité d'antenne, les heures fixes et les actions programmées) ; une confirmation
-  « Couper l'antenne en AUTO ? » (un dialogue de plus sur le chemin d'antenne, et l'Espace d'un réflexe la validerait) ; laisser ON actif
-  (même effet qu'un PLAY NEXT : le titre en cours part en fondu) ; laisser REPRENDRE actif (demandé verrouillé avec PAUSE) ; changer les
-  touches de mode.
-- **Tests** : `AutoTransportLockTests` (règle partagée ; le moteur obéit en AUTO aux chemins internes), `ApiServerTests` (chaque commande
-  refusée en AUTO, acceptée en ASSIST / LIVE, refus audités), `AutoTransportLockViewModelTests`, `LocalAirControllerAutoLockTests`,
-  `DeckTests`, `DeskFeaturesTests`, `ConsoleServiceTests` / `MainViewModelConsoleActionsTests`, fumée `AutoTransportLockSmokeTests`
-  (antenne en AUTO, 1600 × 900, Studio Dark, PNG « antenne-auto-verrou-1600x900.png »).
+- **Server** (`AirCommands.ApplyAsync`, after the "studio holding the air" refusal): the rule applies to every on-air command of the API, hence also to
+  a studio app of an older version or a direct call. Each transport refusal is audited (`air.<command>`, failure), PLAY NEXT and FADE included;
+  when accepted, these two are still not audited (too frequent in ASSIST).
+- **Local studio** (`LocalAirController`): same rule on the local engine, same sentence.
+- **Studio app**: in AUTO, PLAY NEXT, FADE, STOP, ON (line button, right-click) and, on each deck, PLAY, PAUSE / REPRENDRE ("Resume"), FADE and STOP
+  are disabled (the base's disabled style, STOP neutral rather than a dimmed red), with the tooltip and a help line under the decks "Désactivé en AUTO
+  (sécurité) : passez en ASSIST (Ctrl+2) ou LIVE (Ctrl+3)". The Space, F10, F12 and Ctrl+Enter keys (and their remapped gestures) go through key
+  commands that are always wired when the studio app holds the air: in AUTO, nothing starts and the sentence is written in the last information line
+  (no dialog box). ON is locked like PLAY NEXT: it cuts the current track in the same way. Still active: PFL, cart wall and STOP CARTS, modes, "Jouer
+  ensuite" ("Play next"), "Retirer" ("Remove"), "Recycler" ("Recycle"), "Monter" / "Descendre" ("Move up" / "Move down"), "Charger l'heure suivante"
+  ("Load the next hour"), "Retirer les joués", "Vider la playlist" (with its confirmation), cue, mix, voice track. Switching to ASSIST / LIVE
+  re-enables everything as soon as the mode arrives (immediately in demo and local studio mode, on return of the server state in remote control).
+- **DHD console** (`ConsoleService`): in AUTO, the transport rules (a deck's PLAY and its release STOP / FADE, PLAY NEXT, FADE, STOP;
+  `ConsoleRule.IsTransport`) are ignored and logged ("Console : « Fader 1 ouvert » ignoré en AUTO — activé → Deck A : PLAY …"); PFL, cart wall, modes
+  and the server trigger stay active.
+- **What is not locked**: the engine itself. The segue at the mix point, the fixed times, the filler, the on-air safety's fallback resumption
+  (`ServerAirSafetyActions.PlayNext / Resume`), the server resumption after losing the client (`StationPlayoutService`), the scheduled action lists
+  (`ServerActionHost`: PlayNext, Fade, Stop of an event or a trigger, including the console's server trigger) call `AutomationEngine` directly, never
+  `AirCommands`. The simulated AUTO of the demo also segues through an internal path.
+- **Known limit**: an air paused in ASSIST then switched to AUTO stays paused (REPRENDRE is locked like PAUSE); switch back to ASSIST to resume.
+- **Rejected**: locking in the engine (would block the on-air safety, fixed times and scheduled actions); a confirmation "Cut the air in AUTO?" (one
+  more dialog on the air path, and a reflex Space would confirm it); leaving ON active (same effect as a PLAY NEXT: the current track fades out);
+  leaving REPRENDRE active (requested locked together with PAUSE); changing the mode keys.
+- **Tests**: `AutoTransportLockTests` (shared rule; the engine obeys in AUTO through the internal paths), `ApiServerTests` (each command refused in
+  AUTO, accepted in ASSIST / LIVE, refusals audited), `AutoTransportLockViewModelTests`, `LocalAirControllerAutoLockTests`, `DeckTests`,
+  `DeskFeaturesTests`, `ConsoleServiceTests` / `MainViewModelConsoleActionsTests`, smoke test `AutoTransportLockSmokeTests` (air in AUTO, 1600 × 900,
+  Studio Dark, PNG "antenne-auto-verrou-1600x900.png").
 
-## Complément du 2026-10-03 — un redémarrage ne saute plus le titre à l'antenne (avant la bêta de production)
+## Addendum of 2026-10-03 — a restart no longer skips the track on the air (before the production beta)
 
-- **Constat** (serveur d'essai, 01/10) : chaque redémarrage de `radio-server` (`apt-get install --reinstall` dont le postinst relance l'unité,
-  `systemctl restart`, plantage relancé par systemd) sautait le titre à l'antenne. « Zaoui – Toxic et Chic » jouait, 1:53 restantes ; après
-  le redémarrage le serveur a lancé le suivant, « Måneskin – Beggin' » ; un second redémarrage 15 s plus tard a sauté « Beggin' » pour
-  « MONSTA X – heal ». Deux titres perdus et un trou de 4:47 avant l'heure fixe de 19:45:00, comblé par le bouche-trou.
-- **Cause** : `PlaylistStore.LoadAsync` marquait la ligne laissée « à l'antenne » (`Playing`) par l'arrêt comme jouée (« interrompu
-  (redemarrage) ») ; la reprise à l'heure courante projetait alors la suite depuis maintenant et lançait la ligne suivante à son début.
-  La ligne interrompue n'avait en plus **aucune** ligne d'as-run (elle était écrite à sa fin, qui n'arrivait jamais).
-- **Décisions**
-  - **État persisté à chaque transition, robuste à l'arrêt brutal.** Deux colonnes facultatives sur `PlaylistEntries` (migration
-    `AirResume`) : `AirAnchorUtc`, instant où le cue-in de la ligne à l'antenne aurait été entendu (départ réel horodaté par le thread audio
-    moins le décalage de reprise ; position = maintenant − ancre), et `AirStoppedAtUtc`, instant d'un arrêt propre. L'ancre est posée au
-    départ (même écriture que le statut `Playing` et `StartedAtUtc`), recalée à la fin d'une pause et à l'arrêt propre ; tout passe par le
-    journal différé existant (une transition = une ligne réécrite, jamais d'écriture périodique). Avec l'identifiant de la ligne et son
-    cue-in, c'est tout ce qu'il faut pour reprendre. Un serveur plus ancien ignore ces colonnes ; une ligne écrite par lui (sans ancre)
-    reprend au temps écoulé depuis `StartedAtUtc`, dès le premier déploiement de cette version.
-  - **Chargement** : la ligne `Playing` le **reste** (préchargée → en attente, inchangé) ; rien n'est réécrit avant la prise d'antenne, donc
-    un second arrêt la retrouve telle quelle.
-  - **Première prise d'antenne du processus** (`StationPlayoutService.TakeAir` → `AutomationEngine.ResumeAfterRestart`) : la ligne
-    « à l'antenne » sans player la plus récente (pendant un enchaînement, celle qui entrait) reprend à cue-in + (maintenant − ancre), avec
-    un fondu de 300 ms (`AutomationOptions.RestartResumeFade`), si : aucune heure fixe n'est tombée pendant l'arrêt ; il reste au moins
-    3 s (`RestartResumeMinimum`) avant son segue **et** avant la prochaine heure fixe ; son fichier est là. Journal et incident
-    « Reprise après redémarrage : « Titre » à 2:13 (arrêt de 6 s) », note de la ligne « reprise après redémarrage à 2:13 (arrêt de 6 s) ».
-    Sinon (et pour toute autre ligne restée `Playing`) : ligne terminée « interrompu (redémarrage)[ : raison] » (« fin trop proche, reste
-    0:01 », « heure fixe 19:45 passée pendant l'arrêt », « heure fixe 19:45 imminente », « fichier introuvable : … »), incident « Redémarrage :
-    « Titre » non repris (…) », puis la reprise à l'heure courante habituelle : la suite part à son début, une heure fixe due fait foi (règle
-    des restes du complément ADR-0011 du 2026-09-27), une heure fixe à venir n'est jamais lancée en avance. Seule la ligne à l'antenne est
-    reprise : les lignes déjà passées restent sautées. Un départ jamais confirmé par le thread audio (rien n'était sorti) redevient en attente.
-  - **Durée de l'arrêt** : arrêt propre → `AirStoppedAtUtc` ; arrêt brutal → dernier renouvellement du bail du verrou encore à notre nom
-    (fin du bail − 10 s, renouvelé toutes les 3,3 s à l'antenne depuis l'ADR-0054) ; sinon « durée d'arrêt inconnue ». Au passage, le serveur relancé reprend le
-    jeton de son propre bail au lieu d'échouer au renouvellement (« Renouvellement du bail serveur refuse ») jusqu'à son expiration.
-  - **As-run honnête, une ligne par diffusion** : la ligne reprise garde son `StartedAtUtc` d'origine, donc sa clé (`serveur:ligne:départ`),
-    et n'est écrite qu'à sa fin, durée jouée **sans** le trou de l'arrêt, note « repris après redémarrage (arrêt de 6 s) » (« coupe ; … » si
-    elle est coupée). Rien n'est écrit pour elle à l'arrêt. Une ligne non reprise est écrite à la reprise (nouvel `EntryEventKind.Interrupted`,
-    fin = instant de l'arrêt, durée jouée jusque-là, note « interrompu (redémarrage) ») : avant, elle disparaissait du relevé ; sauf si un
-    studio tenait le verrou au démarrage (le processus précédent était en veille chaude : le studio a écrit son propre as-run). `Interrupted`
-    ne déclenche pas les liaisons « fin d'élément » (ce serait un rejeu tardif, ADR-0012). Les relevés (`docs/reporting.md`) comptent des
-    lignes d'as-run : un titre coupé par un redémarrage puis repris compte une fois.
-  - **Arrêt propre** : SIGINT (`KillSignal` de l'unité) et désormais SIGTERM (`PosixSignalRegistration` : `kill`, Docker, arrêt système)
-    passent par le même chemin ; `StationPlayoutService.PrepareShutdown()` arrête le moteur **avant** la fermeture des encodeurs : la ligne à
-    l'antenne n'est pas marquée jouée, sa position exacte et l'instant de l'arrêt sont notés (`AutomationEngine.Stop`) ; une ligne en fin de
-    vie (fondu demandé, segue passé) est terminée avec son as-run et ne reviendra pas ; une voix posée qui parlait est coupée (as-run de la
-    voix). `TimeoutStopSec=20` gardé : étapes bornées (génération en cours 5 s, moteur 2 s, journal 2 s) et position écrite dans la seconde.
-  - **Rendu d'antenne par un studio** (vérifié en test) : la veille chaude du serveur suit la playlist en temps réel, mais sa reprise lançait
-    la ligne suivante **par-dessus** ce qu'elle jouait (deux titres en même temps). La reprise du serveur après un studio (rendu ou perdu)
-    passe `continueOnAir` : ce que la veille joue continue tel quel (note « reprise : déjà à l'antenne »), rien ne part par-dessus. La commande
-    `Resume`, les actions et la reprise de secours gardent le comportement d'avant. Dans l'autre sens (un studio prend l'antenne), le studio
-    lance toujours la ligne suivante : le titre du serveur n'est pas dans son cache et le serveur le passe en fondu (limite connue).
-  - **Titre des flux** : la première prise d'antenne peut partir avant l'abonnement des encodeurs ; `run` publie le titre en cours dès que
-    les encodeurs sont prêts (avant : pas de titre jusqu'à l'élément suivant).
-- **Limites connues** : une pause (ASSIST / LIVE) suivie d'un arrêt brutal reprend comme si la ligne avait continué (l'arrêt propre en pause,
-  lui, note la position figée) ; un flux relayé reprend en direct (pas de recherche dans un flux) ; des « extraits à venir » montés dans
-  `/tmp` (`PrivateTmp`, vidé au redémarrage) ne reprennent pas (fichier introuvable : la suite part) ; une voix posée déjà dite n'est pas
-  rejouée ; le fondu d'entrée de 300 ms s'ajoute au trou du redémarrage (quelques secondes).
-- **Écarté** : un fichier d'état local écrit à chaque transition (deuxième vérité à réconcilier avec la playlist en base, qui reste la
-  référence et suit le même ordre d'écriture) ; une écriture périodique de la position (inutile : position = maintenant − ancre entre deux
-  transitions) ; reprendre « là où le son s'est arrêté » en décalant toute la suite (la grille et les heures fixes restent à l'heure, seul le
-  trou est perdu) ; reprendre aussi quand un studio prend l'antenne (pas de fichier en cache, fondu du serveur en même temps).
-- **Tests** : `RestartResumeTests` (moteur réel, horloge décalée : redémarrage en cours de titre repris à la bonne position, fin trop proche
-  → suivant et interruption notée, heure fixe tombée pendant l'arrêt → elle fait foi, heure fixe imminente → pas de reprise et top à
-  l'heure exacte, double redémarrage à quelques secondes → même ligne, arrêt brutal → reprise depuis la dernière transition, ligne sans
-  ancre d'un ancien serveur, une seule fin d'as-run et durée sans le trou, ligne en fondu à l'arrêt jamais revenue, départ non confirmé remis
-  en attente, rendu d'antenne sans titre par-dessus) ; `RestartResumeServerTests` (service, journal différé, verrou et SQLite réels : arrêt
-  propre puis reprise, une seule ligne d'as-run « repris après redémarrage (arrêt de 3 s) », ligne non reprise écrite « interrompu »,
-  ligne laissée par une veille chaude fermée sans as-run serveur) ;
-  `PlaylistStoreTests` (la ligne à l'antenne reste à l'antenne au rechargement, ancre et arrêt relus en UTC).
+- **Finding** (test server, 01/10): every restart of `radio-server` (`apt-get install --reinstall` whose postinst restarts the unit,
+  `systemctl restart`, a crash restarted by systemd) skipped the track on the air. "Zaoui – Toxic et Chic" was playing, 1:53 remaining; after the
+  restart the server started the next one, "Måneskin – Beggin'"; a second restart 15 s later skipped "Beggin'" for "MONSTA X – heal". Two tracks lost
+  and a 4:47 gap before the 19:45:00 fixed time, filled by the filler.
+- **Cause**: `PlaylistStore.LoadAsync` marked the line left "on the air" (`Playing`) by the shutdown as played ("interrompu (redemarrage)"
+  ("interrupted (restart)")); resumption at the current time then projected what follows from now and started the next line at its beginning. The
+  interrupted line also had **no** as-run row (it was written at its end, which never came).
+- **Decisions**
+  - **State persisted at every transition, robust to a hard stop.** Two optional columns on `PlaylistEntries` (migration `AirResume`):
+    `AirAnchorUtc`, the instant at which the cue-in of the on-air line would have been heard (real start timestamped by the audio thread minus the
+    resumption offset; position = now − anchor), and `AirStoppedAtUtc`, the instant of a clean stop. The anchor is set at the start (same write as the
+    `Playing` status and `StartedAtUtc`), readjusted at the end of a pause and at the clean stop; everything goes through the existing deferred
+    journal (one transition = one rewritten row, never a periodic write). With the line's identifier and its cue-in, that is all it takes to resume.
+    An older server ignores these columns; a line written by it (with no anchor) resumes at the time elapsed since `StartedAtUtc`, from the first
+    deployment of this version.
+  - **Loading**: the `Playing` line **stays** so (preloaded → pending, unchanged); nothing is rewritten before the air is taken, so a second stop
+    finds it as it was.
+  - **First air takeover of the process** (`StationPlayoutService.TakeAir` → `AutomationEngine.ResumeAfterRestart`): the most recent "on the air"
+    line with no player (during a segue, the one entering) resumes at cue-in + (now − anchor), with a 300 ms fade
+    (`AutomationOptions.RestartResumeFade`), if: no fixed time fell during the stop; at least 3 s (`RestartResumeMinimum`) remain before its segue
+    **and** before the next fixed time; its file is there. Log and incident "Reprise après redémarrage : « Titre » à 2:13 (arrêt de 6 s)" ("Resumed
+    after restart: "Title" at 2:13 (6 s stop)"), line note "reprise après redémarrage à 2:13 (arrêt de 6 s)". Otherwise (and for any other line left
+    `Playing`): line finished as "interrompu (redémarrage)[ : reason]" ("fin trop proche, reste 0:01", "heure fixe 19:45 passée pendant l'arrêt",
+    "heure fixe 19:45 imminente", "fichier introuvable : …"), incident "Redémarrage : « Titre » non repris (…)", then the usual resumption at the
+    current time: what follows starts at its beginning, a due fixed time is authoritative (leftovers rule of the ADR-0011 addendum of 2026-09-27), an
+    upcoming fixed time is never started early. Only the on-air line is resumed: lines already passed stay skipped. A start never confirmed by the
+    audio thread (nothing had come out) goes back to pending.
+  - **Duration of the stop**: clean stop → `AirStoppedAtUtc`; hard stop → the last renewal of the lock lease still in our name (lease end − 10 s,
+    renewed every 3.3 s on the air since ADR-0054); otherwise "durée d'arrêt inconnue" ("stop duration unknown"). In passing, the restarted server
+    takes back the token of its own lease instead of failing at renewal ("Renouvellement du bail serveur refuse") until it expires.
+  - **Honest as-run, one row per airing**: the resumed line keeps its original `StartedAtUtc`, hence its key (`serveur:ligne:départ`), and is only
+    written at its end, duration played **without** the stop gap, note "repris après redémarrage (arrêt de 6 s)" ("coupe ; …" if it is cut).
+    Nothing is written for it at the stop. A line not resumed is written at resumption (new `EntryEventKind.Interrupted`, end = instant of the stop,
+    duration played so far, note "interrompu (redémarrage)"): before, it disappeared from the report; unless a studio held the lock at startup (the
+    previous process was in hot standby: the studio wrote its own as-run). `Interrupted` does not trigger the "end of item" bindings (that would be a
+    late replay, ADR-0012). The reports (`docs/reporting.md`) count as-run rows: a track cut by a restart then resumed counts once.
+  - **Clean stop**: SIGINT (the unit's `KillSignal`) and now SIGTERM (`PosixSignalRegistration`: `kill`, Docker, system shutdown) go through the same
+    path; `StationPlayoutService.PrepareShutdown()` stops the engine **before** the encoders close: the on-air line is not marked played, its exact
+    position and the instant of the stop are noted (`AutomationEngine.Stop`); a line at the end of its life (fade requested, segue passed) is finished
+    with its as-run and will not come back; a voice-over that was speaking is cut (as-run of the voice). `TimeoutStopSec=20` kept: bounded steps
+    (generation in progress 5 s, engine 2 s, journal 2 s) and position written within the second.
+  - **Air handed back by a studio** (checked in testing): the server's hot standby follows the playlist in real time, but its resumption started the
+    next line **on top of** what it was playing (two tracks at once). The server resumption after a studio (handed back or lost) passes
+    `continueOnAir`: what the standby is playing continues as it is (note "reprise : déjà à l'antenne"), nothing starts on top. The `Resume` command,
+    actions and fallback resumption keep the earlier behaviour. In the other direction (a studio takes the air), the studio always starts the next
+    line: the server's track is not in its cache and the server fades it out (known limit).
+  - **Stream title**: the first air takeover may happen before the encoders subscribe; `run` publishes the current title as soon as the encoders are
+    ready (before: no title until the next item).
+- **Known limits**: a pause (ASSIST / LIVE) followed by a hard stop resumes as if the line had continued (a clean stop in pause, however, notes the
+  frozen position); a relayed stream resumes live (no seeking in a stream); "upcoming hooks" assembled in `/tmp` (`PrivateTmp`, emptied at restart)
+  do not resume (file not found: what follows starts); a voice-over already spoken is not replayed; the 300 ms fade-in adds to the restart gap (a few
+  seconds).
+- **Rejected**: a local state file written at every transition (a second truth to reconcile with the playlist in the database, which stays the
+  reference and follows the same write order); a periodic write of the position (useless: position = now − anchor between two transitions); resuming
+  "where the sound stopped" by shifting everything that follows (the grid and fixed times stay on time, only the gap is lost); also resuming when a
+  studio takes the air (no cached file, the server's fade at the same time).
+- **Tests**: `RestartResumeTests` (real engine, shifted clock: restart mid-track resumed at the right position, end too close → next and interruption
+  noted, fixed time fallen during the stop → it is authoritative, imminent fixed time → no resumption and top at the exact time, double restart a few
+  seconds apart → same line, hard stop → resumption from the last transition, line with no anchor from an old server, a single as-run end and
+  duration without the gap, line fading at the stop never returned, unconfirmed start put back to pending, air handed back with no track on top);
+  `RestartResumeServerTests` (service, deferred journal, real lock and SQLite: clean stop then resumption, a single as-run row "repris après
+  redémarrage (arrêt de 3 s)", line not resumed written "interrompu", line left by a closed hot standby with no server as-run);
+  `PlaylistStoreTests` (the on-air line stays on the air on reload, anchor and stop re-read in UTC).
 
-## Complément du 2026-11-08 — avec le flux de secours, la suite reprend là où elle en est — renvoi
+## Addendum of 2026-11-08 — with the fallback stream, what follows resumes where it is — cross-reference
 
-Détail dans le **complément de l'ADR-0051 du 2026-11-08**. Ce qui change ici : quand le flux de secours couvre la station (et pouvait
-prendre le relais) et que la ligne interrompue ne reprend pas, « la suite part à son début » ne vaut plus : la suite est projetée depuis le
-segue de la ligne interrompue, ce qui est passé pendant l'arrêt n'est pas rejoué (note « passé pendant l'arrêt (flux de secours) », pas
-d'as-run) et la ligne en cours reprend à sa position. Sans secours, rien ne change.
+Detail in the **ADR-0051 addendum of 2026-11-08**. What changes here: when the fallback stream covers the station (and could take over) and the
+interrupted line does not resume, "what follows starts at its beginning" no longer holds: what follows is projected from the interrupted line's
+segue, what passed during the stop is not replayed (note "passé pendant l'arrêt (flux de secours)", no as-run) and the current line resumes at its
+position. Without a fallback, nothing changes.
 
-## Complément du 2026-11-15 — gardes de l'édition en direct de la playlist d'antenne (tranche A)
+## Addendum of 2026-11-15 — guards on live editing of the on-air playlist (slice A)
 
-- **Constat** : les opérateurs retirent et déplacent des lignes de la playlist d'antenne en direct (`Remove`, `Move`, `MakeNext`,
-  `SkipNext`). Rien n'empêchait de retirer le suivant déjà armé quelques millisecondes avant l'enchaînement : le thread audio peut l'avoir
-  lancé alors qu'il n'est plus dans la playlist. Rien n'empêchait non plus de déplacer une heure fixe ni de couper un écran pub en deux, et
-  l'audit d'un retrait ne gardait que le JSON de la commande (impossible de dire quel spot, de quelle campagne, était parti).
-- **Règle partagée** `Radio.Automation.PlaylistEditRules` (partagé par le serveur et le poste, qui ne dépend que de
-  `Playlist`, `PlaylistEntry` et du contrat) :
-  1. une ligne **engagée** par le moteur (`AutomationEngine.IsCommitted` : son player est parti, ou il est armé derrière un player en fondu,
-     dont l'enchaînement est manqué ou tombe dans moins de 300 ms), ou dont le **départ estimé** tombe dans moins de 20 s
-     (`ImminentGuard`, la garde de « Régénérer la suite »), ne se retire pas, ne se saute pas (`SkipNext`) et ne se déplace pas, et rien
-     ne passe devant elle. Au-delà de 20 s, retirer le suivant reste permis (Q12) : l'automation réarme le suivant à chaque tour ;
-  2. une ligne à heure fixe ne se déplace pas (`Move`, `MakeNext`) quand le moteur tire les heures fixes, une ligne à heure souple quand
-     il enchaîne tout seul : son heure décide de sa place (Q11). En LIVE, ou en ASSIST sans tir des heures fixes, « Jouer ensuite » un
-     top puis PLAY NEXT reste permis, comme avant (relecture 2). Le retrait reste permis ;
-  3. un déplacement qui tomberait au milieu d'un écran (lignes consécutives du même `Screen`) est **ramené au bord** : avant l'écran en
-     remontant, après en descendant, après aussi quand l'écran est déjà commencé. Un spot se réordonne librement dans son propre écran ;
-  4. rien ne se glisse juste devant une heure fixe qui part dans moins de 45 s (la garde `HardGuard` de « Régénérer la suite »).
+- **Finding**: operators remove and move lines of the on-air playlist live (`Remove`, `Move`, `MakeNext`, `SkipNext`). Nothing prevented removing the
+  next line already armed a few milliseconds before the segue: the audio thread may have started it while it is no longer in the playlist. Nothing
+  prevented moving a fixed time or cutting an ad break in two either, and the audit of a removal only kept the command's JSON (impossible to say which
+  spot, of which campaign, had gone).
+- **Shared rule** `Radio.Automation.PlaylistEditRules` (shared by the server and the studio app, which depends only on `Playlist`, `PlaylistEntry` and
+  the contract):
+  1. a line **committed** by the engine (`AutomationEngine.IsCommitted`: its player has started, or it is armed behind a fading player, whose segue
+     is missed or falls in less than 300 ms), or whose **estimated start** falls in less than 20 s (`ImminentGuard`, the guard of "Régénérer la
+     suite" ("Regenerate the rest")), cannot be removed, skipped (`SkipNext`) or moved, and nothing goes in front of it. Beyond 20 s, removing the
+     next line stays allowed (Q12): the automation rearms the next one at every turn;
+  2. a fixed-time line does not move (`Move`, `MakeNext`) when the engine fires fixed times, nor does a soft-time line when it segues on its own: its
+     time decides its place (Q11). In LIVE, or in ASSIST without firing of fixed times, "Jouer ensuite" on a top then PLAY NEXT stays allowed, as
+     before (review 2). Removal stays allowed;
+  3. a move that would land in the middle of a break (consecutive lines of the same `Screen`) is **brought back to the edge**: before the break when
+     going up, after it when going down, also after when the break has already started. A spot can be freely reordered within its own break;
+  4. nothing slips in just in front of a fixed time that starts in less than 45 s (the `HardGuard` of "Régénérer la suite").
 
-  Un geste qui ne bouge rien (« jouer ensuite » sur le suivant, déplacement vers sa propre place) n'est jamais refusé.
-- **Estimation du départ** (`AutomationEngine.EditContext`) : enchaînement depuis la fin de la ligne à l'antenne, **en AUTO seulement et
-  hors pause** ; rien à l'antenne en AUTO une fois l'antenne lancée, le suivant part au tour suivant (départ « maintenant », protégé). Une
-  heure fixe ne compte que si le moteur la tirera vraiment (AUTO, ou ASSIST avec `HardTimesFireInAssist`, une fois l'antenne lancée) et si
-  elle n'est pas dépassée au-delà de sa tolérance (sa durée, au moins 1 s : le moteur la saute alors) ; sinon elle ne protège rien et ne
-  fait pas barrière (relecture 1 : un flash de 14:00 encore en attente à 14:10 en LIVE bloquait toute la playlist). Une ligne « Commande »
-  ne prend jamais l'antenne : elle n'a pas de départ à protéger, ne décale pas l'estimation de la suite et ne fait pas barrière.
-- **Phrases** (`accepted: false`, même code HTTP 200 que les autres refus de ces commandes) : « « X » est déjà en train de partir à
-  l'antenne : il ne peut plus être retiré. » (ou « sauté », « déplacé »), « « X » part dans moins de 20 secondes : il ne peut plus être
-  retiré. », « « X » … : plus rien ne peut passer avant lui. », « « X » est calé à heure fixe : c'est son heure qui décide de sa place, il
-  ne se déplace pas. », « L'heure fixe « X » part dans moins de 45 secondes : plus rien ne peut se glisser juste avant elle. ». Un recalage
-  est accepté avec le message « ramené au bord de l'écran « … » : un écran ne se coupe pas » (`Move`) ou « placé après l'écran « … » … »
-  (`MakeNext`).
-- **Serveur** : `AirCommands.ApplyAsync` passe `Remove`, `Move` et `MakeNext` par `PlaylistEditRules.Apply`, qui **juge et applique sous le
-  verrou de la playlist** : aucune autre modification (chargement d'heure, bouche-trou, autre poste) ne s'intercale entre le jugement et
-  l'index appliqué. `SkipNext` juge le suivant avec la même garde que le retrait, puis demande le saut au moteur. `PlayNow`, `Insert`,
-  `Recycle` et l'automation interne (heures fixes, bouche-trou, chargement des heures) ne passent pas par la règle : une horloge, un LOG ou
-  une playlist sans geste d'opérateur jouent exactement comme avant.
-- **Courses qui restent** (le moteur n'écrit pas sous le verrou de la playlist au moment du départ, et le saut passe par la file du
-  moteur) : `StartSlot` marque la ligne « à l'antenne » hors verrou, au tour de boucle ; le jugement lit l'état des slots sans verrou. Une
-  ligne jugée « pas engagée » peut donc partir dans la milliseconde qui suit, avant d'être retirée. En AUTO avec quelque chose à
-  l'antenne, la marge de 20 s rend ce cas impossible (le suivant est protégé bien avant son départ). En AUTO **sans rien à l'antenne**, le
-  suivant part au tour suivant : il est désormais protégé dès que l'antenne est lancée ; reste la ligne ajoutée dans la même milliseconde
-  que ce tour (fenêtre d'un tour de boucle, une ligne qui part alors qu'elle vient d'être retirée de la liste). Corriger tout à fait
-  demanderait que le moteur prenne le verrou de la playlist à chaque départ : écarté, le départ est sur le chemin temps réel. `SkipNext`
-  est jugé sur la playlist puis exécuté plus tard par la boucle du moteur (file de commandes, au tour suivant) : entre les deux, le
-  suivant peut changer (heure chargée, autre poste) et c'est alors la nouvelle première ligne en attente qui est sautée, sans avoir été
-  jugée. Fenêtre d'un tour de boucle ; juger au moment de l'exécution demanderait de mettre la règle dans le moteur, écarté pour cette
-  tranche.
-- **Pause en ASSIST puis passage en AUTO** : l'antenne reste en pause (REPRENDRE est verrouillé en AUTO, complément du 2026-10-01), rien
-  n'enchaîne tout seul : l'estimation ne compte pas d'enchaînement et le suivant n'est pas protégé par le délai de 20 s (il ne part pas).
-  Une ligne armée derrière un player figé à moins de 300 ms de son enchaînement reste « engagée ».
-- **Studio qui tient l'antenne** : la commande de la télécommande s'applique à la playlist du serveur. Le moteur du serveur est alors en
-  **veille chaude** (`StationPlayoutService.GoStandby` : la ligne en cours part en fondu, l'automation continue de suivre la playlist dans
-  son mode, rien n'est diffusé) ; les gardes sont jugées sur ce moteur, qui suit la même playlist à peu près au même instant que le studio
-  mais n'est pas ce qui passe à l'antenne. L'antenne du studio est protégée par la même règle dans son moteur local (tranche B,
-  `LocalAirController`).
-- **Audit** : `air.Remove`, `air.Move` et `air.Insert` sont toujours tracés, `air.MakeNext` quand il est refusé ou recalé, `air.SkipNext`
-  quand il est refusé, avec un texte lisible qui nomme la ligne et garde son identifiant : « Retrait de « Titre » de Artiste (spot) · écran
-  « Écran pub H15 » · campagne « Campagne » · ligne n° 42 » (la campagne est lue dans la note « PUB · … » posée par le générateur),
-  « Déplacement de … , avant « Suivant » » (ou « vers la position N », comptée à partir de 1, pour un refus), « Insertion de … » (seulement
-  les lignes ajoutées à la main pour cet élément, pas celles que le moteur ajoute au même moment), suivi de « — refusé : motif » ou du
-  message de recalage.
-- **Poste** (tranche B) : la même règle dans `LocalAirController` quand le studio tient l'antenne, le geste grisé avec sa raison.
-- **Tests** : `PlaylistEditRulesTests` (règle pure : 20 s, ligne engagée, ASSIST, pause, heure fixe et souple, heure fixe dépassée en LIVE
-  et heures fixes tirées, commande à heure fixe, saut, écran dans les deux sens et écran commencé, heure fixe imminente, `Apply` sous le
-  verrou ; vrai moteur en simulation : retrait du suivant armé demandé à 25 s, 20,5 s, 19,5 s, 200 ms et 20 ms de l'enchaînement, accepté
-  puis appliqué ou refusé, sans silence ni titre retiré à l'antenne ; AUTO sans rien à l'antenne ; LIVE et AUTO pas lancée avec un flash
-  dépassé), `ApiServerTests` : `Live_edits_of_the_air_playlist_are_guarded_and_audited_by_name` (refus, recalage, retraits, insertion,
-  audit nommé d'un spot) et `Live_edits_are_refused_on_a_line_that_leaves_within_20_s_or_is_committed_on_the_real_automation` (vraie
-  automation du serveur : refus « 20 s » et « engagé » de `Remove`, `SkipNext` et `MakeNext`, retrait lointain accepté, audit).
+  A gesture that moves nothing ("play next" on the next line, a move to its own place) is never refused.
+- **Start estimate** (`AutomationEngine.EditContext`): segue from the end of the on-air line, **in AUTO only and outside a pause**; nothing on the air
+  in AUTO once the air has started, the next one starts at the next turn (start "now", protected). A fixed time only counts if the engine will really
+  fire it (AUTO, or ASSIST with `HardTimesFireInAssist`, once the air has started) and if it is not overrun beyond its tolerance (its duration, at
+  least 1 s: the engine then skips it); otherwise it protects nothing and is no barrier (review 1: a 14:00 flash still pending at 14:10 in LIVE
+  blocked the whole playlist). A "Commande" line never takes the air: it has no start to protect, does not shift the estimate of what follows and is
+  no barrier.
+- **Sentences** (`accepted: false`, same HTTP 200 code as the other refusals of these commands): "« X » est déjà en train de partir à l'antenne : il
+  ne peut plus être retiré." (or "sauté", "déplacé"), "« X » part dans moins de 20 secondes : il ne peut plus être retiré.", "« X » … : plus rien ne
+  peut passer avant lui.", "« X » est calé à heure fixe : c'est son heure qui décide de sa place, il ne se déplace pas.", "L'heure fixe « X » part
+  dans moins de 45 secondes : plus rien ne peut se glisser juste avant elle.". A readjustment is accepted with the message "ramené au bord de l'écran
+  « … » : un écran ne se coupe pas" (`Move`) or "placé après l'écran « … » …" (`MakeNext`).
+- **Server**: `AirCommands.ApplyAsync` passes `Remove`, `Move` and `MakeNext` through `PlaylistEditRules.Apply`, which **judges and applies under the
+  playlist lock**: no other modification (hour load, filler, another studio app) slips in between the judgement and the applied index. `SkipNext`
+  judges the next line with the same guard as removal, then asks the engine for the skip. `PlayNow`, `Insert`, `Recycle` and the internal
+  automation (fixed times, filler, hour loading) do not go through the rule: a clock, a LOG or a playlist with no operator gesture plays exactly as
+  before.
+- **Races that remain** (the engine does not write under the playlist lock at the time of the start, and the skip goes through the engine queue):
+  `StartSlot` marks the line "on the air" outside the lock, at the loop turn; the judgement reads the slots' state without a lock. A line judged "not
+  committed" can therefore start in the millisecond that follows, before being removed. In AUTO with something on the air, the 20 s margin makes this
+  case impossible (the next one is protected well before its start). In AUTO **with nothing on the air**, the next one starts at the next turn: it is
+  now protected as soon as the air has started; what remains is the line added in the same millisecond as that turn (a window of one loop turn, a
+  line that starts while it has just been removed from the list). Fixing it entirely would require the engine to take the playlist lock at every
+  start: rejected, the start is on the real-time path. `SkipNext` is judged on the playlist then executed later by the engine loop (command queue, at
+  the next turn): in between, the next line may change (hour loaded, another studio app) and it is then the new first pending line that is skipped,
+  without having been judged. A window of one loop turn; judging at execution time would require putting the rule in the engine, rejected for this
+  slice.
+- **Pause in ASSIST then switch to AUTO**: the air stays paused (REPRENDRE is locked in AUTO, addendum of 2026-10-01), nothing segues on its own: the
+  estimate counts no segue and the next line is not protected by the 20 s delay (it does not start). A line armed behind a frozen player less than 300
+  ms from its segue stays "committed".
+- **Studio holding the air**: the remote control command applies to the server's playlist. The server's engine is then in **hot standby**
+  (`StationPlayoutService.GoStandby`: the current line fades out, the automation keeps following the playlist in its mode, nothing is broadcast); the
+  guards are judged on that engine, which follows the same playlist at about the same instant as the studio but is not what goes on the air. The
+  studio's air is protected by the same rule in its local engine (slice B, `LocalAirController`).
+- **Audit**: `air.Remove`, `air.Move` and `air.Insert` are always traced, `air.MakeNext` when it is refused or readjusted, `air.SkipNext` when it is
+  refused, with a readable text that names the line and keeps its identifier: "Retrait de « Titre » de Artiste (spot) · écran « Écran pub H15 » ·
+  campagne « Campagne » · ligne n° 42" (the campaign is read from the "PUB · …" note set by the generator), "Déplacement de … , avant « Suivant »" (or
+  "vers la position N", counted from 1, for a refusal), "Insertion de … " (only the lines added by hand for this item, not those the engine adds at the
+  same time), followed by "— refusé : motif" or the readjustment message.
+- **Studio app** (slice B): the same rule in `LocalAirController` when the studio holds the air, the gesture greyed out with its reason.
+- **Tests**: `PlaylistEditRulesTests` (pure rule: 20 s, committed line, ASSIST, pause, fixed and soft time, fixed time overrun in LIVE and fired
+  fixed times, fixed-time command, skip, break in both directions and started break, imminent fixed time, `Apply` under the lock; real engine in
+  simulation: removal of the armed next line requested at 25 s, 20.5 s, 19.5 s, 200 ms and 20 ms from the segue, accepted then applied or refused,
+  with no silence or track removed from the air; AUTO with nothing on the air; LIVE and AUTO not started with an overrun flash), `ApiServerTests`:
+  `Live_edits_of_the_air_playlist_are_guarded_and_audited_by_name` (refusal, readjustment, removals, insertion, named audit of a spot) and
+  `Live_edits_are_refused_on_a_line_that_leaves_within_20_s_or_is_committed_on_the_real_automation` (the server's real automation: "20 s" and
+  "committed" refusals of `Remove`, `SkipNext` and `MakeNext`, distant removal accepted, audit).
 
-## Complément du 2026-11-15 (suite) — l'insertion passe par les gardes du direct
+## Addendum of 2026-11-15 (continued) — insertion goes through the live guards
 
-- **Constat** (sonde sur le vrai moteur, relecture de la tranche B) : la commande `Insert` échappait aux gardes. A à l'antenne, B engagé :
-  insérer X au premier rang à venir faisait jouer X avant B. Insérer après une ligne d'écran coupait l'écran : la musique tombait entre
-  deux spots.
-- **Règle** (`PlaylistEditRules.EvaluateInsert`, même fichier partagé) : l'index demandé (compté dans la liste entière, jamais avant la
-  première ligne en attente) est **recalé vers la fin**, jamais refusé, jusqu'à ce que plus rien ne bouge :
-  1. s'il reste à cet index ou après une ligne engagée ou qui part dans moins de 20 s (mêmes conditions que le reste), la ligne passe
-     **juste après la dernière** d'entre elles : « placé après « B », qui est déjà en train de partir à l'antenne » ou « …, qui part dans
-     moins de 20 secondes » ;
-  2. un index **au milieu d'un écran** (ligne précédente et ligne suivante du même écran, l'écran commencé ou non) passe **après
-     l'écran** : « placé après l'écran « … » : un écran ne se coupe pas ». L'index du début d'un écran (devant son premier spot, pas encore
-     parti) ne bouge pas ;
-  3. un index juste devant une heure fixe **que le moteur tirera** et qui part dans moins de 45 s passe après elle : « placé après l'heure
-     fixe « … », qui part dans moins de 45 secondes ». Une ligne « Commande » ne compte pas.
+- **Finding** (probe on the real engine, review of slice B): the `Insert` command escaped the guards. A on the air, B committed: inserting X at the
+  first upcoming place made X play before B. Inserting after a line of a break cut the break: music fell between two spots.
+- **Rule** (`PlaylistEditRules.EvaluateInsert`, same shared file): the requested index (counted in the whole list, never before the first pending
+  line) is **readjusted towards the end**, never refused, until nothing moves any more:
+  1. if a committed line, or one that starts in less than 20 s (same conditions as the rest), remains at that index or after it, the line goes
+     **just after the last** of them: "placé après « B », qui est déjà en train de partir à l'antenne" or "…, qui part dans moins de 20 secondes";
+  2. an index **in the middle of a break** (previous line and next line of the same break, the break started or not) goes **after the break**:
+     "placé après l'écran « … » : un écran ne se coupe pas". The index at the start of a break (in front of its first spot, not yet started) does not
+     move;
+  3. an index just in front of a fixed time **that the engine will fire** and that starts in less than 45 s goes after it: "placé après l'heure fixe
+     « … », qui part dans moins de 45 secondes". A "Commande" line does not count.
 
-  Le recalage est sûr : il ne fait qu'avancer l'index, rien de ce qui était dans la playlist ne bouge, et la ligne insérée part après ce qui
-  est déjà engagé. Le message d'acceptation dit le dernier recalage (null sinon).
-- **Atomicité** : `PlaylistEditRules.ApplyInsert` choisit l'index et insère sous le verrou de la playlist par la nouvelle méthode partagée
+  The readjustment is safe: it only advances the index, nothing that was in the playlist moves, and the inserted line starts after what is already
+  committed. The acceptance message states the last readjustment (null otherwise).
+- **Atomicity**: `PlaylistEditRules.ApplyInsert` chooses the index and inserts under the playlist lock through the new shared method
   `Playlist.InsertAt(entry, place)`.
-- **Serveur** : la commande `Insert` (`AirCommands`, `ServerActionHost.InsertByOperatorAsync`) passe par la règle, à l'index donné
-  (élément de la médiathèque) comme aux positions `Top`, `Next` et `End`. Les insertions des listes d'actions programmées, des heures
-  (`InsertHour`, `InsertHourNext`), du bouche-trou et du secours n'y passent pas : elles jouent comme avant.
-- **Recycler** (relecture de `d22a36b`) : remettre en suivant la copie d'un élément déjà joué est une insertion d'opérateur au premier
-  rang à venir. La commande `Recycle` passe donc par la même règle et le même recalage (`Playlist.RecycledCopyOf`, nouvelle méthode
-  partagée, puis `PlaylistEditRules.ApplyInsert`) : jamais devant le suivant engagé, jamais entre deux spots d'un écran commencé.
-  `Playlist.Recycle` reste, sans garde, pour les autres appelants.
-- **Contexte lu au bon moment** : `ServerActionHost.InsertByOperatorAsync` reçoit `engine.EditContext` (une fonction) et le lit une seule
-  fois, après la lecture de l'élément en base et juste avant l'insertion sous verrou : l'état de l'antenne jugé n'a pas la durée de la
-  requête de retard.
-- **Choix assumés, hors gardes** : `PlayNow` (« ON » : la ligne passe en suivant et part tout de suite, verrouillé en AUTO) et « Charger une
-  heure » (`LoadHour`, `Playlist.InsertHourNext` : l'heure part en suivant, devant ce qui reste à venir) mettent **volontairement** des
-  lignes devant le suivant. Ce sont des gestes de transport ou de programmation explicites, qui remplacent la suite au lieu de s'y glisser :
-  les recaler les viderait de leur sens. Le suivant déjà armé est alors libéré ou coupé par le moteur comme avant (`ReclaimFor`, fondu de
-  PLAY NEXT). Les insertions des heures (`InsertHour`), du bouche-trou, du secours et des listes d'actions ne passent pas non plus par la
-  règle. `ServerActionHost.InsertMediaAtAsync` (interface partagée `IActionHost`) n'a plus d'appelant de la télécommande : il reste, sans
-  garde, documenté comme tel.
-- **Audit** : `air.Insert` garde son texte, suivi du message de recalage (« Insertion de « … » …, avant « … » — placé après l'écran « … » :
-  un écran ne se coupe pas »).
-- **Tests** : `PlaylistEditRulesTests` (insertion devant une ligne engagée ou à moins de 20 s → juste après elle, insertion lointaine
-  inchangée, milieu d'écran → après l'écran, début d'écran inchangé, écran commencé, heure fixe tirée imminente → après elle ; vrai moteur :
-  insertion au premier rang demandée à 200 ms de l'enchaînement → après B, B part à 30 s puis X, sans silence ; à 5 s → devant B) ;
-  `ApiServerTests` (`An_insertion_never_splits_a_screen_and_the_audit_says_where_it_went`, et sur la vraie automation du serveur :
-  insertion devant le suivant qui part → juste après lui). Les deux tests d'API échouent sans le correctif.
-- **Tests (relecture de `d22a36b`)** : `PlaylistEditRulesTests.A_recycled_copy_goes_through_the_insertion_guards` (copie recalée après
-  le suivant engagé, après un écran commencé), `ApiServerTests.Recycling_never_drops_the_copy_between_two_spots_of_a_started_screen`
-  (échoue sans le correctif), `ServerActionHostTests.An_operator_insertion_reads_the_air_state_after_the_database_and_just_before_inserting`.
+- **Server**: the `Insert` command (`AirCommands`, `ServerActionHost.InsertByOperatorAsync`) goes through the rule, at the given index (library item)
+  as well as at the `Top`, `Next` and `End` positions. The insertions of scheduled action lists, of hours (`InsertHour`, `InsertHourNext`), of the
+  filler and of the fallback do not go through it: they play as before.
+- **Recycle** (review of `d22a36b`): putting back as next the copy of an item already played is an operator insertion at the first upcoming place. The
+  `Recycle` command therefore goes through the same rule and the same readjustment (`Playlist.RecycledCopyOf`, a new shared method, then
+  `PlaylistEditRules.ApplyInsert`): never in front of the committed next line, never between two spots of a started break. `Playlist.Recycle` remains,
+  with no guard, for the other callers.
+- **Context read at the right time**: `ServerActionHost.InsertByOperatorAsync` receives `engine.EditContext` (a function) and reads it only once,
+  after reading the item in the database and just before inserting under the lock: the air state judged is not as old as the request.
+- **Deliberate choices, outside the guards**: `PlayNow` ("ON": the line becomes next and starts at once, locked in AUTO) and "Charger une heure"
+  ("Load an hour", `LoadHour`, `Playlist.InsertHourNext`: the hour starts as next, in front of what remains) **deliberately** put lines in front of
+  the next one. These are explicit transport or scheduling gestures, which replace what follows instead of slipping into it: readjusting them would
+  empty them of their meaning. The already armed next line is then released or cut by the engine as before (`ReclaimFor`, PLAY NEXT fade). The
+  insertions of hours (`InsertHour`), of the filler, of the fallback and of action lists do not go through the rule either.
+  `ServerActionHost.InsertMediaAtAsync` (shared `IActionHost` interface) no longer has a remote control caller: it remains, with no guard, documented
+  as such.
+- **Audit**: `air.Insert` keeps its text, followed by the readjustment message ("Insertion de « … » …, avant « … » — placé après l'écran « … » : un
+  écran ne se coupe pas").
+- **Tests**: `PlaylistEditRulesTests` (insertion in front of a committed line or one less than 20 s away → just after it, distant insertion
+  unchanged, middle of a break → after the break, start of a break unchanged, started break, imminent fired fixed time → after it; real engine:
+  insertion at the first place requested 200 ms from the segue → after B, B starts at 30 s then X, with no silence; at 5 s → in front of B);
+  `ApiServerTests` (`An_insertion_never_splits_a_screen_and_the_audit_says_where_it_went`, and on the server's real automation: insertion in front of
+  the starting next line → just after it). Both API tests fail without the fix.
+- **Tests (review of `d22a36b`)**: `PlaylistEditRulesTests.A_recycled_copy_goes_through_the_insertion_guards` (copy readjusted after the committed
+  next line, after a started break), `ApiServerTests.Recycling_never_drops_the_copy_between_two_spots_of_a_started_screen` (fails without the fix),
+  `ServerActionHostTests.An_operator_insertion_reads_the_air_state_after_the_database_and_just_before_inserting`.
 
-## Complément du 2026-11-16 — voix posées par l'opérateur, audit du recyclage, listes d'actions
+## Addendum of 2026-11-16 — voice-overs placed by the operator, recycle audit, action lists
 
-- **Voice track posé dans la playlist d'antenne** (`POST S/voicetracks` avec `playlistEntryIdBefore` ou `playlistEntryIdAfter`) : il
-  contournait les gardes (`AirCommands.InsertAfter` / `InsertBefore`) et pouvait passer devant le suivant engagé, ou devant une ligne qui
-  part dans moins de 20 s. Une voix est **liée à sa voisine** (elle annonce B, ou suit A en révisant ses marqueurs) : la recaler la
-  détacherait de ce qu'elle annonce. Elle est donc **refusée**, pas recalée, partout où une insertion serait recalée : devant une ligne
-  engagée ou qui part dans moins de 20 s, au milieu d'un écran, juste devant une heure fixe tirée à moins de 45 s, après une ligne déjà
-  passée. Nouvelle méthode partagée `PlaylistEditRules.BoundInsertRefusal` (le poste la recopie). Le serveur pré-juge avant d'enregistrer
-  le WAV (409 « voice track non posé », rien n'est écrit), puis rejuge sous le verrou de la playlist à la pose : si l'antenne a avancé
-  pendant l'envoi, 409 aussi, la voix reste en médiathèque et rien n'est inséré (ni les marqueurs du précédent révisés). Les deux refus
-  sont audités `vt.register` en échec, avec la raison. Une voix visant une ligne inconnue, ou « avant » une ligne déjà partie, se comporte
-  comme avant (ajoutée en fin, ou seulement enregistrée).
-- **Audit du recyclage** : `air.Recycle` est audité comme les autres gestes d'édition (« Recyclage de « … » … · ligne n° N, copie ligne
-  n° M, avant « … » — placé après … »), refus compris.
-- **Choix assumé, hors gardes** : les **listes d'actions déclenchées à la main** (bouton du poste, raccourci, entrée GPIO) insèrent leurs
-  lignes sans passer par la règle, comme les listes d'actions programmées. Ce sont des automatismes préparés à l'avance par la radio, dont
-  l'effet doit être celui qui a été configuré (un jingle à cet endroit, un flux en suivant) : un recalage silencieux en changerait le sens.
-  Qui prépare une liste d'actions choisit où elle insère.
-- **Tests** : `PlaylistEditRulesTests.A_voice_track_is_refused_where_an_insertion_would_be_moved` ;
-  `ApiServerTests.A_voice_track_is_refused_in_the_middle_of_a_screen_and_posed_in_front_of_it`, la voix devant le suivant qui part sur
-  la vraie automation du serveur (`Live_edits_are_refused_…`) et l'audit du recyclage (`Recycling_never_drops_…`) : tous trois échouent
-  sans le correctif.
+- **Voice track placed in the on-air playlist** (`POST S/voicetracks` with `playlistEntryIdBefore` or `playlistEntryIdAfter`): it bypassed the guards
+  (`AirCommands.InsertAfter` / `InsertBefore`) and could go in front of the committed next line, or in front of a line starting in less than 20 s. A
+  voice is **bound to its neighbour** (it announces B, or follows A while revising its markers): readjusting it would detach it from what it
+  announces. It is therefore **refused**, not readjusted, wherever an insertion would be readjusted: in front of a committed line or one starting in
+  less than 20 s, in the middle of a break, just in front of a fixed time fired in less than 45 s, after a line already passed. New shared method
+  `PlaylistEditRules.BoundInsertRefusal` (the studio app copies it). The server pre-judges before saving the WAV (409 "voice track non posé", nothing
+  is written), then judges again under the playlist lock at placement: if the air moved on during the upload, 409 as well, the voice stays in the
+  library and nothing is inserted (nor the previous line's markers revised). Both refusals are audited as failed `vt.register`, with the reason. A
+  voice aimed at an unknown line, or "before" a line that has already left, behaves as before (added at the end, or only recorded).
+- **Recycle audit**: `air.Recycle` is audited like the other editing gestures ("Recyclage de « … » … · ligne n° N, copie ligne n° M, avant « … » —
+  placé après …"), refusals included.
+- **Deliberate choice, outside the guards**: **action lists triggered by hand** (studio app button, shortcut, GPIO input) insert their lines without
+  going through the rule, like scheduled action lists. These are automatisms prepared in advance by the radio, whose effect must be the one that was
+  configured (a jingle at this place, a stream as next): a silent readjustment would change the meaning. Whoever prepares an action list chooses
+  where it inserts.
+- **Tests**: `PlaylistEditRulesTests.A_voice_track_is_refused_where_an_insertion_would_be_moved`;
+  `ApiServerTests.A_voice_track_is_refused_in_the_middle_of_a_screen_and_posed_in_front_of_it`, the voice in front of the starting next line on the
+  server's real automation (`Live_edits_are_refused_…`) and the recycle audit (`Recycling_never_drops_…`): all three fail without the fix.
 
-## Complément du 2026-11-06 : changer d'antenne dans le même processus — côté poste
+## Addendum of 2026-11-06: changing air within the same process — studio app side
 
-Le poste change de station et de mode depuis sa barre de titre, sans repasser par la connexion. Fermer une session en studio local rend d'abord l'antenne au serveur (`ClientSession.ReleaseAirAsync`) : le serveur reprend à l'heure courante sans attendre la fin du bail. La nouvelle session se prépare avant que l'ancienne ne se ferme, et changer de station ouvre toujours en télécommande. Une antenne n'est donc jamais prise, ni perdue, sans geste confirmé.
+The studio app changes station and mode from its title bar, without going back through the login. Closing a session in local studio mode first hands
+the air back to the server (`ClientSession.ReleaseAirAsync`): the server resumes at the current time without waiting for the end of the lease. The new
+session is prepared before the old one closes, and changing station always opens in remote control. An air is therefore never taken, nor lost,
+without a confirmed gesture.
 
-## Complément du 2026-11-15 : édition en direct de la playlist depuis l'Antenne (poste)
+## Addendum of 2026-11-15: live playlist editing from the Antenne screen (studio app)
 
-Les animateurs veulent retoucher la playlist pendant l'antenne sans changer de page. **Pas de mode édition à bascule** : les gestes restent toujours
-disponibles et sont protégés par les gardes de la règle partagée, le verrou de transport en AUTO et la confirmation des gestes destructifs.
+Presenters want to touch up the playlist during the air without changing page. **No toggled edit mode**: the gestures are always available and are
+protected by the guards of the shared rule, the transport lock in AUTO and the confirmation of destructive gestures.
 
-- **Ajouter un élément…** (Inser, menu de la ligne, un seul bouton « + » discret dans la barre de la playlist) : une recherche dans la
-  médiathèque par-dessus l'antenne (`PlaylistAddPickerViewModel`, calquée sur le choix d'un son du cartoucheur ; le serveur cherche, une
-  page arrive). L'élément va **juste après la ligne choisie** à l'ouverture, en fin de playlist sans ligne choisie, par l'insertion
-  existante (`InsertAtAsync`, commande `Insert` avec `Index`). Sous la recherche, Espace, Suppr, Inser et Ctrl+↑ ↓ n'agissent pas sur la
-  playlist ; FADE, STOP, carts et modes passent. Une recherche tapée pas encore revenue n'insère rien.
-- **Ctrl+E depuis l'Antenne édite les repères de la ligne**, plus ceux de l'élément en médiathèque : `PlaylistLineCueStore` lit l'onde et
-  les marqueurs automatiques de l'élément, montre ce que la ligne joue, enregistre par la commande `SetCues`. La fiche (`PUT
-  /api/media/{id}/cues`) n'est écrite que si « Enregistrer aussi dans la médiathèque » est coché (décoché à chaque ouverture) ; un refus
-  de la ligne n'écrit rien dans la médiathèque. L'éditeur de mix est mis en avant dans le menu de la ligne (« Enchaînement avec la
-  suivante »). 
-- **Gardes** : la règle `PlaylistEditRules` (fichier partagé) juge chaque geste. Le poste
-  l'applique deux fois : dans `MainViewModel` pour griser le geste et dire pourquoi (infobulle du bouton et du menu, bandeau quand la
-  touche est pressée, étiquette « Dépôt refusé : … » sur la ligne visée pendant un glisser, puis bandeau au lâcher), et dans
-  `LocalAirController` quand le studio local tient l'antenne (refus du moteur du poste, `AutomationEngine.IsCommitted` compris). Relié au
-  serveur, c'est le serveur qui décide ; le poste ne fait qu'annoncer, avec une estimation du départ (backtiming affiché), le refus que
-  le serveur rendrait. Le studio local juge et applique sous le verrou de la playlist (`PlaylistEditRules.Apply`, comme le serveur depuis
-  la relecture 1). Le pré-jugement du poste donne à la règle la vraie nature de chaque ligne (une Commande ne fait ni départ ni barrière)
-  et l'heure de départ déjà avancée de l'ancre. `HardTimesFire` : vrai en AUTO une fois l'antenne lancée, faux en LIVE ; en ASSIST, le
-  réglage du moteur qui tient l'antenne (studio local, démonstration) ; relié au serveur, le contrat ne le porte pas : le poste ne pré-juge
-  alors rien et affiche la raison du serveur (`MainViewModel.AssistHardTimesProbe`). « Jouer ensuite » et le déplacement d'une heure fixe
-  ne sont refusés que si elle est tirée, d'une heure souple qu'en AUTO lancée ; le saut du suivant refusé par le serveur s'affiche avec sa
-  raison comme toute commande refusée.
-- **Relecture 1 (2026-11-15)** : l'insertion suit la garde d'insertion de la règle (`EvaluateInsert` pour le pré-jugement de « Ajouter un
-  élément… », `ApplyInsert` sous le verrou dans `LocalAirController`, même règle que le serveur) : jamais refusée,
-  recalée après la ligne qui part, après un écran, après une heure fixe tirée imminente ; l'avis de recalage (celui du serveur ou du
-  moteur, à défaut celui du poste) s'écrit dans le bandeau (`IAirController.LastNotice`). Le poste ne se croit « lancé » que si une ligne
-  est à l'antenne ; **PRÊT** n'est affiché que quand le poste connaît ses decks (`HoldsAirProbe`) ; les gardes se calculent en une passe
-  (une seule playlist jugée, seules les lignes proches jugées : 1 ms pour 420 lignes, contre 41 ms).
-- **Puce d'état d'antenne** sur la ligne à venir, en capitales et toujours écrite : **PART** (engagée, ou départ estimé dans moins de
-  20 s : ni retrait ni déplacement), **PRÊT** (chargée sur un deck), **SUIVANT** (la prochaine, pas encore chargée).
-- **Écarté** : un mode édition à bascule (une étape de plus à chaud, et un mode oublié ouvert) ; une barre d'outils d'édition en plus
-  (la page reste lisible : un seul « + ») ; un raccourci pour « Recharger » (tranche D).
+- **Ajouter un élément…** ("Add an item…") (Insert, the line menu, a single discreet "+" button in the playlist bar): a library search on top of the
+  air screen (`PlaylistAddPickerViewModel`, modelled on the sound picker of the cart wall; the server searches, one page arrives). The item goes
+  **just after the line chosen** at opening, at the end of the playlist with no line chosen, through the existing insertion (`InsertAtAsync`, `Insert`
+  command with `Index`). Under the search, Space, Del, Insert and Ctrl+↑ ↓ do not act on the playlist; FADE, STOP, carts and modes go through. A typed
+  search that has not come back yet inserts nothing.
+- **Ctrl+E from the Antenne screen edits the line's markers**, no longer those of the library item: `PlaylistLineCueStore` reads the waveform and the
+  automatic markers of the item, shows what the line plays, and saves through the `SetCues` command. The item details (`PUT /api/media/{id}/cues`)
+  are only written if "Enregistrer aussi dans la médiathèque" ("Also save to the library") is ticked (unticked at every opening); a refusal of the
+  line writes nothing into the library. The mix editor is put forward in the line menu ("Enchaînement avec la suivante" ("Segue with the next one")).
+- **Guards**: the `PlaylistEditRules` rule (shared file) judges each gesture. The studio app applies it twice: in `MainViewModel` to grey out the
+  gesture and say why (button and menu tooltip, banner when the key is pressed, a "Dépôt refusé : …" ("Drop refused: …") label on the targeted line
+  during a drag, then a banner on release), and in `LocalAirController` when the local studio holds the air (refusal by the studio app's engine,
+  `AutomationEngine.IsCommitted` included). Connected to the server, it is the server that decides; the studio app only announces, with a start
+  estimate (backtiming displayed), the refusal the server would give. The local studio judges and applies under the playlist lock
+  (`PlaylistEditRules.Apply`, like the server since review 1). The studio app's pre-judgement gives the rule the real nature of each line (a Commande
+  makes neither a start nor a barrier) and the start time already advanced from the anchor. `HardTimesFire`: true in AUTO once the air has started,
+  false in LIVE; in ASSIST, the setting of the engine holding the air (local studio, demo); connected to the server, the contract does not carry it:
+  the studio app then pre-judges nothing and shows the server's reason (`MainViewModel.AssistHardTimesProbe`). "Jouer ensuite" and moving a fixed
+  time are only refused if it is fired, a soft time only in AUTO once started; the skip of the next line refused by the server is shown with its
+  reason like any refused command.
+- **Review 1 (2026-11-15)**: insertion follows the rule's insertion guard (`EvaluateInsert` for the pre-judgement of "Ajouter un élément…",
+  `ApplyInsert` under the lock in `LocalAirController`, same rule as the server): never refused, readjusted after the line that starts, after a
+  break, after an imminent fired fixed time; the readjustment notice (the server's or the engine's, otherwise the studio app's) is written in the
+  banner (`IAirController.LastNotice`). The studio app only believes itself "started" if a line is on the air; **PRÊT** ("Ready") is only displayed
+  when the studio app knows its decks (`HoldsAirProbe`); the guards are computed in one pass (a single playlist judged, only the nearby lines judged:
+  1 ms for 420 lines, against 41 ms).
+- **On-air status chip** on the upcoming line, in capitals and always written: **PART** ("Leaving": committed, or estimated start in less than 20 s:
+  neither removal nor move), **PRÊT** (loaded on a deck), **SUIVANT** ("Next": the next one, not loaded yet).
+- **Rejected**: a toggled edit mode (one more step under pressure, and a forgotten open mode); an extra editing toolbar (the page stays readable: a
+  single "+"); a shortcut for "Recharger" ("Reload") (slice D).

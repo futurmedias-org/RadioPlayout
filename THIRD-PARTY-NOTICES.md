@@ -1,74 +1,76 @@
-# Composants tiers
+# Third-party components
 
-Radio Playout, lui-même sous [AGPL-3.0](LICENSE), s'appuie sur les composants ci-dessous. Chacun reste sous sa propre licence ; ce fichier
-les recense, il ne les remplace pas. Les textes de licence complets sont livrés avec chaque paquet (NuGet, Debian) ou sur le site de son projet.
+**English** · [Français](THIRD-PARTY-NOTICES.fr.md)
 
-Versions de `src/**/*.csproj` et de `deploy/docker/Dockerfile`. À tenir à jour à chaque changement de dépendance
-(`dotnet list <projet> package --include-transitive`).
+Radio Playout, itself under [AGPL-3.0](LICENSE), relies on the components below. Each one keeps its own license; this file lists them and does
+not replace them. The full license texts come with each package (NuGet, Debian) or are on the project's website.
 
-## Paquets .NET livrés avec le serveur
+Versions from `src/**/*.csproj` and `deploy/docker/Dockerfile`. Keep this file up to date whenever a dependency changes
+(`dotnet list <project> package --include-transitive`).
 
-Copiés comme assemblages séparés dans la publication (`dotnet publish`) et dans l'image.
+## .NET packages shipped with the server
 
-| Paquet | Version | Licence | Projet |
+Copied as separate assemblies into the published output (`dotnet publish`) and the image.
+
+| Package | Version | License | Project |
 |---|---|---|---|
-| .NET 8 et ASP.NET Core 8 (runtime de l'image `mcr.microsoft.com/dotnet/aspnet:8.0`) | 8.0 | MIT | https://github.com/dotnet |
+| .NET 8 and ASP.NET Core 8 (runtime of the image `mcr.microsoft.com/dotnet/aspnet:8.0`) | 8.0 | MIT | https://github.com/dotnet |
 | Microsoft.EntityFrameworkCore, .Relational, .Sqlite, .Sqlite.Core, .Abstractions, .Analyzers | 8.0.33 | MIT | https://github.com/dotnet/efcore |
 | Microsoft.Data.Sqlite.Core | 8.0.33 | MIT | https://github.com/dotnet/efcore |
 | Microsoft.Extensions.* (Caching, Configuration, DependencyInjection, DependencyModel, Logging, Options, Primitives) | 8.0.x | MIT | https://github.com/dotnet/runtime |
-| System.IO.Ports (et ses paquets `runtime.*.runtime.native.System.IO.Ports`) | 8.0.0 | MIT | https://github.com/dotnet/runtime |
+| System.IO.Ports (and its `runtime.*.runtime.native.System.IO.Ports` packages) | 8.0.0 | MIT | https://github.com/dotnet/runtime |
 | System.Memory | 4.5.3 | MIT | https://github.com/dotnet/runtime |
-| **AWSSDK.S3**, AWSSDK.Core (client du stockage S3 des piges, ADR-0057) | 4.0.104.10, 4.0.102.18 | Apache-2.0 | https://github.com/aws/aws-sdk-net |
+| **AWSSDK.S3**, AWSSDK.Core (S3 storage client for air-check recordings, ADR-0057) | 4.0.104.10, 4.0.102.18 | Apache-2.0 | https://github.com/aws/aws-sdk-net |
 | Pomelo.EntityFrameworkCore.MySql | 8.0.3 | MIT | https://github.com/PomeloFoundation/Pomelo.EntityFrameworkCore.MySql |
-| QRCoder (QR code de l'enrôlement, ADR-0056) | 1.8.1 | MIT | https://github.com/Shane32/QRCoder |
+| QRCoder (enrollment QR code, ADR-0056) | 1.8.1 | MIT | https://github.com/Shane32/QRCoder |
 | MySqlConnector | 2.6.2 | MIT | https://github.com/mysql-net/MySqlConnector |
-| SQLitePCLRaw.core, .bundle_e_sqlite3, .provider.e_sqlite3, .lib.e_sqlite3 | 2.1.13 | Apache-2.0 (bibliothèque native SQLite : domaine public) | https://github.com/ericsink/SQLitePCL.raw |
+| SQLitePCLRaw.core, .bundle_e_sqlite3, .provider.e_sqlite3, .lib.e_sqlite3 | 2.1.13 | Apache-2.0 (native SQLite library: public domain) | https://github.com/ericsink/SQLitePCL.raw |
 | Serilog | 4.1.0 | Apache-2.0 | https://github.com/serilog/serilog |
 | Serilog.Extensions.Logging | 8.0.0 | Apache-2.0 | https://github.com/serilog/serilog-extensions-logging |
 | Serilog.Sinks.Console | 6.0.0 | Apache-2.0 | https://github.com/serilog/serilog-sinks-console |
 | Serilog.Sinks.File | 6.0.0 | Apache-2.0 | https://github.com/serilog/serilog-sinks-file |
 | TagLibSharp | 2.3.0 | **LGPL-2.1** | https://github.com/mono/taglib-sharp |
 
-TagLibSharp (lecture des tags audio) est sous LGPL-2.1 : il est livré tel quel comme assemblage séparé (`TagLibSharp.dll`), chargé
-dynamiquement, et peut être remplacé par une version compatible sans recompiler le serveur. Ses sources sont publiées par le projet.
+TagLibSharp (audio tag reading) is under LGPL-2.1: it is shipped unmodified as a separate assembly (`TagLibSharp.dll`), loaded dynamically, and
+can be replaced by a compatible version without recompiling the server. Its sources are published by the project.
 
-## Paquets .NET livrés avec le poste
+## .NET packages shipped with the studio app
 
-| Paquet | Version | Licence | Projet |
+| Package | Version | License | Project |
 |---|---|---|---|
-| .NET 8 (runtime, publication auto-contenue ou Native AOT) | 8.0 | MIT | https://github.com/dotnet |
-| Avalonia, .Desktop, .Themes.Fluent et leurs paquets de plateforme | 11.3.22 | MIT | https://github.com/AvaloniaUI/Avalonia |
+| .NET 8 (runtime, self-contained or Native AOT) | 8.0 | MIT | https://github.com/dotnet |
+| Avalonia, .Desktop, .Themes.Fluent and their platform packages | 11.3.22 | MIT | https://github.com/AvaloniaUI/Avalonia |
 | Avalonia.Controls.DataGrid | 11.3.13 | MIT | https://github.com/AvaloniaUI/Avalonia.Controls.DataGrid |
 | Avalonia.Angle.Windows.Natives (ANGLE) | 2.1.25547 | BSD-3-Clause | https://github.com/AvaloniaUI/angle |
 | MicroCom.Runtime | 0.11.0 | MIT | https://github.com/kekekeks/MicroCom |
-| SkiaSharp, HarfBuzzSharp et leurs bibliothèques natives | 2.88.9, 8.3.1.1 | MIT (Skia : BSD-3-Clause ; HarfBuzz : MIT) | https://github.com/mono/SkiaSharp |
+| SkiaSharp, HarfBuzzSharp and their native libraries | 2.88.9, 8.3.1.1 | MIT (Skia: BSD-3-Clause; HarfBuzz: MIT) | https://github.com/mono/SkiaSharp |
 | Tmds.DBus.Protocol | 0.21.3 | MIT | https://github.com/tmds/Tmds.DBus |
 | CommunityToolkit.Mvvm | 8.3.2 | MIT | https://github.com/CommunityToolkit/dotnet |
 | Microsoft.Extensions.DependencyInjection, .Logging.Abstractions, System.IO.Ports, System.IO.Pipelines | 8.0.x | MIT | https://github.com/dotnet/runtime |
-| NAudio (ASIO et décodeur de secours sous Windows) | 2.2.1 | MIT | https://github.com/naudio/NAudio |
-| Velopack (installateur et mise à jour) | 1.2.158 | MIT | https://github.com/velopack/velopack |
+| NAudio (ASIO and fallback decoder on Windows) | 2.2.1 | MIT | https://github.com/naudio/NAudio |
+| Velopack (installer and updates) | 1.2.158 | MIT | https://github.com/velopack/velopack |
 
-## Code natif du poste
+## Native code of the studio app
 
-| Composant | Licence | Livraison |
+| Component | License | Delivery |
 |---|---|---|
-| **miniaudio** (David Reid) | Domaine public ou MIT-0, au choix | Compilé dans `radioaudio` (`native/radioaudio`), texte joint : [LICENSE-miniaudio.txt](native/radioaudio/LICENSE-miniaudio.txt). |
+| **miniaudio** (David Reid) | Public domain or MIT-0, at your choice | Compiled into `radioaudio` (`native/radioaudio`), text included: [LICENSE-miniaudio.txt](native/radioaudio/LICENSE-miniaudio.txt). |
 
-## Version Rust
+## Rust version
 
-Les bibliothèques Rust livrées avec le serveur et le poste ont leur propre liste : [rust/THIRD-PARTY-NOTICES.md](rust/THIRD-PARTY-NOTICES.md).
+The Rust libraries shipped with the server and the studio app have their own list: [rust/THIRD-PARTY-NOTICES.md](rust/THIRD-PARTY-NOTICES.md).
 
-Code repris d'autres projets et porté en Rust :
+Code taken from other projects and ported to Rust:
 
-| Origine | Licence | Emploi |
+| Origin | License | Use |
 |---|---|---|
-| Avalonia 11.3.22 (AvaloniaUI OÜ) | MIT | Thème Fluent, copié sans changement, et algorithmes de mise en page, de style et de dessin portés en Rust dans `radio-ui` : [licence.md](rust/crates/radio-ui/theme/fluent/licence.md). |
-| NAudio (Mark Heath) | MIT | Lecture WAV / AIFF, conversions et ASIO de `radio-client-audio`, portés en Rust : [LICENSE-NAudio.txt](rust/crates/radio-client-audio/LICENSE-NAudio.txt). |
-| WDL Resampler (Cockos) | zlib | Rééchantillonneur, porté depuis la version C# de NAudio ; avis en tête du fichier. |
+| Avalonia 11.3.22 (AvaloniaUI OÜ) | MIT | Fluent theme, copied unchanged, and layout, styling and drawing algorithms ported to Rust in `radio-ui`: [licence.md](rust/crates/radio-ui/theme/fluent/licence.md). |
+| NAudio (Mark Heath) | MIT | WAV / AIFF reading, conversions and ASIO of `radio-client-audio`, ported to Rust: [LICENSE-NAudio.txt](rust/crates/radio-client-audio/LICENSE-NAudio.txt). |
+| WDL Resampler (Cockos) | zlib | Resampler, ported from the C# version in NAudio; notice at the top of the file. |
 
-## Paquets .NET des tests (non livrés)
+## .NET packages of the tests (not shipped)
 
-| Paquet | Version | Licence |
+| Package | Version | License |
 |---|---|---|
 | xunit, xunit.runner.visualstudio | 2.9.2, 2.8.2 | Apache-2.0 |
 | Xunit.SkippableFact | 1.4.13 | MS-PL |
@@ -76,27 +78,27 @@ Code repris d'autres projets et porté en Rust :
 | Microsoft.NET.Test.Sdk | 17.11.1 | MIT |
 | Avalonia.Headless.XUnit | 11.3.22 | MIT |
 | Testcontainers.MariaDb | 4.16.0 | MIT |
-| Microsoft.EntityFrameworkCore.Design, outil dotnet-ef | 8.0.33 | MIT |
+| Microsoft.EntityFrameworkCore.Design, dotnet-ef tool | 8.0.33 | MIT |
 
-## Programmes externes
+## External programs
 
-| Composant | Licence | Livraison |
+| Component | License | Delivery |
 |---|---|---|
-| **FFmpeg** (`ffmpeg`, décodage, analyse, encodeurs, logger d'antenne) | LGPL-2.1-or-later ; le paquet `ffmpeg` de Debian est compilé avec `--enable-gpl`, ce binaire relève alors de la GPL-2.0-or-later (`ffmpeg -version` affiche la configuration) | **Programme séparé**, lancé en sous-processus (ADR-0003), jamais lié au programme. Dans l'image : paquet Debian bookworm, sources disponibles par les paquets source Debian. Hors image : celui du système (`RADIO_FFMPEG`). Dans les paquets du poste : construction LGPL ([BtbN/FFmpeg-Builds](https://github.com/BtbN/FFmpeg-Builds) sous Windows, `tools/ffmpeg/build-macos.sh` sous macOS), texte de licence joint. |
-| **Stereo Tool** (`stereo_tool_cmd`, Thimeo) | **Propriétaire** | **Jamais livré** : binaire et licence fournis par l'exploitant (argument de construction `STEREOTOOL_CMD_URL`, `Dockerfile.stereotool` ou volume du chart). Une image qui le contient ne se publie que dans un registre privé. La licence se dépose depuis un poste et reste sur le volume de données. |
-| **MariaDB** 10.11 (image officielle `mariadb`) | GPL-2.0 | Service séparé (Compose, chart Helm) ou base existante ; le serveur s'y connecte par le réseau avec MySqlConnector (MIT), aucun composant MariaDB n'est lié au serveur. |
-| **Icecast** 2.4 (image `libretime/icecast`, facultative) | GPL-2.0 | Conteneur séparé, pour un point de montage de contrôle ; jamais requis. |
-| Image de base `mcr.microsoft.com/dotnet/aspnet:8.0-bookworm-slim`, paquets Debian (`tzdata`, `util-linux`, `coreutils`…) | Licences de chaque paquet Debian (`/usr/share/doc/*/copyright` dans l'image) | Couches de l'image. |
+| **FFmpeg** (`ffmpeg`, decoding, analysis, encoders, air-check recorder) | LGPL-2.1-or-later; the Debian `ffmpeg` package is built with `--enable-gpl`, so that binary falls under GPL-2.0-or-later (`ffmpeg -version` shows the configuration) | **Separate program**, run as a subprocess (ADR-0003), never linked to the program. In the image: Debian bookworm package, sources available through the Debian source packages. Outside the image: the system's own (`RADIO_FFMPEG`). In the studio app packages: LGPL build ([BtbN/FFmpeg-Builds](https://github.com/BtbN/FFmpeg-Builds) on Windows, `tools/ffmpeg/build-macos.sh` on macOS), license text included. |
+| **Stereo Tool** (`stereo_tool_cmd`, Thimeo) | **Proprietary** | **Never shipped**: binary and license supplied by the operator (build argument `STEREOTOOL_CMD_URL`, `Dockerfile.stereotool` or a chart volume). An image that contains it may only be published to a private registry. The license is uploaded from a studio app and stays on the data volume. |
+| **MariaDB** 10.11 (official `mariadb` image) | GPL-2.0 | Separate service (Compose, Helm chart) or an existing database; the server connects to it over the network with MySqlConnector (MIT), and no MariaDB component is linked to the server. |
+| **Icecast** 2.4 (`libretime/icecast` image, optional) | GPL-2.0 | Separate container, for a monitoring mount point; never required. |
+| Base image `mcr.microsoft.com/dotnet/aspnet:8.0-bookworm-slim`, Debian packages (`tzdata`, `util-linux`, `coreutils`…) | Licenses of each Debian package (`/usr/share/doc/*/copyright` in the image) | Image layers. |
 
-## Polices, images, sons
+## Fonts, images, sounds
 
-Le poste embarque ces polices et icônes (`src/Client/Radio.Client.Desktop/Design/Fonts` et `Design/Icons`, licences jointes). L'administration
-web (`/admin`, ADR-0044) embarque les mêmes, comme ressources de `Radio.Server.Api` ; le serveur les sert lui-même (aucun CDN).
+The studio app embeds these fonts and icons (`src/Client/Radio.Client.Desktop/Design/Fonts` and `Design/Icons`, licenses included). The web
+administration (`/admin`, ADR-0044) embeds the same ones as resources of `Radio.Server.Api`; the server serves them itself (no CDN).
 
-| Composant | Version | Licence | Livraison |
+| Component | Version | License | Delivery |
 |---|---|---|---|
-| **Inter** (Regular, SemiBold), The Inter Project Authors | 4.1 | SIL Open Font License 1.1 | `src/Server/Radio.Server.Api/Admin/Assets/Inter-*.ttf`, licence jointe `OFL-Inter.txt`, servies sous `/admin/assets/`. |
-| **JetBrains Mono** (Regular, SemiBold), The JetBrains Mono Project Authors | 2.304 | SIL Open Font License 1.1 | `JetBrainsMono-*.ttf`, licence jointe `OFL-JetBrainsMono.txt`, même dossier. |
-| **Lucide** (31 tracés d'icônes : jauge, antenne, utilisateur, réglages, étincelles, liste musicale, téléchargement, soleil, lune…), Lucide Contributors | celle du poste | ISC | Tracés SVG recopiés dans `src/Server/Radio.Server.Api/Admin/Ui.cs`, rendus en SVG intégré ; licence jointe `Admin/Assets/LICENSE-Lucide.txt`, servie sous `/admin/assets/`. |
+| **Inter** (Regular, SemiBold), The Inter Project Authors | 4.1 | SIL Open Font License 1.1 | `src/Server/Radio.Server.Api/Admin/Assets/Inter-*.ttf`, license included `OFL-Inter.txt`, served under `/admin/assets/`. |
+| **JetBrains Mono** (Regular, SemiBold), The JetBrains Mono Project Authors | 2.304 | SIL Open Font License 1.1 | `JetBrainsMono-*.ttf`, license included `OFL-JetBrainsMono.txt`, same folder. |
+| **Lucide** (31 icon paths: gauge, antenna, user, settings, sparkles, music list, download, sun, moon…), Lucide Contributors | same as the studio app | ISC | SVG paths copied into `src/Server/Radio.Server.Api/Admin/Ui.cs`, rendered as inline SVG; license included `Admin/Assets/LICENSE-Lucide.txt`, served under `/admin/assets/`. |
 
-Aucune image ni aucun son tiers. Les fichiers audio de test sont générés par les tests (FFmpeg).
+No third-party image or sound. The audio test files are generated by the tests (FFmpeg).

@@ -1,71 +1,73 @@
-# ADR-0020 — Grille jour × heure éditable, rotations, listes séparées, dialogue Générer
+# ADR-0020 — Editable day × hour grid, rotations, separate lists, Generate dialog
 
-**Date** : 2026-09-21 · **Statut** : accepté
+**English** · [Français](0020-grille-rotations-listes.fr.md)
 
-## Décision
-- **Rotations** : une case de grille est identifiée par (liste, jour, heure, rotation). La rotation est une clé texte (`default`, `w1of2`… `w4of4`, `month-first`, `month-last`) résolue par `GridRotation` : la plus spécifique gagne (mensuelle > cycle de semaines > défaut), les exceptions de date restent prioritaires. Le cycle de semaines se compte depuis le lundi 1er janvier 2024 : **pas de rupture au changement d'année**. `month-first` / `month-last` = premier / dernier jour de ce nom dans le mois.
-- **Listes séparées** (`LogList`) : la liste principale a l'identifiant 0 et n'est pas stockée ; les autres (écrans pub H15, H45…) sont des lignes. Horloges, cases de grille, exceptions et heures de log portent `LogListId` (0 = principale) : rien à migrer pour l'existant, index uniques étendus. Chaque liste se génère indépendamment.
-- **À l'antenne**, une liste séparée est insérée par l'action **`InsertList list=PUB15 timing=Hard offset=900`** d'un événement horaire : les lignes planifiées de l'heure nominale passent en playlist (note = code de la liste), l'heure passe en état chargé et garde les identifiants de playlist (reporting publicitaire par la liste d'origine). Le chargeur automatique ne charge que la liste principale.
-- **Générer** : `PreviewAsync` décrit chaque heure (existe, état, modifiée à la main, horloge que la grille donnerait, exception) ; le client classe (générer / écraser / conserver / verrouillée) selon les options avant d'écrire. Option **KeepManual** : une heure marquée `IsManuallyEdited` (toute édition la marque) n'est pas écrasée ; une régénération explicite l'efface.
-- **Import / export** d'une heure : XML Radio version 1 (réimportable, heures fixes relatives au début de l'heure) et M3U étendu (`#EXT-X-RADIO-TIMING`). À l'import, résolution par identifiant puis par chemin ; un chemin inconnu devient un élément « Other » signalé.
-- Client : onglet **GRILLE** dans la fenêtre Programmation (168 cases, sélection colonne / ligne / tout, affectation, couche par rotation avec la valeur par défaut en filigrane, copie de journée, exceptions), dialogue **GÉNÉRER…** (période, plage d'heures par jour, liste, options, aperçu, rapport), sélecteur de liste, navigation d'heure, compteur « n éléments · total », import / export.
+**Date**: 2026-09-21 · **Status**: Accepted
 
-## Écarté
-- Une table `LogList` obligatoire avec la principale en ligne : aurait imposé une migration de données et un identifiant à résoudre partout.
-- Générer les écrans pub dans le log principal : ils ont leur propre cycle d'édition et de reporting, et mAirList les sépare aussi.
-- Semaines ISO pour les rotations : la semaine 53 casse l'alternance au passage d'année.
+## Decision
+- **Rotations**: a grid cell is identified by (list, day, hour, rotation). The rotation is a text key (`default`, `w1of2`… `w4of4`, `month-first`, `month-last`) resolved by `GridRotation`: the most specific one wins (monthly > week cycle > default), and date exceptions still take priority. The week cycle is counted from Monday 1 January 2024: **no break at the year change**. `month-first` / `month-last` = the first / last day of that name in the month.
+- **Separate lists** (`LogList`): the main list has identifier 0 and is not stored; the others (ad breaks H15, H45…) are rows. Clocks, grid cells, exceptions and log hours carry `LogListId` (0 = main): nothing to migrate for existing data, unique indexes extended. Each list is generated independently.
+- **On air**, a separate list is inserted by the **`InsertList list=PUB15 timing=Hard offset=900`** action of an hourly event: the scheduled lines of the nominal hour move to the playlist (note = list code), the hour switches to the loaded state and keeps the playlist identifiers (ad reporting by the original list). The automatic loader only loads the main list.
+- **Generate**: `PreviewAsync` describes each hour (exists, state, hand-edited, the clock the grid would give, exception); the client sorts (generate / overwrite / keep / locked) according to the options before writing. **KeepManual** option: an hour marked `IsManuallyEdited` (any edit marks it) is not overwritten; an explicit regeneration clears the mark.
+- **Import / export** of an hour: Radio XML version 1 (re-importable, fixed times relative to the start of the hour) and extended M3U (`#EXT-X-RADIO-TIMING`). On import, items are resolved by identifier, then by path; an unknown path becomes a flagged "Other" item.
+- Client: **GRILLE** ("Grid") tab in the Programmation ("Scheduling") window (168 cells, column / row / all selection, assignment, one layer per rotation with the default value shown as a watermark, day copy, exceptions), **GÉNÉRER…** ("Generate…") dialog (period, hour range per day, list, options, preview, report), list selector, hour navigation, "n items · total" counter, import / export.
 
-## Complément du 2026-09-22 (station pilote)
-- **Le chargeur automatique ne chargeait pas que la liste principale** : les heures des écrans (`LogListId ≠ 0`) entraient en bloc dans la playlist
-  et passaient à l'état chargé, si bien que l'événement `InsertList` ne trouvait plus rien (« déjà insérée »). Corrigé : filtre `LogListId == 0`, test.
-- **Horizon de chargement** : l'heure suivante n'apparaît dans la playlist que **5 minutes avant son début** (`run --horizon 5`, vers H:55) au lieu
-  de 2 h — demande de l'exploitant : « je ne veux pas toutes les heures affichées d'un coup ». L'antenne ne perd rien : la génération, elle, reste
-  planifiée à la journée. *Porté à 15 min le 2026-09-27 (vers H:45, `--horizon 15`) pour que le top du début d'heure soit préchargé à temps :
-  voir le complément de l'ADR-0011 du 2026-09-27.*
-- **Charger l'heure suivante à la demande** (2026-09-24) : bouton de l'en-tête de la playlist et du clic droit ; le serveur charge la
-  prochaine heure planifiée (et ce qui était dû avant elle) sans attendre H:55, en répondant « heure 15:00 chargée (41 éléments) » ou
-  « aucune heure planifiée à charger : générez d'abord la programmation ». Commande `LoadNextHour`, auditée, autorisée quand un studio tient l'antenne.
-- **Démarrage à froid en cours d'heure** (playlist vide, heure déjà entamée : premier lancement, base vidée) : les lignes dont la suivante aurait
-  déjà dû commencer sont **sautées** (état 3 sur la ligne de log, non chargées) et l'antenne reprend sur la ligne en cours, au lieu de rejouer
-  l'heure depuis son début et de décaler toute la journée. Une reprise à chaud (playlist déjà garnie) ne saute rien.
-- **Écrans mAirList** : l'événement `InsertList` converti est en `timing=Normal` (l'écran part à la fin du titre en cours, comme le conteneur
-  mAirList après le bloc musical) et l'horloge convertie ne pose plus de repère souple après l'écran : un repère ferait attendre en silence
-  quand le bloc musical finit tôt (ADR-0032).
+## Rejected
+- A mandatory `LogList` table with the main list as a row: it would have required a data migration and an identifier to resolve everywhere.
+- Generating the ad breaks in the main log: they have their own editing and reporting cycle, and mAirList also keeps them separate.
+- ISO weeks for rotations: week 53 breaks the alternation at the year change.
 
-## Complément du 2026-09-30 — heure complète, écrans compris ; génération de toutes les listes, automatique chaque nuit
+## Addendum of 2026-09-22 (pilot station)
+- **The automatic loader was not loading only the main list**: the hours of the breaks (`LogListId ≠ 0`) entered the playlist in bulk
+  and switched to the loaded state, so the `InsertList` event found nothing left to do ("already inserted"). Fixed: `LogListId == 0` filter, test.
+- **Loading horizon**: the next hour appears in the playlist only **5 minutes before it starts** (`run --horizon 5`, around H:55) instead
+  of 2 h — operator request: "I don't want all the hours displayed at once". The air loses nothing: generation itself is still
+  planned per day. *Raised to 15 min on 2026-09-27 (around H:45, `--horizon 15`) so that the top of the hour is preloaded in time:
+  see the ADR-0011 addendum of 2026-09-27.*
+- **Load the next hour on demand** (2026-09-24): button in the playlist header and in the right-click menu; the server loads the
+  next scheduled hour (and whatever was due before it) without waiting for H:55, answering "heure 15:00 chargée (41 éléments)" or
+  "aucune heure planifiée à charger : générez d'abord la programmation". `LoadNextHour` command, audited, allowed when a studio holds the air.
+- **Cold start in the middle of an hour** (empty playlist, hour already under way: first launch, emptied database): the lines whose next one
+  should already have started are **skipped** (state 3 on the log line, not loaded) and the air resumes on the current line, instead of replaying
+  the hour from its start and shifting the whole day. A warm resume (playlist already filled) skips nothing.
+- **mAirList breaks**: the converted `InsertList` event uses `timing=Normal` (the break starts at the end of the current track, like the mAirList
+  container after the music block) and the converted clock no longer places a soft marker after the break: a marker would make the air wait in silence
+  when the music block ends early (ADR-0032).
 
-- **Constat** (serveur d'essai) : « chaque liste se génère indépendamment » a laissé les écrans `PUB15` / `PUB45` sans heures après le 23/09 (la
-  fenêtre Programmation et `program generate` ne générant que la principale), et la principale pleine à 60:00 sans leur place. Détail et
-  mesures dans le complément d'ADR-0011 du même jour.
-- **Générer = toutes les listes, écrans d'abord.** « GÉNÉRER LA JOURNÉE » (liste principale affichée), « Toutes les listes (écrans puis
-  principale) » dans le dialogue Générer (choix par défaut depuis la principale), `program generate` sans `--list`, et l'API quand un poste
-  plus ancien demande la principale : chaque liste séparée dans l'ordre des listes, puis la principale. Une liste nommée (`--list PUB15`,
-  écran affiché) se génère seule, et la durée des heures principales de la période est recalculée avec elle ; `--list MAIN` = la principale
-  seule. Le rapport détaille chaque liste.
-- **L'heure principale réserve ses écrans** : ceux que leurs événements `InsertList` inséreront dans l'heure (l'événement fait foi ; durée
-  planifiée de l'heure de l'écran, sinon sa cible `TargetMs`), placés comme l'action les place (position Next : après la ligne qui suit
-  celle qui joue au tir). La principale fait ≈ 57:05 avec deux écrans de 95 et 80 s, l'heure 60:00 au total. Une liste planifiée
-  qu'aucun événement n'insère est signalée dans la principale (« Écran non inséré ») et n'est pas réservée. `InsertOffsetMin` reste une
-  information.
-- **Génération automatique chaque nuit** (03:30, J+1 à J+14, sans toucher aux heures existantes, rattrapage au démarrage, incident si
-  l'horizon passe sous 7 jours ou si une génération échoue) et **verrou de génération** (une seule à la fois par station, manuelle ou
-  automatique) : voir ADR-0011, décisions F et G du complément du 2026-09-30.
-- **Écarté** : garder des générations par liste et « penser à générer les écrans » (c'est ce qui a cassé le serveur d'essai) ; déduire les écrans
-  de la grille seule (une liste sans événement ne passe jamais à l'antenne).
+## Addendum of 2026-09-30 — complete hour, breaks included; generation of all lists, automatic every night
 
-## Complément du 2026-09-30 (suite) — écrans dans l'heure : créneau « Écran (liste séparée) »
+- **Finding** (test server): "each list is generated independently" left the `PUB15` / `PUB45` breaks without hours after 23/09 (the
+  Programmation window and `program generate` only generated the main list), and the main list full at 60:00 with no room for them. Details and
+  measurements in the ADR-0011 addendum of the same day.
+- **Generate = all lists, breaks first.** "GÉNÉRER LA JOURNÉE" ("Generate the day", main list displayed), "Toutes les listes (écrans puis
+  principale)" ("All lists (breaks then main)") in the Generate dialog (default choice from the main list), `program generate` without `--list`, and the API when an older
+  client asks for the main list: each separate list in list order, then the main one. A named list (`--list PUB15`,
+  break displayed) is generated alone, and the duration of the period's main hours is recalculated with it; `--list MAIN` = the main list
+  alone. The report details each list.
+- **The main hour reserves its breaks**: those that their `InsertList` events will insert into the hour (the event is authoritative; planned
+  duration of the break's hour, otherwise its `TargetMs` target), placed as the action places them (Next position: after the line following
+  the one playing at the trigger). The main hour is ≈ 57:05 with two breaks of 95 and 80 s, the hour totalling 60:00. A scheduled list
+  that no event inserts is flagged in the main list ("Écran non inséré", "Break not inserted") and is not reserved. `InsertOffsetMin` remains
+  informational.
+- **Automatic generation every night** (03:30, D+1 to D+14, without touching existing hours, catch-up at startup, incident if
+  the horizon drops below 7 days or if a generation fails) and **generation lock** (only one at a time per station, manual or
+  automatic): see ADR-0011, decisions F and G of the 2026-09-30 addendum.
+- **Rejected**: keeping per-list generations and "remember to generate the breaks" (this is what broke the test server); deducing the breaks
+  from the grid alone (a list without an event never goes on air).
 
-- **Constat** : « quand je génère une journée, je n'ai pas les écrans pubs H15 et H45 ». Insérés par leur événement au moment où ils passent,
-  les écrans restaient invisibles dans l'heure générée et dans la playlist d'antenne, alors que mAirList les montre d'avance (conteneur
-  `AllFromSubPlaylist` dans le modèle d'heure).
-- **Décision** : un créneau d'horloge **« Écran (liste séparée) »** (`ListInsert`, liste choisie) recopie les lignes de l'heure de l'écran à
-  sa place dans l'heure principale ; les listes restent séparées (horloges, grille, campagnes, génération, édition et reporting inchangés :
-  la copie suit son écran, elle ne s'édite pas dans l'heure principale). L'heure de l'écran passe à l'état **intégrée** (2), puis chargée
-  (1) avec l'heure principale ; l'action `InsertList` **n'insère pas un écran intégré** (elle compte ses lignes déjà dans l'heure principale et
-  rend ce nombre, sans erreur). **Les listes sans créneau Écran dans l'horloge passent par leur événement comme avant** (réservation de
-  leur place, insertion à :15 / :45) ; un écran non généré au moment de la principale aussi. Détail, temps de l'heure et tests : complément
-  « écrans dans l'heure » d'ADR-0011 du même jour.
-- **Événements d'écran** : gardés par défaut (ils ne doublent jamais) ; à couper seulement quand toutes les horloges principales de la grille
-  ont leurs créneaux Écran (`docs/guide/administration/mise-en-antenne.md`, « Heures complètes et écrans dans l'heure »).
-- **Écarté** : fusionner les écrans dans la liste principale (on perdrait leur cycle propre et le remplissage par campagnes) ; un nouvel
-  événement « charger l'écran à l'avance » (deux mécanismes pour la même ligne ; la copie par l'horloge dit aussi où l'écran passe).
+## Addendum of 2026-09-30 (continued) — breaks inside the hour: "Écran (liste séparée)" slot
+
+- **Finding**: "when I generate a day, I don't get the H15 and H45 ad breaks". Inserted by their event at the moment they play,
+  the breaks stayed invisible in the generated hour and in the on-air playlist, whereas mAirList shows them in advance (`AllFromSubPlaylist`
+  container in the hour template).
+- **Decision**: a clock slot **"Écran (liste séparée)"** ("Break (separate list)", `ListInsert`, list chosen) copies the lines of the break's hour into
+  its place in the main hour; the lists stay separate (clocks, grid, campaigns, generation, editing and reporting unchanged:
+  the copy follows its break and is not edited in the main hour). The break's hour switches to the **integrated** state (2), then loaded
+  (1) along with the main hour; the `InsertList` action **does not insert an integrated break** (it counts its lines already in the main hour and
+  returns that number, without error). **Lists with no Écran slot in the clock go through their event as before** (reserving
+  their place, insertion at :15 / :45); so does a break not generated at the time of the main list. Details, hour timing and tests: "breaks
+  inside the hour" addendum of ADR-0011 of the same day.
+- **Break events**: kept by default (they never double up); to be turned off only when all the main clocks of the grid
+  have their Écran slots (`docs/guide/administration/mise-en-antenne.md`, "Heures complètes et écrans dans l'heure").
+- **Rejected**: merging the breaks into the main list (we would lose their own cycle and campaign filling); a new
+  "load the break in advance" event (two mechanisms for the same line; the copy by the clock also says where the break plays).

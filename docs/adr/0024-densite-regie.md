@@ -1,21 +1,23 @@
-# ADR-0024 — Densité de régie : une heure de playlist à l'écran
+# ADR-0024 — Studio density: one hour of playlist on screen
+
+**English** · [Français](0024-densite-regie.fr.md)
 
 > [!NOTE]
-> Décision écrite pour le premier poste studio, remplacé depuis par le poste Avalonia (`src/Client/Radio.Client.Desktop`). Les choix d'ergonomie valent toujours ;
-> les fichiers, contrôles et classes cités ici peuvent avoir changé de nom ou disparu.
+> Decision written for the first studio app, since replaced by the Avalonia client (`src/Client/Radio.Client.Desktop`). The ergonomic choices still hold;
+> the files, controls and classes cited here may have been renamed or removed.
 
-**Date** : 2026-09-22 · **Statut** : accepté · **Demande** : L'exploitant (« tout est trop gros, il faut que ce soit comme mAirList »)
+**Date**: 2026-09-22 · **Status**: Accepted · **Request**: the operator ("everything is too big, it must be like mAirList")
 
-## Décision
-- L'échelle « lisible debout à 2 m » (courant 22 px, boutons 48 px) est abandonnée pour une **densité de régie** proche de mAirList,
-  un cran au-dessus pour rester confortable : courant **15 px**, secondaire **12 px**, titres 20 / 26 px, affichage 72 px pour le temps
-  restant à l'antenne ; lignes de playlist **28 px**, boutons **32 px**, boutons d'antenne 48 px, icônes 16 px, marges et
-  paddings à 65 % de l'échelle précédente. Un premier essai à 13 px / lignes 22 px a été jugé trop petit.
-- Règle de dimensionnement qui fixe l'échelle : **une heure complète de playlist tient de haut en bas sans défilement** sur l'écran
-  de régie (1440 px de haut), avec un léger dépassement toléré. Toute évolution des tailles se vérifie sur ce critère avec la démo.
-- Les jetons restent la seule source (`Tokens.xaml`, `Typography.xaml`, `Icons.xaml`) ; le test `DesignSystemTests` borne les tailles
-  (courant 14-16 px, secondaire 11-13 px, affichage ≥ 56 px).
+## Decision
+- The "readable standing at 2 m" scale (body 22 px, buttons 48 px) is abandoned for a **studio density** close to mAirList,
+  one notch above to stay comfortable: body **15 px**, secondary **12 px**, titles 20 / 26 px, 72 px display for the time
+  remaining on air; playlist lines **28 px**, buttons **32 px**, air buttons 48 px, icons 16 px, margins and
+  paddings at 65% of the previous scale. A first try at 13 px / 22 px lines was judged too small.
+- Sizing rule that sets the scale: **a full hour of playlist fits from top to bottom without scrolling** on the studio screen
+  (1440 px high), with a slight overflow tolerated. Any change of sizes is checked against this criterion with the demo.
+- Tokens remain the only source (`Tokens.xaml`, `Typography.xaml`, `Icons.xaml`); the `DesignSystemTests` test bounds the sizes
+  (body 14-16 px, secondary 11-13 px, display ≥ 56 px).
 
-## Écarté
-- Copier mAirList à l'identique (9 pt, lignes 20 px) : illisible pour l'exploitant sur son écran ; l'échelle retenue est le juste milieu.
-- Une préférence utilisateur « taille de police » : une seule échelle testée vaut mieux que trois mal réglées ; à revoir si un poste l'exige.
+## Rejected
+- Copying mAirList exactly (9 pt, 20 px lines): unreadable for the operator on their screen; the chosen scale is the middle ground.
+- A user preference "font size": a single tested scale is better than three badly tuned ones; to be revisited if a client requires it.

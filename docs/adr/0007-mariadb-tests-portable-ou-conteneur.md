@@ -1,17 +1,17 @@
-# ADR-0007 — Tests d'intégration MariaDB : Testcontainers, sinon MariaDB portable, sinon ignorés
+# ADR-0007 — MariaDB integration tests: Testcontainers, otherwise portable MariaDB, otherwise skipped
 
-**Statut** : accepté (2026-09-20)
+**English** · [Français](0007-mariadb-tests-portable-ou-conteneur.fr.md)
 
-**Contexte** : MariaDB est le backend de référence et doit être testé réellement (migrations, FULLTEXT,
-contraintes). Le poste de développement n'a pas Docker côté Windows et le Docker de WSL n'a pas de DNS.
+**Status**: accepted (2026-09-20)
 
-**Décision** : `MariaDbFixture` choisit dans l'ordre : `RADIO_TEST_MARIADB` (base jetable fournie), puis
-Testcontainers (`mariadb:10.11`, CI et postes avec Docker), puis une **MariaDB 10.11 portable** dans
-`tools/mariadb/win-x64` lancée sur un port libre avec un datadir temporaire (poste Windows), sinon les
-tests MariaDB sont **ignorés avec la raison affichée**, jamais silencieusement verts.
+**Context**: MariaDB is the reference backend and must be tested for real (migrations, FULLTEXT, constraints). The development workstation has no Docker
+on the Windows side, and the WSL Docker has no DNS.
 
-Le test `Schema_matches_the_model_after_migration` compare le snapshot de la dernière migration au modèle
-courant : oublier `dotnet ef migrations add` fait échouer la suite.
+**Decision**: `MariaDbFixture` chooses in this order: `RADIO_TEST_MARIADB` (a disposable database supplied), then Testcontainers (`mariadb:10.11`, CI and
+workstations with Docker), then a **portable MariaDB 10.11** in `tools/mariadb/win-x64` started on a free port with a temporary datadir (Windows
+workstation), otherwise the MariaDB tests are **skipped with the reason displayed**, never silently green.
 
-SQLite ne sert qu'aux tests unitaires rapides (schéma créé par `EnsureCreated`, jamais par migration) et
-n'est pas un backend de production.
+The `Schema_matches_the_model_after_migration` test compares the snapshot of the latest migration with the current model: forgetting `dotnet ef
+migrations add` makes the suite fail.
+
+SQLite is used only for fast unit tests (schema created by `EnsureCreated`, never by migration) and is not a production backend.

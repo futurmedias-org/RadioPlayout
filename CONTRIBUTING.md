@@ -1,66 +1,69 @@
-# Contribuer à Radio Playout
+# Contributing to Radio Playout
 
-Merci de votre aide. Un bug bien décrit, une page de documentation corrigée ou un retour d'antenne comptent autant que du code. Les échanges se font en français ou en
-anglais, dans le respect du [code de conduite](CODE_OF_CONDUCT.md).
+**English** · [Français](CONTRIBUTING.fr.md)
 
-## Signaler un bug, proposer une idée
+Thank you for your help. A well-described bug, a corrected documentation page or feedback from the air count as much as code. Discussions are in French or English, in line
+with the [code of conduct](CODE_OF_CONDUCT.md).
 
-Chercher d'abord dans les [issues existantes](https://github.com/futurmedias-org/RadioPlayout/issues), puis en ouvrir une : le formulaire demande ce qu'il faut. Retirer des
-journaux joints les mots de passe, les adresses et les noms de personnes. Une faille de sécurité ne va jamais dans une issue : voir [SECURITY.md](SECURITY.md).
+## Reporting a bug, suggesting an idea
 
-## Proposer un changement
+Search the [existing issues](https://github.com/futurmedias-org/RadioPlayout/issues) first, then open one: the form asks for what is needed. Remove passwords, addresses and
+people's names from any logs you attach. A security vulnerability never goes in an issue: see [SECURITY.md](SECURITY.md).
 
-Pour une correction simple, ouvrir directement une pull request. Pour une nouveauté ou un changement de comportement, ouvrir d'abord une issue : cela évite d'écrire un code
-qui ne pourra pas être repris.
+## Proposing a change
 
-1. Créer un fork, puis une branche depuis `main`.
-2. Préparer sa machine et lancer le projet : [Développement](docs/developpement.md).
-3. Faire un changement par pull request, avec les tests qui le prouvent.
-4. Vérifier avant d'envoyer :
+For a simple fix, open a pull request directly. For a new feature or a change of behavior, open an issue first: this avoids writing code that cannot be taken in.
+
+1. Create a fork, then a branch from `main`.
+2. Set up your machine and run the project: [Development](docs/developpement.md).
+3. Make one change per pull request, with the tests that prove it.
+4. Check before sending:
 
    ```bash
    dotnet format whitespace RadioPlayout.sln
    dotnet build RadioPlayout.sln -c Release
-   dotnet test tests/<le projet touché> -c Release
+   dotnet test tests/<the affected project> -c Release
    ```
 
-5. Ouvrir la pull request vers `main`, avec un titre en anglais selon la convention ci-dessous.
+5. Open the pull request against `main`, with a title in English following the convention below.
 
-### Titre des pull requests
+### Pull request titles
 
-En anglais, au format [Conventional Commits](https://www.conventionalcommits.org/) : `type(scope): summary`. Le titre devient le message du commit sur `main`.
+In English, in the [Conventional Commits](https://www.conventionalcommits.org/) format: `type(scope): summary`. The title becomes the commit message on `main`.
 
-- **type** : `feat` (nouveauté), `fix` (correction), `perf`, `refactor`, `docs`, `test`, `build`, `ci`, `chore`. Un `!` avant les deux-points annonce un changement
-  incompatible : `feat(api)!: …`.
-- **scope**, facultatif : `client`, `server`, `audio`, `api`, `db`, `rust`, `deploy`, `deps`.
-- **summary** : l'effet, à l'impératif, sans majuscule ni point final.
+- **type**: `feat` (new feature), `fix` (bug fix), `perf`, `refactor`, `docs`, `test`, `build`, `ci`, `chore`. A `!` before the colon announces a breaking change:
+  `feat(api)!: …`.
+- **scope**, optional: `client`, `server`, `audio`, `api`, `db`, `rust`, `deploy`, `deps`.
+- **summary**: the effect, in the imperative, with no capital letter and no final period.
 
-| Exemple | |
+| Example | |
 |---|---|
-| `fix(client): keep the playlist position after a reconnection` | correction du poste |
-| `feat(server): export airchecks to S3` | nouveauté du serveur |
-| `ci: build the Rust packages on every pull request` | vérifications |
+| `fix(client): keep the playlist position after a reconnection` | studio app fix |
+| `feat(server): export airchecks to S3` | server feature |
+| `ci: build the Rust packages on every pull request` | checks |
 
-Les branches suivent le même vocabulaire : `fix/playlist-position`. Les noms des workflows, des jobs et des étapes de la CI sont aussi en anglais.
+Branches use the same vocabulary: `fix/playlist-position`. The names of CI workflows, jobs and steps are also in English.
 
-La CI construit et teste ce que votre changement concerne. Le contrôle **CI** doit être vert et un mainteneur doit relire avant la fusion. Les
-commits d'une pull request sont fusionnés en un seul.
+The CI builds and tests what your change affects. The **CI** check must be green and a maintainer must review before the merge. The commits of a pull request are squashed into
+one.
 
-## Ce qui est attendu du code
+## What is expected of the code
 
-Les conventions sont dans [Développement](docs/developpement.md#conventions). Les règles qui comptent le plus :
+The conventions are in [Development](docs/developpement.md#conventions). The rules that matter most:
 
-- **L'antenne ne s'arrête jamais.** Une erreur se journalise et se contourne ; elle ne remonte pas jusqu'au son. Rien n'alloue, ne verrouille ni ne lit un fichier dans le
-  thread audio.
-- **Les anciens postes continuent de marcher.** Le contrat de l'API ne change que par ajouts ; une migration publiée ne se modifie plus.
-- **Le produit est générique.** Aucun nom de station, de personne, d'adresse ou de serveur réel, y compris dans les tests.
-- **Aucun secret dans le dépôt.** La CI le vérifie.
-- **Une décision qui engage la suite** s'écrit dans un [ADR](docs/adr/README.md).
-- **Une nouvelle dépendance** se justifie dans la pull request, a une licence compatible avec l'AGPL-3.0 et s'ajoute à [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+- **The air never stops.** An error is logged and worked around; it does not reach the sound. Nothing allocates, locks or reads a file in the audio thread.
+- **Older studio apps keep working.** The API contract only changes by additions; a published migration is never edited.
+- **The product is generic.** No real station, person, address or server name, including in tests.
+- **No secrets in the repository.** The CI checks this.
+- **A decision that commits the future** is written in an [ADR](docs/adr/README.md).
+- **A new dependency** is justified in the pull request, has a license compatible with AGPL-3.0 and is added to [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
-Un changement visible par l'utilisateur s'ajoute à la section « Non publié » du [journal des versions](CHANGELOG.md).
+A user-visible change is added to the "Unreleased" section of the [changelog](CHANGELOG.md), in both languages.
 
-## Licence des contributions
+**Documentation** is written in English (`page.md`), with a French version next to it (`page.fr.md`). Update both; if you only know one of the two languages, say so in the
+pull request and a maintainer will complete the other.
 
-En proposant un changement, vous acceptez qu'il soit publié sous la [licence du projet](LICENSE), AGPL-3.0 ou ultérieure, et vous affirmez avoir le droit de le faire. Vous
-gardez vos droits d'auteur ; il n'y a pas d'accord à signer.
+## License of contributions
+
+By proposing a change, you agree that it is published under the [project license](LICENSE), AGPL-3.0 or later, and you state that you have the right to do so. You keep
+your copyright; there is no agreement to sign.

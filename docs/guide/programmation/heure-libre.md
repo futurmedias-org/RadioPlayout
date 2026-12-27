@@ -1,117 +1,118 @@
-# L'heure libre
+# The free hour
 
-Une **heure libre** passe **en entier** : rien n'y est coupé ni sauté, même au-delà de 60:00. C'est l'heure d'une émission longue, d'un
-direct, d'une soirée spéciale : on y met ce qu'on veut, écrans pub compris (ou on les retire). L'heure suivante ne coupe pas l'émission à
-son top : elle **reprend à l'instant où l'heure libre finit, calée sur l'heure**, sur ce qu'elle prévoyait à cet instant.
+**English** · [Français](heure-libre.fr.md)
+
+A **free hour** airs **in full**: nothing in it is cut or skipped, even beyond 60:00. It is the hour of a long show, a live broadcast, a
+special evening: you put in what you want, ad breaks included (or you remove them). The next hour does not cut the show at its top: it
+**resumes at the moment the free hour ends, aligned to the clock**, on what it had planned at that moment.
 
 > [!NOTE]
-> Exemple : l'heure de 20 h contient le top, une promo, un titre, une promo, puis une émission de 59:15 qui part à 20:04:05. Elle finit à
-> 21:03:20. Marquée heure libre, l'émission passe en entier ; à 21:03:20, l'antenne enchaîne sur la ligne que l'heure de 21 h prévoyait à
-> 21:03:20 (pas son top). Le top et ce qui était prévu entre 21:00 et 21:03:20 ne passent pas.
+> Example: the 20:00 hour contains the top, a promo, a track, a promo, then a 59:15 show that starts at 20:04:05. It ends at 21:03:20. Marked as a
+> free hour, the show airs in full. At 21:03:20, the air segues into the line that the 21:00 hour planned for 21:03:20 (not its top). The top
+> and what was planned between 21:00 and 21:03:20 do not air.
 
-## Marquer une heure libre
+## Marking a free hour
 
-Programmation › LOG, choisir l'heure, bouton **Heure libre** dans l'en-tête de l'heure (à droite de son titre). Une confirmation dit ce
-qui va se passer :
+Programmation › LOG, choose the hour, **Heure libre** ("Free hour") button in the hour's header (right of its title). A confirmation says
+what will happen:
 
-- l'heure part à son top, puis passe en entier ; ses **heures fixes et souples internes** (un repère à :20, un écran à 15:00 pile…) sont
-  **retirées** : rien de la programmation ne la coupe, ni ses événements à heure fixe (serveur à jour, voir plus bas) ;
-- l'heure suivante reprendra à sa fin réelle, même si elle change, sur ce qu'elle prévoit à cet instant ; ce qu'elle prévoyait avant, top
-  compris, ne passera pas.
+- the hour starts at its top, then airs in full; its **internal fixed and soft times** (a marker at :20, an ad break at exactly 15:00…) are
+  **removed**: nothing in the scheduling cuts it, not even its fixed-time events (up-to-date server, see below);
+- the next hour will resume at its real end, even if that changes, on what it plans at that moment; what it planned before, top included, will
+  not air.
 
-L'heure affiche alors **HEURE LIBRE** (puce de l'en-tête, résumé « PLANIFIÉE · HEURE LIBRE · … ») et un **bandeau** dit ce qui se passera :
+The hour then shows **HEURE LIBRE** (header chip, summary "PLANIFIÉE · HEURE LIBRE · …") and a **banner** says what will happen:
 
 > Heure libre : elle dure 63:20 et passera en entier. L'heure de 21 h reprendra à 21:03:20 sur « Artiste — Titre » ; 2 lignes de 21 h ne
 > passeront pas (« Top », « Jingle »).
 
-Son conflit « heure trop longue » devient une **information** (« Heure libre : elle dure 63:20 et passera en entier. L'heure suivante
-reprendra à 21:03:20… ») : ce n'est pas un défaut.
+Its "heure trop longue" conflict becomes **information** ("Heure libre : elle dure 63:20 et passera en entier. L'heure suivante
+reprendra à 21:03:20…"): it is not a fault.
 
-**Rendre ordinaire** (même bouton) la remet comme avant, sans confirmation ; les heures fixes retirées ne reviennent pas (« Régénérer
-l'heure » retire la marque et tire l'heure entière à nouveau, avec ses repères).
+**Rendre ordinaire** ("Make ordinary"; same button) puts it back as before, without confirmation. The removed fixed times do not come back
+("Régénérer l'heure" removes the mark and draws the whole hour again, with its markers).
 
-### Une heure déjà chargée
+### An hour already loaded
 
-Une heure **déjà chargée** dans la playlist d'antenne (vers H:45, ou plus tôt par « Charger l'heure suivante ») se marque aussi, **tant qu'elle
-n'a pas commencé** : même bouton, même confirmation, qui ajoute « Elle est déjà dans la playlist d'antenne : la règle s'applique tout de suite à
-ses lignes à venir ». Ses heures fixes et souples internes sont retirées dans la playlist d'antenne aussi (son top reste) ; l'heure suivante,
-chargée ensuite, reprendra à sa fin. **Rendre ordinaire** marche de même. Le serveur refuse, en disant pourquoi, si l'heure a commencé : une de
-ses lignes est partie, déjà engagée pour l'enchaînement, ou part dans moins de 20 secondes ; ou si l'heure suivante est déjà chargée (retirez-la
-d'abord de la playlist), ou si un studio local tient l'antenne. Pendant le débordement d'une heure libre, l'heure suivante peut ainsi passer libre
-à son tour, tant que sa ligne de reprise n'est pas partie : elle passe alors en entier, à la suite de l'émission.
+An hour **already loaded** in the on-air playlist (around H:45, or earlier through "Charger l'heure suivante") can also be marked, **as long as it
+has not started**: same button, same confirmation, which adds "Elle est déjà dans la playlist d'antenne : la règle s'applique tout de suite à
+ses lignes à venir". Its internal fixed and soft times are removed in the on-air playlist too (its top stays). The next hour, loaded afterwards,
+will resume at its end. **Rendre ordinaire** works the same way. The server refuses, saying why, if the hour has started: one of its lines has
+left, is already committed for the segue, or starts in under 20 seconds. It also refuses if the next hour is already loaded (remove it from the
+playlist first), or if a local studio holds the air. During the overrun of a free hour, the next hour can thus become free in turn, as long as
+its resume line has not started: it then airs in full, right after the show.
 
-Ce qui reste impossible :
+What stays impossible:
 
-- marquer une heure chargée qui a commencé (le bouton est grisé et dit pourquoi), ou une heure passée ;
-- « Régénérer la suite » d'une heure libre, et de l'heure qui la suit tant que l'heure libre est à l'antenne (son top couperait l'émission).
+- marking a loaded hour that has started (the button is greyed and says why), or a past hour;
+- "Régénérer la suite" on a free hour, and on the hour after it as long as the free hour is on the air (its top would cut the show).
 
-## À l'antenne
+## On the air
 
-- L'heure libre part à son top, comme toute heure. Ni le top ni les heures fixes de l'heure suivante ne la coupent ; ses propres heures fixes
-  internes sont retirées.
-- L'heure suivante est chargée comme d'habitude 15 minutes avant son heure (ou par « Charger l'heure suivante »). Si l'heure libre doit
-  finir après le début de l'heure suivante, celle-ci est **calée** : la ligne prévue à l'instant de la fin part à la suite, sans attendre,
-  depuis son début ; ce qui était prévu avant ne passe pas (la ligne du LOG l'écrit : « non diffusé : heure libre de 20 h jusqu'à
-  21:03:20 ») et un **incident** les nomme, spots compris. Les heures fixes et souples plus loin dans l'heure restent. Un écran pub intégré
-  n'est jamais coupé : si la reprise tombe dedans, il repasse en entier depuis son ouverture.
-- **La fin peut changer après le chargement** : un titre ajouté ou retiré, une pause, un écran pub inséré par son événement. **En AUTO**,
-  le serveur recale alors l'heure suivante : fin plus tardive, les lignes prévues avant la nouvelle reprise ne passent plus (même si l'heure
-  avait gardé son top) ; fin plus tôt, les lignes qu'il avait sautées reviennent et elle reprend sur la ligne prévue à la vraie fin, ou à son
-  top à l'heure si l'heure libre finit avant (le bouche-trou comble le trou devant le top). Il ne touche plus à rien dans les 20 secondes
-  qui précèdent la reprise.
-- **Vos retouches de l'heure suivante restent** : le serveur part de la playlist telle qu'elle est. Une ligne que vous avez retirée ne
-  revient jamais (sauf si vous videz la playlist avec « Vider » puis rechargez l'heure : elle repart alors du LOG) ; une ligne déplacée ou un élément ajouté à la main garde sa place. Il ne décide que de ce qui passe autour de la reprise.
-- **En ASSIST, en LIVE, en pause, quand un studio local tient l'antenne ou sur le flux de secours**, rien n'est recalé : l'heure suivante
-  reste telle qu'elle a été calée (au chargement ou au dernier passage en AUTO). Le recalage reprend au retour en AUTO.
-- **PLAY NEXT pendant l'émission** : l'antenne enchaîne tout de suite la ligne qui suivait, c'est-à-dire la ligne de reprise prévue à la
-  fin annoncée, pas celle prévue à l'instant de l'arrêt. Juste après elle reviennent les lignes prévues à partir de l'arrêt : l'heure passe
-  donc la ligne de reprise, puis celles qui la précédaient dans le LOG, puis la suite. Arrêt avant l'heure : le top revient à son heure.
-  Même chose quand l'émission finit plus tôt à moins de 20 secondes de l'arrêt (ligne retirée au dernier moment) : la ligne de reprise part
-  en avance, les lignes prévues à partir de la vraie fin reviennent juste après elle si elle dure encore au moins 20 secondes.
-- **Jamais d'attente en silence** après une heure libre : un repère souple de l'heure suivante que l'antenne atteindrait en avance part
-  tout de suite. Devant une heure fixe, le bouche-trou comble le trou, comme d'habitude.
-- Une heure libre plus courte que 60 minutes ne change rien : l'heure suivante part à son top.
-- Émission de 2 h : l'heure qu'elle couvre entièrement ne passe pas du tout ; l'heure d'après reprend calée sur la fin.
-- Deux heures libres de suite : la seconde part à la suite de la première, en entier ; l'heure d'après reprend à la fin de la seconde.
-- Un redémarrage du serveur pendant le débordement reprend l'émission là où elle en était.
-- **Flux de secours** : s'il prend l'antenne pendant une heure libre (serveur arrêté), il suit la même règle : rien ne coupe l'émission au top,
-  l'heure suivante reprend à sa fin sur la ligne prévue à cet instant, qu'elle ait déjà été chargée par le serveur ou non. Il ne recale rien
-  ensuite (comme hors AUTO).
-- **Événements à heure fixe** : un événement qui tombe pendant une heure libre (ou pendant son débordement) ne la coupe pas. Un écran pub
-  « à heure fixe » passe sans heure fixe, **après la ligne à l'antenne** : pendant le débordement, c'est la fin de l'émission, donc la reprise,
-  et l'heure suivante reprend après lui. Une coupure prévue par un événement (passer au suivant, fondu, arrêt, saut) n'est pas exécutée.
-  Chaque fois, un **incident** le dit (« Événement « Écran PUB15 » de 20:15 pendant l'heure libre de 20 h : … »). Un bouton, un raccourci ou
-  « Tirer maintenant » restent des gestes voulus : ils passent tels quels.
+- The free hour starts at its top, like any hour. Neither the top nor the fixed times of the next hour cut it; its own internal fixed times
+  are removed.
+- The next hour is loaded as usual 15 minutes before its time (or through "Charger l'heure suivante"). If the free hour is due to end after
+  the start of the next hour, the latter is **aligned**: the line planned for the instant of the end starts right after, without waiting,
+  from its beginning. What was planned before does not air (the LOG line writes it: "non diffusé : heure libre de 20 h jusqu'à 21:03:20") and
+  an **incident** names them, spots included. The fixed and soft times further into the hour stay. An included ad break is never cut: if the
+  resume falls inside it, it airs again in full from its opening.
+- **The end can change after loading**: a track added or removed, a pause, an ad break inserted by its event. **In AUTO**, the server then
+  re-aligns the next hour: a later end means the lines planned before the new resume no longer air (even if the hour had kept its top); an
+  earlier end means the lines it had skipped come back and it resumes on the line planned for the real end, or at its top on the hour if the free hour ends
+  before (the filler fills the gap before the top). It no longer touches anything in the 20 seconds before the resume.
+- **Your edits to the next hour stay**: the server starts from the playlist as it is. A line you removed never comes back (unless you empty the
+  playlist with "Vider" and then reload the hour: it then starts again from the LOG); a line you moved or an item you added by hand keeps its
+  place. It only decides what airs around the resume.
+- **In ASSIST, in LIVE, paused, when a local studio holds the air, or on the fallback stream**, nothing is re-aligned: the next hour stays as it was
+  aligned (at loading or at the last switch to AUTO). Re-alignment resumes when AUTO returns.
+- **PLAY NEXT during the show**: the air segues at once into the line that followed, that is, the resume line planned for the announced end,
+  not the one planned for the instant of the stop. Right after it come back the lines planned from the stop: the hour thus airs the resume
+  line, then those that preceded it in the LOG, then the rest. Stop before the hour: the top comes back at its time. The same applies when the
+  show ends earlier, within 20 seconds of the stop (line removed at the last moment): the resume line starts early, and the lines planned from
+  the real end come back right after it if it still lasts at least 20 seconds.
+- **Never a silent wait** after a free hour: a soft marker of the next hour that the air would reach early starts at once. In front of a fixed
+  time, the filler fills the gap, as usual.
+- A free hour shorter than 60 minutes changes nothing: the next hour starts at its top.
+- A 2-hour show: the hour it covers entirely does not air at all; the hour after resumes aligned to the end.
+- Two free hours in a row: the second starts after the first, in full; the hour after resumes at the end of the second.
+- A server restart during the overrun resumes the show where it was.
+- **Fallback stream**: if it takes the air during a free hour (server stopped), it follows the same rule: nothing cuts the show at the top, the
+  next hour resumes at its end on the line planned for that moment, whether the server had already loaded it or not. It re-aligns nothing
+  afterwards (as outside AUTO).
+- **Fixed-time events**: an event that falls during a free hour (or during its overrun) does not cut it. A "fixed time" ad break airs without a
+  fixed time, **after the line on the air**: during the overrun, that is the end of the show, so the resume, and the next hour resumes after it. A cut
+  planned by an event (skip to next, fade, stop, jump) is not executed. Each time, an **incident** says so ("Événement « Écran PUB15 » de 20:15
+  pendant l'heure libre de 20 h : …"). A button, a shortcut or "Tirer maintenant" ("Fire now") remain deliberate gestures: they go through as they are.
 
 > [!WARNING]
-> Ce qui peut encore couper une heure libre : un geste d'opérateur (PLAY NEXT, un bouton qui coupe). Une génération qui écrase l'heure (sans
-> « garder les heures modifiées à la main ») la rend ordinaire. Une heure dont la suivante est déjà chargée (chargée en avance par « Charger une
-> heure ») ne peut pas être marquée : retirez d'abord l'heure suivante de la playlist. Un écran pub qui ne doit pas passer dans l'heure libre se
-> retire de l'heure (ci-dessous) : sinon il passe, décalé.
+> What can still cut a free hour: an operator gesture (PLAY NEXT, a button that cuts). A generation that overwrites the hour (without "keep
+> hand-edited hours") makes it ordinary. An hour whose next one is already loaded (loaded in advance through "Charger une heure") cannot be
+> marked: remove the next hour from the playlist first. An ad break that must not air in the free hour is removed from the hour (below):
+> otherwise it airs, shifted.
 
-## Retirer un écran pub d'une heure
+## Removing an ad break from an hour
 
-Pour toutes les heures planifiées, libres ou non : sur l'en-tête de l'écran (« ÉCRAN PUB H15 · 1:35 »), **Retirer de l'heure…** (ou
-**Suppr** sur l'en-tête choisi, ou le menu du clic droit). La confirmation nomme l'écran et ses lignes. Après ce retrait voulu, l'heure le
-note comme une information (« Écran … retiré de l'heure à la main par … »), plus comme un avertissement. L'écran est vidé **pour cette heure** dans sa liste : ses lignes quittent l'heure principale et
-son événement n'insère plus rien. Les autres heures de l'écran ne changent pas. Les campagnes gardent leurs réservations : le relevé
-comptera un passage de moins.
+For all scheduled hours, free or not: on the ad break header ("ÉCRAN PUB H15 · 1:35"), **Retirer de l'heure…** (or **Suppr** on the selected
+header, or the right-click menu). The confirmation names the ad break and its lines. After this deliberate removal, the hour notes it as
+information ("Écran … retiré de l'heure à la main par …"), no longer as a warning. The ad break is emptied **for this hour** in its list: its lines
+leave the main hour and its event no longer inserts anything. The other hours of the ad break do not change. Campaigns keep their bookings: the
+report will count one airing fewer.
 
-Un écran inséré par son événement (sans créneau dans l'horloge) se retire depuis sa liste : sélecteur **Liste** en haut, l'écran, l'heure,
-puis « … » › **Retirer cet écran de l'heure…**.
+An ad break inserted by its event (without a slot in the clock) is removed from its list: **Liste** selector at the top, the ad break, the
+hour, then "…" › **Retirer cet écran de l'heure…**.
 
-Impossible sur une heure déjà chargée (le geste est grisé, son infobulle dit pourquoi ; retirez alors les lignes de l'écran dans la
-playlist d'antenne quand elles y sont) ou un écran déjà passé. Sans réponse du serveur, le poste dit que l'écran a **peut-être** été retiré
-et relit l'heure.
+Not possible on an hour that is already loaded (the gesture is greyed, its tooltip says why; then remove the ad break's lines in the on-air
+playlist when they are there) or an ad break that has already aired. With no answer from the server, the studio app says the ad break
+**may** have been removed and reloads the hour.
 
-## Poste et serveur
+## Studio app and server
 
-Il faut un serveur à jour (contrat 1.29) : face à un serveur plus ancien, les deux gestes n'apparaissent pas. Un poste plus ancien face à un
-serveur à jour ne voit pas la marque, mais lit l'information dans les conflits ; l'antenne fait la même chose.
+You need an up-to-date server (contract 1.29): with an older server, the two gestures do not appear. An older studio app facing an up-to-date
+server does not see the mark, but reads the information in the conflicts; the air does the same.
 
-Retirer un seul spot d'un écran, ou déplacer l'écran entier dans l'heure : voir [Les écrans pub dans l'heure](ecrans-pub.md#retoucher-un-écran-depuis-lheure)
-(contrat 1.34).
+Removing a single spot from an ad break, or moving the whole ad break within the hour: see [Ad breaks in the hour](ecrans-pub.md#adjusting-an-ad-break-from-the-hour)
+(contract 1.34).
 
-Marquer une heure déjà chargée, les événements qui ne coupent plus l'heure libre et le flux de secours qui la suit demandent un serveur plus
-récent (contrat 1.31). Face à un serveur 1.29 à 1.30, le bouton reste grisé sur une heure chargée (« contrat 1.31 requis ») et la confirmation
-prévient qu'un événement à heure fixe coupe encore l'heure libre. Le flux de secours suit la règle une fois son image mise à jour.
+Marking an hour that is already loaded, events that no longer cut the free hour and the fallback stream that follows it need a more recent
+server (contract 1.31). With a 1.29 to 1.30 server, the button stays greyed on a loaded hour ("contrat 1.31 requis") and the confirmation warns
+that a fixed-time event still cuts the free hour. The fallback stream follows the rule once its image is updated.

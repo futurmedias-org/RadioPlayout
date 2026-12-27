@@ -1,45 +1,51 @@
-# Journal des versions
+# Changelog
 
-Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et les numéros [SemVer](https://semver.org/lang/fr/). Le serveur, le poste, l'image et le chart
-portent le même numéro.
+**English** · [Français](CHANGELOG.fr.md)
 
-## [Non publié]
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the [SemVer](https://semver.org/) numbers. The server, the studio app, the image and the
+chart share the same number.
 
-### Ajouté
+## [Unreleased]
 
-- Le serveur et le poste réécrits en Rust, dans [`rust/`](rust/README.md), à côté de la version C#. Mêmes écrans, mêmes réglages, même base et mêmes échanges : un poste
-  C# parle au serveur Rust, et inversement. Pas encore publiés : à essayer depuis les sources, après une sauvegarde de la base.
-- Les installateurs Windows et macOS (puces Apple) du poste Rust, essayés par la CI ; ils mettent à jour un poste C# déjà installé.
-- Une image Docker du serveur Rust (`rust/Dockerfile`), qui s'utilise à la place de l'image actuelle.
-- Un workflow, **Rust packages**, qui construit ces paquets en version d'essai (0.7.0-rc.1), sans les publier.
+### Added
 
-### Modifié (version Rust seulement)
+- The server and the studio app rewritten in Rust, in [`rust/`](rust/README.md), alongside the C# version. Same screens, same settings, same database and same exchanges: a
+  C# client talks to the Rust server, and the other way round. Not published yet: to try from the sources, after a database backup.
+- The Windows and macOS (Apple silicon) installers of the Rust studio app, tried out by the CI; they update an already installed C# studio app.
+- A Docker image of the Rust server (`rust/Dockerfile`), to use in place of the current image.
+- A workflow, **Rust packages**, that builds these packages as a trial version (0.7.0-rc.1), without publishing them.
 
-- Les changements décidés listés dans [`rust/README.md`](rust/README.md#changements-décidés).
+### Changed
 
-### Corrigé (version Rust seulement)
+- The documentation is in English, with a French version of every page (`page.fr.md`).
 
-- Les défauts de la version C# listés dans [`rust/README.md`](rust/README.md) ; la version C# ne les corrigera pas.
+### Changed (Rust version only)
+
+- The decided changes listed in [`rust/README.md`](rust/README.md#decided-changes).
+
+### Fixed (Rust version only)
+
+- The defects of the C# version listed in [`rust/README.md`](rust/README.md); the C# version will not fix them.
 
 ## [0.6.0] - 2026-12-24
 
-Première version libre. Le serveur et le poste, développés jusqu'ici dans deux dépôts privés, sont réunis dans celui-ci.
+First open-source release. The server and the studio app, developed until now in two private repositories, are brought together in this one.
 
-### Ajouté
+### Added
 
-- Une seule solution, `RadioPlayout.sln`, qui se construit sous Linux, Windows et macOS.
-- Vérification des pull requests : construction sur les trois systèmes, toutes les suites de tests avec une vraie MariaDB, chart, image, scripts, liens et secrets.
-- Publication sur un tag : image et chart dans `ghcr.io`, poste Windows et macOS avec leur flux de mise à jour.
+- A single solution, `RadioPlayout.sln`, that builds on Linux, Windows and macOS.
+- Pull request checks: build on the three systems, all test suites with a real MariaDB, chart, image, scripts, links and secrets.
+- Publication on a tag: image and chart in `ghcr.io`, Windows and macOS studio app with their update feed.
 
-### Modifié
+### Changed
 
-- Un thème sur mesure se compose sur le poste, à partir de la description, sans service extérieur.
+- A custom theme is composed on the studio app, from the description, without any outside service.
 
-### Retiré
+### Removed
 
-- L'assistant, ses suggestions de titres et son agent de programmation. La migration `RemoveAssistant` supprime leurs tables : sauvegarder la base avant la mise à jour si
-  leur contenu compte.
-- L'ancien client Windows, remplacé par le poste. L'édition avancée du cartoucheur (libellé, couleur, grille, pages) n'a pas encore d'équivalent.
+- The assistant, its track suggestions and its scheduling agent. The `RemoveAssistant` migration deletes their tables: back up the database before updating if their content
+  matters.
+- The old Windows client, replaced by the studio app. The advanced cart wall editing (label, color, grid, pages) has no equivalent yet.
 
-[Non publié]: https://github.com/futurmedias-org/RadioPlayout/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/futurmedias-org/RadioPlayout/compare/v0.6.0...HEAD
 [0.6.0]: https://github.com/futurmedias-org/RadioPlayout/releases/tag/v0.6.0

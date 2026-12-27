@@ -1,92 +1,91 @@
-# L'écran Antenne
+# The Antenne screen
 
-La fenêtre d'antenne est découpée en trois bandes : l'état en haut, la playlist à gauche, les decks et le cartwall à droite, et une seule
-barre d'actions en bas. Une heure de playlist tient à l'écran sans défilement.
+**English** · [Français](ecran-antenne.fr.md)
 
-## Ce qu'on lit d'abord
+The air window is split into three bands: the state at the top, the playlist on the left, the decks and the cart wall on the right, and a single action bar at the bottom. One hour of
+playlist fits on screen without scrolling.
 
-La hiérarchie est stricte, dans cet ordre :
+## What you read first
 
-1. **Le deck à l'antenne** : barre rouge et badge ON AIR, le **seul grand chiffre** de la fenêtre (le reste, « −3:03 », ambre sous 10 s,
-   rouge sous 3 s), « fin 18:09:00 » dessous.
-2. **Le deck suivant** : barre verte, badge PRÊT, durée en petit.
-3. **Les alertes** : une bande ambre pleine largeur sous la bande d'état, **rien** quand il n'y en a pas.
-4. **La playlist** et les decks.
-5. **Le cartwall**, les outils, la barre d'état.
+The hierarchy is strict, in this order:
 
-## Les zones
+1. **The deck on air**: red bar and ON AIR badge, the **only large figure** in the window (the time remaining, "−3:03", amber under 10 s, red under 3 s), "fin 18:09:00" ("ends 18:09:00")
+   below it.
+2. **The next deck**: green bar, PRÊT ("ready") badge, duration in small type.
+3. **Alerts**: a full-width amber band under the status bar, **nothing** when there are none.
+4. **The playlist** and the decks.
+5. **The cart wall**, the tools, the status bar.
 
-| Zone | Contenu |
+## The zones
+
+| Zone | Content |
 |---|---|
-| **Barre de titre** | De gauche à droite : la station ouverte et votre compte ; **les stations du compte** (voir [Changer de station](#changer-de-station)) ; le mode d'antenne (AUTO, ASSIST, LIVE) et **Télécommande · Studio local** ; hors de l'écran Antenne, ce qui est à l'antenne et son reste ; Détacher, la palette de commandes (Ctrl+K), la liaison au serveur, l'heure et **Se déconnecter**. Les écrans (Programmation, Médiathèque, Piges, Paramètres, Aide…) sont dans le rail à gauche. |
-| **Bande d'état** | Le mode en bloc plein, la station et qui tient l'antenne, puis **TECHNIQUE OK** quand serveur, base, encodeurs, logger, traitement et console vont bien (détail en infobulle) ; sinon chaque panne écrite en ambre (SERVEUR PERDU, SESSION EXPIRÉE, BASE PERDUE, « Contribution COUPÉ », « icecast BLOQUÉ », LOGGER COUPÉ, TRAITEMENT : BYPASS / SECOURS BRUT, CONSOLE PERDUE). Lecture seule : on règle tout cela dans l'administration du serveur. Le décalage, l'horloge et la date à droite. |
-| **Playlist** (gauche) | L'heure en cours : passé grisé, ligne à l'antenne, suite. Voir [La playlist](playlist.md). |
-| **Decks A et B** (droite) | Deux cartes de même hauteur, l'état dit par une barre de couleur et un badge. Voir [Les decks](decks.md). |
-| **Cartwall** (sous les decks) | Pages de jingles et effets, F1–F9, F11 et Maj+F1–F12. Voir [Le cartwall](cartwall.md). |
-| **Barre d'antenne** (bas) | PLAY NEXT (le seul vert, Espace) · FADE (F10) · STOP (F12) · la dernière information · AUTO / ASSIST / LIVE. |
+| **Title bar** | From left to right: the open station and your account; **the account's stations** (see [Switching station](#switching-station)); the air mode (AUTO, ASSIST, LIVE) and **Télécommande · Studio local** (remote control · local studio); outside the Antenne screen, what is on air and its time remaining; Détacher ("Detach"), the command palette (Ctrl+K), the server link, the time and **Se déconnecter** ("Sign out"). The screens (Programmation, Médiathèque, Piges, Paramètres, Aide…) are in the rail on the left. |
+| **Status bar** | The mode as a solid block, the station and who holds the air, then **TECHNIQUE OK** when server, database, encoders, logger, processing and console are all fine (details in a tooltip); otherwise each fault is written in amber (SERVEUR PERDU, SESSION EXPIRÉE, BASE PERDUE, "Contribution COUPÉ", "icecast BLOQUÉ", LOGGER COUPÉ, TRAITEMENT : BYPASS / SECOURS BRUT, CONSOLE PERDUE). Read-only: you set all of this in the server administration. The offset, the clock and the date are on the right. |
+| **Playlist** (left) | The current hour: past rows greyed out, the row on air, what follows. See [The playlist](playlist.md). |
+| **Decks A and B** (right) | Two cards of the same height, the state told by a coloured bar and a badge. See [The decks](decks.md). |
+| **Cart wall** (under the decks) | Pages of jingles and effects, F1–F9, F11 and Shift+F1–F12. See [The cart wall](cartwall.md). |
+| **Air bar** (bottom) | PLAY NEXT (the only green one, Space) · FADE (F10) · STOP (F12) · the latest information · AUTO / ASSIST / LIVE. |
 
 > [!WARNING]
-> En **AUTO**, PLAY NEXT, FADE et STOP de la barre, ON et le transport des decks sont désactivés (gris, avec un cadenas et la phrase
-> « Désactivé en AUTO (sécurité) : passez en ASSIST (Ctrl+2) ou LIVE (Ctrl+3) »). Voir [Le verrou de transport en AUTO](verrou-auto.md).
+> In **AUTO**, PLAY NEXT, FADE and STOP of the bar, ON and the deck transport are disabled (greyed out, with a padlock and the sentence
+> "Désactivé en AUTO (sécurité) : passez en ASSIST (Ctrl+2) ou LIVE (Ctrl+3)", meaning "Disabled in AUTO (safety): switch to ASSIST (Ctrl+2) or LIVE (Ctrl+3)"). See
+> [The transport lock in AUTO](verrou-auto.md).
 
-## Changer de station
+## Switching station
 
-Un poste relié à un compte de plusieurs stations les montre toutes dans la barre de titre, sur une seule piste. La station ouverte ressort en
-relief ; **un clic** sur une autre y passe, en télécommande (rien ne change à l'antenne). Prendre ou rendre l'antenne, ou quitter une station
-dont ce poste tient l'antenne, se confirme toujours ; le micro ouvert bloque le geste.
+A studio app linked to an account with several stations shows them all in the title bar, on a single track. The open station stands out in relief; **one click** on another one switches to it,
+in remote control mode (nothing changes on the air). Taking or handing back the air, or leaving a station whose air this studio app holds, always asks for confirmation; an open microphone
+blocks the action.
 
-Devant chaque station, **un point dit l'état de son antenne**, et son infobulle l'écrit en toutes lettres :
+In front of each station, **a dot tells the state of its air**, and its tooltip spells it out:
 
-| Point | État |
+| Dot | State |
 |---|---|
-| Vert, plein | À l'antenne (pour la station ouverte : avec son mode, « À L'ANTENNE · AUTO ») |
-| Bleu, anneau | Démarrage ou arrêt en cours sur le serveur |
-| Ambre | Arrêtée ou en attente (anneau) ; en pause, rien à l'antenne, liaison perdue ou session expirée (station ouverte) |
-| Rose, plein | En erreur sur le serveur, ou silence à l'antenne (station ouverte) |
-| Gris, anneau | État inconnu (serveur plus ancien) |
+| Green, solid | On air (for the open station: with its mode, "À L'ANTENNE · AUTO") |
+| Blue, ring | Starting or stopping on the server |
+| Amber | Stopped or waiting (ring); paused, nothing on air, link lost or session expired (open station) |
+| Pink, solid | In error on the server, or silence on air (open station) |
+| Grey, ring | State unknown (older server) |
 
-L'état des autres stations est relu toutes les 30 secondes. Quand toutes ne tiennent pas dans la barre, la station ouverte reste visible et
-**« +N »** ouvre la liste des autres, avec leur nom et leur état ; les libellés des boutons de droite se replient en icônes avant les stations.
+The state of the other stations is refreshed every 30 seconds. When they do not all fit in the bar, the open station stays visible and **"+N"** opens the list of the others, with their name
+and state; the labels of the buttons on the right fold into icons before the stations do.
 
-### Mettre les stations dans l'ordre
+### Putting the stations in order
 
-L'ordre des stations est celui de **ce poste** (par exemple la station du studio en premier) :
+The order of the stations is that of **this studio app** (for example, the studio's own station first):
 
-- **glisser** une station de côté : un trait bleu montre où elle tombera ; un glisser ne change jamais de station ;
-- **clic droit** sur une station : **Mettre en premier**, **Décaler à gauche**, **Décaler à droite**, **Ordre des stations…** ;
-- **Paramètres › Connexion au serveur › Ordre des stations** : la liste, à glisser ou avec les flèches et **Mettre en premier**.
+- **drag** a station sideways: a blue line shows where it will land; a drag never switches station;
+- **right-click** a station: **Mettre en premier** ("Move to first"), **Décaler à gauche** ("Move left"), **Décaler à droite** ("Move right"), **Ordre des stations…** ("Station order…");
+- **Paramètres › Connexion au serveur › Ordre des stations**: the list, to drag or to move with the arrows and **Mettre en premier**.
 
-L'ordre est enregistré tout de suite, sur ce poste seulement (les autres postes gardent le leur). Une station ajoutée au compte plus tard se
-place à la fin ; une station retirée du compte garde sa place si elle revient. L'écran de connexion suit le même ordre et propose la dernière
-station ouverte sur ce poste, sinon la première de l'ordre.
+The order is saved immediately, on this studio app only (the other studio apps keep their own). A station added to the account later goes to the end; a station removed from the account
+keeps its place if it comes back. The sign-in screen follows the same order and offers the last station opened on this studio app, otherwise the first in the order.
 
-## Lecture seule
+## Read-only
 
-Quand ce poste ne tient pas l'antenne (un autre studio la tient), toutes les commandes d'antenne sont désactivées et la bande d'état
-l'écrit en ambre. L'antenne courante est toujours écrite en toutes lettres.
+When this studio app does not hold the air (another studio holds it), all the air controls are disabled and the status bar says so in amber. The current air is always written out in full.
 
-## Administration du serveur
+## Server administration
 
-**Administration du serveur…** (dans les Paramètres, ou par la palette de commandes) ouvre l'administration web du serveur dans le navigateur
-par défaut, à l'adresse du serveur suivie de `/admin/` (par exemple `https://<serveur>:8443/admin/`) : sorties de diffusion, Stereo
-Tool (bypass, preset, licence, interface de réglage), comptes et réglages de la station. Chacun n'y voit que ce que ses droits
-ouvrent. La bande d'état continue d'afficher l'état du traitement et des sorties.
+**Administration du serveur…** ("Server administration…", in Paramètres, or through the command palette) opens the server's web administration in the default browser, at the server address
+followed by `/admin/` (for example `https://<server>:8443/admin/`): broadcast outputs, Stereo Tool (bypass, preset, licence, tuning interface), accounts and station settings. Everyone sees
+only what their permissions open up. The status bar keeps showing the state of the processing and of the outputs.
 
 > [!NOTE]
-> Serveur à certificat auto-signé : le navigateur avertit à la première visite. Acceptez-le s'il porte la même empreinte que celle de
-> Paramètres › Connexion au serveur (`radio-server tls fingerprint` sur le serveur).
+> Server with a self-signed certificate: the browser warns you on the first visit. Accept it if it carries the same fingerprint as the one in Paramètres › Connexion au serveur
+> (`radio-server tls fingerprint` on the server).
 
-## Taille d'écran et thèmes
+## Screen size and themes
 
-- La fenêtre fait **1280 × 720** au moins. Au-dessus, l'écran Antenne grandit avec elle, et un grand écran montre plus de lignes de playlist.
-- **Détacher** ouvre l'écran courant dans une seconde fenêtre, pour un second moniteur.
-- **Thèmes** : le thème d'origine, ou un thème sur mesure, appliqué à chaud depuis Paramètres › Apparence et accessibilité. Ctrl+K ouvre la palette de commandes.
+- The window is at least **1280 × 720**. Above that, the Antenne screen grows with it, and a large screen shows more playlist rows.
+- **Détacher** opens the current screen in a second window, for a second monitor.
+- **Themes**: the original theme, or a custom theme, applied live from Paramètres › Apparence et accessibilité ("Settings › Appearance and accessibility"). Ctrl+K opens the command palette.
 
-## Densité de régie
+## Studio density
 
-L'échelle est celle d'une régie, « comme mAirList, un cran au-dessus » : texte courant 15 px, secondaire 12 px, lignes de playlist 28 px,
-boutons 32 px, boutons d'antenne 48 px, temps des decks 38 px. Le critère qui la fixe : **une heure complète de playlist tient de haut en
-bas sans défilement** sur l'écran de régie (1440 px de haut).
+The scale is that of a studio, "like mAirList, one notch up": body text 15 px, secondary 12 px, playlist rows 28 px, buttons 32 px, air buttons 48 px, deck times 38 px. The criterion that
+sets it: **a full hour of playlist fits from top to bottom without scrolling** on the studio screen (1440 px high).
 
-Décisions : [ADR-0022](../../adr/0022-refonte-ui.md) (refonte de l'interface), [ADR-0023](../../adr/0023-carte-son-par-player.md) (deux players,
-barre de navigation), [ADR-0024](../../adr/0024-densite-regie.md) (densité de régie).
+Decisions: [ADR-0022](../../adr/0022-refonte-ui.md) (interface redesign), [ADR-0023](../../adr/0023-carte-son-par-player.md) (two players,
+navigation bar), [ADR-0024](../../adr/0024-densite-regie.md) (studio density).

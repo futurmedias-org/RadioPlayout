@@ -1,67 +1,69 @@
-# ADR-0054 — Sobriété du serveur d'antenne : pas d'attente active, pas de GC forcé, une station vide ne tourne plus en boucle
+# ADR-0054 — Frugality of the on-air server: no busy waiting, no forced GC, an empty station no longer loops
 
-**Date** : 2026-11-05 · **Statut** : accepté · **Origine** : passe d'optimisation du serveur, mesures prises en production sur trois stations
-(une à l'antenne avec Stereo Tool et deux sorties, deux vides) avant de changer quoi que ce soit.
+**English** · [Français](0054-sobriete-du-serveur-d-antenne.fr.md)
 
-## Contexte
-Le serveur tenait sans peine (0,28 cœur, 750 Mo), la question n'était donc pas de le sauver mais de savoir où il dépensait pour rien. Mesures :
-temps CPU de chaque thread sur 30 s (`/proc/1/task/*/stat`), une minute de journal général de MariaDB rangée par forme de requête, volume du
-journal par message.
+**Date**: 2026-11-05 · **Status**: Accepted · **Origin**: server optimisation pass, measurements taken in production on three stations
+(one on the air with Stereo Tool and two outputs, two empty) before changing anything.
 
-- `NullAudioOutput`, l'horloge logicielle : 75 % du CPU du processus, autant sur une station muette que sur la station à l'antenne. Elle dormait
-  par tranches de 1 ms puis attendait activement la dernière milliseconde.
-- `GC.GetTotalMemory(true)` toutes les 5 min, pour écrire une ligne de journal : une collection complète bloquante en boucle sur un serveur
-  d'antenne, alors que la mesure ne sert qu'aux tests d'endurance.
-- Une station sans musique : toutes les 15 s, un passage complet du catalogue (une vingtaine de requêtes) et une ligne d'incident. 13 585 des
-  14 168 incidents en base au bout de deux jours étaient ce même message (déjà relevé par l'ADR-0047, 2 259 incidents).
-- Le verrou d'antenne : trois requêtes par seconde et par station, dont une écriture (et un `fsync`), pour un bail de 10 s.
-- La ligne d'état toutes les 5 s, plus une relecture des actions journalisée chaque minute : 46 Mo de journal par jour, soit à peine une journée
-  d'historique avec la rotation par défaut de Kubernetes (5 fichiers de 10 Mo).
+## Context
+The server was holding up without trouble (0.28 core, 750 MB), so the question was not to save it but to know where it spent for nothing. Measurements:
+CPU time of each thread over 30 s (`/proc/1/task/*/stat`), one minute of MariaDB's general log sorted by query shape, log volume
+per message.
 
-## Décisions
+- `NullAudioOutput`, the software clock: 75% of the process CPU, as much on a mute station as on the station on the air. It slept
+  in 1 ms slices then busy-waited for the last millisecond.
+- `GC.GetTotalMemory(true)` every 5 min, to write one log line: a full blocking collection in a loop on an on-air server,
+  although the measurement is useful only for endurance tests.
+- A station without music: every 15 s, a full pass of the catalogue (about twenty queries) and an incident line. 13,585 of the
+  14,168 incidents in the database after two days were this same message (already noted by ADR-0047, 2,259 incidents).
+- The on-air lock: three queries per second and per station, one of them a write (and an `fsync`), for a 10 s lease.
+- The status line every 5 s, plus a re-read of the actions logged every minute: 46 MB of log per day, barely one day
+  of history with Kubernetes' default rotation (5 files of 10 MB).
 
-### Un seul sommeil par bloc, jamais d'attente active
-`NullAudioOutput` dort une fois par bloc, jusqu'à l'échéance arrondie à la milliseconde inférieure. L'échéance est absolue : partir jusqu'à
-1 ms en avance ne dérive pas, et le rendu ne prend jamais de retard de ce fait. Rien en aval ne dépend d'une précision sous la milliseconde : les
-prises du bus ont plusieurs blocs de marge et les sorties passent par un retard commun de 2 s. **Écarté** : garder l'attente active pour les
-tests. Une horloge qui se comporte autrement en test qu'en production ne teste plus la production.
+## Decisions
 
-### Un GC complet seulement quand on le demande
-Sans `--gc-minutes`, la ligne « Memoire » donne le tas du dernier GC (`GC.GetGCMemoryInfo`) et ne déclenche rien. Avec `--gc-minutes`
-(`tools/endurance.*`), la collection complète reste : c'est la seule mesure fiable d'une fuite. La ligne dit laquelle des deux elle donne.
+### One sleep per block, never busy waiting
+`NullAudioOutput` sleeps once per block, until the deadline rounded down to the millisecond. The deadline is absolute: leaving up to
+1 ms early does not drift, and the render never falls behind because of it. Nothing downstream depends on sub-millisecond precision: the
+bus takes have several blocks of margin and the outputs go through a common 2 s delay. **Ruled out**: keeping the busy wait for
+tests. A clock that behaves differently in test than in production no longer tests production.
 
-### Une station vide attend, et le dit une fois
-Quand la playlist est vide et que rien n'est tirable, les essais s'espacent en doublant (30 s, 60 s, puis 2 min au plus). Un incident au premier
-échec, puis un rappel par heure. Une ligne qui arrive dans la playlist n'attend pas : elle est servie au tour suivant (1 s). De la musique
-ajoutée à la médiathèque est trouvée au plus tard 2 min après. Le journal suit : une ligne « rien de tirable » quand les sources changent, sinon
-une par heure. **Écarté** : ne plus rien tenter sur une station vide, car rien ne préviendrait du moment où elle cesse de l'être.
+### A full GC only when asked for
+Without `--gc-minutes`, the "Memoire" line gives the heap of the last GC (`GC.GetGCMemoryInfo`) and triggers nothing. With `--gc-minutes`
+(`tools/endurance.*`), the full collection remains: it is the only reliable measure of a leak. The line says which of the two it gives.
 
-### Le bail s'écrit au tiers de sa durée, le verrou se relit toujours chaque seconde
-La relecture fait le travail utile de l'arbitre (voir un studio prendre l'antenne, un bail perdu) et reste à 1 s. L'écriture passe à 3,3 s, et
-devient une seule instruction sans lecture préalable : détenteur et jeton sont vérifiés par la base dans l'écriture même, ce qui rend inutile le
-jeton de concurrence à cet endroit. Deux renouvellements peuvent se perdre avant l'expiration.
+### An empty station waits, and says so once
+When the playlist is empty and nothing can be drawn, the tries space out by doubling (30 s, 60 s, then 2 min at most). One incident at the first
+failure, then a reminder per hour. A row that arrives in the playlist does not wait: it is served on the next turn (1 s). Music
+added to the library is found 2 min later at the latest. The log follows: one line "rien de tirable" ("nothing drawable") when the sources change, otherwise
+one per hour. **Ruled out**: trying nothing more on an empty station, because nothing would warn of the moment it stops being empty.
 
-Conséquence assumée : après un arrêt **brutal**, le dernier signe de vie lu dans le bail est juste à 3,3 s près au lieu de 1 s, donc la reprise peut
-rejouer jusqu'à 3,3 s du titre. L'arrêt propre, le cas courant, note l'instant exact sur la ligne et n'est pas concerné.
+### The lease is written at a third of its duration, the lock is always re-read every second
+The re-read does the arbiter's useful work (seeing a studio take the air, a lost lease) and stays at 1 s. The write goes to 3.3 s, and
+becomes a single statement without a prior read: holder and token are checked by the database in the write itself, which makes the concurrency
+token unnecessary here. Two renewals can be lost before expiry.
 
-### La ligne d'état passe à une par minute
-Chaque titre a déjà sa ligne « ON AIR », chaque changement d'état d'une sortie aussi, et le temps réel passe par l'API et `/metrics`. La relecture
-des actions n'écrit plus que quand ses nombres changent.
+Accepted consequence: after an **abrupt** stop, the last sign of life read in the lease is accurate to within 3.3 s instead of 1 s, so the resumption can
+replay up to 3.3 s of the title. A clean stop, the usual case, notes the exact instant on the row and is not concerned.
 
-## Ce qu'on n'a pas fait, et pourquoi
-- **`ConnectionReset=false`** : la moitié des requêtes vues sont le `SET NAMES` qui suit la remise à zéro d'une connexion du pool. Mais MySqlConnector
-  remplace alors cette remise à zéro par un ping (`ConnectionIdlePingTime`, 0 par défaut) : même aller-retour, et un état de session qui ne se
-  remet plus à zéro. Rien à gagner.
-- **`-filter_threads 1` sur FFmpeg** : 12 threads de moins, mais la mémoire propre d'un FFmpeg est de 10 Mo dans les deux cas. Les 52 Mo affichés sont
-  surtout des bibliothèques partagées entre tous, et les threads en trop dorment.
-- **Publication ReadyToRun** : le serveur est à l'antenne une seconde après son lancement ; rien à gagner pour une image plus lourde.
-- **Index** : ceux que les requêtes réelles utilisent existent déjà.
-- **Les relectures à 1 s du flux de secours** (playlist, sorties, verrou) : elles lui permettent de rester calé ; c'est sa fonction, sur une base
-  occupée à 1 % d'un cœur. Les changer imposerait aussi de relancer le secours, donc de couper un instant les relais qu'il porte.
-- **Les piges des stations vides** : 1,3 Go de silence par jour et par station. Elles relèvent de l'obligation de conservation, et une pige de silence
-  est justement la preuve d'un silence : ne pas enregistrer selon ce qui passe serait une décision à prendre station par station. Une station qu'on
-  n'exploite pas se désactive, et sa pige s'arrête avec elle.
+### The status line goes to one per minute
+Each title already has its "ON AIR" line, each state change of an output too, and real time goes through the API and `/metrics`. The re-read
+of the actions now writes only when its numbers change.
 
-## Conséquences
-Le comportement à l'antenne ne change pas. Ce qui change pour l'exploitant : une station vide qu'on vient de remplir repart en 2 min au plus par la
-seule médiathèque (toujours en 1 s par la playlist), et les incidents de cette station ne remplissent plus la page.
+## What we did not do, and why
+- **`ConnectionReset=false`**: half of the queries seen are the `SET NAMES` that follows the reset of a pool connection. But MySqlConnector
+  then replaces this reset with a ping (`ConnectionIdlePingTime`, 0 by default): same round trip, and a session state that is no longer
+  reset. Nothing to gain.
+- **`-filter_threads 1` on FFmpeg**: 12 fewer threads, but an FFmpeg's own memory is 10 MB in both cases. The 52 MB shown are
+  mostly libraries shared among all, and the extra threads sleep.
+- **ReadyToRun publishing**: the server is on the air one second after its launch; nothing to gain for a heavier image.
+- **Indexes**: those that the real queries use already exist.
+- **The 1 s re-reads of the fallback stream** (playlist, outputs, lock): they let it stay in step; this is its function, on a database
+  busy at 1% of a core. Changing them would also require restarting the fallback, therefore briefly cutting the relays it carries.
+- **Air-check recordings of empty stations**: 1.3 GB of silence per day and per station. They fall under the retention obligation, and an air-check recording of silence
+  is precisely the proof of a silence: not recording depending on what is playing would be a decision to take station by station. A station that is not
+  operated is deactivated, and its air-check recording stops with it.
+
+## Consequences
+The behaviour on the air does not change. What changes for the operator: an empty station that has just been filled restarts within 2 min at most through the
+library alone (still in 1 s through the playlist), and the incidents of this station no longer fill the page.

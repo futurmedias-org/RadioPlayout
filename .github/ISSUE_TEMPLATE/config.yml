@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Question ou aide à l'installation
+  - name: Question or help with the installation
     url: https://github.com/futurmedias-org/RadioPlayout/discussions
-    about: Pour demander comment faire quelque chose
-  - name: Faille de sécurité
+    about: To ask how to do something
+  - name: Security vulnerability
     url: https://github.com/futurmedias-org/RadioPlayout/security/advisories/new
-    about: En privé, jamais dans une issue
+    about: Privately, never in an issue

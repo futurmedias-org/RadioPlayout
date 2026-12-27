@@ -1,68 +1,63 @@
-# ADR-0009 — Éditeur de cue : formes d'onde compactes en base, marqueurs validés côté serveur, pré-écoute PFL
+# ADR-0009 — Cue editor: compact waveforms in the database, markers validated on the server, PFL headphone preview
 
-**Statut** : accepté (2026-09-21)
+**English** · [Français](0009-editeur-de-cue-formes-d-onde-en-base.fr.md)
 
-**Décisions** :
-- La forme d'onde est calculée **au scan**, dans la même passe que la loudness (`WaveformBuilder`) : un pic
-  par 20 ms, encodé sur un octet en échelle racine carrée (les passages doux restent visibles). 15 Ko pour
-  5 minutes, stocké dans `MediaItems.WaveformPeaks`. Aucun poste n'a besoin du fichier pour afficher
-  l'onde ; le rendu réduit à la volée (max par pixel) quel que soit le zoom.
-- Les marqueurs manuels sont envoyés au serveur tels quels (`ManualCuesDto`, null = revenir à l'automatique)
-  et validés par `CueRules` (ordre cue-in ≤ intro ≤ segue ≤ cue-out, bornes de fondu et de gain) **avant**
-  écriture ; l'éditeur applique les mêmes règles en local pour prévenir plutôt que refuser. Les mêmes valeurs
-  effectives (`EffectiveCues`) nourrissent l'automation : ce qu'on entend dans l'éditeur est ce qui passera.
-- La pré-écoute passe par un player dédié sur un **bus PFL** distinct (`CueAuditioner`) : rien de ce qui est
-  écouté ne peut sortir sur le bus ON AIR. Trois écoutes ciblées : intro (cue-in → fin d'intro), segue
-  (5 s avant le segue → cue-out), fin (5 dernières secondes).
-- L'éditeur (`CueEditorViewModel`) ne connaît que `ICueStore` et `ICueAudition` : testable sans UI ni
-  audio, branché sur l'API au jalon 11 sans changement. La fenêtre est détachable, sa position mémorisée
-  par écran (`WindowPlacement`), tout est pilotable au clavier (chiffres = marqueur, flèches = réglage fin,
-  Entrée = poser au point de lecture, Retour arrière = revenir à l'automatique).
+**Status**: accepted (2026-09-21)
 
-**Alternatives écartées** : forme d'onde calculée à l'ouverture (nécessite le fichier sur le poste et
-plusieurs secondes de décodage à chaque édition) ; pics stockés en fichier `.peaks` à côté de l'audio
-(écriture sur le partage, incohérent en multi-stations) ; pré-écoute sur le bus ON AIR atténué (interdit :
-un faux geste passe à l'antenne).
+**Decisions**:
+- The waveform is computed **at scan time**, in the same pass as the loudness (`WaveformBuilder`): one peak per 20 ms, encoded on one byte in a
+  square-root scale (soft passages stay visible). 15 KB for 5 minutes, stored in `MediaItems.WaveformPeaks`. No studio app needs the file to
+  display the waveform; the rendering reduces on the fly (max per pixel) whatever the zoom.
+- Manual markers are sent to the server as they are (`ManualCuesDto`, null = back to automatic) and validated by `CueRules` (order cue-in ≤ intro ≤
+  segue ≤ cue-out, fade and gain bounds) **before** writing; the editor applies the same rules locally to warn rather than refuse. The same effective
+  values (`EffectiveCues`) feed the automation: what you hear in the editor is what will air.
+- The preview goes through a dedicated player on a separate **PFL bus** (`CueAuditioner`): nothing that is auditioned can reach the ON AIR bus. Three
+  targeted previews: intro (cue-in → end of intro), segue (5 s before the segue → cue-out), end (last 5 seconds).
+- The editor (`CueEditorViewModel`) only knows `ICueStore` and `ICueAudition`: testable without UI or audio, wired to the API at milestone 11 with no
+  change. The window can be detached, its position is remembered per screen (`WindowPlacement`), and everything can be driven from the keyboard
+  (digits = marker, arrows = fine adjustment, Enter = set at the playback point, Backspace = back to automatic).
 
-## Complément du 2026-09-22 (station pilote)
-- **Forme d'onde à la demande** : après l'import mAirList (ADR-0032), 8 800 éléments attendent le scan (plusieurs heures) et l'éditeur de
-  cue affichait « forme d'onde non disponible ». `MediaCueService` reçoit l'analyseur audio : un élément sans forme d'onde dont le fichier
-  est présent est analysé à la première ouverture (sonie, marqueurs automatiques, forme d'onde, via `MediaScanner.ApplyAnalysis`), le
-  résultat est gardé en base, deux analyses simultanées au plus, un échec est journalisé et laissé au scan. Les marqueurs manuels
-  importés restent prioritaires (règle d'effectivité inchangée).
+**Alternatives rejected**: a waveform computed on opening (needs the file on the studio app and several seconds of decoding at every edit); peaks stored
+in a `.peaks` file next to the audio (writing on the share, inconsistent in multi-station); previewing on an attenuated ON AIR bus (forbidden: a wrong
+gesture goes on the air).
 
-## Complément du 2026-12-01 : supprimer un marqueur, valeur « aucun » (contrat 1.37)
+## Addendum of 2026-09-22 (pilot station)
+- **Waveform on demand**: after the mAirList import (ADR-0032), 8,800 items were waiting for the scan (several hours) and the cue editor displayed
+  "forme d'onde non disponible" ("waveform not available"). `MediaCueService` receives the audio analyser: an item with no waveform whose file is
+  present is analysed on first opening (loudness, automatic markers, waveform, through `MediaScanner.ApplyAnalysis`), the result is kept in the
+  database, at most two analyses run at once, and a failure is logged and left to the scan. The imported manual markers stay prioritised (effectiveness
+  rule unchanged).
 
-**Constat.** La règle d'effectivité fusionne `manuel ?? automatique` : une valeur manuelle vide veut dire « automatique ». Dans l'éditeur,
-Suppr remet donc l'outro, l'intro et l'enchaînement sur la valeur de l'analyse et ne les efface vraiment que si l'analyse n'en a pas trouvé.
-Il n'existait aucun moyen de dire « ce titre n'a pas d'outro ».
+## Addendum of 2026-12-01: deleting a marker, the "none" value (contract 1.37)
 
-**Décision.**
-- **Quels marqueurs.** Fin d'intro, début d'outro et enchaînement peuvent valoir « aucun ». Jamais le cue-in ni le cue-out (un titre a
-  toujours un début et une fin) ; les marqueurs étendus (intro 2/3, extrait, boucle, ancre) n'ont pas de valeur automatique en dehors de
-  l'extrait détecté et restent hors du sujet.
-- **Encodage : trois drapeaux à part, pas de valeur sentinelle.** `ManualCuesDto.NoIntro`, `NoOutro`, `NoSegue` (booléens facultatifs) et,
-  en base, trois colonnes `MediaItems.NoIntro / NoOutro / NoSegue` non nulles, défaut 0 (migration `MediaItemNoMarkers`, pendant SQLite par
-  `AddSqliteColumnIfMissingAsync`). Une sentinelle (`-1` dans `OutroStartMs`) aurait été plus courte mais aurait été lue telle quelle par un
-  poste plus ancien (marqueur à −1, éditeur en erreur) et, après un retour arrière du serveur, par l'ancien moteur : enchaînement ramené au
-  cue-in, titre coupé net. Avec des drapeaux à part, aucun champ existant ne porte de valeur inventée.
-- **Règle d'effectivité** (`CueRules.Effective`, `MediaItem.EffectiveCues`, catalogue du générateur, via `CueNoneRules.Resolve`) :
-  valeur manuelle, sinon rien si « aucun », sinon automatique. Une valeur manuelle l'emporte : poser le marqueur efface « aucun ».
-- **Écriture** (`PUT /api/media/{id}/cues`, `CueNoneRules.Merge`) : `true` = aucun, `false` = de nouveau automatique, `null` (absent) =
-  inchangé. Un poste de moins de 1.37 n'envoie jamais les drapeaux : en enregistrant un autre marqueur, il ne défait pas un « aucun » qu'il ne
-  voit pas. En lecture, un serveur 1.37 rend toujours `true` ou `false`.
-- **Moteur partagé, voix, analyse : aucun changement de code.** « Aucun » se traduit par un marqueur effectif `null`, c'est-à-dire l'état
-  déjà connu d'un titre où l'analyse n'a rien trouvé : sans enchaînement, `AirTime` fait durer la ligne jusqu'au cue-out, le moteur lance le
-  suivant à la fin sans fondu de sortie (`SegueMs is null ? 0 : FadeOutMs`), `MixTransition` part du cue-out ; sans outro ni intro, pas de
-  compte à rebours de parole ni d'intro pour le placement d'une voix (`VoiceTrackPlanner`). L'analyse continue de calculer et d'enregistrer
-  ses valeurs (`Auto*`) : « Revenir à l'automatique » les retrouve, une nouvelle analyse ne défait pas le choix de l'opérateur.
-- **Ce qui est déjà généré** garde ses repères, comme pour toute modification de marqueur : les lignes de log et de playlist sont des copies
-  faites à la génération ; la règle vaut pour les heures générées ensuite (et pour une ligne retouchée dans l'éditeur ouvert depuis
-  l'Antenne).
-- **Poste** (ADR du poste, même numéro) : deux gestes distincts, « Revenir à l'automatique » et « Supprimer » ; face à un serveur de moins de
-  1.37 (`CueNoneRules.FirstContractMinor`), « Supprimer » n'est pas offert et le poste dit pourquoi.
+**Finding.** The effectiveness rule merges `manual ?? automatic`: an empty manual value means "automatic". In the editor, Del therefore puts the outro,
+the intro and the segue back on the analysis value and only really clears them if the analysis found none. There was no way to say "this track has no
+outro".
 
-**Compatibilité.** Poste plus ancien face à un serveur 1.37 : il ignore les drapeaux, lit le marqueur absent dans les valeurs effectives
-(« non posé »), peut en poser un à la main (qui l'emporte) mais ne peut pas revenir à l'automatique ; ses lignes retouchées depuis l'Antenne
-recalculent l'automatique localement (limite connue, ligne seule). Serveur plus ancien face à un poste 1.37 : le poste n'envoie pas « aucun ».
-Retour arrière du serveur après la migration : les colonnes sont ignorées, les titres concernés reviennent à l'automatique.
+**Decision.**
+- **Which markers.** End of intro, start of outro and segue can be "none". Never the cue-in nor the cue-out (a track always has a start and an end);
+  the extended markers (intro 2/3, hook, loop, anchor) have no automatic value apart from the detected hook and stay out of scope.
+- **Encoding: three separate flags, no sentinel value.** `ManualCuesDto.NoIntro`, `NoOutro`, `NoSegue` (optional booleans) and, in the database,
+  three non-null columns `MediaItems.NoIntro / NoOutro / NoSegue`, default 0 (migration `MediaItemNoMarkers`, SQLite counterpart through
+  `AddSqliteColumnIfMissingAsync`). A sentinel (`-1` in `OutroStartMs`) would have been shorter, but an older studio app would have read it as is (a
+  marker at −1, the editor in error) and, after a server rollback, so would the old engine: segue brought back to the cue-in, track cut dead. With
+  separate flags, no existing field carries an invented value.
+- **Effectiveness rule** (`CueRules.Effective`, `MediaItem.EffectiveCues`, generator catalogue, through `CueNoneRules.Resolve`): manual value,
+  otherwise nothing if "none", otherwise automatic. A manual value wins: setting the marker clears "none".
+- **Writing** (`PUT /api/media/{id}/cues`, `CueNoneRules.Merge`): `true` = none, `false` = automatic again, `null` (absent) = unchanged. A studio app
+  older than 1.37 never sends the flags: when saving another marker, it does not undo a "none" that it cannot see. On read, a 1.37 server always
+  returns `true` or `false`.
+- **Shared engine, voice, analysis: no code change.** "None" translates into an effective marker `null`, that is the state already known for a track
+  where the analysis found nothing: with no segue, `AirTime` makes the line last until the cue-out, the engine starts the next one at the end with no
+  fade-out (`SegueMs is null ? 0 : FadeOutMs`), `MixTransition` starts from the cue-out; with no outro or intro, there is no talk countdown or intro
+  for placing a voice (`VoiceTrackPlanner`). The analysis keeps computing and recording its values (`Auto*`): "Revenir à l'automatique" ("Back to
+  automatic") finds them again, and a new analysis does not undo the operator's choice.
+- **What is already generated** keeps its markers, as for any marker change: the log and playlist lines are copies made at generation; the rule
+  applies to the hours generated afterwards (and to a line touched up in the editor opened from the Antenne screen).
+- **Studio app** (studio app ADR, same number): two distinct gestures, "Revenir à l'automatique" and "Supprimer" ("Delete"); against a server older
+  than 1.37 (`CueNoneRules.FirstContractMinor`), "Supprimer" is not offered and the studio app says why.
+
+**Compatibility.** An older studio app facing a 1.37 server: it ignores the flags, reads the absent marker in the effective values ("not set"), can
+set one by hand (which wins) but cannot go back to automatic; its lines touched up from the Antenne screen recompute the automatic value locally
+(known limit, single line). An older server facing a 1.37 studio app: the studio app does not send "none". Server rollback after the migration: the
+columns are ignored, the tracks concerned go back to automatic.

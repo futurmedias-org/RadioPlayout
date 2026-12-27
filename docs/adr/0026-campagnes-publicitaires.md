@@ -1,157 +1,159 @@
-# ADR-0026 — Campagnes publicitaires : réservations jour × heure × écran, remplissage des écrans, preuve de passage
+# ADR-0026 — Ad campaigns: day × hour × break reservations, break filling, proof of airing
 
-**Date** : 2026-09-22 · **Statut** : accepté · **Origine** : analyse d'une base mAirList de production
+**English** · [Français](0026-campagnes-publicitaires.fr.md)
 
-## Contexte
-Chez mAirList, un écran pub (`AdContainer` à H+15 et H+45) se remplit depuis les campagnes : `item_campaigns` donne le spot, la période et
-la priorité ; `item_campaign_entries` donne la grille des passages réservés (jour × heure × écran). Les écrans sont ouverts et fermés par des
-jingles fixes et complétés par des « comblages » (enchaînements courts) jusqu'à une durée cible (80 s dans la base de la station pilote). Chez nous, les écrans étaient des
-listes séparées (`LogList` PUB15 / PUB45, ADR-0020) remplies à la main ou par une horloge ordinaire : aucune notion de réservation, pas de
-preuve de passage par annonceur.
+**Date**: 2026-09-22 · **Status**: Accepted · **Origin**: analysis of a production mAirList database
 
-## Décision
-- **Une campagne = un spot + une période + une priorité + une grille de passages.** `AdCampaign` (station, nom, annonceur, `MediaItemId`
-  du spot, dates locales incluses, priorité, active, notes) et `AdCampaignSlot` (jour de semaine, heure locale, écran = `LogListId`,
-  nombre de passages dans l'écran). Une campagne peut réserver plusieurs écrans ; un écran peut être la liste principale (0).
-- **Le créneau d'horloge `AdBreak` est le seul point d'entrée des réservations.** À la génération d'une liste, ce créneau place les spots
-  réservés pour cet écran, ce jour et cette heure (période respectée), **par priorité décroissante puis nom**, chacun autant de fois que
-  réservé. `MaxItems` plafonne l'écran : le surplus est écrit dans le rapport (« écran plein : non placés … »), jamais perdu en silence.
-  Aucune réservation → information écrite, écran vide ; spot introuvable ou fichier manquant → erreur nominative.
-- **La durée cible d'un écran est portée par la liste** (`LogList.TargetMs`, `program list add … --target 80`) : le remplissage (`Fill`)
-  et les conflits de durée se calculent sur cette cible au lieu de l'heure ; un écran plus court que sa cible est un **avertissement**
-  (pas une erreur : rien ne se tait à l'antenne, l'écran est inséré par l'événement `InsertList`), un écran plus long reste signalé.
-  L'horloge d'écran type : jingle d'ouverture → `AdBreak` → `Fill` comblage jusqu'à la cible → jingle de fermeture.
-- **Preuve de passage depuis l'as-run** : `CampaignReportAsync` compte les réservations de la période (grille × jours de la campagne,
-  heure locale de la station) et les passages réels du spot (`AsRun`, même `MediaItemId`), liste horodatée comprise. Le rapport ne
-  rapproche pas ligne à ligne réservation et diffusion : le spot peut aussi passer hors écran (cart, insertion à la main) et cela compte.
-- **Éditeur dans Programmation** (onglet CAMPAGNES) : liste des campagnes en cours (terminées sur demande), fiche, spot choisi parmi les
-  éléments de type Pub de la médiathèque, grille 7 × 24 cliquable par écran (clic = réserver / libérer, clic droit = un passage de plus,
-  en-têtes = colonne ou ligne entière), compteur « n passages/semaine · m sur la période », rapport de diffusion en place.
-- **Import mAirList** : `program campaign import <station> <fichier.csv>` (`Nom;Annonceur;spot;début;fin;priorité;liste;jours;heures[;count]`),
-  produit depuis `item_campaigns` / `item_campaign_entries` avec l'outil de migration (jalon 13), après conversion des spots.
+## Context
+In mAirList, an ad break (`AdContainer` at H+15 and H+45) is filled from campaigns: `item_campaigns` gives the spot, the period and
+the priority; `item_campaign_entries` gives the grid of reserved airings (day × hour × break). Breaks are opened and closed by fixed
+jingles and completed by "fillers" (short segues) up to a target duration (80 s in the pilot station's database). On our side, breaks were separate
+lists (`LogList` PUB15 / PUB45, ADR-0020) filled by hand or by an ordinary clock: no notion of reservation, no
+proof of airing per advertiser.
 
-## Écarté
-- **Remplir les écrans sans créneau `AdBreak`** (implicite dès qu'une liste a des réservations) : contraire à la règle « aucune source
-  implicite » ; l'horloge dit où vont les spots, et une liste peut mêler réservations et habillage fixe.
-- **Un moteur d'optimisation** (répartition automatique des passages d'un contrat sur la période, équilibrage des annonceurs) : mAirList
-  ne le fait pas non plus ; la grille explicite est ce que le trafic vend. À revoir avec un vrai cahier des charges commercial.
-- **Réserver un spot par heure sans écran** (liste principale) : possible techniquement (écran = 0), mais le créneau `AdBreak` doit exister
-  dans l'horloge principale ; documenté, non poussé.
-- **Rapprochement réservation ↔ diffusion ligne à ligne** : demanderait l'identifiant de campagne sur chaque ligne de log et d'as-run ;
-  le libellé `PUB · <campagne>` sur les lignes générées suffit à la lecture, le décompte par spot suffit à la facturation.
+## Decision
+- **A campaign = a spot + a period + a priority + a grid of airings.** `AdCampaign` (station, name, advertiser, `MediaItemId`
+  of the spot, inclusive local dates, priority, active, notes) and `AdCampaignSlot` (day of week, local hour, break = `LogListId`,
+  number of airings in the break). A campaign can reserve several breaks; a break can be the main list (0).
+- **The `AdBreak` clock slot is the only entry point for reservations.** When a list is generated, this slot places the spots
+  reserved for that break, that day and that hour (period respected), **by decreasing priority then name**, each as many times as
+  reserved. `MaxItems` caps the break: the surplus is written in the report ("écran plein : non placés …", "break full: not placed …"), never silently lost.
+  No reservation → information written, empty break; spot not found or file missing → named error.
+- **The target duration of a break is carried by the list** (`LogList.TargetMs`, `program list add … --target 80`): filling (`Fill`)
+  and duration conflicts are computed on this target instead of the hour; a break shorter than its target is a **warning**
+  (not an error: nothing goes silent on air, the break is inserted by the `InsertList` event), a longer break is still flagged.
+  The typical break clock: opening jingle → `AdBreak` → `Fill` filler up to the target → closing jingle.
+- **Proof of airing from the as-run log**: `CampaignReportAsync` counts the reservations of the period (grid × campaign days,
+  station local time) and the actual airings of the spot (`AsRun`, same `MediaItemId`), timestamped list included. The report does not
+  match reservation and airing line by line: the spot can also play outside a break (cart, manual insertion) and that counts.
+- **Editor in Programmation** (CAMPAGNES tab): list of current campaigns (finished ones on request), details, spot chosen among the
+  Ad-type items of the library, clickable 7 × 24 grid per break (click = reserve / release, right click = one more airing,
+  headers = whole column or row), "n passages/semaine · m sur la période" counter, airing report in place.
+- **mAirList import**: `program campaign import <station> <file.csv>` (`Name;Advertiser;spot;start;end;priority;list;days;hours[;count]`),
+  produced from `item_campaigns` / `item_campaign_entries` with the migration tool (milestone 13), after converting the spots.
 
-## Conséquences
-- Migration EF `AdCampaigns` (tables `AdCampaigns`, `AdCampaignSlots`, colonne `LogLists.TargetMs`) ; contrat compatible (`ClockSlotKind.AdBreak = 5`,
-  `LogListDto.TargetMs` optionnel, DTO `AdCampaignDto` / `AdCampaignReportDto`).
-- `LogGenerator.GenerateHour(hour, clock, gridTemplate, logListId, targetMs)` ; `GenerationContext.Campaigns` ; `HourTiming.Apply(…, targetMs)`.
+## Rejected
+- **Filling breaks without an `AdBreak` slot** (implicit as soon as a list has reservations): contrary to the "no implicit
+  source" rule; the clock says where the spots go, and a list can mix reservations and fixed imaging.
+- **An optimisation engine** (automatic spreading of a contract's airings over the period, balancing advertisers): mAirList
+  does not do it either; the explicit grid is what traffic sells. To be revisited with a real commercial specification.
+- **Reserving a spot per hour without a break** (main list): technically possible (break = 0), but the `AdBreak` slot must exist
+  in the main clock; documented, not promoted.
+- **Matching reservation ↔ airing line by line**: would require the campaign identifier on each log and as-run line;
+  the `PUB · <campaign>` label on generated lines is enough for reading, the count per spot is enough for billing.
+
+## Consequences
+- EF migration `AdCampaigns` (tables `AdCampaigns`, `AdCampaignSlots`, column `LogLists.TargetMs`); compatible contract (`ClockSlotKind.AdBreak = 5`,
+  `LogListDto.TargetMs` optional, DTOs `AdCampaignDto` / `AdCampaignReportDto`).
+- `LogGenerator.GenerateHour(hour, clock, gridTemplate, logListId, targetMs)`; `GenerationContext.Campaigns`; `HourTiming.Apply(…, targetMs)`.
 - API `GET/PUT /campaigns`, `DELETE /campaigns/{id}`, `GET /campaigns/{id}/report?from&to`. CLI `program campaigns`, `campaign add|book|unbook|remove|report|import`.
-- Client : `ILogStore` campagnes, `CampaignEditorViewModel` + `CampaignEditorPanel`, lancement `--campaigns`.
+- Client: `ILogStore` campaigns, `CampaignEditorViewModel` + `CampaignEditorPanel`, `--campaigns` launch.
 
-## Complément 2026-11-11 : retirer un écran d'une heure
+## Addendum 2026-11-11: removing a break from an hour
 
-« Retirer l'écran de cette heure » (contrat 1.29, `DELETE S/log/hours/{hour}/screens/{listId}`, droit `programmation.log`, audit
-`log.screen.remove` qui nomme les spots retirés), pour toute heure planifiée, libre ou non (le besoin vient de l'heure libre, ADR-0011 du même
-jour : une émission longue qui ne doit pas être coupée par l'écran de :15).
-- **Ce qui se passe** : l'heure de l'écran est vidée dans sa liste (édition « modifiée à la main ») ; ses copies quittent l'heure principale,
-  son heure n'est plus intégrée, son événement `InsertList` n'insère plus rien (heure sans ligne) et le temps réservé pour lui dans l'heure
-  principale est rendu. Les autres heures de l'écran ne bougent pas.
-- **Campagnes** : rien ne change dans la campagne. La réservation reste (le relevé compte « réservé » d'après `AdCampaignSlots`) ; le spot retiré
-  ne passe pas, le relevé compte donc un passage de moins (« diffusé » d'après l'as-run). Pas de report automatique sur une autre heure.
-- **Refus** (409) : heure principale chargée dans la playlist d'antenne (on retire alors les lignes dans la playlist) ou passée, écran déjà inséré
-  par son événement.
-- **Limite** : une génération qui écrase la liste de l'écran sans « garder les heures modifiées à la main » fait revenir l'écran (tranche 2).
+"Retirer l'écran de cette heure" ("Remove the break from this hour", contract 1.29, `DELETE S/log/hours/{hour}/screens/{listId}`, permission `programmation.log`, audit
+`log.screen.remove` naming the removed spots), for any scheduled hour, free or not (the need comes from the free hour, ADR-0011 of the same
+day: a long show that must not be cut by the :15 break).
+- **What happens**: the break's hour is emptied in its list ("hand-edited" edit); its copies leave the main hour,
+  its hour is no longer integrated, its `InsertList` event no longer inserts anything (hour without lines) and the time reserved for it in the main
+  hour is given back. The other hours of the break do not move.
+- **Campaigns**: nothing changes in the campaign. The reservation stays (the statement counts "reserved" from `AdCampaignSlots`); the removed spot
+  does not play, so the statement counts one airing fewer ("aired" from the as-run log). No automatic carry-over to another hour.
+- **Refusals** (409): main hour loaded in the on-air playlist (the lines are then removed in the playlist) or past, break already inserted
+  by its event.
+- **Limit**: a generation that overwrites the break's list without "keep hand-edited hours" brings the break back (slice 2).
 
-## Complément 2026-11-17 : les écrans se retouchent depuis l'heure (contrat 1.34)
+## Addendum 2026-11-17: breaks are edited from the hour (contract 1.34)
 
-L'opérateur travaille dans l'heure principale du LOG ; les écrans pub intégrés y sont des blocs (lignes consécutives du même écran, habillage
-d'entrée et de sortie compris, `ScreenBlocks` dans le contrat, partagé avec le poste). Trois gestes s'y ajoutent, tous au droit
-`programmation.log`, la liste de l'écran faisant toujours foi.
-- **Retirer un spot de l'écran** (`DELETE S/log/hours/{hour}/screens/{listId}/entries/{entryId}`, audit `log.screen.line.remove`) : la ligne retirée
-  dans l'heure de l'écran est celle du **même rang** que la copie désignée, jamais une recherche par élément (un spot peut figurer deux fois), et
-  seulement si les copies sont à jour (`ScreenIntegration.SameContent`, sinon 409 « l'écran a changé »). L'ordre de l'heure d'écran et des copies
-  reste le même : le chargeur relie toujours la copie k à la ligne k (`MarkScreensLoadedAsync`), la facturation reste juste. Campagne : la
-  réservation reste, le relevé compte un passage de moins (Q3 : pas de mention « retiré à la main » dans le relevé) ; l'audit nomme le spot et la
-  campagne (libellé `PUB · <campagne>`), et une note d'information est posée dans l'heure de l'écran, gardée aux éditions suivantes.
-- **Retirer l'écran de cette heure** : inchangé (complément du 2026-11-11), mais d'un seul tenant (voir plus bas). Après ce retrait voulu (heure
-  d'écran vide, modifiée à la main), le conflit `ScreenMissing` de l'heure principale est une information (Q6), plus un avertissement.
-- **Déplacer l'écran entier** (`POST S/log/hours/{hour}/screens/{listId}/move`, audit `log.screen.move`) : l'heure de l'écran ne change pas. Son
-  heure fixe ou souple reste **au même instant** (Q1) : la ligne ordinaire qui prend sa place en hérite, comme pour une ligne déplacée ; sans elle,
-  l'écran la perd (jamais un repère au mauvais endroit). Jamais au milieu d'un autre écran. Une retouche ultérieure de l'écran garde sa nouvelle
-  place (`ScreenIntegration.Refresh` réinsère à l'indice de la première copie). Pas de réordonnancement des spots depuis l'heure (Q4), pas de
-  déplacement vers une autre heure (Q5 : « Retirer » puis « Insérer »).
+The operator works in the main hour of the LOG; the integrated ad breaks are blocks there (consecutive lines of the same break, opening
+and closing imaging included, `ScreenBlocks` in the contract, shared with the client). Three gestures are added, all with permission
+`programmation.log`, the break's list always being authoritative.
+- **Remove a spot from the break** (`DELETE S/log/hours/{hour}/screens/{listId}/entries/{entryId}`, audit `log.screen.line.remove`): the line removed
+  in the break's hour is the one of the **same rank** as the designated copy, never a search by item (a spot can appear twice), and
+  only if the copies are up to date (`ScreenIntegration.SameContent`, otherwise 409 "the break has changed"). The order of the break hour and of the copies
+  stays the same: the loader always links copy k to line k (`MarkScreensLoadedAsync`), billing stays right. Campaign: the
+  reservation stays, the statement counts one airing fewer (Q3: no "removed by hand" mention in the statement); the audit names the spot and the
+  campaign (label `PUB · <campaign>`), and an information note is placed in the break's hour, kept through the following edits.
+- **Remove the break from this hour**: unchanged (addendum of 2026-11-11), but in one go (see below). After this deliberate removal (empty
+  break hour, hand-edited), the `ScreenMissing` conflict of the main hour is information (Q6), no longer a warning.
+- **Move the whole break** (`POST S/log/hours/{hour}/screens/{listId}/move`, audit `log.screen.move`): the break's hour does not change. Its
+  fixed or soft time stays **at the same instant** (Q1): the ordinary line that takes its place inherits it, as for a moved line; without it,
+  the break loses it (never a marker in the wrong place). Never in the middle of another break. A later edit of the break keeps its new
+  place (`ScreenIntegration.Refresh` reinserts at the index of the first copy). No reordering of spots from the hour (Q4), no
+  move to another hour (Q5: "Retirer" then "Insérer").
 
-**Écriture face au chargeur.** Jusqu'ici, une édition lisait l'état de l'heure dans un contexte, puis écrivait ; le retrait d'un écran écrivait
-l'écran, puis l'heure principale, en deux commits. Le chargeur pouvait charger l'heure entre les deux : copies périmées à l'antenne et
-rapprochement faux. Désormais toute édition d'heure (`EditAsync`) se fait dans **une transaction** qui commence par prendre l'heure :
-`UPDATE LogHours SET Version = Version + 1 WHERE Id = @id AND State IN (0, 2) [AND Version = @attendue]` (`ClaimHourAsync`). Zéro ligne :
-409 (« vient d'être chargée », ou « modifiée entre-temps »), rien n'est écrit. Une heure d'écran intégrée (état 2), ou un geste depuis l'heure,
-prend d'abord l'heure principale (même condition ; ordre fixe principale puis écran, celui du chargeur), et les copies suivent dans le même commit.
-Le chargeur, qui écrit la même ligne pour la marquer chargée, attend la fin de la transaction (SQLite : `BEGIN IMMEDIATE` ; MariaDB : verrou de
-ligne). Si le chargeur a lu l'heure **avant** la transaction et écrit après : les copies d'un écran retouché sont recréées, son écriture sur une
-ligne disparue échoue (exception de concurrence d'EF), l'heure n'est pas chargée et le sera au tour suivant ; seul un déplacement pur (lignes
-gardées) passerait dans l'ancien ordre, sans effet sur le rapprochement. Le chargeur lui-même n'est pas modifié.
+**Writing against the loader.** Until now, an edit read the hour's state in one context, then wrote; removing a break wrote
+the break, then the main hour, in two commits. The loader could load the hour between the two: stale copies on air and wrong
+matching. Now every hour edit (`EditAsync`) is done in **one transaction** that starts by claiming the hour:
+`UPDATE LogHours SET Version = Version + 1 WHERE Id = @id AND State IN (0, 2) [AND Version = @expected]` (`ClaimHourAsync`). Zero rows:
+409 ("has just been loaded", or "modified in the meantime"), nothing is written. An integrated break hour (state 2), or a gesture from the hour,
+first claims the main hour (same condition; fixed order main then break, that of the loader), and the copies follow in the same commit.
+The loader, which writes the same row to mark it loaded, waits for the end of the transaction (SQLite: `BEGIN IMMEDIATE`; MariaDB: row
+lock). If the loader read the hour **before** the transaction and writes after: the copies of an edited break are recreated, its write on a
+vanished row fails (EF concurrency exception), the hour is not loaded and will be on the next turn; only a pure move (lines
+kept) would go through in the old order, with no effect on matching. The loader itself is not modified.
 
-**« Monter » la ligne qui suit un écran** : `MoveEntryAsync` ramenait toute position tombée au milieu d'un écran après lui, la ligne restait sur
-place. Une ligne qui remonte passe désormais avant l'écran ; une ligne qui descend et une insertion passent après (inchangé).
+**"Move up" the line that follows a break**: `MoveEntryAsync` brought any position that fell in the middle of a break back after it, so the line stayed
+in place. A line moving up now goes before the break; a line moving down and an insertion go after (unchanged).
 
-### Relecture du 2026-11-17
+### Review of 2026-11-17
 
-- **Un écran remonté ne coupe plus en silence.** Son heure fixe reste au même instant sur la ligne qui prend sa place ; si ce repère couperait la
-  ligne d'avant (constaté sur le moteur : un titre coupé à 2:16 au lieu de 3:45), le serveur le calcule avant d'agir (`PlanScreenMove`, à blanc
-  sur une copie des lignes) : sans choix (`ScreenMoveTiming.Ask`), 409 `screen_move_cut`, rien n'est écrit ; `KeepFixed` garde la coupure,
-  `MakeSoft` rend l'heure souple. L'aperçu `…/move/preview` dit la coupure ; le poste propose les deux, l'heure souple par défaut. Limite : le
-  calcul ne compte pas les écrans insérés par leur événement.
-- **Le chargeur aussi est conditionnel.** Il passe une heure à l'état 1 par `UPDATE LogHours SET State = 1 WHERE Id = @id AND State = @lu AND
-  Version = @lue` (`LogLoader.TakeHourAsync`), dans les trois chemins (chargement automatique, heure qui suit une heure libre, « Charger une
-  heure »). Une édition passée entre sa lecture et son écriture a augmenté la version : l'heure n'est pas chargée, rien n'entre dans la playlist,
-  elle est relue au tour suivant ; « Charger une heure » prend l'heure avant de retirer quoi que ce soit de la playlist. Le paragraphe précédent
-  (« le chargeur lui-même n'est pas modifié ») ne vaut plus.
-- **Information réservée aux gestes de retrait.** « Retirer l'écran de cette heure » et le retrait du dernier spot posent une note dédiée dans
-  l'heure de l'écran ; seul un écran vide portant cette note devient une information dans l'heure principale. Vidé autrement (lignes retirées dans
-  la liste de l'écran, suppression de médias), l'avertissement reste. La note disparaît dès que l'écran a de nouveau des lignes.
-- **Heure principale modifiée à la main** : la retouche d'un écran intégré marque aussi l'heure principale (auteur, poste, date), comme le plan
-  le prévoyait ; une génération qui garde les heures modifiées à la main la garde donc aussi.
-- **Prise paramétrable** (`HourClaim`) : `Planned` = `State IN (0, 2)` ; `Loaded` (point d'accroche, non utilisé ici) =
-  `State = 1 AND LogListId = 0 AND NOT IsFree AND Version = @lue`, version obligatoire. `EditAsync` lit la version avant la prise dans la
-  transaction et l'exige dans la prise (`versionBeforeClaim`), pour qu'une évolution pose `LoadedVersion ??= versionBeforeClaim`.
-- **Les voix ne passent pas par cette prise** : enregistrer, poser ou vider une voix (`VoiceTrackService`) écrit l'heure par son propre chemin.
-  Elle augmente la version (le chargeur la voit), mais n'est pas refusée par une mise à jour conditionnelle.
-- Une relance de la transaction (MariaDB) rejoue la mutation : les compteurs de `ReplaceDeletedItemsAsync` repartent de zéro dans la mutation.
+- **A moved-up break no longer cuts silently.** Its fixed time stays at the same instant on the line that takes its place; if this marker would cut the
+  previous line (seen on the engine: a track cut at 2:16 instead of 3:45), the server computes it before acting (`PlanScreenMove`, dry run
+  on a copy of the lines): without a choice (`ScreenMoveTiming.Ask`), 409 `screen_move_cut`, nothing is written; `KeepFixed` keeps the cut,
+  `MakeSoft` makes the time soft. The `…/move/preview` preview states the cut; the client offers both, soft time by default. Limit: the
+  computation does not count the breaks inserted by their event.
+- **The loader is conditional too.** It moves an hour to state 1 with `UPDATE LogHours SET State = 1 WHERE Id = @id AND State = @read AND
+  Version = @read` (`LogLoader.TakeHourAsync`), in the three paths (automatic loading, hour following a free hour, "Charger une
+  heure", "Load an hour"). An edit that slipped in between its read and its write raised the version: the hour is not loaded, nothing enters the playlist,
+  it is reread on the next turn; "Charger une heure" claims the hour before removing anything from the playlist. The previous paragraph
+  ("the loader itself is not modified") no longer holds.
+- **Information reserved for removal gestures.** "Retirer l'écran de cette heure" and the removal of the last spot place a dedicated note in
+  the break's hour; only an empty break carrying this note becomes information in the main hour. Emptied otherwise (lines removed in
+  the break's list, media deletion), the warning remains. The note disappears as soon as the break has lines again.
+- **Hand-edited main hour**: editing an integrated break also marks the main hour (author, workstation, date), as the plan
+  provided; a generation that keeps hand-edited hours therefore keeps it too.
+- **Configurable claim** (`HourClaim`): `Planned` = `State IN (0, 2)`; `Loaded` (hook, not used here) =
+  `State = 1 AND LogListId = 0 AND NOT IsFree AND Version = @read`, version mandatory. `EditAsync` reads the version before the claim in the
+  transaction and requires it in the claim (`versionBeforeClaim`), so that a future change can set `LoadedVersion ??= versionBeforeClaim`.
+- **Voices do not go through this claim**: recording, placing or clearing a voice (`VoiceTrackService`) writes the hour through its own path.
+  It raises the version (the loader sees it), but is not refused by a conditional update.
+- A retry of the transaction (MariaDB) replays the mutation: the counters of `ReplaceDeletedItemsAsync` start from zero again within the mutation.
 
-### Passe 2 de relecture du 2026-11-17
+### Second review pass of 2026-11-17
 
-- **Prise et lignes d'un seul tenant** : `LogLoader.SaveTakenHourAsync` fait la mise à jour conditionnelle de l'heure et l'écriture de ses lignes
-  dans une seule transaction (sous la stratégie de reprise). Si l'écriture des lignes échoue, rien n'est écrit : l'heure reste à son état d'avant
-  et se charge au tour suivant (jamais « chargée » sans rien dans la playlist). « Charger une heure » n'enlève rien de la playlist avant ce
-  commit : en cas d'échec, la playlist reste telle quelle.
-- **L'heure principale n'est marquée « modifiée à la main » que par les gestes faits depuis l'heure** (retirer un spot, retirer l'écran ; le
-  déplacement édite l'heure principale elle-même). Une retouche dans la liste de l'écran (trafic, suppression d'un média) met la copie à jour
-  sans figer l'heure principale : elle reste régénérable et rechargeable.
+- **Claim and lines in one go**: `LogLoader.SaveTakenHourAsync` does the conditional update of the hour and the write of its lines
+  in a single transaction (under the retry strategy). If writing the lines fails, nothing is written: the hour stays in its previous state
+  and loads on the next turn (never "loaded" with nothing in the playlist). "Charger une heure" removes nothing from the playlist before this
+  commit: on failure, the playlist stays as it was.
+- **The main hour is marked "hand-edited" only by gestures made from the hour** (removing a spot, removing the break; the
+  move edits the main hour itself). An edit in the break's list (traffic, media deletion) updates the copy
+  without freezing the main hour: it stays regenerable and reloadable.
 
-## Complément 2026-11-17 : les écrans se retouchent depuis l'heure du LOG (contrat 1.34) — côté poste
+## Addendum 2026-11-17: breaks are edited from the LOG hour (contract 1.34) — client side
 
-Côté poste (le serveur est décrit dans le complément du même jour). Un écran intégré est un bloc de l'heure principale
-(`ScreenBlocks`, partagé avec le serveur), choisi par son en-tête ou par une de ses lignes ; le code vit dans `LogEditorViewModel.Screens.cs`
-pour rester à l'écart des autres chantiers de l'éditeur.
-- **L'en-tête d'écran est une sélection à part entière** (`LogEditorViewModel.SelectedScreen`, rangée gardée par `LogPageViewModel`) :
-  Suppr y retire l'écran de l'heure (geste de 1.29), Ctrl+↑ / ↓ le déplace. Sur une ligne d'écran : Suppr la retire de l'écran pour cette
-  heure, Ctrl+↑ / ↓ déplace l'écran entier ; « Remplacer » reste dans la liste de l'écran. Les mêmes commandes (Suppr, Monter, Descendre)
-  portent sur la sélection : libellés et infobulles du menu et de la barre suivent (« Monter l'écran », raison du gris).
-- **Dernier spot (Q2)** : deux confirmations, l'écran entier d'abord (choix par défaut), puis « Retirer le spot seul ».
-- **Heure fixe (Q1)** : le statut dit où elle passe (« reste au même instant : elle passe à … ») ou qu'elle est retirée, lu dans la réponse.
-- **Une ligne ordinaire saute un écran entier** : la position envoyée est déjà au bord de l'écran (`ScreenBlocks.Snap`), ce qui corrige
-  « Monter » la ligne qui suit un écran face à un serveur 1.30 aussi ; le statut dit la position réelle lue dans la réponse.
-- **Glisser-déposer** : un écran visé compte comme un bloc (moitié haute, en-tête compris = avant lui ; moitié basse = après) et le trait se
-  pose à son bord (`ListRowDrag` reçoit où poser le trait) ; un en-tête ou une ligne d'écran emmène l'écran entier. Un dépôt refusé le dit sur
-  la ligne visée puis dans le statut (autre heure : « Retirer » puis « Insérer » depuis la Médiathèque ; heure chargée ; heure passée ;
-  serveur trop ancien).
-- **Compatibilité** : `ILogStore.SupportsScreenEditsInHour` (contrat ≥ 1.34) ; en dessous, gestes grisés avec `ScreenInHourRules.TooOld`, un
-  404 sans corps se lit « serveur trop ancien ». Sans réponse (coupure, 502/503/504), `LogEditOutcomeUnknownException` : le poste dit
-  « peut-être » et relit l'heure, retrait d'écran entier compris.
+Client side (the server is described in the addendum of the same day). An integrated break is a block of the main hour
+(`ScreenBlocks`, shared with the server), chosen by its header or by one of its lines; the code lives in `LogEditorViewModel.Screens.cs`
+to stay clear of the editor's other work.
+- **The break header is a selection in its own right** (`LogEditorViewModel.SelectedScreen`, row kept by `LogPageViewModel`):
+  Delete removes the break from the hour (gesture of 1.29), Ctrl+↑ / ↓ moves it. On a break line: Delete removes it from the break for this
+  hour, Ctrl+↑ / ↓ moves the whole break; "Remplacer" stays in the break's list. The same commands (Delete, Move up, Move down)
+  apply to the selection: labels and tooltips of the menu and the bar follow ("Monter l'écran", reason for the grey).
+- **Last spot (Q2)**: two confirmations, the whole break first (default choice), then "Retirer le spot seul".
+- **Fixed time (Q1)**: the status says where it goes ("reste au même instant : elle passe à …") or that it is removed, read from the response.
+- **An ordinary line jumps a whole break**: the position sent is already at the edge of the break (`ScreenBlocks.Snap`), which also fixes
+  "Move up" of the line that follows a break against a 1.30 server; the status says the actual position read in the response.
+- **Drag and drop**: a targeted break counts as a block (top half, header included = before it; bottom half = after) and the line is
+  placed at its edge (`ListRowDrag` receives where to place the line); a break header or line carries the whole break. A refused drop says so on
+  the targeted line then in the status (other hour: "Retirer" then "Insérer" from the Médiathèque; loaded hour; past hour;
+  server too old).
+- **Compatibility**: `ILogStore.SupportsScreenEditsInHour` (contract ≥ 1.34); below that, gestures greyed out with `ScreenInHourRules.TooOld`, a
+  404 without a body reads as "server too old". With no response (cut, 502/503/504), `LogEditOutcomeUnknownException`: the client says
+  "peut-être" ("maybe") and rereads the hour, whole break removal included.
 
-### Relecture du 2026-11-17
+### Review of 2026-11-17
 
-- **Écran à heure fixe déplacé** : avant d'envoyer, le poste demande l'aperçu (`ILogStore.PreviewScreenMoveAsync`) ; si l'heure fixe héritée
-  couperait le titre d'avant, il demande « Garder l'heure fixe 13:45 (coupe « X » de 1:29) » ou « Rendre l'heure souple (pas de coupure) »,
-  ce dernier par défaut (choix sûr, Échap), puis envoie `ScreenMoveTiming`. Sans coupure, rien n'est demandé. Le statut dit où l'heure est passée.
-- **Dernier spot (Q2)** : compte la dernière ligne qui n'est pas de l'habillage (jingle, ID, virgule, tapis, commande), quelle que soit sa nature.
+- **Fixed-time break moved**: before sending, the client asks for the preview (`ILogStore.PreviewScreenMoveAsync`); if the inherited fixed time
+  would cut the previous track, it asks "Garder l'heure fixe 13:45 (coupe « X » de 1:29)" or "Rendre l'heure souple (pas de coupure)",
+  the latter by default (safe choice, Esc), then sends `ScreenMoveTiming`. Without a cut, nothing is asked. The status says where the time went.
+- **Last spot (Q2)**: counts the last line that is not imaging (jingle, ID, sweeper, bed, command), whatever its kind.

@@ -1,148 +1,150 @@
-# ADR-0038 — Intégration de la console DHD RM2200D : écoute à sens unique, déclencheurs appris par l'exemple, règles côté poste
+# ADR-0038 — DHD RM2200D console integration: one-way listening, triggers learned by example, rules on the studio app side
 
-**Date** : 2026-09-24 · **Statut** : accepté · **Origine** : demande de l'exploitant (« il faut attaquer une intégration DHD RM2200D ») : la
-console de studio est un DHD RM2200D (châssis DSP + modules de faders, génération 2010) ; l'antenne doit démarrer à l'ouverture du fader
-comme avec mAirList.
+**English** · [Français](0038-integration-console-dhd-rm2200d.fr.md)
 
-## Contexte
-- **Le RM2200D n'est pas une console ECP.** Le protocole ECP de DHD (Series 52 / RM4200D, TCP 2008, blocs de 16 octets
-  `[len 0..8][0][identifiant de commande 28 bits, 4 octets, poids fort d'abord][8 octets de données][0][0]`, ordre Motorola, commande « logic set »
-  `0x110E0000`, identifiants logiques 0–65535) est documenté sur <https://developer.dhd.audio/docs/API/ECP/communication/> mais ne s'applique
-  pas à cette génération.
-- **Ce qui est public sur le RM2200D** (<https://dhd.audio/dhd-downloads/archive/rm2200d/doc/1_opserv/html_eng/ch05s08.html>) : le châssis se
-  pilote depuis le logiciel Windows `RM2200D.exe` en **TCP sur le port 2200** (« ne pas changer »), avec une **découverte par diffusion UDP sur le
-  port 2201** (adresse de diffusion = sous-réseau en .255) ; la liaison série RS232 est l'alternative du logiciel de configuration. La fenêtre
-  « Protocol » du logiciel « surveille les commandes transmises sur le bus CAN » et peut « envoyer des commandes directement sur le bus CAN » : le
-  flux TCP transporte donc les messages du bus CAN entre le PC et le châssis ; ses journaux sont écrits sous `Rm2200d\Logfiles`. Côté console, les
-  sources logiques « Fader Starts » (entrée affectée et fader ouvert), « Cue Status », « On-Air Logic 1/2 », les entrées GPI et les touches du
-  module Master existent, et des GPO peuvent en être commandés (chemin de repli par boîtier GPIO si nécessaire).
-- **Ce que font les autres** : mAirList prend en charge le RM2200D en TCP 2200 **dans un seul sens** (console → logiciel : fader start et touches
-  cart / GP), l'adresse IP étant lue dans `RM2200D.exe` ; aucun retour vers la console, pas de GPIO ni de RS232
-  (<https://community.mairlist.com/t/dhd-rm2200d-support-added/11735>). BroadcastThings Connect expose pour cette console `fader/<1..16>/source`
-  (entier, lecture / écriture), `fader/<n>/on` et `fader/<n>/cue` (booléens lecture / écriture), `fader/<n>/button/<b>`, `fader/<n>/led/<l>`,
-  `fader/<n>/status/{inputstate,timer,faderstart,loadsetup}` (booléens, lecture seule), `main/button/<b>` et `main/lcd/1|2` (lecture seule)
-  (<https://btconnect.docs.broadcastthings.com/protocols/dhd/rm2200d/>). Le flux porte donc des changements d'état par fader (fader start, ON,
-  CUE, touches, LED) et les touches du module Master ; **la disposition exacte des octets n'est pas publique** : elle sera relevée sur la console de
-  l'exploitant par une capture.
-- Le produit possède déjà un moteur d'actions à déclencheurs (`ActionEngine`, ADR-0012), un périphérique de télécommande série (`SerialGpioDevice`
-  derrière `IRemoteControlDevice`, ADR-0016) et des commandes de fenêtre d'antenne qui fonctionnent en télécommande comme en studio local.
+**Date**: 2026-09-24 · **Status**: Accepted · **Origin**: request from the operator ("we need to start a DHD RM2200D integration"): the studio
+console is a DHD RM2200D (DSP chassis + fader modules, 2010 generation); the air must start when the fader opens,
+as with mAirList.
 
-## Décision
-- **Un pilote partagé `DhdRm2200dDevice`** (`Radio.Automation.Remote`, implémente `IRemoteControlDevice` et `IConsoleLink`) : client TCP vers
-  `<ip>:2200`, **à sens unique comme mAirList** (rien n'est jamais écrit vers la console), reconnexion à recul exponentiel 1 s → 30 s, état
-  (déconnectée / connexion / connectée, octets, trames, dernière trame en hexadécimal, dernière erreur, prochain essai), arrêt propre. Deux découpages
-  du flux : **`Blocks16`** par défaut (blocs de 16 octets à la manière du tunnel CAN de DHD, un bloc est plausible quand l'octet 1 et les octets 14–15
-  sont nuls ; recalage d'un octet à la fois sur deux blocs plausibles consécutifs, un bloc sans marqueurs isolé est livré après 100 ms de silence) et
-  **`Raw`** (chaque lecture est une trame, les signatures se cherchent dans une fenêtre glissante). **Capture brute** horodatée dans
-  `%LocalAppData%\RadioPlayout\console\capture-<date>.log` (lectures TCP, connexions, recalages, diffusions UDP ; fichier par jour, suite au-delà de
-  20 Mo), activable depuis l'interface : c'est le fichier que l'exploitant envoie pour décoder le protocole. **Écoute passive de l'UDP 2201** pour lister
-  les adresses qui s'annoncent (au mieux : port peut-être tenu par `RM2200D.exe` ; l'adresse saisie à la main reste le chemin normal). Comme
-  périphérique de télécommande, chaque trame est aussi un déclenchement `Gpio` `dhd:frame:<hex>` : `radio-server run --console dhd:<ip>[:port]`
-  branche la console sur les liaisons existantes ; `--console-mapping console.json` charge des règles apprises sur un poste et émet `dhd:<règle>:up|down`.
-- **Apprentissage par l'exemple** (`ConsoleLearning.cs`, pur et testé) plutôt qu'un décodage a priori d'un protocole non public :
-  une `ConsoleSignature` = octets + masque ; une `LearnSession` prend le bruit de fond pendant 2 s d'inactivité (trames identiques, familles de trames à
-  charge variable : mesureurs, battements ; complété par les trames de la dernière minute qui se répètent), puis retient les trames **nouvelles** vues
-  pendant le geste ; une bascule s'apprend en deux étapes (ouverture puis fermeture, les candidates de la première devenant du bruit pour la seconde).
-  **Numérotation des faders** : les trames des faders 1 et 2 ne doivent différer que d'un octet ; le même pas propose les faders 3 à 16 (règles ajoutées
-  désactivées, l'opérateur active et oriente). **Reconnaissance à l'antenne** (`ConsoleMatcher`) : correspondance exacte sur les octets masqués (ou
-  motif dans le flux brut), **fronts** (une transition signalée une fois, état initial inconnu), **anti-rebond 50 ms** par déclencheur.
-- **Règles côté poste** (`ConsoleMapping`, `%LocalAppData%\RadioPlayout\console.json`, importable / exportable tel quel ; `ConsoleService` dans le
-  client) : la console est dans le studio où tourne le poste, et les commandes de la fenêtre d'antenne marchent déjà en télécommande comme en studio
-  local. Une règle = déclencheur appris + action : Deck A / B PLAY (mode **Suivi** : STOP ou FADE à la fermeture, ou **Impulsion**), Deck A / B PFL,
-  case du cartwall (Impulsion = un appui, Suivi = démarre / arrête), PLAY NEXT, FADE, STOP, mode AUTO / ASSIST / LIVE, ou **déclencheur serveur**
-  (`POST /stations/S/triggers/Rest/<clé>`, `:off` ajouté au relâchement : les listes d'actions nommées se branchent par les liaisons du serveur). Gardes :
-  rien ne s'exécute tant qu'aucune antenne n'est ouverte sur le poste ; les refus des commandes (poste sans la main, deck bloqué par l'exclusivité A / B)
-  sont écrits ; chaque exécution va dans `ui-errors.log`, la puce **CONSOLE** de la bande d'état suit la liaison (ambre quand elle est perdue).
-- **Interface** : Paramètres › **CONSOLE**, visible pour tous les rôles ; l'animateur voit et teste, le programmateur modifie. Connexion immédiate
-  (comme TESTER pour l'audio), « Rechercher sur le réseau », capture, tableau des règles (libellé, déclencheur ✓ / –, action, active), fiche de la
-  règle choisie, « Apprendre… » en trois étapes écrites (« 1. Ne touchez à rien pendant 2 secondes… », « 2. … ouvrez le fader 1 », « 3. … refermez le
-  fader 1 »), « Tester », « Dupliquer pour les faders 3–16 », import / export JSON. Vocabulaire : trame, déclencheur, fader, touche, suivi / impulsion.
+## Context
+- **The RM2200D is not an ECP console.** DHD's ECP protocol (Series 52 / RM4200D, TCP 2008, 16-byte blocks
+  `[len 0..8][0][28-bit command identifier, 4 bytes, most significant first][8 data bytes][0][0]`, Motorola order, "logic set" command
+  `0x110E0000`, logic identifiers 0–65535) is documented at <https://developer.dhd.audio/docs/API/ECP/communication/> but does not apply
+  to this generation.
+- **What is public about the RM2200D** (<https://dhd.audio/dhd-downloads/archive/rm2200d/doc/1_opserv/html_eng/ch05s08.html>): the chassis is
+  controlled from the Windows software `RM2200D.exe` over **TCP on port 2200** ("do not change"), with a **UDP broadcast discovery on
+  port 2201** (broadcast address = subnet ending in .255); the RS232 serial link is the alternative of the configuration software. The
+  software's "Protocol" window "monitors the commands transmitted on the CAN bus" and can "send commands directly on the CAN bus": the
+  TCP stream therefore carries the CAN bus messages between the PC and the chassis; its logs are written under `Rm2200d\Logfiles`. On the console side, the
+  logic sources "Fader Starts" (input assigned and fader open), "Cue Status", "On-Air Logic 1/2", the GPI inputs and the keys of the
+  Master module exist, and GPOs can be driven from them (fallback path through a GPIO box if needed).
+- **What others do**: mAirList supports the RM2200D over TCP 2200 **in one direction only** (console → software: fader start and cart /
+  GP keys), the IP address being read from `RM2200D.exe`; no feedback to the console, no GPIO or RS232
+  (<https://community.mairlist.com/t/dhd-rm2200d-support-added/11735>). BroadcastThings Connect exposes for this console `fader/<1..16>/source`
+  (integer, read / write), `fader/<n>/on` and `fader/<n>/cue` (booleans read / write), `fader/<n>/button/<b>`, `fader/<n>/led/<l>`,
+  `fader/<n>/status/{inputstate,timer,faderstart,loadsetup}` (booleans, read-only), `main/button/<b>` and `main/lcd/1|2` (read-only)
+  (<https://btconnect.docs.broadcastthings.com/protocols/dhd/rm2200d/>). The stream therefore carries state changes per fader (fader start, ON,
+  CUE, keys, LED) and the keys of the Master module; **the exact byte layout is not public**: it will be worked out on the operator's console
+  by a capture.
+- The product already has an action engine with triggers (`ActionEngine`, ADR-0012), a serial remote control device (`SerialGpioDevice`
+  behind `IRemoteControlDevice`, ADR-0016) and on-air window commands that work in remote control mode as in local studio mode.
 
-## Protocole décodé (complément du 2026-09-24, capture `tests/Radio.Tests/Fixtures/console-capture-20260924.log`)
+## Decision
+- **A shared driver `DhdRm2200dDevice`** (`Radio.Automation.Remote`, implements `IRemoteControlDevice` and `IConsoleLink`): TCP client to
+  `<ip>:2200`, **one-way like mAirList** (nothing is ever written to the console), reconnection with exponential backoff 1 s → 30 s, state
+  (disconnected / connecting / connected, bytes, frames, last frame in hexadecimal, last error, next attempt), clean shutdown. Two ways of splitting
+  the stream: **`Blocks16`** by default (16-byte blocks in the manner of DHD's CAN tunnel, a block is plausible when byte 1 and bytes 14–15
+  are zero; realignment one byte at a time on two consecutive plausible blocks, a marker-less block on its own is delivered after 100 ms of silence) and
+  **`Raw`** (each read is a frame, signatures are searched in a sliding window). Timestamped **raw capture** in
+  `%LocalAppData%\RadioPlayout\console\capture-<date>.log` (TCP reads, connections, realignments, UDP broadcasts; one file per day, continued beyond
+  20 MB), which can be switched on from the interface: this is the file the operator sends to decode the protocol. **Passive listening on UDP 2201** to list
+  the addresses that announce themselves (best effort: the port may be held by `RM2200D.exe`; the address typed by hand remains the normal path). As a
+  remote control device, each frame is also a `Gpio` trigger `dhd:frame:<hex>`: `radio-server run --console dhd:<ip>[:port]`
+  plugs the console into the existing links; `--console-mapping console.json` loads rules learned on a studio app and emits `dhd:<rule>:up|down`.
+- **Learning by example** (`ConsoleLearning.cs`, pure and tested) rather than a priori decoding of a non-public protocol:
+  a `ConsoleSignature` = bytes + mask; a `LearnSession` takes the background noise during 2 s of inactivity (identical frames, families of frames with
+  variable payload: meters, heartbeats; completed by the frames of the last minute that repeat), then keeps the **new** frames seen
+  during the gesture; a toggle is learned in two steps (opening then closing, the candidates of the first becoming noise for the second).
+  **Fader numbering**: the frames of faders 1 and 2 must differ by only one byte; the same step proposes faders 3 to 16 (rules added
+  disabled, the operator enables and orients). **Recognition on the air** (`ConsoleMatcher`): exact match on the masked bytes (or
+  pattern in the raw stream), **edges** (a transition reported once, initial state unknown), **50 ms debounce** per trigger.
+- **Rules on the studio app side** (`ConsoleMapping`, `%LocalAppData%\RadioPlayout\console.json`, importable / exportable as is; `ConsoleService` in the
+  client): the console is in the studio where the studio app runs, and the on-air window commands already work in remote control mode as in local studio
+  mode. A rule = learned trigger + action: Deck A / B PLAY (**Follow** mode: STOP or FADE on closing, or **Pulse**), Deck A / B PFL,
+  cart wall slot (Pulse = one press, Follow = starts / stops), PLAY NEXT, FADE, STOP, AUTO / ASSIST / LIVE mode, or **server trigger**
+  (`POST /stations/S/triggers/Rest/<key>`, `:off` added on release: named action lists are plugged in through the server's links). Guards:
+  nothing runs as long as no air is open on the studio app; command refusals (studio app without the lead, deck blocked by A / B exclusivity)
+  are written; each execution goes to `ui-errors.log`, the **CONSOLE** chip of the status band follows the link (amber when lost).
+- **Interface**: Paramètres › **CONSOLE**, visible to all roles; the presenter sees and tests, the music scheduler modifies. Immediate connection
+  (like TESTER for audio), "Rechercher sur le réseau", capture, rules table (label, trigger ✓ / –, action, active), details of the chosen
+  rule, "Apprendre…" in three written steps ("1. Ne touchez à rien pendant 2 secondes… ", "2. … ouvrez le fader 1", "3. … refermez le
+  fader 1"), "Tester", "Dupliquer pour les faders 3–16", JSON import / export. Vocabulary: frame, trigger, fader, key, follow / pulse.
 
-- **Format du fil** : flux d'octets ; chaque message = `FD` (début) + `LEN` (longueur de la charge utile **après** déséchappement) + `LEN` octets de
-  charge utile. **Échappement** : un octet de charge utile 0xF8..0xFF est transmis `F8 n` avec n = son quartet bas (`F8 0D` → `FD`, `F8 0C` → `FC`,
-  `F8 08` → `F8`) ; 0xF0..0xF7 passent tels quels ; `FD` n'apparaît jamais dans une charge utile, donc tout `FD` est un début de message et le
-  recalage est trivial. Une lecture TCP porte en général un message entier, mais le lecteur (`ConsoleFrameReader`, découpage **`Dhd`**, défaut) gère la
-  concaténation de plusieurs messages dans une lecture et la coupure d'un message entre deux lectures, échappement en attente compris ; une
-  longueur nulle ou supérieure à 64 est du bruit, un message coupé par un nouveau `FD` est abandonné, jamais de message partiel livré. La trame
-  livrée est `FD LEN charge-utile-déséchappée`, telle qu'on la lit ici. Les « Blocs de 16 » étaient une hypothèse fausse : le découpage reste
-  (`Blocks16`, « ancien ») pour les réglages existants et un `console.json` de version 1 passe en `Dhd` à la lecture (version 2 du fichier).
-- **Messages** (`ConsoleMessage.Parse`, premier octet de la charge utile) :
-  - `0x50`, LEN 14 — **mesureurs** : `50 00` puis trois groupes `80 LLL RRR` (0x80 puis deux valeurs de 12 bits : gauche = 12 bits hauts des trois
-    octets suivants, droite = 12 bits bas), ~25 messages par seconde en continu ; repos 0xBA6 (2982), jusqu'à ~0xD2A vu avec du signal ; **échelle
-    inconnue** (la valeur brute est affichée, `ConsoleMeters.Percent` donne une proportion bornée entre 0xBA6 et 0xE00). Exemple :
-    `FD 0E 50 00 80 BD DB DD 80 BA 6B A6 80 BA 6B A6` → (BDD,BDD) (BA6,BA6) (BA6,BA6) ; avec échappement sur le fil :
-    `FD 0E 50 00 80 D1 F8 0D 1F …` → charge utile `50 00 80 D1 FD 1F …` → (D1F,D1F).
-  - `0x47`, LEN 4 — **touche** : `47 ID_hi ID_lo ETAT` (01 appuyée, 00 relâchée). Touche ON de la tranche de fader n (1..16) :
-    id = 5 + 296·((n−1) div 4) + 10·((n−1) mod 4) — quatre modules de quatre tranches, dix identifiants par tranche, 296 par module :
+## Decoded protocol (addendum of 2026-09-24, capture `tests/Radio.Tests/Fixtures/console-capture-20260924.log`)
+
+- **Wire format**: byte stream; each message = `FD` (start) + `LEN` (payload length **after** unescaping) + `LEN` bytes of
+  payload. **Escaping**: a payload byte 0xF8..0xFF is transmitted `F8 n` with n = its low nibble (`F8 0D` → `FD`, `F8 0C` → `FC`,
+  `F8 08` → `F8`); 0xF0..0xF7 pass as is; `FD` never appears in a payload, so every `FD` is the start of a message and
+  realignment is trivial. A TCP read generally carries one whole message, but the reader (`ConsoleFrameReader`, **`Dhd`** splitting, the default) handles the
+  concatenation of several messages in one read and the splitting of a message between two reads, pending escape included; a
+  length of zero or greater than 64 is noise, a message cut by a new `FD` is dropped, never a partial message delivered. The delivered
+  frame is `FD LEN unescaped-payload`, as read here. The "16-byte blocks" were a wrong hypothesis: the splitting remains
+  (`Blocks16`, "old") for existing settings and a version 1 `console.json` switches to `Dhd` on reading (version 2 of the file).
+- **Messages** (`ConsoleMessage.Parse`, first byte of the payload):
+  - `0x50`, LEN 14 — **meters**: `50 00` then three groups `80 LLL RRR` (0x80 then two 12-bit values: left = high 12 bits of the three following
+    bytes, right = low 12 bits), ~25 messages per second continuously; rest 0xBA6 (2982), up to ~0xD2A seen with signal; **scale
+    unknown** (the raw value is displayed, `ConsoleMeters.Percent` gives a proportion bounded between 0xBA6 and 0xE00). Example:
+    `FD 0E 50 00 80 BD DB DD 80 BA 6B A6 80 BA 6B A6` → (BDD,BDD) (BA6,BA6) (BA6,BA6); with escaping on the wire:
+    `FD 0E 50 00 80 D1 F8 0D 1F …` → payload `50 00 80 D1 FD 1F …` → (D1F,D1F).
+  - `0x47`, LEN 4 — **key**: `47 ID_hi ID_lo STATE` (01 pressed, 00 released). ON key of fader strip n (1..16):
+    id = 5 + 296·((n−1) div 4) + 10·((n−1) mod 4) — four modules of four strips, ten identifiers per strip, 296 per module:
     n=1→0x0005, 2→0x000F, 3→0x0019, 4→0x0023, 5→0x012D, 6→0x0137, 7→0x0141, 8→0x014B, 9→0x0255, 10→0x025F, 11→0x0269, 12→0x0273, 13→0x037D,
-    14→0x0387, 15→0x0391, 16→0x039B. Inverse (`ConsoleKey.StripOf`) : s'il existe g, i ∈ 0..3 tels que k = id − 296g − 10i ∈ 0..9, la touche est la
-    k-ième de la tranche 4g+i+1 (k = 5 : ON ; les autres k sont d'autres touches de la tranche, **non identifiées**) ; sinon c'est une touche de la
-    section centrale (« Touche 0x…. »). Exemple : `FD 04 47 00 0F 01` = ON du fader 2 appuyée, `… 00` relâchée.
-  - `0xC9`, LEN 6 — **état d'une tranche** : `C9 N S_hi S_lo F_hi F_lo`, N = fader 1..16 ; S sur 16 bits : bit **0x2000** = voie ON (touche ON
-    allumée), bit **0x4000** = fader ouvert, signal à l'antenne (toujours vu avec 0x2000 : 0x6000 = ON et ouvert = à l'antenne, 0x2000 = ON mais
-    fader fermé, 0x0000 = OFF même fader physiquement ouvert) ; les 12 bits bas de S sont une configuration constante par fader (0x028 faders 1–5,
-    0x068 fader 6, 0x000 fader 7, 0x060 fader 8, 0x020 faders 9, 10 et 16, 0x008 fader 11, 0x048 fader 12, 0x1A0 fader 13, 0x0A8 fader 14, 0x02A
-    fader 15) ; F = 0x000C (0x000F pour le fader 16), constant. Envoyé à chaque changement : ~10–30 ms après l'appui ON, et quand le fader franchit
-    le seuil d'ouverture pendant que la voie est ON (0x2000 ↔ 0x6000 sans touche). Exemples : `FD 06 C9 02 60 28 00 0C` = fader 2 à l'antenne ;
-    `FD 06 C9 02 20 28 00 0C` = fader 2 ON, fermé ; `FD 06 C9 02 00 28 00 0C` = fader 2 OFF ; `FD 06 C9 10 60 20 00 0F` = fader 16 à l'antenne.
-  - `0xC8`, LEN 6 — **valeur d'un fader** : `C8 N V_hi V_lo X_hi X_lo`, vu `C8 02 03 44 00 12` répété ~25 fois par seconde dans une seconde session
-    (fader 2, valeur 0x344, X = 0x12), jamais dans la première ; **sens inconnu** (niveau du fader sélectionné ? PFL ?). Décodé en « Fader 2 : valeur
-    0x344 (message C8) », informatif seulement : aucun déclencheur, affiché au changement de valeur par fader.
-  - Tout autre type : « Message 0x?? (n octets) : hex », conservé brut.
-  - **Balise UDP 2201** toutes les 5 s : `DEADBEEF 00000326 24010898 C0A80A02 FFFFFF00 00000000 00000000 C0A80A02` — l'adresse IP de la console aux
-    octets 12..15 (répétée à la fin) et son masque aux octets 16..19 (`DhdBeacon`) ; « Rechercher sur le réseau » écrit « s'annonce comme 192.0.2.10 ».
-- **Capture du 24/09** (première session, 10 835 lectures TCP, une par message) : 229 touches (toutes des touches ON, les 16 faders), 134 états de
-  tranche, 10 472 mesureurs, 0 message inconnu, 0 octet jeté ; rejouée entièrement par `ConsoleFramingTests` (fichier ajouté au projet de test), avec
-  les blocs de 16 mal alignés de la seconde session (recollés, seuls des messages 0x50 et C8 en sortent, 4 octets jetés).
-- **Décision** : une règle porte désormais un **déclencheur typé** (`ConsoleTriggerKind`) : **Fader à l'antenne** (bit 0x4000 du fader choisi : front
-  montant = actif, front descendant = relâché ; **défaut des nouvelles règles**), **Touche ON du fader** (bit 0x2000), **Touche** (par identifiant).
-  L'apprentissage par l'exemple reste (**Trame apprise**, et pour une touche que l'on n'a pas identifiée) : un fichier de version 1 garde ses règles
-  apprises. Le `ConsoleMatcher` décode chaque trame et suit l'état par déclencheur : état inconnu → un message « à l'antenne » déclenche l'activation,
-  un message « fermé » déclenche le relâchement (un STOP inoffensif, le choix de cet ADR), puis seuls les changements comptent — le même message ne
-  déclenche jamais deux fois ; l'anti-rebond de 50 ms reste ; une règle en impulsion ne reçoit pas de relâchement. Dans la fiche, le bouton
-  **« Écouter »** remplit le numéro de fader depuis le premier état de tranche (ou touche d'une tranche) reçu, **« Écouter la touche »** l'identifiant
-  depuis la prochaine touche appuyée (mesureurs et C8 ignorés, 20 s au plus, « Connectez la console d'abord » sans liaison). « Dupliquer pour les
-  faders 3–16 » clone simplement une règle typée pour chaque fader sans règle (plus d'inférence d'octet). Le **moniteur en clair** de Paramètres › Console
-  écrit les douze derniers événements décodés (sans les mesureurs, dont la ligne se rafraîchit au plus quatre fois par seconde), la dernière trame avec
-  sa description, et « Copier les dernières trames » donne les 300 derniers événements décodés (heure, hexadécimal, description) plus le nombre de
-  mesureurs omis — le service garde un anneau d'événements séparé de l'anneau des 500 trames. Côté serveur, `DhdRm2200dDevice` lève des déclencheurs
-  typés `dhd:fader:<n>:open|close` (bit à l'antenne), `dhd:fader:<n>:on|off` (bit ON), `dhd:key:<id hex 4>:down|up` et `dhd:onkey:<n>:down|up`
-  (suivi d'état par fader, oublié à chaque connexion), en plus de `dhd:frame:<hex>` ; rien pour les mesureurs ni C8. Client 0.2.6.
+    14→0x0387, 15→0x0391, 16→0x039B. Inverse (`ConsoleKey.StripOf`): if there exist g, i ∈ 0..3 such that k = id − 296g − 10i ∈ 0..9, the key is the
+    k-th of strip 4g+i+1 (k = 5: ON; the other k are other keys of the strip, **not identified**); otherwise it is a key of the
+    central section ("Touche 0x…."). Example: `FD 04 47 00 0F 01` = ON of fader 2 pressed, `… 00` released.
+  - `0xC9`, LEN 6 — **strip state**: `C9 N S_hi S_lo F_hi F_lo`, N = fader 1..16; S on 16 bits: bit **0x2000** = channel ON (ON key
+    lit), bit **0x4000** = fader open, signal on the air (always seen with 0x2000: 0x6000 = ON and open = on the air, 0x2000 = ON but
+    fader closed, 0x0000 = OFF even with the fader physically open); the low 12 bits of S are a constant configuration per fader (0x028 faders 1–5,
+    0x068 fader 6, 0x000 fader 7, 0x060 fader 8, 0x020 faders 9, 10 and 16, 0x008 fader 11, 0x048 fader 12, 0x1A0 fader 13, 0x0A8 fader 14, 0x02A
+    fader 15); F = 0x000C (0x000F for fader 16), constant. Sent at each change: ~10–30 ms after the ON press, and when the fader crosses
+    the opening threshold while the channel is ON (0x2000 ↔ 0x6000 without a key). Examples: `FD 06 C9 02 60 28 00 0C` = fader 2 on the air;
+    `FD 06 C9 02 20 28 00 0C` = fader 2 ON, closed; `FD 06 C9 02 00 28 00 0C` = fader 2 OFF; `FD 06 C9 10 60 20 00 0F` = fader 16 on the air.
+  - `0xC8`, LEN 6 — **fader value**: `C8 N V_hi V_lo X_hi X_lo`, seen `C8 02 03 44 00 12` repeated ~25 times per second in a second
+    session (fader 2, value 0x344, X = 0x12), never in the first; **meaning unknown** (level of the selected fader? PFL?). Decoded as "Fader 2: value
+    0x344 (message C8)", informative only: no trigger, displayed on value change per fader.
+  - Any other type: "Message 0x?? (n bytes): hex", kept raw.
+  - **UDP 2201 beacon** every 5 s: `DEADBEEF 00000326 24010898 C0A80A02 FFFFFF00 00000000 00000000 C0A80A02` — the console's IP address at
+    bytes 12..15 (repeated at the end) and its mask at bytes 16..19 (`DhdBeacon`); "Rechercher sur le réseau" writes "s'annonce comme 192.0.2.10".
+- **Capture of 24/09** (first session, 10,835 TCP reads, one per message): 229 keys (all ON keys, the 16 faders), 134 strip states,
+  10,472 meters, 0 unknown messages, 0 bytes discarded; fully replayed by `ConsoleFramingTests` (file added to the test project), with
+  the misaligned 16-byte blocks of the second session (glued back together, only 0x50 and C8 messages come out of it, 4 bytes discarded).
+- **Decision**: a rule now carries a **typed trigger** (`ConsoleTriggerKind`): **Fader on the air** (bit 0x4000 of the chosen fader: rising
+  edge = active, falling edge = released; **default of new rules**), **Fader ON key** (bit 0x2000), **Key** (by identifier).
+  Learning by example remains (**Learned frame**, and for a key that has not been identified): a version 1 file keeps its learned
+  rules. The `ConsoleMatcher` decodes each frame and tracks the state per trigger: unknown state → an "on the air" message triggers activation,
+  a "closed" message triggers release (a harmless STOP, the choice of this ADR), then only changes count — the same message never
+  triggers twice; the 50 ms debounce remains; a pulse rule does not receive a release. In the details, the
+  **"Écouter"** button fills in the fader number from the first strip state (or key of a strip) received, **"Écouter la touche"** the identifier
+  from the next key pressed (meters and C8 ignored, 20 s at most, "Connectez la console d'abord" without a link). "Dupliquer pour les
+  faders 3–16" simply clones a typed rule for each fader without a rule (no more byte inference). The **plain-language monitor** of Paramètres › Console
+  writes the last twelve decoded events (without the meters, whose line refreshes at most four times per second), the last frame with
+  its description, and "Copier les dernières trames" gives the last 300 decoded events (time, hexadecimal, description) plus the number of
+  meters omitted — the service keeps a ring of events separate from the ring of 500 frames. On the server side, `DhdRm2200dDevice` raises typed
+  triggers `dhd:fader:<n>:open|close` (on-air bit), `dhd:fader:<n>:on|off` (ON bit), `dhd:key:<id hex 4>:down|up` and `dhd:onkey:<n>:down|up`
+  (state tracking per fader, forgotten at each connection), in addition to `dhd:frame:<hex>`; nothing for the meters or C8. Client 0.2.6.
 
-## Écarté
-- **ECP** : ce n'est pas cette console (RM4200D / Series 52) ; le port 2008 et la commande `0x110E0000` n'ont aucune raison d'exister sur le RM2200D.
-- **Le GPIO comme premier chemin** (GPO de la console → boîtier série → `--gpio`) : câblage, boîtier et un GPO par fader à configurer sur la console ;
-  reste le repli si le flux TCP ne portait pas les fader starts.
-- **Rétro-ingénierie de `RM2200D.exe`** : long, fragile juridiquement et inutile tant qu'une capture du flux suffit à apprendre les trames.
-- **Décoder d'abord, livrer ensuite** : sans la console sous la main, rien ne serait sorti ; l'apprentissage par l'exemple marche dès aujourd'hui et le
-  décodage complet viendra de la capture.
+## Rejected
+- **ECP**: this is not that console (RM4200D / Series 52); port 2008 and the `0x110E0000` command have no reason to exist on the RM2200D.
+- **GPIO as the first path** (console GPO → serial box → `--gpio`): wiring, a box and one GPO per fader to configure on the console;
+  remains the fallback if the TCP stream did not carry the fader starts.
+- **Reverse engineering `RM2200D.exe`**: long, legally fragile and unnecessary as long as a capture of the stream is enough to learn the frames.
+- **Decode first, deliver afterwards**: without the console at hand, nothing would have come out; learning by example works today and the
+  full decoding will come from the capture.
 
-## Conséquences et limites
-- ~~Tant qu'aucune capture de la vraie console n'existe : le découpage `Blocks16` est une hypothèse, les trames apprises sont opaques, la
-  numérotation des faders 3–16 est une déduction~~ — **résolu le 2026-09-24** (section « Protocole décodé ») : découpage `Dhd`, faders et touches ON
-  nommés, plus d'inférence. **Reste inconnu** : le sens du message C8 (informatif seulement), l'échelle des mesureurs (valeur brute), les touches des
-  tranches autres que ON et celles de la section centrale (identifiants à écouter, ou trame apprise), et le sens console ← poste (LED, CUE) qui
-  n'existe toujours pas. Le format des lignes de capture est stable (lectures TCP brutes, échappements compris) : c'est la vérité terrain.
-- **Complément 2026-09-24 (capture visible)** : première capture de l'exploitant « non sauvegardée » et « Ouvrir le dossier » sans effet. Le fichier
-  n'existait qu'à la première trame, la case cochée sans liaison ouverte n'écrivait rien, et le dossier était passé en argument à `explorer.exe`.
-  Désormais cocher la case crée le fichier à l'instant (ligne `INFO capture activee`), la section écrit où va la capture (fichier en cours, « démarre
-  à la connexion », dossier), « Ouvrir le dossier » ouvre le dossier lui-même par le shell avec un état écrit, et **« Copier les dernières trames »**
-  met les 200 dernières trames (heure locale + hexadécimal) dans le presse-papiers pour les coller directement dans la conversation. Client 0.2.5.
-- Un fader déjà ouvert au lancement du poste ne relance rien ; sa fermeture est un front (état inconnu → fermé) et arrête le deck si la règle le dit.
-- Les tests couvrent le découpage (alignement, recalage, brut), la liaison sur `TcpListener` local (trames, compteurs, capture, reconnexion, arrêt,
-  UDP), l'apprentissage (bruit, bascule, amorce, numérotation), la reconnaissance (fronts, anti-rebond), le service (Pulse / Tally, PFL, cartwall,
-  gardes, application à chaud), la section Paramètres (apprentissage guidé, import / export, lecture seule) et son rendu à 1280 × 720 et 1024 × 640
-  dans chaque skin.
+## Consequences and limits
+- ~~As long as no capture of the real console exists: the `Blocks16` splitting is a hypothesis, the learned frames are opaque, the
+  numbering of faders 3–16 is a deduction~~ — **resolved on 2026-09-24** ("Decoded protocol" section): `Dhd` splitting, faders and ON keys
+  named, no more inference. **Still unknown**: the meaning of the C8 message (informative only), the scale of the meters (raw value), the keys of the
+  strips other than ON and those of the central section (identifiers to listen for, or learned frame), and the console ← studio app direction (LED, CUE), which
+  still does not exist. The format of the capture lines is stable (raw TCP reads, escapes included): it is the ground truth.
+- **Addendum 2026-09-24 (visible capture)**: the operator's first capture was "not saved" and "Ouvrir le dossier" had no effect. The file
+  only existed at the first frame, the box ticked without an open link wrote nothing, and the folder was passed as an argument to `explorer.exe`.
+  Now ticking the box creates the file instantly (line `INFO capture activee`), the section writes where the capture goes (current file, "starts
+  at connection", folder), "Ouvrir le dossier" opens the folder itself through the shell with a written state, and **"Copier les dernières trames"**
+  puts the last 200 frames (local time + hexadecimal) on the clipboard to paste them straight into the conversation. Client 0.2.5.
+- A fader already open when the studio app starts triggers nothing; its closing is an edge (unknown state → closed) and stops the deck if the rule says so.
+- The tests cover the splitting (alignment, realignment, raw), the link on a local `TcpListener` (frames, counters, capture, reconnection, shutdown,
+  UDP), learning (noise, toggle, priming, numbering), recognition (edges, debounce), the service (Pulse / Tally, PFL, cart wall,
+  guards, hot application), the Paramètres section (guided learning, import / export, read-only) and its rendering at 1280 × 720 and 1024 × 640
+  in each skin.
 
-## Complément du 2026-10-01 — Paramètres › Console : les règles d'abord (refonte 2026-10, lot E)
-- L'opérateur vient régler des **règles**, pas lire des trames : la liaison tient en une ligne (« Liaison · Connectée depuis 15:21:45 · DHD
-  RM2200D 192.0.2.10:2200 · … », Connecter, Déconnecter, qui agissent toujours tout de suite) et « Réglages et diagnostic ▸ » déplie le
-  pilote, l'adresse, le port, le découpage, la recherche UDP 2201, la capture, « Copier les dernières trames » et le moniteur en clair. Le volet
-  est déplié d'office tant que ni pilote ni adresse ne sont saisis (`ConsoleSettingsViewModel.ShowLinkDetails`).
-- Liste des règles en lecture (cellules repliées plutôt que coupées) et **fiche de la règle choisie en volet à droite** (sous la liste en
-  Compact) : elle n'est plus sous la ligne de flottaison. Plus aucun vert dans la section (Connecter, Ajouter une règle, Apprendre… sont
-  secondaires) : le vert de la fenêtre est Enregistrer. Importer / Exporter passent dans l'en-tête de la section.
-- Suppression d'une règle : `Confirm("Supprimer la règle « … » ?", …, "Supprimer la règle", Destructive)`. Messages « … puis Enregistrer »
-  en casse de phrase. Comportement, protocole et fichier `console.json` inchangés.
+## Addendum of 2026-10-01 — Paramètres › Console: rules first (2026-10 rework, batch E)
+- The operator comes to set **rules**, not to read frames: the link fits in one line ("Liaison · Connectée depuis 15:21:45 · DHD
+  RM2200D 192.0.2.10:2200 · … ", Connecter, Déconnecter, which always act immediately) and "Réglages et diagnostic ▸" unfolds the
+  driver, address, port, splitting, UDP 2201 search, capture, "Copier les dernières trames" and the plain-language monitor. The pane
+  is unfolded by default as long as neither driver nor address is entered (`ConsoleSettingsViewModel.ShowLinkDetails`).
+- Rules list for reading (cells wrapped rather than cut) and **details of the chosen rule in a pane on the right** (below the list in
+  Compact): it is no longer below the fold. No more green in the section (Connecter, Ajouter une règle, Apprendre… are
+  secondary): the window's green is Enregistrer. Importer / Exporter move into the section header.
+- Deleting a rule: `Confirm("Supprimer la règle « … » ?", …, "Supprimer la règle", Destructive)`. "… puis Enregistrer" messages
+  in sentence case. Behaviour, protocol and the `console.json` file unchanged.

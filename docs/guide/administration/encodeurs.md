@@ -1,43 +1,45 @@
-# Encodeurs et Icecast
+# Encoders and Icecast
 
-Le serveur encode le bus antenne par FFmpeg et le pousse vers Icecast 2 ou SHOUTcast, en MP3, AAC, Opus ou FLAC sans perte. Les titres
-partent par une connexion séparée au départ de chaque élément ; une coupure réseau ne coupe ni l'antenne ni les auditeurs déjà connectés.
+**English** · [Français](encodeurs.fr.md)
 
-## Ajouter un profil
+The server encodes the air bus with FFmpeg and pushes it to Icecast 2 or SHOUTcast, in MP3, AAC, Opus or lossless FLAC. Titles
+go through a separate connection at the start of each item; a network cut does not cut the air or the listeners already connected.
+
+## Add a profile
 
 ```bash
 radio-server encoder add RADIO principal --kind icecast2 --host 127.0.0.1 --port 8000 --mount /radio \
   --password … --codec mp3 --bitrate 128 --metadata delayed --delay 8
-radio-server encoder test RADIO principal --seconds 20     # sinus 1 kHz : identifiants, montage, codec, titres
+radio-server encoder test RADIO principal --seconds 20     # 1 kHz sine: credentials, mount, codec, titles
 radio-server encoder list RADIO
 ```
 
-| Option | Valeurs |
+| Option | Values |
 |---|---|
-| `--kind` | `icecast2` (défaut), `shoutcast` (v1, et v2 en mode compatible) |
-| `--codec` | `mp3`, `aac`, `opus`, `flac` (sans perte, Ogg, débit ignoré : entrée de Stereo Tool) |
-| `--bitrate`, `--rate`, `--mono` | débit (kb/s), fréquence (48000), mono |
-| `--metadata` | `off`, `immediate`, `delayed` (compense le tampon encodeur + lecteur, `--delay 8` s par défaut) |
-| `--metadata-mount /radio` | mount public qui reçoit les titres quand l'encodeur n'alimente qu'un mount d'entrée (obligatoire en FLAC avec titres) |
-| `--stream-name`, `--genre`, `--url`, `--public` | en-têtes du flux |
-| `--processor "…"` | une commande de traitement en ligne (PCM stdin → stdout) devant FFmpeg |
-| `--disabled` | profil créé désactivé |
+| `--kind` | `icecast2` (default), `shoutcast` (v1, and v2 in compatible mode) |
+| `--codec` | `mp3`, `aac`, `opus`, `flac` (lossless, Ogg, bitrate ignored: Stereo Tool input) |
+| `--bitrate`, `--rate`, `--mono` | bitrate (kb/s), sample rate (48000), mono |
+| `--metadata` | `off`, `immediate`, `delayed` (compensates the encoder + player buffer, `--delay 8` s by default) |
+| `--metadata-mount /radio` | public mount that receives the titles when the encoder only feeds an input mount (mandatory in FLAC with titles) |
+| `--stream-name`, `--genre`, `--url`, `--public` | stream headers |
+| `--processor "…"` | an inline processing command (PCM stdin → stdout) in front of FFmpeg |
+| `--disabled` | profile created disabled |
 
-Gestion : `encoder enable|disable|remove RADIO <nom>`. Les profils sont relus toutes les 60 s par le serveur.
+Management: `encoder enable|disable|remove RADIO <name>`. The server reloads the profiles every 60 s.
 
-## Comment ça tourne
+## How it runs
 
-- **Une prise sur le bus antenne** : le thread audio copie chaque bloc dans un anneau ; l'encodeur le lit à son rythme. En retard, un bloc
-  est perdu et compté : le rendu n'attend jamais.
-- **FFmpeg en sous-processus** encode au rythme réel.
-- **Reconnexion** à recul exponentiel (1, 2, 4… 60 s) ; pendant une coupure, la pompe continue, la file d'octets est bornée (6 s) et purgée
-  à la reconnexion pour repartir du direct. Incidents « flux coupé / rétabli ».
-- **Veille chaude** (un studio tient l'antenne) : l'encodeur envoie du silence au rythme réel, le montage reste ouvert, les auditeurs
-  restent connectés.
-- **Titres** : connexion HTTP séparée (`/admin/metadata` chez Icecast, `/admin.cgi` chez SHOUTcast), jamais dans le flux. Seule la musique
-  change le titre par défaut : un jingle ne le remplace pas.
-- **Auditeurs** : le serveur sonde ses serveurs de flux toutes les 15 s et relève le compteur au début et à la fin de chaque élément dans
-  l'historique de diffusion.
+- **A tap on the air bus**: the audio thread copies each block into a ring; the encoder reads it at its own pace. If it is late, a block
+  is lost and counted: the rendering never waits.
+- **FFmpeg as a subprocess** encodes at real-time pace.
+- **Reconnection** with exponential backoff (1, 2, 4… 60 s); during a cut, the pump keeps going, the byte queue is bounded (6 s) and purged
+  on reconnection to restart from the live feed. "Stream cut / restored" incidents.
+- **Hot standby** (a studio holds the air): the encoder sends silence at real-time pace, the mount stays open, the listeners
+  stay connected.
+- **Titles**: a separate HTTP connection (`/admin/metadata` on Icecast, `/admin.cgi` on SHOUTcast), never in the stream. Only music
+  changes the title by default: a jingle does not replace it.
+- **Listeners**: the server polls its stream servers every 15 s and records the counter at the start and end of each item in the
+  airing history.
 
 ## Now-playing
 
@@ -46,21 +48,21 @@ radio-server nowplaying RADIO --format "{artist} - {title}" --kinds Music,News \
   --text /var/lib/radio-server/np.txt --json /var/lib/radio-server/np.json --webhook https://…
 ```
 
-Fichiers texte / JSON / XML écrits atomiquement et webhook JSON, mêmes règles de titre que les encodeurs.
+Text / JSON / XML files written atomically and a JSON webhook, with the same title rules as the encoders.
 
-## Un Icecast à côté du serveur
+## An Icecast next to the server
 
-Le chart fournit un Icecast (`icecast.enabled`) : un point de montage `/<code en minuscules>` par station, avec une sortie « web » MP3 128 kb/s créée d'office si la station n'en a pas ; une sortie réglée à la main n'est jamais modifiée. Docker Compose en propose un de contrôle (`--profile icecast`).
-Voir [Icecast maison et flux public](../../kubernetes.md#icecast-maison-et-flux-public).
+The chart provides an Icecast (`icecast.enabled`): one mount point `/<lower-case code>` per station, with a "web" MP3 128 kb/s output created automatically if the station has none; an output set by hand is never modified. Docker Compose offers a test one (`--profile icecast`).
+See [Home-made Icecast and public stream](../../kubernetes.md#home-run-icecast-and-public-stream).
 
-Contrôle des sources : `curl -s http://<icecast>:8000/status-json.xsl | jq '.icestats.source[] | {listenurl, listeners, server_type}'`.
+Checking the sources: `curl -s http://<icecast>:8000/status-json.xsl | jq '.icestats.source[] | {listenurl, listeners, server_type}'`.
 
-Le serveur relit ses sorties toutes les 60 s, et tout de suite quand on les modifie par l'API ou l'administration web.
+The server reloads its outputs every 60 s, and immediately when they are changed through the API or the web administration.
 
-## Diagnostic
+## Diagnostics
 
-`radio-server encoder listen --port 8000` lance un mini serveur Icecast local qui accepte une source et affiche ce qu'il reçoit (sans
-diffusion) : utile pour tester un profil ou un soak sans toucher au vrai serveur.
+`radio-server encoder listen --port 8000` starts a small local Icecast server that accepts a source and shows what it receives (without
+broadcasting): useful for testing a profile or a soak test without touching the real server.
 
-Décisions : [ADR-0013](../../adr/0013-encodeurs-dsp-metadonnees.md), [ADR-0031](../../adr/0031-audit-heures-auditeurs.md) (auditeurs),
-[ADR-0040](../../adr/0040-chaine-stereo-tool-externe.md) (FLAC et mount public).
+Decisions: [ADR-0013](../../adr/0013-encodeurs-dsp-metadonnees.md), [ADR-0031](../../adr/0031-audit-heures-auditeurs.md) (listeners),
+[ADR-0040](../../adr/0040-chaine-stereo-tool-externe.md) (FLAC and public mount).

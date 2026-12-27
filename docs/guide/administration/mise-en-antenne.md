@@ -1,325 +1,326 @@
-# Mise en antenne : checklist
+# Going live: checklist
 
-À cocher dans l'ordre, de l'installation à la bascule. Chaque ligne se vérifie par la commande ou l'observation indiquée : rien n'est
-« supposé ». Présentation du produit et démarrage rapide : [README](../../../README.md) ; variables d'environnement :
-[configuration.md](../../configuration.md) ; installation sur Kubernetes : [kubernetes.md](../../kubernetes.md).
+**English** · [Français](mise-en-antenne.fr.md)
 
-**Conventions de ce document** : station de code `RADIO` nommée « Ma radio », fuseau `Europe/Paris`, médiathèque sous `/srv/audio`,
-adresse publique `radio.example.org`. Remplacer par les valeurs de la station.
+To be ticked in order, from installation to cut-over. Each line is checked with the command or observation given: nothing is
+"assumed". Product overview and quick start: [README](../../../README.md); environment variables:
+[configuration.md](../../configuration.md); installation on Kubernetes: [kubernetes.md](../../kubernetes.md).
 
-Les commandes `radio-server …` se lancent **dans le conteneur du serveur**. Pour les écrire telles quelles :
+**Conventions of this document**: a station with code `RADIO` named "Ma radio", time zone `Europe/Paris`, library under `/srv/audio`,
+public address `radio.example.org`. Replace them with the station's values.
+
+The `radio-server …` commands are run **inside the server container**. To type them as they are:
 
 ```bash
-# Docker Compose (dans deploy/docker/)
+# Docker Compose (in deploy/docker/)
 alias radio-server='docker compose exec radio-server /app/radio-server'
-# Kubernetes (release « radio-server » dans l'espace de noms « radio », voir docs/kubernetes.md)
+# Kubernetes (release "radio-server" in the namespace "radio", see docs/kubernetes.md)
 alias radio-server='kubectl -n radio exec -i deploy/radio-server -c radio-server -- /app/radio-server'
 ```
 
-Journal du serveur : `docker compose logs -f radio-server` ou `kubectl -n radio logs -f deploy/radio-server -c radio-server`
-(`RADIO_LOG_FORMAT=json` : une ligne JSON par événement, voir [configuration.md](../../configuration.md)).
+Server log: `docker compose logs -f radio-server` or `kubectl -n radio logs -f deploy/radio-server -c radio-server`
+(`RADIO_LOG_FORMAT=json`: one JSON line per event, see [configuration.md](../../configuration.md)).
 
-## Prérequis
+## Prerequisites
 
-- **Calcul** : 2 cœurs réservés et 2 Go de mémoire pour le serveur ; 4 cœurs avec Stereo Tool intégré. MariaDB : 0,25 cœur et 512 Mo à
-  1 Go. Sous Kubernetes, **pas de limite CPU** sur le serveur (le quota CFS étrangle le thread audio par rafales : overruns sur le flux).
-- **Horloge** synchronisée (NTP) sur l'hôte ou les nœuds : les heures fixes partent à la seconde. Le fuseau d'antenne est celui de la
-  station en base (`station add … --tz`), pas celui de la machine.
-- **Base** : MariaDB 10.11, jeu de caractères `utf8mb4` (intégrée au Compose et au chart, ou base externe).
-- **Stockage** :
-  - volume de données `/var/lib/radio-server` : piges (logger d'antenne), voice tracks, flux de mise à jour des postes, certificat TLS
-    auto-signé, presets et licence de Stereo Tool. À sauvegarder avec la base ;
-  - médiathèque montée sous `/srv/audio` (disque local, NFS, SMB), **au même chemin** que celui déclaré en base par `root add` ; en
-    écriture pour l'utilisateur du conteneur (UID / GID 999) si les postes y ajoutent des fichiers.
+- **Compute**: 2 reserved cores and 2 GB of memory for the server; 4 cores with the built-in Stereo Tool. MariaDB: 0.25 core and 512 MB to
+  1 GB. On Kubernetes, **no CPU limit** on the server (the CFS quota chokes the audio thread in bursts: overruns on the stream).
+- **Clock** synchronised (NTP) on the host or nodes: fixed times start to the second. The air's time zone is the station's
+  in the database (`station add … --tz`), not the machine's.
+- **Database**: MariaDB 10.11, `utf8mb4` character set (bundled with Compose and the chart, or an external database).
+- **Storage**:
+  - data volume `/var/lib/radio-server`: air-check recordings (air logger), voice tracks, studio app update feed, self-signed
+    TLS certificate, Stereo Tool presets and licence. To be backed up with the database;
+  - library mounted under `/srv/audio` (local disk, NFS, SMB), **at the same path** as the one declared in the database by `root add`; writable
+    by the container user (UID / GID 999) if the studio apps add files to it.
 
-  Encombrement des piges (MP3 à débit constant, une heure par fichier, 30 jours de rétention par défaut, minimum légal en France) :
+  Size of the air-check recordings (constant-bitrate MP3, one hour per file, 30 days of retention by default, the legal minimum in France):
 
-  | Qualité | Une heure | 30 jours |
+  | Quality | One hour | 30 days |
   |---|---|---|
-  | 64 kb/s (voix) | ≈ 29 Mo | ≈ 21 Go |
-  | 128 kb/s (défaut, recommandé) | ≈ 58 Mo | ≈ 41 Go |
-  | 192 kb/s | ≈ 86 Mo | ≈ 62 Go |
-  | 320 kb/s (maximum) | ≈ 144 Mo | ≈ 104 Go |
+  | 64 kb/s (voice) | ≈ 29 MB | ≈ 21 GB |
+  | 128 kb/s (default, recommended) | ≈ 58 MB | ≈ 41 GB |
+  | 192 kb/s | ≈ 86 MB | ≈ 62 GB |
+  | 320 kb/s (maximum) | ≈ 144 MB | ≈ 104 GB |
 
-  Avec le [stockage S3 des piges](../../administration-web.md#stockage-s3-des-piges), le disque ne garde que la conservation locale (48 h par défaut, soit ≈ 2,8 Go à 128 kb/s). Gardez de quoi tenir une panne du service de plusieurs jours : une heure attend sur le disque tant qu'elle n'est pas partie, et le logger s'arrête sous 2 Go libres. Le bucket garde la rétention entière.
+  With [S3 storage of the air-check recordings](../../administration-web.md#s3-storage-of-air-check-recordings), the disk only keeps the local retention (48 h by default, i.e. ≈ 2.8 GB at 128 kb/s). Keep enough to ride out a service outage of several days: an hour waits on the disk until it has been uploaded, and the logger stops under 2 GB free. The bucket keeps the full retention.
 
-- **Réseau** : API (REST, WebSocket, `/updates/`) joignable par les studios seulement (8443 en HTTPS sous Compose, ou l'Ingress sous
-  Kubernetes) ; interface web de Stereo Tool (8091, sans mot de passe) **jamais** exposée directement ; sortie vers les serveurs Icecast /
-  SHOUTcast de diffusion, et vers le service S3 des piges s'il est utilisé.
+- **Network**: API (REST, WebSocket, `/updates/`) reachable by the studios only (8443 over HTTPS on Compose, or the Ingress on
+  Kubernetes); Stereo Tool's web interface (8091, no password) **never** exposed directly; outbound to the broadcast Icecast /
+  SHOUTcast servers, and to the S3 service for the air-check recordings if it is used.
 
 ## Installation
 
-- [ ] **Docker Compose** (une machine, petites stations) : `deploy/docker/`, démarrage en cinq minutes décrit dans le [README](../../../README.md).
-- [ ] **Kubernetes** (production) : chart Helm `deploy/helm/radio-server`, guide complet dans [kubernetes.md](../../kubernetes.md) (base intégrée
-  ou externe, médiathèque, Ingress et TLS, NetworkPolicy, Stereo Tool, Icecast de contrôle).
-- [ ] Schéma à jour : `radio-server migrate` → « Schema pret (0 migration(s) en attente) » (fait à chaque démarrage par le service `init`
-  de Compose et par le conteneur d'initialisation du chart).
-- [ ] Station créée : `radio-server station add RADIO "Ma radio" --tz Europe/Paris --if-missing`, puis `radio-server station list` (Compose
-  et le chart la créent au premier démarrage).
-- [ ] Compte de départ : `RADIO_ADMIN_PASSWORD` fixe le mot de passe initial d'`admin`, super administrateur, quand la base n'a aucun compte (jamais écrit
-  au journal) ; sans lui, le serveur en tire un au sort et l'écrit **une fois** au journal (« Aucun compte : administrateur « admin » cree
-  avec le mot de passe … »). Le changer : `radio-server user set admin --password '…'`.
-- [ ] Comptes studio : page Comptes de l'administration web, ou `radio-server user add julie --allow 'antenne.*@RADIO,mediatheque.voir@RADIO,mediatheque.ecouter@RADIO' --password '…'`. Un compte neuf n'a aucun droit ; les droits se règlent par catégorie, droit par droit et par station ([ADR-0059](../../adr/0059-droits-par-compte.md)). `--role host --stations RADIO` reste accepté par les anciens scripts : il écrit les règles de cet ancien rôle.
-- [ ] Code par téléphone (ADR-0056, `RADIO_TOTP`, actif par défaut) : à sa première connexion par mot de passe, poste comme administration web, chaque compte relie une appli de son téléphone,
-  instructions à l'écran. Prévenez les studios. Notez où sont les codes de secours d'au moins un super administrateur ; sinon `radio-server user totp-reset <compte>` sur le serveur. Les téléphones reliés sont chiffrés avec `RADIO_SECRETS_KEY` (ou `secrets.key`) : à sauvegarder à part de la base ; sans elle, tous les comptes sont à réinitialiser.
+- [ ] **Docker Compose** (one machine, small stations): `deploy/docker/`, five-minute start described in the [README](../../../README.md).
+- [ ] **Kubernetes** (production): Helm chart `deploy/helm/radio-server`, full guide in [kubernetes.md](../../kubernetes.md) (bundled
+  or external database, library, Ingress and TLS, NetworkPolicy, Stereo Tool, test Icecast).
+- [ ] Schema up to date: `radio-server migrate` → "Schema pret (0 migration(s) en attente)" (done at every start by the `init` service
+  of Compose and by the chart's init container).
+- [ ] Station created: `radio-server station add RADIO "Ma radio" --tz Europe/Paris --if-missing`, then `radio-server station list` (Compose
+  and the chart create it at the first start).
+- [ ] Starter account: `RADIO_ADMIN_PASSWORD` sets the initial password of `admin`, a super administrator, when the database has no account (never written
+  to the log); without it, the server draws one at random and writes it **once** to the log ("Aucun compte : administrateur « admin » cree
+  avec le mot de passe …"). Change it: `radio-server user set admin --password '…'`.
+- [ ] Studio accounts: the Comptes (Accounts) page of the web administration, or `radio-server user add julie --allow 'antenne.*@RADIO,mediatheque.voir@RADIO,mediatheque.ecouter@RADIO' --password '…'`. A new account has no permission; permissions are set by category, permission by permission and per station ([ADR-0059](../../adr/0059-droits-par-compte.md)). `--role host --stations RADIO` is still accepted by old scripts: it writes the rules of that old role.
+- [ ] Phone code (ADR-0056, `RADIO_TOTP`, on by default): at its first password sign-in, studio app or web administration, each account links an app on their phone,
+  instructions on screen. Warn the studios. Note where the recovery codes of at least one super administrator are; otherwise `radio-server user totp-reset <account>` on the server. Linked phones are encrypted with `RADIO_SECRETS_KEY` (or `secrets.key`): back it up apart from the database; without it, all the accounts have to be reset.
 
-## Accès des postes et TLS de l'API (ADR-0039, ADR-0042)
+## Studio app access and API TLS (ADR-0039, ADR-0042)
 
-- **Kubernetes** : TLS terminé à l'Ingress avec un certificat public (cert-manager) et `RADIO_API_TLS=off`. Les postes se connectent à
-  `https://radio.example.org`, sans port ; un certificat valide est accepté sans épinglage et son renouvellement est transparent.
-  `RADIO_TRUSTED_PROXIES` désigne le réseau du contrôleur d'Ingress (adresse réelle des postes dans l'audit, HTTPS reconnu).
-- **Docker Compose** : HTTPS sur 8443 avec un **certificat auto-signé** généré au premier démarrage dans le volume de données
-  (`RADIO_TLS_DIR`, défaut `/var/lib/radio-server/tls`). Au premier contact, chaque poste enregistre l'empreinte SHA-256 du certificat
-  (confiance au premier contact) et l'affiche dans ses paramètres : la comparer une fois à `radio-server tls fingerprint`. Un poste qui voit
-  une autre empreinte refuse la connexion et le dit.
-  - Certificat fourni plutôt qu'auto-signé : `RADIO_API_TLS=/chemin/cert.pem` + `RADIO_API_TLS_KEY=/chemin/key.pem`, ou un `.pfx` +
+- **Kubernetes**: TLS terminated at the Ingress with a public certificate (cert-manager) and `RADIO_API_TLS=off`. The studio apps connect to
+  `https://radio.example.org`, without a port; a valid certificate is accepted without pinning and its renewal is transparent.
+  `RADIO_TRUSTED_PROXIES` names the Ingress controller's network (real address of the studio apps in the audit, HTTPS recognised).
+- **Docker Compose**: HTTPS on 8443 with a **self-signed certificate** generated at the first start in the data volume
+  (`RADIO_TLS_DIR`, default `/var/lib/radio-server/tls`). On first contact, each studio app records the certificate's SHA-256 fingerprint
+  (trust on first contact) and shows it in its settings: compare it once with `radio-server tls fingerprint`. A studio app that sees
+  another fingerprint refuses the connection and says so.
+  - Supplied certificate instead of self-signed: `RADIO_API_TLS=/path/cert.pem` + `RADIO_API_TLS_KEY=/path/key.pem`, or a `.pfx` +
     `RADIO_API_TLS_PFX_PASSWORD`.
-  - HTTP en clair (`RADIO_API_PORT`, 8080) : `RADIO_API_HTTP=local` le limite à la boucle locale du conteneur, `off` l'éteint.
-  - Renouvellement : `radio-server tls renew`, redémarrer le serveur, puis sur chaque poste « oublier l'empreinte » et se reconnecter.
-- **Flux de mise à jour des postes** : le serveur sert sous `/updates/` le contenu de `RADIO_UPDATES_ROOT` (défaut
-  `/var/lib/radio-server/updates`, sur le volume de données). Avec `RADIO_UPDATES_SOURCE` (chart : `updates.source.url`), le serveur y reprend seul les versions du poste
-  compatibles avec lui (ADR-0055) ; sans source, on les y dépose à la main ([Proposer une version du poste](publication-poste.md)). Les postes s'y mettent à jour seuls, jamais pendant
-  l'antenne. Le premier poste s'installe depuis `/admin/telecharger`.
+  - Plain HTTP (`RADIO_API_PORT`, 8080): `RADIO_API_HTTP=local` limits it to the container's loopback, `off` turns it off.
+  - Renewal: `radio-server tls renew`, restart the server, then on each studio app "forget the fingerprint" and sign in again.
+- **Studio app update feed**: the server serves the contents of `RADIO_UPDATES_ROOT` under `/updates/` (default
+  `/var/lib/radio-server/updates`, on the data volume). With `RADIO_UPDATES_SOURCE` (chart: `updates.source.url`), the server picks up by itself the studio app versions
+  compatible with it (ADR-0055); without a source, you drop them there by hand ([Publish a studio app version](publication-poste.md)). The studio apps update themselves from it, never during
+  the air. The first studio app is installed from `/admin/telecharger`.
 
-## Médiathèque
+## Library
 
-- [ ] Médiathèque montée sous `/srv/audio` dans le conteneur ; lecture vérifiée :
-  `docker compose exec radio-server ls /srv/audio | head` (ou `kubectl -n radio exec deploy/radio-server -c radio-server -- ls /srv/audio`).
-- [ ] Catégories créées **avant** les racines (une racine refuse un code de catégorie inconnu) :
+- [ ] Library mounted under `/srv/audio` in the container; reading checked:
+  `docker compose exec radio-server ls /srv/audio | head` (or `kubectl -n radio exec deploy/radio-server -c radio-server -- ls /srv/audio`).
+- [ ] Categories created **before** the roots (a root refuses an unknown category code):
   `radio-server category add RADIO MUSIQUE "Musique" --kind Music`, `radio-server category add RADIO ID "Identifiants" --kind Id`,
   `radio-server category add RADIO PUB "Publicité" --kind Ad`.
-- [ ] Racines déclarées et scan complet : `radio-server root add RADIO /srv/audio/musique --kind Music --category MUSIQUE`, puis
-  `radio-server scan RADIO` (long sur une grosse médiathèque : tags, empreintes, sonie EBU R128, marqueurs, formes d'onde) ;
-  `radio-server stats RADIO` : aucun fichier manquant, analyse faite.
-- [ ] Ajout depuis les postes (ADR-0035) : la racine de la catégorie est inscriptible par l'utilisateur du conteneur (UID / GID 999 ;
-  sous Kubernetes, `fsGroup` ou options de montage SMB, voir [kubernetes.md](../../kubernetes.md)).
+- [ ] Roots declared and full scan: `radio-server root add RADIO /srv/audio/musique --kind Music --category MUSIQUE`, then
+  `radio-server scan RADIO` (long on a large library: tags, fingerprints, EBU R128 loudness, markers, waveforms);
+  `radio-server stats RADIO`: no missing file, analysis done.
+- [ ] Adding from the studio apps (ADR-0035): the root of the category is writable by the container user (UID / GID 999;
+  on Kubernetes, `fsGroup` or SMB mount options, see [kubernetes.md](../../kubernetes.md)).
 
-## Migration depuis mAirList (ADR-0032)
+## Migration from mAirList (ADR-0032)
 
-Facultatif : reprise d'une base mAirList existante (catégories, médiathèque, marqueurs, masques, règles, séquences, horloges, grille,
-écrans, campagnes, historique de diffusion). Les correspondances (dossiers mAirList → natures de catégorie, écrans publicitaires) se
-règlent par options ou par fichier de correspondance : [migration-mairlist.md](../../migration-mairlist.md).
+Optional: taking over an existing mAirList database (categories, library, markers, masks, rules, sequences, clocks, weekly grid,
+breaks, campaigns, airing history). The mappings (mAirList folders → category kinds, ad breaks) are
+set by options or by a mapping file: [migration-mairlist.md](../../migration-mairlist.md).
 
-1. **Médias** : copier le stockage mAirList sous une racine stable de la médiathèque (`rsync`, `rclone`), par exemple `/srv/audio`.
-2. **Base source** : vider les tables utiles de la base mAirList (`mariadb-dump --single-transaction --quick <base> items item_folders
+1. **Media**: copy the mAirList storage under a stable root of the library (`rsync`, `rclone`), for example `/srv/audio`.
+2. **Source database**: dump the useful tables of the mAirList database (`mariadb-dump --single-transaction --quick <database> items item_folders
    folders item_cuemarkers item_attributes item_restrictions playlistlog playlist_info folder_config config station_config musictemplates
    musictemplate_assignment templates template_assignment subplaylists item_campaigns item_campaign_entries item_campaign_stations storages`,
-   sans la table `playlist`), puis la charger dans une base `mairlist_src` lisible par le compte du serveur (`GRANT SELECT`).
-3. **Import à blanc** : `radio-server migrate-mairlist RADIO --source "Server=…;Database=mairlist_src;User=…;Password=…;CharSet=utf8mb4"
-   --root /srv/audio --dry-run` ; lire le rapport (compteurs et avertissements, écrit aussi dans `/tmp/migrate-mairlist-<date>.txt` du
-   conteneur) : éléments ignorés, commandes et flux désactivés, cases « Special », correspondance appliquée (familles des dossiers,
-   écrans). Le dossier commun des stockages mAirList est déduit de la base (`--prefix` pour le forcer) ; `--print-mapping` puis
-   `--mapping` pour corriger la correspondance ([migration-mairlist.md](../../migration-mairlist.md)) ; `--no-check-files` si la copie des
-   médias n'est pas finie.
-4. **Import** : la même commande sans `--dry-run` (relancer = mise à jour, idempotent).
-5. **Scan** : `radio-server scan RADIO --keep-metadata` (format, sonie, forme d'onde, fichiers manquants) **sans écraser** les titres et
-   artistes curés dans mAirList.
-6. **Vérifier** : `program clocks RADIO`, `program sequences RADIO`, `program campaigns RADIO`, `program rules RADIO`,
-   `program category-rules RADIO`, puis `program generate RADIO <date> 24` et comparer une journée aux heures mAirList de la même date
-   (dossiers aux mêmes positions, durées d'écran, séparations).
+   without the `playlist` table), then load it into a `mairlist_src` database readable by the server's account (`GRANT SELECT`).
+3. **Dry-run import**: `radio-server migrate-mairlist RADIO --source "Server=…;Database=mairlist_src;User=…;Password=…;CharSet=utf8mb4"
+   --root /srv/audio --dry-run`; read the report (counters and warnings, also written to `/tmp/migrate-mairlist-<date>.txt` in the
+   container): ignored items, disabled commands and streams, "Special" slots, mapping applied (folder families,
+   breaks). The common folder of the mAirList storages is deduced from the database (`--prefix` to force it); `--print-mapping` then
+   `--mapping` to correct the mapping ([migration-mairlist.md](../../migration-mairlist.md)); `--no-check-files` if the copy of the
+   media is not finished.
+4. **Import**: the same command without `--dry-run` (running it again = update, idempotent).
+5. **Scan**: `radio-server scan RADIO --keep-metadata` (format, loudness, waveform, missing files) **without overwriting** the titles and
+   artists curated in mAirList.
+6. **Check**: `program clocks RADIO`, `program sequences RADIO`, `program campaigns RADIO`, `program rules RADIO`,
+   `program category-rules RADIO`, then `program generate RADIO <date> 24` and compare one day with the mAirList hours of the same date
+   (folders at the same positions, break durations, separations).
 
-## Programmation
+## Scheduling
 
-- [ ] Règles de rotation : `radio-server program rules RADIO --artist 60 --title 180` ; surcharges par catégorie :
+- [ ] Rotation rules: `radio-server program rules RADIO --artist 60 --title 180`; per-category overrides:
   `radio-server program category-rule RADIO ID --title 0 --artist 0 --track 0 --album 0`.
-- [ ] Horloges et grille : `radio-server program demo RADIO` pour partir d'une horloge standard sur toute la grille, puis l'ajuster depuis
-  un poste ; relecture `radio-server program clocks RADIO`.
-- [ ] Génération d'essai : `radio-server program generate RADIO <yyyy-MM-dd> 24` → aucune erreur, alertes lues et comprises
-  (`radio-server program log RADIO <yyyy-MM-dd> <heure>`).
-- [ ] Événements et actions (jingle du top horaire, flash, écrans) : `radio-server event list RADIO`, essai à blanc
-  `radio-server event test RADIO <nom>`.
+- [ ] Clocks and weekly grid: `radio-server program demo RADIO` to start from a standard clock over the whole grid, then adjust it from
+  a studio app; check with `radio-server program clocks RADIO`.
+- [ ] Trial generation: `radio-server program generate RADIO <yyyy-MM-dd> 24` → no error, alerts read and understood
+  (`radio-server program log RADIO <yyyy-MM-dd> <hour>`).
+- [ ] Events and actions (top-of-the-hour jingle, news flash, breaks): `radio-server event list RADIO`, dry-run test
+  `radio-server event test RADIO <name>`.
 
-### Heures complètes et écrans dans l'heure (compléments ADR-0011 / ADR-0020)
+### Full hours and breaks within the hour (additions to ADR-0011 / ADR-0020)
 
-Une heure d'antenne fait **60:00 écrans compris** (−5 s / +10 s). Un écran publicitaire est une **liste séparée** avec sa minute et sa
-durée cible : `radio-server program list add RADIO ECRAN15 --name "Écran H15" --minute 15 --target 90`. « Générer » produit d'abord les
-écrans (spots réservés par les campagnes, comblés jusqu'à la durée cible), **puis** la liste principale, qui leur réserve leur place.
+An air hour is **60:00 long, breaks included** (−5 s / +10 s). An ad break is a **separate list** with its minute and its
+target duration: `radio-server program list add RADIO ECRAN15 --name "Écran H15" --minute 15 --target 90`. "Générer" (Generate) first produces the
+breaks (spots reserved by the campaigns, filled up to the target duration), **then** the main list, which reserves their place for them.
 
-- **Écran intégré à l'heure** : un créneau d'horloge « Écran (liste séparée) » recopie les lignes de l'écran à sa place dans l'heure
-  principale ; l'écran est alors visible d'avance dans la programmation et dans la playlist (bandeau « ÉCRAN H15 · 1:35 »), et son événement
-  ne l'insère pas une seconde fois.
-- **Écran inséré par événement** : sans créneau Écran, un événement l'insère à sa minute :
-  `radio-server event add RADIO "Écran H15" --hourly 15 --actions "InsertList list=ECRAN15"`. Garder ces événements tant qu'une horloge de
-  la grille n'a pas ses créneaux Écran : ils ne doublent jamais un écran intégré. Un écran planifié qu'aucun événement n'insère et
-  qu'aucun créneau n'intègre est signalé sur l'heure principale (« Écran non inséré »).
-- **Contrôle** : `radio-server program log RADIO <date> <heure>` écrit l'écart de l'heure (« +0:04 (ecrans integres : 02:55) ») entre
-  −0:05 et +0:10 ; `--list ECRAN15` montre l'heure de l'écran (« INTEGREE a l'heure principale »). À l'antenne, le journal écrit à chaque
-  écran « InsertList ECRAN15 : écran intégré à l'heure principale … : pas de seconde insertion ».
-- **Régénérer** les heures futures non chargées après un changement d'horloge : `radio-server program generate RADIO <date> <heures>
-  --keep-manual` (toutes les listes, écrans d'abord ; `--keep-manual` garde les heures retouchées à la main). Les heures déjà chargées
-  dans la playlist ne sont jamais régénérées (« Heure déjà à l'antenne »). Une seule génération à la fois par station : si la génération
-  automatique tourne, la commande attend jusqu'à 2 min.
+- **Break merged into the hour**: a clock slot "Écran (liste séparée)" (break (separate list)) copies the lines of the break into their place in the main
+  hour; the break is then visible in advance in scheduling and in the playlist (banner "ÉCRAN H15 · 1:35"), and its event
+  does not insert it a second time.
+- **Break inserted by an event**: without a Break slot, an event inserts it at its minute:
+  `radio-server event add RADIO "Écran H15" --hourly 15 --actions "InsertList list=ECRAN15"`. Keep these events as long as a clock of
+  the weekly grid does not have its Break slots: they never double a merged break. A planned break that no event inserts and
+  no slot merges is flagged on the main hour ("Écran non inséré" (Break not inserted)).
+- **Check**: `radio-server program log RADIO <date> <hour>` writes the offset of the hour ("+0:04 (ecrans integres : 02:55)") between
+  −0:05 and +0:10; `--list ECRAN15` shows the break's hour ("INTEGREE a l'heure principale"). On the air, the log writes for each
+  break "InsertList ECRAN15 : écran intégré à l'heure principale … : pas de seconde insertion".
+- **Regenerate** the future hours that are not loaded after a clock change: `radio-server program generate RADIO <date> <hours>
+  --keep-manual` (all the lists, breaks first; `--keep-manual` keeps the hours edited by hand). Hours already loaded
+  into the playlist are never regenerated ("Heure déjà à l'antenne" (Hour already on air)). Only one generation at a time per station: if automatic generation
+  is running, the command waits up to 2 min.
 
-**Génération automatique** (par défaut, rien à régler) : chaque nuit à 03:30 heure locale de la station, toutes les listes de l'heure
-suivante à J+14, sans toucher aux heures existantes ; rattrapage au démarrage de `run` si moins de 14 jours sont planifiés ; incident au
-poste si la programmation s'arrête dans moins de 7 jours ou si une génération échoue. Réglages à chaud :
-`radio-server station set RADIO --auto-generate on --auto-generate-at 03:30 --auto-generate-days 14 --auto-generate-alert 7`, relecture
-`radio-server station show RADIO` (`default` rend une valeur par défaut ; `run --no-autogenerate` pour un lancement seulement).
+**Automatic generation** (by default, nothing to set): every night at 03:30 local time of the station, all the lists of the following
+hour up to D+14, without touching existing hours; catch-up at the start of `run` if fewer than 14 days are scheduled; an incident in the studio
+app if scheduling stops in less than 7 days or if a generation fails. Settings on the fly:
+`radio-server station set RADIO --auto-generate on --auto-generate-at 03:30 --auto-generate-days 14 --auto-generate-alert 7`, check with
+`radio-server station show RADIO` (`default` restores a default value; `run --no-autogenerate` for one launch only).
 
-### Bouche-trous et secours (compléments ADR-0011 / ADR-0015)
+### Filler and fallback (additions to ADR-0011 / ADR-0015)
 
-Un trou avant une heure fixe est comblé par un **bouche-trou** ; un silence d'antenne en AUTO déclenche la **reprise de secours**.
-Sources par station, en base, lues à chaque demande (aucun redémarrage) :
+A gap before a fixed time is filled by a **filler**; dead air in AUTO triggers the **fallback recovery**.
+Sources per station, in the database, read on every request (no restart):
 
-- [ ] `radio-server station set RADIO --filler-short COMBLAGES --filler-long default --emergency-category SECOURS` (codes de catégories de
-  la station ; `default` ou `-` rend la valeur par défaut : courts aucun, longs « musique de l'heure », secours = longs puis toute la
-  musique), puis `radio-server station show RADIO`. Le même résumé est écrit au journal au démarrage de `run` (« Bouche-trous … »). Un code
-  inconnu est refusé.
-- **Règles** : un trou de 3 à 60 s prend d'abord les comblages courts (tout élément de la catégorie configurée, même de nature Pub), au
-  plus juste ; au-delà, la musique de l'heure (catégories musicales du log de l'heure, sinon de son horloge), puis le secours, puis toute
-  la musique, plusieurs titres enchaînés jusqu'au top si nécessaire, seul le dernier coupé en fondu. Toujours de la musique hors comblage
-  configuré, 7 min au plus par élément, rotation de la station respectée ; jamais une fiche hors diffusion ni une catégorie hors antenne par
-  convention de nommage (nom ou code commençant par « > », ou par « Z » suivi d'un séparateur, comme « Z ARCHIVES ») sauf si elle est
-  configurée explicitement.
-- **Contrôle** : le journal écrit « Bouche-trou (catégorie …, 1 titre) avant l'heure fixe 19:00 : trou de 0:42 », « Secours : 5 titre(s)
-  de catégorie de secours … » ; jamais un tapis seul ni une émission d'une heure.
+- [ ] `radio-server station set RADIO --filler-short COMBLAGES --filler-long default --emergency-category SECOURS` (category codes of
+  the station; `default` or `-` restores the default value: short ones none, long ones "music of the hour", fallback = long ones then all
+  the music), then `radio-server station show RADIO`. The same summary is written to the log at the start of `run` ("Bouche-trous …"). An unknown code
+  is refused.
+- **Rules**: a gap of 3 to 60 s first takes the short fillers (any item of the configured category, even of kind Ad), as close
+  as possible; beyond that, the music of the hour (music categories of the hour's log, otherwise of its clock), then the fallback, then all
+  the music, several tracks chained until the top if needed, only the last one faded out. Always music outside the configured filler, 7 min at most per item, the station's rotation respected; never an item taken off air nor a category kept off the air by
+  naming convention (name or code starting with ">", or with "Z" followed by a separator, such as "Z ARCHIVES") unless it is configured
+  explicitly.
+- **Check**: the log writes "Bouche-trou (catégorie …, 1 titre) avant l'heure fixe 19:00 : trou de 0:42", "Secours : 5 titre(s)
+  de catégorie de secours …"; never a bed alone nor a one-hour show.
 
-## Diffusion
+## Broadcast
 
-- [ ] Encodeurs : `radio-server encoder add RADIO principal --kind icecast2 --host icecast.example.org --port 8000 --mount /live
-  --password '…' --codec mp3 --bitrate 128`, puis `radio-server encoder test RADIO principal` ; source visible dans l'administration
-  Icecast. Les sorties se règlent aussi depuis l'administration web (`/admin`, écran Diffusion, droit `diffusion.sorties` : nom, serveur, point de montage, mot de passe en écriture
-  seule, codec, signal traité ou brut, « Tester la connexion »). Icecast de contrôle dans le cluster : option `icecast` du chart.
-- [ ] Métadonnées : titre visible dans un lecteur à chaque départ ; export now-playing si besoin
-  (`radio-server nowplaying RADIO --json /var/lib/radio-server/nowplaying.json` ou `--webhook <url>`).
-- [ ] Logger d'antenne : une pige par heure sous `RADIO_LOGGER_ROOT` (défaut `/var/lib/radio-server/logger/RADIO/<aaaa-MM-jj>/<HH>.mp3`),
-  rétention et qualité réglables depuis l'administration web (écran Piges, droit `piges.regler`) ; espace disque suffisant (tableau des prérequis).
-- [ ] Piges sur S3, si utilisé (écran Stockage S3 des piges, droit `serveur.stockage`) : **Tester** réussit sur le vrai service ; après une heure ronde, l'objet est dans le bucket et le tableau État indique ce dernier envoi ; une heure effacée du disque s'écoute depuis un poste. Le test de bout en bout sur chaque fournisseur reste à faire ici : le dépôt ne l'essaie que contre un faux service.
-- [ ] Relevés de droits : colonnes et formats dans [reporting.md](../../reporting.md).
+- [ ] Encoders: `radio-server encoder add RADIO principal --kind icecast2 --host icecast.example.org --port 8000 --mount /live
+  --password '…' --codec mp3 --bitrate 128`, then `radio-server encoder test RADIO principal`; source visible in the Icecast
+  administration. Outputs can also be set from the web administration (`/admin`, Diffusion (Broadcast) screen, permission `diffusion.sorties`: name, server, mount point, write-only
+  password, codec, processed or raw signal, **Tester la connexion** ("Test the connection")). Test Icecast in the cluster: the chart's `icecast` option.
+- [ ] Metadata: title visible in a player at each start; now-playing export if needed
+  (`radio-server nowplaying RADIO --json /var/lib/radio-server/nowplaying.json` or `--webhook <url>`).
+- [ ] Air logger: one air-check recording per hour under `RADIO_LOGGER_ROOT` (default `/var/lib/radio-server/logger/RADIO/<yyyy-MM-dd>/<HH>.mp3`),
+  retention and quality adjustable from the web administration (Piges (Air-check recordings) screen, permission `piges.regler`); enough disk space (prerequisites table).
+- [ ] Air-check recordings on S3, if used (Stockage S3 des piges (S3 storage of the air-check recordings) screen, permission `serveur.stockage`): **Tester** ("Test") succeeds on the real service; after a full hour, the object is in the bucket and the État (Status) table shows this last upload; an hour deleted from the disk can be played from a studio app. The end-to-end test on each provider is still to be done here: the repository only tries it against a fake service.
+- [ ] Royalty reports: columns and formats in [reporting.md](../../reporting.md).
 
-## Traitement Stereo Tool intégré (ADR-0041)
+## Built-in Stereo Tool processing (ADR-0041)
 
-Stereo Tool tourne **dans** `radio-server` (`stereo_tool_cmd` en tube, supervisé) : s'il s'arrête ou se bloque, les sorties « traité »
-passent au **son brut aligné** (fondu de 40 ms), un incident « traitement » est levé et Stereo Tool est relancé ; le flux ne s'arrête
-jamais à cause de lui. Activation, bypass, preset STS, licence et interface web se règlent depuis l'administration web (`/admin`, écran
-Stereo Tool, droit `traitement.regler`). Désactivé tant
-qu'on ne l'active pas.
+Stereo Tool runs **inside** `radio-server` (`stereo_tool_cmd` in a pipe, supervised): if it stops or hangs, the "processed" outputs
+switch to the **aligned raw sound** (40 ms fade), a "traitement" (processing) incident is raised and Stereo Tool is restarted; the stream never stops
+because of it. Activation, bypass, STS preset, licence and web interface are set from the web administration (`/admin`, Stereo Tool
+screen, permission `traitement.regler`). Disabled until
+you enable it.
 
-**Stereo Tool est un logiciel propriétaire (Thimeo), jamais livré avec Radio Playout** : l'exploitant fournit le binaire et la licence.
+**Stereo Tool is proprietary software (Thimeo), never shipped with Radio Playout**: the operator supplies the binary and the licence.
 
-1. **Binaire** `stereo_tool_cmd` Linux 64 bits (version console de Stereo Tool, site de Thimeo), au choix :
-   - dans l'image, à la construction : argument `STEREOTOOL_CMD_URL` (lien du binaire, avec son empreinte SHA-256 si possible) du
-     `deploy/docker/Dockerfile`. L'image obtenue contient un logiciel tiers : la garder dans un registre privé ;
-   - par un volume monté (option `stereoTool` du chart, ou volume Compose), sans reconstruire l'image.
+1. **Binary** `stereo_tool_cmd` Linux 64-bit (the console version of Stereo Tool, from Thimeo's site), either:
+   - in the image, at build time: the `STEREOTOOL_CMD_URL` argument (link to the binary, with its SHA-256 fingerprint if possible) of
+     `deploy/docker/Dockerfile`. The resulting image contains third-party software: keep it in a private registry;
+   - through a mounted volume (the chart's `stereoTool` option, or a Compose volume), without rebuilding the image.
 
-   `RADIO_STEREOTOOL_CMD` (par exemple `/opt/stereotool/stereo_tool_cmd`) active le traitement au démarrage ; ou
-   `radio-server stereotool enable RADIO --cmd /opt/stereotool/stereo_tool_cmd` (à chaud, conservé en base). Contrôle :
-   `docker compose exec radio-server /opt/stereotool/stereo_tool_cmd -h` affiche l'aide.
-2. **Interface web** (8091 par défaut, sans mot de passe, ouverte sur toutes les interfaces du conteneur) : ne jamais publier ce port.
-   L'administration web l'ouvre par le mandataire authentifié de l'API, avec sa session ; sous Kubernetes, la NetworkPolicy du chart n'ouvre les ports qu'au
-   contrôleur d'Ingress. `--port 0` : aucune interface.
-3. **Preset et licence** (avant ou après l'activation ; aussi depuis l'administration web) : `radio-server stereotool sts RADIO
-   /srv/audio/presets/mon-preset.sts` (le fichier est copié sur le volume de données, avec les 9 précédents) ;
-   `radio-server stereotool licence RADIO` lit la clé sur l'entrée standard, jamais en argument :
-   `docker compose exec -T radio-server /app/radio-server stereotool licence RADIO < licence.txt`. Licence et presets vivent sous
-   `RADIO_STEREOTOOL_DIR` (défaut `/var/lib/radio-server/stereotool`), sur le volume de données : ils survivent aux mises à jour.
-4. **Activation** : le serveur démarre Stereo Tool sous 2 s, **calibre sa latence** (environ 4 à 5 s, brut aligné en attendant), puis passe
-   en TRAITÉ. Défauts de `stereotool enable` : `--port 8091 --delay 2000 --low-latency 0` (ne pas passer `-l`, voir ci-dessous).
-5. **Contrôle** : `radio-server stereotool status RADIO` (« Etat (serveur) : TRAITÉ — Traité par Stereo Tool (latence calibrée … ms, marge
-   … ms) ») ; journal « latence calibree … ms », ligne OnAir « | traitement TRAITÉ » ; les 20 premières lignes d'erreur de Stereo Tool
-   sont au journal.
-6. **Sorties** : chacune prend le **traité** (défaut) ou le **brut** (`encoder add … --source traite|brut`, ou depuis l'administration web).
+   `RADIO_STEREOTOOL_CMD` (for example `/opt/stereotool/stereo_tool_cmd`) enables processing at start; or
+   `radio-server stereotool enable RADIO --cmd /opt/stereotool/stereo_tool_cmd` (on the fly, kept in the database). Check:
+   `docker compose exec radio-server /opt/stereotool/stereo_tool_cmd -h` prints the help.
+2. **Web interface** (8091 by default, no password, open on all the container's interfaces): never publish this port.
+   The web administration opens it through the API's authenticated proxy, with its session; on Kubernetes, the chart's NetworkPolicy only opens the ports to the
+   Ingress controller. `--port 0`: no interface.
+3. **Preset and licence** (before or after activation; also from the web administration): `radio-server stereotool sts RADIO
+   /srv/audio/presets/mon-preset.sts` (the file is copied to the data volume, with the 9 previous ones);
+   `radio-server stereotool licence RADIO` reads the key on standard input, never as an argument:
+   `docker compose exec -T radio-server /app/radio-server stereotool licence RADIO < licence.txt`. Licence and presets live under
+   `RADIO_STEREOTOOL_DIR` (default `/var/lib/radio-server/stereotool`), on the data volume: they survive updates.
+4. **Activation**: the server starts Stereo Tool within 2 s, **calibrates its latency** (about 4 to 5 s, aligned raw in the meantime), then switches
+   to PROCESSED (TRAITÉ). Defaults of `stereotool enable`: `--port 8091 --delay 2000 --low-latency 0` (do not pass `-l`, see below).
+5. **Check**: `radio-server stereotool status RADIO` ("Etat (serveur) : TRAITÉ — Traité par Stereo Tool (latence calibrée … ms, marge
+   … ms)"); log "latence calibree … ms", OnAir line "| traitement TRAITÉ"; the first 20 error lines from Stereo Tool
+   are in the log.
+6. **Outputs**: each one takes the **processed** signal (default) or the **raw** one (`encoder add … --source traite|brut`, or from the web administration).
 
-**Latence calibrée** : à chaque démarrage de Stereo Tool (activation, preset, licence, relance), le serveur lui donne 2,4 s de signal de
-mesure (silence, balayage 60 Hz → 8 kHz à −14 dBFS, silence) **à la place** du son de l'antenne, retrouve ce balayage dans sa sortie et en
-déduit sa latence à l'échantillon. Ce signal ne part jamais vers les sorties (brut aligné pendant ce temps) et la latence ne change plus
-pendant l'antenne ; la mesure sur la musique n'est qu'un diagnostic au journal. Stereo Tool est relancé sans couture pour recalibrer si
-son entrée sature, si sa sortie déborde ou si le nombre d'échantillons dérive. Balayage introuvable deux fois (preset avec porte de
-bruit ?) : incident « Latence de Stereo Tool non calibrée ». `-l` (faible latence) n'est pas passé : Stereo Tool en tube ne prend que
-3 à 5 % d'un cœur et le retard de 2 s couvre sa latence.
+**Calibrated latency**: at every start of Stereo Tool (activation, preset, licence, restart), the server gives it 2.4 s of measurement signal
+(silence, 60 Hz → 8 kHz sweep at −14 dBFS, silence) **in place of** the air sound, finds this sweep in its output and
+deduces its latency to the sample. This signal never goes to the outputs (aligned raw meanwhile) and the latency no longer changes
+during the air; measurement on music is only a diagnostic in the log. Stereo Tool is restarted seamlessly to recalibrate if
+its input clips, if its output overflows, or if the sample count drifts. Sweep not found twice (a preset with a noise
+gate?): incident "Latence de Stereo Tool non calibrée" (Stereo Tool latency not calibrated). `-l` (low latency) is not passed: Stereo Tool in a pipe only takes
+3 to 5 % of one core and the 2 s delay covers its latency.
 
-**Réglages faits dans l'interface web** : ils vivent dans le processus et sont **perdus** au prochain redémarrage de Stereo Tool (nouveau
-preset, licence, panne). Les reporter dans un preset : « Télécharger » le preset actif depuis l'administration web (ou `stereotool sts RADIO --export
-<fichier>`), modifier, renvoyer.
+**Settings made in the web interface**: they live in the process and are **lost** at the next restart of Stereo Tool (new
+preset, licence, failure). Carry them over into a preset: **Télécharger** ("Download") the active preset from the web administration (or `stereotool sts RADIO --export
+<file>`), edit it, send it back.
 
-**Son traité trop fort** : « Niveau de sortie » dans la page Stereo Tool de l'administration, ou `radio-server stereotool reduce RADIO 3`.
-Les sorties « traité » baissent de 0 à 24 dB, tout de suite et en fondu court, et le réglage survit aux redémarrages. Il vaut aussi pour le brut qui remplace
-Stereo Tool (démarrage, panne, bypass) : ni un clic sur bypass ni une panne n'envoient plus fort à l'antenne. Les sorties « brut » gardent le bus intact.
+**Processed sound too loud**: "Niveau de sortie" (Output level) in the Stereo Tool page of the administration, or `radio-server stereotool reduce RADIO 3`.
+The "processed" outputs go down by 0 to 24 dB, immediately and with a short fade, and the setting survives restarts. It also applies to the raw sound that replaces
+Stereo Tool (start, failure, bypass): neither a click on bypass nor a failure sends a louder signal to the air. The "raw" outputs keep the bus untouched.
 
-**En cas de doute à l'antenne** : BYPASS (depuis l'administration web ou `radio-server stereotool bypass RADIO on`) : son brut aligné, Stereo Tool
-continue de tourner ; `radio-server stereotool disable RADIO` l'arrête.
+**If in doubt on the air**: BYPASS (from the web administration or `radio-server stereotool bypass RADIO on`): aligned raw sound, Stereo Tool
+keeps running; `radio-server stereotool disable RADIO` stops it.
 
-## J-7 — Serveur
+## D-7 — Server
 
-- [ ] Installation, station, comptes et médiathèque faits (sections ci-dessus) ; `radio-server stats RADIO` sans manquant.
-- [ ] Sauvegarde organisée et **restauration testée une fois** : dump MariaDB quotidien (`mariadb-dump --single-transaction radio`) et copie
-  du volume de données hors de la machine ou du cluster. Rien n'est livré pour cela : outil de sauvegarde de l'exploitation.
-- [ ] Supervision : santé `GET /api/health` (sans authentification : `Ok`, `Degraded` ou en panne, détail par contrôle), incidents
-  (silence, flux coupé, logger arrêté, génération en échec) et espace disque du volume de données remontés à l'outil d'alerte.
+- [ ] Installation, station, accounts and library done (sections above); `radio-server stats RADIO` with nothing missing.
+- [ ] Backup organised and **restore tested once**: daily MariaDB dump (`mariadb-dump --single-transaction radio`) and copy
+  of the data volume off the machine or the cluster. Nothing is provided for this: use the operations' backup tool.
+- [ ] Monitoring: health `GET /api/health` (no authentication: `Ok`, `Degraded` or down, detail per check), incidents
+  (silence, stream cut, logger stopped, generation failed) and disk space of the data volume reported to the alerting tool.
 
-## J-5 — Programmation et habillage
+## D-5 — Scheduling and imaging
 
-- [ ] Programmation, écrans, bouche-trous et secours réglés (section « Programmation ») ; 24 h générées sans erreur.
-- [ ] Encodeurs, métadonnées, logger vérifiés (section « Diffusion »).
-- [ ] Stereo Tool, s'il est utilisé : TRAITÉ, preset et licence enregistrés, BYPASS essayé puis retiré ; test de secours : arrêter le
-  processus `stereo_tool_cmd` (`docker compose exec radio-server bash -c 'kill -9 $(pidof stereo_tool_cmd)'`) → SECOURS BRUT puis TRAITÉ sans coupure du flux,
-  incident « traitement » visible au poste.
+- [ ] Scheduling, breaks, filler and fallback set (section "Scheduling"); 24 h generated without error.
+- [ ] Encoders, metadata, logger checked (section "Broadcast").
+- [ ] Stereo Tool, if used: PROCESSED, preset and licence saved, BYPASS tried then removed; fallback test: stop the
+  `stereo_tool_cmd` process (`docker compose exec radio-server bash -c 'kill -9 $(pidof stereo_tool_cmd)'`) → RAW FALLBACK then PROCESSED with no cut in the stream,
+  "traitement" incident visible in the studio app.
 
-## J-2 — Antenne à blanc
+## D-2 — Dry-run air
 
-- [ ] Serveur démarré (`run RADIO`) : le journal montre « automation demarree », « API a l'ecoute » et, sous Compose, « API chiffree a
-  l'ecoute … empreinte SHA-256 », sans avertissement répété.
-- [ ] Santé : `curl -sk https://localhost:8443/api/health` (Compose) ou `curl -s https://radio.example.org/api/health` (Kubernetes) →
-  `"status":"Ok"` ; sondes `/healthz/live` et `/healthz/ready` à 200 sur `RADIO_PROBE_PORT` (8081 dans l'image).
-- [ ] Empreinte du certificat notée pour les studios (Compose : `radio-server tls fingerprint`).
-- [ ] Test de silence : couper la source (playlist vide) → escalade au journal, alerte SILENCE au poste, puis reprise de secours.
-- [ ] Chiens de garde des sorties (complément ADR-0013) : un flux connecté qui n'envoie plus rien pendant 5 s est relancé (« Encodeur … :
-  BLOQUÉ : aucun octet envoyé depuis 6 s ; relance n° 1 », incident « Flux « … » coupé » puis « rétabli ») ; une source fermée par Icecast
-  est reconnectée tout de suite ; une pige immobile 10 s relance le logger. Diagnostic sans vrai Icecast :
-  `radio-server encoder listen --port 8001 --strict` (mini Icecast aussi strict que le vrai).
-- [ ] Test d'arrêt brutal : Compose, `sudo kill -9 "$(docker inspect -f '{{.State.Pid}}' "$(docker compose ps -q radio-server)")"` →
-  Docker relance le conteneur (politique de redémarrage du Compose) ; Kubernetes, `kubectl -n radio delete pod <pod du serveur>
-  --grace-period=0 --force` → nouveau pod. L'antenne reprend à l'heure courante.
-- [ ] Reprise du titre en cours (complément ADR-0008) : en plein titre, redémarrer proprement (`docker compose restart radio-server` ou
-  `kubectl -n radio rollout restart deploy/radio-server`) → le même titre repart à sa position ; journal « Reprise après redémarrage : « … »
-  à 2:13 (arrêt de 6 s) », un seul passage dans l'as-run (note « repris après redémarrage »). À moins de 3 s de sa fin, ou si une heure fixe
-  est tombée pendant l'arrêt, c'est la suite qui part. Une identité stable (`RADIO_INSTANCE_ID`) évite d'attendre l'expiration du bail.
-  Avec le flux de secours (Kubernetes), redémarrer dans les dernières secondes d'un titre : le serveur de retour reprend là où en est la suite
-  (« Reprise d'antenne sur « … » à +00:0x (passé pendant l'arrêt : « … ») »), pas au début du titre suivant.
-- [ ] Test de coupure de la base : arrêter MariaDB deux minutes (Compose : `docker compose stop mariadb` puis `start` ; Kubernetes : base à 0
-  réplique puis 1) → l'antenne continue, `BASE PERDUE` au poste, écritures rejouées au retour sans intervention.
-- [ ] 24 h d'antenne à blanc sur un flux de test, écoute par sondage, `radio-server report summary RADIO <j> <j+1>` cohérent.
+- [ ] Server started (`run RADIO`): the log shows "automation demarree", "API a l'ecoute" and, on Compose, "API chiffree a
+  l'ecoute … empreinte SHA-256", with no repeated warning.
+- [ ] Health: `curl -sk https://localhost:8443/api/health` (Compose) or `curl -s https://radio.example.org/api/health` (Kubernetes) →
+  `"status":"Ok"`; probes `/healthz/live` and `/healthz/ready` at 200 on `RADIO_PROBE_PORT` (8081 in the image).
+- [ ] Certificate fingerprint noted for the studios (Compose: `radio-server tls fingerprint`).
+- [ ] Silence test: cut the source (empty playlist) → escalation in the log, SILENCE alert in the studio app, then fallback recovery.
+- [ ] Output watchdogs (addition to ADR-0013): a connected stream that sends nothing for 5 s is restarted ("Encodeur … :
+  BLOQUÉ : aucun octet envoyé depuis 6 s ; relance n° 1", incident "Flux « … » coupé" then "rétabli"); a source closed by Icecast
+  is reconnected at once; an air-check recording frozen for 10 s restarts the logger. Diagnostics without a real Icecast:
+  `radio-server encoder listen --port 8001 --strict` (a mini Icecast as strict as the real one).
+- [ ] Hard-stop test: Compose, `sudo kill -9 "$(docker inspect -f '{{.State.Pid}}' "$(docker compose ps -q radio-server)")"` →
+  Docker restarts the container (Compose restart policy); Kubernetes, `kubectl -n radio delete pod <server pod>
+  --grace-period=0 --force` → new pod. The air resumes at the current time.
+- [ ] Resuming the current track (addition to ADR-0008): in mid-track, restart cleanly (`docker compose restart radio-server` or
+  `kubectl -n radio rollout restart deploy/radio-server`) → the same track restarts at its position; log "Reprise après redémarrage : « … »
+  à 2:13 (arrêt de 6 s)", a single pass in the as-run (note "repris après redémarrage"). Within 3 s of its end, or if a fixed time
+  fell during the stop, what follows starts instead. A stable identity (`RADIO_INSTANCE_ID`) avoids waiting for the lease to expire.
+  With the fallback stream (Kubernetes), restart in the last seconds of a track: the returning server picks up where the following content is
+  ("Reprise d'antenne sur « … » à +00:0x (passé pendant l'arrêt : « … »)"), not at the start of the next track.
+- [ ] Database cut test: stop MariaDB for two minutes (Compose: `docker compose stop mariadb` then `start`; Kubernetes: database at 0
+  replicas then 1) → the air goes on, `BASE PERDUE` (DATABASE LOST) in the studio app, writes replayed on return without intervention.
+- [ ] 24 h of dry-run air on a test stream, spot-check listening, `radio-server report summary RADIO <d> <d+1>` consistent.
 
-## J-1 — Postes studio
+## D-1 — Studio apps
 
-Côté serveur, il faut :
+On the server side, you need:
 
-- [ ] l'adresse que les postes utiliseront (`https://radio.example.org`, ou `https://<serveur>:8443` sous Compose) et, sous Compose,
-  l'empreinte du certificat à comparer une fois sur chaque poste ;
-- [ ] les comptes studio créés, avec leurs stations ;
-- [ ] la version du poste servie par le serveur : `/admin/postes` (installation et mises à jour par `/updates/`) ;
-- [ ] si la médiathèque est montée sur une lettre réseau au studio, la correspondance de chemins réglée dans chaque poste.
+- [ ] the address the studio apps will use (`https://radio.example.org`, or `https://<server>:8443` on Compose) and, on Compose,
+  the certificate fingerprint to compare once on each studio app;
+- [ ] the studio accounts created, with their stations;
+- [ ] the studio app version served by the server: `/admin/postes` (installation and updates through `/updates/`);
+- [ ] if the library is mounted on a network drive letter in the studio, the path mapping set in each studio app.
 
-Sur chaque poste ([Installer le poste](../antenne/installation-poste.md), [Paramètres](../antenne/parametres.md)) :
+On each studio app ([Install the studio app](../antenne/installation-poste.md), [Settings](../antenne/parametres.md)):
 
-- [ ] poste installé, nommé, connecté avec le compte du studio, empreinte du certificat comparée s'il est auto-signé ;
-- [ ] sorties audio réglées (antenne en studio local, pré-écoute au casque, cartoucheur) et essayées avec **Tester** ; carte son en 48 kHz ;
-- [ ] pré-écoute, un cart, un voice track et, en studio local, la prise puis le rendu de l'antenne essayés ;
-- [ ] serveur coupé une minute en studio local : le poste continue de jouer et se reconnecte seul ;
-- [ ] mise en veille de l'ordinateur et mises à jour automatiques du système désactivées pendant les heures d'antenne.
+- [ ] studio app installed, named, signed in with the studio's account, certificate fingerprint compared if it is self-signed;
+- [ ] audio outputs set (air in local studio mode, headphone preview, cart wall) and tried with **Tester** ("Test"); sound card at 48 kHz;
+- [ ] headphone preview, a cart, a voice track and, in local studio mode, the take then the air return tried;
+- [ ] server cut for one minute in local studio mode: the studio app keeps playing and reconnects by itself;
+- [ ] computer sleep and automatic system updates disabled during air hours.
 
-## Jour J — Bascule
+## D-Day — Cut-over
 
-- [ ] Heure de bascule choisie sur un top horaire ; ancien système prêt à reprendre.
-- [ ] Playlist chargée deux heures à l'avance (`radio-server program load RADIO`), premier élément et premier événement vérifiés.
-- [ ] Entrée du processeur ou de l'émetteur basculée sur le nouveau flux ; écoute hors antenne du flux réel.
-- [ ] 30 minutes d'observation : décalage inférieur à 30 s, aucun incident, encodeurs connectés, logger qui écrit
-  (`ls -la /var/lib/radio-server/logger/RADIO/$(date +%F)` dans le conteneur).
-- [ ] Message aux personnes à l'antenne : comptes, raccourcis du poste ; en AUTO, le transport (PLAY NEXT, FADE, STOP, ON) est verrouillé : passer en
-  ASSIST ou LIVE pour agir.
+- [ ] Cut-over time chosen on a top of the hour; old system ready to take over.
+- [ ] Playlist loaded two hours ahead (`radio-server program load RADIO`), first item and first event checked.
+- [ ] Processor or transmitter input switched to the new stream; off-air listening to the real stream.
+- [ ] 30 minutes of observation: offset under 30 s, no incident, encoders connected, logger writing
+  (`ls -la /var/lib/radio-server/logger/RADIO/$(date +%F)` in the container).
+- [ ] Message to the people on the air: accounts, studio app shortcuts; in AUTO, the transport (PLAY NEXT, FADE, STOP, ON) is locked: switch to
+  ASSIST or LIVE to act.
 
-## J+1 et suite
+## D+1 and after
 
-- [ ] Rapport as-run de la première journée exporté (`radio-server report export RADIO <de> <a> --format csv`), comparé au conducteur.
-- [ ] Journal des incidents relu ; chaque incident a une cause ou un ticket.
-- [ ] Rétention vérifiée au-delà de la durée réglée : purge du logger effective, espace disque stable.
-- [ ] Piges sur S3, si utilisé : au-delà de la conservation locale, fichiers effacés du disque et toujours écoutables ; au-delà de la rétention, objets effacés du bucket ; la clé `secrets.key` (ou `RADIO_SECRETS_KEY`) est sauvegardée à part de la base.
-- [ ] Endurance : mémoire du serveur stable sur plusieurs jours (`run --gc-minutes`, `tools/endurance.sh`).
+- [ ] As-run report of the first day exported (`radio-server report export RADIO <from> <to> --format csv`), compared with the running order.
+- [ ] Incident log reread; each incident has a cause or a ticket.
+- [ ] Retention checked beyond the configured duration: logger purge effective, disk space stable.
+- [ ] Air-check recordings on S3, if used: beyond the local retention, files deleted from the disk and still playable; beyond the retention, objects deleted from the bucket; the `secrets.key` key (or `RADIO_SECRETS_KEY`) is backed up apart from the database.
+- [ ] Endurance: server memory stable over several days (`run --gc-minutes`, `tools/endurance.sh`).
 
-## Retour arrière
+## Rollback
 
-1. Rebasculer l'entrée du processeur ou de l'émetteur sur l'ancien système (opération manuelle, moins d'une minute).
-2. Arrêter le serveur (`docker compose stop radio-server`, ou `kubectl -n radio scale deploy/radio-server --replicas=0`) ; base et volume
-   de données restent en place.
-3. Noter l'heure et exporter le journal (`docker compose logs --since 2h radio-server > incident.log`, ou
-   `kubectl -n radio logs deploy/radio-server -c radio-server --since=2h > incident.log`) avant toute correction.
+1. Switch the input of the processor or transmitter back to the old system (a manual operation, under a minute).
+2. Stop the server (`docker compose stop radio-server`, or `kubectl -n radio scale deploy/radio-server --replicas=0`); database and data
+   volume stay in place.
+3. Note the time and export the log (`docker compose logs --since 2h radio-server > incident.log`, or
+   `kubectl -n radio logs deploy/radio-server -c radio-server --since=2h > incident.log`) before any fix.

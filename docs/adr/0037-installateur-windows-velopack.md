@@ -1,111 +1,113 @@
-# ADR-0037 — Installateur Windows et mise à jour automatique du poste : Velopack, flux servi par le serveur d'antenne
+# ADR-0037 — Windows installer and automatic update of the studio app: Velopack, feed served by the on-air server
 
-**Date** : 2026-09-24 · **Statut** : accepté · **Origine** : demande de l'exploitant (« très important ») : un installateur pour le client et une
-mise à jour automatique au lancement, sans repasser sur chaque poste à chaque version.
+**English** · [Français](0037-installateur-windows-velopack.fr.md)
 
-## Contexte
-- Jusqu'ici (ADR-0017) : Inno Setup produit `RadioPlayout-<version>-setup.exe` ; chaque version se réinstalle à la main sur chaque poste, sans
-  savoir qui a quoi. Le contrat API (426) refuse un client trop ancien mais ne l'aide pas à se mettre à jour.
-- Postes : Windows 10/11 x64, studios et postes de programmation, parfois en kiosque, sans droits administrateur garantis,
-  LAN ou VPN vers le serveur d'antenne. Pas de certificat de signature de code aujourd'hui.
-- Contrainte d'antenne : une mise à jour ne doit jamais redémarrer un poste qui tient l'antenne ni interrompre une session ; elle doit être
-  visible mais jamais bloquante.
+**Date**: 2026-09-24 · **Status**: Accepted · **Origin**: request from the operator ("very important"): an installer for the client and an
+automatic update at launch, without going back to each workstation at each version.
 
-## Décision
-- **Velopack** (NuGet `Velopack` 1.2.158, CLI `vpk` de la même version, tous deux pilotés par le csproj) : installation **par utilisateur**, sans
-  élévation, dans `%LocalAppData%\RadioPlayoutClient\` (`current\` = version active, `packages\` = paquets, `Update.exe`), raccourcis Bureau et
-  menu Démarrer « Radio Playout », désinstallation par Ajouter/supprimer des programmes, **paquets delta** entre versions successives, zip
-  portable produit en même temps.
-- **`packId` `RadioPlayoutClient`, pas `RadioPlayout`** : Velopack supprime tout son dossier racine à la désinstallation, or `%LocalAppData%\RadioPlayout`
-  est le dossier de configuration du poste (`client.json`, cache, journaux, prises), que l'installateur ne touche jamais (ADR-0017). Titre affiché
-  et raccourcis : « Radio Playout ».
-- **Flux de mise à jour = dossier statique servi par le serveur d'antenne** : `RADIO_UPDATES_ROOT` (`.deb` : `/var/lib/radio-server/updates`,
-  créé par le `postinst`) monté sur `/updates/` par Kestrel (`UseStaticFiles` : `.nupkg` et `.exe` en `application/octet-stream`, `RELEASES` sans
-  extension servi quand même, manifestes `releases.win.json` / `RELEASES` en `Cache-Control: no-cache`, paquets une heure, pas de listage, ni jeton
-  ni en-tête de contrat : `Setup.exe` et `Update.exe` n'en envoient pas). Le poste déduit l'adresse du serveur configuré (`{ServerUrl}/updates/`) ;
-  `ClientConfig.UpdateUrl` la surcharge (Paramètres › Serveur). Un seul canal, `win`.
-- **Politique côté poste** (`UpdatePolicy`, pure et testée ; `AppUpdateService`, sans interface ; Velopack derrière `IUpdateChannel`) :
-  `VelopackApp.Build().Run()` en première instruction d'un `Program.Main` explicite (`StartupObject`), avant toute initialisation graphique (hooks
-  d'installation, de mise à jour et de désinstallation : le processus sort sans créer l'application ; `vpk pack` vérifie cet emplacement) ;
-  vérification en arrière-plan au lancement, sur l'écran de connexion, puis toutes les 6 h et à la demande ;
-  téléchargement immédiat et silencieux dès qu'une version existe ; **écran de connexion** : « Mise à jour 0.2.0 → 0.2.1 disponible :
-  téléchargement… 43 % » puis **« Redémarrer pour mettre à jour »** / **« Plus tard »**, notes de version en infobulle ; **antenne ouverte**
-  (reliée ou démonstration) : puce « MISE À JOUR PRÊTE » dans la bande d'état, jamais de redémarrage ; **application à la sortie du poste**
-  (`WaitExitThenApplyUpdates`, sans relance) : le prochain lancement est la nouvelle version ; poste éteint brutalement avant : Velopack applique
-  le paquet en attente au lancement suivant. Erreurs (réseau, flux absent) : journal `ui-errors.log` et Paramètres (« dernière vérification :
-  … ; échec : … ») seulement. Hors installateur (`bin\`, zip portable) : rien n'est tenté, Paramètres l'écrit.
-- **Version du poste découplée du serveur** : `<Version>0.2.0</Version>` dans le csproj du client (première version installable), affichée au
-  pied de l'écran de connexion et dans Paramètres ; `Directory.Build.props` garde la version du serveur. `tools/release-client.ps1` injecte la
-  version publiée dans les binaires (`-p:Version`), donc ce qui est affiché est ce que compare Velopack.
-- **Publication** : `tools/release-client.ps1` (publication auto-contenue win-x64, FFmpeg à côté, `vpk download http` pour construire le delta
-  contre la version déjà publiée, `vpk pack`, `scp` vers `RADIO_UPDATES_ROOT`) ; GitHub Release sur tag `client-vX.Y.Z` (job `client-release`,
-  artefacts seulement : aucun secret dans la CI, le dépôt sur le serveur reste manuel). Icône générée par `tools/make-client-icon.ps1`.
+## Context
+- Until now (ADR-0017): Inno Setup produces `RadioPlayout-<version>-setup.exe`; each version is reinstalled by hand on each workstation, without
+  knowing who has what. The API contract (426) refuses a client that is too old but does not help it update.
+- Workstations: Windows 10/11 x64, studios and scheduling workstations, sometimes in kiosk mode, without guaranteed administrator rights,
+  LAN or VPN to the on-air server. No code-signing certificate today.
+- On-air constraint: an update must never restart a studio app that holds the air nor interrupt a session; it must be
+  visible but never blocking.
 
-## Écarté
-- **ClickOnce** : mise à jour au lancement toute faite, mais modèle de déploiement figé (manifestes signés, dossier ClickOnce opaque, pas de
-  delta, installation « par application » difficile à débloquer en kiosque) et outillage vieillissant hors Visual Studio.
-- **MSIX** : exige un certificat de confiance sur chaque poste (ou le Store), conteneurisation qui complique WASAPI exclusif / ASIO et les
-  chemins réseau ; déjà écarté par l'ADR-0017.
-- **WiX + updater maison** : une semaine d'outillage (téléchargement, vérification, remplacement de fichiers ouverts, rollback) pour refaire ce que
-  Velopack fait déjà avec des deltas et des hooks testés sur des millions de postes (Squirrel → Velopack).
-- **Garder Inno Setup + « télécharger la nouvelle version » dans l'application** : pas de delta, élévation possible, et c'est encore l'opérateur
-  qui installe.
+## Decision
+- **Velopack** (NuGet `Velopack` 1.2.158, `vpk` CLI of the same version, both driven by the csproj): **per-user** installation, without
+  elevation, in `%LocalAppData%\RadioPlayoutClient\` (`current\` = active version, `packages\` = packages, `Update.exe`), Desktop and
+  Start menu shortcuts "Radio Playout", uninstallation through Add/Remove Programs, **delta packages** between successive versions, portable
+  zip produced at the same time.
+- **`packId` `RadioPlayoutClient`, not `RadioPlayout`**: Velopack deletes its whole root folder on uninstall, and `%LocalAppData%\RadioPlayout`
+  is the workstation's configuration folder (`client.json`, cache, logs, takes), which the installer never touches (ADR-0017). Displayed title
+  and shortcuts: "Radio Playout".
+- **Update feed = static folder served by the on-air server**: `RADIO_UPDATES_ROOT` (`.deb`: `/var/lib/radio-server/updates`,
+  created by the `postinst`) mounted on `/updates/` by Kestrel (`UseStaticFiles`: `.nupkg` and `.exe` as `application/octet-stream`, extension-less `RELEASES`
+  served anyway, manifests `releases.win.json` / `RELEASES` with `Cache-Control: no-cache`, packages one hour, no listing, no token
+  nor contract header: `Setup.exe` and `Update.exe` do not send any). The studio app deduces the address from the configured server (`{ServerUrl}/updates/`);
+  `ClientConfig.UpdateUrl` overrides it (Paramètres › Serveur). A single channel, `win`.
+- **Studio-app-side policy** (`UpdatePolicy`, pure and tested; `AppUpdateService`, without an interface; Velopack behind `IUpdateChannel`):
+  `VelopackApp.Build().Run()` as the first statement of an explicit `Program.Main` (`StartupObject`), before any graphical initialisation (install,
+  update and uninstall hooks: the process exits without creating the application; `vpk pack` checks this location);
+  background check at launch, on the connection screen, then every 6 h and on demand;
+  immediate, silent download as soon as a version exists; **connection screen**: "Mise à jour 0.2.0 → 0.2.1 disponible :
+  téléchargement… 43 %" then **"Redémarrer pour mettre à jour"** / **"Plus tard"**, release notes in a tooltip; **air open**
+  (connected or demo): "MISE À JOUR PRÊTE" chip in the status band, never a restart; **applied on exit of the studio app**
+  (`WaitExitThenApplyUpdates`, without relaunch): the next launch is the new version; if the workstation is switched off abruptly beforehand, Velopack applies
+  the pending package at the next launch. Errors (network, feed absent): `ui-errors.log` log and Paramètres ("dernière vérification :
+  … ; échec : …") only. Outside the installer (`bin\`, portable zip): nothing is attempted, Paramètres says so.
+- **Studio app version decoupled from the server**: `<Version>0.2.0</Version>` in the client's csproj (first installable version), displayed at the
+  foot of the connection screen and in Paramètres; `Directory.Build.props` keeps the server version. `tools/release-client.ps1` injects the
+  published version into the binaries (`-p:Version`), so what is displayed is what Velopack compares.
+- **Publishing**: `tools/release-client.ps1` (self-contained win-x64 publish, FFmpeg alongside, `vpk download http` to build the delta
+  against the already published version, `vpk pack`, `scp` to `RADIO_UPDATES_ROOT`); GitHub Release on tag `client-vX.Y.Z` (job `client-release`,
+  artefacts only: no secret in the CI, the repository on the server stays manual). Icon generated by `tools/make-client-icon.ps1`.
 
-## Conséquences
-- **Signature de code** : sans certificat, SmartScreen avertit une fois au premier `Setup.exe` (« Informations complémentaires › Exécuter quand
-  même ») ; les mises à jour suivantes passent par `Update.exe` sans nouvelle alerte. Le script accepte `-SignParams` (transmis à `vpk pack --signParams`)
-  dès qu'un certificat existe (EV ou OV avec horodatage).
-- **HTTP en clair** : l'intégrité des paquets est vérifiée (empreintes du manifeste), pas l'authenticité du manifeste lui-même ; acceptable sur le
-  LAN / VPN du serveur d'essai ; passer le serveur en HTTPS derrière un reverse proxy dès qu'il sort du réseau interne (le poste suit `ServerUrl`).
-- **Premier lancement** : `Setup.exe` installe et lance le client ; l'écran de connexion demande le serveur comme avant ; l'installation Inno
-  précédente n'est pas désinstallée (deux raccourcis peuvent coexister jusqu'à sa désinstallation manuelle) ; la configuration du poste est
-  retrouvée telle quelle.
-- **Delta** : construit contre la dernière version du flux publié au moment du `pack` ; un poste très en retard télécharge le paquet complet.
-- Le job `client` (Inno Setup + zip) reste en CI jusqu'à validation de Velopack sur le serveur d'essai, puis sera retiré avec `deploy/windows/`.
-- Le serveur sert désormais des fichiers statiques : un dossier vide donne des 404, jamais d'erreur ; un dossier inaccessible est signalé au
-  démarrage et l'API démarre sans flux.
+## Rejected
+- **ClickOnce**: ready-made update at launch, but a frozen deployment model (signed manifests, opaque ClickOnce folder, no
+  delta, "per application" installation hard to unlock in kiosk mode) and ageing tooling outside Visual Studio.
+- **MSIX**: requires a trusted certificate on each workstation (or the Store), containerisation that complicates exclusive WASAPI / ASIO and
+  network paths; already rejected by ADR-0017.
+- **WiX + home-made updater**: a week of tooling (download, verification, replacing open files, rollback) to redo what
+  Velopack already does with deltas and hooks tested on millions of workstations (Squirrel → Velopack).
+- **Keeping Inno Setup + "download the new version" in the application**: no delta, possible elevation, and it is still the operator
+  who installs.
 
-## Complément du 2026-11-06 : le poste Avalonia, Windows et macOS, et la version vient du serveur
+## Consequences
+- **Code signing**: without a certificate, SmartScreen warns once at the first `Setup.exe` ("More info › Run
+  anyway"); subsequent updates go through `Update.exe` without a new alert. The script accepts `-SignParams` (passed to `vpk pack --signParams`)
+  as soon as a certificate exists (EV or OV with timestamping).
+- **Plain HTTP**: the integrity of the packages is verified (manifest fingerprints), not the authenticity of the manifest itself; acceptable on the
+  LAN / VPN of the test server; move the server to HTTPS behind a reverse proxy as soon as it leaves the internal network (the studio app follows `ServerUrl`).
+- **First launch**: `Setup.exe` installs and launches the client; the connection screen asks for the server as before; the previous Inno
+  installation is not uninstalled (two shortcuts may coexist until it is uninstalled by hand); the workstation configuration is
+  found as is.
+- **Delta**: built against the latest version of the feed published at the time of the `pack`; a workstation far behind downloads the full package.
+- The `client` job (Inno Setup + zip) stays in the CI until Velopack is validated on the test server, then will be removed along with `deploy/windows/`.
+- The server now serves static files: an empty folder gives 404s, never an error; an inaccessible folder is reported at
+  startup and the API starts without a feed.
 
-**Origine** : « passer à l'installateur pour les applications, et le serveur effectue la mise à jour du client si besoin ». Ce qui précède valait pour l'ancien poste ; le poste
-Avalonia se distribuait en archive à décompresser. Ce complément porte le mécanisme sur lui et ferme la chaîne qui restait manuelle (`scp` vers le serveur).
+## Addendum of 2026-11-06: the Avalonia studio app, Windows and macOS, and the version comes from the server
 
-- **Le mécanisme est repris tel quel** : `AppUpdateService` et `UpdatePolicy` étaient déjà portables ; `VelopackUpdateChannel` et `PinnedFileDownloader` passent dans
-  `Radio.Client.Desktop/Platform/Updates`. Mêmes règles : jamais de redémarrage antenne ouverte, application à la sortie du poste.
-- **`packId` `RadioPlayoutPoste`**, pas `RadioPlayoutClient` : l'exécutable principal change (`Radio.Client.Desktop`), et une installation de l'ancien poste ne doit pas se retrouver remplacée en
-  place par un autre programme. Les réglages restent dans `RadioPlayout`, que l'installateur ne touche jamais : un poste passé à l'installateur retrouve son serveur et ses préférences.
-- **Windows se fabrique sur le runner Linux** (`vpk [win] pack`, `tools/pack-installer.sh`) : pas de runner Windows à entretenir. **macOS sur le runner Mac**, un `.pkg` et un paquet de
-  mise à jour à partir de la `.app` Native AOT. Canaux `win` et `osx` dans le même flux.
-- **Version** : majeure et mineure du csproj, correctif = numéro de construction de la CI (`tools/client-version.sh`). Chaque construction est donc installable, et les numéros ne font que monter.
-- **Paquets complets seulement** (`--delta None`) : un delta se calcule contre la version précédente, sur un runner partagé, pour gagner peu sur un LAN ou un VPN. Environ 106 Mo par version sous Windows.
-- **Le serveur reprend les versions lui-même** (ADR-0055) : la CI publie `feed/` sur le site de téléchargement avec `poste.<canal>.json` (version, contrat d'API, fichiers,
-  SHA-256) ; chaque serveur d'antenne le lit, prend la version **si elle est compatible avec lui**, et la sert sous `/updates/`. Le poste ne parle qu'à son serveur. Conséquence voulue : un poste qui attend
-  une nouveauté du serveur n'arrive qu'une fois le serveur à jour, et déployer un serveur amène le poste qui va avec.
-- **Un serveur qui refuse le poste rend la mise à jour obligatoire** (`AppUpdateService.RequireUpdate`) : sur un contrat incompatible, la version proposée par le serveur se télécharge et le poste redémarre
-  dessus tout seul, sans bouton à attendre puisqu'il ne peut plus servir tel quel. Antenne ouverte (reconnexion) : elle attend la sortie, comme les autres. Rien de plus récent sur le serveur : le poste le dit, sans redémarrer.
-- **Vérification aussi à la connexion** : en plus du lancement et des six heures, une connexion réussie relit le flux du serveur qu'on vient de confirmer.
-- **Diagnostic** : `--update-check <flux>` (`--update-apply` pour appliquer), ou la variable `RADIO_UPDATE_CHECK`, font tout le parcours sans fenêtre ni antenne. C'est ce qui permet de l'essayer de bout en bout sur une
-  copie isolée. Mesuré le 2026-11-06 sous Windows : installation silencieuse de 0.4.9001 dans un dossier d'essai, 0.4.9002 trouvée, téléchargée et appliquée en 2 s, FFmpeg toujours là, désinstallation propre, réglages réels du poste intacts.
+**Origin**: "switch to the installer for the applications, and the server performs the client update if needed". What precedes applied to the old studio app; the Avalonia studio
+app was distributed as an archive to unzip. This addendum carries the mechanism over to it and closes the chain that remained manual (`scp` to the server).
 
-**Signature** : toujours aucune. SmartScreen avertit une fois au premier `Setup.exe` ; Gatekeeper bloque le premier lancement du `.pkg` (Réglages Système > Confidentialité et sécurité > « Ouvrir quand même »), le certificat
-« Apple Distribution » du Mac ne convenant pas hors App Store. Les mises à jour suivantes ne redemandent rien. `tools/pack-installer.sh` prend déjà les identités si elles arrivent (`RADIO_WIN_SIGN_TEMPLATE`, `RADIO_MAC_SIGN_APP`, `RADIO_MAC_SIGN_INSTALLER`, `RADIO_MAC_NOTARY_PROFILE`).
+- **The mechanism is taken over as is**: `AppUpdateService` and `UpdatePolicy` were already portable; `VelopackUpdateChannel` and `PinnedFileDownloader` move to
+  `Radio.Client.Desktop/Platform/Updates`. Same rules: never a restart with the air open, applied on exit of the studio app.
+- **`packId` `RadioPlayoutPoste`**, not `RadioPlayoutClient`: the main executable changes (`Radio.Client.Desktop`), and an installation of the old studio app must not end up replaced in
+  place by another program. Settings stay in `RadioPlayout`, which the installer never touches: a workstation moved to the installer finds its server and preferences again.
+- **Windows is built on the Linux runner** (`vpk [win] pack`, `tools/pack-installer.sh`): no Windows runner to maintain. **macOS on the Mac runner**, a `.pkg` and an
+  update package from the Native AOT `.app`. `win` and `osx` channels in the same feed.
+- **Version**: major and minor from the csproj, patch = CI build number (`tools/client-version.sh`). Each build is therefore installable, and the numbers only go up.
+- **Full packages only** (`--delta None`): a delta is computed against the previous version, on a shared runner, to gain little on a LAN or a VPN. About 106 MB per version on Windows.
+- **The server takes over the versions itself** (ADR-0055): the CI publishes `feed/` on the download site with `poste.<channel>.json` (version, API contract, files,
+  SHA-256); each on-air server reads it, takes the version **if it is compatible with it**, and serves it under `/updates/`. The studio app only talks to its server. Intended consequence: a studio app waiting
+  for something new from the server only arrives once the server is up to date, and deploying a server brings the studio app that goes with it.
+- **A server that refuses the studio app makes the update mandatory** (`AppUpdateService.RequireUpdate`): on an incompatible contract, the version offered by the server is downloaded and the studio app restarts
+  on it by itself, with no button to wait for since it can no longer be used as it is. With the air open (reconnection): it waits for the exit, like the others. Nothing newer on the server: the studio app says so, without restarting.
+- **Check on connection too**: in addition to launch and the six hours, a successful connection rereads the feed of the server just confirmed.
+- **Diagnostics**: `--update-check <feed>` (`--update-apply` to apply), or the `RADIO_UPDATE_CHECK` variable, run the whole path without a window or air. This is what makes it possible to try it end to end on an
+  isolated copy. Measured on 2026-11-06 under Windows: silent installation of 0.4.9001 in a test folder, 0.4.9002 found, downloaded and applied in 2 s, FFmpeg still there, clean uninstall, the workstation's real settings intact.
 
-**Écueil** : le `Setup.exe` de Velopack 1.2.158 plante sur `-- <arguments>` (panique de son analyseur, le processus reste suspendu) : ne pas s'en servir, d'où la variable du diagnostic.
+**Signing**: still none. SmartScreen warns once at the first `Setup.exe`; Gatekeeper blocks the first launch of the `.pkg` (System Settings > Privacy & Security > "Open Anyway"), the Mac's
+"Apple Distribution" certificate not being suitable outside the App Store. Subsequent updates ask for nothing. `tools/pack-installer.sh` already takes the identities if they arrive (`RADIO_WIN_SIGN_TEMPLATE`, `RADIO_MAC_SIGN_APP`, `RADIO_MAC_SIGN_INSTALLER`, `RADIO_MAC_NOTARY_PROFILE`).
 
-**Vérifié sur le Mac le 2026-11-06** : mise à jour de 0.4.53 à 0.4.55 appliquée en 2 s, exécutables et FFmpeg conservés, signature ad hoc.
+**Pitfall**: the `Setup.exe` of Velopack 1.2.158 crashes on `-- <arguments>` (panic in its parser, the process stays hung): do not use it, hence the diagnostics variable.
 
-## Complément du 2026-11-23 : poste macOS signé Developer ID et notarisé
+**Verified on the Mac on 2026-11-06**: update from 0.4.53 to 0.4.55 applied in 2 s, executables and FFmpeg kept, ad hoc signature.
 
-**Origine** : rendre le poste disponible aux membres sur Mac, en privé. Écartés : le Mac App Store, même « non répertorié » (bac à sable obligatoire, donc accès aux fichiers de la médiathèque et FFmpeg à revoir, mise à jour automatique remplacée par l'App Store, validation d'Apple à chaque version), TestFlight (versions qui expirent au bout de 90 jours) et Apple Business Manager (réservé à des organisations). **Retenu** : signature Developer ID et notarisation, par les canaux actuels. L'archive du site et le flux servi par le serveur d'antenne restent les seuls accès, donc réservés à qui a un compte.
+## Addendum of 2026-11-23: macOS studio app signed with Developer ID and notarised
 
-- **Identités et trousseau** : « Developer ID Application » (l'application, l'archive et la mise à jour) et « Developer ID Installer » (le `.pkg`) dans un trousseau dédié du runner Mac, avec un profil `notarytool` fait de la clé d'API App Store Connect. Hors session graphique, le trousseau par défaut est verrouillé : la CI déverrouille ce trousseau avec le secret `MAC_KEYCHAIN_PASSWORD`. Identités, profil et chemin du trousseau viennent du `.env` du runner (`RADIO_MAC_SIGN_APP`, `RADIO_MAC_SIGN_INSTALLER`, `RADIO_MAC_NOTARY_PROFILE`, `RADIO_MAC_KEYCHAIN`), jamais du dépôt. Sans eux : signature ad hoc, comme avant.
-- **Runtime renforcé** (exigé par la notarisation) avec un seul droit, le micro (`deploy/macos/RadioPlayout.entitlements`). Sans lui, l'enregistrement des voix serait refusé même autorisé par l'utilisateur. Pas de bac à sable, et pas de droit JIT, puisque l'exécutable est Native AOT.
-- **`tools/package-macos.sh`** signe de l'intérieur vers l'extérieur (FFmpeg, bibliothèques, puis l'application avec ses droits), envoie l'archive à Apple et agrafe le ticket sur l'application avant de refaire l'archive publiée. Le premier lancement passe alors Gatekeeper, même hors ligne.
-- **`tools/pack-installer.sh`** donne les identités et les droits à `vpk`, qui re-signe l'application après y avoir ajouté `UpdateMac`. Il notarise et agrafe le `.pkg` lui-même (`tools/macos-notarize.sh`), car `vpk` ne sait pas désigner un trousseau à `notarytool`. Le manifeste `poste.osx.json` est écrit après l'agrafage, qui change la taille et le SHA-256 du `.pkg`.
-- **`Contents/MacOS` ne contient que du code** : la signature y traite chaque fichier comme du code et refuse un `.txt`. Les textes de licence vont dans `Contents/Resources/Licences` (celle de FFmpeg devient `LICENSE-ffmpeg.txt`), le bouton « Licences » de l'Aide y mène, et le script s'arrête si un autre fichier non binaire s'y glisse.
+**Origin**: make the studio app available to members on Mac, privately. Rejected: the Mac App Store, even "unlisted" (mandatory sandbox, so access to the library files and FFmpeg to be reviewed, automatic update replaced by the App Store, Apple review at each version), TestFlight (versions that expire after 90 days) and Apple Business Manager (reserved for organisations). **Chosen**: Developer ID signing and notarisation, through the current channels. The site archive and the feed served by the on-air server remain the only accesses, hence reserved to those with an account.
 
-**Vérifié sur le Mac le 2026-11-23** (version d'essai 0.5.9901, 3 min 30 en tout, les deux notarisations comprises) :
-- `spctl` accepte l'application et le `.pkg` (« Notarized Developer ID ») ;
-- `stapler validate` passe ;
-- l'application du paquet de mise à jour est signée, avec le runtime renforcé et le droit du micro ;
-- l'exécutable signé démarre (diagnostic `--update-check`).
+- **Identities and keychain**: "Developer ID Application" (the application, the archive and the update) and "Developer ID Installer" (the `.pkg`) in a dedicated keychain of the Mac runner, with a `notarytool` profile made from the App Store Connect API key. Outside a graphical session, the default keychain is locked: the CI unlocks this keychain with the `MAC_KEYCHAIN_PASSWORD` secret. Identities, profile and keychain path come from the runner's `.env` (`RADIO_MAC_SIGN_APP`, `RADIO_MAC_SIGN_INSTALLER`, `RADIO_MAC_NOTARY_PROFILE`, `RADIO_MAC_KEYCHAIN`), never from the repository. Without them: ad hoc signing, as before.
+- **Hardened runtime** (required by notarisation) with a single entitlement, the microphone (`deploy/macos/RadioPlayout.entitlements`). Without it, voice recording would be refused even if allowed by the user. No sandbox, and no JIT entitlement, since the executable is Native AOT.
+- **`tools/package-macos.sh`** signs from the inside out (FFmpeg, libraries, then the application with its entitlements), sends the archive to Apple and staples the ticket onto the application before rebuilding the published archive. The first launch then passes Gatekeeper, even offline.
+- **`tools/pack-installer.sh`** gives the identities and entitlements to `vpk`, which re-signs the application after adding `UpdateMac` to it. It notarises and staples the `.pkg` itself (`tools/macos-notarize.sh`), because `vpk` cannot point `notarytool` to a keychain. The `poste.osx.json` manifest is written after stapling, which changes the size and SHA-256 of the `.pkg`.
+- **`Contents/MacOS` contains only code**: the signature treats each file there as code and refuses a `.txt`. The licence texts go to `Contents/Resources/Licences` (FFmpeg's becomes `LICENSE-ffmpeg.txt`), the Help "Licences" button leads there, and the script stops if any other non-binary file slips in.
+
+**Verified on the Mac on 2026-11-23** (test version 0.5.9901, 3 min 30 in all, both notarisations included):
+- `spctl` accepts the application and the `.pkg` ("Notarized Developer ID");
+- `stapler validate` passes;
+- the application of the update package is signed, with the hardened runtime and the microphone entitlement;
+- the signed executable starts (`--update-check` diagnostics).

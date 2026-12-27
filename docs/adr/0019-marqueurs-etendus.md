@@ -1,15 +1,17 @@
-# ADR-0019 — Marqueurs étendus : intro 2/3, hook, boucle, ancre (contrat 1.1)
+# ADR-0019 — Extended markers: intro 2/3, hook, loop, anchor (contract 1.1)
 
-**Date** : 2026-09-21 · **Statut** : accepté
+**English** · [Français](0019-marqueurs-etendus.fr.md)
 
-## Décision
-- Les huit nouveaux marqueurs (`Intro2Ms`, `Intro3Ms`, `HookInMs`, `HookFadeMs`, `HookOutMs`, `LoopInMs`, `LoopOutMs`, `AnchorMs`) sont ajoutés **en paramètres optionnels de fin** de `CuePointsDto` et `ManualCuesDto`. Le contrat passe en **1.1** (mineur) : un client 1.0 continue de fonctionner, il ignore simplement les champs.
-- Même modèle que les marqueurs existants : colonne manuelle nullable par marqueur (null = automatique), l'analyse ne propose que le **hook** (`AutoHookInMs/AutoHookOutMs` : fenêtre de 10 s la plus énergique hors intro et outro, alignée sur la seconde). Intro 2/3, boucle et ancre sont toujours saisis à la main. Migration `CuesExtended`.
-- **Boucle** : effective seulement pour les éléments de type *Bed* ; le décodeur revient à `LoopIn` en atteignant `LoopOut` (thread de décodage, zéro allocation sur le thread audio) ; l'élément n'a plus de fin ni de segue automatique, c'est l'opérateur ou une heure fixe qui enchaîne.
-- **Ancre** : pour une heure fixe, l'élément démarre à `FixedTimeUtc − (Anchor − CueIn)` pour que l'ancre tombe pile sur l'heure (`PlaylistEntry.HardStartUtc`). Le backtiming, l'auto-float et le déclenchement utilisent tous cet instant.
-- **Deck** : le compte à rebours d'intro vise le prochain point (INTRO 1, 2, 3) et s'éteint après le dernier.
-- Éditeur : une **liste ligne par ligne** de tous les marqueurs (valeur, origine, ◀ ▶ ±100 ms, POSER, AUTO/EFFACER, TEST) à droite de la forme d'onde, en plus des cinq boutons historiques. Hook et boucle vont par paire (poser l'un crée l'autre, effacer l'un efface les deux).
+**Date**: 2026-09-21 · **Status**: accepted
 
-## Écarté
-- Une table de marqueurs libres (nom + position) : plus souple mais l'automation, le backtiming et le deck ont besoin de sémantique fixe. Les huit marqueurs couvrent l'usage mAirList.
-- Boucle rendue côté thread audio (ring rembobiné) : plus complexe pour le même résultat ; le décodeur a déjà `Seek`.
+## Decision
+- The eight new markers (`Intro2Ms`, `Intro3Ms`, `HookInMs`, `HookFadeMs`, `HookOutMs`, `LoopInMs`, `LoopOutMs`, `AnchorMs`) are added as **optional trailing parameters** of `CuePointsDto` and `ManualCuesDto`. The contract moves to **1.1** (minor): a 1.0 client keeps working, it simply ignores the fields.
+- Same model as the existing markers: a nullable manual column per marker (null = automatic); the analysis only proposes the **hook** (`AutoHookInMs/AutoHookOutMs`: the most energetic 10 s window outside the intro and outro, aligned on the second). Intro 2/3, loop and anchor are always entered by hand. Migration `CuesExtended`.
+- **Loop**: effective only for items of the *Bed* type; the decoder goes back to `LoopIn` on reaching `LoopOut` (decoding thread, zero allocation on the audio thread); the item has no end or automatic segue any more, it is the operator or a fixed time that segues.
+- **Anchor**: for a fixed time, the item starts at `FixedTimeUtc − (Anchor − CueIn)` so that the anchor falls exactly on the time (`PlaylistEntry.HardStartUtc`). Backtiming, auto-float and triggering all use this instant.
+- **Deck**: the intro countdown aims at the next point (INTRO 1, 2, 3) and switches off after the last one.
+- Editor: a **line-by-line list** of all the markers (value, origin, ◀ ▶ ±100 ms, POSER ("Set"), AUTO/EFFACER ("Auto/Clear"), TEST) to the right of the waveform, in addition to the five historical buttons. Hook and loop go in pairs (setting one creates the other, clearing one clears both).
+
+## Rejected
+- A table of free markers (name + position): more flexible, but the automation, backtiming and the deck need fixed semantics. The eight markers cover the mAirList use.
+- Loop rendered on the audio thread side (rewound ring): more complex for the same result; the decoder already has `Seek`.

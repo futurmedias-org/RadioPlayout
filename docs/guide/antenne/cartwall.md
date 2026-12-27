@@ -1,43 +1,43 @@
-# Le cartwall
+# The cart wall
 
-Le cartwall lance jingles et effets en moins de 20 ms : chaque case de la page affichée a son propre player, déjà chargé. La disposition
-est stockée par station sur le serveur ; tous les studios d'une antenne voient le même cartwall.
+**English** · [Français](cartwall.fr.md)
 
-## Jouer
+The cart wall fires jingles and effects in under 20 ms: each cart slot of the displayed page has its own player, already loaded. The layout is stored per station on the server; all the
+studios of an air see the same cart wall.
 
-- **Un appui joue, un second appui arrête** (avec le fondu de la case). 
-- **Deux volets**, une page chacun : F1 à F9 et F11 pour les cases du volet de gauche (F10 et F12 restent FADE et STOP de l'antenne) ; Maj+F1 à Maj+F12 pour celles
-  du volet de droite. Une station d'une seule page y trouve ses cases 13 à 24.
-- **SOLO | MIX** : en solo, lancer une case fond les autres ; en mix, elles se superposent.
-- **STOP CARTS** (rouge) : arrête tout le cartwall.
-- Le cartwall a **son propre bus** : un jingle lancé pendant un enchaînement n'est jamais fondu avec le titre par l'automation. Il reste
-  actif en AUTO.
+## Playing
 
-## Lire une case
+- **One press plays, a second press stops** (with the slot's fade).
+- **Two panes**, one page each: F1 to F9 and F11 for the slots of the left pane (F10 and F12 stay FADE and STOP of the air); Shift+F1 to Shift+F12 for those of the right pane. A station
+  with a single page finds its slots 13 to 24 there.
+- **SOLO | MIX**: in solo, starting a slot fades the others; in mix, they play on top of each other.
+- **STOP CARTS** (red): stops the whole cart wall.
+- The cart wall has **its own bus**: a jingle fired during a segue is never faded with the track by the automation. It stays active in AUTO.
 
-Raccourci en haut à gauche, état en haut à droite, libellé au centre, durée ou reste en bas à droite, couleur de la case en bordure basse.
+## Reading a slot
 
-| État | Rendu |
+Shortcut at the top left, state at the top right, label in the centre, duration or time remaining at the bottom right, slot colour on the bottom border.
+
+| State | Look |
 |---|---|
-| Prête | bordure fine |
-| ON AIR | fond rouge plein, textes clairs, « ON AIR » |
-| Fichier manquant | fond ambre atténué, « MANQUANT » |
-| Vide | case à 40 % d'opacité |
+| Ready | thin border |
+| ON AIR | solid red background, light text, "ON AIR" |
+| Missing file | muted amber background, "MANQUANT" |
+| Empty | slot at 40% opacity |
 
-La latence du dernier déclenchement est dans l'infobulle du titre « Cartwall » ; elle ne s'écrit à l'écran (en ambre) qu'au-delà de 40 ms,
-signe d'une machine en difficulté.
+The latency of the last trigger is in the tooltip of the "Cartwall" heading. It is only written on screen (in amber) beyond 40 ms, a sign of a machine in difficulty.
 
-## Remplir une case
+## Filling a slot
 
-- **Clic sur une case vide**, ou clic droit sur une case : un choix s'ouvre, avec une recherche dans la médiathèque ; ↑ ↓ puis Entrée pose le son sur la case.
-- **Glisser** un élément depuis la Médiathèque : passer sur Cartoucheur dans le rail, puis lâcher sur la case.
-- **Clic droit › Retirer le son…** vide la case.
+- **Click an empty slot**, or right-click a slot: a picker opens, with a search in the library; ↑ ↓ then Enter puts the sound on the slot.
+- **Drag** an item from the Médiathèque ("Library"): hover over Cartoucheur ("Cart wall") in the rail, then drop it on the slot.
+- **Right-click › Retirer le son…** ("Remove the sound…") empties the slot.
 
-Chaque changement est enregistré sur le serveur et vaut pour tous les postes de la station. Il demande le droit `cartwall.modifier`.
+Each change is saved on the server and applies to all the studio apps of the station. It requires the permission `cartwall.modifier`.
 
-## Chiffres
+## Figures
 
-Mesuré avec 24 cases préchargées et 300 déclenchements : **9,75 ms au p99** entre l'appui et le premier échantillon rendu, soit
-**19,8 ms** jusqu'au convertisseur avec un tampon de 10 ms (objectif : moins de 50 ms).
+Measured with 24 preloaded slots and 300 triggers: **9.75 ms at p99** between the key press and the first rendered sample, or **19.8 ms** to the converter with a 10 ms buffer (target:
+under 50 ms).
 
-Décision : [ADR-0010](../../adr/0010-cartwall-players-precharges.md).
+Decision: [ADR-0010](../../adr/0010-cartwall-players-precharges.md).
