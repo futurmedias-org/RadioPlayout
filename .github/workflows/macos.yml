@@ -1,5 +1,5 @@
-# Le poste sous macOS, apres coup sur main : GitHub manque souvent de runners macOS, une pull request ne doit pas les attendre. Un mainteneur
-# le lance a la main sur une branche qui touche a l'audio natif ou aux paquets macOS.
+# The C# client on macOS, after the merge to main: GitHub is often short of macOS runners and a pull request must not wait for them. A maintainer
+# runs it by hand on a branch that touches native audio or the macOS packages.
 name: macOS
 
 on:
@@ -21,8 +21,8 @@ env:
   NUGET_XMLDOC_MODE: skip
 
 jobs:
-  poste:
-    name: Poste (macOS)
+  client:
+    name: Client (macOS)
     runs-on: macos-15
     timeout-minutes: 30
     steps:

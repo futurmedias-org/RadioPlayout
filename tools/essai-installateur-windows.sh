@@ -27,24 +27,24 @@ attend() {
         if [ -f "$EXE" ] && "$EXE" --update-check "$URL" > "$WORK/etat" 2>&1 && grep -q "installe=True version=$1 " "$WORK/etat"; then cat "$WORK/etat"; return 0; fi
         i=$((i + 1)); sleep 2
     done
-    echo "::error::version $1 attendue"; cat "$WORK/etat" "$WORK/flux.log" 2>/dev/null; ls -la "$HOME_DIR" "$HOME_DIR/current" || true
+    echo "::error::expected version $1"; cat "$WORK/etat" "$WORK/flux.log" 2>/dev/null; ls -la "$HOME_DIR" "$HOME_DIR/current" || true
     tail -50 "$HOME_DIR"/*.log 2>/dev/null || true
     exit 1
 }
 
-echo "== Poste C# $FROM"
+echo "== C# client $FROM"
 curl -fsSL --retry 3 -o "$WORK/csharp.exe" "$BASE/RadioPlayoutPoste-win-Setup.exe"
 "$WORK/csharp.exe" --silent
 attend "$FROM"
-echo "== Mise a jour vers $VERSION"
+echo "== Update to $VERSION"
 "$EXE" --update-check "$URL" --update-apply
 attend "$VERSION"
 grep -q "a jour" "$WORK/etat"
-echo "== Desinstallation"
+echo "== Uninstall"
 "$HOME_DIR/Update.exe" --uninstall --silent
 # Le dossier s'efface apres la fin d'Update.exe : reinstaller avant, c'est tomber en plein effacement.
 i=0; while [ -e "$HOME_DIR" ] && [ "$i" -lt 60 ]; do i=$((i + 1)); sleep 1; done
 [ ! -e "$HOME_DIR" ] || { echo "::error::le poste est toujours la"; ls -la "$HOME_DIR"; exit 1; }
-echo "== Installation de $VERSION, sans rien avant"
+echo "== Fresh install of $VERSION"
 "$FEED/RadioPlayoutPoste-win-Setup.exe" --silent
 attend "$VERSION"

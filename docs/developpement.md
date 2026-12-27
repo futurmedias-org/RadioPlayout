@@ -121,7 +121,7 @@ La CI (`.github/workflows/ci.yml`) refait tout cela avec une vraie MariaDB, et n
 Une seule vérification est exigée pour fusionner, « CI », qui attend toutes les autres. macOS est vérifié après la fusion (`macos.yml`), car GitHub manque souvent de
 machines macOS ; pour un changement de l'audio natif ou des paquets macOS, un mainteneur le lance à la main sur la branche.
 
-Les tests du poste sont répartis en quatre parts, deux par job. Quand l'une devient nettement plus longue que les autres, refaire les durées à partir des fichiers `.trx` du passage (artefacts `tests-poste-*`) :
+Les tests du poste sont répartis en quatre parts, deux par job. Quand l'une devient nettement plus longue que les autres, refaire les durées à partir des fichiers `.trx` du passage (artefacts `tests-client-*`) :
 
 ```bash
 sh tools/ci-test-parts.sh durations *.trx > tests/Radio.Client.Desktop.Tests/ci-durees.txt

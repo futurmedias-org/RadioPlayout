@@ -1,4 +1,5 @@
-//! Version du poste telle qu'affichee (ecran de connexion, Parametres) : trois nombres.
+//! Version du poste telle qu'affichee (ecran de connexion, Parametres) : trois nombres,
+//! et le suffixe d'une version d'essai (« 0.7.0-rc.1 »).
 
 use std::sync::{PoisonError, RwLock};
 
@@ -11,8 +12,13 @@ pub fn current() -> String {
 
 /// Le poste annonce sa version au lancement : celle que l'installateur connait.
 pub fn announce(version: &str) {
-    let three = version.split('.').take(3).collect::<Vec<_>>().join(".");
-    *CURRENT.write().unwrap_or_else(PoisonError::into_inner) = Some(three);
+    *CURRENT.write().unwrap_or_else(PoisonError::into_inner) = Some(displayed(version));
+}
+
+fn displayed(version: &str) -> String {
+    let (numbers, suffix) = version.split_at(version.find('-').unwrap_or(version.len()));
+    let three = numbers.split('.').take(3).collect::<Vec<_>>().join(".");
+    three + suffix
 }
 
 static SYSTEM: RwLock<Option<String>> = RwLock::new(None);
@@ -26,4 +32,16 @@ pub fn system() -> String {
 /// Le poste annonce au lancement le systeme et sa version (« Microsoft Windows 10.0.26100 »).
 pub fn announce_system(description: &str) {
     *SYSTEM.write().unwrap_or_else(PoisonError::into_inner) = Some(description.trim().to_owned());
+}
+
+#[cfg(test)]
+mod tests {
+    use super::displayed;
+
+    #[test]
+    fn three_numbers_and_the_suffix_of_a_trial_version_are_shown() {
+        assert_eq!(displayed("0.6.0"), "0.6.0");
+        assert_eq!(displayed("0.6.0.0"), "0.6.0");
+        assert_eq!(displayed("0.7.0-rc.1"), "0.7.0-rc.1");
+    }
 }

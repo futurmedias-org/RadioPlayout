@@ -1,26 +1,29 @@
-# Une pull request groupee par famille et par semaine. Les versions majeures se decident a la main : elles suivent souvent un .NET plus recent
-# que le notre (.NET 8). Les correctifs de securite arrivent quand meme, majeurs compris.
+# One grouped pull request per family and per week. Major versions are decided by hand: they often follow a newer .NET than ours (.NET 8).
+# Security fixes still come through, major ones included.
 version: 2
 updates:
   - package-ecosystem: nuget
     directory: /
     schedule: { interval: weekly, day: monday }
+    commit-message: { prefix: chore, include: scope }
     groups:
       nuget: { patterns: ["*"] }
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
-      # AWSSDK 4.1 demande System.IO.Hashing 11, sans .NET 8.
+      # AWSSDK 4.1 requires System.IO.Hashing 11, which has no .NET 8 build.
       - dependency-name: "AWSSDK.S3"
         versions: [">=4.1.0"]
   - package-ecosystem: github-actions
     directories: ["/", "/.github/actions/*"]
     schedule: { interval: weekly, day: monday }
+    commit-message: { prefix: chore, include: scope }
     groups:
       actions: { patterns: ["*"] }
   - package-ecosystem: docker
     directory: /deploy/docker
     schedule: { interval: weekly, day: monday }
+    commit-message: { prefix: chore, include: scope }
     ignore:
       - dependency-name: "dotnet/*"
         update-types: ["version-update:semver-major"]

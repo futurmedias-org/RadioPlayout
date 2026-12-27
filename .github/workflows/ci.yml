@@ -1,9 +1,9 @@
-# Verification de chaque pull request et de chaque push sur main. Rien n'est publie ici : voir release.yml.
-# Le seul controle a exiger dans les regles de la branche est « CI » (dernier job) : il attend tous les autres.
+# Checks every pull request and every push to main. Nothing is published here: see release.yml.
+# The branch rules only require the last job, "CI", which waits for all the others. Do not rename it without changing the rules.
 #
-# Peu de jobs, bien remplis : l'attente d'un runner coute plus que le travail. Le premier job dit ce que le changement concerne
-# (tools/ci-scope.sh) : la documentation seule ne construit rien, un changement du poste ne relance pas le serveur, et inversement.
-# macOS est a part (macos.yml) : ces runners manquent souvent, une pull request ne doit pas les attendre.
+# Few jobs, well filled: waiting for a runner costs more than the work itself. The first job tells what the change affects
+# (tools/ci-scope.sh): documentation alone builds nothing, a client change does not run the server tests, and vice versa.
+# macOS has its own workflow (macos.yml): its runners are often scarce, and a pull request must not wait for them.
 name: CI
 
 on:
@@ -15,7 +15,7 @@ on:
 
 concurrency:
   group: ci-${{ github.ref }}
-  # Un nouveau commit sur une pull request remplace le passage en cours. Sur main, le passage en cours va au bout ; seul le dernier attend.
+  # A new commit on a pull request replaces the current run. On main, the current run finishes and only the latest one waits.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
@@ -26,18 +26,18 @@ env:
   DOTNET_CLI_TELEMETRY_OPTOUT: "true"
   NUGET_XMLDOC_MODE: skip
   BUILD_FLAGS: "-warnaserror"
-  # Tests chronometres, qui passent seuls mais echouent par moments sous la charge de toute la suite : lances a part, une relance permise
+  # Timing-sensitive tests: they pass alone but sometimes fail under the load of the whole suite. Run separately, with one retry
   # (tools/ci-run-tests.sh).
   LOAD_SENSITIVE: "FullyQualifiedName~AircheckApiTests|FullyQualifiedName~CartwallEngineTests|FullyQualifiedName~RestartResumeServerTests|FullyQualifiedName~TokenRenewalEndToEndTests|FullyQualifiedName~Generating_24_hours|FullyQualifiedName~Render_path_allocates_zero_bytes_including_a_crossfade|FullyQualifiedName~Metadata_is_sent_immediately_or_after_the_configured_delay|FullyQualifiedName~Missing_file_is_skipped_with_an_incident|FullyQualifiedName~Auto_chains_the_playlist_at_segue_points"
 
 jobs:
-  verifications:
-    name: Vérifications rapides
+  checks:
+    name: Quick checks
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     outputs:
-      poste: ${{ steps.portee.outputs.poste }}
-      serveur: ${{ steps.portee.outputs.serveur }}
+      client: ${{ steps.scope.outputs.client }}
+      server: ${{ steps.scope.outputs.server }}
     env:
       ACTIONLINT_VERSION: 1.7.12
       GITLEAKS_VERSION: 8.30.1
@@ -46,52 +46,52 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Portée du changement
-        id: portee
+      - name: Change scope
+        id: scope
         env:
-          AVANT: ${{ github.event.before }}
+          BEFORE: ${{ github.event.before }}
         run: |
           case "$GITHUB_EVENT_NAME" in
-            # Le commit de fusion de la pull request : son premier parent est la branche visee.
+            # The pull request merge commit: its first parent is the target branch.
             pull_request) base=HEAD^1 ;;
-            push) base="$AVANT" ;;
+            push) base="$BEFORE" ;;
             *) base="" ;;
           esac
           if [ -n "$base" ] && git cat-file -e "$base^{commit}" 2> /dev/null; then
-            git diff --name-only --no-renames "$base" HEAD > "$RUNNER_TEMP/fichiers"
-            sh tools/ci-scope.sh < "$RUNNER_TEMP/fichiers" | tee -a "$GITHUB_OUTPUT"
+            git diff --name-only --no-renames "$base" HEAD > "$RUNNER_TEMP/changed-files"
+            sh tools/ci-scope.sh < "$RUNNER_TEMP/changed-files" | tee -a "$GITHUB_OUTPUT"
           else
-            printf 'poste=true\nserveur=true\n' | tee -a "$GITHUB_OUTPUT"
+            printf 'client=true\nserver=true\n' | tee -a "$GITHUB_OUTPUT"
           fi
-      # Chaque controle tourne meme si le precedent echoue : une seule passe montre tout ce qu'il faut corriger.
-      - name: Outils
+      # Each check runs even if the previous one failed: a single run shows everything there is to fix.
+      - name: Tools
         if: ${{ !cancelled() }}
         run: |
-          mkdir -p "$RUNNER_TEMP/outils" && cd "$RUNNER_TEMP/outils"
-          installer() { # <depot> <version> <archive> <sommes> <binaire>
+          mkdir -p "$RUNNER_TEMP/tools" && cd "$RUNNER_TEMP/tools"
+          install_tool() { # <repository> <version> <archive> <checksums> <binary>
             curl -fsSLO --retry 3 "https://github.com/$1/releases/download/v$2/$3"
             curl -fsSL --retry 3 "https://github.com/$1/releases/download/v$2/$4" | grep " $3\$" | sha256sum -c -
             tar -xzf "$3" "$5"
           }
-          installer rhysd/actionlint "$ACTIONLINT_VERSION" "actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz" "actionlint_${ACTIONLINT_VERSION}_checksums.txt" actionlint
-          installer gitleaks/gitleaks "$GITLEAKS_VERSION" "gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" "gitleaks_${GITLEAKS_VERSION}_checksums.txt" gitleaks
+          install_tool rhysd/actionlint "$ACTIONLINT_VERSION" "actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz" "actionlint_${ACTIONLINT_VERSION}_checksums.txt" actionlint
+          install_tool gitleaks/gitleaks "$GITLEAKS_VERSION" "gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" "gitleaks_${GITLEAKS_VERSION}_checksums.txt" gitleaks
           echo "$PWD" >> "$GITHUB_PATH"
-      - name: Recherche de secrets
+      - name: Secret scan
         if: ${{ !cancelled() }}
         run: gitleaks git --no-banner --redact --verbose .
-      - name: Scripts
+      - name: Shell scripts
         if: ${{ !cancelled() }}
         run: git ls-files '*.sh' | xargs shellcheck -S warning
       - name: Workflows
         if: ${{ !cancelled() }}
         run: actionlint -color
-      # Liens internes seulement : un site exterieur en panne ne bloque pas une contribution.
-      - name: Liens de la documentation
+      # Internal links only: an external site being down must not block a contribution.
+      - name: Documentation links
         if: ${{ !cancelled() }}
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
           args: --offline --include-fragments --no-progress './**/*.md'
-      - name: Chart Helm, avec chaque jeu de valeurs d'exemple
+      - name: Helm chart with every example values file
         if: ${{ !cancelled() }}
         run: |
           chart=deploy/helm/radio-server
@@ -107,16 +107,16 @@ jobs:
         run: |
           docker compose -f deploy/docker/docker-compose.yml --env-file deploy/docker/.env.example config -q
           docker compose -f deploy/docker/docker-compose.yml --env-file deploy/docker/.env.example --profile icecast config -q
-      - name: Dépendances ajoutées
+      - name: Dependency review
         if: ${{ !cancelled() && github.event_name == 'pull_request' }}
         uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
         with:
           fail-on-severity: high
 
   linux:
-    name: Construction (Linux)
-    needs: [verifications]
-    if: ${{ !cancelled() && (needs.verifications.outputs.poste == 'true' || needs.verifications.outputs.serveur == 'true') }}
+    name: Build (Linux)
+    needs: [checks]
+    if: ${{ !cancelled() && (needs.checks.outputs.client == 'true' || needs.checks.outputs.server == 'true') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -126,23 +126,23 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           ffmpeg: "true"
-      - name: Construction, un avertissement est une erreur
+      - name: Build with warnings as errors
         run: dotnet build RadioPlayout.sln -c Release -warnaserror
-      - name: Mise en forme (corriger avec « dotnet format whitespace RadioPlayout.sln »)
+      - name: Formatting (fix with dotnet format whitespace RadioPlayout.sln)
         if: ${{ !cancelled() }}
         run: dotnet format whitespace RadioPlayout.sln --no-restore --verify-no-changes
-      - name: Tests courts
+      - name: Short tests
         run: |
-          for projet in Radio.Client.NativeAudio.Tests Radio.Client.Tests Radio.Integration.Tests; do
-            sh tools/ci-run-tests.sh --deja-construit "tests/$projet/$projet.csproj"
+          for project in Radio.Client.NativeAudio.Tests Radio.Client.Tests Radio.Integration.Tests; do
+            sh tools/ci-run-tests.sh --no-build "tests/$project/$project.csproj"
           done
       - uses: ./.github/actions/save-nuget
 
-  # Ce que Windows a de propre : la construction, la sortie audio native et les ViewModels du poste.
+  # What is specific to Windows: the build, native audio output and the client view models.
   windows:
-    name: Construction (Windows)
-    needs: [verifications]
-    if: ${{ !cancelled() && needs.verifications.outputs.poste == 'true' }}
+    name: Build (Windows)
+    needs: [checks]
+    if: ${{ !cancelled() && needs.checks.outputs.client == 'true' }}
     runs-on: windows-2025
     timeout-minutes: 20
     steps:
@@ -155,10 +155,10 @@ jobs:
       - run: dotnet test tests/Radio.Client.Tests -c Release --no-build
       - uses: ./.github/actions/save-nuget
 
-  moteur:
-    name: Tests (moteur)
-    needs: [verifications]
-    if: ${{ !cancelled() && needs.verifications.outputs.serveur == 'true' }}
+  engine:
+    name: Tests (engine)
+    needs: [checks]
+    if: ${{ !cancelled() && needs.checks.outputs.server == 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -168,12 +168,12 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           ffmpeg: "true"
-      - run: sh tools/ci-run-tests.sh --charge-ensuite tests/Radio.Tests/Radio.Tests.csproj
+      - run: sh tools/ci-run-tests.sh --load-sensitive-last tests/Radio.Tests/Radio.Tests.csproj
 
-  serveur:
-    name: Tests (serveur)
-    needs: [verifications]
-    if: ${{ !cancelled() && needs.verifications.outputs.serveur == 'true' }}
+  server:
+    name: Tests (server)
+    needs: [checks]
+    if: ${{ !cancelled() && needs.checks.outputs.server == 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     services:
@@ -187,7 +187,7 @@ jobs:
           --health-cmd "healthcheck.sh --connect --innodb_initialized"
           --health-interval 5s --health-timeout 5s --health-retries 20
     env:
-      # Base jetable : avec cette variable, un test MariaDB ne s'ignore plus, il echoue si la base manque.
+      # Disposable database: with this variable, a MariaDB test is no longer skipped and fails if the database is missing.
       RADIO_TEST_MARIADB: Server=127.0.0.1;Port=3306;Database=radio_test;User=root;Password=radio;CharSet=utf8mb4
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -196,13 +196,13 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           ffmpeg: "true"
-      - run: sh tools/ci-run-tests.sh --charge-ensuite tests/Radio.Server.Tests/Radio.Server.Tests.csproj
+      - run: sh tools/ci-run-tests.sh --load-sensitive-last tests/Radio.Server.Tests/Radio.Server.Tests.csproj
 
-  # Le poste sans affichage (Avalonia headless) : un seul fil d'interface par processus, donc quatre parts de classes entieres, deux par job.
-  poste:
-    name: Tests (poste ${{ matrix.job }}/2)
-    needs: [verifications]
-    if: ${{ !cancelled() && needs.verifications.outputs.poste == 'true' }}
+  # The client without a display (Avalonia headless): one UI thread per process, hence four parts made of whole classes, two per job.
+  client:
+    name: Tests (client ${{ matrix.job }}/2)
+    needs: [checks]
+    if: ${{ !cancelled() && needs.checks.outputs.client == 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     strategy:
@@ -218,19 +218,19 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           ffmpeg: "true"
-      - run: sh tools/ci-run-tests.sh --sans-charge --parts ${{ matrix.parts }} tests/Radio.Client.Desktop.Tests/Radio.Client.Desktop.Tests.csproj
-      # Pour comprendre un echec, et pour regenerer ci-durees.txt.
+      - run: sh tools/ci-run-tests.sh --skip-load-sensitive --parts ${{ matrix.parts }} tests/Radio.Client.Desktop.Tests/Radio.Client.Desktop.Tests.csproj
+      # To understand a failure, and to regenerate ci-durees.txt.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
-          name: tests-poste-${{ matrix.job }}
+          name: tests-client-${{ matrix.job }}
           path: ci-results/
           retention-days: 7
 
   image:
-    name: Image du serveur
-    needs: [verifications]
-    if: ${{ !cancelled() && needs.verifications.outputs.serveur == 'true' }}
+    name: Server image
+    needs: [checks]
+    if: ${{ !cancelled() && needs.checks.outputs.server == 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -245,16 +245,16 @@ jobs:
           load: true
           tags: radio-server:ci
           cache-from: type=gha
-          # Le cache n'est ecrit que par main : dix Go pour tout le depot, et une pull request ne partage pas le sien.
+          # Only main writes the cache: 10 GB for the whole repository, and a pull request cannot share its own.
           cache-to: ${{ github.ref == 'refs/heads/main' && 'type=gha,mode=max' || '' }}
-      # Le chemin d'un nouvel utilisateur : base, schema, station, antenne, sonde de sante.
-      - name: Démarrage complet avec Docker Compose
+      # The path of a new user: database, schema, station, playout, health probe.
+      - name: Full start with Docker Compose
         working-directory: deploy/docker
         env:
           SERVER_IMAGE: radio-server:ci
         run: |
           mkdir -p "$RUNNER_TEMP/audio"
-          sed -e "s|^MEDIA_DIR=.*|MEDIA_DIR=$RUNNER_TEMP/audio|" -e 's|^RADIO_ADMIN_PASSWORD=.*|RADIO_ADMIN_PASSWORD=un-mot-de-passe-de-ci|' .env.example > .env
+          sed -e "s|^MEDIA_DIR=.*|MEDIA_DIR=$RUNNER_TEMP/audio|" -e 's|^RADIO_ADMIN_PASSWORD=.*|RADIO_ADMIN_PASSWORD=a-ci-only-password|' .env.example > .env
           docker compose up -d --no-build --wait --wait-timeout 180 || { docker compose ps -a; docker compose logs; exit 1; }
           curl -fsS http://127.0.0.1:8080/api/health
           docker compose exec -T radio-server radio-server station list
@@ -263,11 +263,11 @@ jobs:
   ci:
     name: CI
     if: always()
-    needs: [verifications, linux, windows, moteur, serveur, poste, image]
+    needs: [checks, linux, windows, engine, server, client, image]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - name: Tous les jobs ont réussi (ou étaient sans objet)
+      - name: All jobs succeeded or were skipped
         env:
           RESULTS: ${{ toJSON(needs) }}
         run: |

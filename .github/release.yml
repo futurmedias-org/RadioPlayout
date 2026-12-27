@@ -3,13 +3,13 @@ changelog:
     labels: [sans-note]
     authors: [dependabot]
   categories:
-    - title: Changements incompatibles
+    - title: Breaking changes
       labels: [incompatible]
-    - title: Nouveautés
+    - title: New features
       labels: [amélioration]
-    - title: Corrections
+    - title: Bug fixes
       labels: [bug]
     - title: Documentation
       labels: [documentation]
-    - title: Autres changements
+    - title: Other changes
       labels: ["*"]
