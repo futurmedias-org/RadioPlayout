@@ -129,7 +129,9 @@ impl ConnectViewModel {
             // Un jeton laisse en clair par un poste anterieur vient de passer dans le coffre : la case suit.
             self.stay_signed_in.set(self.config.read(|c| c.stay_signed_in));
         }
-        let signing_in = self.is_busy.get() || self.is_authenticated.get() || self.step.get() != ConnectStep::Credentials;
+        // Une connexion tout juste lancee n'a pas encore pris l'ecran : sa commande tourne deja.
+        let started = self.login_command.is_running();
+        let signing_in = started || self.is_busy.get() || self.is_authenticated.get() || self.step.get() != ConnectStep::Credentials;
         let Some(kept) = kept.filter(|_| !signing_in) else { return };
         // L'action est grisee pendant la reprise : l'ecran dit pourquoi.
         self.username.set(kept.username.clone());

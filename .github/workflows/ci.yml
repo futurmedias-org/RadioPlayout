@@ -1,9 +1,10 @@
-# Checks every pull request and every push to main. Nothing is published here: see release.yml.
+# Checks every pull request and every push to main. Nothing is published here.
 # The branch rules only require the last job, "CI", which waits for all the others. Do not rename it without changing the rules.
 #
-# Few jobs, well filled: waiting for a runner costs more than the work itself. The first job tells what the change affects
-# (tools/ci-scope.sh): documentation alone builds nothing, a client change does not run the server tests, and vice versa.
+# The first job tells what the change affects (tools/ci-scope.sh): documentation alone builds nothing.
 # macOS has its own workflow (macos.yml): its runners are often scarce, and a pull request must not wait for them.
+# The server image and the client installers are built and started by rust-packages.yml.
+# The C# version (src/, tests/) is no longer checked: it no longer changes, and the Rust version replaces it.
 name: CI
 
 on:
@@ -21,23 +22,13 @@ concurrency:
 permissions:
   contents: read
 
-env:
-  DOTNET_NOLOGO: "true"
-  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
-  NUGET_XMLDOC_MODE: skip
-  BUILD_FLAGS: "-warnaserror"
-  # Timing-sensitive tests: they pass alone but sometimes fail under the load of the whole suite. Run separately, with one retry
-  # (tools/ci-run-tests.sh).
-  LOAD_SENSITIVE: "FullyQualifiedName~AircheckApiTests|FullyQualifiedName~CartwallEngineTests|FullyQualifiedName~RestartResumeServerTests|FullyQualifiedName~TokenRenewalEndToEndTests|FullyQualifiedName~Generating_24_hours|FullyQualifiedName~Render_path_allocates_zero_bytes_including_a_crossfade|FullyQualifiedName~Metadata_is_sent_immediately_or_after_the_configured_delay|FullyQualifiedName~Missing_file_is_skipped_with_an_incident|FullyQualifiedName~Auto_chains_the_playlist_at_segue_points"
-
 jobs:
   checks:
     name: Quick checks
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     outputs:
-      client: ${{ steps.scope.outputs.client }}
-      server: ${{ steps.scope.outputs.server }}
+      rust: ${{ steps.scope.outputs.rust }}
     env:
       ACTIONLINT_VERSION: 1.7.12
       GITLEAKS_VERSION: 8.30.1
@@ -61,7 +52,7 @@ jobs:
             git diff --name-only --no-renames "$base" HEAD > "$RUNNER_TEMP/changed-files"
             sh tools/ci-scope.sh < "$RUNNER_TEMP/changed-files" | tee -a "$GITHUB_OUTPUT"
           else
-            printf 'client=true\nserver=true\n' | tee -a "$GITHUB_OUTPUT"
+            echo 'rust=true' | tee -a "$GITHUB_OUTPUT"
           fi
       # Each check runs even if the previous one failed: a single run shows everything there is to fix.
       - name: Tools
@@ -114,156 +105,95 @@ jobs:
           fail-on-severity: high
 
   linux:
-    name: Build (Linux)
+    name: Rust tests
     needs: [checks]
-    if: ${{ !cancelled() && (needs.checks.outputs.client == 'true' || needs.checks.outputs.server == 'true') }}
+    if: ${{ !cancelled() && needs.checks.outputs.rust == 'true' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/setup
-        with:
-          ffmpeg: "true"
-      - name: Build with warnings as errors
-        run: dotnet build RadioPlayout.sln -c Release -warnaserror
-      - name: Formatting (fix with dotnet format whitespace RadioPlayout.sln)
-        if: ${{ !cancelled() }}
-        run: dotnet format whitespace RadioPlayout.sln --no-restore --verify-no-changes
-      - name: Short tests
-        run: |
-          for project in Radio.Client.NativeAudio.Tests Radio.Client.Tests Radio.Integration.Tests; do
-            sh tools/ci-run-tests.sh --no-build "tests/$project/$project.csproj"
-          done
-      - uses: ./.github/actions/save-nuget
-
-  # What is specific to Windows: the build, native audio output and the client view models.
-  windows:
-    name: Build (Windows)
-    needs: [checks]
-    if: ${{ !cancelled() && needs.checks.outputs.client == 'true' }}
-    runs-on: windows-2025
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/setup
-      - run: dotnet build RadioPlayout.sln -c Release -warnaserror
-      - run: dotnet test tests/Radio.Client.NativeAudio.Tests -c Release --no-build
-      - run: dotnet test tests/Radio.Client.Tests -c Release --no-build
-      - uses: ./.github/actions/save-nuget
-
-  engine:
-    name: Tests (engine)
-    needs: [checks]
-    if: ${{ !cancelled() && needs.checks.outputs.server == 'true' }}
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/setup
-        with:
-          ffmpeg: "true"
-      - run: sh tools/ci-run-tests.sh --load-sensitive-last tests/Radio.Tests/Radio.Tests.csproj
-
-  server:
-    name: Tests (server)
-    needs: [checks]
-    if: ${{ !cancelled() && needs.checks.outputs.server == 'true' }}
-    runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 60
     services:
       mariadb:
         image: mariadb:10.11
         env:
           MARIADB_ROOT_PASSWORD: radio
-          MARIADB_DATABASE: radio_test
         ports: ["3306:3306"]
         options: >-
           --health-cmd "healthcheck.sh --connect --innodb_initialized"
           --health-interval 5s --health-timeout 5s --health-retries 20
     env:
-      # Disposable database: with this variable, a MariaDB test is no longer skipped and fails if the database is missing.
-      RADIO_TEST_MARIADB: Server=127.0.0.1;Port=3306;Database=radio_test;User=root;Password=radio;CharSet=utf8mb4
+      # Disposable server: without this variable, the MariaDB tests do nothing.
+      RADIO_TEST_MARIADB: Server=127.0.0.1;Port=3306;User=root;Password=radio;CharSet=utf8mb4
+    defaults:
+      run:
+        working-directory: rust
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: ./.github/actions/setup
+      - run: rustup toolchain install
+      # Skia (user interface) links to the system fonts; FFmpeg decodes the audio of the tests.
+      - name: Install system packages
+        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends libfontconfig-dev libfreetype-dev ffmpeg xvfb xauth libxkbcommon-x11-0
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          ffmpeg: "true"
-      - run: sh tools/ci-run-tests.sh --load-sensitive-last tests/Radio.Server.Tests/Radio.Server.Tests.csproj
-
-  # The client without a display (Avalonia headless): one UI thread per process, hence four parts made of whole classes, two per job.
-  client:
-    name: Tests (client ${{ matrix.job }}/2)
-    needs: [checks]
-    if: ${{ !cancelled() && needs.checks.outputs.client == 'true' }}
-    runs-on: ubuntu-24.04
-    timeout-minutes: 25
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { job: 1, parts: "1,2/4" }
-          - { job: 2, parts: "3,4/4" }
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/setup
-        with:
-          ffmpeg: "true"
-      - run: sh tools/ci-run-tests.sh --skip-load-sensitive --parts ${{ matrix.parts }} tests/Radio.Client.Desktop.Tests/Radio.Client.Desktop.Tests.csproj
-      # To understand a failure, and to regenerate ci-durees.txt.
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: ${{ !cancelled() }}
-        with:
-          name: tests-client-${{ matrix.job }}
-          path: ci-results/
-          retention-days: 7
-
-  image:
-    name: Server image
-    needs: [checks]
-    if: ${{ !cancelled() && needs.checks.outputs.server == 'true' }}
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
-        with:
-          context: .
-          file: deploy/docker/Dockerfile
-          load: true
-          tags: radio-server:ci
-          cache-from: type=gha
-          # Only main writes the cache: 10 GB for the whole repository, and a pull request cannot share its own.
-          cache-to: ${{ github.ref == 'refs/heads/main' && 'type=gha,mode=max' || '' }}
-      # The path of a new user: database, schema, station, playout, health probe.
-      - name: Full start with Docker Compose
-        working-directory: deploy/docker
-        env:
-          SERVER_IMAGE: radio-server:ci
+          path: |
+            ~/.cargo/registry
+            rust/target
+          key: rust-${{ runner.os }}-${{ hashFiles('rust/Cargo.lock', 'rust/rust-toolchain.toml') }}
+          restore-keys: rust-${{ runner.os }}-
+      - name: Formatting
+        run: cargo fmt --check
+      - name: Third-party notices
+        run: python3 tools/notices.py --check
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      # Skia picks its code from the processor: knowing which one helps to read an image difference.
+      - name: Processor
+        run: lscpu | grep -E 'Model name|Flags' | grep -oE 'Model name.*|avx2|avx512[a-z]+' | sort -u
+      # A virtual display: one test opens the real client window.
+      - name: Tests
+        run: xvfb-run -a cargo test --workspace --locked --no-fail-fast
+      - name: Client against a real server
         run: |
-          mkdir -p "$RUNNER_TEMP/audio"
-          sed -e "s|^MEDIA_DIR=.*|MEDIA_DIR=$RUNNER_TEMP/audio|" -e 's|^RADIO_ADMIN_PASSWORD=.*|RADIO_ADMIN_PASSWORD=a-ci-only-password|' .env.example > .env
-          docker compose up -d --no-build --wait --wait-timeout 180 || { docker compose ps -a; docker compose logs; exit 1; }
-          curl -fsS http://127.0.0.1:8080/api/health
-          docker compose exec -T radio-server radio-server station list
-          docker compose down -v
+          cargo build --locked -p radio-server-host
+          RADIO_RUST_SERVER="$PWD/target/debug/radio-server" cargo test --locked -p radio-client-core --test live_server -- --ignored --test-threads=3
+
+  # Audio code specific to Windows. Runners have no sound card: tests on real hardware remain manual.
+  windows:
+    name: Client audio (Windows)
+    needs: [checks]
+    if: ${{ !cancelled() && needs.checks.outputs.rust == 'true' }}
+    runs-on: windows-2025
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: rust
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            rust/target
+          key: rust-${{ runner.os }}-${{ hashFiles('rust/Cargo.lock', 'rust/rust-toolchain.toml') }}
+          restore-keys: rust-${{ runner.os }}-
+      - name: Tests
+        run: cargo test --locked -p radio-contracts -p radio-audio -p radio-client-audio -p radio-client-native-audio -p radio-client-core
+      # The fallback decoder of Windows.
+      - name: Media Foundation
+        run: |
+          for f in la440.mp3 la440.m4a; do
+            RADIO_TEST_MEDIA="$(cygpath -w "$PWD/crates/radio-client-audio/tests/media/$f")" \
+              cargo test -p radio-client-audio --locked media_foundation -- --ignored --nocapture
+          done
 
   ci:
     name: CI
     if: always()
-    needs: [checks, linux, windows, engine, server, client, image]
+    needs: [checks, linux, windows]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:

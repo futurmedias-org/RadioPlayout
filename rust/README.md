@@ -259,7 +259,7 @@ Changing them would alter files, or what the listeners or the operator see.
 cd rust
 cargo fmt --check
 cargo clippy --workspace --all-targets -- -D warnings
-cargo test --workspace   # un test ouvre une vraie fenêtre ; sans écran : xvfb-run -a cargo test --workspace
+cargo test --workspace   # one test opens a real window; without a display: xvfb-run -a cargo test --workspace
 ```
 
 The studio client against a real C# server (`dotnet publish src/Server/Radio.Server.Host`), with .NET and FFmpeg:

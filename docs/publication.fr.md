@@ -10,12 +10,14 @@ Pour les mainteneurs. Le serveur, le poste, l'image et le chart portent le même
 - **Mineure** (`Y`) : nouveautés. Tant que le projet est en 0.x, un changement incompatible y passe aussi, annoncé en tête des notes.
 - Le numéro ne redescend jamais : c'est lui que compare la mise à jour automatique des postes.
 
-## Publier
+## Publier la version C#
+
+La CI ne vérifie plus le code C#. Lancer d'abord ses tests à la main : `dotnet test RadioPlayout.sln`.
 
 1. Dans une pull request, mettre `X.Y.Z` dans `Directory.Build.props` et dans `deploy/helm/radio-server/Chart.yaml`, et dater la section du
    [journal des versions](../CHANGELOG.fr.md).
 2. Facultatif : lancer le workflow **Release** à la main sur la branche. Il construit tout sans rien publier.
-3. Une fois la pull request fusionnée, la CI et le workflow **macOS** de `main` verts, poser le tag :
+3. Une fois la pull request fusionnée et la CI de `main` verte, poser le tag :
 
    ```bash
    git switch main && git pull

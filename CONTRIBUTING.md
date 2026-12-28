@@ -14,15 +14,18 @@ people's names from any logs you attach. A security vulnerability never goes in 
 
 For a simple fix, open a pull request directly. For a new feature or a change of behavior, open an issue first: this avoids writing code that cannot be taken in.
 
+The code to change is the Rust version, in [`rust/`](rust/README.md). The C# version (`src/`, `tests/`) no longer changes and is no longer checked by the CI.
+
 1. Create a fork, then a branch from `main`.
 2. Set up your machine and run the project: [Development](docs/developpement.md).
 3. Make one change per pull request, with the tests that prove it.
 4. Check before sending:
 
    ```bash
-   dotnet format whitespace RadioPlayout.sln
-   dotnet build RadioPlayout.sln -c Release
-   dotnet test tests/<the affected project> -c Release
+   cd rust
+   cargo fmt --check
+   cargo clippy --workspace --all-targets -- -D warnings
+   cargo test -p <the affected crate>
    ```
 
 5. Open the pull request against `main`, with a title in English following the convention below.

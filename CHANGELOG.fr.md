@@ -17,6 +17,7 @@ portent le même numéro.
 
 ### Modifié
 
+- La CI ne vérifie plus que la version Rust ; la version C# n'évolue plus.
 - La documentation est en anglais, avec une version française de chaque page (`page.fr.md`).
 
 ### Modifié (version Rust seulement)

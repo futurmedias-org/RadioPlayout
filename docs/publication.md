@@ -10,12 +10,14 @@ For maintainers. The server, the studio app, the image and the chart share the s
 - **Minor** (`Y`): new features. While the project is at 0.x, a breaking change goes here too, announced at the top of the notes.
 - The number never goes down: it is what the studio apps' automatic update compares.
 
-## Publishing
+## Publishing the C# version
+
+The CI no longer checks the C# code. Run its tests by hand first: `dotnet test RadioPlayout.sln`.
 
 1. In a pull request, set `X.Y.Z` in `Directory.Build.props` and in `deploy/helm/radio-server/Chart.yaml`, and date the section of the
    [changelog](../CHANGELOG.md).
 2. Optional: run the **Release** workflow by hand on the branch. It builds everything without publishing anything.
-3. Once the pull request is merged and the CI and the **macOS** workflow of `main` are green, push the tag:
+3. Once the pull request is merged and the CI of `main` is green, push the tag:
 
    ```bash
    git switch main && git pull
