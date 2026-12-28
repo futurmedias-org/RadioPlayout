@@ -225,12 +225,15 @@ fn the_more_list_names_the_others_with_their_state_and_closes_on_a_choice() {
     window.click(window.named("StationMore"));
     rig.post.tick(4);
     let texts = window.popup_texts();
-    for chip in rig.antenna.overflow().to_vec() {
+    // Les stations repliees dependent de la largeur de la date du jour, a droite de la barre.
+    let others = rig.antenna.overflow().to_vec();
+    for chip in &others {
         assert!(texts.contains(&chip.code()) && texts.contains(&chip.state_label()), "{texts:?}");
     }
-    window.click_popup_text("NEWS");
+    let chosen = others[0].code();
+    window.click_popup_text(&chosen);
     rig.post.tick(4);
-    assert_eq!(*rig.switches.borrow(), ["NEWS"]);
+    assert_eq!(*rig.switches.borrow(), [chosen]);
     assert!(window.popup_texts().is_empty(), "la liste se ferme sur un choix");
 }
 

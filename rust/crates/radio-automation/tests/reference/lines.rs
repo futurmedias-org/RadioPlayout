@@ -4,6 +4,8 @@ use std::path::Path;
 
 /// Ecart admis sur un instant, en millisecondes : le moteur date un depart avec l'horodatage reel du thread audio.
 const TIME: f64 = 50.0;
+/// Duree d'un tour de l'automation, en millisecondes.
+const STEP: f64 = 20.0;
 /// Ecart admis sur un niveau.
 const LEVEL: f64 = 2e-4;
 
@@ -154,10 +156,18 @@ impl Lines {
     }
 }
 
+/// Le tour d'une ligne « 219 antenne=… », et le reste ; 0 pour les autres lignes, comparees en entier.
+fn step(line: &str) -> (u32, &str) {
+    let split = line.strip_prefix(' ').and_then(|line| line.split_once(" antenne="));
+    split.and_then(|(step, rest)| Some((step.parse().ok()?, rest))).unwrap_or((0, line))
+}
+
 fn same(expected: &str, actual: &str) -> bool {
     expected == actual || {
-        let (a, b) = (split(expected), split(actual));
-        a.len() == b.len() && a.iter().zip(&b).all(|(a, b)| a == b || near(a, b))
+        let (expected, actual) = (step(expected), step(actual));
+        let (a, b) = (split(expected.1), split(actual.1));
+        // Un depart date un peu plus tot ou plus tard deplace d'autant le tour ou la ligne change d'etat.
+        f64::from(expected.0.abs_diff(actual.0)) * STEP <= TIME && a.len() == b.len() && a.iter().zip(&b).all(|(a, b)| a == b || near(a, b))
     }
 }
 
