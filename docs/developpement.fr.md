@@ -105,29 +105,24 @@ Quelques tests mesurent des durées et peuvent échouer sur une machine très ch
 ## Avant d'ouvrir une pull request
 
 ```bash
-dotnet format whitespace RadioPlayout.sln
-dotnet build RadioPlayout.sln -c Release
-dotnet test tests/<le projet touché> -c Release
-helm lint --strict deploy/helm/radio-server     # si le chart a changé
+cd rust
+cargo fmt --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace                          # demande un écran ; sans écran : xvfb-run -a cargo test --workspace
+helm lint --strict ../deploy/helm/radio-server  # si le chart a changé
 ```
 
-La CI (`.github/workflows/ci.yml`) refait tout cela avec une vraie MariaDB, et ne lance que ce que le changement concerne (`tools/ci-scope.sh`) :
+La CI (`.github/workflows/ci.yml`) refait tout cela avec une vraie MariaDB, sous Linux, plus les tests du son sous Windows. Un changement de documentation seule ne lance que les
+contrôles rapides (liens, secrets, scripts, chart) : `tools/ci-scope.sh` en décide. La version C# n'est plus vérifiée : ses commandes ci-dessus restent utilisables à la main.
 
-| Changement | Ce qui tourne |
+| Workflow | Ce qu'il fait |
 |---|---|
-| Documentation | liens, secrets, scripts, chart |
-| Poste | en plus : construction Linux et Windows, tests du poste |
-| Serveur, déploiement | en plus : construction Linux, tests du moteur et du serveur, image Docker démarrée avec Compose |
-| Code partagé, solution, CI | tout |
+| **CI** | tout ce qu'une pull request doit passer |
+| **Rust packages** | construit l'image du serveur et les postes Windows et macOS, et les démarre |
+| **macOS** | tests du son sous macOS, après la fusion |
 
-Une seule vérification est exigée pour fusionner, « CI », qui attend toutes les autres. macOS est vérifié après la fusion (`macos.yml`), car GitHub manque souvent de
-machines macOS ; pour un changement de l'audio natif ou des paquets macOS, un mainteneur le lance à la main sur la branche.
-
-Les tests du poste sont répartis en quatre parts, deux par job. Quand l'une devient nettement plus longue que les autres, refaire les durées à partir des fichiers `.trx` du passage (artefacts `tests-client-*`) :
-
-```bash
-sh tools/ci-test-parts.sh durations *.trx > tests/Radio.Client.Desktop.Tests/ci-durees.txt
-```
+Une seule vérification est exigée pour fusionner, « CI ». GitHub manque souvent de machines macOS : rien de ce qui tourne sous macOS ne bloque une pull request. Pour un changement
+de l'audio natif, un mainteneur lance le workflow **macOS** à la main sur la branche.
 
 ## Ajouter une migration
 

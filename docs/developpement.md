@@ -105,29 +105,24 @@ A few tests measure durations and can fail on a very busy machine. Rerun them on
 ## Before opening a pull request
 
 ```bash
-dotnet format whitespace RadioPlayout.sln
-dotnet build RadioPlayout.sln -c Release
-dotnet test tests/<the affected project> -c Release
-helm lint --strict deploy/helm/radio-server     # if the chart changed
+cd rust
+cargo fmt --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace                          # needs a display; without one: xvfb-run -a cargo test --workspace
+helm lint --strict ../deploy/helm/radio-server  # if the chart changed
 ```
 
-The CI (`.github/workflows/ci.yml`) redoes all of this with a real MariaDB, and runs only what the change affects (`tools/ci-scope.sh`):
+The CI (`.github/workflows/ci.yml`) redoes all of this with a real MariaDB, on Linux, plus the audio tests on Windows. A documentation-only change runs the quick checks only
+(links, secrets, scripts, chart): `tools/ci-scope.sh` decides. The C# version is no longer checked: its commands above remain usable by hand.
 
-| Change | What runs |
+| Workflow | What it does |
 |---|---|
-| Documentation | links, secrets, scripts, chart |
-| Client | in addition: Linux and Windows build, client tests |
-| Server, deployment | in addition: Linux build, engine and server tests, Docker image started with Compose |
-| Shared code, solution, CI | everything |
+| **CI** | everything a pull request must pass |
+| **Rust packages** | builds the server image and the Windows and macOS clients, and starts them |
+| **macOS** | audio tests on macOS, after the merge |
 
-Only one check is required to merge, "CI", which waits for all the others. macOS is checked after the merge (`macos.yml`), because GitHub often runs short of macOS machines;
-for a change to the native audio or the macOS packages, a maintainer runs it by hand on the branch.
-
-The client tests are split into four parts, two per job. When one becomes noticeably longer than the others, redo the durations from the `.trx` files of the run (`tests-client-*` artifacts):
-
-```bash
-sh tools/ci-test-parts.sh durations *.trx > tests/Radio.Client.Desktop.Tests/ci-durees.txt
-```
+Only one check is required to merge, "CI". GitHub often runs short of macOS machines, so nothing on macOS blocks a pull request; for a change to the native audio, a maintainer
+runs the **macOS** workflow by hand on the branch.
 
 ## Add a migration
 

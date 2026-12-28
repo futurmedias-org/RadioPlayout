@@ -135,7 +135,7 @@ The server and the studio app are written in C# and share one audio engine, so t
 
 Fixes, ideas and feedback from real stations are welcome.
 
-- **Propose a change**: read the [contribution guide](CONTRIBUTING.md). In short: fork, create a branch, run `dotnet format whitespace RadioPlayout.sln` and the
+- **Propose a change**: read the [contribution guide](CONTRIBUTING.md). In short: fork, create a branch, run `cargo fmt` and the
   tests, then open a pull request. The `CI` check must pass.
 - **Ask a question**: see [where to get help](SUPPORT.md)
 - **Report a vulnerability**: [privately](SECURITY.md), never in a public issue

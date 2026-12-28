@@ -1,4 +1,5 @@
 # Releases the C# version: push a vX.Y.Z tag (docs/publication.md). The Rust packages come from rust-packages.yml.
+# The C# code is no longer checked by the CI: run its tests by hand first (docs/publication.md).
 #   - server image (amd64, arm64) and Helm chart on ghcr.io;
 #   - Windows client (zip, installer) and macOS client (application, installer), with their update feeds;
 #   - GitHub release, with SHA-256 checksums and provenance attestation.
@@ -127,7 +128,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: ./.github/actions/setup
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
       - run: sh tools/ffmpeg/fetch-windows.sh
       - run: |
           RADIO_SOURCE_REVISION="$(git rev-parse --short=7 HEAD)"; export RADIO_SOURCE_REVISION
@@ -151,7 +154,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: ./.github/actions/setup
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
       - id: ffmpeg
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:

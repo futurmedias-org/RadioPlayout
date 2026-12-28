@@ -15,15 +15,18 @@ journaux joints les mots de passe, les adresses et les noms de personnes. Une fa
 Pour une correction simple, ouvrir directement une pull request. Pour une nouveauté ou un changement de comportement, ouvrir d'abord une issue : cela évite d'écrire un code
 qui ne pourra pas être repris.
 
+Le code à modifier est la version Rust, dans [`rust/`](rust/README.fr.md). La version C# (`src/`, `tests/`) n'évolue plus et la CI ne la vérifie plus.
+
 1. Créer un fork, puis une branche depuis `main`.
 2. Préparer sa machine et lancer le projet : [Développement](docs/developpement.fr.md).
 3. Faire un changement par pull request, avec les tests qui le prouvent.
 4. Vérifier avant d'envoyer :
 
    ```bash
-   dotnet format whitespace RadioPlayout.sln
-   dotnet build RadioPlayout.sln -c Release
-   dotnet test tests/<le projet touché> -c Release
+   cd rust
+   cargo fmt --check
+   cargo clippy --workspace --all-targets -- -D warnings
+   cargo test -p <la crate touchée>
    ```
 
 5. Ouvrir la pull request vers `main`, avec un titre en anglais selon la convention ci-dessous.

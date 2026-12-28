@@ -6,7 +6,6 @@ obj/
 .vs/
 .idea/
 TestResults/
-ci-results/
 *.binlog
 
 # Binaires tiers non versionnes (tools/ffmpeg/fetch-windows.sh, tools/ffmpeg/build-macos.sh, MariaDB portable)

@@ -1,11 +1,11 @@
-# The C# client on macOS, after the merge to main: GitHub is often short of macOS runners and a pull request must not wait for them. A maintainer
-# runs it by hand on a branch that touches native audio or the macOS packages.
+# Audio code specific to macOS, after the merge to main: GitHub is often short of macOS runners and a pull request must not wait for them.
+# A maintainer runs it by hand on a branch that touches native audio. The macOS client itself is built by rust-packages.yml.
 name: macOS
 
 on:
   push:
     branches: [main]
-    paths: ["src/Client/**", "src/Shared/**", "native/**", "tests/Radio.Client*/**", "Directory.Build.props", "global.json", ".github/workflows/macos.yml"]
+    paths: ["rust/**", "native/**", ".github/workflows/macos.yml"]
   workflow_dispatch:
 
 concurrency:
@@ -15,22 +15,25 @@ concurrency:
 permissions:
   contents: read
 
-env:
-  DOTNET_NOLOGO: "true"
-  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
-  NUGET_XMLDOC_MODE: skip
-
 jobs:
-  client:
-    name: Client (macOS)
+  audio:
+    name: Client audio (macOS)
     runs-on: macos-15
     timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: rust
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: ./.github/actions/setup
-      - run: dotnet build RadioPlayout.sln -c Release -warnaserror
-      - run: dotnet test tests/Radio.Client.NativeAudio.Tests -c Release --no-build
-      - run: dotnet test tests/Radio.Client.Tests -c Release --no-build
-      - uses: ./.github/actions/save-nuget
+      - run: rustup toolchain install
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            rust/target
+          key: rust-${{ runner.os }}-${{ hashFiles('rust/Cargo.lock', 'rust/rust-toolchain.toml') }}
+          restore-keys: rust-${{ runner.os }}-
+      - name: Tests
+        run: cargo test --locked -p radio-contracts -p radio-audio -p radio-client-audio -p radio-client-native-audio -p radio-client-core

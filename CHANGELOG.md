@@ -17,6 +17,7 @@ chart share the same number.
 
 ### Changed
 
+- The CI checks the Rust version only; the C# version no longer changes.
 - The documentation is in English, with a French version of every page (`page.fr.md`).
 
 ### Changed (Rust version only)

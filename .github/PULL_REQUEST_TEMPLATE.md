@@ -10,7 +10,7 @@
 
 ## Checklist
 
-- [ ] `dotnet format whitespace RadioPlayout.sln` and the tests of the affected project pass
+- [ ] `cargo fmt`, `cargo clippy` and the tests of the affected crate pass (in `rust/`)
 - [ ] a test covers the change
 - [ ] if users see a difference: the documentation (`X.md` in English and `X.fr.md` in French) and the "Unreleased" section of both changelogs are up to date
 - [ ] no real station name, address or person, no secret
